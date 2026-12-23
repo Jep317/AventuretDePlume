@@ -1243,8 +1243,11 @@ nom, comment remettre une lettre, et rien ne disait de retourner à la poste (ni
 
 Jérémie : « on a des lettres, mais on sait pas du tout où aller […] que l'enfant soit vraiment un peu guidé pas à pas ».
 - **Un seul but à la fois**, dans les fiches : `BUTS_PROLOGUE` (prologue.ts), par étape puis par lieu ; le premier qui tient
-  est le but. Il se dit quand il devient nouveau (en arrivant, après un geste) et se redit après 20 s sans toucher
-  (`relancer`) ; sur la place, la relance d'après dit les choix (`CHOIX_DE_LA_PLACE`). `vers` : le chemin dont Plume parle.
+  est le but. Il se dit quand il devient nouveau (en arrivant, après un geste) et se redit après 20 s sans toucher ; sur la place, la relance d'après dit les choix (`CHOIX_DE_LA_PLACE`). `vers` : le chemin dont Plume parle.
+- **Dire une fois, puis laisser faire** (Jérémie, 23/12 : « attends pour voir si l'enfant connaît la direction ») :
+  `src/but-dit.ts`. Une étape (`etape`, la même dans tous les lieux) ne se redit pas à chaque lieu traversé ; elle se redit
+  s'il s'arrête, plus tôt après un mauvais chemin, et dès l'arrivée au troisième détour. Toucher autre chose ne remet pas
+  les relances à zéro. Une phrase qui apprend quelque chose de plus que celle du lieu d'avant est `neuf`.
 - **Un indice n'est pas un but** : `ARRIVEES_PROLOGUE` ne garde que les petits indices oraux (arbre, fenêtre), dits une fois.
 - **Obligatoire ou en plus** : la tournée ne se finit qu'avec les lettres du mot de Margot (banc, port) trouvées ; l'arbre,
   la fenêtre et le filet peuvent être manqués (l1 à l4 et celle de Barnabé font cinq).
@@ -1419,6 +1422,14 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Pour une boîte (ou tout objet posé contre un mur), Plume vient **devant**, sur la normale de son étiquette, en
   s'écartant d'abord dans la rue : `allerDevantBoite`. Le robot vérifie qu'elle ne passe jamais à moins de 0,3 m
   du pied d'une boîte.
+- **Boîte après boîte** (Jérémie, 23/12) : de près, on y reste tant qu'il reste une lettre pour la rue, choisie ou non ;
+  le plan large revient quand tout est donné, ou par « ◀ Voir toute la rue ».
+- **Qui répond se voit** (Jérémie, 23/12 : « Hector parle mais n'est pas visible ») : après la lettre glissée, l'image
+  montre la boîte et son nom, la mascotte à côté (jamais devant) et l'habitant (`montrerLaReponse`, `vueDeFace` : l'œil
+  recule juste assez pour que tous les points tiennent, sur tout écran). Juger avec la mascotte la plus large
+  (Gribouille) : `HEROS=gribouille node outils/jouer-livrer.cjs --lien …` fait répondre les cinq habitants.
+- L'indice de l'arbre (V6a) se dit après la dernière lettre en main, pas en arrivant : `geste` dans
+  `ARRIVEES_PROLOGUE`. Le but suivant attend alors la relance.
 - Une tâche du lieu finie (V20, toutes les lettres de la rue) : `ARRIVEES_PROLOGUE` sert aussi après un geste ;
   Plume revient d'abord au milieu du plan large (`revenirEnVue`) pour qu'on la voie dire la réplique.
 
