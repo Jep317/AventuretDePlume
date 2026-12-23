@@ -5464,5 +5464,19 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "e66e69c4": {
+  "qui": "barnabe",
+  "texte": "Et un colis de moins dans mes pattes ! Merci, Gribouille.",
+  "fichier": "e66e69c4.mp3",
+  "sim": 0.9,
+  "entendu": "et un colis de moins dans mes pattes.  Merci, cribouille !",
+  "duree": 3.13,
+  "exag": 0.62,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

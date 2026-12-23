@@ -3069,6 +3069,11 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   seconde passe avec `ESSAIS=6` en récupère presque tous.
 - *Après chaque lot qui ajoute des répliques* : `npx tsx outils/voix/couverture.ts <mascotte>` dit ce qui manque à chacune
   (la phrase manquante garde la voix de Plume transformée) ; `--copier` reprend ce qu'une autre mascotte a déjà.
+- *Un mot seul, une dictée* (Barnabé, les colis, 23/12) : demandé seul, un mot de deux syllabes sort mal. Faire dire
+  « Écris : mot. Je répète. mot ! » d'une traite, puis couper aux blancs : on a la demande et le mot redit (ralenti × 0,85).
+  Une transcription se trompe sur un son de 0,4 s : réécouter les mots mélangés, une dizaine à la suite séparés par un blanc,
+  avec le grand modèle (`large-v3-turbo`), et comparer les phonèmes (espeak), pas les lettres. 134 sons sur 134 après deux
+  à cinq prises. Scripts : `aventure/voix/outils/mots-dictes/` du dossier partagé.
 - *Ajouter des répliques* : `npx tsx prototypes/pipeline-3d/outils/voix/repliques.ts /tmp/l.json` (racine), réunir avec
   `lignes.json`, relancer `fabriquer.py` ; un personnage neuf demande sa référence (`references.py`) et une ligne de
   `reglages.json`. Une réplique écrite autrement que dans les fiches (texte calculé) garde la synthèse.
