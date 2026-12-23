@@ -761,7 +761,7 @@ const lecture = new Lecture(cam, { boite: $('#lecture-pres'), texte: $('#ecrit')
 let aLu: (() => void) | null = null
 let enLecture = ''
 /** `rappel` : ce que Plume dit de temps en temps, pendant qu'on choisit, à qui ne pense pas à relire. */
-interface Ecrit { objet: Objet; nom: string; texte: string; style: Style; titre: string; rappel?: { qui: string; texte: string } }
+interface Ecrit { objet: Objet; nom: string; texte: string; style: Style; titre: string; rappel?: { qui: string; texte: string }; /** Lu sur le papier lui-même : sans la fiche qui le recopie (elle cacherait une ligne). */ surLePapier?: boolean }
 const texteDe = (defi: string) => (textToShow(H, etat, defi, VERSION) ?? textToShow(H, etat, defi, 'P3'))?.texte ?? ''
 const NOTICE: Ecrit = { objet: M('poteau'), nom: 'notice', texte: texteDe('notice-du-pont'), style: { matiere: 'papier', ecriture: 'imprimerie' }, titre: '📜 La notice', rappel: RAPPELS_DU_PONT.notice }
 const LISTE: Ecrit = { objet: HM('liste'), nom: 'notice', texte: texteDe('liste-des-fagots'), style: { matiere: 'papier', ecriture: 'attachee' }, titre: '📜 La liste', rappel: RAPPELS_DU_PONT.liste }
@@ -778,11 +778,12 @@ ecrire(R.renderer, DEUX_MOTS.objet, DEUX_MOTS.nom, DEUX_MOTS.texte, DEUX_MOTS.st
 const PLAN_BARRAGE: Ecrit = { objet: planHutte, nom: 'texte', texte: texteDe('plan-du-barrage'), style: { matiere: 'papier', ecriture: 'attachee' }, titre: '📜 Le plan du barrage', rappel: RAPPELS_DU_PONT.plan }
 ecrire(R.renderer, planHutte, 'texte', PLAN_BARRAGE.texte, PLAN_BARRAGE.style, 5)
 // Le chantier à trois : le plan de Firmin (sur la souche de la hutte) et celui d'Augustin (dans l'herbe, près du tas).
-const PLAN_DU_CHANTIER = (defi: string): Ecrit => ({ objet: defi === 'petit-barrage' ? planHutte : M('plan-ouest'), nom: 'texte', texte: texteDe(defi), style: { matiere: 'papier', ecriture: 'attachee' }, titre: defi === 'petit-barrage' ? '📜 Le plan de Firmin' : '📜 Le plan d’Augustin', rappel: RAPPEL_DU_CHANTIER })
+const PLAN_DU_CHANTIER = (defi: string): Ecrit => ({ objet: defi === 'petit-barrage' ? planHutte : M('plan-ouest'), nom: 'texte', texte: texteDe(defi), style: { matiere: 'papier', ecriture: 'attachee' }, titre: defi === 'petit-barrage' ? '📜 Le plan de Firmin' : '📜 Le plan d’Augustin', rappel: RAPPEL_DU_CHANTIER, surLePapier: true })
 $('#j-ai-lu').onclick = () => { voix.couper(); const f = aLu; aLu = null; f?.() }
 $('#lire-ensemble').onclick = () => { voix.couper(); void voix.dire('plume', enLecture, { lireEnsemble: true }) }
 async function lireDePres(e: Ecrit): Promise<void> {
   enLecture = e.texte
+  document.body.classList.toggle('sur-le-papier', !!e.surLePapier)
   await lecture.approcher(e.objet, e.nom, e.texte, e.style, 1.4 / VITE)
   await new Promise<void>((r) => (aLu = r))
   noter(`l'enfant a lu : ${e.titre}`)

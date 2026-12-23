@@ -2546,6 +2546,7 @@ Jérémie : « Si on choisit la passe, elle se construit tout seul, et le pont s
 - **Reprendre au milieu** : un seul nombre dans l'état (`chantier.crans`, 0 à 5) dit ce qui est posé ; la page dessine le barrage et le pont d'après lui. Une partie quittée reprend au bon morceau.
 - **Généralisé** : une construction par étapes découpe l'objet FINI en morceaux dans l'atelier (`pont_pietons.py`, une fonction par partie), pour que le dernier morceau posé redonne exactement l'objet entier. Contrôle : le glb entier est identique avant et après le découpage.
 - **Pièges** : un nouveau mot à lire se découpe dans `histoire/mots.ts` et prend sa ligne dans le tableau de `socle.test.ts` ; `ecrire` ajoute un texte sans retirer l'ancien (enlever d'abord les objets `userData.ecrit`) ; les objets d'une autre voie (piquets, poutres de la dispute) se cachent selon l'état, pas selon la page.
+- **Lire sur le papier** : sur ordinateur, la fiche qui recopie le texte cachait la première ligne d'un plan de trois lignes. `surLePapier: true` sur l'écrit (`src/pont.ts`) ne garde que les boutons. Toujours regarder un papier à lire aux deux formats.
 - **Propre à la scène** : les places des morceaux dans l'eau et les deux vues (`trois`, `h-trois`).
 
 ### L'arrivée au pont revue : une raison d'y aller, deux appels, un choix annoncé (21/12)
