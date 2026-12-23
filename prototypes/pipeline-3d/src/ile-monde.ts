@@ -15,7 +15,8 @@ import { lueur } from './grande-lanterne'
 import { hexton, nappe, ton } from './matieres'
 import { bosquet, bruit, rochers, semer } from './relief'
 import { BARQUES, BATIMENTS, CHEMINS, DIGUE, GROS, PAVES_CHEMINS, PHARE, RUISSEAUX, SENTIERS, VOIE, type Pose3 } from './ile-plan'
-import { auPort, bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, ruisseau, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
+import { auPort, bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, ruisseau, RUISSEAU_JARDIN, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
+import { largeurEau } from './ruisseau'
 import { RAPIDES } from './riviere-relief'
 
 export const ECHELLE = 0.2
@@ -283,14 +284,15 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
     eaux.push(new Eau(pied, { genre: 'ecume', largeur: pied.map((p) => largeur(p.z) * 1.1), vitesse: 1, motif: 1.4 }))
   }
   // les ruisseaux : ils suivent le sol creusé pour eux ; sous la voie (le ponceau), rien ne se voit
-  for (const l of Object.values(RUISSEAUX)) {
+  for (const [nom, l] of Object.entries(RUISSEAUX)) {
+    const jardin = nom === 'jardin'
     const courbe = new CatmullRomCurve3(l.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal')
     const bouts: Vector3[][] = [[]]
     for (const q of courbe.getSpacedPoints(Math.round(courbe.getLength() / 0.7))) {
       if (voie(q.x, q.z)[0] < 1.6 || Math.abs(q.x - centre(q.z)) < largeur(q.z) / 2) { if (bouts[bouts.length - 1].length) bouts.push([]); continue }
-      bouts[bouts.length - 1].push(q.setY(hauteur(q.x, q.z) + 0.3))
+      bouts[bouts.length - 1].push(q.setY(jardin ? Math.max(RUISSEAU_JARDIN.pres(q.x, q.z)[1], hauteur(q.x, q.z)) + 0.05 : hauteur(q.x, q.z) + 0.3))
     }
-    for (const b of bouts) if (b.length > 2) eaux.push(new Eau(b, { largeur: 1.5, vitesse: 0.9, motif: 1.4, couleur: hexton('eau', 2.2), clair: '#D3EEF4' }))
+    for (const b of bouts) if (b.length > 2) eaux.push(new Eau(b, { largeur: jardin && b === bouts[0] ? b.map((_, i) => largeurEau(i * 0.7, 1.5)) : 1.5, vitesse: 0.9, motif: 1.4, couleur: hexton('eau', 2.2), clair: '#D3EEF4' }))
   }
   // l'écume le long de la côte : une ligne blanche qui avance et recule
   const cote = [...LITTORAL, LITTORAL[0]].filter(([x, z]) => !(Math.abs(x - centre(62)) < 12 && z > 50)).map(([x, z]) => new Vector3(x, 0.2, z))

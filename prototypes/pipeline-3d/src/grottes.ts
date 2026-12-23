@@ -94,7 +94,7 @@ const VUES: Record<Lieu, Record<string, [number[], string, number?, [keyof typeo
     bouche: [[0.4, 1.0, 1.6, 0, 0.8, -2.4], 'La bouche : on ne voit pas le fond ; le crochet et le rouleau de la corde-guide à droite', 50],
     cloche: [[-1.75, 0.9, 0.35, -2.4, 0.75, -1.15], 'La vieille cloche, sa corde à hauteur d\'aile, et la pierre où l\'inscription est gravée', 50],
     pierre: [[-2.05, 0.65, -0.35, -2.22, 0.2, -0.8], 'L\'inscription gravée (texte des fiches, P1, P3 ou P5)', 45],
-    vallee: [[-0.5, 2.2, 2.5, 30, 1, -25], 'Vers l\'est : la pente, le ruisseau qui dévale, la rivière en bas, la montagne du Grand Sapin et sa lanterne', 55],
+    vallee: [[-0.5, 2.2, 2.5, 30, 1, -25], 'Vers l\'est : la pente, la rivière en bas, la montagne du Grand Sapin et sa lanterne', 55],
   },
   galerie: {
     large: [[0.2, 1.25, -7.2, 0.3, 0.9, -11.4], 'La galerie dans le noir : la corde le long de la paroi gauche, plus loin le carrefour et ses deux plaques', 55],
