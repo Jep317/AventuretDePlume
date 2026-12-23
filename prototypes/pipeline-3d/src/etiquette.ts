@@ -11,8 +11,9 @@ export const insecable = (texte: string): string => texte.replace(/« /g, '«\u0
 
 /** Le texte sur une plaque de l × h mètres. `famille` : les autres mots parmi lesquels l'enfant choisit : tous écrits à la
  *  même taille (sinon un mot court, plus gros, se remarque avant d'être lu). `lignes` : jusqu'à combien de lignes il peut passer (1 : un nom). `effet` (lire de
- *  près, lot PE) : `craie`, un trait poudreux ; `grave`, un creux (le bord clair en bas, l'ombre en haut). */
-export function plaque(renderer: WebGLRenderer, texte: string, police: string, l: number, h: number, encre: string, fond: string | null, lignes = 1, effet?: 'craie' | 'grave', famille: string[] = []): Mesh {
+ *  près, lot PE) : `craie`, un trait poudreux ; `grave`, un creux (le bord clair en bas, l'ombre en haut).
+ *  `plein` : un nom à déchiffrer de loin sur une petite étiquette : l'encre en remplit la hauteur, le trait est plus gras. */
+export function plaque(renderer: WebGLRenderer, texte: string, police: string, l: number, h: number, encre: string, fond: string | null, lignes = 1, effet?: 'craie' | 'grave', famille: string[] = [], plein = false): Mesh {
   const px = lignes > 1 ? 1024 : 512, py = Math.round((px * h) / l)
   const c = document.createElement('canvas')
   c.width = px
@@ -52,8 +53,24 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
       g.font = `${taille}px '${police}'`
       taille *= 0.94
     } while ([texte, ...famille].some((x) => g.measureText(x).width > px * 0.9))
-    mesurer()
-    ecrire(texte, px / 2, py * bas)
+    if (plein) {
+      // L'encre de tous les mots de la famille, au plus grand dans l'étiquette (même taille, même ligne d'écriture).
+      const mesures = () => [texte, ...famille].map((x) => g.measureText(x))
+      const avant = mesures(), haut = Math.max(...avant.map((m) => m.actualBoundingBoxAscent)) + Math.max(...avant.map((m) => m.actualBoundingBoxDescent))
+      const k = Math.min((py * 0.8) / haut, (px * 0.92) / Math.max(...avant.map((m) => m.width)))
+      g.font = `${parseFloat(g.font) * k}px '${police}'`
+      const m = mesures(), monte = Math.max(...m.map((x) => x.actualBoundingBoxAscent)), descend = Math.max(...m.map((x) => x.actualBoundingBoxDescent))
+      mesurer()
+      g.strokeStyle = encre
+      g.lineWidth = py * 0.035
+      g.lineJoin = 'round'
+      const y = (py + monte - descend) / 2
+      g.strokeText(texte, px / 2, y)
+      g.fillText(texte, px / 2, y)
+    } else {
+      mesurer()
+      ecrire(texte, px / 2, py * bas)
+    }
   } else {
     // Plusieurs lignes : la plus grande écriture où tous les mots tiennent, coupés entre deux mots. Un retour à la ligne
     // écrit dans la fiche est gardé (une liste : un élément par ligne, lignes plus serrées, numéros alignés à gauche).
