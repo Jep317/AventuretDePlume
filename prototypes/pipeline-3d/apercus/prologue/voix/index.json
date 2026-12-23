@@ -631,9 +631,9 @@
   "fichier": "d623f40a.mp3",
   "sim": 1.0,
   "entendu": "Je ne peux pas m'arrêter. Il y en a une qui file vers le port. Tout est dans mon mot.",
-  "duree": 4.96,
-  "exag": 0.83,
-  "cfg": 0.53,
+  "duree": 2.95,
+  "exag": 1.1,
+  "cfg": 0.35,
   "emotion": {
    "nom": "enthousiasme",
    "force": 2,
