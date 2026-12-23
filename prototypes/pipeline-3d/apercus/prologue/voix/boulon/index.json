@@ -5856,5 +5856,20 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "2287fd32": {
+  "qui": "barnabe",
+  "texte": "Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Boulon.",
+  "fichier": "2287fd32.mp3",
+  "sim": 0.95,
+  "entendu": "Toutes les lettres, toutes, mff. Même moi, j'en oubliais toujours une. Bravo Boulon !",
+  "duree": 6.02,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, étonné puis tendre"
+  }
  }
 }
