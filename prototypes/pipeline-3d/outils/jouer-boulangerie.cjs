@@ -97,7 +97,7 @@ let rater          // ce que la page montrait quand ça a raté
     await p.click('.billet .vert'); await note('vide')
     await zone('baguette'); await zone('tarte'); await capture('plateau')
     await p.click('.billet .vert'); await note('Je relis'); await p.click('.billet .vert'); await note('ne demande pas'); await capture('aide')
-    await p.click('.billet .vert'); await note('ce qui est bon')
+    await p.click('.billet .vert'); await note('ce qui est bon'); await p.waitForTimeout(1000)   // ce qui est refusé quitte le plateau
     await zone('chou'); await zone('place.1'); await zone('baguette')
     await p.click('.billet >> text=Lire avec'); await p.click('.billet .vert')
     await payer([2, 2], 'payer'); await dit('Rien ne dépasse')

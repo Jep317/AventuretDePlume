@@ -4072,7 +4072,8 @@ canvas.addEventListener('pointerup', (e) => {
   }
   // Quelqu'un devant un chemin (Mila au bord de la rue, de près) : le doigt sur lui lui parle, il ne fait pas quitter le lieu.
   // Le rond doré du chemin garde le doigt.
-  if (t && !t.vers.includes(':') && t.vers !== 'dormir' && gensLibres() && !nav.sousLeRond(rayon)) {
+  // Pas une chose d'un jeu (« dedans#chou », les choux devant Hector) : elle reste au doigt.
+  if (t && !/[:#]/.test(t.vers) && t.vers !== 'dormir' && gensLibres() && !nav.sousLeRond(rayon)) {
     const r = droles.toucher(rayon)
     if (r) { dire(partie, r.qui, r.texte).catch(() => {}); return }
   }
