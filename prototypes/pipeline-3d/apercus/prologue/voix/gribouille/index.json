@@ -6123,5 +6123,71 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "328156c9": {
+  "qui": "gribouille",
+  "texte": "Quelle journée ! Il est l’heure de dormir.",
+  "fichier": "328156c9.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle journée ! Il est l'heure de dormir !",
+  "duree": 2.92,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "f1d905dc": {
+  "qui": "gribouille",
+  "texte": "On va dormir à l’auberge, sur la place. Touche la porte !",
+  "fichier": "f1d905dc.mp3",
+  "sim": 1.0,
+  "entendu": "On va dormir à l'auberge, sur la place.  Touche la porte.",
+  "duree": 3.32,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "754e531a": {
+  "qui": "gribouille",
+  "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
+  "fichier": "754e531a.mp3",
+  "sim": 1.0,
+  "entendu": "l'auberge est au fond de la place juste à côté du théâtre.  Touche sa porte !",
+  "duree": 4.02,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "c179a972": {
+  "qui": "gribouille",
+  "texte": "Cherche le mot AUBERGE, écrit au-dessus de la porte.",
+  "fichier": "c179a972.mp3",
+  "sim": 0.86,
+  "entendu": "cherche le mot au berge, écrit au-dessus de la porte.",
+  "duree": 3.46,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "3a208aaa": {
+  "qui": "gribouille",
+  "texte": "Il est tard. On ira demain ! Ce soir, on dort à l’auberge.",
+  "fichier": "3a208aaa.mp3",
+  "sim": 1.0,
+  "entendu": "Il est tard, on ira demain, ce soir on dort à l'auberge.",
+  "duree": 4.12,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "5ba43f59": {
+  "qui": "gribouille",
+  "texte": "Merci ! Je dors déjà debout…",
+  "fichier": "5ba43f59.mp3",
+  "sim": 1.0,
+  "entendu": "Merci, je dors déjà debout.",
+  "duree": 2.11,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": null
  }
 }

@@ -6042,5 +6042,71 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "59240c3d": {
+  "qui": "roussette",
+  "texte": "Quelle journée ! Il est l’heure de dormir.",
+  "fichier": "59240c3d.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle journée ! Il est l'heure de dormir.",
+  "duree": 2.56,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "12b54f70": {
+  "qui": "roussette",
+  "texte": "On va dormir à l’auberge, sur la place. Touche la porte !",
+  "fichier": "12b54f70.mp3",
+  "sim": 1.0,
+  "entendu": "On va dormir à l'auberge, sur la place, touche la porte.",
+  "duree": 3.52,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "c100e306": {
+  "qui": "roussette",
+  "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
+  "fichier": "c100e306.mp3",
+  "sim": 1.0,
+  "entendu": "L'auberge est au fond de la place, juste à côté du théâtre, touche sa porte.",
+  "duree": 4.5,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "22dd022e": {
+  "qui": "roussette",
+  "texte": "Cherche le mot AUBERGE, écrit au-dessus de la porte.",
+  "fichier": "22dd022e.mp3",
+  "sim": 1.0,
+  "entendu": "Cherche le mot au berge écrit au-dessus de la porte.",
+  "duree": 3.12,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d41a5f7e": {
+  "qui": "roussette",
+  "texte": "Il est tard. On ira demain ! Ce soir, on dort à l’auberge.",
+  "fichier": "d41a5f7e.mp3",
+  "sim": 1.0,
+  "entendu": "Il est tard. On ira demain. Ce soir, on dort à l'auberge.",
+  "duree": 3.45,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d2c4e3ed": {
+  "qui": "roussette",
+  "texte": "Merci ! Je dors déjà debout…",
+  "fichier": "d2c4e3ed.mp3",
+  "sim": 1.0,
+  "entendu": "Merci. Je dors déjà debout.",
+  "duree": 3.02,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
  }
 }
