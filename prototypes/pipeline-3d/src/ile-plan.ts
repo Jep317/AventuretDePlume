@@ -100,7 +100,7 @@ export const LIEUX: Record<string, Lieu> = {
   saules: { nom: 'Berge aux saules', en: [-5, 12.5], genre: 'jeu', nomEn: [44, 32] },
   hutte: { nom: 'Hutte des castors, passerelle', en: [0.7, -21.5], genre: 'jeu', nomEn: [136, -6] },
   grottes: { nom: 'Entrée des grottes', en: [-20, -26], genre: 'jeu', nomEn: [-60, -44] },
-  debarcadere: { nom: 'Débarcadère', en: [13, 12], genre: 'jeu', nomEn: [86, 40] },
+  debarcadere: { nom: 'Débarcadère', en: [7.9, 12.9], genre: 'jeu', nomEn: [86, 40] },
   halte: { nom: 'Halte', en: [31, -1], genre: 'jeu', nomEn: [16, -26] },
   lisiere: { nom: 'Lisière', en: [43, -5], genre: 'jeu', nomEn: [54, 10] },
   plage: { nom: 'Plage est, crique', en: [47, 54], genre: 'jeu', nomEn: [6, 50] },
@@ -116,7 +116,7 @@ export interface Passage { points: P2[]; genre: 'mer' | 'riviere' | 'dessous' | 
 export const PASSAGES: Passage[] = [
   { points: [[-38, 120], [-41, 98], [-50, 74], [-56, 58]], genre: 'mer', nom: 'arrivée en mer', nomA: 0.25, nomEn: [70, 4] },
   { points: [[-40, 62], [-20, 76], [10, 82], [34, 74], [45, 60]], genre: 'mer', nom: 'bateau des loutres (marée haute)', nomA: 0.5, nomEn: [0, 24] },
-  { points: [[-8, 15], [2, 13], [12, 12]], genre: 'riviere' },
+  { points: [[-3.6, 11.8], [1, 12.4], [5.4, 12.9]], genre: 'riviere' },
   { points: [[-3, -17], [6, -17]], genre: 'riviere' },
   { points: [[-47, 27], [-40, 10], [-28, -10], [-21, -23]], genre: 'dessous', nom: 'tunnel des lettres', nomA: 0.88, nomEn: [-84, -8] },
   { points: [[-19, -26], [6, -30], [30, -18], [42, -6]], genre: 'dessous', nom: 'grande galerie', nomA: 0.45, nomEn: [44, -14] },
