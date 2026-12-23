@@ -4482,5 +4482,465 @@
    "force": 1,
    "nuance": "chuchoté"
   }
+ },
+ "2ddc3d41": {
+  "qui": "boulon",
+  "texte": "C’est par là ! Je retiens ce chemin.",
+  "fichier": "2ddc3d41.mp3",
+  "sim": 1.0,
+  "entendu": "C'est par là. Je retiens ce chemin.",
+  "duree": 3.25,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "de14a3ca": {
+  "qui": "boulon",
+  "texte": "Je ramasse un bout de papier, et je cherche son autre moitié.",
+  "fichier": "de14a3ca.mp3",
+  "sim": 1.0,
+  "entendu": "Je ramasse un bout de papier et je cherche son autre moitié.",
+  "duree": 4.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7c2afb1c": {
+  "qui": "boulon",
+  "texte": "Je redescends vers le pont ?",
+  "fichier": "7c2afb1c.mp3",
+  "sim": 1.0,
+  "entendu": "Je redescends vers le pont.",
+  "duree": 1.56,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d656a386": {
+  "qui": "boulon",
+  "texte": "Je rentre dans les grottes ?",
+  "fichier": "d656a386.mp3",
+  "sim": 1.0,
+  "entendu": "Je rentre dans les grottes.",
+  "duree": 1.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b70f3b98": {
+  "qui": "barnabe",
+  "texte": "Il faut partir, Boulon ! Touche la porte.",
+  "fichier": "b70f3b98.mp3",
+  "sim": 0.86,
+  "entendu": "Il faut partir, boulon, touche ta porte.",
+  "duree": 2.72,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "52f3f2e1": {
+  "qui": "boulon",
+  "texte": "Je pose chaque portrait sur un lieu. Puis je pars aider, moi aussi.",
+  "fichier": "52f3f2e1.mp3",
+  "sim": 0.92,
+  "entendu": "Je pose chaque portrait sur un lieu, puis je peux aider moi aussi.",
+  "duree": 4.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ba0fd465": {
+  "qui": "boulon",
+  "texte": "Je vais voir le baromètre du professeur, sous l’abri.",
+  "fichier": "ba0fd465.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais voir le baromètre du professeur sous l'abri.",
+  "duree": 2.95,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "5ac7c45d": {
+  "qui": "boulon",
+  "texte": "Je descends vers la crique ?",
+  "fichier": "5ac7c45d.mp3",
+  "sim": 0.8,
+  "entendu": "Je descends vers la cric.",
+  "duree": 1.25,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6fbf3247": {
+  "qui": "boulon",
+  "texte": "Ohé, le bateau ! Bienvenue à Mirabou !",
+  "fichier": "6fbf3247.mp3",
+  "sim": 0.77,
+  "entendu": "Oh et le bateau, bienvenue à Mirabou.",
+  "duree": 4.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "577b7952": {
+  "qui": "boulon",
+  "texte": "Les voilà ! Et elles ne sont même pas cassées.",
+  "fichier": "577b7952.mp3",
+  "sim": 1.0,
+  "entendu": "Les voilà et elles ne sont même pas cassées.",
+  "duree": 4.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "a86bf47d": {
+  "qui": "boulon",
+  "texte": "Ce sentier monte vers les grottes. J’y vais ?",
+  "fichier": "a86bf47d.mp3",
+  "sim": 1.0,
+  "entendu": "ce sentier monte vers les grottes. J'y vais.",
+  "duree": 3.0,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d0e30e7d": {
+  "qui": "boulon",
+  "texte": "Je rentre au village ? Ou je vais voir Ondine, au port ?",
+  "fichier": "d0e30e7d.mp3",
+  "sim": 1.0,
+  "entendu": "Je rentre au village, où je vais voir ondine au port.",
+  "duree": 3.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4eeb8fb8": {
+  "qui": "mamie-berenice",
+  "texte": "Voilà le jour ! Moi, je retourne dans mon noir. À bientôt, Boulon !",
+  "fichier": "4eeb8fb8.mp3",
+  "sim": 0.92,
+  "entendu": "Voilà le jour, moi je retourne dans mon noir, à bientôt boulons !",
+  "duree": 5.24,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "d6aeaa02": {
+  "qui": "boulon",
+  "texte": "La halte du petit train, c’est en haut du sentier.",
+  "fichier": "d6aeaa02.mp3",
+  "sim": 1.0,
+  "entendu": "La halte du petit train, c'est en haut du sentier.",
+  "duree": 3.28,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f325db90": {
+  "qui": "boulon",
+  "texte": "Le banc, à côté de l’abri : je pourrais m’y reposer jusqu’au soir.",
+  "fichier": "f325db90.mp3",
+  "sim": 1.0,
+  "entendu": "Le banc, à côté de l'abri, je pourrais m'y reposer jusqu'au soir.",
+  "duree": 4.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "a83505d8": {
+  "qui": "boulon",
+  "texte": "Je descends au débarcadère ?",
+  "fichier": "a83505d8.mp3",
+  "sim": 1.0,
+  "entendu": "Je descends au débarcadère.",
+  "duree": 1.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f3dc070f": {
+  "qui": "boulon",
+  "texte": "Et Ondine ? Son bateau passe peut-être par la mer…",
+  "fichier": "f3dc070f.mp3",
+  "sim": 0.86,
+  "entendu": "et on dine, son bateau passe peut-être par la mer.",
+  "duree": 3.56,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "289a6800": {
+  "qui": "boulon",
+  "texte": "Il y a une longue-vue, et un poteau plein de chemins…",
+  "fichier": "289a6800.mp3",
+  "sim": 0.92,
+  "entendu": "Il y a une longue vue et un poteau plein de chemin.",
+  "duree": 3.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "69bad0d2": {
+  "qui": "lucien",
+  "texte": "Bonsoir, Boulon ! Tu vois, le soir, je ne dors plus du tout.",
+  "fichier": "69bad0d2.mp3",
+  "sim": 1.0,
+  "entendu": "Bonsoir Boulon, tu vois, le soir je ne dors plus du tout.",
+  "duree": 5.28,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "53d7a657": {
+  "qui": "boulon",
+  "texte": "C’est le matin ! Je relis mon petit mot, puis j’irai voir Barnabé à la poste.",
+  "fichier": "53d7a657.mp3",
+  "sim": 1.0,
+  "entendu": "C'est le matin, je relis mon petit mot, puis j'irai voir Barnabé à la poste.",
+  "duree": 5.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "8e4cfe36": {
+  "qui": "boulon",
+  "texte": "Je porte d’abord toutes mes lettres. Après, je pourrai attendre le soir.",
+  "fichier": "8e4cfe36.mp3",
+  "sim": 1.0,
+  "entendu": "Je porte d'abord toutes mes lettres, après je pourrai attendre le soir.",
+  "duree": 4.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "660d5682": {
+  "qui": "boulon",
+  "texte": "Il y a une grande ouverture toute noire, dans la colline…",
+  "fichier": "660d5682.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une grande ouverture toute noire dans la colline.",
+  "duree": 3.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e795ce9d": {
+  "qui": "boulon",
+  "texte": "Le vent se lève… L’aiguille du baromètre a bougé !",
+  "fichier": "e795ce9d.mp3",
+  "sim": 1.0,
+  "entendu": "Le vent se lève, l'aiguille du baromètre a bougé.",
+  "duree": 2.85,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "dd4b7a22": {
+  "qui": "boulon",
+  "texte": "Un cadeau pour moi ? Oh, merci, merci !",
+  "fichier": "dd4b7a22.mp3",
+  "sim": 1.0,
+  "entendu": "Un cadeau pour moi. Oh, merci, merci.",
+  "duree": 3.3,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "fbb5c7b6": {
+  "qui": "boulon",
+  "texte": "Voilà le soir ! Je relis mon petit mot : où faut-il aller ?",
+  "fichier": "fbb5c7b6.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà le soir. Je relis mon petit mot. Où faut-il aller ?",
+  "duree": 4.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1a0b4852": {
+  "qui": "boulon",
+  "texte": "Ce n’est pas le bon moment. Je relis le petit mot.",
+  "fichier": "1a0b4852.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas le bon moment. Je relis le petit mot.",
+  "duree": 4.52,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5981d1b1": {
+  "qui": "boulon",
+  "texte": "Oh, une chorale de moineaux ! Quel concert !",
+  "fichier": "5981d1b1.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, une chorale de moineaux, quel concert !",
+  "duree": 4.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ca39a81c": {
+  "qui": "boulon",
+  "texte": "Oh ! Il en rêve !",
+  "fichier": "ca39a81c.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, il en rêve !",
+  "duree": 3.08,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "da373485": {
+  "qui": "lola",
+  "texte": "Boulon ! Viens voir au grenier !",
+  "fichier": "da373485.mp3",
+  "sim": 0.8,
+  "entendu": "Boulot, viens voir, au grenier.",
+  "duree": 4.22,
+  "exag": 0.75,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "3d33e038": {
+  "qui": "boulon",
+  "texte": "Mamie Bérénice m’attend devant l’ouverture.",
+  "fichier": "3d33e038.mp3",
+  "sim": 0.86,
+  "entendu": "Mami Bérénice m'attend devant l'ouverture.",
+  "duree": 2.25,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "74a438bc": {
+  "qui": "boulon",
+  "texte": "Ce sentier monte vers la halte du petit train !",
+  "fichier": "74a438bc.mp3",
+  "sim": 1.0,
+  "entendu": "Ce sentier monte vers la halte du petit train.",
+  "duree": 2.3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "dfa250d8": {
+  "qui": "boulon",
+  "texte": "Un petit mot dit parfois quand venir. Si ce n’est pas l’heure, je peux attendre.",
+  "fichier": "dfa250d8.mp3",
+  "sim": 0.91,
+  "entendu": "Un petit mot dit parfois qu'en venir, si ce n'est pas l'heure, je peux attendre.",
+  "duree": 4.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5a890038": {
+  "qui": "boulon",
+  "texte": "Brrr ! Une flaque !",
+  "fichier": "5a890038.mp3",
+  "sim": 0.33,
+  "entendu": "Bro, une flat !",
+  "duree": 2.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
  }
 }

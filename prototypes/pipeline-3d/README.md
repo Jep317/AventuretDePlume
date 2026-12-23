@@ -2990,6 +2990,9 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   comparant les mots entendus, avec leurs instants, au texte ; `fabriquer.py` le coupe désormais à la source. Il en rate
   parfois un : après toute fabrication, `python outils/voix/couper-bouts.py <dossier>` (garde les originaux avec `--garder`), à lancer
   avant de les donner. Il ne voit pas une répétition collée, sans blanc.
+- *Du silence ou du bruit à la fin* (jeux annexes et Paillette, 23/12) : jusqu’à 2 s que Whisper n’écrit pas, donc que
+  `couper-bouts.py` ne voit pas, et qui retardent la réplique d’après. `couper-apres.py <dossier> <clé…>` coupe au premier
+  silence après le dernier mot entendu. Un mot mal dit se corrige mieux par `dit` (« Li les », une virgule avant le mot).
 - *Une voix plate* (Firmin, 22/12) : la cause est la référence, pas le réglage. Chatterbox recopie la mélodie de
   l'extrait ; monter `exaggeration` sur un extrait plat ne change presque rien. `references-vives.py` fabrique un extrait
   vivant (phrases exclamatives, mélodie élargie) : l'écart de mélodie passe de 2 à 4 ou 5 demi-tons.
@@ -4269,3 +4272,9 @@ dialogues ». Tout est dans le commun (`src/passer.ts`, branché par `src/voix.t
 - *Rien de perdu* : s'il ne visait rien d'utile, la dernière réplique sautée (elle dit quoi faire) se dit pendant qu'il a déjà la main.
 - *Le moteur n'a plus que des paroles avant un geste* : elles se disent toutes pendant que l'enfant a la main (`src/la-main.ts`).
 - *Robots* : `jouer-passages.cjs … --pendant` (le bon objet touché pendant « relis bien ») ; `jouer-sauter.cjs` (un toucher, puis ce qui se dit).
+- *Toute l'histoire, dialogues coupés* (23/12) : `outils/toucher-pendant.cjs` se charge devant n'importe quel robot
+  (`NODE_OPTIONS="--require …"`), touche l'image à chaque réplique et signale celles qui sont perdues. Quatre leçons :
+  *couper n'enlève rien à l'enfant* (le papier tenu au tableau d'enquête reste en main quand on touche à côté) ; *le 🔊 d'une
+  consigne se montre avant de demander `voix.saute`*, sinon il manque quand elle est coupée ; *ce qui ne répondrait pas ne
+  prend pas le toucher* (un moineau déjà en vol cachait le chat). *Un simple toucher n'arrête pas la caméra*
+  (`src/camera.ts` : seul un doigt qui glisse la prend ; elle restait à mi-chemin, la porte à toucher hors de l'écran). La nuit et la montagne : `VITE=0` ; leur `#vite` va 8 fois plus vite.
