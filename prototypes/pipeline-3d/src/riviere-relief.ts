@@ -6,6 +6,7 @@
 import { Color } from 'three'
 import { lointain, nappe, pente, ton } from './matieres'
 import { doux, bruit } from './relief'
+import { lit, TRACE } from './ruisseau'
 import { retoucherBerge, surSentierBerge } from './berge-relief'
 
 export const EAU = -1.6
@@ -55,9 +56,13 @@ export function surChemin(x: number, z: number, marge = 0): boolean {
 
 /** Le sentier des grottes (lot CR7) : il quitte le chemin du village derrière le wagon du petit train à l'arrêt, passe la
  *  voie et monte dans la colline, à gauche du moulin. */
-export const SENTIER_GROTTES: [number, number][] = [[-12.6, 2.1], [-12.5, -1.8], [-11.5, -5], [-11.0, -9], [-12.2, -13], [-12.8, -18]]
+export const SENTIER_GROTTES: [number, number][] = [[-12.6, 2.1], [-12.5, -1.8], [-11.5, -5], [-11.0, -9], [-12.4, -13], [-15.4, -16.4], [-16.6, -19.6], [-18.4, -22.4], [-19.6, -24.4]]
+/** Le ruisseau qui descend des grottes au jardin des mots, à gauche du moulin. */
+export const RUISSEAU = lit(TRACE.map(([x, z, , y]) => [x, y, z]), 0.5, 1.2, { ouverts: 4 })
+/** Les petits ponts : là où le sentier des grottes, puis le chemin du village, passent l'eau : [x, z, sens de la marche]. */
+export const PONTS_RUISSEAU: [number, number, number][] = [[-14.65, -15.55, 0.72], [-17.9, 4.55, 1.95]]
 export function surSentierGrottes(x: number, z: number, marge = 0): boolean {
-  if (x > -7 || x < -15 || z > 2.6 || z < -20) return false
+  if (x > -7 || x < -21 || z > 2.6 || z < -26) return false
   const w = 0.42 + marge + 0.07 * Math.sin(z * 2.3)
   return SENTIER_GROTTES.slice(1).some(([bx, bz], i) => {
     const [ax, az] = SENTIER_GROTTES[i], dx = bx - ax, dz = bz - az
@@ -146,7 +151,7 @@ export function hauteur(x: number, z: number): number {
   let s = sol(x, z)
   // le chemin monte de 30 cm en arrivant sur le passage surélevé du pont
   if (surChemin(x, z, 0.1)) s += (PASSE_H - 0.05) * doux(9, 5.6, Math.abs(x))
-  return retoucherBerge(x, z, Math.min(s, berge), n)     // la berge aux saules et le débarcadère (lot RS)
+  return RUISSEAU.creuser(x, z, retoucherBerge(x, z, Math.min(s, berge), n))     // la berge aux saules et le débarcadère (lot RS)
 }
 
 const surUnChemin = (x: number, z: number): boolean => surChemin(x, z) || surSentierBerge(x, z) || surSentierGrottes(x, z) || surSentierCascade(x, z)
@@ -162,6 +167,8 @@ export function teinte(x: number, y: number, z: number, p: number, b: number, av
   if (y < MER + 0.6 && z > 25) return lointain(nappe('sable', b, 1.5, 2.5), Math.hypot(x, z))   // la plage, vers la mer
   if (d < largeur(z) / 2 + 0.05 && y < n) return y < n - 0.5 ? ton('pierre', 0.4) : nappe('terre', b, 0.4, 1)   // le lit
   if (y < n + 0.4 && d < largeur(z) / 2 + 1.2) return nappe('pierre', b, 1.6, 2.4)       // les galets au bord de l'eau
+  const [dr, eau] = RUISSEAU.pres(x, z)
+  if (dr < 1.2 && y < eau + 0.12) return nappe('pierre', b, 1.4, 2.2)                     // le lit du ruisseau
   let k: Color
   if (y > 46) k = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)              // la neige
   else if (y > 28) k = nappe('pierre', large, 1, 2)                                       // la roche

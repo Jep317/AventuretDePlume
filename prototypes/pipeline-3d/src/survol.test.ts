@@ -7,6 +7,9 @@ import { BATIMENTS, CHEMINS, LIEUX, PAVES } from './ile-plan'
 import { auPort, distLigne } from './ile-relief'
 import { BOITE } from './souhaits-place'
 import { entrees } from './survol-raccords'
+import { litRuisseau, RUISSEAU } from './grottes-relief'
+import { RUISSEAU_JARDIN } from './ile-relief'
+import { TRACE } from './ruisseau'
 
 describe('la carte à survoler', () => {
   it('pose la rue là où scene/village.json la met', () => {
@@ -71,5 +74,13 @@ describe('la carte à survoler', () => {
   it('la rue du plan passe entre les deux rangées de maisons du décor', () => {
     const d = parId('rue'), maisons = entrees(d.fichiers).filter((e) => /maison/.test(e.objet) && e.en).map((e) => surIle(d, e.en!))
     for (const [x, z] of maisons) expect(distLigne(x, z, CHEMINS.rue)).toBeGreaterThan(1.9)
+  })
+  it('le ruisseau du jardin sort au pied des rochers des grottes, descend toujours, et passe au jardin', () => {
+    const g = parId('grottes'), j = parId('jardin')
+    const [x, z] = surIle(g, RUISSEAU[0])
+    expect(Math.hypot(x - TRACE[0][0], z - TRACE[0][1])).toBeLessThan(0.05)
+    expect(distLigne(...surIle(j, [3.7, 0.8]), TRACE.map(([a, b]) => [a, b]))).toBeLessThan(0.5)
+    for (const fil of [RUISSEAU_JARDIN.fil(0.5), litRuisseau().fil(0.5)]) for (let i = 1; i < fil.length; i++) expect(fil[i].y).toBeLessThan(fil[i - 1].y + 0.05)
+    for (let i = 1; i < TRACE.length; i++) expect(TRACE[i][3]).toBeLessThan(TRACE[i - 1][3])
   })
 })

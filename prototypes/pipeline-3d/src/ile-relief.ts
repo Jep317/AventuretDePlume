@@ -4,6 +4,7 @@
 import { Color } from 'three'
 import { nappe, pente, ton } from './matieres'
 import { bruit, doux } from './relief'
+import { lit, TRACE } from './ruisseau'
 import { CHEMINS, COLLINES, COTE, PAVES, PHARE, PORT, PONT_Y, REPLATS, RUISSEAUX, VOIE, type P2 } from './ile-plan'
 import { centre, largeur as largeurVraie, montagnes, niveau as niveauVrai, SOURCE_Z, SOMMET } from './riviere-relief'
 
@@ -48,6 +49,8 @@ export const SOMMET_Y = 84
 export const surChemin = (x: number, z: number, marge = 0): boolean => chemins.some((l) => distLigne(x, z, l) < 0.9 + marge)
 
 const ruisseaux = Object.values(RUISSEAUX)
+/** Celui du jardin, qui descend des grottes : il creuse son lit à son niveau (il franchit une bosse près du chemin). */
+export const RUISSEAU_JARDIN = lit(TRACE.map(([x, z, y]) => [x, y, z]), 1.0, 0.9, { ouverts: 4 })
 /** La distance au ruisseau le plus proche. */
 export const ruisseau = (x: number, z: number): number => Math.min(...ruisseaux.map((l) => distLigne(x, z, l)))
 
@@ -110,6 +113,7 @@ export function hauteurVraie(x: number, z: number): number {
     y += (creuse - y) * (dr < demi ? 1 : doux(SOURCE_Z - 2, SOURCE_Z + 12, z))
   }
   y -= 0.75 * (1 - doux(0.5, 2.6, ruisseau(x, z)))
+  y = RUISSEAU_JARDIN.creuser(x, z, y)
   const [dv, hv] = voie(x, z)
   if (dv < 7 && Math.abs(x) > 5.6) { const k = 1 - doux(1.8, 7, dv); y = y * (1 - k) + (hv - 0.05) * k }
   return y

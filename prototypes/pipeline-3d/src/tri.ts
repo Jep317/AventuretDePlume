@@ -1,6 +1,6 @@
 // Le premier tableau JOUABLE de la poste : l'entrée de Plume, la sacoche, puis le tri au casier (moments
 // la-sacoche, trier.l1 à trier.l3, fin-du-tri). Mis en scène « vivant » (lot D du 21/12, plan : mémoire
-// plume-prologue-3d-vivant-plan) : plan large de la pièce et de son décor (lot B), Plume entre en sautillant ;
+// plume-prologue-3d-vivant-plan) : Plume appelle depuis le seuil, Barnabé répond, elle le rejoint en sautillant ;
 // personne n'est immobile (src/vie.ts) ; la caméra va d'une vue à l'autre (src/camera.ts) ; chacun parle
 // (src/voix.ts : on attend la fin de la voix) ; ce que l'enfant doit FAIRE est dit par Plume (R10, R11), se
 // réentend au bouton haut-parleur, la cible brille (plus de doigt : il jouait à la place de l'enfant).
@@ -179,7 +179,7 @@ const rangees: Object3D[] = []
 // Dans la pièce : sur un écran étroit, on ouvre l'angle au lieu de reculer (Camera.ouvrir). Le 7e nombre : l'angle.
 const VUES: Record<string, Vue> = {
   large: [0.1, 1.2, 2.75, 0.1, 0.85, -0.6, 58],       // toute la pièce, comme l'image 2D (lot B)
-  porte: [0.2, 1.15, 2.2, 1.2, 0.6, -0.1, 50],        // Plume entre par la porte
+  seuil: [0.75, 0.95, 1.8, 1.62, 0.54, -0.1, 45],     // la porte seule : Plume appelle du seuil, Barnabé n'est pas dans l'image
   jeu: [0.3, 1.1, 2.6, -0.05, 0.55, -0.15, 32],       // Barnabé, Plume et le casier
   montrer: [0.55, 1.5, 1.5, -0.32, 0.5, -0.25, 38],  // B4 : de côté, le bras de Barnabé tendu vers les lettres en vrac
   sacoche: [0.9, 0.95, 1.4, -0.25, 0.6, 0.05, 32],    // la sacoche tendue, devant le bureau (pas devant le casier)
@@ -395,21 +395,29 @@ function ranger(fente: string): void {
   rangees.push(copie)
 }
 
-/** L'entrée : le plan large de la pièce, puis Plume arrive par la porte en sautillant jusqu'à sa place. */
+/** Le seuil : Plume y appelle (R9) avant d'avoir vu Barnabé ; elle ne le rejoint que lorsqu'il répond (B1). */
+const SEUIL = new Vector3(1.6, 0, 0.05)
+/** L'entrée : la porte seule à l'image, Plume entre et s'arrête sur le seuil, sans voir personne (Jérémie, 23/12 : elle
+ *  demandait « il y a quelqu'un ? » en face de Barnabé). */
 async function entrer(n: number): Promise<void> {
   etape = 'entree'
   const dehors = new Vector3(2.25, 0, 0.02)
   plume.racine.position.copy(dehors)
   lacet = -Math.PI / 2
-  regard.plume = () => tete(barnabe)
+  regard.plume = () => new Vector3(0.6, 0.75, 0.9)         // devant elle, dans la pièce : pas vers Barnabé
   regard.barnabe = () => new Vector3(1.8, 0.8, 0)          // Barnabé regarde la porte
-  cam.poser(VUES.large)
+  cam.poser(VUES.seuil)
   await fondu(0)
   encore(n)
-  await attendre(1.2)
+  await attendre(0.4)
   encore(n)
-  void cam.aller(VUES.porte, 2.6)
-  await sautiller([dehors, new Vector3(1.85, 0, 0.04), new Vector3(1.45, 0, 0.06), new Vector3(1.05, 0, 0.05), new Vector3(0.7, 0, 0.03), placePlume.clone()])
+  await sautiller([dehors, new Vector3(1.85, 0, 0.04), SEUIL.clone()])
+  encore(n)
+}
+/** Du seuil à sa place, devant Barnabé (rien à faire si elle y est déjà). */
+async function rejoindre(n: number): Promise<void> {
+  if (plume.racine.position.distanceTo(placePlume) < 0.05) return
+  await sautiller([plume.racine.position.clone(), new Vector3(1.05, 0, 0.05), new Vector3(0.7, 0, 0.03), placePlume.clone()])
   encore(n)
   lacet = lacetPlume
   regard.barnabe = () => tete(plume)
@@ -462,14 +470,13 @@ async function avancer(n: number): Promise<void> {
 /** Une réplique et ce qui se joue autour. */
 async function jouerDit(n: number, moment: string, pas: Extract<Pas, { t: 'dit' }>, ensuite: Pas[]): Promise<void> {
   if (pas.cle === 'R9') {
-    // Plume, à peine entrée : elle salue et regarde autour d'elle.
-    humeur.plume = { content: 0.8 }
-    void feter('saluer')
-    await dire(pas.qui, pas.texte)
-    regard.plume = () => new Vector3(-1.0, 1.0, -1.1)        // les étagères, le bureau
-    await attendre(0.8)
+    // Plume appelle depuis le seuil et cherche des yeux : elle n'a encore vu personne.
+    humeur.plume = { surpris: 0.25 }
+    const d = dire(pas.qui, pas.texte)
+    await attendre(1.7)
     encore(n)
-    regard.plume = () => tete(barnabe)
+    regard.plume = () => new Vector3(0.5, 1.1, -1.1)         // les étagères du fond
+    await d
     return
   }
   if (pas.cle === 'R10') {
@@ -495,7 +502,14 @@ async function jouerDit(n: number, moment: string, pas: Extract<Pas, { t: 'dit' 
   }
   if (moment === 'la-sacoche' && pas.cle === 'B1') {
     // Barnabé se présente blessé : la caméra s'approche ; ceux qui écoutent regardent celui qui parle.
-    void cam.aller(VUES.jeu, 2.2)
+    // « Par ici » : Plume le découvre et le rejoint pendant qu'il parle.
+    regard.plume = () => tete(barnabe)
+    humeur.plume = { content: 0.6 }
+    void cam.aller(VUES.jeu, 2.6)
+    const chemin = rejoindre(n)
+    chemin.catch(() => {})             // partie recommencée en route : l'abandon est relu plus bas
+    await dire(pas.qui, pas.texte)
+    return chemin
   }
   if (moment === 'la-sacoche' && pas.cle === 'B4') {
     // « Mais le pire, c'est ça. » : il montre de la main les lettres en vrac sur le casier, les regarde, et Plume aussi.
