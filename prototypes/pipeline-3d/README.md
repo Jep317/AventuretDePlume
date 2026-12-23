@@ -2354,9 +2354,12 @@ le temps qu'il fait par la météo commune (`src/meteo.ts`, lot TA : `#nuit` ouv
   sur le flanc en haut de la plage, au-dessus de la pleine mer.
 - *Généralisé* : **le geste « tourner une corde », `src/corde.ts`** (deuxième usage d'une attache par la corde, après le
   radeau des écureuils) : `Corde` (le jeu dessine la corde : lovée sur le sol, enroulée autour d'un POTEAU tour après tour,
-  croisée par-dessus, serrée ; ou lâchée, qui traîne dans l'eau derrière le bateau) et `Nouer` (l'enfant suit des étapes
-  `tour` / `croiser` / `tirer`, celles qu'Ondine dessine ; seule l'étape en cours répond ; un geste lâché trop tôt revient
-  doucement ; rien ne désigne). Nouveau genre de prise de l'atelier : **`poteau`** (centre, axe, rayon, bas, haut ;
+  croisée par-dessus, serrée ; ou lâchée, qui traîne dans l'eau derrière le bateau) et `Nouer` (les étapes
+  `tour` / `croiser` / `tirer`, celles qu'Ondine dessine). **Revu le 23/12, comme au radeau** : tourner, croiser et tirer au
+  doigt était incompréhensible (Jérémie, au radeau : « moi-même j'étais bloqué »). Deux touchers : la corde, que Plume prend,
+  puis la bitte ; Plume fait les étapes seule, et la phrase d'Ondine qui se fait passe en couleur (`legende(…, phrase)`) :
+  l'enfant relit en regardant. Corde et bitte s'éclairent ensemble ; une aide écrite (`aideDuGeste`) vient s'il attend ou
+  commence par la bitte. *Leçon* : cadrer celui qui agit, pas seulement l'objet (la vue `bitte` coupait Plume et la corde prise). Nouveau genre de prise de l'atelier : **`poteau`** (centre, axe, rayon, bas, haut ;
   `port_bitte`). Pour le radeau (lot JC) : déclarer un poteau sur le tronc (axe couché) et donner à `Corde` le bout qui bouge.
   `MondeLittoral` dit ses `eaux` et prend `agite` (le vent sur le décor) pour la météo commune.
 - *Propre au lieu* : la remise, le toit qui s'envole, les états du bateau, où tombe le toit.
