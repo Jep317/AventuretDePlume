@@ -1070,6 +1070,10 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
 - **Mesure sans carte graphique** (médiane entre deux images) : arrivée 153 → 111 ms, poste 405 → 190 ms,
   par la seule cadence. Les vraies millisecondes d'un PC sont à lire avec la touche F.
 
+- **Au téléphone, la finesse s'arrête à 1** (23/12, Jérémie : « c'est complètement flou ») : `cadence` descendait à 0,75
+  pixel par point sur un écran qui en a 2,6. Écran dense (2 et plus) et petit : 1,5 → 1,25 → 1, puis les ombres simples, et
+  c'est tout. Coût mesuré sans carte graphique, dans la rue, ombres simples : une image à 1 coûte 20 % de plus qu'à 0,75.
+
 ### Barnabé assis, la patte plâtrée (21/12, « il doit avoir un plâtre et être assis »)
 
 - **Commun, le geste s'asseoir** (`Personnage.asseoir`) : le bassin descend jusqu'à ce que le bas des volumes
@@ -1379,6 +1383,9 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   s'écrit aussi en grand en haut ; « ◀ Revenir », ou, si une lettre de la sacoche est choisie, « ✉️ Glisser la
   lettre » dans CETTE boîte (le moteur juge la case). Toutes les boîtes se lisent, avec ou sans lettre : rien ne
   désigne la bonne. La voix ne lit pas le nom. Les boîtes à lire ne forcent pas le cadrage du plan large (voirTout).
+- **Les noms se déchiffrent aussi en longeant la rue** (23/12) : un écriteau sur sa planchette, plus large que la boîte
+  (`rue_boite`, étiquette « nom » 0,36 × 0,115 m ; `ecriteaux.ts`), tous les noms à la même taille. Sur un Pixel 7 couché, les
+  mots passent de 8 à 13 points. Toucher une boîte reste la façon de bien lire (28 points).
 - Pour une boîte (ou tout objet posé contre un mur), Plume vient **devant**, sur la normale de son étiquette, en
   s'écartant d'abord dans la rue : `allerDevantBoite`. Le robot vérifie qu'elle ne passe jamais à moins de 0,3 m
   du pied d'une boîte.
