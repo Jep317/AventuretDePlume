@@ -4611,6 +4611,18 @@ Jérémie : « Pas d'indication pour dire de lire la consigne », puis « Pas é
   en temps réel, une machine lente coupait l'enfant entre deux coups.
 - *Robot* : `outils/jouer-grottes.cjs --voie trop --patience` (touche et tire, trop peu, trop, pierre relue, relance).
 
+## La lanterne à la rivière : un toucher, un effet qui se voit (23/12)
+
+Jérémie : « Comment je lève la lanterne ? », « si j'appuie, ça ne fait rien ». Il fallait rester appuyé 4 s ; le bras ne bougeait
+pas, et la branche tirée se cachait derrière le barrage.
+
+- *Un toucher suffit* (dès l'appui : court, long ou glissé). « Maintenir » se garde pour ce qui se tient vraiment, et s'explique.
+- *D'abord pourquoi, puis quoi toucher* : « Il fait trop noir ! », puis « Touche ma lanterne » (tempete.ts, LANTERNE) ; l'aide
+  écrite en bas ; un halo qui bat autour de la lanterne (quoi faire, pas une réponse à trouver) ; la relance redit la consigne.
+- *L'effet se voit tout de suite* : `Lanterne.leve` (0 à 1) lève le bras, la lanterne passe au-dessus de la main, la lumière
+  grandit ; la caméra monte (vue `tirage`) pour montrer la branche et les castors par-dessus le barrage.
+- *Voir la scène sans doigt posé* : `tempete-barrage.html#partie&pilote`, puis `scene.regler(…)` et `scene.geste()`.
+
 ## Le passage complet du 23/12 (au téléphone) : ce qu'il apprend
 - **Un bouton flottant et un choix écrit ne se partagent pas le bas de l'écran** : « Le mot de Margot » passait sous « Oui, c'est
   fini ! ». Quand `#fin-tournee` ou `#choix-ecrit` est là, `#flottants` monte au-dessus de la maison (tri.css). Une question

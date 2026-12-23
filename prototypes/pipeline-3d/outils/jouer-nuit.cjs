@@ -2,7 +2,7 @@
 // tempete-barrage), servies ensemble depuis un dossier (même origine : la page du moteur appelle les lieux).
 // Il joue comme un enfant, à la souris (ou au doigt avec --doigt) : le premier toucher, les portraits posés sur le grand
 // plan (toucher le portrait, lire son mot, puis toucher le lieu), « Partir » ou la porte, la nouvelle de Margot à lire, le
-// choix du lieu, la tâche de la veille (le nœud d'Ondine au port, le volet et le crochet à la boulangerie, lever la lanterne à
+// choix du lieu, la tâche de la veille (le nœud d'Ondine au port, le volet et le crochet à la boulangerie, toucher la lanterne à
 // la rivière), trois fois ; après la première veille, qui Margot prévient là-haut ; puis le matin : la gazette sur la
 // place (une mauvaise image d'abord, on relit, puis la bonne), et chaque lieu.
 // Nuit simplifiée (lot CR3, 22/12) : cinq aides, trois lieux. Le robot mesure aussi ce qui se lit : au téléphone couché
@@ -285,8 +285,20 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
         verifier((await la()).fixe && (await la()).volets.e0d === 'ferme', 'la corde est accrochée, le volet fermé', await la())
       } else e = await attendre((x) => x.journal.some((l) => /C’est trop haut pour moi/.test(l)), 'Plume dit que c’est trop haut', 30000)
     } else {
-      const ou = await ecran(PAGE[v])
-      await appuyer(ou, 0, async () => (await cadre(PAGE[v]).evaluate(() => window.maintenir.p)) >= 1)
+      // La lanterne (Jérémie, 23/12) : pourquoi et quoi toucher sont dits ; toucher ailleurs ne fait rien ; un seul toucher
+      // court lève le bras et la branche vient.
+      const riviere = () => cadre(PAGE[v]).evaluate(() => window.scene.etat())
+      e = await attendre((x) => x.journal.some((l) => /^Plume : Touche ma lanterne/.test(l)), 'Plume dit de toucher la lanterne', 30000)
+      verifier(e.journal.some((l) => /^Plume : Il fait trop noir/.test(l)), 'Plume dit d’abord pourquoi', e.journal)
+      const aide = await mesure('#aide-geste', cadre(PAGE[v]))
+      verifier(aide && aide.dedans && aide.texte === 'Touche la lanterne !', 'l’aide écrite du geste', aide)
+      await toucher([taille[0] * 0.75, taille[1] * 0.6]); await p.waitForTimeout(400)
+      let r = await riviere()
+      verifier(r.appel && r.leve === 0, 'toucher l’eau ne lève pas la lanterne', r)
+      await toucher(await ecran(PAGE[v]))
+      const t0 = Date.now()
+      while ((r = await riviere()).tiree < 0.3 && Date.now() - t0 < 60000) await p.waitForTimeout(150)
+      verifier(!r.appel && r.leve === 1 && r.tiree >= 0.3, 'un seul toucher : le bras est levé et la branche vient', r)
     }
     if (plan === 'mieux') await photo(`fait-${v}`)
     e = await attendre((x) => x.attente !== 'geste', `après la veille ${v}`, 30000)

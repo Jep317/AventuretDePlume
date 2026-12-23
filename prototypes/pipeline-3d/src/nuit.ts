@@ -3,7 +3,7 @@
 //   - la poste quartier général (qg.html, lot TP) : Barnabé, le grand plan, les portraits qu'on pose ; la porte pour partir ;
 //   - le ponton du port (ponton.html, lots RP et TQ) : le nœud d'amarrage ; au matin, la remise et le bateau ;
 //   - la boulangerie de nuit (boulangerie-nuit.html, lot TB) : maintenir un volet contre le vent ;
-//   - le barrage et la hutte de nuit (tempete-barrage.html, lot TH) : tenir la lanterne levée pendant qu'on tire la branche.
+//   - le barrage et la hutte de nuit (tempete-barrage.html, lot TH) : toucher la lanterne pour la lever, pendant qu'on tire la branche.
 // Déroulé (moteur) : retour à la poste → quartier général (on pose les portraits, librement) → la porte : Margot apporte
 // un message à LIRE et repart ; Plume va où il le dit (trois boutons ; un autre lieu : on relit) → la veille dans ce lieu → retour ;
 // trois fois → la nuit finit → le matin : la gazette de Margot sur la place, puis la remise et le ponton, la boulangerie,

@@ -37,7 +37,7 @@ export type Poste = (typeof POSTES)[number]
 const POSTES_DE_PLUME = {
   port: { lieu: 'port.ponton', sur: 'bitte-d-amarrage', geste: 'tourner' },
   boulangerie: { lieu: 'village.boulangerie', sur: 'volets', geste: 'toucher' },
-  riviere: { lieu: 'riviere.hutte', sur: 'grosse-branche', geste: 'maintenir' },
+  riviere: { lieu: 'riviere.hutte', sur: 'grosse-branche', geste: 'toucher' },
 } as const
 type PosteDePlume = keyof typeof POSTES_DE_PLUME
 const LIEUX = Object.keys(POSTES_DE_PLUME) as PosteDePlume[]
@@ -244,7 +244,7 @@ export const ELEMENTS_TEMPETE: Element[] = [
     id: 'grosse-branche',
     lieu: 'riviere.hutte',
     etats: [{ id: 'dans-l-eau', si: enCours }, { id: 'tiree', si: bilanVaut('riviere', 'protege') }, { id: 'absente' }],
-    gestes: 'maintenir la lanterne levée pendant que l’équipe tire la branche',
+    gestes: 'toucher la lanterne : Plume la lève, on y voit, l’équipe tire la branche',
   },
   {
     id: 'vieille-remise',
@@ -301,6 +301,12 @@ const VOLET: Pas[] = [
   { t: 'dit', qui: 'plume', si: { non: hectorEstLa }, texte: 'C’est trop haut pour moi ! Il faut quelqu’un qui attrape tout, même en haut.', emotion: { nom: 'inquietude', force: 2, nuance: 'essoufflée, cherche une idée' }, cle: 'VB4' },
 ]
 
+/** À la rivière, avant le geste. PROPOSÉ (23/12), à relire par Jérémie. */
+const LANTERNE: Pas[] = [
+  { t: 'dit', qui: 'plume', texte: 'Il fait trop noir ! On ne voit plus la branche.', emotion: { nom: 'peur', force: 1 }, cle: 'LA1' },
+  { t: 'dit', qui: 'plume', consigne: true, texte: 'Touche ma lanterne : je la lève bien haut !', emotion: { nom: 'determination', force: 2 }, cle: 'LA2' },
+]
+
 const tache = (p: PosteDePlume): Moment => {
   const { lieu, sur, geste } = POSTES_DE_PLUME[p]
   const v = VIGNETTES[p]
@@ -318,6 +324,8 @@ const tache = (p: PosteDePlume): Moment => {
       ...surPlace(p),
       // Le nœud du bateau, dessiné par Ondine : à lire (n° 9), puis à faire.
       ...(p === 'port' ? [{ t: 'defi' as const, defi: 'noeud-d-ondine' }] : []),
+      // La lanterne : d'abord pourquoi (on ne voit rien), puis quoi toucher (Jérémie, 23/12 : « mécanique pas claire »).
+      ...(p === 'riviere' ? LANTERNE : []),
       ...(p === 'boulangerie' ? VOLET : [{ t: 'geste' as const, geste, sur, issues: [{ id: 'fait', montre: `${v.tache} ; ${v.fait}` }] }]),
       { t: 'temps', montre: 'Plume rentre à la poste, ruisselante' },
       {
