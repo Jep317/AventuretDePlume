@@ -293,7 +293,7 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'temps', si: { non: { sait: 'passe-a-eau' } }, montre: 'l’eau monte encore ; les grosses poutres bougent, prêtes à repartir' },
       // Voie B : les poutres vont au barrage, la rivière est retenue (fait posé à la fin du moment).
       { t: 'temps', montre: 'Firmin montre fièrement le plan de son barrage ; Copeau et Brindille attendent dans l’eau' },
-      { t: 'dit', qui: 'firmin', texte: 'Aide-moi à finir mon barrage et tu pourras passer dessus !', emotion: { nom: 'enthousiasme', force: 2 } },
+      { t: 'dit', qui: 'firmin', texte: 'Aide-moi à finir mon barrage et tu pourras passer dessus !', emotion: { nom: 'enthousiasme', force: 2 }, consigne: true, cle: 'CF1' },
       { t: 'temps', montre: 'il tend une liste' },
       { t: 'defi', defi: 'liste-des-fagots' },
       { t: 'effets', effets: [{ mettre: 'riviere.voie', a: 'firmin' }, { evenement: 'liste.lue' }] },

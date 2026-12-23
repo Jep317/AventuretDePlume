@@ -56,12 +56,14 @@ export function monterVie(poses: Pose[], meteo?: TempsVie): VieDuVillage {
   }
   let survolee: string | null = null
 
+  /** Un moineau en vol ne se touche pas (il s'envole déjà) : il ne prend pas le toucher destiné au chat derrière lui. */
+  const enVol = (nom: string) => nom.startsWith('moineau') && k(nom.split('.').slice(0, 2).join('.')) < 3.2
   const sous = (rayon: Raycaster, exact = false): string | null => {
     if (exact) {
       // Sur la bête elle-même : la plus proche du doigt.
       let pres: { d: number; nom: string } | null = null
       for (const nom of noms) {
-        if (!parId.get(nom)!.o.racine.visible) continue
+        if (!parId.get(nom)!.o.racine.visible || enVol(nom)) continue
         // Un moineau est trop petit pour un doigt sur un téléphone : sa boîte élargie compte comme lui.
         const pt = nom.startsWith('moineau') ? rayon.ray.intersectBox(boite(nom), new Vector3()) : null
         const d = pt ? rayon.ray.origin.distanceTo(pt) : rayon.intersectObjects(morceaux(nom).map((p) => p.o.racine), true)[0]?.distance
@@ -69,14 +71,14 @@ export function monterVie(poses: Pose[], meteo?: TempsVie): VieDuVillage {
       }
       if (!pres) return null
       // Rien devant elle (le doigt sur la boîte d'Hector ne touche pas le bac à sable derrière sa maison).
-      const devant = rayon.intersectObjects(poses.filter((p) => p.o.racine.visible).map((p) => p.o.racine), true)[0]
+      const devant = rayon.intersectObjects(poses.filter((p) => p.o.racine.visible && !enVol(p.d.id ?? '')).map((p) => p.o.racine), true)[0]
       return devant && devant.distance < pres.d - (pres.nom.startsWith('moineau') ? 0.3 : 0.03) ? null : pres.nom
     }
     let mieux: { v: number; nom: string } | null = null
     const devant = rayon.intersectObjects(poses.filter((p) => p.o.racine.visible && !TOUCHABLE.test((p.d.id ?? '').split('.').slice(0, (p.d.id ?? '').startsWith('moineau') ? 2 : 1).join('.'))).map((p) => p.o.racine), true)[0]
     const ici = new Vector3()
     for (const nom of noms) {
-      if (!parId.get(nom)!.o.racine.visible) continue
+      if (!parId.get(nom)!.o.racine.visible || enVol(nom)) continue
       const b = boite(nom)
       // Sa boîte, si rien du décor n'est franchement devant (un mur, une maison).
       if (!rayon.ray.intersectBox(b, ici)) continue

@@ -54,7 +54,7 @@ fs.mkdirSync(dossier, { recursive: true })
   if (!e1.texte) throw new Error('aucun texte à lire')
   await capture('lettre-a-lire')
   bilan.push(`lettre sortie et montrée ; texte (${version}) : « ${e1.texte} »`)
-  if (await p.isHidden('#reentendre')) throw new Error('pas de bouton pour réentendre la consigne')
+  if ((await p.isHidden('#reentendre')) && (await p.isHidden('#rappel'))) throw new Error('pas de bouton pour réentendre la consigne')
   await p.click('#continuer', { force: true })   // le bouton s'anime (il attend) : jamais « stable »
   // Après la lecture : Margot répond, Plume remercie, le coup de vent, Margot s'envole derrière les lettres (R8a), Plume la rappelle (R8b).
   for (let i = 0; i < 800 && !(await etat()).fin; i++) {

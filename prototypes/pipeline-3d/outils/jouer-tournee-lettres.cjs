@@ -40,6 +40,8 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     verif(e.ouverts.filter((v) => !e.fiches.includes(v)).length === 0, `${e.lieu} : brille sans être proposé : ${e.ouverts}`)
     await p.waitForTimeout(400)
     let o = await p.evaluate((x) => window.tournee.ou(x), vers)
+    // (Une réplique coupée donne la main plus tôt : la caméra peut encore glisser vers la vue.)
+    for (let k = 0; !o && k < 12 && !vers.startsWith('jouer:remettre'); k++) { await p.waitForTimeout(250); o = await p.evaluate((x) => window.tournee.ou(x), vers) }
     // De près dans la rue (une lettre en main) : longer avec les flèches jusqu'à voir la boîte.
     for (let k = 0; !o && k < 12; k++) {
       const fl = k < 5 ? '#longer-d' : '#longer-g'

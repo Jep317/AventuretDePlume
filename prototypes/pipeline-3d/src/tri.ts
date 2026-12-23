@@ -230,8 +230,8 @@ async function dire(qui: string, texte: string, o: { consigne?: boolean } = {}):
   const moi = ++bulles
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
+  if (o.consigne) $('#reentendre').hidden = false      // même coupée, elle se réentend
   if (voix.saute(qui, texte, o.consigne)) return bulle(null)          // l'enfant est passé à la suite
-  if (o.consigne) $('#reentendre').hidden = false
   await voix.dire(qui, texte, o)
   encore(n)
   if (moi === bulles) bulle(null)      // coupée par une réplique suivante : la bulle est à elle
