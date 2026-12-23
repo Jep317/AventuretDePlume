@@ -1397,9 +1397,9 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   s'écrit aussi en grand en haut ; « ◀ Revenir », ou, si une lettre de la sacoche est choisie, « ✉️ Glisser la
   lettre » dans CETTE boîte (le moteur juge la case). Toutes les boîtes se lisent, avec ou sans lettre : rien ne
   désigne la bonne. La voix ne lit pas le nom. Les boîtes à lire ne forcent pas le cadrage du plan large (voirTout).
-- **Les noms se déchiffrent aussi en longeant la rue** (23/12) : un écriteau sur sa planchette, plus large que la boîte
-  (`rue_boite`, étiquette « nom » 0,36 × 0,115 m ; `ecriteaux.ts`), tous les noms à la même taille. Sur un Pixel 7 couché, les
-  mots passent de 8 à 13 points. Toucher une boîte reste la façon de bien lire (28 points).
+- **Les noms se déchiffrent aussi en longeant la rue** (23/12), sans toucher à la taille de la boîte ni de l'étiquette
+  (Jérémie a refusé un écriteau plus grand, « mal intégré », et une boîte plus grosse) : `plaque(…, plein)` remplit la
+  hauteur de l'étiquette avec l'encre et épaissit le trait, tous les noms à la même taille.
 - Pour une boîte (ou tout objet posé contre un mur), Plume vient **devant**, sur la normale de son étiquette, en
   s'écartant d'abord dans la rue : `allerDevantBoite`. Le robot vérifie qu'elle ne passe jamais à moins de 0,3 m
   du pied d'une boîte.
