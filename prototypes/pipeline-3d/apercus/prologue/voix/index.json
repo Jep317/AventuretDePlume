@@ -12054,5 +12054,271 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "4798755f": {
+  "qui": "plume",
+  "texte": "Ohé, le bateau ! Bienvenue à Mirabou !",
+  "fichier": "4798755f.mp3",
+  "sim": 0.77,
+  "entendu": "Oh, hey, le bateau ! Bienvenue à Mirabou !",
+  "duree": 3.35,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "809fe6ba": {
+  "qui": "plume",
+  "texte": "Un cadeau pour moi ? Oh, merci, merci !",
+  "fichier": "809fe6ba.mp3",
+  "sim": 1.0,
+  "entendu": "Un cadeau pour moi, oh merci, merci.",
+  "duree": 2.52,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "0185ea9e": {
+  "qui": "lucien",
+  "texte": "Bonsoir, Plume ! Tu vois, le soir, je ne dors plus du tout.",
+  "fichier": "0185ea9e.mp3",
+  "sim": 1.0,
+  "entendu": "Bonsoir plume, tu vois, le soir je ne dors plus du tout.",
+  "duree": 5.49,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "eb51de4c": {
+  "qui": "milo",
+  "texte": "J’ai gagné ! Non, c’est toi ! On a gagné tous les deux !",
+  "fichier": "eb51de4c.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai gagné. Non, c'est toi. On a gagné tous les deux.",
+  "duree": 3.09,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "33dd70e0": {
+  "qui": "plume",
+  "texte": "Un petit mot dit parfois quand venir. Si ce n’est pas l’heure, je peux attendre.",
+  "fichier": "33dd70e0.mp3",
+  "sim": 0.91,
+  "entendu": "Un petit maudit parfois, quand venir.  Si ce n'est pas l'heure, je peux attendre.",
+  "duree": 3.76,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1b17e98e": {
+  "qui": "plume",
+  "texte": "Voilà le soir ! Je relis mon petit mot : où faut-il aller ?",
+  "fichier": "1b17e98e.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà le soir, je relis mon petit mot, ou faut-il aller ?",
+  "duree": 3.22,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c19ddcff": {
+  "qui": "plume",
+  "texte": "C’est le matin ! Je relis mon petit mot, puis j’irai voir Barnabé à la poste.",
+  "fichier": "c19ddcff.mp3",
+  "sim": 0.94,
+  "entendu": "C'est le matin. Je relis mon petit mot, puis j'irai voir Barnaby à la poste.",
+  "duree": 4.32,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "9fbac6f4": {
+  "qui": "lucien",
+  "texte": "Zzz… Hmm ? Pas maintenant… Relis bien mon mot…",
+  "fichier": "9fbac6f4.mp3",
+  "sim": 0.75,
+  "entendu": "Juge, hum, pas maintenant, relis bien mon mot.",
+  "duree": 4.46,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "13d09320": {
+  "qui": "milo",
+  "texte": "Pas tout de suite ! Relis bien mon mot !",
+  "fichier": "13d09320.mp3",
+  "sim": 1.0,
+  "entendu": "Pas, tout de suite, relis bien mon mot.",
+  "duree": 2.25,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "e543493a": {
+  "qui": "plume",
+  "texte": "Ce n’est pas le bon moment. Je relis le petit mot.",
+  "fichier": "e543493a.mp3",
+  "sim": 0.88,
+  "entendu": "Ce n'est pas le bon moment. J'ai relis le petit mot.",
+  "duree": 2.52,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d41134ce": {
+  "qui": "rosalie",
+  "texte": "Prends, mon petit chou, ils sortent du four !",
+  "fichier": "d41134ce.mp3",
+  "sim": 0.75,
+  "entendu": "Prends mon petit chou, il sort du four.",
+  "duree": 2.6,
+  "exag": 0.69,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "b4c6b47a": {
+  "qui": "plume",
+  "texte": "Les voilà ! Et elles ne sont même pas cassées.",
+  "fichier": "b4c6b47a.mp3",
+  "sim": 1.0,
+  "entendu": "Les voilà, et elles ne sont même pas cassées.",
+  "duree": 2.32,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ada8c789": {
+  "qui": "capitaine",
+  "texte": "Il était une fois un petit bateau qui suivait la lune… Elle l’a ramené au port.",
+  "fichier": "ada8c789.mp3",
+  "sim": 1.0,
+  "entendu": "Il était une fois un petit bateau qui suivait la lune, elle l'a ramené au port.",
+  "duree": 5.14,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "403f52cc": {
+  "qui": "rosalie",
+  "texte": "Goûte ma tarte, mon petit chou… et maintenant, on chante !",
+  "fichier": "403f52cc.mp3",
+  "sim": 0.9,
+  "entendu": "Goutte ma tarte, mon petit chou, et maintenant on chante.",
+  "duree": 3.6,
+  "exag": 0.83,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "173eb41e": {
+  "qui": "plume",
+  "texte": "Je porte d’abord toutes mes lettres. Après, je pourrai attendre le soir.",
+  "fichier": "173eb41e.mp3",
+  "sim": 1.0,
+  "entendu": "Je porte d'abord toutes mes lettres, après je pourrai attendre le soir.",
+  "duree": 4.05,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "9d6d716b": {
+  "qui": "barnabe",
+  "texte": "Il te reste un petit mot. Relis-le bien : tu le fais maintenant, ce soir ou demain ?",
+  "fichier": "9d6d716b.mp3",
+  "sim": 1.0,
+  "entendu": "Il te reste un petit mot. Relis le bien. Tu le fais maintenant, ce soir ou demain.",
+  "duree": 5.05,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "4b0cffa3": {
+  "qui": "rosalie",
+  "texte": "Ah non, mon petit chou, le four est froid. Relis bien mon mot.",
+  "fichier": "4b0cffa3.mp3",
+  "sim": 1.0,
+  "entendu": "Ah non, mon petit chou, le four est froid. Relis bien mon mot.",
+  "duree": 3.98,
+  "exag": 0.64,
+  "cfg": 0.44,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "cfc24677": {
+  "qui": "capitaine",
+  "texte": "Pas maintenant, moussaillon. Relis bien mon mot.",
+  "fichier": "cfc24677.mp3",
+  "sim": 0.86,
+  "entendu": "Pas maintenant Moussayon, relis bien mon mot.",
+  "duree": 3.27,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7d54d2ee": {
+  "qui": "rosalie",
+  "texte": "Ma tarte n’est pas prête, mon petit chou. Relis bien mon mot.",
+  "fichier": "7d54d2ee.mp3",
+  "sim": 1.0,
+  "entendu": "Ma tarte n'est pas prête, mon petit chou, relis bien mon mot.",
+  "duree": 3.29,
+  "exag": 0.64,
+  "cfg": 0.44,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }
