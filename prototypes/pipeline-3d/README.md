@@ -4452,6 +4452,16 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - **Un chemin fermé dit pourquoi** (`FERMES`, chemins-dits.textes.ts ; `surZone`, navigation.ts) : toucher le panneau « MOULIN » pendant la
   tournée fait dire à Plume qu'elle la finit d'abord ; le soir, qu'elle ira demain. Un chemin fermé de plus = une ligne.
 
+## Remarquer, puis choisir d'y aller (23/12, le matin sur la place)
+
+Jérémie : la mascotte partait seule lire le journal, « on ne sait pas pourquoi il y va » ; et elle traversait le banc.
+- **Une chose à voir se remarque** : la mascotte se tourne vers elle, la caméra la montre un instant (si un arbre la cache), une
+  réplique la nomme, puis deux boutons écrits ; la chose et l'autre chemin se touchent aussi dans l'image (`remarquerLeJournal`).
+- **`contourner` ne pousse un point que de 40 cm** : il ne fait pas le tour d'un banc. Une chose derrière un gros meuble a ses
+  points de passage (`acces` du lieu), repris à l'envers en repartant (`quitter`).
+- **Qui arrive pour parler trouve la mascotte tournée vers lui**, où qu'elle ait été avant (`rejoindreMargot`).
+- Essai direct : `tournee.html#partie&matin`. Robot : `outils/jouer-matin.cjs` (`--choix journal|moulin`, `--image`, HEROS, SONDE).
+
 ## Rappeler qu'un texte se relit (23/12)
 
 Demande de Jérémie : « il regarde les planches, mais il ne sait pas forcément qu'il y a un bouton pour revenir à la notice ».

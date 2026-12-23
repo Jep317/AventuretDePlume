@@ -35,9 +35,10 @@ const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi} : ${JSO
   for (const v of e.ouverts) {
     const o = await p.evaluate((x) => window.tournee.ou(x), v)
     verifier(o && (await p.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName, o)) === 'CANVAS', `${v} se voit et se touche dans l'image`, o)
-    if (args.includes('--image') && v === vers) await p.mouse.click(o.x, o.y)
   }
-  if (!args.includes('--image')) await p.click(`[data-choix="${vers}"]`, { force: true })
+  const ou = await p.evaluate((x) => window.tournee.ou(x), vers)
+  if (args.includes('--image')) await p.mouse.click(ou.x, ou.y)
+  else await p.click(`[data-choix="${vers}"]`, { force: true })
   if (choix === 'journal') {
     // Le trajet passe au large du banc (son milieu en -2,5 ; -0,5) : elle le traversait.
     let pres = Infinity
