@@ -1144,7 +1144,7 @@ async function planche(id: string): Promise<void> {
     o.position.copy(dansLEau)
     o.racine.visible = true
     o.racine.updateMatrixWorld(true)
-    if (o2.dit) void dire(o2.dit.qui, o2.dit.texte)
+    if (o2.dit) void dire(o2.dit.qui, o2.dit.texte, true)      // une aide : coupée, elle reste écrite
     if (ICI(brindille)) {
       // Brindille nage jusqu'à la planche, plonge le nez dessous et la renvoie d'un coup de queue sur le passage.
       tenirBouder(false)
@@ -2075,7 +2075,7 @@ let traverseesFirmin = 0
 let firminInvite = false
 /** La caméra suit la traversée ; `depuis` : la vue d'où elle part, rejointe en douceur. */
 let suivi: { depuis: number[]; t: number } | null = null
-R.orbit.addEventListener('start', () => (suivi = null))      // l'adulte prend la main : la caméra ne suit plus
+cam.surPrise = () => { suivi = null }      // l'adulte prend la main : la caméra ne suit plus
 /** Du sentier jusqu'au bord de l'eau, à pied sur la pente de la berge (le sol des lieux est plat au-dessus d'elle). */
 const PENTE: Record<Bord, [number, number][]> = { ouest: [[-7.3, 1.5], [-7.55, 2.6], [-7.0, 4.9], [-6.1, 5.7], [-5.1, 6.0], [-4.3, 5.8]], est: [[6.3, 2.2], [5.8, 4.0], [4.95, 5.1], [4.25, 5.4]] }
 const surPente = (l: [number, number][]) => l.map(([x, z]) => new Vector3(x, hauteur(x, z), z))
