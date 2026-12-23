@@ -4310,3 +4310,7 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
   fois par lieu, et en dernière relance ; le rond du chemin nommé sautille (`nav.parler(vers)`). Un toucher arrête la liste. Un
   nouveau lieu = ses phrases dans ce fichier. Rien pendant le prologue (son but est dit par `prologue.ts`), ni avant la dispute du pont.
 - *Leçon robot* : à la souris les ronds vont et viennent ; les lire dans le même `waitForFunction` qui les attend.
+
+- **Des boutons sur l'image ne couvrent rien de touchable** (`#choix.en-bas`, `src/nuit.css`). À la halte, au téléphone, les
+  grands boutons couvraient Plume et le poteau : toucher le bras de l'alpage choisissait l'observatoire. Sous 480 points de
+  haut, ils tiennent en bas, entre les ronds du coin et la pause. Un robot au format téléphone doit jouer CHAQUE ordre.
