@@ -1271,6 +1271,7 @@ async function traverserLePont(): Promise<void> {
   if (gene) { await bondir(augustin, ici0); tourner(augustin, plume.racine.position) }
   monde.train.roule = true
   monde.train.depart = horloge
+  if (!params.has('muet')) { jouerSon('sifflet'); monde.train.tchou = () => jouerSon('tchou') }
   void gens.get('plume')!.vie.jouer('joie')
   // Voie A : le petit train passe le pont réparé (il vient de la gare, traverse, file vers la halte de l'est) ; la caméra
   // le suit, les enfants applaudissent.
@@ -1281,6 +1282,7 @@ async function traverserLePont(): Promise<void> {
     void gens.get('plume')!.vie.jouer('joie')
     await attendre(7)
   } else await attendre(4)
+  monde.train.tchou = null
 }
 
 // ─── B : les fagots, poussés jusqu'à Firmin ───────────────────────────────────────────────────────
