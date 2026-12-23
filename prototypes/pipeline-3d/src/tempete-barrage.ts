@@ -171,7 +171,7 @@ function appliquer(): void {
     br.tour.copy(lacet(BRANCHE_MATIN.l))
     nageurs.clear()
     firmin.racine.position.set(-3.25, 0, 0.35)
-    copeau.racine.position.set(-4.3, 0, 0.75)          // devant le tas de fagots (x -4,7 à -4,2, z 0,15), pas dedans (sonde, 22/12)
+    copeau.racine.position.set(-3.72, 0, 0.95)         // à côté du tas de fagots (x -4,9 à -4,05), pas dedans : il se tourne vers Plume (sonde, 23/12)
     for (const c of [firmin, copeau]) { c.racine.position.y = HU.sol(c.racine.position.x, c.racine.position.z); tourner(c, plume.racine.position) }
   }
   meteo.regler(nuit ? 'tempete' : 'matin', true)

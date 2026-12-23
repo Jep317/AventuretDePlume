@@ -553,6 +553,7 @@ async function arriveeAuPort(n: number): Promise<void> {
   // Margot est sur la caisse, elle guette la mer.
   margot.racine.position.copy(surCaisse)
   M.lacet = M.lacetVise = -1.5
+  margot.racine.rotation.y = M.lacet          // tout de suite : tournée comme au quai, sa main est dans la haute caisse voisine
   M.regard = () => tete(plume)
   M.humeur = { content: 0.6 }
   cam.poser(VUES.ouvre)

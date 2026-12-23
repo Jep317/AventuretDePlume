@@ -29,9 +29,10 @@ async function passerLaFin(f, jour, photo = async () => {}) {
   }
   await f.waitForSelector(`.fin-journee[data-jour="${jour}"]`, { timeout: 240000 })
   const avant = await bourse(f)
-  await etape('coffre')
+  // En accéléré, le coffre s'ouvre tout seul au bout de 1,2 s : une machine chargée peut ne jamais le voir fermé.
+  await f.waitForFunction(() => ['coffre', 'gemmes'].includes(document.querySelector('.fin-journee')?.dataset.etape), null, { timeout: 120000 })
   await photo(`fin-${jour}-coffre`)
-  await f.click('.fj-coffre', { force: true })
+  await f.evaluate(() => { const c = document.querySelector('.fj-coffre'); if (c && !c.disabled) c.click(); else console.log('coffre déjà ouvert tout seul') })
   await continuer('gemmes')
   verifier((await bourse(f)) === avant + GEMMES[jour], `${GEMMES[jour]} gemmes dans la bourse`, [avant, await bourse(f)])
   if (jour === 'tournee') await continuer('casquette')

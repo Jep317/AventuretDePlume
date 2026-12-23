@@ -305,9 +305,11 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
 - *Le chemin contourne* (`contourner` de `navigation.ts`) : chaque point d'un trajet en petits sauts, sauf le départ
   et le but, est poussé hors de l'empreinte au sol de ce qui se dresse entre 8 cm et 1 m, gonflée de 22 cm (la
   demi-largeur de Plume). La tournée s'en sert pour tous les trajets de Plume ; une page qui fait marcher quelqu'un
-  le passe à son `Sautiller` (`contourner(points, solidesSous(meubles))`).
+  le passe à son `Sautiller` (`contourner(points, solidesSous(meubles))`). Les lieux de « Là-haut » aussi depuis le 23/12
+  (`lieu-pilote.ts`) : sur un terrain qui monte, on lui donne `sol` ; `solidesDuLieu` (envolee.ts) rend ce qui est solide
+  et visible dans une scène entière.
 - *Le bras se retient* (`Personnage.rangerBras`, appelé par `pendre()`) : pendant un geste libre de la bibliothèque (joie,
-  hausser, s'étirer, saluer, sursauter…), si la main ou l'avant-bras entre de plus de 5 mm dans un meuble proche, ce bras
+  hausser, s'étirer, saluer, sursauter, battre des ailes, en vol compris…), si la main ou l'avant-bras entre de plus de 5 mm dans un meuble proche, ce bras
   seul revient vers sa pose sans le geste, du moins qu'il faut. Barnabé dans le casier (8 cm) et Hector dans sa boîte
   (11 cm) : sous 1,2 cm. Un geste qui vise (donner, montrer, poser) n'est pas touché ; un geste libre nouveau s'ajoute à
   `GESTES_LIBRES`.
@@ -379,6 +381,15 @@ solide qui se cache lui-même) et faire rejouer à chaque robot un état où les
 - *Compter 60 cm de chaque côté de Plume* (ses ailes s'ouvrent en sautant) : à bord d'un bateau, la mettre du côté du
   large ; descendre d'un ponton par son bout ; faire glisser un bateau en biais, pas au ras des pieux.
 - *Un objet posé au sol (plan, corde) a sa place à lui* : personne ne s'arrête dessus.
+
+**La nuit, « Là-haut » et le courrier (23/12), sondés pour la première fois** :
+- *Une hauteur en l'air se compte depuis les pattes* : un oiseau de 90 cm posé « à 1,18 m » avait la tête dans une poutre
+  (dessous à 1,80 m). Entre deux poutres et sous 1,90 m, il plane à 0,92 m au plus.
+- *Une ouverture plus basse que l'oiseau se passe allongé* : `couche` d'un passage (voler.ts), la fenêtre de la poste.
+- *Celui qui se tourne vers quelqu'un tend les mains de ce côté-là* : Copeau, posé derrière les fagots et tourné vers
+  Plume, avait les mains dedans. Regarder ce qu'il y a DEVANT lui une fois tourné, pas seulement sous ses pieds.
+- *Un robot n'attend pas une étape qui passe toute seule* : le coffre de la fin de journée s'ouvre seul (1,2 s en accéléré) ;
+  sous la sonde, le robot le manquait et s'arrêtait à la fin de la nuit. Il accepte maintenant le coffre déjà ouvert.
 
 ## 7. Mettre un personnage dans un tableau du jeu
 

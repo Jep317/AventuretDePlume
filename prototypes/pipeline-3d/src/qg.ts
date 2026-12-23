@@ -54,7 +54,7 @@ delete (base as { geste?: unknown }).geste
 // Plume devant le grand plan ; Margot dehors (elle entre par la fenêtre).
 base.personnages = [
   ...base.personnages.filter((p) => p.id !== 'plume'),
-  { id: 'plume', modele: 'plume', en: [-1.2, 1.58], lacet: -2.62 },
+  { id: 'plume', modele: 'plume', en: [-1.1, 1.58], lacet: -2.62 },
   { id: 'margot', modele: 'margot', en: [-3, -0.35], lacet: 1.57 },
   // Bérénice vient s'abriter (lot CR3) : sur le seuil d'abord, puis au chaud près de la bougie.
   { id: 'berenice', modele: 'berenice', en: [1.3, 0.02], lacet: -1.5708 },
@@ -350,18 +350,22 @@ const v = (x: number, y: number, z: number) => new Vector3(x, y, z)
 const vieMargot = new Vivant(margot, { graine: 11, repertoire: [], calme: 99 })
 const vol = new EnVol(margot, vieMargot)
 // La fenêtre est étroite : elle la passe les ailes repliées (voler.ts, passages ; comme à la double porte du jour).
-vol.passages = [{ centre: v(-1.62, 1.15, -0.35), rayon: 0.45 }]
+vol.passages = [{ centre: v(-1.62, 0.88, -0.35), rayon: 0.6, couche: 0.85 }]
+// L'ouverture est plus basse qu'elle (0,85 à 1,45 m ; elle fait 90 cm) : elle la passe allongée, puis elle plane entre deux poutres (z -0,35 et 0,25 ; dessous à 1,80 m), sous le plafond (sonde, 23/12 : l'œil dans la poutre).
+const DEHORS = v(-2.4, 0.88, -0.35), FENETRE = [v(-1.95, 0.88, -0.35), v(-1.3, 0.88, -0.35)], EN_L_AIR = v(-0.46, 0.88, -0.17)
+const entrer = () => vol.vers([DEHORS, ...FENETRE, EN_L_AIR], 1.2)
+const sortir = (vitesse: number) => vol.vers([margot.racine.position.clone(), ...[...FENETRE].reverse(), DEHORS], vitesse)
 margot.racine.visible = false
 let margotLa = false
 async function margotEntre(): Promise<void> {
   if (margotLa) return
   margotLa = true
   margot.racine.visible = true
-  margot.racine.position.set(-2.4, 1.2, -0.35)
+  margot.racine.position.copy(DEHORS)
   ouvrirVers = 1.15
-  await vol.vers([v(-2.4, 1.2, -0.35), v(-1.95, 1.18, -0.35), v(-1.4, 1.15, -0.3), v(-1.2, 1.18, 0.05)], 1.2)
+  await entrer()
   await new Promise((r) => setTimeout(r, 2600))          // le temps de sa nouvelle (dite par la page de jeu, lot TJ)
-  await vol.vers([margot.racine.position.clone(), v(-1.3, 1.12, -0.3), v(-1.95, 1.18, -0.35), v(-2.5, 1.25, -0.4)], 1.6)
+  await sortir(1.6)
   vol.poser()
   margot.racine.visible = false
   ouvrirVers = 0
@@ -378,7 +382,7 @@ function placerBerenice(ou: 'seuil' | 'chaud' | null): void {
   bereniceOu = ou
   berenice.racine.visible = !!ou
   if (!ou) return
-  const [x, z, lacet] = ou === 'seuil' ? [1.2, 0.05, -1.25] : [0.5, -0.12, 0.45]
+  const [x, z, lacet] = ou === 'seuil' ? [1.24, 0.05, -1.25] : [0.5, -0.12, 0.45]
   berenice.racine.position.set(x, 0, z)
   berenice.racine.rotation.y = lacet
   berenice.racine.updateMatrixWorld(true)
@@ -454,7 +458,7 @@ window.essai = {
   avancer(s: number, x = 3) { R.renderer.setAnimationLoop(null); for (let i = 0; i < Math.round(s * 30); i++) poser(x, 1 / 30) },
   voir(x: number, vue: string) { R.renderer.setAnimationLoop(null); if (vue) cadrer(vue); for (let i = 0; i < 30; i++) poser(x, 1 / 30); R.renderer.render(R.monde, R.camera) },
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
-  option(o: string, on: boolean) { if (o === 'nuit') nuit(on); if (o === 'margot') { margot.racine.visible = on; margot.racine.position.set(-1.2, 1.18, 0.05); vol.planer() } if (o === 'ouvert') ouvrirVers = ouverture = on ? 1.15 : 0 },
+  option(o: string, on: boolean) { if (o === 'nuit') nuit(on); if (o === 'margot') { margot.racine.visible = on; margot.racine.position.copy(EN_L_AIR); vol.planer() } if (o === 'ouvert') ouvrirVers = ouverture = on ? 1.15 : 0 },
   regler() {},
   cadrer,
   ecran,
@@ -476,9 +480,9 @@ async function margotArrive(): Promise<void> {
   if (margotLa) return
   margotLa = true
   margot.racine.visible = true
-  margot.racine.position.set(-2.4, 1.2, -0.35)
+  margot.racine.position.copy(DEHORS)
   ouvrirVers = 1.15
-  await vol.vers([v(-2.4, 1.2, -0.35), v(-1.95, 1.18, -0.35), v(-1.4, 1.15, -0.3), v(-1.2, 1.18, 0.05)], 1.2)
+  await entrer()
   ouvrirVers = 0.15
 }
 const VITE_P = params.has('vite') ? 0.15 : 1
@@ -500,7 +504,7 @@ if (PILOTEE) {
   async function margotRepart(): Promise<void> {
     if (!margotLa) return
     ouvrirVers = 1.15
-    await vol.vers([margot.racine.position.clone(), v(-1.3, 1.12, -0.3), v(-1.95, 1.18, -0.35), v(-2.5, 1.25, -0.4)], 1.2)
+    await sortir(1.2)
     vol.poser()
     margot.racine.visible = false
     ouvrirVers = 0

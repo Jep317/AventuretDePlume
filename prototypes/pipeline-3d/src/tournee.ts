@@ -931,7 +931,7 @@ async function jouerAnnexe(n: number, quoi: string): Promise<void> {
 // ─── La poste : les objets trouvés et les cartes postales (lot JA4) ────────────────────────────────────────────────
 /** Pas dans un moment de l'histoire (la question de Barnabé, « Ta tournée est finie ? », peut attendre). */
 const jeuxDeLaPoste = () => !COURRIER && etat.lieu === 'village.poste' && (!etat.enCours || waiting(H, etat, seance.ctx)?.pas.t === 'choix')
-const PRES_ETAGERE = new Vector3(0.36, 0, 0.3), SEUIL = new Vector3(2.35, 0, 0.03), DEVANT_PORTE = new Vector3(1.18, 0, 0.0)
+const PRES_ETAGERE = new Vector3(0.45, 0, 0.3), SEUIL = new Vector3(2.35, 0, 0.03), DEVANT_PORTE = new Vector3(1.18, 0, 0.0)
 /** La place de Milo : contre le comptoir, à gauche de la porte vue d'ici. Devant l'étagère, il cachait la porte et prenait le doigt (Jérémie, 22/12). */
 /** Où s'arrête celui qui vient chercher son objet : devant Milo, sans le toucher (Hector est grand). */
 const A_L_ACCUEIL = new Vector3(1.22, 0, 0.24)

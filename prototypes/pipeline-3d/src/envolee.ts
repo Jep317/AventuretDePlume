@@ -164,6 +164,16 @@ const solidesDe = new WeakMap<Object3D, ReturnType<typeof solidesSous>>()
 /** Ce que porte un personnage (une sacoche, un béret) n'est pas un obstacle. */
 const porte = (o: Object3D | null): boolean => { for (; o; o = o.parent) if ((o.userData?.sonde as { genre?: string } | undefined)?.genre === 'perso') return true; return false }
 const nomDe = (m: Object3D): string => { for (let o: Object3D | null = m; o; o = o.parent) { const n = (o.userData?.sonde as { nom?: string } | undefined)?.nom ?? o.name; if (n) return n === 'Scene' ? `page ${m.type} ${m.getWorldPosition(new Vector3()).toArray().map((v) => v.toFixed(1))}` : n } return m.type }
+/** Tout ce qui est solide et visible dans un lieu, sauf les gens et ce qu'ils portent (pour voler, et pour `contourner`). */
+export function solidesDuLieu(lieu: Object3D): ReturnType<typeof solidesSous> {
+  let l = solidesDe.get(lieu)
+  if (!l) solidesDe.set(lieu, (l = solidesSous([lieu]).filter((s) => !porte(s.mesh) && !(s.mesh as unknown as { isInstancedMesh?: boolean }).isInstancedMesh)))
+  return l.filter((s) => {
+    let vu: Object3D | null = s.mesh
+    while (vu && vu.visible) vu = vu.parent
+    return !vu
+  })
+}
 /** Le plus haut qu'elle vole pour passer par-dessus quelque chose (une fontaine, un banc). */
 const HAUT_MAX = 1.15
 /** Le plus bas qu'elle vole pour passer sous quelque chose (un feuillage) ; plus bas, ce sont les petits sauts. */
@@ -176,14 +186,9 @@ const BAS_MIN = 0.15
  * même si presque tout est serré : le vol reste dans un cadre serré.
  */
 export function place(points: Vector3[], lieu: Object3D, rayon: number, haut: number, corps: number, bas = Infinity): { haut: number; serres: Vector3[] } | null {
-  let l = solidesDe.get(lieu)
-  if (!l) solidesDe.set(lieu, (l = solidesSous([lieu]).filter((s) => !porte(s.mesh) && !(s.mesh as unknown as { isInstancedMesh?: boolean }).isInstancedMesh)))
   // Chaque morceau dans son propre repère (une maison de biais ne barre pas toute la rue).
   const gene: { inv: Matrix4; box: Box3; e: number; nom: string }[] = []
-  for (const s of l) {
-    let vu: Object3D | null = s.mesh
-    while (vu && vu.visible) vu = vu.parent
-    if (vu) continue
+  for (const s of solidesDuLieu(lieu)) {
     s.mesh.updateWorldMatrix(true, false)
     const e = s.mesh.matrixWorld.getMaxScaleOnAxis(), inv = s.mesh.matrixWorld.clone().invert()
     for (const m of s.morceaux) {

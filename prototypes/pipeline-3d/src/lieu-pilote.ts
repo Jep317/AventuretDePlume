@@ -15,13 +15,13 @@ import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { Camera } from './camera'
 import { Lecture, type Style } from './lire'
 import { insecable } from './etiquette'
-import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable, type Zone } from './navigation'
+import { Navigation, contourner, jalonner, type DeclLieu, type ObjetLieu, type Touchable, type Zone } from './navigation'
 import { Personnage } from './personnage'
 import type { PageJeu } from './passage-jeu'
 import { PILOTEE, piloter, type Paroles, type Scene } from './pilote'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
-import { avance, enRoute, type Trajet } from './envolee'
+import { avance, enRoute, solidesDuLieu, type Trajet } from './envolee'
 import { Vivant, vivre } from './vie'
 
 export const VITE = new URLSearchParams(location.hash.slice(1)).has('vite') ? 6 : 1
@@ -108,7 +108,9 @@ export class LieuPilote {
 
   // ─── Marcher ───
   sautiller(pts: Vector3[], pas = 0.4): Promise<void> {
-    const j = jalonner([this.plume.racine.position.clone(), ...pts], pas).map((p) => p.setY(this.o.sol(p.x, p.z)))
+    const auSol = (l: Vector3[]) => l.map((p) => p.setY(this.o.sol(p.x, p.z)))
+    // Elle contourne ce qui se dresse sur son chemin (sonde, 23/12 : l'aile dans la bâche d'un miroir, un sapin, un banc).
+    const j = auSol(contourner(auSol(jalonner([this.plume.racine.position.clone(), ...pts], pas)), solidesDuLieu(this.o.R.monde), 0.3, this.o.sol))
     return new Promise((tenir) => (this.trajet = { s: enRoute(j, this.plume, this.vies.get(this.plume)!, { vole: true, pause: 0.03 / VITE }), t: 0, tenir }))
   }
   async allerA([x, z, l]: Place, par: [number, number][] = []): Promise<void> {
