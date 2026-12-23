@@ -24,8 +24,8 @@ describe('tournée du village : les répliques V1 à V19', () => {
     const v2 = p.findIndex((x) => x.t === 'dit' && x.cle === 'V2')
     expect(p[v2 + 1]).toMatchObject({ t: 'defi', defi: 'indices-de-margot' })
   })
-  it('en arrivant : les petits indices de l’arbre, de la fenêtre et de la boulangerie', () => {
-    expect(ARRIVEES_PROLOGUE.map((a) => [a.lieu, a.dit.cle])).toEqual([['village.rue-de-mirabou', 'V6a'], ['village.place', 'V3b'], ['village.boulangerie', 'V12a']])
+  it('en arrivant : la sacoche, et les petits indices de l’arbre, de la fenêtre et de la boulangerie', () => {
+    expect(ARRIVEES_PROLOGUE.map((a) => [a.lieu, a.dit.cle])).toEqual([['village.rue-de-mirabou', 'V6a'], ['village.rue-de-mirabou', 'V2a'], ['village.place', 'V3b'], ['village.boulangerie', 'V12a']])
     expect(RELANCES_PROLOGUE.map((r) => [r.dit.cle, r.apres])).toEqual([['V2a', 0], ['V14b', 45]])
     for (const d of [...ARRIVEES_PROLOGUE, ...BUTS_PROLOGUE, ...RELANCES_PROLOGUE].map((x) => x.dit).concat(CHOIX_DE_LA_PLACE)) expect(mayBeSpoken(AVENTURE, d.texte)).toBe(true)
     // Une clé = une réplique dite une fois.
