@@ -78,9 +78,9 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
       if (!attenduRue) {
         attenduRue = true
         await p.waitForFunction(() => window.tournee.etat().journal.filter((l) => l.includes('Touche une boîte pour lire son nom')).length > 1, null, { timeout: 90000 }).catch(() => { throw new Error('la rue : « Touche une boîte pour lire son nom » pas redit') })
-        // Le geste à faire est la dernière chose dite en arrivant (la sacoche avant).
-        const j = (await etat()).journal, rang = (t) => j.findIndex((l) => l.includes(t))
-        verif(rang('dans ma sacoche. Touche une lettre') >= 0 && rang('dans ma sacoche. Touche une lettre') < rang('Touche une boîte'), 'la rue : « Touche une boîte » recouvert par la phrase de la sacoche')
+        // Une seule chose à la fois : comment glisser la lettre ne se dit que devant la boîte.
+        const j = (await etat()).journal
+        verif(!j.some((l) => /dans ma sacoche. Touche|touche la boîte|la bonne boîte/.test(l)), 'la rue : comment donner une lettre est dit avant d’être devant une boîte')
         await capture('rue-toucher-une-boite')
         e = await pret()
       }
@@ -90,9 +90,6 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
       await p.waitForFunction((x) => window.tournee.etat().choisie === x, l, { timeout: 5000 })
       const o = await ou(`lire:${BOITES[l]}`)
       await p.mouse.click(o.x, o.y)
-      await p.waitForFunction((x) => window.tournee.etat().boite?.lue === x, BOITES[l], { timeout: 15000 })
-      await p.waitForTimeout(400)
-      await p.click('#boite-glisser')
       await p.waitForFunction((x) => !window.tournee.etat().sacoche.includes(x), l, { timeout: 30000 })
       continue
     }

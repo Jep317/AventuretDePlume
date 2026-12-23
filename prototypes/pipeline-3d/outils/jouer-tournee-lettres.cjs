@@ -88,17 +88,24 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     }
     verif(o, `la boîte ${c} n'est pas dans l'écran`)
     await p.mouse.click(o.x, o.y)
+    if (glisser) {
+      // Une lettre en main : la boîte touchée la reçoit, sans bouton (Jérémie, 23/12), et on voit l'enveloppe y entrer.
+      await p.waitForFunction(() => window.tournee.enveloppe()?.visible, null, { timeout: 30000 }).catch(() => { throw new Error(`boîte ${c} : la mascotte n'y met pas l'enveloppe`) })
+      if (nom) await capture(nom)
+      e = await pret()
+      console.log(`glissée dans ${c} ; livrées : ${e.livrees}`)
+      return e
+    }
     await p.waitForFunction((x) => window.tournee.etat().boite?.lue === x, c, { timeout: 15000 })
     await p.waitForTimeout(500)
     e = await etat()
     verif(e.boite.nom.toLowerCase() === c, `la boîte ${c} montre « ${e.boite.nom} »`)
-    verif(e.boite.glisser === !!glisser, `boîte ${c} : « Glisser la lettre » ${e.boite.glisser ? 'montré' : 'caché'} à tort`)
+    verif(!e.boite.glisser, `boîte ${c} : le bouton « Glisser » est là pendant la tournée`)
     if (nom) await capture(nom)
-    await p.click(glisser ? '#boite-glisser' : '#boite-revenir')
+    await p.click('#boite-revenir')
     await p.waitForFunction(() => !window.tournee.etat().boite, null, { timeout: 15000 })
-    if (glisser) await p.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 15000 }).catch(() => {})
     e = await pret()
-    console.log(`${glisser ? 'glissée dans' : 'lue :'} ${c} ; livrées : ${e.livrees}`)
+    console.log(`lue : ${c} ; livrées : ${e.livrees}`)
     return e
   }
 

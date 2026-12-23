@@ -1,6 +1,6 @@
 // Le robot du départ d'essai `#livrer` (23/12) : jouer.html#tableau=tournee&seulement&livrer s'ouvre dans la rue de Mirabou, les
-// trois lettres de Barnabé en main. Il touche chaque enveloppe, va à sa boîte (flèches comprises), la lit et y glisse la
-// lettre, au doigt sur un téléphone couché (d'abord deux mauvaises boîtes, pour que les cinq habitants répondent). Qui répond est
+// trois lettres de Barnabé en main. Il touche chaque enveloppe, va à sa boîte (flèches comprises) et la touche :
+// la lettre y est glissée, au doigt sur un téléphone couché (d'abord deux mauvaises boîtes, pour que les cinq habitants répondent). Qui répond est
 // dans l'image ; on reste près des boîtes tant qu'il reste une lettre ; l'indice de l'arbre vient après la dernière. À la fin, ce que le navigateur gardait (partie, jeux, sauvegarde) n'a pas bougé.
 // Usage : [CHROMIUM=…] node outils/jouer-livrer.cjs [--lien dossier ou adresse] [--captures dossier] (HEROS=pistache… : une autre mascotte, outils/heros.cjs)
 const { chromium, devices } = require('playwright')
@@ -40,7 +40,12 @@ fs.mkdirSync(dossier, { recursive: true })
     const bonne = BOITES[l] === c
     e = await pret()
     verif(!dit(e, ARBRE), 'l’indice de l’arbre est dit avant la dernière lettre')
-    if (e.choisie !== l) { const o = await f.evaluate((x) => window.tournee.lettre(x), l); await p.touchscreen.tap(o.x, o.y); await p.waitForTimeout(1200) }
+    if (!boites) verif(!dit(e, 'touche la boîte') && !dit(e, 'dans ma sacoche'), 'comment donner une lettre est dit avant d’être devant une boîte')
+    const prendre = async () => { const o = await f.evaluate((x) => window.tournee.lettre(x), l); await p.touchscreen.tap(o.x, o.y); await f.waitForFunction((x) => window.tournee.etat().choisie === x, l, { timeout: 5000 }) }
+    // La première fois comme un enfant : il lit d'abord la boîte de près, on lui dit quoi faire, il touche la lettre, puis la
+    // boîte. Ensuite : la lettre, puis la boîte, sans la lire.
+    const lireDabord = !boites
+    if (!lireDabord && e.choisie !== l) { await prendre(); await p.waitForTimeout(1200) }
     let o = null
     for (let k = 0; !o && k < 14; k++) {
       o = await f.evaluate((x) => window.tournee.ou(x), `lire:${c}`)
@@ -66,10 +71,20 @@ fs.mkdirSync(dossier, { recursive: true })
     }
     await capture('avant-' + c)
     await p.touchscreen.tap(o.x, o.y)
-    await f.waitForFunction((x) => window.tournee.etat().boite?.lue === x, c, { timeout: 20000 })
-    await f.waitForSelector('#boite-glisser:not([hidden])', { timeout: 10000 })
-    await capture('lue-' + c)
-    await f.tap('#boite-glisser', { force: true })
+    if (lireDabord) {
+      await f.waitForFunction((x) => window.tournee.etat().boite?.lue === x, c, { timeout: 20000 })
+      await f.waitForFunction(() => window.tournee.etat().journal.some((x) => x.includes('Touche la lettre, puis touche la boîte')), null, { timeout: 15000 }).catch(() => { throw new Error('devant la boîte : comment y glisser une lettre n’est pas dit') })
+      await capture('lue-' + c)
+      verif(await f.evaluate(() => { const r = (x) => document.querySelector(x).getBoundingClientRect(), a = r('#bulle'), b = r('#lecture-pres'); return !a.width || a.right < b.left || a.bottom < b.top || b.bottom < a.top }), 'le panneau de la boîte couvre la bulle')
+      verif(!(await f.$eval('#boite-glisser', (x) => !x.hidden)), 'le bouton « Glisser » est encore là')
+      await prendre()
+      const m = p.viewportSize()
+      await p.touchscreen.tap(m.width / 2, m.height * 0.6)
+    }
+    // La mascotte met l'enveloppe dans la fente, dans l'image, la main dessus.
+    const v = await (await f.waitForFunction(() => { const x = window.tournee.enveloppe(); return x?.visible && x.t > 1 && x }, null, { timeout: 40000 })).jsonValue()
+    await capture('glisse-' + c)
+    verif(Math.abs(v.x) < 0.8 && Math.abs(v.y) < 0.8 && v.main < 0.25, `${c} : l'enveloppe est hors de l'image ou loin de la main (${JSON.stringify(v)})`)
     // La réponse de l'habitant : lui et la mascotte dans l'image.
     await f.waitForFunction((x) => { const e = window.tournee.etat(); return !e.pret && !e.boite && e.bulle && document.querySelector('#qui')?.textContent.toLowerCase().includes(x) }, c, { timeout: 60000 })
     const q = await f.evaluate((x) => ({ lui: window.tournee.aLEcran(x), plume: window.tournee.aLEcran('plume'), oeil: window.tournee.vue().la }), c)
