@@ -1,12 +1,13 @@
 // Le chantier à trois, dans la page du pont (Jérémie, 23/12) : la passe choisie, le barrage bas et le pont des piétons se
 // construisent MORCEAU PAR MORCEAU, sous les yeux de l'enfant. Le moteur (src/adventure/histoire/chantier.ts) dit quel
 // morceau vient et juge ; cette page-ci montre :
-//   - les morceaux qui attendent, par deux, pareils à la taille près (`disposer`) : tous se touchent, rien ne brille ;
+//   - les morceaux qui attendent, par deux, pareils à la taille près (`disposer`) : tous se touchent ; `eclairer` fait clignoter une SORTE entière, le temps de dire son nom ;
 //   - `poser(id)` : Brindille et Copeau vont le chercher, l'amènent, puis « ho, hisse », en trois coups, il est à sa place ;
 //   - `refuser(id)` : ils le soulèvent, il ne va pas, il redescend où il était.
 // Un morceau juste EST le morceau du pont ou du barrage fini (même objet, même repère) : on l'amène à zéro, rien ne saute.
-import { Box3, Quaternion, Vector3 } from 'three'
+import { Box3, Mesh, type MeshStandardMaterial, Quaternion, Vector3 } from 'three'
 import { HUTTE } from './barrage'
+import { Eau } from './eau'
 import type { Personnage } from './personnage'
 import type { Objet } from './tableau'
 
@@ -21,15 +22,17 @@ interface Morceau {
   /** Où va l'origine de l'objet une fois posé ; la corde, elle, monte au-dessus de sa place (`milieu`). */
   place?: [number, number, number]
   milieu?: [number, number, number]
+  /** L'eau y coule pendant qu'elle attend : une passe se reconnaît à cela (sèche, sur la berge, c'était une table). */
+  coule?: boolean
 }
-const { BZ, SEUIL } = HUTTE
+const { BZ, SEUIL, PASSE } = HUTTE
 /** L'ordre et les places ne disent rien : le bon n'est ni toujours devant, ni toujours du même côté. */
 export const MORCEAUX: Record<string, Morceau[]> = {
   'riviere.hutte': [
-    { id: 'petite-poutre', objet: 'hutte_poutre_basse', attend: [0.95, 0.35, 0.06], echelle: [0.5, 0.5, 0.5] },
-    { id: 'grosse-poutre', objet: 'hutte_poutre_basse', attend: [0.35, 1.75, -0.04], place: [0, SEUIL, BZ] },
-    { id: 'grande-passe', objet: 'hutte_passe_basse', attend: [-3.75, 2.75, 0.1], sec: true, echelle: [1.6, 1.6, 1.6] },
-    { id: 'petite-passe', objet: 'hutte_passe_basse', attend: [-3.3, 1.2, -0.1], sec: true, place: [0, 0, BZ] },
+    { id: 'petite-poutre', objet: 'hutte_poutre_basse', attend: [1.1, -0.95, 0.06], echelle: [0.5, 0.5, 0.5] },
+    { id: 'grosse-poutre', objet: 'hutte_poutre_basse', attend: [0.8, 0.1, -0.04], place: [0, SEUIL, BZ] },
+    { id: 'grande-passe', objet: 'hutte_passe_basse', attend: [1.35, 2.2, 0.06], coule: true, echelle: [1.6, 1.6, 1.6] },
+    { id: 'petite-passe', objet: 'hutte_passe_basse', attend: [-1.35, 2.35, -0.06], coule: true, place: [0, 0, BZ] },
   ],
   'riviere.rive-ouest': [
     { id: 'longue-poutre', objet: 'pont_pietons_poutre', attend: [-0.7, 2.5, 0.03], place: [0, 0, 0] },
@@ -61,10 +64,13 @@ const lisse = (u: number) => u * u * (3 - 2 * u)
 const lacetQ = (a: number) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), a)
 const DROIT = new Quaternion()
 
-interface Piece { m: Morceau; o: Objet; centre: Vector3; demi: Vector3; repos: { p: Vector3; q: Quaternion } }
+interface Piece { mats: MeshStandardMaterial[]; m: Morceau; o: Objet; centre: Vector3; demi: Vector3; repos: { p: Vector3; q: Quaternion } }
 
 export class ChantierATrois {
   private readonly pieces = new Map<string, Piece>()
+  private readonly eaux: Eau[] = []
+  /** Les morceaux qui clignotent ensemble, et jusqu'à quand (s). */
+  private brillent: string[] = []
   constructor(readonly lieu: string, private readonly o: OutilsChantierATrois) {
     for (const m of MORCEAUX[lieu]) {
       const ob = o.meuble(`piece.${m.id}`)
@@ -73,9 +79,30 @@ export class ChantierATrois {
       ob.tour.identity()
       ob.racine.updateMatrixWorld(true)
       const b = new Box3().setFromObject(ob.racine), t = b.getSize(new Vector3())
-      this.pieces.set(m.id, { m, o: ob, centre: b.getCenter(new Vector3()), demi: t.multiplyScalar(0.5), repos: { p: new Vector3(), q: lacetQ(m.attend[2]) } })
+      // Ses propres matières : l'éclairer n'éclaire pas le même objet ailleurs.
+      const mats: MeshStandardMaterial[] = []
+      ob.racine.traverse((x) => { if (x instanceof Mesh && !Array.isArray(x.material)) { x.material = (x.material as MeshStandardMaterial).clone(); mats.push(x.material as MeshStandardMaterial) } })
+      this.pieces.set(m.id, { mats, m, o: ob, centre: b.getCenter(new Vector3()), demi: t.multiplyScalar(0.5), repos: { p: new Vector3(), q: lacetQ(m.attend[2]) } })
+      if (m.coule) this.couler(ob)
       ob.racine.visible = false
     }
+  }
+  /** Le même filet que dans la passe posée (barrage.ts) : il arrive, passe sur la glissière et tombe en écume. */
+  private couler(ob: Objet): void {
+    const x = (PASSE[0] + PASSE[1]) / 2, y = SEUIL, p = (dy: number, z: number) => new Vector3(x, y + dy, z)
+    const lame = new Eau([p(0.02, -0.75), p(0.11, -0.4), p(0.085, -0.12), p(0.08, 0.36), p(-0.05, 0.52)], { largeur: 0.76, genre: 'chute', vitesse: 0.9 })
+    const ecume = new Eau([p(-0.035, 0.45), p(-0.035, 1.15)], { largeur: 0.8, genre: 'ecume' })
+    for (const e of [lame, ecume]) { ob.racine.add(e.mesh); this.eaux.push(e) }
+  }
+  /** Tous les morceaux d'une sorte clignotent ensemble (jamais un seul : ce serait la réponse) ; vide : plus rien. */
+  eclairer(ids: string[]): void {
+    for (const id of this.brillent) for (const m of this.pieces.get(id)?.mats ?? []) m.emissive.setRGB(0, 0, 0)
+    this.brillent = ids.filter((id) => this.pieces.has(id))
+  }
+  image(t: number): void {
+    for (const e of this.eaux) e.couler(t)
+    const k = 0.3 + 0.2 * Math.sin(t * 6)
+    for (const id of this.brillent) for (const m of this.pieces.get(id)!.mats) m.emissive.setRGB(k, k * 0.8, k * 0.2)
   }
   /** Où mettre l'origine pour que le milieu du morceau soit en `c`, tourné de `q`. */
   private origine(P: Piece, c: Vector3, q: Quaternion): Vector3 { return c.clone().sub(P.centre.clone().applyQuaternion(q)) }

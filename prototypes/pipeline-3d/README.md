@@ -1902,7 +1902,7 @@ Solution C du pont (moments `berge-aux-saules`, `poser-un-tronc`, `attacher-avec
   ponton ; 11 s ; retour = même trajet à l'envers, `traverser(u, 'ouest')`), `dessus()` pour qui monte dessus.
 - **Commun, maintenir appuyé : `src/maintenir.ts`** (lianes, radeau ; prévu pour la cloche des grottes). La page dit ce qui se
   touche et ce que fait l'avance (0 à 1). Une jauge discrète (anneau blanc qui se remplit, AU-DESSUS du doigt sur écran
-  tactile) ; rien ne brille sur la chose ; lâché trop tôt, l'avance redescend doucement ; la caméra ne tourne pas pendant
+  tactile) ; rien ne brille sur la chose ; lâché trop tôt, l'avance redescend doucement (`retour: 0` : elle reste), et l'anneau reste là en imitant un doigt qui appuie ; `aide` le montre dès l'armement et dit la consigne (23/12 : rester appuyé n'est pas instinctif) ; la caméra ne tourne pas pendant
   l'appui. À la souris, le curseur devient une main ouverte au survol de ce qui se maintient (survol léger, règle de
   Jérémie). *Piège* : sur un moteur lent, borner le pas de temps à 0,1 s faisait durer le geste trois fois plus : 0,25 s.
 - *Robot* : `node outils/jouer-berge.cjs [dossier] [--taille 915x412] [--doigt]` : quatre troncs touchés, lianes lâchées trop
@@ -2257,12 +2257,15 @@ Page `grottes-jeu.html` (`src/grottes-jeu.ts`), branchée sur le moteur (`entree
 ### Le radeau des écureuils, jouable (lot JC de la rive est, 21/12)
 
 - Pas de page à part : la berge aux saules est DANS le monde de la rivière, donc dans la page du pont (`src/pont.ts`, section « C : le radeau des écureuils ») ; le décor `scene/berge.decor.json` y est ajouté et posé sur le terrain, Noisette et Moka sont des gens de la page. La page passe en tranche 3 (le chemin jusqu'au lendemain du prologue se cherche encore en tranche 2 : plus rapide).
-- Carrefour : le sentier de la berge (zone `chemin-berge`, x -6,9 z 4,2) se touche tant que le radeau n'est pas fait. Puis : plan lu de près (défi plan-du-radeau), quatre troncs portés du tas au chantier (geste commun porter-poser : les troncs sont ajoutés aux objets du tableau ; l'ordre de la liste du radeau suit l'ordre des poses), attache (corde : nœud au geste commun `corde.ts`, poteau couché = bout du tronc du bord, étapes tour, tour, tirer ; sans corde : lianes, garder le doigt sur le radeau pendant que les écureuils tressent, geste commun `maintenir.ts`), poussée (maintenir), traversée (le radeau dérive), débarcadère, puis le moteur arrive à la halte. Fin de page « Le radeau des écureuils a traversé ! ».
+- Carrefour : le sentier de la berge (zone `chemin-berge`, x -6,9 z 4,2) se touche tant que le radeau n'est pas fait. Puis : plan lu de près (défi plan-du-radeau), quatre troncs portés du tas au chantier (geste commun porter-poser : les troncs sont ajoutés aux objets du tableau ; l'ordre de la liste du radeau suit l'ordre des poses), attache (corde ou lianes, deux touchers), poussée (maintenir), traversée (le radeau dérive), débarcadère, puis le moteur arrive à la halte. Fin de page « Le radeau des écureuils a traversé ! ».
 - `#corde` / `#sans-corde` dans l'adresse : forcer la corde du Capitaine ou les lianes (sinon la partie décide ; la partie-type du robot n'a pas la corde).
 - Masque : les saules de la berge sont cachables (la vue du carrefour passe sous leurs branches).
 - Robots : `jouer-pont.cjs --voie C` (corde), `--voie CL` (lianes), aussi `--pixel7` (au doigt). Le maintien attend l'avance (le rendu logiciel est lent : temps fixe = échec). A, B, G inchangés et verts.
 - Berge d'essai : barre d'outils repliable sous 500 px de haut (au doigt sur téléphone couché, elle cachait les lianes : c'était l'échec du robot `jouer-berge --doigt`).
-- Répliques JC1-JC7 PROPOSÉES dans la page (`PAROLES_RADEAU`), à relire en jeu. Leçon : un geste au doigt qui dure se teste en attendant l'état, pas une durée.
+- **Revu le 23/12 (Jérémie : « c'est à l'enfant de lire pour connaître l'ordre »)** : lire l'ORDRE du plan est le défi. Troncs, corde (ou lianes) et radeau se touchent tous dès le début, dans une seule image, éclairés une fois tous ensemble (`Navigation.toutEclairer`) ; aucune réplique, aucune caméra ne montre la suite ; trop tôt, un écureuil renvoie au plan. Attacher : deux touchers (la corde, puis les troncs), Plume noue toute seule (`Nouer.faire`) ; le nœud au doigt était incompréhensible.
+- **Relire un papier en le TOUCHANT** (commun à la page du pont : notice, liste, plans) : `relirePapier` ; au radeau, même pendant que Plume porte (le jeu se fige, `gel`, puis reprend).
+- *Leçons* : (1) un défi de lecture se vérifie en se demandant ce qu'on saurait faire SANS lire : une caméra, un objet qui apparaît ou une consigne suffisent à donner la réponse (les attaches vides flottaient au-dessus du chantier dès le début) ; (2) le geste, lui, s'explique, mais seulement une fois la bonne chose choisie ; (3) deux répliques libres ne se mettent pas dans la même promesse : la seconde s'attendrait elle-même.
+- Répliques JC1-JC10 et le rappel du plan PROPOSÉS dans la page (`PAROLES_RADEAU`), à relire par Jérémie, puis voix à fabriquer. Un geste au doigt qui dure se teste en attendant l'état, pas une durée.
 ### Le moteur de la nuit de tempête (lot TM, 21/12) : ce que la page jouable (lot TJ) y trouve
 
 Fiches : `src/adventure/histoire/tempete.ts` (règle, faits, vues, éléments, moments, défi). Tests : `tempete.test.ts`.
@@ -2372,9 +2375,12 @@ le temps qu'il fait par la météo commune (`src/meteo.ts`, lot TA : `#nuit` ouv
   sur le flanc en haut de la plage, au-dessus de la pleine mer.
 - *Généralisé* : **le geste « tourner une corde », `src/corde.ts`** (deuxième usage d'une attache par la corde, après le
   radeau des écureuils) : `Corde` (le jeu dessine la corde : lovée sur le sol, enroulée autour d'un POTEAU tour après tour,
-  croisée par-dessus, serrée ; ou lâchée, qui traîne dans l'eau derrière le bateau) et `Nouer` (l'enfant suit des étapes
-  `tour` / `croiser` / `tirer`, celles qu'Ondine dessine ; seule l'étape en cours répond ; un geste lâché trop tôt revient
-  doucement ; rien ne désigne). Nouveau genre de prise de l'atelier : **`poteau`** (centre, axe, rayon, bas, haut ;
+  croisée par-dessus, serrée ; ou lâchée, qui traîne dans l'eau derrière le bateau) et `Nouer` (les étapes
+  `tour` / `croiser` / `tirer`, celles qu'Ondine dessine). **Revu le 23/12, comme au radeau** : tourner, croiser et tirer au
+  doigt était incompréhensible (Jérémie, au radeau : « moi-même j'étais bloqué »). Deux touchers : la corde, que Plume prend,
+  puis la bitte ; Plume fait les étapes seule, et la phrase d'Ondine qui se fait passe en couleur (`legende(…, phrase)`) :
+  l'enfant relit en regardant. Corde et bitte s'éclairent ensemble ; une aide écrite (`aideDuGeste`) vient s'il attend ou
+  commence par la bitte. *Leçon* : cadrer celui qui agit, pas seulement l'objet (la vue `bitte` coupait Plume et la corde prise). Nouveau genre de prise de l'atelier : **`poteau`** (centre, axe, rayon, bas, haut ;
   `port_bitte`). Pour le radeau (lot JC) : déclarer un poteau sur le tronc (axe couché) et donner à `Corde` le bout qui bouge.
   `MondeLittoral` dit ses `eaux` et prend `agite` (le vent sur le décor) pour la météo commune.
 - *Propre au lieu* : la remise, le toit qui s'envole, les états du bateau, où tombe le toit.
@@ -2547,6 +2553,9 @@ Jérémie : « Si on choisit la passe, elle se construit tout seul, et le pont s
 - **Généralisé** : une construction par étapes découpe l'objet FINI en morceaux dans l'atelier (`pont_pietons.py`, une fonction par partie), pour que le dernier morceau posé redonne exactement l'objet entier. Contrôle : le glb entier est identique avant et après le découpage.
 - **Pièges** : un nouveau mot à lire se découpe dans `histoire/mots.ts` et prend sa ligne dans le tableau de `socle.test.ts` ; `ecrire` ajoute un texte sans retirer l'ancien (enlever d'abord les objets `userData.ecrit`) ; les objets d'une autre voie (piquets, poutres de la dispute) se cachent selon l'état, pas selon la page.
 - **Lire sur le papier** : sur ordinateur, la fiche qui recopie le texte cachait la première ligne d'un plan de trois lignes. `surLePapier: true` sur l'écrit (`src/pont.ts`) ne garde que les boutons. Toujours regarder un papier à lire aux deux formats.
+- **Un objet hors de son contexte ne se reconnaît pas** (Jérémie : « C'est ça une passe ? ») : posée sèche sur l'herbe, la passe était une table. Elle attend maintenant dans la rivière, l'eau y coule : montrer un objet pendant qu'il SERT.
+- **Nommer avant de faire lire** : avant le plan, le voisin nomme chaque SORTE et dit à quoi elle sert (`SORTES`), et toute la sorte clignote (`eclairer`), les deux tailles ensemble. Jamais une taille, jamais l'ordre du plan : c'est ce qui se lit. Une erreur renvoie au texte : le bouton du plan s'allume.
+- **L'apparence choisie au pont reste partout** : trois pages redessinent la rivière (`pont.ts`, `tempete-barrage.ts` par `VOIE_BARRAGE` de `nuit.ts`, `train.ts` par `#pont=`). Changer un état du barrage ou du pont dans l'une, c'est vérifier les deux autres.
 - **Propre à la scène** : les places des morceaux dans l'eau et les deux vues (`trois`, `h-trois`).
 
 ### L'arrivée au pont revue : une raison d'y aller, deux appels, un choix annoncé (21/12)
@@ -2565,7 +2574,7 @@ voyait pas où toucher pour aider les castors. Enchaînement validé (21/12, 0 h
   annonce le choix. Les voies (`lire-la-notice`, `chez-firmin`, `proposer-la-passe`) demandent `dispute.entendue`.
 - **Le choix en boutons écrits** (`#choix-voie`, tous pareils) : Aider Augustin, Aider Firmin, (Partager les poutres
   si le vieux plan est recollé), Pas encore. Les boutons viennent de ce que le moteur ouvre.
-- Voie A plus courte : porter-poser 1,6 fois plus vite (`jouerAnim(…, v)`), Augustin va à la place pendant que Plume
+- Voie A plus courte : porter-poser 1,6 fois plus vite (depuis le 23/12, la vitesse est dans porter.ts même), Augustin va à la place pendant que Plume
   porte, un seul mot par planche dit pendant qu'elle revient. Mauvaise planche : elle tombe à l'eau, Brindille nage
   jusqu'à elle et la renvoie d'un coup de queue en arc sur le passage (vue `repeche`).
 - Grenier : Plume contourne la table (`autourDeLaTable`), sa place est hors du plateau.
@@ -4525,6 +4534,16 @@ Demande de Jérémie : « il regarde les planches, mais il ne sait pas forcémen
 - **Un chemin passe à 60 cm du milieu d'un mur** : les ailes s'ouvrent à chaque petit saut (cabane du quai, 13 cm). Une chose
   qui vient au-dessus de la tête monte d'abord, puis se déplace : tout droit, elle traverse le visage (la dent de d8-3).
 - **Lancer le passage** : la partie entière du courrier dure plus d'une heure sous la sonde ; la partager avec `--mots`.
+
+## Porter, d'un bon pas (23/12)
+Jérémie, au radeau : « Animation super lente ». Un tronc prenait 19 à 22 s, quatre fois de suite : des sauts de 13 cm et d'une seconde.
+- **À la source, pas dans la page** : `src/porter.ts` règle son allure (`CHARGE`, `SAUT`, `MARCHE`, `RYTHME`, `DEMI_TOUR`). Un tronc : 7 à 8 s ;
+  une planche du pont d'essai : 5 s. Le « 1,6 fois plus vite » de la page du pont est retiré.
+- Chargés aussi, seuls les petits oiseaux sautillent ; les autres marchent (`marcher`), et l'objet suit leur bassin (sinon le menton entre dedans).
+- Le chemin est une courbe lue sans mémoire (`Trajet`) : on se tourne peu à peu, sans à-coup aux points de passage.
+- Encore accroupi, on ne marche pas (les genoux entrent dans le ventre) : un saut à ras de terre.
+- Banc : `scene/porter-tronc.json` (Pistache). Il n'est pas « propre », ni avant ni après : en prenant un objet posé par terre, les mains
+  restent courtes et la tête touche le tronc un court instant. À reprendre à part, comme `porter-planche`.
 
 ## La page de relecture (23/12) : tout relire sans rejouer
 
