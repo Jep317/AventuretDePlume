@@ -12320,5 +12320,173 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "a45f06f8": {
+  "qui": "capitaine",
+  "texte": "La petite roue du phare ! Garde-la bien, petit. Tu l’as méritée.",
+  "fichier": "a45f06f8.mp3",
+  "sim": 1.0,
+  "entendu": "La petite roue du phare, garde-la bien, petit, tu l'as méritée.",
+  "duree": 6.0,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b846081d": {
+  "qui": "plume",
+  "texte": "Oh là là, qu’il est gros ! Je n’arrive pas à le bouger.",
+  "fichier": "b846081d.mp3",
+  "sim": 0.89,
+  "entendu": "Oh lala, qu'il est gros, je n'arrive pas à le bouger.",
+  "duree": 4.68,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "724c1769": {
+  "qui": "capitaine",
+  "texte": "Elle dort depuis longtemps. Il lui faudrait un petit robot pour la réveiller… Un jour, peut-être.",
+  "fichier": "724c1769.mp3",
+  "sim": 1.0,
+  "entendu": "Elle dort depuis longtemps. Il lui faudrait un petit robot pour la réveiller, un jour peut-être.",
+  "duree": 6.44,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "78a92dd9": {
+  "qui": "capitaine",
+  "texte": "Elle dort depuis longtemps. Il lui faudrait un petit robot… comme toi ! Tu veux te brancher ?",
+  "fichier": "78a92dd9.mp3",
+  "sim": 1.0,
+  "entendu": "Elle dort depuis longtemps.  Il lui faudrait un petit robot, comme toi, tu veux te brancher.",
+  "duree": 6.68,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "f6d93b4a": {
+  "qui": "plume",
+  "texte": "Et là, plus rien. Il faudrait un nez de renard pour suivre la piste !",
+  "fichier": "f6d93b4a.mp3",
+  "sim": 1.0,
+  "entendu": "Et là, plus rien, il faudrait un nez de Renard pour suivre la piste.",
+  "duree": 4.6,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c63bd23e": {
+  "qui": "lola",
+  "texte": "Papa dit qu’il faudrait un tricératops, avec de grandes cornes… Mais c’est toi, ça ! Tu veux le pousser ?",
+  "fichier": "c63bd23e.mp3",
+  "sim": 0.95,
+  "entendu": "Papa dit qu'il faudrait un tricératope avec de grandes cornes, mais c'est toi, ça ! Tu veux le pousser ?",
+  "duree": 6.66,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "40ec1a70": {
+  "qui": "capitaine",
+  "texte": "L’atelier du vieux phare ! Je croyais la trappe rouillée. Va voir, petit !",
+  "fichier": "40ec1a70.mp3",
+  "sim": 1.0,
+  "entendu": "L'atelier du vieux phare. Je croyais la trappe rouillée. Va voir, petit.",
+  "duree": 6.12,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "cbd7da39": {
+  "qui": "lola",
+  "texte": "Viens voir derrière le moulin ! Un gros rocher bouche le sentier de la cascade.",
+  "fichier": "cbd7da39.mp3",
+  "sim": 1.0,
+  "entendu": "Viens voir derrière le moulin.  Un gros rocher bouche le sentier de la cascade.",
+  "duree": 5.26,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ebb6a8f7": {
+  "qui": "lola",
+  "texte": "Tu as trouvé la cascade ! Je vais le dire à Papa !",
+  "fichier": "ebb6a8f7.mp3",
+  "sim": 0.91,
+  "entendu": "Tu as trouvé la casquette. Je vais le dire à papa.",
+  "duree": 3.38,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e514cc0b": {
+  "qui": "plume",
+  "texte": "Tiens, une drôle de machine ! Toutes ses lampes sont éteintes.",
+  "fichier": "e514cc0b.mp3",
+  "sim": 0.8,
+  "entendu": "Tiens, une drôle de machine, toutes ces lampes sont étentes.",
+  "duree": 4.0,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ef1e0bc3": {
+  "qui": "plume",
+  "texte": "Oh, de petites traces ! Elles filent sous les fougères…",
+  "fichier": "ef1e0bc3.mp3",
+  "sim": 0.89,
+  "entendu": "Oh, des petites traces ! Elles filent sous les fougères !",
+  "duree": 3.24,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4ee13039": {
+  "qui": "lola",
+  "texte": "Papa dit qu’il faudrait un tricératops, avec de grandes cornes… Un jour, peut-être !",
+  "fichier": "4ee13039.mp3",
+  "sim": 0.93,
+  "entendu": "Papa dit qu'il faudrait un tricératope, avec de grandes cornes, un jour peut-être.",
+  "duree": 5.22,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
  }
 }

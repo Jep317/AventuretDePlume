@@ -286,6 +286,12 @@ SONDE=/tmp/sonde CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-tournee.cj
 node outils/sonde-bilan.cjs /tmp/sonde --md /tmp/sonde.md        # la liste ; code 1 s'il reste une grosse traversée
 npx tsx outils/sonde-essai.ts                                  # l'essai de la géométrie de la sonde (sans navigateur)
 ```
+
+`SONDE_PART=0.4` : la sonde ne prend que 40 % du temps. Elle relit moins d'images, mais les longs robots (la nuit,
+« Là-haut », le courrier) gardent leur allure et vont au bout. Une traversée d'une seule image peut alors lui échapper.
+
+Un robot ne mesure un écran qu'une fois ses animations finies (`getAnimations`, outils/fin-journee-robot.cjs) : un dessin
+agrandi un instant pendant qu'il se colle faisait dire, de temps en temps, que le carnet débordait.
 À la main : `#sonde` dans l'adresse d'une page, puis `sonde.rapport()` dans la console. Chaque ligne dit qui (et
 l'os le plus enfoncé : la main, la cuisse), dans quoi (l'id du meuble, ou `decor` pour la pièce), la profondeur, le
 nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (monde).
@@ -347,6 +353,13 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   `ecarter(points, moi, gens)` pousse un trajet, but compris, hors du tour de ceux qui sont là. La tournée s'en sert pour
   tous les trajets de Plume ; une page qui fait marcher quelqu'un vers quelqu'un fait de même.
 - *Ce qui reste voulu* : assis côte à côte, un câlin, un objet porté à deux. Regarder l'image avant de corriger.
+- quand l'un monte à bord (ou passe une porte) là où un autre attend, l'autre s'écarte D'ABORD, puis l'on passe (`embarquer`,
+  src/bateau.ts) ; deux places voisines d'une fiche (`o.place`) se comptent avec `recul` aussi (carrefour des grottes).
+  Les passages des mascottes se mesurent : `SONDE=dossier ECARTS=1 HEROS=rubis node outils/jouer-passages.cjs horloge`.
+- *Le pont et le radeau (23/12).* Les trajets de Plume sur la rive passent par `ecarter`. Là où la place manque, on règle
+  la scène, pas la distance : sur le passage du pont, une personne descend pour laisser passer l'autre, et Plume garde ses
+  ailes (`vie.retenue`, 0 pour « battre » : le petit saut la lit aussi) ; un porteur choisit son côté par `par` (dernier
+  point : de ce côté-là il pose), et un tas qu'on remplit depuis la berge commence par le bord le plus loin.
 
 **Bilan de la nuit du 22/12** (base ★ w4beqs 3a3bf2a, 17 robots ; grottes et bateau exclus, leurs robots échouent déjà
 sans la sonde). Avant : 118 grosses dont 93 vues. Après : 112 grosses dont 32 vues (la nuit compte désormais ses
@@ -2003,6 +2016,11 @@ Jérémie voyait Plume et Margot cogner la porte de la poste, et la main de Plum
 - `src/deux-mains.ts` : tenir un objet léger qui passe de main en main. L'objet suit SON chemin ; après `vivre()`, chaque main va à lui (`mainVers` : un point, une paume, des doigts ; `mainAuCote` : le côté d'un objet rond). Une main ne lâche une prise qu'une fois arrivée à la suivante. Lourd et à deux prises : porter.ts.
 - Leçons : (1) un objet qu'on sort sort DROIT, le corps se redresse d'abord, puis l'objet vient devant lui, loin du visage ; (2) coiffer quelqu'un : lever plus haut que la tête au large de son propre museau, l'autre vient dessous, puis descendre ; (3) ces passages se MESURENT : `tournee.casquette()` dit de combien elle entre dans une tête, jouer-tournee.cjs refuse plus d'1 cm ; (4) pendant une scène à deux, `ecoute` vrai pour qu'aucun coup d'œil ne parte ailleurs ; (5) échanger deux modèles (tenu, porté) : charger le second AVANT d'ôter le premier, sinon il disparaît un instant.
 - Un objet porté (pièce du vestiaire, peau) se montre seul en reprenant sa géométrie ; dans la page, les modèles sont allégés (quantifiés), et la mise à l'échelle des sommets passe dans l'os qui les porte : appliquer os.matrixWorld × boneInverse × bindMatrix, sinon l'objet sort cinq fois trop grand (src/tournee.ts, casquetteLibre).
+
+Sa place devant le tiroir (`placeDuTiroir`) est mesurée, pas devinée : avec le coin du casier d'un côté et le comptoir
+de l'autre, on a posé Plume en 16 endroits et 3 directions et lu la sonde à chaque fois (une minute), au lieu de corriger
+la scène à tâtons. À refaire ainsi dès qu'un personnage agit entre deux meubles. Et un trajet de longueur nulle lui fait
+faire un tour sur elle-même : ne pas le jouer si elle est déjà à sa place.
 
 ### Relances au grenier et morceau tenu lisible (22/12)
 - `attendreToucherRelance(touchables, relances)` (pont.ts) : tant que rien n'est touché, chaque relance est dite après son délai de silence ; tout toucher (une farce comprise) remet le compte à zéro ; jamais sur une parole ; rien qui brille. Premier usage : grenier (Lola puis Plume avant de ramasser, Lola quand un morceau est tenu). À rendre commun (navigation.ts) le jour où un deuxième tableau en a besoin.
@@ -4228,3 +4246,15 @@ dialogues ». Tout est dans le commun (`src/passer.ts`, branché par `src/voix.t
   l'enfant a déjà agi.
 - *Règle* : toute réplique qui dit quoi faire porte `consigne`, sinon elle se perd quand on la coupe.
 - *Robot* : `node outils/jouer-couper.cjs <page> [--doigt]` (dans le lien, avec les voix enregistrées).
+
+*Un seul toucher coupe ET agit* (Jérémie, 23/12 : « je peux directement cliquer sur la clé, ça coupe le dialogue et ça passe à la suite »).
+
+- *L'élan* : couper une réplique saute aussi celles qui la suivent de près (`ELAN`, 1,2 s de la page), jusqu'à ce que l'enfant ait la
+  main. Une mise en scène plus longue entre deux répliques, et c'est une autre scène : elle se dit. Le `dire` d'une page demande
+  `voix.saute(…)` juste après avoir écrit sa bulle.
+- *Le toucher gardé* : ce que visait ce toucher (son rayon, pris de là où était la caméra) est refait dès que la page ouvre ce qui se touche.
+  `Navigation.montrer` le fait seule, si la page a donné `nav.prendre` ; une page sans Navigation appelle `donnerLaMain(essai)` (le tri).
+  Un chemin qui s'en va ne compte que s'il est seul ouvert : on touche souvent le sol pour couper, sans vouloir partir.
+- *Rien de perdu* : s'il ne visait rien d'utile, la dernière réplique sautée (elle dit quoi faire) se dit pendant qu'il a déjà la main.
+- *Le moteur n'a plus que des paroles avant un geste* : elles se disent toutes pendant que l'enfant a la main (`src/la-main.ts`).
+- *Robots* : `jouer-passages.cjs … --pendant` (le bon objet touché pendant « relis bien ») ; `jouer-sauter.cjs` (un toucher, puis ce qui se dit).

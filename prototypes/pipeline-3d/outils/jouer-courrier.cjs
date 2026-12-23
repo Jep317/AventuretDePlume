@@ -45,6 +45,7 @@ const route = (de, a) => {
   const s = require('./serveur.cjs').servir(lien)
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const p = await (await b.newContext({ viewport: { width, height } })).newPage()
+  await require('./sonde.cjs')(p, 'courrier')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   const verif = (c, m) => { if (!c) throw new Error(m) }

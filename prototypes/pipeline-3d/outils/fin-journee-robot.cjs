@@ -7,13 +7,17 @@ const GEMMES = { tournee: 10, nuit: 15, 'la-haut': 20 }
 const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi}${plus === undefined ? '' : ' : ' + JSON.stringify(plus)}`) }
 const bourse = (f) => f.evaluate(() => JSON.parse(localStorage.getItem('plume.aventure.annexes.essai') ?? '{"gemmes":30}').gemmes)
 /** Ce qui dépasse de l'écran, ou s'écrit trop petit. */
-const defauts = (f) => f.evaluate(() => [...document.querySelectorAll('.fin-journee :is(.fj-parole, .fj-bourse, .fj-coffre, .fj-carnet, .fj-case p, .fj-casquette, .fj-continuer)')].flatMap((e) => {
+const defauts = (f) => f.evaluate(async () => {
+  // Les dessins qui se collent (agrandis un instant, fj-colle) dépassent leur place : on juge l'écran posé.
+  await Promise.all((document.querySelector('.fin-journee')?.getAnimations({ subtree: true }) ?? []).filter((a) => a.effect.getComputedTiming().endTime < 1e5).map((a) => a.finished.catch(() => {})))
+  return [...document.querySelectorAll('.fin-journee :is(.fj-parole, .fj-bourse, .fj-coffre, .fj-carnet, .fj-case p, .fj-casquette, .fj-continuer)')].flatMap((e) => {
   const r = e.getBoundingClientRect(), n = e.className || e.textContent, t = parseFloat(getComputedStyle(e).fontSize), l = []
   if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) l.push(`${n} sort de l'écran`)
   if (e.scrollWidth > e.clientWidth + 2) l.push(`${n} déborde`)
   if (e.matches('p, .fj-bourse, .fj-continuer') && t < (e.matches('.fj-parole') ? 28 : 22) && innerWidth > 700) l.push(`${n} : ${t} points`)
   return l
-}))
+  })
+})
 async function passerLaFin(f, jour, photo = async () => {}) {
   const etape = (e, t = 120000) => f.waitForFunction((x) => document.querySelector('.fin-journee')?.dataset.etape === x, e, { timeout: t })
   const continuer = async (nom) => {

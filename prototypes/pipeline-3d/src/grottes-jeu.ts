@@ -226,6 +226,7 @@ async function dire(qui: string, texte: string, geste?: string, consigne = false
   if (voix.occupee && !(await voix.place())) return
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
   const g = gens.get(qui)
   if (g && !g.vie.occupe()) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
   await voix.dire(qui, texte, { consigne })
@@ -556,7 +557,7 @@ async function finDeLEcho(): Promise<void> {
   if (!CRISTAUX_DIRECT) await leBrasero()
   sensCam = null
   const fin = aZ(-10.2)
-  await Promise.all([sautiller(mamie, leLong('entree', 0.83, fin + 0.01, -0.1, 6), 0.3), sautiller(plume, leLong('entree', 0.77, fin - 0.05, 0.05, 6), 0.3)])
+  await Promise.all([sautiller(mamie, leLong('entree', 0.83, fin + 0.01, -0.4, 6), 0.3), sautiller(plume, leLong('entree', 0.77, fin - 0.05, 0.2, 6), 0.3)])
   suivre = false
 }
 // ─── D2 bis : le brasero froid et la salle peinte (le passage de Pistache) ───────────────────────────────────────
@@ -794,7 +795,7 @@ async function laGalerie(): Promise<void> {
   // On entre ensemble dans la bouche, puis le noir.
   const pl = place('bouche', 'plume')
   void voir('bouche', 1.4)
-  await Promise.all([sautiller(plume, [pl.p, auSol(0.12, -1.8), auSol(0.08, -2.1), auSol(0.05, -2.7)], 0.3), sautiller(mamie, [auSol(-0.25, -1.8), auSol(-0.2, -2.1), auSol(-0.1, -3.1)], 0.3)])
+  await Promise.all([sautiller(plume, [pl.p, auSol(0.12, -1.8), auSol(0.1, -2.1), auSol(0.15, -2.6)], 0.3), sautiller(mamie, [auSol(-0.25, -1.8), auSol(-0.2, -2.1), auSol(-0.2, -3.25)], 0.3)])
   await fondu(1)
   arriver('grottes.galerie')
   ambiance('grottes.galerie')
@@ -915,6 +916,7 @@ canvas.addEventListener('pointermove', (e) => {
   canvas.style.cursor = n || f || d || ecouter ? 'pointer' : c ? 'grab' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); entree.farces.survoler(null); canvas.style.cursor = '' })
+nav.prendre = (t) => { if (pret && touche) touche(t) }      // touchée pendant qu'on parlait encore (src/passer.ts)
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)

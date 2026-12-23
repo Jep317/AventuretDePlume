@@ -2,6 +2,7 @@
 // qu'on tourne au doigt, et la façon de poser les images peintes par l'atelier sur les peaux.
 // Né au deuxième tableau (le tri au casier) : la poste et le tri l'avaient chacun en double.
 // La lumière et la caméra restent au jeu ; tout ce qui a une forme vient de l'atelier.
+import { preterCamera } from './rayon-garde'
 import {
   AmbientLight, CircleGeometry, Color, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial,
   PCFShadowMap, PCFSoftShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Texture, WebGLRenderer,
@@ -82,6 +83,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   const monde = new Scene()
   monde.background = new Color('#E9D9BE')
   const camera = new PerspectiveCamera(32, 2, 0.1, 40)
+  preterCamera(camera, canvas)
   const orbit = new OrbitControls(camera, canvas)
   orbit.enablePan = false
   orbit.maxPolarAngle = 1.5

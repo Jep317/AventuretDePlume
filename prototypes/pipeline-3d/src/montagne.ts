@@ -17,6 +17,7 @@
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
 // nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot),
 // #annexe=etoiles|panneaux|panneaux-observatoire|pelotes (un jeu annexe tout de suite), #ravin, #piste (les passages de Caramel et de Roussette), #sans-annexes (aucun habitant ne propose de jeu).
+import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
@@ -56,7 +57,7 @@ import { Cadres, type Scene } from './pilote'
 import { DEJA_DONNEE, PLUS_HAUT } from './poteau.textes'
 import { octets } from './rendu'
 import { remplirSacoche } from './sacoche'
-import { signalerAgi } from './passer'
+import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Voix } from './voix'
 import './jouer.css'
 import './nuit.css'
@@ -189,6 +190,7 @@ async function dire(qui: string, texte: string, consigne = false): Promise<void>
   $('#qui').textContent = nomDe(qui) + ' : '
   $('#dit').textContent = texte
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, consigne)) { $('#bulle').hidden = true; return }      // l'enfant est passé à la suite
   scene?.parle?.(qui)
   await voix.dire(qui, texte, { consigne })
   await attendre(0.3)
@@ -244,6 +246,7 @@ async function temps(montre: string): Promise<void> {
   $('#recit').hidden = true
 }
 /** `image` : ce qui se touche dans l'image et vaut un choix (rend l'id touché) ; le premier des deux gagne. */
+preterOuverture(() => !$('#choix').hidden)
 function choisir(options: { id: string; bouton: string }[], image?: () => Promise<string>): Promise<string> {
   return new Promise((rendre) => {
     const ok = (id: string) => { signalerAgi(); $('#choix').hidden = true; if (image) scene?.cesser?.(); rendre(id) }
@@ -260,6 +263,7 @@ function choisir(options: { id: string; bouton: string }[], image?: () => Promis
       boite.append(b)
     }
     boite.hidden = false
+    donnerLaMain()
   })
 }
 /** La sacoche : ce qu'on peut donner ici (les lettres de là-haut, la pomme de Lucie), quand le moteur le propose. */
@@ -305,8 +309,8 @@ async function geste(m: Moment, g: Geste): Promise<void> {
   if (o.montre) await temps(o.montre)
 }
 /** Joue ce que le moteur déroule, jusqu'à ce qu'il attende l'enfant (un choix) ou plus rien. */
-/** Après ce pas, le moteur attend-il l'enfant (un geste, un choix) ? La réplique se dit alors pendant qu'il a la main. */
-const laMain = () => { const t = waiting(H, step(H, etat, ctx), ctx)?.pas.t; return t === 'geste' || t === 'choix' }
+/** Plus que des paroles avant que le moteur attende l'enfant ? Elles se disent pendant qu'il a la main (src/la-main.ts). */
+const laMain = () => mainApres(H, etat, ctx)
 async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)

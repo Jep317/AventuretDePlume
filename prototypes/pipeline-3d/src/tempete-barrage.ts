@@ -12,6 +12,7 @@
 //     (`tempete_eboulis`, voie A) ou le barrage plus bas et ses fagots échoués en aval (`tempete_epaves`).
 // Le temps qu'il fait vient de la météo commune (src/meteo.ts, lot TA : « tempete » la nuit, « matin » le lendemain), la
 // lanterne de Plume de src/lanterne.ts. Ce qui décide (voie, issue, où va Plume) est au moteur (TM) et à la page jouable (TJ).
+import './andika'
 import { Box3, BoxGeometry, Color, Fog, Mesh, MeshBasicMaterial, Quaternion, Raycaster, Vector2, Vector3, type DirectionalLight } from 'three'
 import { CHANTIER, CRUE, HUTTE } from './barrage'
 import { Camera } from './camera'

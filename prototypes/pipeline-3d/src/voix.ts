@@ -17,7 +17,7 @@
 
 import { HEROS, ROLE } from './heros'
 import { pourHeros } from './heros-textes'
-import { brancherVoix, rappeler, TENUE, TENUE_CONSIGNE } from './passer'
+import { brancherVoix, ELAN, rappeler, TENUE, TENUE_CONSIGNE } from './passer'
 
 /** La hauteur de la voix de chaque mascotte : l'enregistrement de Plume joué plus vite (aigu) ou plus lentement (grave). */
 const VOIX_HEROS: Record<string, number> = { pistache: 0.93, boulon: 0.9, gribouille: 0.85, roussette: 1.05, rubis: 1.16, caramel: 1.09, paillette: 1.02 }
@@ -143,12 +143,13 @@ export class Voix {
    * Dit une réplique, après celles déjà en file ; la promesse est tenue quand elle est finie.
    * `consigne` : elle se réentendra au bouton haut-parleur.
    */
-  dire(qui: string, texte: string, o: { lireEnsemble?: boolean; consigne?: boolean; bulle?: string[] } = {}): Promise<void> {
+  dire(qui: string, texte: string, o: { lireEnsemble?: boolean; consigne?: boolean; bulle?: string[]; redite?: boolean } = {}): Promise<void> {
     // Ce qui est écrit dans la bulle à l'appel (le nom, la phrase de la mascotte qui joue) : pour garder une consigne coupée.
     const bulle = o.bulle ?? ['#qui', '#dit'].map((x) => document.querySelector(x)?.textContent ?? '')
     if (o.consigne) this.consigne = { qui, texte, bulle }
+    if (!o.lireEnsemble && !o.redite && this.saute(qui, texte, o.consigne, bulle)) return Promise.resolve()
     const g = this.generation
-    this.file = this.file.then(() => (g === this.generation ? this.direLigne(qui, texte, !!o.lireEnsemble, !!o.consigne, bulle) : undefined))
+    this.file = this.file.then(() => (g === this.generation ? this.direLigne(qui, texte, !!o.lireEnsemble, !!o.consigne, bulle, !!o.redite) : undefined))
     return this.file
   }
 
@@ -162,14 +163,59 @@ export class Voix {
 
   // ─── Passer à la suite (src/passer.ts) ───
   private aCouper: Ligne | null = null   // touchée trop tôt : finie dès que sa tenue est passée
-  /** L'enfant touche l'image : la réplique en cours finit, la suivante de la file part. */
-  passer(): void {
+  /** L'élan : l'heure (de la page) du dernier dialogue sauté ; tant que d'autres suivent de près, ils le sont aussi. */
+  private elan = -Infinity
+  private enMain = false                // ce toucher-là a été fait alors que l'enfant avait déjà la main
+  private sautee: { qui: string; texte: string; bulle: string[]; quand: number } | null = null   // ce qui a été sauté sans être entendu
+  /** L'enfant touche l'image : la réplique en cours finit, et celles qui la suivent sont sautées jusqu'à ce qu'il ait la main. */
+  passer(main: boolean): boolean {
     const l = this.ligne
-    if (!l || l.lireEnsemble) return
+    if (!l) {
+      // Entre deux répliques : pareil.
+      if (main || performance.now() / 1000 - this.tue > 0.6) return false
+      this.elan = this.horloge
+      this.enMain = false
+      return true
+    }
+    if (l.lireEnsemble) return false
     const age = performance.now() / 1000 - l.debut
-    if (age < TENUE) return
-    if (l.consigne && age < TENUE_CONSIGNE) { this.aCouper = l; return }
+    if (age < TENUE) return false
+    if (main && l.consigne && age < TENUE_CONSIGNE) { this.aCouper = l; return false }
+    this.elan = this.horloge
+    this.enMain = main
+    if (!main && age < TENUE_CONSIGNE) this.sautee = { qui: l.qui, texte: l.texte, bulle: l.bulle, quand: this.horloge }
     this.finirLigne()
+    return true
+  }
+  /** Cette réplique est-elle sautée (l'enfant vient de couper celle d'avant) ? À demander par le `dire` d'une page, une
+   *  fois sa bulle écrite (elle la retire aussitôt) ; `dire` le demande aussi. */
+  saute(qui: string, texte: string, consigne = false, bulle = ['#qui', '#dit'].map((x) => document.querySelector(x)?.textContent ?? '')): boolean {
+    if (this.horloge - this.elan > ELAN) return false
+    // Il a déjà la main : la consigne ne vient pas après ce qu'il peut faire, elle se dit.
+    if (consigne && this.enMain) { this.elan = -Infinity; return false }
+    this.elan = this.horloge
+    this.tue = performance.now() / 1000
+    this.sautee = { qui, texte, bulle, quand: this.horloge }
+    if (consigne) {
+      this.consigne = this.rappelle = this.sautee
+      setTimeout(() => this.montrerRappel(), 400)
+    }
+    return true
+  }
+  /** L'enfant a la main (src/passer.ts, donnerLaMain) : ce qu'il a sauté sans l'entendre (la dernière réplique dit quoi
+   *  faire) reste écrit et se dit maintenant, sans le faire attendre ; sauf si son toucher vaut réponse. */
+  main(fait: boolean): void {
+    const c = this.sautee
+    this.elan = -Infinity
+    this.sautee = null
+    if (fait || !c || this.horloge - c.quand > 6) return
+    const n = this.actes
+    setTimeout(() => {
+      if (n !== this.actes || this.ligne || this.enLibre) return
+      this.rappelle = c
+      this.montrerRappel()
+      this.libre(this.dire(c.qui, c.texte, { consigne: true, bulle: c.bulle, redite: true }))
+    }, 450)
   }
   private finirLigne(): void {
     const l = this.ligne
@@ -183,13 +229,15 @@ export class Voix {
    *  attendait derrière elle est oublié, et la consigne gardée à l'écran s'en va. */
   agi(): void {
     this.actes++
+    this.elan = -Infinity
+    this.sautee = null
     if (this.enLibre && this.ligne && !this.ligne.lireEnsemble) this.finirLigne()
     this.oublier()
   }
   private oublier(): void { this.rappelle = null; rappeler(null) }
   private montrerRappel(): void {
     const c = this.rappelle
-    if (c && !this.ligne) rappeler(c.bulle[0], c.bulle[1], () => { if (!this.ligne) void this.dire(c.qui, c.texte, { consigne: true, bulle: c.bulle }) })
+    if (c && !this.ligne) rappeler(c.bulle[0], c.bulle[1], () => { if (!this.ligne) void this.dire(c.qui, c.texte, { consigne: true, bulle: c.bulle, redite: true }) })
   }
 
   /** Une réplique que l'enfant n'a pas à attendre : il a la main pendant qu'elle est dite (`p` : le `dire` de la page). */
@@ -210,6 +258,8 @@ export class Voix {
   /** Coupe la voix et vide la file (la réplique en cours est tenue tout de suite). */
   couper(): void {
     this.generation++
+    this.elan = -Infinity
+    this.sautee = null
     this.file = Promise.resolve()
     this.oublier()
     const l = this.ligne
@@ -229,13 +279,14 @@ export class Voix {
   }
 
   /** Une réplique, de son appel à sa fin (dite, ou coupée). */
-  private async direLigne(qui: string, texte: string, lireEnsemble: boolean, consigne: boolean, bulle: string[]): Promise<void> {
+  private async direLigne(qui: string, texte: string, lireEnsemble: boolean, consigne: boolean, bulle: string[], redite = false): Promise<void> {
     const debut = performance.now() / 1000
     // Une autre scène parle : la consigne coupée n'a plus cours (une réplique qui suit de près est la même scène).
-    if (this.rappelle && (debut - this.tue > 1.5 || consigne)) this.oublier()
+    if (this.rappelle && !redite && (debut - this.tue > 1.5 || consigne)) this.oublier()
     const l: Ligne = { qui, texte, debut, consigne, lireEnsemble, coupee: false, tenir: () => {}, bulle }
     const coupee = new Promise<void>((ok) => (l.tenir = ok))
     this.ligne = l
+    if (!redite) this.sautee = null       // une réplique entendue : ce qui avait été sauté avant n'est plus le dernier mot
     await Promise.race([this.direMaintenant(l), coupee])
     if (this.ligne === l) this.ligne = null
     this.tue = performance.now() / 1000

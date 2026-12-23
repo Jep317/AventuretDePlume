@@ -321,7 +321,7 @@ export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[
   if (vol) vie.ailes = NATUREL.vol && !vie.equipement && vol.phase === null && vol.pose === 1 ? vol.ailes : 0
   else if (vie.ailes > 0.001) { vie.ailes = Math.max(0, vie.ailes - vie.pas / 0.55); plus.push({ nom: 'battre', t: 0.333, poids: vie.ailes * vie.ailes * (3 - 2 * vie.ailes) / 0.65 * 0.6 }) }
   // Un petit saut : les ailes s'écartent un instant pour l'équilibre (celui qui en a).
-  if (saut && saut.air > 0.001 && b.fiche.mouvements.some((m) => m.nom === 'battre')) plus.push({ nom: 'battre', t: 0.333, poids: 0.2 * saut.air * Math.sin(Math.PI * saut.u) })
+  if (saut && saut.air > 0.001 && b.fiche.mouvements.some((m) => m.nom === 'battre')) plus.push({ nom: 'battre', t: 0.333, poids: 0.2 * (vie.retenue.get('battre') ?? 1) * saut.air * Math.sin(Math.PI * saut.u) })
   b.mouvoir(o.t, vie.couches(plus), o.fond)
   if (o.fond) { /* dans l'eau : les jambes jouent le mouvement */ }
   else if (marche && marche.k > 0.001) marcher(b, marche)

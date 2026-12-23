@@ -7,6 +7,7 @@
 //   3. le voyage : d'abord le train vu de la berge, puis la fenêtre du wagon, puis l'arrivée ; toucher l'image le fait siffler.
 // Ouverte par une autre page (src/prendre-train.ts, `#cadre`) : elle lui rend la gare où l'on descend. Seule : la page d'essai.
 // Dans l'adresse : #depuis=, #ouvertes=a,b, #descendre=a,b, #pont=emporte|repare|pietons|sans, #vite, #muet.
+import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Color, DirectionalLight, Fog, Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { AVENTURE } from '../../../src/adventure/histoire'
@@ -211,13 +212,18 @@ const voix = new Voix({ reglages: { plume: { pitch: 1.1, rate: 1 }, hector: { pi
 const L = new LieuPilote({ R, cam, plume, lieu, sol, M: (id) => T.meubles.get(id), vues: {}, image, autres: { hector },
   choses: Object.fromEntries([0, 1, 2].map((i) => [`wagon.${i}`, { objets: [`wagon.${i}#wagon`] }])) })
 
+let bulles = 0
 async function dire(r: { qui: string; texte: string }, consigne = false): Promise<void> {
+  if (voix.occupee && !(await voix.place())) return
+  const moi = ++bulles
   $('#bulle').hidden = false
   $('#qui').textContent = r.qui === 'hector' ? 'Hector : ' : 'Plume : '
   $('#dit').textContent = r.texte
   noter(`${r.qui} : ${r.texte}`)
+  if (voix.saute(r.qui, r.texte, consigne)) { $('#bulle').hidden = true; return }      // l'enfant est passé à la suite
   L.parle = r.qui
   await voix.dire(r.qui, r.texte, { consigne })
+  if (moi !== bulles) return
   L.parle = null
   $('#bulle').hidden = true
 }
@@ -227,12 +233,13 @@ async function fondu(vers: 0 | 1): Promise<void> { noirVise = vers; await L.atte
 // ─── 1. Le billet ────────────────────────────────────────────────────────────────────────────────
 let attente: 'billet' | 'wagon' | 'voyage' | 'occupe' | 'fin' = 'occupe'
 let billet: Gare | null = null
+preterOuverture(() => !$('#guichet').hidden)
 const DESCENTES: Record<Gare, string> = { mirabou: '🏡 Descendre au village pour ce soir', moulin: '👣 Descendre ici', 'rive-est': '👣 Descendre ici' }
 /** L'enfant choisit un billet (rien que le mot), ou descend : rend la gare du billet, ou null. */
 function auGuichet(premiere: boolean): Promise<Gare | null> {
   attente = 'billet'
   return new Promise((ok) => {
-    const finir = (g: Gare | null) => { $('#guichet').hidden = true; attente = 'occupe'; ok(g) }
+    const finir = (g: Gare | null) => { signalerAgi(); $('#guichet').hidden = true; attente = 'occupe'; ok(g) }
     $('#billets').replaceChildren(...GARES.filter((g) => g.id !== ici && OUVERTES.includes(g.id)).map((g) => {
       const b = document.createElement('button')
       b.className = 'billet'
@@ -250,6 +257,7 @@ function auGuichet(premiere: boolean): Promise<Gare | null> {
       return b
     }))
     $('#guichet').hidden = false
+    donnerLaMain()
   })
 }
 /** Le billet en grand ; se referme au toucher (ou seul, la première fois). */
@@ -265,7 +273,7 @@ $('#mon-billet').onclick = () => { noter('billet relu'); void montrerBillet() }
 // ─── 2. Le bon wagon ─────────────────────────────────────────────────────────────────────────────
 async function trouverLeWagon(): Promise<number> {
   $('#mon-billet').hidden = false
-  await dire(REPLIQUES.wagon, true)
+  voix.libre(dire(REPLIQUES.wagon, true))
   for (;;) {
     attente = 'wagon'
     const p = L.toucher(['wagon.0', 'wagon.1', 'wagon.2'], false)
@@ -382,7 +390,7 @@ async function partie(): Promise<void> {
   cam.poser(vueLarge(ici))
   await fondu(0)
   void cam.aller(vueQuai(ici), 1.8 / VITE)
-  await dire(REPLIQUES.accueil, true)
+  voix.libre(dire(REPLIQUES.accueil, true))
   for (let premiere = true; ; premiere = false) {
     const g = await auGuichet(premiere)
     if (!g) return finir()
@@ -391,7 +399,7 @@ async function partie(): Promise<void> {
     await montrerBillet(true)
     await faireVenirLeTrain(g)
     await voyager(await trouverLeWagon(), g)
-    await dire(DESCENDRE.includes(ici) ? REPLIQUES.encore : REPLIQUES.escale, true)
+    voix.libre(dire(DESCENDRE.includes(ici) ? REPLIQUES.encore : REPLIQUES.escale, true))
   }
 }
 async function finir(): Promise<void> {
