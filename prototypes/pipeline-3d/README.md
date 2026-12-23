@@ -4468,3 +4468,12 @@ Demande de Jérémie : « il regarde les planches, mais il ne sait pas forcémen
 - **Un chemin passe à 60 cm du milieu d'un mur** : les ailes s'ouvrent à chaque petit saut (cabane du quai, 13 cm). Une chose
   qui vient au-dessus de la tête monte d'abord, puis se déplace : tout droit, elle traverse le visage (la dent de d8-3).
 - **Lancer le passage** : la partie entière du courrier dure plus d'une heure sous la sonde ; la partager avec `--mots`.
+
+## Une question écrite se dit toujours (23/12)
+
+Jérémie : « Ta tournée est finie, n'est pas dit par Barnabé ». La question était sautée avec la réplique d'avant (un toucher
+saute celles qui suivent de près), et muette au retour d'un petit jeu ou d'une partie reprise.
+
+- *Règle* : une réplique qui pose un choix se marque `consigne` et vient EN DERNIER dans son moment. Avant de rendre la main,
+  la page regarde si elle a vraiment été dite (`dernierDit`, tournee.ts) ; sinon elle la redit.
+- *Ne pas demander ce que le jeu sait* : tout est remis, `tournee-complete` félicite et enchaîne. La question reste s'il manque une lettre.

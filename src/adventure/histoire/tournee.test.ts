@@ -86,6 +86,21 @@ describe('tournée du village : les répliques V1 à V19', () => {
     expect(si).toContain('lettre-sous-le-banc')
     expect(si).toContain('lettre-des-caisses')
   })
+  it('tout est remis : Barnabé félicite sans rien demander ; s’il en manque une, il pose sa question', () => {
+    const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+    const tout = ['livrer.l1', 'livrer.l2', 'livrer.l3', 'livrer.l4', 'livrer.l5', 'remettre.l7', 'remettre.l8', 'remettre.recette']
+    const seJoue = (sans?: string) => {
+      const joues = Object.fromEntries([...tout.filter((m) => m !== sans), 'lettre-sous-le-banc', 'lettre-des-caisses'].map((m) => [m, 1]))
+      const e0 = start(H, newGame(H, 'owl', 7), ctx)
+      const e = { ...e0, lieu: 'village.poste', joues, enCours: null, journal: [...e0.journal, { ...e0.journal[0], evenements: tout.slice(0, 5).map(() => ({ id: 'lettre.livree' })) }] } as unknown as ReturnType<typeof newGame>
+      return ['tournee-finie', 'tournee-complete'].filter((m) => evalCondition(H, e, ctx, moment(m).si!))
+    }
+    expect(seJoue()).toEqual(['tournee-complete'])
+    for (const m of ['remettre.l8', 'remettre.recette']) expect(seJoue(m), m).toEqual(['tournee-finie'])
+    expect(moment('tournee-complete').pas.map((x) => x.t)).toEqual(['dit', 'effets'])
+    // La question est la dernière chose entendue avant les boutons.
+    expect(moment('tournee-finie').pas.at(-2)).toMatchObject({ t: 'dit', cle: 'V18c', consigne: true })
+  })
   it('trouver une lettre : Plume le dit (V4, V6, V13, V15, V16)', () => {
     const trouve = (id: string) => geste(id).issues.find((o) => !o.aide)?.dit
     expect([trouve('lettre-sous-le-banc'), trouve('lettre-du-tilleul'), trouve('lettre-de-la-fenetre'), trouve('lettre-des-caisses'), trouve('lettre-du-filet')].map((d) => [d?.qui, d?.cle])).toEqual([

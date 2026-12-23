@@ -204,6 +204,21 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   verif(Math.abs(vue.x) < 0.95 && Math.abs(vue.y) < 0.95, `T3 : Plume hors de l'image après la dernière lettre (${vue.x.toFixed(2)}, ${vue.y.toFixed(2)})`)
   await capture('t3-et-maintenant')
   console.log('T3 : Plume devant les boîtes sans les traverser, une réplique, Plume dans l’image : OK')
+  // « Ta tournée est finie ? » : la question se dit, deux boutons écrits (21/12) ; « Pas encore » ramène sur la place.
+  const questionDeBarnabe = async () => {
+    await toucher('village.place')
+    await toucher('village.poste')
+    e = await toucher('jouer:remettre.l7', 't6-barnabe')
+    verif(e.enCours === 'tournee-finie' && e.fiches.includes('option:pas-encore') && e.fiches.includes('option:fini'), `T6 : pas de question (${JSON.stringify(e)})`)
+    verif(e.journal.some((x) => x.includes('Barnabé : Alors, ta tournée est finie ?')), 'T6 : la question n’est pas dite')
+    await p.waitForSelector('#fin-tournee button[data-option="pas-encore"]', { state: 'visible', timeout: 5000 })
+    await capture('t6-tournee-pas-encore')
+    await p.click('#fin-tournee button[data-option="pas-encore"]')
+    // (La demande de Barnabé se dit pendant que l'enfant a déjà la main, src/passer.ts : `pret` peut revenir aussitôt.)
+    await p.waitForFunction(() => !window.tournee.etat().pret || window.tournee.etat().enCours !== 'tournee-finie', null, { timeout: 5000 })
+    e = await pret()
+    verif(e.lieu === 'village.place' && !e.joues.includes('fin-du-prologue'), 'T6 : « pas encore » ne ramène pas sur la place')
+  }
   // T4 : la boulangerie.
   await toucher('village.place')
   await toucher('village.boulangerie')
@@ -216,6 +231,9 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   await toucher('port.quai')
   e = await toucher('jouer:lettre-des-caisses', 't5-caisses')
   verif(e.sacoche.includes('lettre.l7'), 'T5 : pas de lettre entre les caisses')
+  // La poste avant le filet : il manque une lettre, Barnabé demande (T6, plus bas) ; « Pas encore », et on repart au port.
+  await questionDeBarnabe()
+  await toucher('port.quai')
   await toucher('port.bout-du-quai')
   // La vieille machine de Boulon cache un coin du filet : le doigt posé là prend quand même la lettre (Jérémie, 23/12).
   await pret()
@@ -229,26 +247,15 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   verif(e.sacoche.includes('lettre.l8'), 'T5 : pas de lettre dans le filet')
   e = await toucher('jouer:remettre.l8', 't5-capitaine')
   verif(e.sacoche.includes('corde'), 'T5 : pas de corde')
-  // T6 : la poste ; la lettre de sa sœur à Barnabé, puis la fin du prologue (le choix du soir dans l'image).
+  // T6 : la poste ; tout est remis : Barnabé félicite, sans question ni boutons, et la casquette suit (Jérémie, 23/12).
   await toucher('port.quai')
   await toucher('village.place')
-  await toucher('village.poste')
-  e = await toucher('jouer:remettre.l7', 't6-barnabe')
-  // « Ta tournée est finie ? » : deux boutons écrits (21/12). D'abord « Pas encore » (on ressort), puis on revient et « Oui ».
-  const bouton = async (id, nom) => {
-    e = await pret()
-    verif(e.enCours === 'tournee-finie' && e.fiches.includes('option:' + id), `T6 : pas de bouton « ${id} » (${JSON.stringify(e)})`)
-    await p.waitForSelector(`#fin-tournee button[data-option="${id}"]`, { state: 'visible', timeout: 5000 })
-    await capture(nom)
-    await p.click(`#fin-tournee button[data-option="${id}"]`)
-    // (La demande de Barnabé se dit pendant que l'enfant a déjà la main, src/passer.ts : `pret` peut revenir aussitôt.)
-    await p.waitForFunction(() => !window.tournee.etat().pret || window.tournee.etat().enCours !== 'tournee-finie', null, { timeout: 5000 })
-    return pret()
-  }
-  e = await bouton('pas-encore', 't6-tournee-pas-encore')
-  verif(e.lieu === 'village.place' && !e.joues.includes('fin-du-prologue'), 'T6 : « pas encore » ne ramène pas sur la place')
-  await toucher('village.poste')
-  e = await bouton('fini', 't6-tournee-finie')
+  e = await toucher('village.poste')
+  verif(e.journal.some((x) => x.startsWith('Barnabé : Toutes les lettres ?')), 'T6 : pas de félicitations')
+  verif(e.enCours === 'fin-du-prologue' || e.ouverts.includes('jouer:fin-du-prologue'), `T6 : la suite ne vient pas (${e.enCours})`)
+  verif(e.gens.join() === 'barnabe', 'T6 : Milo est resté pour la casquette : ' + e.gens)
+  verif(await p.$eval('#fin-tournee', (x) => x.hidden), 'T6 : la question est encore là')
+  verif(e.journal.filter((x) => x.includes('ta tournée est finie ?')).length === 1, 'T6 : Barnabé a redemandé')
   // La casquette : Barnabé demande d'ouvrir le tiroir du casier.
   verif(e.ouverts.includes('jouer:fin-du-prologue'), `T6 : pas de tiroir à ouvrir (brille : ${e.ouverts})`)
   e = await toucher('jouer:fin-du-prologue', 't6-casquette')

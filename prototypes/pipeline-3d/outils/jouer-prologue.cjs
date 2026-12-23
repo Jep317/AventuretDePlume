@@ -204,13 +204,9 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   await toucher('village.place')
   await toucher('village.poste')
   let e = await toucher('jouer:remettre.l7')
-  // « Ta tournée est finie ? » : le bouton écrit « Oui, c'est fini ! » (21/12).
-  verif(e.enCours === 'tournee-finie', `pas de question « tournée finie ? » (${e.enCours})`)
-  await f.waitForSelector('#fin-tournee button[data-option="fini"]', { state: 'visible', timeout: 5000 })
-  await capture('tournee-finie')
-  await f.$eval('#fin-tournee button[data-option="fini"]', (b) => b.click())
-  await f.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
-  e = await pret()
+  // Toutes les lettres sont remises : Barnabé félicite, sans demander « Ta tournée est finie ? » (Jérémie, 23/12).
+  verif(e.journal.some((x) => x.startsWith('Barnabé : Toutes les lettres ?')), 'pas de félicitations')
+  verif(await f.$eval('#fin-tournee', (x) => x.hidden), 'la question « tournée finie ? » est encore posée')
   verif(e.ouverts.includes('jouer:fin-du-prologue'), 'pas de tiroir à ouvrir (casquette)')
   e = await toucher('jouer:fin-du-prologue', 'tournee-casquette')
   verif(e.ouverts.includes('option:dormir'), 'pas de choix du soir')
