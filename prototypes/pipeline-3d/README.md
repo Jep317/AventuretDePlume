@@ -3179,7 +3179,9 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - Une phrase de direction trop vive (« Touche sa porte ! » criée, jugé par Jérémie le 23/12) : la refaire avec un `dit` sans
   point d'exclamation, une exagération basse (0,35 à 0,6) et une copie de reglages.json SANS `exag_plus`, `exag_mini` ni
   `cfg_fixe`, qui la remontent. Garder la prise dont la fin ne monte pas et n'est pas plus forte que le début, pas la plus
-  chantante.
+  chantante. Si la voix est vive de nature (Rubis), baisser l'exagération ne suffit pas : prendre pour intonation ses
+  phrases enregistrées les plus calmes et lentes (timbre d'origine), puis resserrer la hauteur et baisser la fin avec Praat
+  (PSOLA), légèrement. Scripts : `aventure/voix/outils/poser-le-ton/` du dossier partagé.
 - *Une voix par mascotte* (22/12, choisies par Jérémie) : ses sons sont dans `apercus/prologue/voix/<mascotte>/` avec leur
   propre `index.json`, chargé seulement quand elle joue. On y met ses phrases (clé « <mascotte>|texte ») et ce que les
   autres lui disent autrement qu'à Plume (clé « <qui>|texte ») ; `src/voix.ts` cherche là d'abord, puis dans `voix/`
