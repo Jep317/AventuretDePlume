@@ -3738,6 +3738,19 @@ Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la r
 - *Pour un nouveau lieu* : régler la vue sur ordinateur, poser les sorties et les farces dans cette vue, puis lancer son
   robot en `--taille 915x412` avec l'espion. Les mots à lire de près : lot CR1 (`choix-de-pres.ts`).
 
+### La caméra fixe (23/12, Jérémie : « trop compliqué pour un enfant […] verrouiller la caméra pour l'instant »)
+- L'enfant ne tourne plus la vue, ni au doigt, ni à la souris, ni à la molette. Le jeu la déplace toujours lui-même (suivre
+  Plume, s'approcher, changer de vue), et les flèches écrites (◀ ▶ dans la rue) restent.
+- **Pour la rendre** : `CAMERA_FIXE = false` dans `src/rendu.ts`. Pour un seul essai : `#camera=libre` dans l'adresse. Une
+  page d'atelier ou de décor, et le vestiaire (on y tourne la mascotte pour voir son dos), l'écrit : `<html data-camera="libre">`.
+  On coupe `enableRotate` et `enableZoom`, pas `enabled` : les gestes tenus (corde, aiguilles) s'en servent.
+- **Ce que cela impose** : tout ce qui se touche doit être dans l'image, ou à un bouton écrit de là. L'espion des cadrages
+  (`ESPION_REPOS=1`) le dit maintenant à toutes les tailles d'écran, avec ce qu'un bouton cache. Les vues de près (« ◀ Revenir »)
+  y sont signalées à tort : regarder l'image. Un CHEMIN hors du cadre garde son rond au bord de l'écran (navigation.ts).
+- Trouvé ainsi : deux des cinq boîtes de la rue étaient hors du plan large, sans flèche tant qu'aucune lettre n'était
+  choisie ; et, une lettre en main, rien ne ramenait au plan large, d'où l'on repart vers la place (« ◀ Voir toute la rue »).
+- Robot : `node outils/jouer-camera-fixe.cjs [--doigt]` (tirée, elle ne bouge pas ; libre, elle bouge).
+
 ### L'ambiance sonore et la musique (22/12, Jérémie : « des scènes avec des grands silences »)
 
 Né sur la traversée et le port ; étendu le même jour à tous les lieux après son avis (« la musique du port c'est bien aussi »). Le mélangeur est dans `src/ambiance.ts`, une page n'écrit que ce qu'elle veut entendre :

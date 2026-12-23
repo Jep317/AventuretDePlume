@@ -770,7 +770,8 @@ function montrerTout(): void {
   nav.montrer({ ...ici0, touchables: [...o.plus, ...ici0.touchables] }, o.vers, objetIci)
   // Une lettre en main dans la rue : on voit les boîtes de près pour lire les noms ; sinon le plan large.
   // (Le courrier : le plan large d'abord, on peut repartir vers la place ; les flèches mènent près des gens.)
-  if (ici0.pres && choisie && !COURRIER) longer(presX ?? plume.racine.position.x)
+  // « Voir toute la rue » le demande aussi, une lettre en main : c'est de là qu'on repart vers la place.
+  if (ici0.pres && choisie && !COURRIER && !largeVoulu) longer(presX ?? plume.racine.position.x)
   else if (presX !== null) { presX = null; void cam.aller(ici0.vue, 0.9).then(() => { if (presX === null && pret) voirTout() }) }
   else voirTout()
   flechesDuPanier()
@@ -807,6 +808,7 @@ async function lireBoite(n: number, c: string): Promise<Touchable | null> {
   const texte = CASES.find((x) => x.id === c)?.etiquette ?? ''
   noter(`lit de près la boîte « ${c} »`)
   lue = c
+  boutonLarge.hidden = true                 // de près, c'est « Revenir » qui ramène
   $('#ecrit').hidden = !texte
   await lecture.approcher(decor!.T.meubles.get(`boite.${c}`)!, 'nom', texte, STYLE_BOITE)
   encore(n)
@@ -2014,8 +2016,11 @@ function majMotDoux(): void {
 
 // ─── Voir de près en longeant le lieu (la rue : lire les noms des boîtes aux lettres) ──────────────────────────
 let presX: number | null = null
+/** « Voir toute la rue » touché : le plan large reste jusqu'à une flèche, une autre lettre ou un autre lieu. */
+let largeVoulu = false
 function longer(x: number): void {
   const p = ici.pres!
+  largeVoulu = false
   presX = Math.min(p.a, Math.max(p.de, x))
   const v = p.vue
   void cam.aller([presX + v[0], v[1], v[2], presX + v[3], v[4], v[5]], 0.8)
@@ -2023,10 +2028,11 @@ function longer(x: number): void {
   $<HTMLButtonElement>('#longer-d').disabled = presX >= p.a - 0.01
 }
 // Une gourmandise à offrir : du plan large, les flèches mènent aussi près des habitants (sur un téléphone, ils sont
-// petits, et deux sont hors de l'image) ; un bouton ramène au plan large.
+// petits, et deux sont hors de l'image) ; un bouton ramène au plan large. Pareil dès qu'une boîte peut se lire : deux des
+// cinq sont hors du plan large, et l'enfant ne peut plus tourner la caméra pour les trouver (caméra fixe, 23/12).
 const boutonLarge = $<HTMLButtonElement>('#large')
 function flechesDuPanier(): void {
-  const offre = !!ici.pres && (COURRIER ? !!choisie : !choisie && panier().length > 0)
+  const offre = !!ici.pres && (nav.ouverts.some((t) => t.vers.startsWith('lire:')) || (COURRIER ? !!choisie : !choisie && panier().length > 0))
   $('#longer-g').hidden = $('#longer-d').hidden = presX === null && !offre
   if (presX === null) $<HTMLButtonElement>('#longer-g').disabled = $<HTMLButtonElement>('#longer-d').disabled = false
   boutonLarge.hidden = !(offre && presX !== null)
@@ -2034,7 +2040,7 @@ function flechesDuPanier(): void {
 const glisser = (sens: number) => { if (presX !== null) longer(presX + sens * 2.3); else if (pret && ici.pres) { longer(plume.racine.position.x); flechesDuPanier() } }
 $('#longer-g').onclick = () => glisser(-1)
 $('#longer-d').onclick = () => glisser(1)
-boutonLarge.onclick = () => { if (pret) montrerTout() }
+boutonLarge.onclick = () => { if (pret) { largeVoulu = true; montrerTout() } }
 
 // ─── La sacoche (en haut à droite) : les lettres à donner ; on en choisit une, puis on touche à qui la donner ───────────
 const AUTRE_RIVE = Object.keys(RIVE_EST.ADRESSES)
@@ -2064,6 +2070,7 @@ function sacoche(): void {
   // Le nom sur l'enveloppe, en lettres attachées (les fiches ne l'écrivent que pour les lettres de la rue).
   remplirSacoche($('#sacoche'), etat.sacoche.filter((o) => o.startsWith('lettre') && !AUTRE_RIVE.includes(o)), choisie, (l) => textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte, (l) => {
     choisie = choisie === l ? null : l
+    largeVoulu = false
     if (pret) montrerTout()
     else sacoche()
     if (lue) majGlisser()
@@ -2173,6 +2180,7 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   reponseLa = lieu === 'village.poste' && !!courrierPourMoi()
   encore(n)
   presX = null
+  largeVoulu = false
   $('#longer-g').hidden = $('#longer-d').hidden = $('#large').hidden = true
   ambiance(d, decl)
   cam.libre = false
