@@ -5801,5 +5801,34 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "31444372": {
+  "qui": "pistache",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "31444372.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 1.18,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f04903e6": {
+  "qui": "barnabe",
+  "texte": "Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Pistache.",
+  "fichier": "f04903e6.mp3",
+  "sim": 0.95,
+  "entendu": "Toutes les lettres, toutes, mff. Même moi, j'en oubliais toujours une. Bravo Pistache !",
+  "duree": 6.12,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, étonné puis tendre"
+  }
  }
 }

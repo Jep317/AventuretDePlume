@@ -5888,5 +5888,34 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "a2e43c62": {
+  "qui": "caramel",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "a2e43c62.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 1.8,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9b92743a": {
+  "qui": "barnabe",
+  "texte": "Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Caramel.",
+  "fichier": "9b92743a.mp3",
+  "sim": 0.95,
+  "entendu": "Toutes les lettres, toutes, mff. Même moi, j'en oubliais toujours une. Bravo Caramel !",
+  "duree": 6.31,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, étonné puis tendre"
+  }
  }
 }

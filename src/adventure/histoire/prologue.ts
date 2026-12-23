@@ -95,6 +95,8 @@ const trouver = (id: string, lieu: string, sur: string, lettre: string, montre: 
 
 // Pour les indices du prologue (arrivées et relances).
 const LETTRES_DU_PROLOGUE = ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5', 'lettre.l7', 'lettre.l8', 'lettre-recette']
+/** Une lettre pour la rue de Mirabou dans la sacoche. */
+const LETTRES_DE_LA_RUE: Condition = { un: ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5'].map((l) => ({ possede: l })) }
 /** Les deux lettres de la rive est, que Barnabé donne à la fin du prologue (données avec le choix du soir : un effet ne
  *  passe jamais avant un geste). */
 const DEUX_LETTRES: Effet[] = [{ donner: 'lettre.gisele' }, { donner: 'lettre.anatole' }]
@@ -102,6 +104,9 @@ const DEUX_LETTRES: Effet[] = [{ donner: 'lettre.gisele' }, { donner: 'lettre.an
 /** Remises : de quoi finir la tournée. Celles du mot de Margot (le banc, le port) doivent être trouvées (Jérémie, 23/12 :
  *  « Faudrait quand même qu'il trouve celle du port et sous le banc ») ; l'arbre, la fenêtre et le filet sont en plus. */
 const TOURNEE_PRETE: Condition = { tous: [{ evenement: 'lettre.livree', min: 5 }, { joue: 'lettre-sous-le-banc' }, { joue: 'lettre-des-caisses' }] }
+
+/** Toutes les lettres trouvées ET remises, celles qu'on peut manquer comprises (l'arbre, la fenêtre, le filet). */
+const TOUT_REMIS: Condition = { tous: ['livrer.l1', 'livrer.l2', 'livrer.l3', 'livrer.l4', 'livrer.l5', 'remettre.l7', 'remettre.l8', 'remettre.recette'].map((m) => ({ joue: m })) }
 
 type DitPrologue = { qui: string; texte: string; consigne: true; cle: string; emotion?: Emotion }
 
@@ -114,8 +119,11 @@ const SACOCHE: DitPrologue = { qui: 'plume', texte: 'Je range les lettres dans m
  */
 export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; seul?: true; geste?: true; dit: DitPrologue }[] = [
   {
+    // Une fois toutes les lettres en main dans leur boîte (Jérémie, 23/12) : avant, l'enfant distribue.
     lieu: 'village.rue-de-mirabou',
-    si: { tous: [{ evenement: 'sacoche.recue' }, { non: { joue: 'lettre-du-tilleul' } }] },
+    si: { tous: [{ evenement: 'lettre.livree' }, { non: LETTRES_DE_LA_RUE }, { non: { joue: 'lettre-du-tilleul' } }] },
+    seul: true,
+    geste: true,
     dit: { qui: 'plume', texte: 'Oh, je crois que j’ai vu quelque chose dans l’arbre…', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V6a' },
   },
   {
@@ -155,20 +163,22 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; seul?: true; gest
 /**
  * Le but suivant de la tournée, pas à pas (Jérémie, 23/12 : « que l'enfant soit vraiment un peu guidé pas à pas pour le
  * début »). Le premier de la liste qui tient, dans ce lieu, est LE but : dit quand il devient nouveau (en arrivant, ou
- * après un geste), redit si l'enfant ne touche à rien. Il dit où aller, jamais où est cachée une lettre.
+ * après un geste), redit si l'enfant ne touche à rien ou prend un autre chemin. Il dit où aller, jamais où est cachée une
+ * lettre. `etape` : la même d'un lieu à l'autre ; dite une fois, elle ne se redit pas à chaque lieu traversé (Jérémie, 23/12).
  * Ordre : la lettre pour quelqu'un d'ici ; distribuer dans la rue ; le mot de Margot (le banc) ; le port ; la poste.
  */
-export interface But { lieu: string; si: Condition; vers?: string; mot?: true; dit: DitPrologue }
-const LETTRES_DE_LA_RUE: Condition = { un: ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5'].map((l) => ({ possede: l })) }
+export interface But { lieu: string; si: Condition; vers?: string; mot?: true; etape?: string; dit: DitPrologue }
+/** L'étape d'un but (sans `etape` : il est seul de la sienne). */
+export const etapeDuBut = (b: But): string => b.etape ?? b.dit.cle
 const EN_TOURNEE: Condition[] = [{ sait: 'indices-de-margot.lus' }, { non: { sait: 'tournee.finie' } }, { non: { joue: 'fin-du-prologue' } }]
 /** Le chemin qui ramène vers la place, de chaque lieu. */
 const VERS_LA_PLACE: Record<string, string> = { 'village.poste': 'village.place', 'village.rue-de-mirabou': 'village.place', 'village.boulangerie': 'village.place', 'port.quai': 'village.place', 'port.bout-du-quai': 'port.quai' }
 /** Une étape : sa condition, et ce que Plume dit selon le lieu : [lieux, texte, chemin à prendre s'il y en a un autre que
- *  celui de la place, condition en plus]. */
-type Dire = [lieux: string[], texte: string, vers?: string, si?: Condition]
+ *  celui de la place, condition en plus, `neuf` : elle apprend quelque chose de plus, à dire même si l'étape est dite]. */
+type Dire = [lieux: string[], texte: string, vers?: string, si?: Condition, neuf?: true]
 const etape = (cle: string, si: Condition, emotion: Emotion, dires: Dire[], mot?: true): But[] =>
-  dires.flatMap(([lieux, texte, vers, plus], i) => lieux.map((lieu): But => ({
-    lieu, si: { tous: [...EN_TOURNEE, si, ...(plus ? [plus] : [])] }, vers: vers ?? VERS_LA_PLACE[lieu], ...(mot ? { mot } : {}), dit: { qui: 'plume', texte, emotion, consigne: true, cle: `${cle}.${i}.${lieu}` },
+  dires.flatMap(([lieux, texte, vers, plus, neuf], i) => lieux.map((lieu): But => ({
+    lieu, si: { tous: [...EN_TOURNEE, si, ...(plus ? [plus] : [])] }, vers: vers ?? VERS_LA_PLACE[lieu], ...(mot ? { mot } : {}), etape: neuf ? `${cle}.${i}` : cle, dit: { qui: 'plume', texte, emotion, consigne: true, cle: `${cle}.${i}.${lieu}` },
   })))
 const DECIDEE: Emotion = { nom: 'determination', force: 1 }, CURIEUSE: Emotion = { nom: 'curiosite', force: 1 }
 
@@ -194,7 +204,7 @@ export const BUTS_PROLOGUE: But[] = [
   },
   ...etape('G1', LETTRES_DE_LA_RUE, { nom: 'enthousiasme', force: 1 }, [
     [['village.poste'], 'Nos lettres sont prêtes ! Touche la porte, on sort sur la place.'],
-    [['village.place'], 'Oh, je vois des boîtes aux lettres, dans cette rue ! Touche la rue de Mirabou : on va distribuer nos lettres.', 'village.rue-de-mirabou', { non: { evenement: 'lettre.livree' } }],
+    [['village.place'], 'Oh, je vois des boîtes aux lettres, dans cette rue ! Touche la rue de Mirabou : on va distribuer nos lettres.', 'village.rue-de-mirabou', { non: { evenement: 'lettre.livree' } }, true],
     [['village.place'], 'J’ai encore du courrier pour la rue de Mirabou. Touche la rue pour y aller !', 'village.rue-de-mirabou'],
     [['village.boulangerie', 'port.quai', 'port.bout-du-quai'], 'J’ai encore du courrier pour la rue de Mirabou. On retourne au village ?'],
   ]),
@@ -492,10 +502,11 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     tranche: T,
     lieu: 'village.poste',
     fois: 'repetable',
-    si: { tous: [TOURNEE_PRETE, { non: { sait: 'tournee.finie' } }] },
+    si: { tous: [TOURNEE_PRETE, { non: TOUT_REMIS }, { non: { sait: 'tournee.finie' } }] },
     pas: [
-      { t: 'dit', qui: 'barnabe', texte: 'Alors, ta tournée est finie ?', emotion: { nom: 'curiosite', force: 1, nuance: 'bourru' }, cle: 'V18c' },
+      // La question en dernier : c'est elle que l'enfant doit entendre en voyant les boutons.
       { t: 'dit', qui: 'plume', texte: 'Il en reste encore à trouver…', emotion: { nom: 'determination', force: 1 }, si: { un: ['lettre-sous-le-banc', 'lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-des-caisses', 'lettre-du-filet'].map((m) => ({ non: { joue: m } })) }, cle: 'V18d' },
+      { t: 'dit', qui: 'barnabe', texte: 'Alors, ta tournée est finie ?', emotion: { nom: 'curiosite', force: 1, nuance: 'bourru' }, consigne: true, cle: 'V18c' },
       {
         t: 'choix',
         options: [
@@ -503,6 +514,19 @@ export const MOMENTS_PROLOGUE: Moment[] = [
           { id: 'pas-encore', bouton: 'Pas encore' },
         ],
       },
+    ],
+  },
+  {
+    // Plus rien à donner (Jérémie, 23/12 : « pas la peine de demander, mais félicite différemment ») : ni question ni
+    // boutons, la casquette suit.
+    id: 'tournee-complete',
+    tranche: T,
+    lieu: 'village.poste',
+    fois: 'une',
+    si: { tous: [TOURNEE_PRETE, TOUT_REMIS, { non: { sait: 'tournee.finie' } }] },
+    pas: [
+      { t: 'dit', qui: 'barnabe', texte: 'Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Plume.', emotion: { nom: 'fierte', force: 2, nuance: 'bourru, étonné puis tendre' }, cle: 'V18e' },
+      { t: 'effets', effets: [{ apprendre: 'tournee.finie' }] },
     ],
   },
   {

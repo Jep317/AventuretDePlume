@@ -1,5 +1,5 @@
 // Jeu annexe 27, le mot doux (rue de Mirabou, lot JA0 : la preuve du socle). Mila a écrit des mots doux et n'ose pas les
-// donner : l'enfant en lit trois, en choisit un, lit les noms des boîtes et le glisse dans celle de quelqu'un. Aucun
+// donner : l'enfant en lit trois, en choisit un, et le glisse dans la boîte de qui il veut. Aucun
 // choix n'est faux ; un mot qui va très bien à la personne a une réplique à lui. Elle est de bonne humeur toute la
 // journée, et un petit cœur reste collé sur sa boîte (la trace : { a, mot, jour }).
 // Le jeu ne connaît pas la page : elle lui prête ses gestes (Hote). C'est le modèle des autres jeux : textes à part,
@@ -44,11 +44,11 @@ const choisirMot = (h: Hote, mots: typeof MOTS) => choisirCarte({
   titre: 'Lis les mots doux, et choisis-en un.', cartes: mots, prendre: '💌 Je prends celui-là', classe: 'mots', classeCarte: 'mot-doux', lireEnsemble: h.lireEnsemble,
 })
 
-/** Le mot tenu, écrit en haut à droite pendant qu'on cherche la boîte : on peut le relire, en changer, ou arrêter. */
+/** Le mot tenu, écrit en haut à droite sous la consigne pendant qu'on choisit la boîte : on peut le relire, en changer, ou arrêter. */
 export function tenirMot(texte: string, changer: () => void, arreter: () => void): { lacher(): void; libre(oui: boolean): void } {
   const e = element('div', 'mot-tenu')
   const boutons = [bouton('◀ Changer', changer), bouton('Arrêter', arreter)]
-  e.append(element('p', '', texte), ...boutons)
+  e.append(element('p', 'mot-consigne', A_QUI.texte), element('p', '', texte), ...boutons)
   document.body.append(e)
   // Pendant qu'on lit une boîte de près, le bouton « Revenir » de la lecture suffit.
   return { lacher: () => e.remove(), libre: (oui) => boutons.forEach((b) => { b.hidden = !oui }) }

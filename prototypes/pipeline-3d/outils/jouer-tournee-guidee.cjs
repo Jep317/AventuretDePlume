@@ -1,7 +1,8 @@
 // Le robot qui se laisse guider (Jérémie, 23/12 : le début de la tournée pas à pas). Il ne sait rien de l'histoire : il va
 // où Plume dit d'aller (le but du moment, tournee.etat().but), distribue les lettres de la rue, et ne prend que les deux
 // lettres du mot de Margot (le banc, le port). Il passe à côté de l'arbre, de la fenêtre et du filet : la tournée doit
-// se finir quand même. Il vérifie aussi, sur la place, que Plume redit le but puis ses choix à qui ne touche à rien.
+// se finir quand même. Il vérifie aussi, sur la place, que Plume redit le but puis ses choix à qui ne touche à rien,
+// et qu'elle ne redit pas le même but à chaque lieu traversé.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tournee-guidee.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
@@ -96,7 +97,24 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
       continue
     }
     if (but.mot && lieu === 'village.place') { await capture('mot-de-margot'); await toucher('jouer:lettre-sous-le-banc'); continue }
-    if (but.cle === 'V14a') { await toucher('jouer:lettre-des-caisses'); continue }
+    if (but.cle === 'V14a') {
+      await toucher('jouer:lettre-des-caisses')
+      // Le but dit une fois, il se promène au bout du quai et revient : Plume attend avant de le redire (Jérémie, 23/12).
+      const RETOUR = 'une lettre pour quelqu’un de la poste'
+      const fois = async () => (await etat()).journal.filter((l) => l.includes(RETOUR)).length
+      await dit(RETOUR)
+      const avant = await fois()
+      await toucher('port.bout-du-quai')
+      await p.waitForTimeout(5000)
+      verif(await fois() === avant, 'bout du quai : le but redit dès l’arrivée')
+      await p.waitForFunction(([t, k]) => window.tournee.etat().journal.filter((l) => l.includes(t)).length > k, [RETOUR, avant], { timeout: 40000 }).catch(() => { throw new Error('bout du quai : le but jamais redit à qui s’arrête') })
+      for (const vers of ['port.quai', 'village.place']) {
+        await toucher(vers)
+        await p.waitForTimeout(5000)
+        verif(await fois() === avant + 1, `${vers} : le but redit alors que l’enfant y va`)
+      }
+      continue
+    }
     if (but.cle === 'V5b.village.poste') { await toucher('jouer:remettre.l7'); continue }
     verif(but.vers && e.ouverts.includes(but.vers), `${lieu} : Plume envoie vers « ${but.vers} », qui n'est pas ouvert`)
     await toucher(but.vers)

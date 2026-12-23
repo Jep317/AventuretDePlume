@@ -629,7 +629,7 @@ function image(dt: number): void {
     const autre = parle && parle !== id && gens.get(parle) ? tete(gens.get(parle)!.b) : null
     const regard = id === 'plume' ? autre ?? R.camera.position : autre ?? tete(plume)
     const tr = trajets.get(g.b)
-    vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: humeurs.get(id) ?? { content: 0.6 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole), plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
+    vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: humeurs.get(id) ?? { content: 0.6 }, bouche: voix.bouche(id), plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
     if (barre && g.b === barre.b) barre.poserMain()
   }
   nav.image(horloge, R.camera)

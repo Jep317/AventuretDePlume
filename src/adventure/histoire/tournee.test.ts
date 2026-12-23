@@ -48,6 +48,8 @@ describe('tournée du village : les répliques V1 à V19', () => {
     const va = (...lieux: string[]) => { for (const vers of lieux) e = play(H, e, ctx, { type: 'aller', vers }) }
     const joue = (moment: string, ...branches: string[]) => { e = play(H, e, ctx, { type: 'jouer', moment, branches }) }
     const place = () => but('village.place')?.dit.cle
+    // L'indice de l'arbre (V6a) : une fois toutes les lettres en main dans leur boîte, pas avant (Jérémie, 23/12).
+    const arbre = () => evalCondition(H, e, ctx, ARRIVEES_PROLOGUE.find((a) => a.dit.cle === 'V6a')!.si)
     expect(place()).toBeUndefined()                         // avant le mot de Margot : rien
     va('village.place', 'village.poste')
     joue('la-sacoche', 'prise')
@@ -57,12 +59,14 @@ describe('tournée du village : les répliques V1 à V19', () => {
     expect(but('village.poste')!.vers).toBe('village.place')
     expect([place(), but('village.place')!.vers]).toEqual(['G1.1.village.place', 'village.rue-de-mirabou'])
     va('village.place', 'village.rue-de-mirabou')
-    for (const l of ['l1', 'l2', 'l3']) joue(`livrer.${l}`, 'bonne-boite')
+    for (const l of ['l1', 'l2', 'l3']) { expect(arbre(), `avant ${l}`).toBe(false); joue(`livrer.${l}`, 'bonne-boite') }
+    expect(arbre()).toBe(true)
     for (const l of LIEUX) expect(but(l), l).toBeDefined()
     expect([place(), but('village.place')!.mot]).toEqual(['G2.0.village.place', true])
     va('village.place')
     joue('lettre-sous-le-banc', 'dessous')
     expect(place()).toBe('G1.2.village.place')              // celle du banc est pour la rue
+    expect(arbre()).toBe(false)
     va('village.rue-de-mirabou')
     joue('livrer.l4', 'bonne-boite')
     for (const l of LIEUX) expect(but(l), l).toBeDefined()
@@ -108,6 +112,21 @@ describe('tournée du village : les répliques V1 à V19', () => {
     const si = JSON.stringify(moment('tournee-finie').si)
     expect(si).toContain('lettre-sous-le-banc')
     expect(si).toContain('lettre-des-caisses')
+  })
+  it('tout est remis : Barnabé félicite sans rien demander ; s’il en manque une, il pose sa question', () => {
+    const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+    const tout = ['livrer.l1', 'livrer.l2', 'livrer.l3', 'livrer.l4', 'livrer.l5', 'remettre.l7', 'remettre.l8', 'remettre.recette']
+    const seJoue = (sans?: string) => {
+      const joues = Object.fromEntries([...tout.filter((m) => m !== sans), 'lettre-sous-le-banc', 'lettre-des-caisses'].map((m) => [m, 1]))
+      const e0 = start(H, newGame(H, 'owl', 7), ctx)
+      const e = { ...e0, lieu: 'village.poste', joues, enCours: null, journal: [...e0.journal, { ...e0.journal[0], evenements: tout.slice(0, 5).map(() => ({ id: 'lettre.livree' })) }] } as unknown as ReturnType<typeof newGame>
+      return ['tournee-finie', 'tournee-complete'].filter((m) => evalCondition(H, e, ctx, moment(m).si!))
+    }
+    expect(seJoue()).toEqual(['tournee-complete'])
+    for (const m of ['remettre.l8', 'remettre.recette']) expect(seJoue(m), m).toEqual(['tournee-finie'])
+    expect(moment('tournee-complete').pas.map((x) => x.t)).toEqual(['dit', 'effets'])
+    // La question est la dernière chose entendue avant les boutons.
+    expect(moment('tournee-finie').pas.at(-2)).toMatchObject({ t: 'dit', cle: 'V18c', consigne: true })
   })
   it('trouver une lettre : Plume le dit (V4, V6, V13, V15, V16)', () => {
     const trouve = (id: string) => geste(id).issues.find((o) => !o.aide)?.dit

@@ -18,7 +18,8 @@ export const PROPOSER = [
 ]
 export const REPROPOSER = [d('mila', 'J’ai encore des mots doux, petite chouette. On en donne un ?', 'joie')]
 export const LIRE = d('mila', 'Lis-les bien, et choisis celui que tu veux donner.', 'calme')
-export const A_QUI = d('plume', 'À qui va-t-il faire plaisir ? Lis les noms sur les boîtes.', 'curiosite')
+/** Jamais « lis les noms » ni « à qui va-t-il… » : l'enfant chercherait une bonne réponse (Jérémie, 23/12). */
+export const A_QUI = d('plume', 'Choisis à qui tu veux le donner !', 'curiosite')
 export const PLUS_TARD = d('mila', 'D’accord. Si tu changes d’avis, viens me voir !', 'calme')
 /** Quand le mot lui va très bien, et quand il est seulement gentil. */
 export const REACTIONS: Record<string, { bien: Replique; gentil: Replique }> = {

@@ -1243,8 +1243,11 @@ nom, comment remettre une lettre, et rien ne disait de retourner à la poste (ni
 
 Jérémie : « on a des lettres, mais on sait pas du tout où aller […] que l'enfant soit vraiment un peu guidé pas à pas ».
 - **Un seul but à la fois**, dans les fiches : `BUTS_PROLOGUE` (prologue.ts), par étape puis par lieu ; le premier qui tient
-  est le but. Il se dit quand il devient nouveau (en arrivant, après un geste) et se redit après 20 s sans toucher
-  (`relancer`) ; sur la place, la relance d'après dit les choix (`CHOIX_DE_LA_PLACE`). `vers` : le chemin dont Plume parle.
+  est le but. Il se dit quand il devient nouveau (en arrivant, après un geste) et se redit après 20 s sans toucher ; sur la place, la relance d'après dit les choix (`CHOIX_DE_LA_PLACE`). `vers` : le chemin dont Plume parle.
+- **Dire une fois, puis laisser faire** (Jérémie, 23/12 : « attends pour voir si l'enfant connaît la direction ») :
+  `src/but-dit.ts`. Une étape (`etape`, la même dans tous les lieux) ne se redit pas à chaque lieu traversé ; elle se redit
+  s'il s'arrête, plus tôt après un mauvais chemin, et dès l'arrivée au troisième détour. Toucher autre chose ne remet pas
+  les relances à zéro. Une phrase qui apprend quelque chose de plus que celle du lieu d'avant est `neuf`.
 - **Un indice n'est pas un but** : `ARRIVEES_PROLOGUE` ne garde que les petits indices oraux (arbre, fenêtre), dits une fois.
 - **Obligatoire ou en plus** : la tournée ne se finit qu'avec les lettres du mot de Margot (banc, port) trouvées ; l'arbre,
   la fenêtre et le filet peuvent être manqués (l1 à l4 et celle de Barnabé font cinq).
@@ -1419,6 +1422,14 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Pour une boîte (ou tout objet posé contre un mur), Plume vient **devant**, sur la normale de son étiquette, en
   s'écartant d'abord dans la rue : `allerDevantBoite`. Le robot vérifie qu'elle ne passe jamais à moins de 0,3 m
   du pied d'une boîte.
+- **Boîte après boîte** (Jérémie, 23/12) : de près, on y reste tant qu'il reste une lettre pour la rue, choisie ou non ;
+  le plan large revient quand tout est donné, ou par « ◀ Voir toute la rue ».
+- **Qui répond se voit** (Jérémie, 23/12 : « Hector parle mais n'est pas visible ») : après la lettre glissée, l'image
+  montre la boîte et son nom, la mascotte à côté (jamais devant) et l'habitant (`montrerLaReponse`, `vueDeFace` : l'œil
+  recule juste assez pour que tous les points tiennent, sur tout écran). Juger avec la mascotte la plus large
+  (Gribouille) : `HEROS=gribouille node outils/jouer-livrer.cjs --lien …` fait répondre les cinq habitants.
+- L'indice de l'arbre (V6a) se dit après la dernière lettre en main, pas en arrivant : `geste` dans
+  `ARRIVEES_PROLOGUE`. Le but suivant attend alors la relance.
 - Une tâche du lieu finie (V20, toutes les lettres de la rue) : `ARRIVEES_PROLOGUE` sert aussi après un geste ;
   Plume revient d'abord au milieu du plan large (`revenirEnVue`) pour qu'on la voie dire la réplique.
 
@@ -1786,6 +1797,9 @@ le plan), tous deux partis du moteur M. Ce que la réunion a appris :
 - *Ce que les robots ont trouvé* : deux choses que ni J1 ni J2 ne pouvaient voir seuls. Firmin restait au bout de sa
   poutre après l'arrivée (J1) et le tas de poutres le cachait dans la vue du carrefour (où J2 le fait toucher) : il
   revient nager à sa place quand la lucarne s'ouvre. La trappe du grenier tombait sous le bord bas de l'écran : avancée.
+- *La lucarne vue de dehors* (Jérémie, 23/12 : « montre les tuiles par la fenêtre ») : une lucarne CREUSE posée sur un toit
+  plein est traversée par lui (le pan, et le bloc du comble dessous). `facade(…, trou_toit=(x0, x1, z0, z1))`
+  (`toit_deux_pans(…, trou=…)`, `_toits.py`) ouvre les deux ; à donner à toute lucarne dont on voit le dedans.
 - *La lucarne du grenier vue de dedans* (retour de Jérémie : découpe bizarre, trous) : les joues étaient des boîtes
   droites qui entraient dans la pièce sous le pan du toit. Une joue de lucarne, de dedans, est un TRIANGLE (pan, fenêtre,
   plafond) : on la fait d'une boîte posée à plat contre le pan, côté dehors, penchée comme lui (ce qui dépasse est caché
@@ -3749,7 +3763,10 @@ Demande de Jérémie : « une belle récompense » à chaque fin de journée, un
   (10, 15, 20), le cadeau s'il y en a un, puis les quatre cases du carnet. Chaque écran attend « Continuer ».
   Payé UNE fois par partie (`fin:<jour>` dans les `vus` des annexes) ; `oublierLesJournees()` au départ d'une partie neuve.
   Une journée de plus = une entrée dans `GEMMES_DE`, une image dans `src/attente/`, un texte dans `fin-journee.textes.ts`.
-- **Le carnet** (`src/carnet.ts`) se CALCULE depuis l'état du moteur, il ne se garde pas : seul ce qui est neuf brille.
+- **Le carnet** (`src/carnet.ts`) : ce que la journée apporte se CALCULE depuis l'état du moteur ; les journées d'avant sont
+  une trace du registre, et tout ce qui n'est pas d'une journée d'avant y est ignoré (reste d'une autre partie). Plume dit
+  ce qu'il faut pour la fête, puis à chaque case POURQUOI elle se remplit (`POURQUOI`, fin-journee.textes.ts) ; toucher
+  la case le redit. Une trouvaille de plus = une entrée dans `TROUVAILLES` et sa phrase (le compilateur la réclame).
 - **La casquette** : `recu:casquette` dans les `vus`. `tenueDeLHistoire` (src/vestiaire.ts) la pose dans toutes les pages
   d'après, à la place du chapeau du jeu ; un chapeau choisi depuis au vestiaire l'emporte. `avantLaCasquette()` dans les
   pages d'avant (arrivée, tri, tournée). Le vestiaire du JEU la reçoit en s'ouvrant (`src/state/adventureGifts.ts`) :
@@ -4473,6 +4490,16 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - **Un chemin fermé dit pourquoi** (`FERMES`, chemins-dits.textes.ts ; `surZone`, navigation.ts) : toucher le panneau « MOULIN » pendant la
   tournée fait dire à Plume qu'elle la finit d'abord ; le soir, qu'elle ira demain. Un chemin fermé de plus = une ligne.
 
+## Remarquer, puis choisir d'y aller (23/12, le matin sur la place)
+
+Jérémie : la mascotte partait seule lire le journal, « on ne sait pas pourquoi il y va » ; et elle traversait le banc.
+- **Une chose à voir se remarque** : la mascotte se tourne vers elle, la caméra la montre un instant (si un arbre la cache), une
+  réplique la nomme, puis deux boutons écrits ; la chose et l'autre chemin se touchent aussi dans l'image (`remarquerLeJournal`).
+- **`contourner` ne pousse un point que de 40 cm** : il ne fait pas le tour d'un banc. Une chose derrière un gros meuble a ses
+  points de passage (`acces` du lieu), repris à l'envers en repartant (`quitter`).
+- **Qui arrive pour parler trouve la mascotte tournée vers lui**, où qu'elle ait été avant (`rejoindreMargot`).
+- Essai direct : `tournee.html#partie&matin`. Robot : `outils/jouer-matin.cjs` (`--choix journal|moulin`, `--image`, HEROS, SONDE).
+
 ## Rappeler qu'un texte se relit (23/12)
 
 Demande de Jérémie : « il regarde les planches, mais il ne sait pas forcément qu'il y a un bouton pour revenir à la notice ».
@@ -4543,3 +4570,30 @@ Ce que ce travail apprend :
 - **Contrôles** : `outils/lettre-mascottes.cjs <pages> <sortie> [--noms]` (les huit mascottes, deux lettres, part cachée) ;
   `outils/lettre-tenues.cjs` (les objets du vestiaire). Une mesure à 0 % ne vaut que si la mascotte est dans l'image : regarder.
 - **Reste** : pour les cases du bas du casier, l'avant-bras frôle le ventre (1 à 2 cm, moins d'une seconde).
+## Une question écrite se dit toujours (23/12)
+
+Jérémie : « Ta tournée est finie, n'est pas dit par Barnabé ». La question était sautée avec la réplique d'avant (un toucher
+saute celles qui suivent de près), et muette au retour d'un petit jeu ou d'une partie reprise.
+
+- *Règle* : une réplique qui pose un choix se marque `consigne` et vient EN DERNIER dans son moment. Avant de rendre la main,
+  la page regarde si elle a vraiment été dite (`dernierDit`, tournee.ts) ; sinon elle la redit.
+- *Ne pas demander ce que le jeu sait* : tout est remis, `tournee-complete` félicite et enchaîne. La question reste s'il manque une lettre.
+## La bouche suit la voix (23/12)
+
+Demande de Jérémie : caler les bouches sur la vitesse et les moments de parole, « ça sonne faux souvent ». Avant, une bouche
+suivait un rythme inventé (`Personnage.parole`, ou un simple balancement dans les lieux pilotés), sans aucun lien avec le
+son : corrélation mesurée de 0,03 sur 1 135 répliques.
+
+- **Mesurer** : `python3 outils/voix/bouches.py` écrit `bouches.json` à côté de chaque `index.json` des voix : l'ouverture 30
+  fois par seconde (force de la voix, part des voyelles ouvertes, consonnes sifflées, creux entre deux syllabes). **À
+  relancer après tout son ajouté, refait ou coupé** ; il ne remesure que ce qui a changé. Tout refaire : une minute et demie.
+  Conflit de fusion : garder un côté et relancer. Oubli : `npx vitest run --root . src/bouche.test.ts` le dit.
+- **Jouer** (`src/bouche.ts`, par `src/voix.ts`) : une page demande `voix.bouche(qui)`, rien d'autre. L'ouverture se lit à
+  l'instant du son (`currentTime`), donc un départ retardé, une voix coupée, une pause ou une voix de mascotte jouée plus
+  vite restent calés. Un lieu dans un cadre (nuit, montagne) : `boucheEnCours()` lit celle de la page du moteur.
+- **Sans mesure** (son tout neuf, voix du navigateur) : les syllabes du texte et les pauses de la ponctuation, recalées à
+  chaque mot quand le navigateur le dit ; la bouche attend que la voix parte.
+- **Regarder et écouter** : `node outils/filmer-parole.cjs <page> <sortie.mp4>` filme une page du lien avec ses voix, à
+  vitesse vraie malgré le rendu lent d'ici (deux secondes de machine par image : filmer court).
+- *Resté à part* : les mascottes des exercices (`src/trois/acteur.ts`, voix du navigateur), les pages d'essai des visages et
+  le chant de Rubis (passage de l’horloge) gardent un rythme inventé.
