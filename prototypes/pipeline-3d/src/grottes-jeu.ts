@@ -493,7 +493,8 @@ async function petitsPas(pts: Vector3[]): Promise<void> {
 const devantElle = (u: number) => { const t = le_long(CHEMINS.entree, Math.min(1, u)).t; return Math.atan2(t.x, t.z) }
 
 async function aLEcho(): Promise<void> {
-  if (params.has('brasero') || CRISTAUX_DIRECT) {              // `#brasero`, `#cristaux` : tout de suite au passage (essai)
+  // `#brasero`, `#cristaux` : tout de suite au passage ; `#carrefour` : tout de suite aux deux plaques (essais).
+  if (params.has('brasero') || params.has('carrefour') || CRISTAUX_DIRECT) {
     derouleSuit = true
     plume.racine.position.copy(le_long(CHEMINS.entree, 0.75).p)
     mamie.racine.position.copy(surCote(0.79, -0.2))
@@ -870,7 +871,7 @@ async function directALEcho(): Promise<void> {
 const chemins = (relance = false) => direLesChemins({ lieu: ici, ouverts: () => (pret ? nav.ouverts.map((t) => t.vers) : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(qui, texte) }, relance)
 async function partie(): Promise<void> {
   ambiance('grottes.entree')
-  if (params.has('echo') || params.has('brasero') || CRISTAUX_DIRECT) return directALEcho()
+  if (params.has('echo') || params.has('brasero') || params.has('carrefour') || CRISTAUX_DIRECT) return directALEcho()
   plume.racine.position.copy(auSol(4.6, 8.4))
   cam.poser(VUES.arrivee)
   await fondu(0)

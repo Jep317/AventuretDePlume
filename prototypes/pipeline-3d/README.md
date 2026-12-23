@@ -4476,3 +4476,35 @@ Demande de Jérémie : « il regarde les planches, mais il ne sait pas forcémen
 - **Un chemin passe à 60 cm du milieu d'un mur** : les ailes s'ouvrent à chaque petit saut (cabane du quai, 13 cm). Une chose
   qui vient au-dessus de la tête monte d'abord, puis se déplace : tout droit, elle traverse le visage (la dent de d8-3).
 - **Lancer le passage** : la partie entière du courrier dure plus d'une heure sous la sonde ; la partager avec `--mots`.
+
+## La page de relecture (23/12) : tout relire sans rejouer
+
+Demandée par Jérémie : https://claude.ai/artifact/HVCz1uhAD7whv2dSvW1Rkv (privée). Toute l'histoire dans l'ordre, avec
+les flèches selon les choix ; par tableau, l'image de la caméra, les voix des huit mascottes, les écrits, les sons, les
+animations au toucher ; « Modifier » ouvre un fil. RÈGLE : elle est toujours à jour, donc refaite à chaque publication du ★.
+
+- `outils/relecture/maj.sh [voie…]` refait la page, dit quoi publier ; `maj.sh --ranger` après la publication.
+- Rien n'est recopié à la main. `fabriquer.ts` lit les fiches, les `*.textes.ts`, le courrier, les index de voix, la table des
+  sons et les décors ; `histoire.ts` dit seulement quelle case raconte quel moment, et où mènent les choix.
+- UN MOMENT, UN FICHIER DE TEXTES OU UN SON QUE PERSONNE NE RÉCLAME arrête la fabrication et se nomme : lui donner sa case
+  dans `histoire.ts`. C'est ce qui empêche la page de vieillir en silence.
+- Les images viennent des robots : `espion.cjs` se charge avant eux (`NODE_OPTIONS=--require`), regarde la bulle, les écrits,
+  les boutons et les farces, et photographie à chaque changement. Aucun robot n'a été modifié. `voies.txt` : quel robot, avec
+  quelles options ; `jouer.sh <dossier> <voie…>` en joue quelques-uns.
+
+- JOUER UN SEUL DÉFI (onglet « Jeux et défis », demande de Jérémie du 23/12) : `jouer.html#depart=<id>` ouvre un défi de l'histoire
+  sans ce qui le précède. `src/departs.ts` en fabrique la partie par le moteur, comme une partie reprise ; rien n'est gardé, et
+  « C'est fini ! » propose de rejouer. `&jeu` : un jeu du village joué à part, sur un registre à lui. La liste :
+  `outils/relecture/defis.ts`. Un défi ajouté = son départ, son premier moment dans `departs.test.ts`, sa ligne dans la liste.
+  Robot : `node outils/jouer-seuls.cjs <donnees.json de la page>` ouvre chaque bouton et en garde une image.
+
+Ce que ce travail apprend :
+- Un robot qui ouvre `dist-<page>/` se contente du lien (`apercus/prologue`) : `jouer.sh` pose un raccourci et l'enlève. En
+  `file://`, il faut `--allow-file-access-from-files`, car les pages du lien partagent leurs fichiers.
+- La barre d'essai (Quai, Recommencer…) est rendue transparente, pas retirée : des robots la touchent.
+- Une page claude.ai ne joue bien que des fichiers à elle. Des milliers de petits sons vont donc bout à bout dans quelques
+  paquets, chacun lu d'un coup ; la page y découpe le son voulu.
+- La reprise d'une partie (src/reprise.ts) sert à tout : une page qui sait se remonter d'après le moteur sait aussi s'ouvrir sur
+  n'importe quel défi, sans code de plus dans le tableau.
+- Un départ de tâche lancé depuis une page ne transporte pas de texte : la demande est d'abord écrite dans la base de la page,
+  et le fil qui s'ouvre l'y lit.
