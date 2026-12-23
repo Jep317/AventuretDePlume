@@ -4878,9 +4878,9 @@
   "qui": "lola",
   "texte": "Rubis ! Ici, en haut !",
   "fichier": "a617f296.mp3",
-  "sim": 0.0,
-  "entendu": "Ruby, est-ce que c'est toi ?",
-  "duree": 2.59,
+  "sim": 0.25,
+  "entendu": "Ruby, ici, là-bas.",
+  "duree": 2.73,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
