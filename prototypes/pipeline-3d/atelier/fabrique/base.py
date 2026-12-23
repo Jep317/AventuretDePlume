@@ -189,6 +189,7 @@ class Part:
              d'un seul os.
     coupe  : un œuf coupé à plat à cette hauteur (le bas d'un pull, qui laisse voir le ventre dessous) ;
              rase : coupé à plat au-dessus de cette hauteur (le haut d'un pantalon).
+    doux   : dans un morceau 'assemble' à facettes, cette forme-là est ronde à la lumière (une chaudière, un dôme).
     """
 
     def __init__(self, nom, os_, k, couleur='#FFFFFF', paint=None, proxy=None, partie=None, sig=None, epouse=False, **kw):
