@@ -6032,10 +6032,10 @@
   "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
   "fichier": "22b6132d.mp3",
   "sim": 1.0,
-  "entendu": "L'auberge est au fond de la place, juste à côté du théâtre.  Touche sa porte.",
-  "duree": 4.95,
-  "exag": 0.69,
-  "cfg": 0.35,
+  "entendu": "l'auberge est au fond de la place, juste à côté du théâtre, touche sa porte.",
+  "duree": 4.14,
+  "exag": 0.42,
+  "cfg": 0.5,
   "emotion": null
  },
  "55fa6c2f": {
