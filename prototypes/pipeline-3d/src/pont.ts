@@ -20,6 +20,7 @@
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne le désigne (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Trois lieux montés dans la même page, un groupe chacun :
 // la rive ouest (riviere-monde.ts), la hutte (hutte-monde.ts), la boulangerie (son tableau du lot I).
+import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, Quaternion, Raycaster, Vector2, Vector3, type Object3D } from 'three'
@@ -705,6 +706,7 @@ function attendreToucher(touchables: Touchable[]): Promise<Touchable> {
 
 // ─── Lire de près pour choisir (lot CR1, 22/12) : les planches, les fagots, les piquets du chantier, les étiquettes ───
 const pres = new ChoixDePres(cam)
+nav.reperes.caches = () => pres.ouvert
 /** L'écrit que porte un objet du lieu. */
 const ecritDe = (o: Object3D, texte?: string): Mesh => {
   let m: Mesh | null = null
@@ -1405,7 +1407,7 @@ async function solutionB(): Promise<void> {
   // La passerelle est là : on la touche pour passer de l'autre côté.
   garderIci('B')
   void voir('h-passerelle', 1.4)
-  await attendreToucher([{ vers: 'passerelle', objets: ['passerelle'] }])
+  await attendreToucher([{ vers: 'passerelle', objets: ['passerelle'], repere: true }])
   await sautiller(plume, SUR_LE_BARRAGE.map(([x, z]) => auSol(x, z)), 0.35)
   void voir('h-traverse', 1.8)
   await sautiller(plume, [surLesPoutres(-2.75), surLesPoutres(3.4), auSol(3.72, -2.57), auSol(...HUTTE_EST)], 0.35)
@@ -2203,6 +2205,8 @@ function attendreGuide(t: Touchable[], relances: Relance[] = [], boutons: { id: 
   relancer(p, relances, occupe)
   return p
 }
+/** Plume dit les chemins ouverts ici, chacun son rond qui sautille (src/chemins-dits.ts). */
+const chemins = (relance = false) => direLesChemins({ lieu: ici, ouverts: () => (pret ? nav.ouverts.map((t) => t.vers) : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(qui, texte) }, relance)
 const relances = (...l: (() => Promise<void>)[]): Relance[] => l.map((dire, i) => ({ apres: DELAIS[Math.min(i, DELAIS.length - 1)], dire }))
 const estOuvert = () => listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === 'riviere.rive-est')
 
@@ -2248,7 +2252,7 @@ async function auBoutDuPont(): Promise<string> {
     await firminAuBord('est', 2.6)
     if (!firminInvite) { firminInvite = true; await deFirmin('invite') }
   }
-  const v = await attendreGuide([...(chezCastors ? [] : [{ vers: 'chemin:est', objets: ['chemin-est'] }]), ...(porte ? [{ vers: 'dos:firmin', objets: ['perso:firmin'] }] : [])], relances(...(chezCastors ? [parole(GUIDE.versLEst)] : [parole(GUIDE.versLEst2), parole(GUIDE.versLEst3)])),
+  const v = await attendreGuide([...(chezCastors ? [] : [{ vers: 'chemin:est', objets: ['chemin-est'] }]), ...(porte ? [{ vers: 'dos:firmin', objets: ['perso:firmin'], repere: true }] : [])], relances(...(chezCastors ? [parole(GUIDE.versLEst)] : [parole(GUIDE.versLEst2), parole(GUIDE.versLEst3)])),
     [{ id: 'chemin:est', texte: BOUTONS.foret }, ...(porte ? [{ id: 'dos:firmin', texte: BOUTONS.firmin }] : []), { id: 'retour', texte: BOUTONS.moulin }])
   noter(`au bout du pont : ${v}`)
   return v
@@ -2293,13 +2297,16 @@ async function carrefour(): Promise<string> {
   const est = estOuvert()
   if (est) t.push({ vers: 'chemin:est', objets: ['chemin-est'] })
   const porte = est && firminPorte()
-  if (porte) { t.push({ vers: 'dos:firmin', objets: ['perso:firmin'] }); void firminAuBord('ouest', 3) }
+  if (porte) { t.push({ vers: 'dos:firmin', objets: ['perso:firmin'], repere: true }); void firminAuBord('ouest', 3) }
   // Avant la dispute, la vue des deux appels (Plume, les poutres au loin, la lucarne) ; ensuite, le carrefour.
   void voir(porte ? 'carrefour-dos' : est ? 'carrefour-est' : propose('la-dispute') ? 'appels' : 'carrefour', 1.6)
   noter(`le carrefour : ${t.map((x) => x.vers).join(', ')}`)
   // Le guidage : chemin de l'est ouvert, le but redit et un bouton ; sinon, qui aider, puis la piste qui reste.
   const train = trainPossible() ? [{ id: 'train', texte: BOUTON_TRAIN }] : []
-  if (est) return attendreGuide(t, relances(parole(GUIDE.attendDeLautreCote), parole(porte ? GUIDE.firmin : GUIDE.versLEst3), ...(joue('plan-recolle') && grottesAVoir() ? [parole(GUIDE.grottes)] : [])), [{ id: 'chemin:est', texte: BOUTONS.foret }, ...(porte ? [{ id: 'dos:firmin', texte: BOUTONS.firmin }] : []), ...train])
+  const direChemins = () => (propose('la-dispute') ? Promise.resolve() : chemins(true))
+  // Ses choix de chemins, dits dès qu'elle a la main (d'abord la dispute : avant elle, il n'y a qu'un but).
+  if (!propose('la-dispute')) setTimeout(() => void chemins(), 0)
+  if (est) return attendreGuide(t, relances(parole(GUIDE.attendDeLautreCote), parole(porte ? GUIDE.firmin : GUIDE.versLEst3), ...(joue('plan-recolle') && grottesAVoir() ? [parole(GUIDE.grottes)] : []), direChemins), [{ id: 'chemin:est', texte: BOUTONS.foret }, ...(porte ? [{ id: 'dos:firmin', texte: BOUTONS.firmin }] : []), ...train])
   // Les pistes ouvertes, chacune son tour (la première d'abord : le grenier, puis la passe qu'il donne).
   const pistes = [
     ...(t.some((x) => x.vers === 'aller:riviere.grenier') ? [GUIDE.grenier] : []),
@@ -2311,7 +2318,7 @@ async function carrefour(): Promise<string> {
   const ensuite = pistes.length ? pistes[(tourDePiste++) % pistes.length] : null
   // Tant que la dispute n'est pas entendue de près, on ne dit pas ce que chacun veut : on dit seulement d'y aller.
   const premier = propose('la-dispute') ? GUIDE.crient : voie() === 'aucune' && t.some((x) => x.vers === 'choix') ? GUIDE.lequel : null
-  return attendreGuide(t, relances(...[premier, ensuite].filter((d) => !!d).map((d) => parole(d!))), train)
+  return attendreGuide(t, relances(...[premier, ensuite].filter((d) => !!d).map((d) => parole(d!)), direChemins), train)
 }
 /** Le petit train (22/12, src/prendre-train.ts) : dès que la dispute est entendue, quand la voie est ouverte. */
 const trainPossible = () => !propose('la-dispute') && garesOuvertes(H, etat, ctx).length > 0
@@ -2923,7 +2930,7 @@ function image(dt: number): void {
   else if (ici === 'riviere.hutte') HU.image(horloge)
   else if (ici === 'riviere.grenier') GR.image(horloge)
   else animer(posesB, horloge)
-  nav.image(horloge)
+  nav.image(horloge, R.camera)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }

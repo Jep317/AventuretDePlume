@@ -1387,6 +1387,7 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 
 ### Ne jamais désigner la réponse ; un seul village dans la tournée (21/12, retour de Jérémie sur téléphone)
 
+- (Depuis le 23/12, les CHEMINS ont un rond doré : « Montrer où toucher pour se déplacer ». Ceci vaut pour tout le reste.)
 - **RÈGLE (Jérémie, 21/12 13 h 55)** : « une main indique le banc, c'est un trop gros indice […] on doit voir ce qui
   est cliquable mais sans jouer à la place de l'enfant. Sur ordi un léger changement quand le curseur passe dessus
   suffit. » Donc : **pas de doigt, pas de lueur au repos** sur ce qui se touche. À la souris, la chose survolée
@@ -4294,3 +4295,18 @@ dialogues ». Tout est dans le commun (`src/passer.ts`, branché par `src/voix.t
   consigne se montre avant de demander `voix.saute`*, sinon il manque quand elle est coupée ; *ce qui ne répondrait pas ne
   prend pas le toucher* (un moineau déjà en vol cachait le chat). *Un simple toucher n'arrête pas la caméra*
   (`src/camera.ts` : seul un doigt qui glisse la prend ; elle restait à mi-chemin, la porte à toucher hors de l'écran). La nuit et la montagne : `VITE=0` ; leur `#vite` va 8 fois plus vite.
+
+## Montrer où toucher pour se déplacer (23/12)
+
+Demande de Jérémie (essai au téléphone) : « on ne sait vraiment pas où cliquer pour naviguer […] laisse en surbrillance, ou que
+parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace, pour les CHEMINS seulement, « rien ne brille au repos ».
+
+- *Un rond doré par chemin ouvert* (`src/reperes.ts`, posé par `Navigation.montrer`) : toujours là au doigt ; à la souris, 6 s à
+  l'arrivée puis 3 s toutes les 12 s. Même taille à l'écran partout ; hors du cadre, collé au bord, où il se touche. Il évite la
+  bulle, les boutons du bas, la pause et les ronds de la page. Une page donne seulement sa caméra : `nav.image(horloge, R.camera)`.
+- *Ce qui est un chemin* : `estChemin` (un lieu des fiches, `aller:…`, `chemin:…`, le train) ; sinon `repere: true` sur la chose (l'entrée
+  des grottes, la passerelle). Jamais une lettre, une boîte, un bras de poteau à lire, ni « dormir » (essai : `src/chemins.test.ts`).
+- *Plume dit ses chemins* (`src/chemins-dits.ts`, textes dans `src/chemins-dits.textes.ts`) : à l'arrivée s'il y en a deux au moins, une
+  fois par lieu, et en dernière relance ; le rond du chemin nommé sautille (`nav.parler(vers)`). Un toucher arrête la liste. Un
+  nouveau lieu = ses phrases dans ce fichier. Rien pendant le prologue (son but est dit par `prologue.ts`), ni avant la dispute du pont.
+- *Leçon robot* : à la souris les ronds vont et viennent ; les lire dans le même `waitForFunction` qui les attend.

@@ -40,6 +40,7 @@
 // À la poste (lot JA4) : l'étagère des objets trouvés, que Milo vient tenir quand la rue a eu ses lettres
 // (src/objets-trouves.ts), et les cartes postales de Barnabé (src/carte-postale.ts), avec leur mur.
 // `#annexe=objets-trouves`, `carte-postale`, `mot-doux`, `boulangerie`, `ardoise`, `theatre`, `facades`, `souhaits` : la page s'ouvre au bon endroit, la tournée déjà faite.
+import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
@@ -644,6 +645,8 @@ function bulle(qui: string | null, texte = ''): void {
 
 // ─── Ce qui se touche ────────────────────────────────────────────────────────
 const nav = new Navigation()
+/** Plume dit les chemins qu'elle peut prendre ici (src/chemins-dits.ts). Pas pendant le prologue : là, elle dit son but. */
+const chemins = (n: number, relance = false): Promise<void> => suspendre(direLesChemins({ lieu: etat.lieu, ouverts: () => (pret ? nav.ouverts.map((t) => t.vers) : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(n, qui, texte) }, relance))
 R.monde.add(nav.groupe)
 let ici: DeclLieu = LIEUX.get('village.poste')!
 let decor: Decor | null = null
@@ -2907,9 +2910,10 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     if (COURRIER && lettresEnMain(etat).length) {
       // (Un petit mot en main : la deuxième fois, Plume rappelle qu'on peut attendre l'heure.)
       const direLa = (i: number) => { const r = !choisie ? PAROLES.LIRE : !estPetitMot(choisie) ? PAROLES.PORTER : i ? PAROLES.HEURE : PAROLES.SUIVRE; return suspendre(dire(n, r.qui, r.texte, true)) }
-      relancer(toucheIci, DELAIS.map((apres, i) => ({ apres, dire: () => direLa(i) })), () => !!voix.parle || !!aLu)
+      relancer(toucheIci, [...DELAIS.map((apres, i) => ({ apres, dire: () => direLa(i) })), { apres: DELAIS[1], dire: () => chemins(n, true) }], () => !!voix.parle || !!aLu)
     }
-    if (APRES) relancer(toucheIci, DELAIS.map((apres) => ({ apres, dire: () => { const r = OU_ALLER[!annexes.aReussi(FACADES) ? 'facades' : !annexes.aReussi(SOUHAITS) ? 'souhaits' : 'promenade']; return suspendre(dire(n, r.qui, r.texte, true)) } })), () => !!voix.parle)
+    if ((COURRIER || APRES) && !etat.enCours) void chemins(n)
+    if (APRES) relancer(toucheIci, [...DELAIS.map((apres) => ({ apres, dire: () => { const r = OU_ALLER[!annexes.aReussi(FACADES) ? 'facades' : !annexes.aReussi(SOUHAITS) ? 'souhaits' : 'promenade']; return suspendre(dire(n, r.qui, r.texte, true)) } })), { apres: DELAIS[1], dire: () => chemins(n, true) }], () => !!voix.parle)
     let t: Touchable | Relance = await Promise.race([toucheIci, guetterRelance()])
     encore(n)
     if ('apres' in t) {
@@ -3538,7 +3542,7 @@ function image(dt: number): void {
     ;(p as unknown as { k?: number }).k = u
     lever(p, u)
   }
-  nav.image(horloge)
+  nav.image(horloge, R.camera)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (!vu && noir < 1) { vu = true; signalerVu() }
@@ -3585,6 +3589,8 @@ window.tournee = {
   casquette: casquetteDansTete,
   figer: () => R.renderer.setAnimationLoop(null),
   reprendre: () => { avant = performance.now(); R.renderer.setAnimationLoop(boucle) },
+  /** Les ronds dorés des chemins, en ce moment (src/reperes.ts). */
+  reperes: () => nav.reperes.vus,
   lueurs: () => { let n = 0, v = 0; R.monde.traverse((o) => { const m = (o as Mesh).material as { blending?: number; opacity?: number } | undefined; if (m?.blending === 2) { n++; let p: typeof o | null = o, vis = true; while (p) { vis &&= p.visible; p = p.parent } if (vis) v++ } }); return { n, v } },
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),

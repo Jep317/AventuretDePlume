@@ -950,7 +950,7 @@ function image(dt: number): void {
   ondine.image(dt)
   jouerPlume(dt)
   jouerMargot(dt)
-  nav.image()
+  nav.image(horloge, R.camera)
   farces.image(horloge, dt)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)

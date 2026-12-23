@@ -20,6 +20,7 @@
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne désigne la réponse (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Sans Mamie, Plume n'entre pas (le moteur ne propose pas la
 // galerie) : la bouche ne mène qu'à la cloche.
+import { direLesChemins } from './chemins-dits'
 import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, CircleGeometry, Color, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, SphereGeometry, TorusGeometry, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -865,6 +866,8 @@ async function directALEcho(): Promise<void> {
   await fondu(0)
   return laGalerie()
 }
+/** Plume dit les chemins ouverts ici, chacun son rond qui sautille (src/chemins-dits.ts). */
+const chemins = (relance = false) => direLesChemins({ lieu: ici, ouverts: () => (pret ? nav.ouverts.map((t) => t.vers) : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(qui, texte) }, relance)
 async function partie(): Promise<void> {
   ambiance('grottes.entree')
   if (params.has('echo') || params.has('brasero') || CRISTAUX_DIRECT) return directALEcho()
@@ -877,13 +880,14 @@ async function partie(): Promise<void> {
   lacets.set(plume, Math.PI)
   for (;;) {
     const t: Touchable[] = []
-    if (propose('entree-des-grottes')) t.push({ vers: 'jouer:entree-des-grottes', objets: ['bouche#entree'] })
+    if (propose('entree-des-grottes')) t.push({ vers: 'jouer:entree-des-grottes', objets: ['bouche#entree'], repere: true })
     else if (peutAller('grottes.galerie')) t.push({ vers: 'aller:grottes.galerie', objets: ['bouche#entree'] })
     t.push({ vers: 'aller:riviere.rive-ouest', zones: VERS_RIVIERE.zones as Touchable['zones'] })
     void voir('large', 1.4)
     noter(`l'entrée : ${t.map((x) => x.vers).join(', ')}`)
     const attente = attendreToucher(t)
-    relancer(attente, [{ apres: DELAIS[0], dire: () => dire('plume', t[0].vers.startsWith('jouer:') ? PROPOSE.ouverture : PROPOSE.mamieAttend, undefined, true) }], () => !$('#bulle').hidden || trajets.size > 0 || noir > 0.05)
+    relancer(attente, [{ apres: DELAIS[0], dire: () => dire('plume', t[0].vers.startsWith('jouer:') ? PROPOSE.ouverture : PROPOSE.mamieAttend, undefined, true) }, { apres: DELAIS[1], dire: () => chemins(true) }], () => !$('#bulle').hidden || trajets.size > 0 || noir > 0.05)
+    void chemins()
     const v = (await attente).vers
     if (v === 'jouer:entree-des-grottes') await laCloche()
     else if (v === 'aller:grottes.galerie') return laGalerie()
@@ -1022,7 +1026,7 @@ function image(dt: number): void {
   if (suivre) cadrerSuivi(Math.min(1, dt * 2.5))
   if (ici === 'grottes.entree') entree.image(horloge, dt)
   else galerie.image(horloge, dt)
-  nav.image(horloge)
+  nav.image(horloge, R.camera)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }

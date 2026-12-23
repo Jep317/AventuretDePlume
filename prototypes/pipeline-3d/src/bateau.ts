@@ -632,7 +632,7 @@ function image(dt: number): void {
     vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: humeurs.get(id) ?? { content: 0.6 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole), plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
     if (barre && g.b === barre.b) barre.poserMain()
   }
-  nav.image(horloge)
+  nav.image(horloge, R.camera)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }

@@ -1,7 +1,7 @@
 // Le robot des déplacements (lot N) : il ouvre la page construite (dist-tournee/tournee.html) dans un vrai navigateur
 // et se promène EN TOUCHANT L'ÉCRAN là où la porte, le bras du poteau, le chemin ou le bateau sont dessinés (aucun
-// appel direct au moteur). Il vérifie à chaque pas : ce qui se touche est ce que le moteur ouvre (monde.ts), rien ne
-// brille au repos et le survol de la souris éclaire, Plume arrive dans le bon lieu, aucune erreur. Puis « le choix du soir » : les deux options dans
+// appel direct au moteur). Il vérifie à chaque pas : ce qui se touche est ce que le moteur ouvre (monde.ts), un rond doré sur
+// chaque chemin et rien d'autre, le survol de la souris éclaire, Plume arrive dans le bon lieu, aucune erreur. Puis « le choix du soir » : les deux options dans
 // l'image, « se promener » touché, arrivée sur la place. Dans chaque lieu qui a des farces (lot F0), il les touche toutes
 // (outils/farces-robot.cjs). Captures dans le dossier donné.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tournee.cjs [--captures dossier] [--taille 1280x720 | --pixel7 (couché)] [--vite 4]
@@ -43,9 +43,13 @@ const TOUR = [
     const fiches = e.fiches.filter((v) => v !== 'dormir' || e.lieu === 'village.place')
     const manque = fiches.filter((v) => !e.ouverts.includes(v)), deTrop = e.ouverts.filter((v) => !e.fiches.includes(v))
     if (manque.length || deTrop.length) throw new Error(`${e.lieu} : le moteur ouvre ${e.fiches}, l'image montre ${e.ouverts}`)
-    // Rien n'est désigné au repos (Jérémie, 21/12 : pas de doigt, pas de lueur) ; à la souris, ce qu'on survole s'éclaire.
+    // Les chemins se voient (Jérémie, 23/12), chacun son rond doré ; rien d'autre n'est désigné au repos.
+    const chemins = e.ouverts.filter((v) => /^[a-z-]+\.[a-z-]+$/.test(v))
+    // (à la souris, ils ne sont là que par moments : on les lit à l'instant où ils se montrent)
+    const ronds = await p.waitForFunction((n) => { const r = window.tournee.reperes(); return r.length === n && r }, chemins.length, { timeout: 20000 }).then((r) => r.jsonValue(), () => [])
+    if (ronds.map((r) => r.vers).sort().join() !== [...chemins].sort().join()) throw new Error(`${e.lieu} : chemins ${chemins}, ronds ${ronds.map((r) => r.vers)}`)
     const l = await p.evaluate(() => window.tournee.lueurs())
-    if (l.v) throw new Error(`${e.lieu} : quelque chose brille au repos (${l.v})`)
+    if (l.v) throw new Error(`${e.lieu} : quelque chose d'autre brille au repos (${l.v})`)
     if (!mobile) {
       const o = await p.evaluate((x) => window.tournee.ou(x), e.ouverts[0])
       await p.mouse.move(o.x, o.y)
@@ -126,7 +130,7 @@ const TOUR = [
   await pret()
   let e = await verifier('village.poste')
   await capture('poste')
-  bilan.push(`poste : ${e.ouverts.join(', ')} ; rien ne brille au repos, le survol éclaire`)
+  bilan.push(`poste : ${e.ouverts.join(', ')} ; un rond par chemin, rien d'autre ne brille, le survol éclaire`)
   const farcesVues = new Set()
   for (const vers of TOUR) {
     const de = e.lieu

@@ -267,7 +267,7 @@ export class LieuPilote {
       vivre(p, v, { t: this.horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: this.parle === id ? 0.5 + 0.5 * Math.sin(this.horloge * 15) : 0 })
       v.image(dt)
     }
-    this.nav.image(this.horloge)
+    this.nav.image(this.horloge, this.o.R.camera)
   }
   /** Lance la boucle (arrêtée par le robot : `figer`, puis `avancer`). */
   demarrer(): void {
@@ -289,6 +289,7 @@ export class LieuPilote {
       arriver: (depuis: string | null) => this.arriver(depuis),
       toucher: (ids: string[]) => this.toucher(ids),
       parle: (qui: string | null) => { this.parle = qui; if (qui === 'plume') void this.vies.get(this.plume)!.jouer('oui', 0.7) },
+      parlerChemin: (vers: string | null) => this.nav.parler(vers),
       ou: (id: string) => this.ou(id),
       // Pour le robot : la boucle arrêtée, il avance le temps lui-même et ne dessine que ce qu'il regarde.
       figer: () => this.o.R.renderer.setAnimationLoop(null),
