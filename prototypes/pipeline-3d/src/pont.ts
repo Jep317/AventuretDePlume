@@ -20,6 +20,7 @@
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne le désigne (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Trois lieux montés dans la même page, un groupe chacun :
 // la rive ouest (riviere-monde.ts), la hutte (hutte-monde.ts), la boulangerie (son tableau du lot I).
+import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, Quaternion, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -532,6 +533,7 @@ async function dire(qui: string, texte: string, consigne = false, geste?: string
   const moi = ++bulles
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
   const g = gens.get(qui)
   if (g && !g.vie.occupe() && !nageurs.has(qui)) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
   await voix.dire(qui, texte, { consigne })
@@ -1060,8 +1062,8 @@ async function pietonsEnsemble(): Promise<void> {
   for (let k = 0; k < 3; k++) { jouerTous(['brindille', 'copeau'], 'queue'); void gens.get('augustin')!.vie.jouer('pencher'); await attendre(0.8) }
   humeurs.set('augustin', { content: 1 }); humeurs.set('firmin', { content: 1 })
 }
-/** Après ce pas, le moteur attend-il l'enfant (un geste, un choix) ? La réplique se dit alors pendant qu'il a la main. */
-const laMain = () => { const t = waiting(H, step(H, etat, ctx), ctx)?.pas.t; return t === 'geste' || t === 'choix' }
+/** Plus que des paroles avant que le moteur attende l'enfant ? Elles se disent pendant qu'il a la main (src/la-main.ts). */
+const laMain = () => mainApres(H, etat, ctx, (t) => !!DISPUTE[t])
 async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
@@ -2756,6 +2758,7 @@ canvas.addEventListener('pointermove', (e) => {
   canvas.style.cursor = n || f || d ? 'pointer' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); FARCES[ici]?.survoler(null); canvas.style.cursor = '' })
+nav.prendre = (t) => { if (pret && touche) touche(t) }      // touchée pendant qu'on parlait encore (src/passer.ts)
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)

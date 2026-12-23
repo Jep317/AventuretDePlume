@@ -12,7 +12,7 @@
 // Rien de propre à un lieu : tout est dans les fichiers de lieu. Ne dépend pas d'une page (le robot, la tournée, les
 // tableaux de la tournée s'en servent).
 import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type Object3D, type Raycaster } from 'three'
-import { signalerAgi } from './passer'
+import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import type { Morceau } from './solides'
 
 /** Une boîte du lieu (repère du lieu, mètres) : centre et taille. */
@@ -265,7 +265,7 @@ export class Navigation {
   readonly groupe = new Group()
   private cibles: Cible[] = []
   private static toutes = new Set<Navigation>()
-  constructor() { Navigation.toutes.add(this) }
+  constructor() { if (!Navigation.toutes.size) preterOuverture(() => [...Navigation.toutes].some((n) => n.cibles.length > 0)); Navigation.toutes.add(this) }
   /** Tout ce qui se touche en ce moment dans la page, la première zone de chaque chose (contrôle des cadrages). */
   static montrees(): { vers: string; zone: Mesh }[] {
     return [...Navigation.toutes].flatMap((n) => n.cibles.flatMap((c) => (c.zones[0] ? [{ vers: c.t.vers, zone: c.zones[0] }] : [])))
@@ -351,6 +351,17 @@ export class Navigation {
       c.zones = [...c.zones, ...boites]          // le doigt et le robot visent la première chose déclarée (les zones du lieu d'abord)
       this.cibles.push(c)
     }
+    if (this.cibles.length) donnerLaMain((r) => this.refaire(r as Raycaster))
+  }
+  /** Ce que fait la page d'une chose touchée : pour le toucher gardé (chaque page le donne une fois). */
+  prendre: ((t: Touchable) => void) | null = null
+  /** Le toucher gardé (src/passer.ts) visait-il une de ces choses ? Un chemin qui s'en va ne compte que s'il est la seule
+   *  chose ouverte : on touche souvent le sol pour couper une réplique, sans vouloir partir. */
+  private refaire(garde: Raycaster): (() => void) | null {
+    for (const c of this.cibles) for (const z of c.zones) z.updateWorldMatrix(true, false)
+    const t = this.toucher(garde)
+    if (!t || !this.prendre || (t.chemin && this.cibles.length > 1)) return null
+    return () => { if (this.cibles.some((c) => c.t === t)) this.prendre!(t) }
   }
 
   /** Plus rien ne brille ni ne se touche (pendant un trajet, une parole). `garder` : ce qui reste allumé (le choix fait). */

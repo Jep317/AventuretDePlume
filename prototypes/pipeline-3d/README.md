@@ -4231,3 +4231,15 @@ dialogues ». Tout est dans le commun (`src/passer.ts`, branché par `src/voix.t
   l'enfant a déjà agi.
 - *Règle* : toute réplique qui dit quoi faire porte `consigne`, sinon elle se perd quand on la coupe.
 - *Robot* : `node outils/jouer-couper.cjs <page> [--doigt]` (dans le lien, avec les voix enregistrées).
+
+*Un seul toucher coupe ET agit* (Jérémie, 23/12 : « je peux directement cliquer sur la clé, ça coupe le dialogue et ça passe à la suite »).
+
+- *L'élan* : couper une réplique saute aussi celles qui la suivent de près (`ELAN`, 1,2 s de la page), jusqu'à ce que l'enfant ait la
+  main. Une mise en scène plus longue entre deux répliques, et c'est une autre scène : elle se dit. Le `dire` d'une page demande
+  `voix.saute(…)` juste après avoir écrit sa bulle.
+- *Le toucher gardé* : ce que visait ce toucher (son rayon, pris de là où était la caméra) est refait dès que la page ouvre ce qui se touche.
+  `Navigation.montrer` le fait seule, si la page a donné `nav.prendre` ; une page sans Navigation appelle `donnerLaMain(essai)` (le tri).
+  Un chemin qui s'en va ne compte que s'il est seul ouvert : on touche souvent le sol pour couper, sans vouloir partir.
+- *Rien de perdu* : s'il ne visait rien d'utile, la dernière réplique sautée (elle dit quoi faire) se dit pendant qu'il a déjà la main.
+- *Le moteur n'a plus que des paroles avant un geste* : elles se disent toutes pendant que l'enfant a la main (`src/la-main.ts`).
+- *Robots* : `jouer-passages.cjs … --pendant` (le bon objet touché pendant « relis bien ») ; `jouer-sauter.cjs` (un toucher, puis ce qui se dit).
