@@ -537,6 +537,11 @@ bordures, quelques brins entre les pavés loin du milieu, fleurettes et buissons
 Propre au lieu : les lignes de pied de façade (coordonnées des fichiers de décor). Poids : +1 % (quai, arrivée) à +4 %
 (village).
 
+**Un chemin de terre qui part d'un pavé (23/12, Jérémie : « liaison du chemin bizarre, terre sur pavés »).** Jamais de
+coupe droite entre deux matières de sol : le tirage se fait pavé par pavé (par le centre du pavé, donc aucun n'est coupé),
+de plus en plus rare vers le chemin, la terre remplit les vides et les joints ; bords du chemin irréguliers, liseré d'herbe
+usée, quelques touffes. Un seul endroit aujourd'hui (`place_sol.py`, chemin du moulin) : à rendre commun si un second vient.
+
 **Lot H, la hutte, le barrage et la nuit de tempête passés à la charte (22/12, « oui, partout »).** Le sol des berges
 (`_hutte.terre()`, sans argument) : nappe d'herbe sur le dessus, qui glisse vers la terre sur les talus (bord fondu) et
 la terre mouillée sous l'eau ; les mottes du bord prennent la même nappe (plus de plaques d'un autre vert). Rochers,
