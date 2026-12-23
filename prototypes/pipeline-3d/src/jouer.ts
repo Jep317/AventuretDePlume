@@ -48,12 +48,13 @@ const imageRiveEst = selonLeHeros(plumeRiveEst, sansRiveEst)
 // `enchaine` : le tableau d'avant finit par un toucher de l'enfant DANS L'IMAGE (l'arrivée : il touche le panneau ou la
 // rue de la poste, navigation commune) ; pas de bouton entre les deux, l'écran reste noir le temps que celui-ci se
 // charge, puis il part seul (la voix y est permise : le cadre a `allow="autoplay"` et la page a déjà été touchée).
+// La tournée aussi (Jérémie, 23/12) : le tri fini, on est toujours à la poste et Margot arrive ; rien à valider.
 // Son `bouton` ne sert que si l'on commence par lui (`#tableau=tri`).
 type Tableau = TableauGarde
 /** Ce qu'on voit en attendant un tableau (src/attente.ts) : l'image du lieu, et son nom si le tableau n'a pas de titre. */
 const LIEUX: Record<string, { image: string; nom: string }> = {
   'tri.html': { image: imagePosteDehors, nom: 'La poste' },
-  'tournee.html': { image: imagePoste, nom: 'La tournée du village' },
+  'tournee.html': { image: imagePoste, nom: 'La poste' },          // elle s'ouvre à la poste : Margot arrive, on ne sort qu'après
   'pont.html': { image: imagePont, nom: 'Le pont du moulin' },
   'rive-est.html': { image: imageRiveEst, nom: 'Sur la rive est…' },
   'nuit.html': { image: imagePosteNuit, nom: 'La nuit de tempête' },
@@ -65,7 +66,7 @@ const lieuDe = (t: Tableau) => LIEUX[t.page.split('#')[0]]
 const TABLEAUX: Tableau[] = [
   { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
   { page: 'tri.html', bouton: 'Aller à la poste ▶', enchaine: true },
-  { page: 'tournee.html', bouton: 'Continuer ▶' },
+  { page: 'tournee.html', bouton: 'Continuer ▶', enchaine: true },
   { page: 'pont.html', bouton: 'Aller voir le pont ▶', enchaine: true },
 ]
 // Après le pont, la suite dépend de la partie (lot TR, 22/12) : chaque tableau dit en finissant comment il a fini
@@ -168,6 +169,7 @@ function retourALHistoire(): void {
   location.reload()
 }
 function neuve(): void {
+  if (params.has('depart')) return location.reload()
   if (!params.has('seulement')) liste = [...TABLEAUX]
   voieRiviere = 'aucune'
   avecPlan = false
@@ -181,7 +183,7 @@ function neuve(): void {
 // La maison : le jeu, à côté de cette page (index.html), ou l'adresse donnée par `#maison=…`.
 const params = new URLSearchParams(location.hash.slice(1))
 const MAISON = params.get('maison') ?? 'index.html'
-const demande = params.get('tableau')
+const demande = params.get('tableau') ?? params.get('depart')
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 
 let rang = 0
@@ -269,7 +271,7 @@ addEventListener('message', (e) => {
   if (e.source !== cadre?.contentWindow) return
   const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean; suite?: Record<string, string>; point?: unknown; vu?: boolean; attendVu?: boolean; ambiance?: boolean }
   if (!m?.plume) return
-  if (estPoint(m.point)) { point = m.point; garderPartie() }
+  if (estPoint(m.point)) { point = m.point; garderPartie(); if (defiFini?.(m.point.etat)) return defiFait() }
   if (m.vu && enRoute) montrer()
   if (typeof m.ambiance === 'boolean') { $('#ambiance').hidden = !m.ambiance; if (m.ambiance) accorderAmbiance() }
   if (m.pret) {
@@ -283,7 +285,7 @@ addEventListener('message', (e) => {
   }
   if (m.fin && courrier) { cadre?.remove(); cadre = null; ecran('À bientôt pour le courrier !', true); return }
   if (m.fin) {
-    if (rang + 1 >= liste.length && !params.has('seulement')) { const t = suite(liste[rang].page, m.suite); if (t) liste.push(t) }
+    if (rang + 1 >= liste.length && !params.has('seulement') && !params.has('depart')) { const t = suite(liste[rang].page, m.suite); if (t) liste.push(t) }
     if (rang + 1 < liste.length) {
       charger(rang + 1, pointDeSuite)
       garderPartie()
@@ -292,7 +294,7 @@ addEventListener('message', (e) => {
       if (seul) $('#aller').hidden = true
       enChemin(true)
     }
-    else { const la = liste[rang].page.startsWith('montagne.html'); cadre?.remove(); cadre = null; ecran(la ? A_SUIVRE : 'À suivre !', true); if (la) boutonsDuBas([boutonCourrier, boutonVillage]) }
+    else { const la = liste[rang].page.startsWith('montagne.html'); cadre?.remove(); cadre = null; ecran(params.has('depart') ? 'C’est fini !' : la ? A_SUIVRE : 'À suivre !', true); if (la && !params.has('depart')) boutonsDuBas([boutonCourrier, boutonVillage]) }
   }
 })
 
@@ -351,6 +353,19 @@ if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagn
 // `&seulement` : rien que ce tableau, puis « À suivre » (essayer une mascotte sur un tableau, src/heros.ts).
 if (params.has('seulement')) { liste = [liste[depart]]; depart = 0 }
 
+// `#depart=notice` : un seul défi de l'histoire, sans ce qui le précède (src/departs.ts, chargé à la demande).
+let defiFini: ((etat: unknown) => boolean) | null = null
+function defiFait(): void { cadre?.remove(); cadre = null; ecran('C’est fini !', true) }
+async function ouvrirDefi(id: string): Promise<void> {
+  const { DEPARTS } = await import('./departs')
+  const d = DEPARTS[id]
+  if (!d) { ecran(TITRE); return charger(0) }
+  liste = [{ page: d.page, bouton: 'Commencer ▶', titre: d.titre }]
+  defiFini = d.fini ? (e) => d.fini!(e as Parameters<typeof d.fini>[0]) : null
+  charger(0, { etat: d.etat(), plus: d.plus ?? {} })
+  ecran(d.titre)
+}
+
 /** Le pont quitté, relu avec méfiance (comme tout ce qui est gardé) : illisible, le pont reprendra à son début. */
 function relirePont(v: string | undefined): typeof pontQuitte {
   try {
@@ -388,7 +403,8 @@ function boutonsDuBas(l: [string, () => void][]): void {
   $('.boite').append(p)
 }
 const gardee = demande || !stockage ? null : lireReprise(stockage, PAGES)
-if (params.has('courrier')) ouvrirCourrier(false)
+if (params.has('depart')) void ouvrirDefi(params.get('depart')!)
+else if (params.has('courrier')) ouvrirCourrier(false)
 else if (params.has('apres-tempete') && !demande) ouvrirVillage(false)
 else if (gardee) proposerDeReprendre(gardee)
 else {

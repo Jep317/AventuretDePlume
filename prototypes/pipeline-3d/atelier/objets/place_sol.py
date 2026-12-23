@@ -5,11 +5,16 @@
 # Repère : x vers la droite de l'image, z vers le spectateur, y = 0 le dessus des pavés.
 import numpy as np
 
-from fabrique.base import Bo, Cy, V
+from fabrique.base import Bo, Cy, V, bruit
 from fabrique.matieres import hexton, k_nappe, ton
 from fabrique.ouvrage import Objet
 
 FONTAINE = (0.4, -1.0)       # le centre de la rosace (la fontaine y est posée par place.decor.json)
+
+
+def doux(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
 
 
 def decrire():
@@ -28,8 +33,11 @@ def decrire():
         # le chemin du port : une bande pavée vers la gauche et le devant
         port = (x < -3.5) & (np.abs((z - 1.6) - (-x - 3.5) * 0.35) < 0.75)
         rue = (x > -3.4) & (x < 0.5) & (z < -4.0)          # le départ de la rue de Mirabou (sa largeur, trottoirs compris)
-        moulin = (x > 5.0) & (np.abs(z - 2.0 + (x - 5) * 0.05) < 0.6 + 0.08 * np.sin(x * 3))
-        p = pave | port | rue
+        # Le chemin du moulin, en terre : ses bords ondulent, et l'herbe s'use à leur contact.
+        axe = lambda x, z: np.abs(z - 2.0 + (x - 5) * 0.05)
+        demi = 0.6 + 0.08 * np.sin(x * 3) + 0.16 * (bruit(P, 0.5, 3.0) - 0.5)
+        bord = axe(x, z) - demi
+        moulin = (x > 5.0) & (bord < 0)
         r = np.hypot(x - fx, z - fz)
         a = np.arctan2(z - fz, x - fx)
         rang = np.floor(z / 0.16)
@@ -41,9 +49,24 @@ def decrire():
         k = np.where(ros, k_nappe(P, 2.5, 3.0, 1.2, 4.0), k)
         joint = np.where(ros, ((rr % 1) < 0.1) | (((a * r / 0.22) % 1) < 0.08), joint)
         k = k - joint * 1.3
+        # Où la terre rencontre les pavés, pas de coupe droite : les pavés s'espacent, un par un (jamais coupés), et la
+        # terre remplit les vides puis les joints (Jérémie, 23/12 : « liaison du chemin bizarre, terre sur pavés »).
+        colonne = np.floor(u)
+        xc, zc = (colonne + 0.5 - (rang % 2) * 0.5) * 0.2, (rang + 0.5) * 0.16
+        use = doux((xc - 4.9) / 2.5) * doux((0.85 - axe(xc, zc)) / 0.4)          # 0 : la place ; 1 : le chemin
+        tirage = np.abs(np.sin(colonne * 12.9898 + rang * 78.233) * 43758.5453) % 1
+        semes = (xc > 6.0) & (axe(xc, zc) < 0.5)                              # les derniers pavés, dans la terre
+        entier = (xc < 6.2) | (use == 0)                                      # le bord de la place, loin du chemin, reste droit
+        p = ((pave & entier) | semes) & (tirage >= use) | port | rue
+        moulin |= pave & ~p
         col[p] = ton('pave', k)[p]
+        poudre = (doux(use * 1.6) * np.where(joint, 1.0, 0.3 * bruit(P, 0.35, 5.0)))[:, None]
+        poudre[ros | port | rue] = 0
+        col[p] = (col * (1 - poudre) + chemin(P) * poudre)[p]
         col[p & (np.abs(r - 2.6) < 0.06)] = K['bord']
-        col[moulin] = chemin(P)[moulin]
+        col[moulin & ~p] = chemin(P)[moulin & ~p]
+        lisiere = ~p & ~moulin & (x > 6.2) & (bord < 0.12)
+        col[lisiere] = (ton('herbe', 1.2) * 0.6 + ton('terre', 2.0) * 0.4)
         return col
     o.forme(Bo('sol', None, V(0, -0.05, 1.0), V(14.0, 0.05, 7.0), paint=sol))    # derrière z = -6 : le sol de la rue
     # La bordure de la place côté herbe (une marche de pierre), sauf où partent les chemins.

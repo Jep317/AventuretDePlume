@@ -26,12 +26,19 @@ describe('tournée du village : les répliques V1 à V19', () => {
     expect(p[v2 + 1]).toMatchObject({ t: 'defi', defi: 'indices-de-margot' })
   })
   it('en arrivant : la sacoche, et les petits indices de l’arbre, de la fenêtre et de la boulangerie', () => {
-    expect(ARRIVEES_PROLOGUE.map((a) => [a.lieu, a.dit.cle])).toEqual([['village.rue-de-mirabou', 'V6a'], ['village.rue-de-mirabou', 'V2a'], ['village.place', 'V3b'], ['village.boulangerie', 'V12a']])
+    expect(ARRIVEES_PROLOGUE.map((a) => [a.lieu, a.dit.cle])).toEqual([['village.rue-de-mirabou', 'V6a'], ['village.rue-de-mirabou', 'V2a'], ['village.place', 'V3b'], ['village.boulangerie', 'V12a'], ['port.quai', 'V15a'], ['port.bout-du-quai', 'V16a']])
     expect(RELANCES_PROLOGUE.map((r) => [r.dit.cle, r.apres])).toEqual([['V2a', 0], ['V14b', 45]])
     for (const d of [...ARRIVEES_PROLOGUE, ...BUTS_PROLOGUE, ...RELANCES_PROLOGUE].map((x) => x.dit).concat(CHOIX_DE_LA_PLACE)) expect(mayBeSpoken(AVENTURE, d.texte)).toBe(true)
     // Une clé = une réplique dite une fois.
     const cles = [...ARRIVEES_PROLOGUE, ...BUTS_PROLOGUE].map((x) => x.dit.cle)
     expect(new Set(cles).size).toBe(cles.length)
+  })
+  it('la lettre du filet : un indice au quai une fois celle des caisses trouvée, un au bout du quai, plus rien quand on l’a', () => {
+    const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+    const e = { ...start(H, newGame(H, 'owl', 7), ctx), journal: [{ evenements: [{ id: 'sacoche.recue' }] }] } as unknown as ReturnType<typeof newGame>
+    const dit = (cle: string, ...joues: string[]) => evalCondition(H, { ...e, joues: Object.fromEntries(joues.map((j) => [j, 1])) }, ctx, ARRIVEES_PROLOGUE.find((a) => a.dit.cle === cle)!.si)
+    expect([dit('V15a'), dit('V15a', 'lettre-des-caisses'), dit('V15a', 'lettre-des-caisses', 'lettre-du-filet')]).toEqual([false, true, false])
+    expect([dit('V16a'), dit('V16a', 'lettre-du-filet')]).toEqual([true, false])
   })
   it('pas à pas : à chaque étape, un seul but, et dans tous les lieux de la tournée', () => {
     const LIEUX = ['village.poste', 'village.place', 'village.rue-de-mirabou', 'village.boulangerie', 'port.quai', 'port.bout-du-quai']
@@ -80,6 +87,22 @@ describe('tournée du village : les répliques V1 à V19', () => {
       expect(but(chez, l)?.dit.cle).toBe(`V5b.${chez}`)
       for (const lieu of ['village.place', 'village.poste', 'port.quai']) { expect(but(lieu, l)?.dit.cle, `${l} ${lieu}`).toBe(`G6.0.${lieu}`); expect(but(lieu, l)?.vers).toBe('') }
     }
+  })
+  it('le nombre dit est le bon : pas « une lettre » quand il en reste deux, « cinq » seulement à cinq', () => {
+    const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+    const depart = { ...start(H, newGame(H, 'owl', 7), ctx), sait: ['indices-de-margot.lus'], enCours: null } as unknown as ReturnType<typeof newGame>
+    const texte = (lieu: string, plus: object) => { const e = { ...depart, lieu, ...plus } as typeof depart; return BUTS_PROLOGUE.find((b) => b.lieu === lieu && evalCondition(H, e, ctx, b.si))?.dit.texte ?? '' }
+    const LIEUX = ['village.poste', 'village.place', 'village.rue-de-mirabou', 'village.boulangerie', 'port.bout-du-quai']
+    for (const lieu of LIEUX) {
+      // Le banc et le port manquent ; puis deux lettres en main, pour la rue ; puis deux pour ailleurs.
+      expect(texte(lieu, { joues: {}, sacoche: [] }), lieu).toMatch(/pas encore tout trouvé/)
+      expect(texte(lieu, { joues: {}, sacoche: ['lettre.l1', 'lettre.l2'] }), lieu).not.toMatch(/une lettre/)
+    }
+    const fini = { 'lettre-sous-le-banc': 1, 'lettre-des-caisses': 1 }
+    expect(texte('village.place', { joues: fini, sacoche: ['lettre-recette', 'lettre.l8'] })).toMatch(/du courrier à donner/)
+    const remises = (n: number) => ({ joues: { 'lettre-sous-le-banc': 1 }, sacoche: [], journal: [{ evenements: Array.from({ length: n }, () => ({ id: 'lettre.livree' })) }] })
+    expect(texte('village.rue-de-mirabou', remises(5))).toMatch(/^Cinq lettres remises/)
+    for (const n of [4, 6, 7]) expect(texte('village.rue-de-mirabou', remises(n)), `${n}`).toMatch(/^Margot a vu une lettre/)
   })
   it('la tournée ne se finit pas sans la lettre du banc et celle du port', () => {
     const si = JSON.stringify(moment('tournee-finie').si)
