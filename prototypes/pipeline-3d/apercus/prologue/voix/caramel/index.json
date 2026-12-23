@@ -5952,5 +5952,145 @@
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
+ },
+ "dad93d8a": {
+  "qui": "caramel",
+  "texte": "Tiens, quelque chose bouge avec le vent…",
+  "fichier": "dad93d8a.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, quelque chose bouge avec le vent.",
+  "duree": 2.82,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "97c2427b": {
+  "qui": "caramel",
+  "texte": "Et là-bas, au bout du quai, je crois voir autre chose…",
+  "fichier": "97c2427b.mp3",
+  "sim": 1.0,
+  "entendu": "Et là-bas, au bout du quai, je crois voir autre chose.",
+  "duree": 3.64,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "398eaf76": {
+  "qui": "caramel",
+  "texte": "Tiens, le filet a attrapé quelque chose…",
+  "fichier": "398eaf76.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, le filet a attrapé quelque chose.",
+  "duree": 2.97,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "72b450b7": {
+  "qui": "caramel",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. Touche la rue pour y aller !",
+  "fichier": "72b450b7.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabou, touche la rue pour y aller.",
+  "duree": 4.6,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "8e851926": {
+  "qui": "caramel",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. On retourne au village ?",
+  "fichier": "8e851926.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabou.  On retourne au village !",
+  "duree": 4.92,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "36f7e3fa": {
+  "qui": "caramel",
+  "texte": "Regarde le mot de Margot : il me semble qu’on n’a pas encore tout trouvé.",
+  "fichier": "36f7e3fa.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde le mot de Margot, il me semble qu'on n'a pas encore tout trouvé.",
+  "duree": 4.36,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d0cc8e43": {
+  "qui": "caramel",
+  "texte": "Nos lettres sont dans leur boîte ! Mais relis le mot de Margot : on n’a pas encore tout trouvé. On retourne sur la place ?",
+  "fichier": "d0cc8e43.mp3",
+  "sim": 1.0,
+  "entendu": "Nos lettres sont dans leur boîte, mais relis le mot de Margot, on n'a pas encore tout trouvé, on retourne sur la place.",
+  "duree": 7.9,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4e3b3475": {
+  "qui": "caramel",
+  "texte": "On n’a pas encore tout trouvé. Relis le mot de Margot, puis touche la porte.",
+  "fichier": "4e3b3475.mp3",
+  "sim": 1.0,
+  "entendu": "On n'a pas encore tout trouvé.  Relis le mot de Margot, puis touche la porte.",
+  "duree": 5.77,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "eb8a8c97": {
+  "qui": "caramel",
+  "texte": "Relis le mot de Margot : on n’a pas encore tout trouvé. On retourne au village ?",
+  "fichier": "eb8a8c97.mp3",
+  "sim": 1.0,
+  "entendu": "Relis le mot de Margot, on n'a pas encore tout trouvé.  On retourne au village ?",
+  "duree": 4.85,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fd80f5a8": {
+  "qui": "caramel",
+  "texte": "J’ai encore du courrier à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "fd80f5a8.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier à donner.  L'île enveloppe. C'est écrit ou il faut aller.",
+  "duree": 5.82,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
