@@ -438,26 +438,31 @@ async function veille(): Promise<void> {
   etat = step(H, etat, ctx, id)
   await derouler()
   // Au lieu : la tâche de Plume (le moteur dit le geste et l'ancre ; la page du lieu le fait jouer).
+  // Un lieu peut demander plusieurs gestes de suite (la boulangerie : le volet, puis le crochet). S'il a dit sa propre
+  // consigne, elle est redite à l'enfant qui ne fait rien.
+  const consigneAvant = voix.consigne
   jouer(`veille.${id}`)
   await derouler()
-  const g = waiting(H, etat, ctx)!
-  if (g.pas.t !== 'geste') throw new Error(`veille.${id} : un geste était attendu`)
-  const pas = g.pas
-  for (;;) {
+  let g = waiting(H, etat, ctx)
+  if (g?.pas.t !== 'geste') throw new Error(`veille.${id} : un geste était attendu`)
+  while (g?.pas.t === 'geste') {
     attente = 'geste'
-    const fait = scene!.geste!(pas.sur, texteDuGeste)
-    // À la rivière, Plume a dit quoi toucher : elle le redit à qui ne fait rien.
-    const issue = await (id === 'riviere' ? avecRelance(fait) : guiderLeGeste(fait))
+    const pas = g.pas, fait = scene!.geste!(pas.sur, texteDuGeste)
+    // Un texte à relire (le nœud) a sa propre aide ; ailleurs, la consigne du lieu est redite à qui ne fait rien.
+    const issue = await (texteDuGeste ? guiderLeGeste(fait) : voix.consigne !== consigneAvant ? avecRelance(fait) : fait)
     attente = 'occupe'
     etat = step(H, etat, ctx, issue)
     const o = pas.issues.find((x) => x.id === issue)
-    if (!o?.aide) break
-    // Raté (le nœud d'Ondine) : la mascotte renvoie au mot pendant que l'enfant peut déjà recommencer.
-    noter(`(issue) ${o.montre ?? ''}`)
-    if (o.dit) voix.libre(dire(o.dit.qui, o.dit.texte, true))
+    if (o?.aide) {
+      // Raté (le nœud d'Ondine) : la mascotte renvoie au mot pendant que l'enfant peut déjà recommencer.
+      noter(`(issue) ${o.montre ?? ''}`)
+      if (o.dit) voix.libre(dire(o.dit.qui, o.dit.texte, true))
+      continue
+    }
+    texteDuGeste = ''
+    await derouler()
+    g = waiting(H, etat, ctx)
   }
-  texteDuGeste = ''
-  await derouler()
   if (passee()) await matin()
   else await auPoste()
 }

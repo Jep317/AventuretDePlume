@@ -2,7 +2,7 @@
 // tempete-barrage), servies ensemble depuis un dossier (même origine : la page du moteur appelle les lieux).
 // Il joue comme un enfant, à la souris (ou au doigt avec --doigt) : le premier toucher, les portraits posés sur le grand
 // plan (toucher le portrait, lire son mot, puis toucher le lieu), « Partir » ou la porte, la nouvelle de Margot à lire, le
-// choix du lieu, la tâche de la veille (le nœud d'Ondine au port, tenir les volets à la boulangerie, toucher la lanterne à
+// choix du lieu, la tâche de la veille (le nœud d'Ondine au port, le volet et le crochet à la boulangerie, toucher la lanterne à
 // la rivière), trois fois ; après la première veille, qui Margot prévient là-haut ; puis le matin : la gazette sur la
 // place (une mauvaise image d'abord, on relit, puis la bonne), et chaque lieu.
 // Nuit simplifiée (lot CR3, 22/12) : cinq aides, trois lieux. Le robot mesure aussi ce qui se lit : au téléphone couché
@@ -285,16 +285,22 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
       await nouer(2, plan === 'mieux' ? 'deux' : null)
       await quandLePort((x) => x.etape === 4, 'deux tours : le nœud tient')
     } else if (v === 'boulangerie') {
-      // Lâcher trop tôt : l'avance redescend ; puis tenir jusqu'au bout
-      const ou = await ecran(PAGE[v])
-      const avance = () => cadre(PAGE[v]).evaluate(() => window.maintenir.p)
-      // (la page peut n'avoir que quelques images par seconde ici : on suit l'avance plutôt que l'horloge)
-      await appuyer(ou, 0, async () => (await avance()) > 0.2)
-      const a = await avance()
-      const t0 = Date.now()
-      while ((await avance()) >= a && Date.now() - t0 < 15000) await p.waitForTimeout(200)
-      verifier((await avance()) < a, 'tenir puis lâcher : l\'avance monte puis redescend', [a, await avance()])
-      await appuyer(ou, 0, async () => (await avance()) >= 1)
+      // De simples touchers : le volet qui claque, à l'étage ; Hector l'attrape, puis le crochet (Plume y met la corde).
+      // Sans Hector : c'est trop haut, elle le dit et rentre.
+      const la = () => cadre(PAGE[v]).evaluate(() => window.scene.etat())
+      verifier((await la()).attendu === 'volets', 'le volet est à toucher', await la())
+      await toucher(await ecran(PAGE[v], 'corde-du-volet'))
+      await p.waitForTimeout(400)
+      verifier((await la()).attendu === 'volets' && (await la()).cou === 0, 'le crochet touché trop tôt ne fait rien', await la())
+      await toucher(await ecran(PAGE[v], 'volets'))
+      if (vus.includes('hector')) {
+        for (let k = 0; k < 200 && (await la()).attendu !== 'corde-du-volet'; k++) await p.waitForTimeout(200)
+        verifier((await la()).tenue >= 1 && (await la()).attendu === 'corde-du-volet', 'Hector tient le volet, le crochet est à toucher', await la())
+        await photo('hector-tient-le-volet')
+        await toucher(await ecran(PAGE[v], 'corde-du-volet'))
+        for (let k = 0; k < 200 && !(await la()).fixe; k++) await p.waitForTimeout(100)
+        verifier((await la()).fixe && (await la()).volets.e0d === 'ferme', 'la corde est accrochée, le volet fermé', await la())
+      } else e = await attendre((x) => x.journal.some((l) => /C’est trop haut pour moi/.test(l)), 'Plume dit que c’est trop haut', 30000)
     } else {
       // La lanterne (Jérémie, 23/12) : pourquoi et quoi toucher sont dits ; toucher ailleurs ne fait rien ; un seul toucher
       // court lève le bras et la branche vient.

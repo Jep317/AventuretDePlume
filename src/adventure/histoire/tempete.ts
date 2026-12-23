@@ -36,7 +36,7 @@ export type Poste = (typeof POSTES)[number]
 /** Les lieux du plan : ceux où l'on pose les portraits, et où Plume va elle-même pendant une veille. */
 const POSTES_DE_PLUME = {
   port: { lieu: 'port.ponton', sur: 'bitte-d-amarrage', geste: 'tourner' },
-  boulangerie: { lieu: 'village.boulangerie', sur: 'volets', geste: 'maintenir' },
+  boulangerie: { lieu: 'village.boulangerie', sur: 'volets', geste: 'toucher' },
   riviere: { lieu: 'riviere.hutte', sur: 'grosse-branche', geste: 'toucher' },
 } as const
 type PosteDePlume = keyof typeof POSTES_DE_PLUME
@@ -56,7 +56,7 @@ interface Aide { qui: string; nom: string; sait: string[]; lieu: PosteDePlume; m
 const AIDES: Record<string, Aide> = {
   capitaine: { qui: 'capitaine', nom: 'Capitaine Écaille', sait: ['noeuds'], lieu: 'port', mot: 'J’attache bien les cordes. Je marche à petits pas.', surPlace: 'Doucement, petite… Une corde, ça se respecte.', emotion: { nom: 'tendresse', force: 1, nuance: 'lent, sûr de lui' } },
   hector: { qui: 'hector', nom: 'Hector', sait: ['en-haut'], lieu: 'boulangerie', mot: 'J’attrape tout, même en haut. Je n’aime pas la boue.', surPlace: 'D’ici, j’attrape le volet. Et je reste très digne.', emotion: { nom: 'fierte', force: 2, nuance: 'digne, trempé' } },
-  berenice: { qui: 'mamie-berenice', nom: 'Bérénice', sait: ['dans-le-noir'], lieu: 'boulangerie', mot: 'Je vais bien dans le noir. Je ne vois pas de loin.', surPlace: 'Écoute… Le volet grince. Il est juste là.', emotion: { nom: 'tendresse', force: 1, nuance: 'écoute, la main en cornet' } },
+  berenice: { qui: 'mamie-berenice', nom: 'Bérénice', sait: ['dans-le-noir'], lieu: 'boulangerie', mot: 'Je vais bien dans le noir. Je ne vois pas de loin.', surPlace: 'Écoute… Ça grince, là-haut !', emotion: { nom: 'tendresse', force: 1, nuance: 'écoute, la main en cornet' } },
   augustin: { qui: 'augustin', nom: 'Augustin', sait: ['tirer'], lieu: 'riviere', mot: 'Je tire très fort. Je ne sais pas nager.', surPlace: 'Un, deux, trois… Tirez !', emotion: { nom: 'determination', force: 3 } },
   firmin: { qui: 'firmin', nom: 'Firmin', sait: ['bois', 'nager'], lieu: 'riviere', mot: 'Je nage et je coupe le bois. J’ai peur en haut.', surPlace: 'Cette branche ? En une minute, c’est réglé !', emotion: { nom: 'fierte', force: 2, nuance: 'vantard' } },
 }
@@ -73,7 +73,9 @@ const APPELS: Record<PosteDePlume, { de: string; texte: string }> = {
 /** Ce dont chaque lieu a besoin : au moins un aide qui sait faire l'une de ces choses, et assez de monde (`MAINS`). */
 const BESOINS: Record<PosteDePlume, string[]> = {
   port: ['noeuds'],
-  boulangerie: ['en-haut', 'dans-le-noir'],
+  // Le volet est à l'étage : sans quelqu'un qui attrape tout là-haut, personne ne l'arrête (Jérémie, 23/12 : « le héron doit
+  // être utile »). Bérénice aide dans le noir (elle entend d'où ça vient) et fait nombre, mais ne remplace pas Hector.
+  boulangerie: ['en-haut'],
   riviere: ['tirer', 'bois'],
 }
 
@@ -235,8 +237,9 @@ export const ELEMENTS_TEMPETE: Element[] = [
     id: 'volets',
     lieu: 'village.boulangerie',
     etats: [{ id: 'claquent', si: enCours }, { id: 'accroches', si: bilanVaut('boulangerie', 'protege') }, { id: 'ouverts' }],
-    gestes: 'maintenir le volet contre le vent pendant qu’on l’accroche',
+    gestes: 'toucher le volet qui claque, à l’étage : Hector l’attrape (sans lui, c’est trop haut)',
   },
+  { id: 'corde-du-volet', lieu: 'village.boulangerie', etats: [{ id: 'pend', si: enCours }, { id: 'accrochee', si: bilanVaut('boulangerie', 'protege') }, { id: 'rangee' }], gestes: 'toucher le crochet du mur : Plume y accroche la corde du volet' },
   {
     id: 'grosse-branche',
     lieu: 'riviere.hutte',
@@ -259,7 +262,7 @@ const figer = (p: Poste): Effet[] => ['protege', 'abime'].map((v) => ({ si: { vu
 
 const VIGNETTES: Record<PosteDePlume, { dans: string; tache: string; fait: string }> = {
   port: { dans: 'au ponton, les vagues secouent le bateau des loutres', tache: 'Plume tourne la corde autour de la bitte, comme Ondine l’a dessiné', fait: 'le nœud tient' },
-  boulangerie: { dans: 'à la boulangerie, le vent arrache les volets', tache: 'Plume maintient le volet contre le mur pendant qu’on l’accroche', fait: 'le volet est accroché' },
+  boulangerie: { dans: 'à la boulangerie, il fait tout noir ; un volet claque à l’étage', tache: 'Hector tient le volet, Plume accroche sa corde au crochet du mur', fait: 'le volet ne claque plus' },
   riviere: { dans: 'à la rivière, une grosse branche fonce vers la hutte', tache: 'Plume lève la lanterne bien haut pendant que l’équipe tire la branche', fait: 'la branche est sur la berge' },
 }
 
@@ -269,7 +272,7 @@ const PAS_A_SA_PLACE = 'Je ne sais pas trop faire ça… Mais je reste avec toi.
 const surPlace = (p: PosteDePlume): Pas[] => {
   const ailleurs = Object.entries(AIDES).filter(([, x]) => x.lieu !== p)
   return [
-    ...Object.entries(AIDES).filter(([, x]) => x.lieu === p).map(([a, x]): Pas => ({ t: 'dit', qui: x.qui, si: ici(a, p), texte: x.surPlace, emotion: x.emotion })),
+    ...Object.entries(AIDES).filter(([a, x]) => x.lieu === p && !(p === 'boulangerie' && a === 'hector')).map(([a, x]): Pas => ({ t: 'dit', qui: x.qui, si: ici(a, p), texte: x.surPlace, emotion: x.emotion })),
     ...ailleurs.map(([a, x], i): Pas => ({ t: 'dit', qui: x.qui, si: { tous: [ici(a, p), ...ailleurs.slice(0, i).map(([b]): Condition => ({ non: ici(b, p) }))] }, texte: PAS_A_SA_PLACE, emotion: { nom: 'gene', force: 1, nuance: 'de bonne volonté' } })),
     { t: 'dit', qui: 'plume', si: { non: quelquUn(p) }, texte: 'Il n’y a personne… Alors je fais de mon mieux !', emotion: { nom: 'determination', force: 2, nuance: 'un peu seule' } },
   ]
@@ -295,6 +298,29 @@ const RATES_DU_NOEUD: Issue[] = [
   { id: 'trop-peu', aide: true, montre: 'pas assez de tours : le nœud glisse, la corde retombe', dit: PAROLES_NOEUD.tropPeu },
 ]
 
+/**
+ * La boulangerie (Jérémie, 23/12 : le volet est en haut, et rester appuyé n'est pas clair) : deux touchers. Le volet qui
+ * claque : Hector déplie son long cou et le ferme ; puis le crochet : Hector ne peut pas lâcher, Plume accroche la corde.
+ * Sans Hector : Plume essaie, c'est trop haut ; elle rentre, et la nouvelle de Margot dit que le volet va tomber.
+ * Répliques VB1 à VB4 et celle de Bérénice (« là-haut ») : PROPOSÉES, à relire par Jérémie avant les voix.
+ */
+const hectorEstLa = ici('hector', 'boulangerie')
+const VOLET: Pas[] = [
+  { t: 'dit', qui: 'hector', si: hectorEstLa, texte: 'Moi, j’attrape tout ! Touche le volet qui claque.', emotion: { nom: 'fierte', force: 2, nuance: 'digne, trempé' }, consigne: true, cle: 'VB1' },
+  { t: 'dit', qui: 'plume', si: { non: hectorEstLa }, texte: 'Un volet claque ! Touche-le, je vais essayer de l’attraper.', emotion: { nom: 'determination', force: 2 }, consigne: true, cle: 'VB2' },
+  {
+    t: 'geste', geste: 'toucher', sur: 'volets',
+    issues: [
+      { id: 'attrape', si: hectorEstLa, montre: 'Hector déplie son long cou, prend le volet dans son bec et le ferme' },
+      { id: 'trop-haut', si: { non: hectorEstLa }, montre: 'Plume saute, les bras en l’air ; le volet est bien trop haut' },
+    ],
+  },
+  { t: 'dit', qui: 'hector', si: hectorEstLa, texte: AIDES.hector.surPlace, emotion: AIDES.hector.emotion },
+  { t: 'dit', qui: 'hector', si: hectorEstLa, texte: 'Mais si je le lâche, il repart ! Touche le crochet pour attacher la corde.', emotion: { nom: 'inquietude', force: 2, nuance: 'il tient bon, pressé' }, consigne: true, cle: 'VB3' },
+  { t: 'geste', geste: 'toucher', sur: 'corde-du-volet', si: hectorEstLa, issues: [{ id: 'fait', montre: `${VIGNETTES.boulangerie.tache} ; ${VIGNETTES.boulangerie.fait}` }] },
+  { t: 'dit', qui: 'plume', si: { non: hectorEstLa }, texte: 'C’est trop haut pour moi ! Il faut quelqu’un qui attrape tout, même en haut.', emotion: { nom: 'inquietude', force: 2, nuance: 'essoufflée, cherche une idée' }, cle: 'VB4' },
+]
+
 const tache = (p: PosteDePlume): Moment => {
   const { lieu, sur, geste } = POSTES_DE_PLUME[p]
   const v = VIGNETTES[p]
@@ -314,7 +340,7 @@ const tache = (p: PosteDePlume): Moment => {
       ...(p === 'port' ? [{ t: 'defi' as const, defi: 'noeud-d-ondine' }, { t: 'dit' as const, ...PAROLES_NOEUD.annonce, consigne: true, cle: 'NO1' }] : []),
       // La lanterne : d'abord pourquoi (on ne voit rien), puis quoi toucher (Jérémie, 23/12 : « mécanique pas claire »).
       ...(p === 'riviere' ? LANTERNE : []),
-      { t: 'geste', geste, sur, issues: [{ id: 'fait', montre: `${v.tache} ; ${v.fait}` }, ...(p === 'port' ? RATES_DU_NOEUD : [])] },
+      ...(p === 'boulangerie' ? VOLET : [{ t: 'geste' as const, geste, sur, issues: [{ id: 'fait', montre: `${v.tache} ; ${v.fait}` }, ...(p === 'port' ? RATES_DU_NOEUD : [])] }]),
       { t: 'temps', montre: 'Plume rentre à la poste, ruisselante' },
       {
         t: 'effets',
