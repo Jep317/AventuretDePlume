@@ -95,13 +95,13 @@ import type { Coin } from './passage-coin'
 import { laVieilleMachine, type PageMachine } from './passage-machine'
 import { aLeSouvenir, saitOuvrir } from './passages'
 import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Euler, Fog, Group, Matrix4, Mesh, MeshStandardMaterial, CircleGeometry, Quaternion, Raycaster, Shape, ShapeGeometry, SphereGeometry, Vector2, Vector3, type Object3D, type SkinnedMesh } from 'three'
-import { begin, leave, listActions, play, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
+import { begin, leave, listActions, play, start, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { ARRIVEES_PROLOGUE, RELANCES_PROLOGUE, type Relance } from '../../../src/adventure/histoire/prologue'
+import { ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, RELANCES_PROLOGUE, type But, type Relance } from '../../../src/adventure/histoire/prologue'
 import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
@@ -2833,18 +2833,30 @@ function compterRelances(dt: number): void {
 async function direArrivee(n: number, revenir = false): Promise<void> {
   if (APRES && !ditsArrivee.has(ARRIVEE.texte)) { ditsArrivee.add(ARRIVEE.texte); await dire(n, ARRIVEE.qui, ARRIVEE.texte) }
   if (COURRIER || APRES) return
-  for (const a of ARRIVEES_PROLOGUE) {
+  // Un petit indice de lettre cachée (en arrivant seulement), puis le but suivant, s'il est nouveau ici.
+  let seul = false
+  if (!revenir) for (const a of ARRIVEES_PROLOGUE) {
     if (a.lieu !== etat.lieu || ditsArrivee.has(a.dit.cle) || !evalCondition(H, etat, seance.ctx, a.si)) continue
     ditsArrivee.add(a.dit.cle)
-    if (revenir) {
-      // Après un geste (une tâche du lieu finie) : une seule réplique, Plume revenue au milieu de l'image ; celles
-      // qui tiennent aussi sont tenues pour dites (pas deux répliques à la suite : V18a puis V20).
-      for (const b of ARRIVEES_PROLOGUE) if (b.lieu === etat.lieu && evalCondition(H, etat, seance.ctx, b.si)) ditsArrivee.add(b.dit.cle)
-      await revenirEnVue(n)
-    }
+    seul ||= !!a.seul
     voix.libre(dire(n, a.dit.qui, a.dit.texte, true))     // l'enfant a la main tout de suite
-    if (revenir) return
   }
+  const b = butIci()
+  if (!b || seul || ditsArrivee.has(b.dit.cle)) return
+  ditsArrivee.add(b.dit.cle)
+  // Après un geste : Plume revient au milieu de l'image pour le dire (à la poste, le plan montre déjà tout).
+  if (revenir && etat.lieu !== 'village.poste') await revenirEnVue(n)
+  voix.libre(direBut(n, b))
+}
+/** Le but suivant de la tournée, ici (BUTS_PROLOGUE) ; aucun pendant un moment en cours (un choix, un geste). */
+const butIci = (): But | null => (COURRIER || APRES || etat.enCours ? null : BUTS_PROLOGUE.find((b) => b.lieu === etat.lieu && evalCondition(H, etat, seance.ctx, b.si)) ?? null)
+/** Montrer le chemin dont Plume parle (navigation.ts), quand la navigation sait le faire. */
+const montrerChemin = (vers: string | null): void => (nav as { parler?: (vers: string | null) => void }).parler?.(vers)
+/** Dire le but : le chemin dont Plume parle se montre pendant ce temps ; le bouton du mot de Margot, si c'est lui qu'il faut relire. */
+async function direBut(n: number, b: But): Promise<void> {
+  if (b.mot) $('#mot-btn').classList.add('attend')
+  if (b.vers) montrerChemin(b.vers)
+  try { await dire(n, b.dit.qui, b.dit.texte, true) } finally { montrerChemin(null) }
 }
 
 /** Plume revient à sa place dans le lieu (celle de l'arrivée, dans le plan large) ; la caméra reprend le plan large ; `par` : un point de passage. */
@@ -2897,6 +2909,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       noter(`le moment « ${(seul as { moment: string }).moment} » commence`)
       etat = begin(H, etat, seance.ctx, seul)
       await derouler(n)
+      await direArrivee(n)                                     // le mot de Margot lu : par où commencer
       continue
     }
     if (!COURRIER && machineAPresenter()) { await jouerAnnexe(n, 'machine'); respirer(); continue }
@@ -2921,7 +2934,14 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       relancer(toucheIci, DELAIS.map((apres, i) => ({ apres, dire: () => direLa(i) })), () => !!voix.parle || !!aLu)
     }
     if (APRES) relancer(toucheIci, DELAIS.map((apres) => ({ apres, dire: () => { const r = OU_ALLER[!annexes.aReussi(FACADES) ? 'facades' : !annexes.aReussi(SOUHAITS) ? 'souhaits' : 'promenade']; return suspendre(dire(n, r.qui, r.texte, true)) } })), () => !!voix.parle)
-    let t: Touchable | Relance = await Promise.race([toucheIci, guetterRelance()])
+    const attente = Promise.race([toucheIci, guetterRelance()])
+    // Pendant la tournée, l'enfant qui hésite : le but redit ; puis, sur la place, les choix qu'il a.
+    const but = params.has('calme') ? null : butIci()
+    if (but) {
+      const choix = CHOIX_DE_LA_PLACE
+      relancer(attente, DELAIS.map((apres, i) => ({ apres, dire: () => suspendre(i && etat.lieu === 'village.place' ? dire(n, choix.qui, choix.texte, true) : direBut(n, but)) })), () => !!voix.parle || !!aLu || !!lue)
+    }
+    let t: Touchable | Relance = await attente
     encore(n)
     if ('apres' in t) {
       // Une relance (comment donner une lettre, la lettre du port, le retour à la poste) ; Margot passe au-dessus pour la sienne.
@@ -2930,7 +2950,8 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       nav.cacher()
       const r = t
       const dite = () => dire(n, r.dit.qui, r.dit.texte, true)
-      await (t.survol ? margot.survoler(plume.racine.position, dite) : dite())
+      if (t.survol) await margot.survoler(plume.racine.position, dite)
+      else voix.libre(dite())                                  // l'enfant garde la main
       encore(n)
       continue
     }
@@ -3339,6 +3360,26 @@ function aller(e: Etat, a: Action): Etat {
   return suite
 }
 
+/** Une partie menée à la fin de la tournée, moment par moment (les cinq lettres de la rue, celle du port remise à Barnabé),
+ *  à la question « Ta tournée est finie ? », ou (`finie`) au début de la fin du prologue. */
+const TOURNEE_FAITE: (string | [moment: string, issue?: string])[] = [
+  'village.place', 'village.poste', ['la-sacoche', 'prise'], ...['l1', 'l2', 'l3'].map((l): [string, string] => [`trier.${l}`, 'bonne-case']), ['fin-du-tri'],
+  'village.place', ['lettre-sous-le-banc', 'dessous'],
+  'village.rue-de-mirabou', ['lettre-du-tilleul', 'trouvee'], ...['l1', 'l2', 'l3', 'l4', 'l5'].map((l): [string, string] => [`livrer.${l}`, 'bonne-boite']),
+  'village.place', 'port.quai', ['lettre-des-caisses', 'trouvee'],
+  'village.place', 'village.poste', ['remettre.l7', 'donnee'],
+]
+function tourneeFaite(ctx: Seance['ctx'], finie: boolean): Etat {
+  let e = start(H, newGame(H, ctx.compagnon, 7), ctx)
+  for (const x of TOURNEE_FAITE) e = play(H, e, ctx, typeof x === 'string' ? { type: 'aller', vers: x } : { type: 'jouer', moment: x[0], branches: x[1] ? [x[1]] : [] })
+  const commence = (m: string) => begin(H, e, ctx, listActions(H, e, ctx).find((a) => a.type === 'jouer' && a.moment === m)!)
+  e = commence('tournee-finie')
+  if (!finie) return e
+  while (waiting(H, e, ctx)?.pas.t === 'dit') e = step(H, e, ctx)
+  e = step(H, e, ctx, 'fini')
+  return commence('fin-du-prologue')
+}
+
 async function commencer(choix = false, reprise: Point | null = null): Promise<void> {
   const n = ++partie
   voix.couper()
@@ -3355,7 +3396,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   const annexe = !choix && (params.has('annexe') || APRES)
   // `#horloge` : à la poste, devant l'horloge à oiseau, avant la tournée.
   const direct = !choix && !annexe && !reprise && params.has('horloge')
-  seance = COURRIER ? s0 : choix ? jumpToMoment(stock, s0, 7, 'fin-du-prologue', 200000) : annexe ? jumpToMoment(stock, s0, 7, 'tournee-finie', 200000) : lieu || direct ? jumpTo(stock, s0, 7, lieu ?? 'village.poste') : jumpToMoment(stock, s0, 7, 'fin-du-tri', 200000)
+  seance = COURRIER ? s0 : choix || annexe ? { ...s0, etat: tourneeFaite(s0.ctx, choix) } : lieu || direct ? jumpTo(stock, s0, 7, lieu ?? 'village.poste') : jumpToMoment(stock, s0, 7, 'fin-du-tri', 200000)
   if (COURRIER) {
     const graine = 7
     seance = { ...s0, ctx: { ...s0.ctx, arrivages: MOTS_CHOISIS ?? courrierPour(sauvegardeDuJeu(), graine) }, etat: newGame(H, s0.ctx.compagnon, graine) }
@@ -3626,7 +3667,7 @@ void commencer(params.has('choix'), await departDonne(true))
 // Pour le robot (outils/jouer-tournee.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { tournee: unknown } }
 window.tournee = {
-  etat: () => ({ semaine: $('#jour').hidden ? null : $('#jour').textContent, heure: boutonHeure.hidden ? null : boutonHeure.textContent, lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit:not([hidden]) button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lues: [...lues], lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent, glisser: !$('#boite-glisser').hidden } : null, annexes: annexes.lire(), panneau: panneauOuvert(), livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
+  etat: () => ({ semaine: $('#jour').hidden ? null : $('#jour').textContent, heure: boutonHeure.hidden ? null : boutonHeure.textContent, lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit:not([hidden]) button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lues: [...lues], lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent, glisser: !$('#boite-glisser').hidden } : null, annexes: annexes.lire(), panneau: panneauOuvert(), livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, but: (() => { const b = butIci(); return b && { cle: b.dit.cle, texte: b.dit.texte, vers: b.vers || null, mot: !!b.mot } })(), bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   // La lettre du rebord de la boulangerie (robots) : vue ou non, et où à l'écran.
   lettreRebord: () => auVent.map(({ o, ou }) => {

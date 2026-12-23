@@ -159,8 +159,8 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     verif(min > 0.3, `T3 : Plume passe à ${min.toFixed(2)} m du pied de la boîte ${c} (elle la traverse)`)
   }
   // V20 : la dernière lettre glissée, Plume revient dans la rue, visible, et se demande quoi faire.
-  // Après la dernière lettre de la rue : UNE réplique (V18a « Cinq lettres remises ! » si elle tient, sinon V20).
-  const apres = e.journal.filter((x) => /Toutes les lettres de la rue|Cinq lettres remises/.test(x))
+  // Après la dernière lettre de la rue : UNE réplique, le but suivant (la lettre du port manque encore).
+  const apres = e.journal.filter((x) => /Cinq lettres remises/.test(x))
   verif(apres.length === 1, `T3 : après la dernière lettre, ${apres.length} répliques (${apres.join(' | ')})`)
   console.log('T3 : après la dernière lettre : ' + apres[0])
   const vue = await p.evaluate(() => window.tournee.plume())
@@ -214,7 +214,7 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   await capture('fin')
   // Les indices oraux (21/12) : comment donner une lettre, la boulangerie, le quai, le retour à la poste, une lettre pour quelqu'un d'ici.
   const j = (await etat()).journal.join('\n')
-  for (const x of ['Je range les lettres dans ma sacoche', 'Quelque chose bouge, là-haut', 'Une lettre est tombée par ici', 'Cinq lettres remises', 'J’ai une lettre pour quelqu’un, ici'])
+  for (const x of ['Je range les lettres dans ma sacoche', 'Quelque chose bouge, là-haut', 'Une lettre est tombée par ici', 'Cinq lettres remises', 'je vois des boîtes aux lettres', 'quelque chose dans l’arbre', 'sur le rebord de la fenêtre de la boulangerie', 'Quand tu as fini, va voir Barnabé', 'J’ai une lettre pour quelqu’un, ici'])
     verif(j.includes(x), `indice jamais dit : « ${x} »`)
   console.log('indices oraux dits : OK')
   console.log(`OK, ${n} captures dans ${dossier}`)
