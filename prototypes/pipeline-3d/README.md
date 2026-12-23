@@ -4644,6 +4644,19 @@ pas, et la branche tirée se cachait derrière le barrage.
 - *L'effet se voit tout de suite* : `Lanterne.leve` (0 à 1) lève le bras, la lanterne passe au-dessus de la main, la lumière
   grandit ; la caméra monte (vue `tirage`) pour montrer la branche et les castors par-dessus le barrage.
 - *Voir la scène sans doigt posé* : `tempete-barrage.html#partie&pilote`, puis `scene.regler(…)` et `scene.geste()`.
+## Le nœud d'Ondine : le nombre se lit (23/12)
+
+Jérémie : « Les 2 tours sont importants ? Il faut le lire ? ». Depuis que Plume nouait toute seule, on réussissait sans lire.
+
+- *Un geste simple peut rester un défi de lecture* : la corde (Plume la prend), un toucher sur le poteau par tour, la corde pour
+  passer le bout et tirer. Le geste s'explique (une fois, la corde prise) ; le compte n'est que dans le mot d'Ondine.
+- *Rien ne trahit le moment de s'arrêter* : corde et poteau s'éclairent toujours ensemble, on peut faire un tour de trop, et l'on ne
+  juge qu'une fois la corde tirée (ou au quatrième tour). Raté : le nœud glisse, la corde retombe, une réplique renvoie au mot et dit
+  « depuis le début » ; ni combien, ni trop ou pas assez. Issues `trop` et `trop-peu` de `veille.port`, `PAROLES_NOEUD`.
+- *Aucun toucher perdu* : les tours demandés vite se font l'un après l'autre (`Nouer.ajouter`), le rebond d'un double toucher
+  (220 ms) ne compte pas. `Nouer.glisser` défait un nœud ; `Corde.tenue` tient aussi le bout libre.
+- *Un écrit à lire et une bulle à la fois* : l'écrit se range sous la bulle (`legendeSousLaBulle`, src/pilote.ts).
+- *Robots* : `jouer-port.cjs`, et `jouer-nuit.cjs --plan mieux` (un tour, trois tours, puis deux).
 
 ## Le passage complet du 23/12 (au téléphone) : ce qu'il apprend
 - **Un bouton flottant et un choix écrit ne se partagent pas le bas de l'écran** : « Le mot de Margot » passait sous « Oui, c'est

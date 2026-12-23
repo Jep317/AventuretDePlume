@@ -27,7 +27,7 @@ import { indexOf } from '../../../src/adventure/noyau/etat'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
 import { peutSeDire } from './permis'
-import { TEMPETE, lieuDeLaNouvelle } from '../../../src/adventure/histoire/tempete'
+import { PAROLES_NOEUD, TEMPETE, lieuDeLaNouvelle } from '../../../src/adventure/histoire/tempete'
 import { viewValue } from '../../../src/adventure/noyau/etat'
 import { planNuit, portrait, type AideDuPlan } from './plan-nuit'
 import TEXTES from '../scene/qg.textes.json'
@@ -393,6 +393,20 @@ function relancerALaPoste(): void {
   ], occupe)
 }
 
+/** Le nœud d'Ondine se lit et se fait en plusieurs touchers : la corde prise, le geste s'explique une fois ; l'enfant qui
+ *  ne fait rien est renvoyé au mot. Les autres veilles (tenir) n'ont besoin de rien. */
+let noeudExplique = false
+function guiderLeGeste(geste: Promise<string>): Promise<string> {
+  if (!texteDuGeste) return geste
+  const { geste: comment, relance } = PAROLES_NOEUD
+  const remettre = relancer(geste, [relance, comment].map((r, i) => ({ apres: DELAIS[i], dire: () => dire(r.qui, r.texte, true) })), () => !$('#bulle').hidden)
+  scene!.surGeste = (quoi) => {
+    remettre()
+    if (quoi === 'corde' && !noeudExplique) { noeudExplique = true; voix.libre(dire(comment.qui, comment.texte, true)) }
+  }
+  return geste
+}
+
 async function veille(): Promise<void> {
   quitterLaPoste?.()
   quitterLaPoste = null
@@ -428,13 +442,21 @@ async function veille(): Promise<void> {
   await derouler()
   const g = waiting(H, etat, ctx)!
   if (g.pas.t !== 'geste') throw new Error(`veille.${id} : un geste était attendu`)
-  attente = 'geste'
-  const fait = scene!.geste!(g.pas.sur, texteDuGeste)
-  // À la rivière, Plume a dit quoi toucher : elle le redit à qui ne fait rien.
-  const issue = await (id === 'riviere' ? avecRelance(fait) : fait)
+  const pas = g.pas
+  for (;;) {
+    attente = 'geste'
+    const fait = scene!.geste!(pas.sur, texteDuGeste)
+    // À la rivière, Plume a dit quoi toucher : elle le redit à qui ne fait rien.
+    const issue = await (id === 'riviere' ? avecRelance(fait) : guiderLeGeste(fait))
+    attente = 'occupe'
+    etat = step(H, etat, ctx, issue)
+    const o = pas.issues.find((x) => x.id === issue)
+    if (!o?.aide) break
+    // Raté (le nœud d'Ondine) : la mascotte renvoie au mot pendant que l'enfant peut déjà recommencer.
+    noter(`(issue) ${o.montre ?? ''}`)
+    if (o.dit) voix.libre(dire(o.dit.qui, o.dit.texte, true))
+  }
   texteDuGeste = ''
-  attente = 'occupe'
-  etat = step(H, etat, ctx, issue)
   await derouler()
   if (passee()) await matin()
   else await auPoste()
