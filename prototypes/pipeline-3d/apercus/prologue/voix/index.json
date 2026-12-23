@@ -16311,5 +16311,137 @@
   "exag": 0.71,
   "cfg": 0.52,
   "emotion": null
+ },
+ "e880c80f": {
+  "qui": "barnabe",
+  "texte": "Au port, il faut encore de l’aide. Tu veux changer l’équipe ?",
+  "fichier": "e880c80f.mp3",
+  "sim": 1.0,
+  "entendu": "Au port, il faut encore de l'aide.  Tu veux changer l'équipe ?",
+  "duree": 3.09,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "bourru, sans reproche"
+  }
+ },
+ "536340ba": {
+  "qui": "barnabe",
+  "texte": "À la boulangerie, il faut encore de l’aide. Tu veux changer l’équipe ?",
+  "fichier": "536340ba.mp3",
+  "sim": 1.0,
+  "entendu": "A la boulangerie, il faut encore de l'aide. Tu veux changer l'équipe ?",
+  "duree": 2.72,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "bourru, sans reproche"
+  }
+ },
+ "80a60344": {
+  "qui": "barnabe",
+  "texte": "À la rivière, il faut encore de l’aide. Tu veux changer l’équipe ?",
+  "fichier": "80a60344.mp3",
+  "sim": 1.0,
+  "entendu": "A la rivière, il faut encore de l'aide. Tu veux changer l'équipe ?",
+  "duree": 2.99,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "bourru, sans reproche"
+  }
+ },
+ "2fdbdb15": {
+  "qui": "margot",
+  "texte": "Quelqu’un a besoin de ton aide ! Je te laisse mon message ! Moi, je repars vite surveiller l’île !",
+  "fichier": "2fdbdb15.mp3",
+  "sim": 0.95,
+  "entendu": "Quelqu'un a besoin de ton aide. Je te laisse mon message.  Moi je repars vite, surveillez l'île.",
+  "duree": 4.91,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée"
+  }
+ },
+ "9e4d9b0d": {
+  "qui": "margot",
+  "texte": "Encore un message pour toi ! Il est tout mouillé. Moi aussi ! Je repars surveiller l’île !",
+  "fichier": "9e4d9b0d.mp3",
+  "sim": 1.0,
+  "entendu": "Encore un message pour toi, il est tout mouillé, moi aussi, je repars surveiller l'île.",
+  "duree": 4.52,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, drôle"
+  }
+ },
+ "7020612f": {
+  "qui": "margot",
+  "texte": "Dernier message pour toi ! … Atchoum ! Allez, je repars !",
+  "fichier": "7020612f.mp3",
+  "sim": 0.88,
+  "entendu": "Dernier message pour toi.  Achoum, allez, je repars.",
+  "duree": 3.16,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "enrhumée, drôle"
+  }
+ },
+ "82f69845": {
+  "qui": "plume",
+  "texte": "C’est à moi d’y aller ! Où est-ce qu’on a besoin de moi ?",
+  "fichier": "82f69845.mp3",
+  "sim": 1.0,
+  "entendu": "C'est à moi d'y aller. Où est-ce qu'on a besoin de moi?",
+  "duree": 2.43,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "691c8cc2": {
+  "qui": "plume",
+  "texte": "Je relis le message de Margot… Où est-ce qu’on a besoin de moi ?",
+  "fichier": "691c8cc2.mp3",
+  "sim": 1.0,
+  "entendu": "je relis le message de Margot où est ce qu'on a besoin de moi",
+  "duree": 3.6,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "61abfce3": {
+  "qui": "plume",
+  "texte": "Je déplace les portraits. Puis je touche « Partir ».",
+  "fichier": "61abfce3.mp3",
+  "sim": 1.0,
+  "entendu": "Je déplace les portraits, puis je touche partir.",
+  "duree": 2.67,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  }
 }

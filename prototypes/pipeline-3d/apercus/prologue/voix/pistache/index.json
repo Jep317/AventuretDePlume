@@ -6070,5 +6070,47 @@
   "exag": 0.81,
   "cfg": 0.35,
   "emotion": null
+ },
+ "3ac44d41": {
+  "qui": "pistache",
+  "texte": "C’est à moi d’y aller ! Où est-ce qu’on a besoin de moi ?",
+  "fichier": "3ac44d41.mp3",
+  "sim": 1.0,
+  "entendu": "C'est à moi d'y aller ? Où est-ce qu'on a besoin de moi ?",
+  "duree": 2.55,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "af152736": {
+  "qui": "pistache",
+  "texte": "Je relis le message de Margot… Où est-ce qu’on a besoin de moi ?",
+  "fichier": "af152736.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le message de Margot.  Où est-ce qu'on a besoin de moi ?",
+  "duree": 2.85,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "ce47c937": {
+  "qui": "pistache",
+  "texte": "Je déplace les portraits. Puis je touche « Partir ».",
+  "fichier": "ce47c937.mp3",
+  "sim": 1.0,
+  "entendu": "Je déplace les portraits, puis je touche partir.",
+  "duree": 2.47,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  }
 }
