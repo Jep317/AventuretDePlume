@@ -48,6 +48,8 @@ function place(): Object3D {
       ...T(long(60, -6.1, 3.38, 6.1, 3.38, 0.08, 82), (i) => 0.45 + (i % 3) * 0.1),
       // une couronne d'herbe au pied des arbres, du panneau, des réverbères, du poteau et autour du bassin
       ...autour(PIEDS, 83), ...T(anneau(0.4, -1.0, 1.25, 40, 86), (i) => 0.4 + (i % 3) * 0.08),
+      // les deux bords du chemin de terre du moulin, dès la sortie des pavés
+      ...T([...long(55, 6.1, 1.28, 14, 0.9, 0.12, 105), ...long(55, 6.1, 2.6, 14, 2.2, 0.12, 106)], (i) => 0.4 + (i % 4) * 0.12),
       // et quelques brins entre les pavés, loin du milieu de la place
       ...T(semer(70, -6.1, 6.1, -3.4, 3.3, (x, z) => Math.hypot(x - 0.4, z + 1) > 3.4, 87), (i) => 0.35 + (i % 3) * 0.08)],
     [...T(semer(120, -14, 14, -3.2, 7.8, herbe, 83), (i) => 0.8 + (i % 4) * 0.15), ...PIEDS.slice(0, 4).flatMap(([x, z, r], k) => T(anneau(x, z, r + 0.15, 3, 88 + k), () => 0.6))],

@@ -537,6 +537,11 @@ bordures, quelques brins entre les pavés loin du milieu, fleurettes et buissons
 Propre au lieu : les lignes de pied de façade (coordonnées des fichiers de décor). Poids : +1 % (quai, arrivée) à +4 %
 (village).
 
+**Un chemin de terre qui part d'un pavé (23/12, Jérémie : « liaison du chemin bizarre, terre sur pavés »).** Jamais de
+coupe droite entre deux matières de sol : le tirage se fait pavé par pavé (par le centre du pavé, donc aucun n'est coupé),
+de plus en plus rare vers le chemin, la terre remplit les vides et les joints ; bords du chemin irréguliers, liseré d'herbe
+usée, quelques touffes. Un seul endroit aujourd'hui (`place_sol.py`, chemin du moulin) : à rendre commun si un second vient.
+
 **Lot H, la hutte, le barrage et la nuit de tempête passés à la charte (22/12, « oui, partout »).** Le sol des berges
 (`_hutte.terre()`, sans argument) : nappe d'herbe sur le dessus, qui glisse vers la terre sur les talus (bord fondu) et
 la terre mouillée sous l'eau ; les mottes du bord prennent la même nappe (plus de plaques d'un autre vert). Rochers,
@@ -1265,6 +1270,8 @@ de lire l'enveloppe ou de toucher quelqu'un (`LIS_L_ENVELOPPE`, `QUI_EST_QUI`, b
 - `majDecor` passe avant l'image, pour toutes les parties : en reprenant, rien de déjà ramassé ne se voit pendant l'arrivée. Contrôlé par `etat().lettresVues` (jouer-tournee-lettres, jouer-reprise).
 - Rue de Mirabou : la sacoche (V2a) se dit avant « Touche une boîte pour lire son nom… » (V5), le geste à faire venant en dernier.
 - Le but se dit en dernier (`aDire` dans `promenade`) : ce qui se présente tout seul (horloge à oiseau, album, jeu) passe avant, puis « Touche la porte ». Devant les boîtes de près, V5 se redit jusqu’à la première boîte lue. Robot : jouer-tournee-ordre (avec les jeux annexes).
+- Se faire couper la parole (23/12) : `voix.reste` dit combien de secondes il reste à la réplique en cours. À la poste, la remarque sur l'horloge à oiseau vient avant Margot, qui entre sur les derniers mots (`lHorloge(n, true)`, dans le temps « Margot entre » de `fin-du-tri`) : la phrase s'entend jusqu'au bout, sans blanc après elle. Avec Rubis, son choix (chanter, plus tard) se fait d'abord.
+- Pas de bouton entre le tri et la tournée (`enchaine` dans jouer.ts) : on est toujours à la poste, il n'y a rien à valider.
 - Ce que l'histoire attend passe devant un jeu annexe qui en cache un coin (`devant` : le filet et la vieille machine de Boulon).
 
 ### Le toit des maisons (23/12)
@@ -3544,6 +3551,14 @@ Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel 
 - *Propre à la scène* : wagons, volets roulants, surprises, fumée, plans du voyage.
 - *Ce qui a coûté* : les cadrages. Une vue de l'intérieur du wagon par-dessus l'épaule de Plume ne montrait que son dos et le
   plafond : mieux vaut la caméra dehors, le long du train, puis la fenêtre par ses yeux (Plume hors de l'image).
+- *Redessiné le 23/12* (Jérémie : « Tu peux améliorer le design du train ») : `petit_train.py` tient la locomotive, les roues, le
+  toit bombé, les fenêtres et le bas des voitures ; `train_loco`, `train_wagon` et `petit_train` s'en servent. Les trois wagons
+  restent pareils au clou près : seul le mot les distingue, et la planche du mot n'a pas changé de taille ni de place.
+- *Ce qui bouge* (`src/train-vif.ts`, commun à la page du train, au pont, à la halte et à la gare du village) : `Roues` (rayons et
+  bielle, d'après les accroches `roue.*` et `motrice.*` ; la hauteur de l'accroche est le rayon), `Fumee` (bouffées et vapeur),
+  `TrainVivant` (l'objet petit_train d'un seul tenant : il suffit de lui donner l'image). Sans lui, les roues sont pleines.
+- *Devenu commun à l'atelier* : `doux=True` sur une forme d'un morceau assemblé la rend ronde à la lumière (chaudière, dôme),
+  ses fonds plats restant plats, sans arrondir les planches d'à côté.
 - *Limites* : de la rive est et de la montagne, Mirabou et Le Moulin ne sont que des escales (ces pages ne savent pas montrer la
   suite) ; les répliques neuves n'ont pas de voix enregistrée.
 
@@ -4423,6 +4438,9 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - *Plume dit ses chemins* (`src/chemins-dits.ts`, textes dans `src/chemins-dits.textes.ts`) : à l'arrivée s'il y en a deux au moins, une
   fois par lieu, et en dernière relance ; le rond du chemin nommé sautille (`nav.parler(vers)`). Un toucher arrête la liste. Un
   nouveau lieu = ses phrases dans ce fichier. Rien pendant le prologue (son but est dit par `prologue.ts`), ni avant la dispute du pont.
+- *À la souris, un seul rond* (Jérémie, 23/12 : « Bizarre les doubles cercles ») : survoler un chemin fait grossir son rond (`survole`,
+  reperes.ts), qui se montre même entre deux battements. Le sol ne s'éclaire plus : dans la rue, le fichier de lieu et le décor déclarent
+  chacun leur bout de chemin, d'où deux flaques claires. Les deux se touchent toujours ; une porte ou un panneau s'éclaire encore.
 - *Leçon robot* : à la souris les ronds vont et viennent ; les lire dans le même `waitForFunction` qui les attend.
 
 - **Des boutons sur l'image ne couvrent rien de touchable** (`#choix.en-bas`, `src/nuit.css`). À la halte, au téléphone, les
@@ -4475,3 +4493,49 @@ Demande de Jérémie : « il regarde les planches, mais il ne sait pas forcémen
 - **Un chemin passe à 60 cm du milieu d'un mur** : les ailes s'ouvrent à chaque petit saut (cabane du quai, 13 cm). Une chose
   qui vient au-dessus de la tête monte d'abord, puis se déplace : tout droit, elle traverse le visage (la dent de d8-3).
 - **Lancer le passage** : la partie entière du courrier dure plus d'une heure sous la sonde ; la partager avec `--mots`.
+
+## La page de relecture (23/12) : tout relire sans rejouer
+
+Demandée par Jérémie : https://claude.ai/artifact/HVCz1uhAD7whv2dSvW1Rkv (privée). Toute l'histoire dans l'ordre, avec
+les flèches selon les choix ; par tableau, l'image de la caméra, les voix des huit mascottes, les écrits, les sons, les
+animations au toucher ; « Modifier » ouvre un fil. RÈGLE : elle est toujours à jour, donc refaite à chaque publication du ★.
+
+- `outils/relecture/maj.sh [voie…]` refait la page, dit quoi publier ; `maj.sh --ranger` après la publication.
+- Rien n'est recopié à la main. `fabriquer.ts` lit les fiches, les `*.textes.ts`, le courrier, les index de voix, la table des
+  sons et les décors ; `histoire.ts` dit seulement quelle case raconte quel moment, et où mènent les choix.
+- UN MOMENT, UN FICHIER DE TEXTES OU UN SON QUE PERSONNE NE RÉCLAME arrête la fabrication et se nomme : lui donner sa case
+  dans `histoire.ts`. C'est ce qui empêche la page de vieillir en silence.
+- Les images viennent des robots : `espion.cjs` se charge avant eux (`NODE_OPTIONS=--require`), regarde la bulle, les écrits,
+  les boutons et les farces, et photographie à chaque changement. Aucun robot n'a été modifié. `voies.txt` : quel robot, avec
+  quelles options ; `jouer.sh <dossier> <voie…>` en joue quelques-uns.
+
+- JOUER UN SEUL DÉFI (onglet « Jeux et défis », demande de Jérémie du 23/12) : `jouer.html#depart=<id>` ouvre un défi de l'histoire
+  sans ce qui le précède. `src/departs.ts` en fabrique la partie par le moteur, comme une partie reprise ; rien n'est gardé, et
+  « C'est fini ! » propose de rejouer. `&jeu` : un jeu du village joué à part, sur un registre à lui. La liste :
+  `outils/relecture/defis.ts`. Un défi ajouté = son départ, son premier moment dans `departs.test.ts`, sa ligne dans la liste.
+  Robot : `node outils/jouer-seuls.cjs <donnees.json de la page>` ouvre chaque bouton et en garde une image.
+
+Ce que ce travail apprend :
+- Un robot qui ouvre `dist-<page>/` se contente du lien (`apercus/prologue`) : `jouer.sh` pose un raccourci et l'enlève. En
+  `file://`, il faut `--allow-file-access-from-files`, car les pages du lien partagent leurs fichiers.
+- La barre d'essai (Quai, Recommencer…) est rendue transparente, pas retirée : des robots la touchent.
+- Une page claude.ai ne joue bien que des fichiers à elle. Des milliers de petits sons vont donc bout à bout dans quelques
+  paquets, chacun lu d'un coup ; la page y découpe le son voulu.
+- La reprise d'une partie (src/reprise.ts) sert à tout : une page qui sait se remonter d'après le moteur sait aussi s'ouvrir sur
+  n'importe quel défi, sans code de plus dans le tableau.
+- Un départ de tâche lancé depuis une page ne transporte pas de texte : la demande est d'abord écrite dans la base de la page,
+  et le fil qui s'ouvre l'y lit.
+
+## Une main ne cache jamais ce qui est écrit (23/12, Jérémie : « chaque main de mascotte ne cache pas l'écriture »)
+- **L'étiquette de la fiche dit où l'on écrit** (`etiquettes`, `nom` pour la lettre). Dès qu'un objet en a une, `sortir.ts` et
+  `donner.ts` choisissent la tenue : tour dans la main, côté du pouce, glissement le long du bord. Chaque tenue coûte ce
+  qu'elle cache (`partCachee`), le bras qui entre dans le corps, le bras trop court, le poignet plié (`src/cache-ecrit.ts`).
+  Un objet nouveau à lire en main : lui donner son étiquette, rien d'autre.
+- **Ne regarder que l'écrit ne suffit pas** : la première tenue trouvée ne cachait rien, mais la main entrait de 6 cm dans le
+  ventre. Pour un meuble à plusieurs cases, la même tenue se juge sur TOUTES les cases.
+- **L'encre dépasse la ligne** : la boucle du M en lettres attachées sort de la hauteur annoncée par la police. `plaque`
+  (`etiquette.ts`) mesure l'encre et décale ou rapetisse seulement si elle serait coupée. Sur la sacoche (HTML), le nom glisse
+  dans sa ligne (`.basse`, `.haute`).
+- **Contrôles** : `outils/lettre-mascottes.cjs <pages> <sortie> [--noms]` (les huit mascottes, deux lettres, part cachée) ;
+  `outils/lettre-tenues.cjs` (les objets du vestiaire). Une mesure à 0 % ne vaut que si la mascotte est dans l'image : regarder.
+- **Reste** : pour les cases du bas du casier, l'avant-bras frôle le ventre (1 à 2 cm, moins d'une seconde).

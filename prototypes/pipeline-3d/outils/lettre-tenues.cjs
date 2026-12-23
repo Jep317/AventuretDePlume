@@ -24,8 +24,9 @@ const [dossier, sortie, liste] = args
       await p.waitForFunction(() => window.arrivee, null, { timeout: 120000 })
       const r = await p.evaluate(() => window.arrivee.lettreDePres('Viens à Mirabou. On a besoin de toi.'))
       const mm = Math.round(r.de * 1000)
-      if (mm > 0) genes++
-      console.log(`${mm > 0 ? 'GÊNE' : 'ok  '}  ${tenue || '(rien)'}  ${mm} mm ${r.piece}  ${JSON.stringify(r)}`)
+      const gene = mm > 0 || r.cache > 0.005            // une pièce devant la face, ou une manche (la main) sur l'écrit
+      if (gene) genes++
+      console.log(`${gene ? 'GÊNE' : 'ok  '}  ${tenue || '(rien)'}  ${mm} mm ${r.piece}  ${JSON.stringify(r)}`)
       await p.addStyleTag({ content: 'body > :not(canvas) { display: none !important }' })
       await p.screenshot({ path: `${sortie}/${(tenue || 'rien').replace(/[:,]/g, '-')}.jpg`, type: 'jpeg', quality: 80 })
     }

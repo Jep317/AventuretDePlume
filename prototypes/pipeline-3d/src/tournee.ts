@@ -144,6 +144,7 @@ import { basDeMaison } from './bas'
 import { Masque } from './masque'
 import { farcesOuvertes, jouerSon, lireFarces, monterFarces, UTILES, type Farces, type Son } from './farces'
 import { ANIMS_PORT } from './port-farces'
+import { TrainVivant } from './train-vif'
 import { Voix } from './voix'
 import { Droles } from './drole'
 import { PassageMargot } from './passage-margot'
@@ -342,6 +343,8 @@ function gensDe(T: Tableau): Map<string, Gens> {
 
 /** La vieille machine du bout du quai (le passage de Boulon). */
 let machine: Machine | null = null
+/** Le petit train qui attend à la gare, au bout de la rue : il fume un peu. */
+let trainDeLaGare: TrainVivant | null = null
 /** Le vrai ponton des loutres (journées de courrier). */
 let ponton: PontonDuCourrier | null = null
 async function monterDecor(cle: string): Promise<Decor> {
@@ -435,6 +438,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   const sol = detailsDuSol(cle)            // touffes, fleurettes, cailloux (charte des matières, lot V)
   if (sol) g.add(sol)
   separerArbres(g)          // aucun arbre dans un autre
+  if (cle === 'rue') trainDeLaGare = new TrainVivant(T.meubles.get('petit_train')!)
   // La lettre du rebord se voit mieux (retour de Jérémie le 21/12 : introuvable de la place) : plus grande, et son coin
   // se soulève au vent de temps en temps (rien ne la désigne : ni lueur, ni doigt).
   // Vue de la place, c'est la façade de la place qui la porte (scene/place.decor.json, déjà agrandie).
@@ -949,7 +953,7 @@ async function jouerAnnexe(n: number, quoi: string): Promise<void> {
     return
   }
   if (quoi === 'machine') return devantLaMachine(n)
-  if (quoi === 'horloge') return lHorloge(n)
+  if (quoi === 'horloge') return void (await lHorloge(n))
   if (quoi === THEATRE) return jouerAuTheatre(n)
   if (quoi === FACADES) return jouerLesFacades(n)
   if (quoi === SOUHAITS) return jouerLesSouhaits(n)
@@ -1229,10 +1233,21 @@ async function devantLaMachine(n: number): Promise<void> {
 }
 // ─── L'horloge à oiseau de la poste : le passage de Rubis ──────────────────────────────────────────────────────────
 const VUE_HORLOGE = [1.2, 1.3, 0.9, -0.15, 1.0, -1.0, 56], DEVANT_HORLOGE = new Vector3(0.38, 0, -0.62)
-/** On en parle une fois par partie, au premier moment libre à la poste ; ensuite, on touche l'horloge quand on veut. */
-const horlogeAPresenter = () => etat.lieu === 'village.poste' && !etat.enCours && !!decor?.gens.has('barnabe') && !ditsArrivee.has('passage.horloge')
-async function lHorloge(n: number): Promise<void> {
+/** On en parle une fois par partie, à la fin du tri, juste avant que Margot arrive (`temps`) ; ensuite, on touche l'horloge quand on veut. */
+const horlogeAPresenter = () => etat.lieu === 'village.poste' && !!decor?.gens.has('barnabe') && !ditsArrivee.has('passage.horloge')
+/** Margot met une seconde et demie à entrer : elle part quand il reste ce temps à dire, et parle aussitôt après. */
+const SUR_LES_DERNIERS_MOTS = 1.2
+/** `coupee` : quelqu'un arrive sur les derniers mots (Margot). On rend la main pendant la dernière réplique, sans revenir
+ *  au plan large ; ce qui est rendu est tenu quand elle est finie. */
+async function lHorloge(n: number, coupee = false): Promise<{ dite: Promise<void> }> {
   const premiere = !ditsArrivee.has('passage.horloge'), d = decor!, T = HORLOGE, dis = (x: { qui: string; texte: string }) => dire(n, x.qui, x.texte)
+  let dite: Promise<void> = Promise.resolve()
+  const finir = async (x: { qui: string; texte: string }): Promise<void> => {
+    if (!coupee) return dis(x)
+    let fini = false
+    dite = suspendre(dis(x)).then(() => { fini = true })
+    do { await attendre(0.05); encore(n) } while (!fini && !(voix.ligne?.texte === x.texte && voix.reste < SUR_LES_DERNIERS_MOTS))
+  }
   ditsArrivee.add('passage.horloge')
   const vers = d.T.meubles.get('coucou')!.racine.getWorldPosition(new Vector3())
   void cam.aller(VUE_HORLOGE, 1.4)
@@ -1242,20 +1257,21 @@ async function lHorloge(n: number): Promise<void> {
   d.farces.jouer('coucou')                                  // l'oiseau sort, sans un chant
   if (!saitOuvrir('horloge')) {
     if (premiere) await dis(T.vu)
-    await dis(T.attend)
+    await finir(T.attend)
     noter('l’horloge reste muette')
   } else if (aLeSouvenir()) {
     await chanterADeux(n)
-    await dis(T.encore)
+    await finir(T.encore)
   } else {
     if (premiere) await dis(T.vu)
     await dis(T.demande)
     const oui = await veutOuvrir(pagePassage(n), { objets: ['coucou'], faire: 'Chanter ma chanson', continuer: 'Plus tard', relance: T.relance })
     encore(n)
     if (oui) await laChambre(n)
-    else { noter('l’horloge : plus tard'); await dis(T.plusTard) }
+    else { noter('l’horloge : plus tard'); await finir(T.plusTard) }
   }
-  await revenirEnVue(n)
+  if (!coupee) await revenirEnVue(n)
+  return { dite }
 }
 /** Rubis chante, l'oiseau sort et répond. */
 async function chanterADeux(n: number): Promise<void> {
@@ -2465,8 +2481,16 @@ async function temps(n: number, m: Moment, montre: string): Promise<void> {
     return
   }
   if (m.id === 'fin-du-tri' && !montre.includes('repart')) {
-    // Margot entre en volant par la porte ouverte ; elle reste en l'air (sa réplique vient ensuite).
+    // On parle de l'horloge à oiseau, et Margot entre en volant sur les derniers mots, comme on coupe une conversation
+    // (Jérémie, 23/12 : l'horloge venait après elle, alors que ça pressait) ; elle reste en l'air (sa réplique vient ensuite).
+    const { dite } = !SANS_ANNEXES && horlogeAPresenter() ? await lHorloge(n, true) : { dite: null }
+    if (dite) {
+      void cam.aller(planLarge(), 0.9)
+      const la = PassageMargot.EN_L_AIR, p = plume.racine.position
+      lacet = Math.atan2(la.x - p.x, la.z - p.z)
+    }
     await margot.entrer()
+    await dite
     encore(n)
     return
   }
@@ -2924,12 +2948,13 @@ function compterRelances(dt: number): void {
 async function direArrivee(n: number, revenir = false): Promise<void> {
   if (APRES && !ditsArrivee.has(ARRIVEE.texte)) { ditsArrivee.add(ARRIVEE.texte); await dire(n, ARRIVEE.qui, ARRIVEE.texte) }
   if (COURRIER || APRES) return
-  // Un petit indice de lettre cachée (en arrivant seulement), puis le but suivant, s'il est nouveau ici.
+  // Un petit indice de lettre cachée (en arrivant ; `geste` : aussi après un geste), puis le but suivant, s'il est nouveau ici.
   let seul = false
-  if (!revenir) for (const a of ARRIVEES_PROLOGUE) {
-    if (a.lieu !== etat.lieu || ditsArrivee.has(a.dit.cle) || !evalCondition(H, etat, seance.ctx, a.si)) continue
+  for (const a of ARRIVEES_PROLOGUE) {
+    if ((revenir && !a.geste) || a.lieu !== etat.lieu || ditsArrivee.has(a.dit.cle) || !evalCondition(H, etat, seance.ctx, a.si)) continue
     ditsArrivee.add(a.dit.cle)
     seul ||= !!a.seul
+    if (revenir) await revenirEnVue(n)
     voix.libre(dire(n, a.dit.qui, a.dit.texte, true))     // l'enfant a la main tout de suite
   }
   const b = butIci()
@@ -2995,7 +3020,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     encore(n)
     garderPartie()
     if (!SANS_ANNEXES && !COURRIER && albumAPresenter() && !etat.enCours) { await jouerAnnexe(n, 'album'); continue }
-    if (!SANS_ANNEXES && !COURRIER && horlogeAPresenter() && !aJouerSeul()) { await jouerAnnexe(n, 'horloge'); continue }
+    if (!SANS_ANNEXES && !COURRIER && !etat.enCours && horlogeAPresenter() && !aJouerSeul()) { await jouerAnnexe(n, 'horloge'); continue }
     if (!SANS_ANNEXES && !COURRIER && reponseLa && jeuxDeLaPoste()) { await jouerAnnexe(n, 'reponse'); respirer(); continue }
     // À la poste, un jeu se propose AVANT la question de Barnabé (« Ta tournée est finie ? ») : après, ce serait le soir.
     if (!SANS_ANNEXES && !COURRIER && jeuxDeLaPoste() && !etat.enCours && !aDonnerIci().length && lettresDeLaRue() && !etat.joues['fin-du-prologue']) {
@@ -3971,6 +3996,7 @@ function image(dt: number): void {
   if (ici.lieu === BOULANGERIE) animerDecor(decors.get('place')!.poses, horloge)
   if (machine && decors.get('quai')?.groupe.visible) machine.image(horloge, dt)
   coin?.image(horloge, dt)
+  if (decors.get('rue')?.groupe.visible) trainDeLaGare?.image(horloge, dt)
   // La place et la rue vivent (les voisins aussi : la rue se voit depuis la place).
   for (const d of decors.values()) if (d.groupe.visible) d.vie.image(horloge)
   for (const d of decors.values()) d.farces.image(horloge, dt)

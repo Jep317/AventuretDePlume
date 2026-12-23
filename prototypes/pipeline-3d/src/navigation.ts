@@ -4,7 +4,7 @@
 // poteau indicateur et les chemins sur la place… Le moteur de l'histoire dit ce qui est ouvert (monde.ts : sorties,
 // et les options d'un choix en cours) ; seul ce qui est ouvert brille.
 //   - Les CHEMINS se voient (Jérémie, 23/12) : un rond doré sur chacun, src/reperes.ts ; toujours au doigt, par moments à
-//     la souris. Ce qui suit ne vaut plus que pour le reste (les lettres, les boîtes, les défis) :
+//     la souris. Survolé, c'est ce rond qui grossit : le sol du chemin ne s'éclaire pas. Ce qui suit ne vaut plus que pour le reste (les lettres, les boîtes, les défis) :
 //   - Ce qui se touche se devine SANS être désigné (Jérémie, 21/12 13 h 55 : « une main indique le banc, c'est un trop
 //     gros indice […] on doit voir ce qui est cliquable mais sans jouer à la place de l'enfant ») : rien ne brille au
 //     repos, pas de doigt ; à la souris, la chose survolée s'éclaire légèrement (`survoler`, la page met aussi le
@@ -581,13 +581,15 @@ export class Navigation {
     return t
   }
 
-  /** Ce qui est survolé s'éclaire, légèrement et sans pulser ; les ronds des chemins, eux, battent (`t` : l'horloge ;
+  /** Ce qui est survolé s'éclaire, légèrement et sans pulser (d'un chemin au sol, c'est le rond qui grossit) ; les ronds des chemins, eux, battent (`t` : l'horloge ;
    *  `camera` : celle de la page, sans elle pas de ronds). */
   image(t = 0, camera?: Camera): void {
+    this.reperes.survole = this.survolee?.t.vers ?? null
     if (camera) this.reperes.image(t, camera as PerspectiveCamera, auDoigt())
     for (const c of this.cibles) {
       const on = c === this.survolee
-      for (const l of c.lueurs) l.visible = on
+      // Un chemin a son rond : le sol ne s'éclaire pas en plus (Jérémie, 23/12 : « Bizarre les doubles cercles »).
+      for (const l of c.lueurs) l.visible = on && !(estChemin(c.t) && l.geometry instanceof CylinderGeometry)
       const k = on ? 0.16 : 0
       for (const m of c.mats) m.emissive.setRGB(k, k * 0.8, k * 0.2)
     }

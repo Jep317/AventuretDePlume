@@ -15,6 +15,7 @@ import { centre, devantRocher, EAU, hauteur, largeur, MER, niveau, PONTS_RUISSEA
 import { surSentierBerge } from './berge-relief'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
+import { TrainVivant } from './train-vif'
 
 const RAIL = 0.16
 
@@ -25,7 +26,7 @@ export interface MondeRiviere {
   repare: boolean
   /** La vitesse de la roue du moulin (tours de 2π par seconde ×) : 0,55 d'habitude, lente quand le barrage est fermé. */
   roue: number
-  train: { roule: boolean; depart: number }
+  train: { roule: boolean; depart: number; tchou: (() => void) | null }
   /** Lot T1 (pont en trois voies) : la lucarne du grenier, de 0 (fermée) à 1 (ouverte : Lola peut s'y pencher). */
   lucarne: number
   /** La lueur violette au fond de la lucarne (l'appel du grenier). */
@@ -149,7 +150,8 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   R.monde.add(tour)
 
   // ─── Le petit train : de la gare (ouest) vers la halte (est) ; il s'arrête avant le pont s'il est cassé ──
-  const train = { o: M('train').racine, depart: 0, roule: false }
+  const vif = new TrainVivant(M('train'))
+  const train = { o: M('train').racine, depart: 0, roule: false, get tchou() { return vif.tchou }, set tchou(f: (() => void) | null) { vif.tchou = f } }
   train.o.position.z = VOIE_Z
   const ARRET = -7.4                         // le nez de la loco à 2 m du pont cassé
   function rouler(t: number): void {
@@ -208,6 +210,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
       avant = t
       M('roue').racine.rotation.x = -angle            // la roue : l'eau la pousse vers l'aval
       rouler(t)
+      vif.image(t, dt)
     },
   }
   return m

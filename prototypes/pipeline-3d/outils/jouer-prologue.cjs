@@ -104,7 +104,10 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   await capture('poste-trie')
 
   // 3. La tournée, jusqu'au choix du soir.
-  f = await partir(2, 'tournee')
+  // Elle part seule : on est toujours à la poste, Margot arrive (Jérémie, 23/12 : pas de bouton ici).
+  await p.waitForFunction(() => { const e = window.prologue.etat(); return e.rang === 2 && e.pret && !e.carte }, null, { timeout: 600000 })
+  sansFautes()
+  f = cadre('tournee')
   const etat = () => f.evaluate(() => window.tournee.etat())
   const pret = async () => {
     await f.waitForFunction(() => window.tournee && (window.tournee.etat().pret || window.tournee.etat().lecture), null, { timeout: 240000 })
