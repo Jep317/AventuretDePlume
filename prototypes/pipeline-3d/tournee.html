@@ -30,6 +30,7 @@
     <div id="jour" hidden></div>
     <button id="large" hidden>◀ Voir toute la rue</button>
     <!-- Une boîte lue de près (son nom en grand) : revenir, ou y glisser la lettre choisie. -->
+    <div id="horloge-du-mot" hidden><button data-id="mot">✉️ Mon petit mot</button><button data-id="revenir">◀ Revenir</button><button data-id="voila" class="vert">⏰ Voilà l’heure !</button></div>
     <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="boite-revenir">◀ Revenir</button><button id="boite-glisser" class="vert" hidden>✉️ Glisser la lettre</button><button id="passage-ensemble" hidden>Lire avec Plume</button><button id="passage-lu" class="vert" hidden>J'ai lu</button></div></div>
     <button id="longer-g" class="longer" hidden aria-label="Plus loin à gauche">◀</button>
     <button id="longer-d" class="longer" hidden aria-label="Plus loin à droite">▶</button>
@@ -49,6 +50,10 @@
       #heure { position: fixed; left: 50%; bottom: max(64px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; font: 600 20px Andika, sans-serif; padding: 10px 18px; border-radius: 12px; border: 2px solid #7A5230; background: #FFF6E5; color: #3B2A1A; box-shadow: 0 3px 0 #7A5230; cursor: pointer; white-space: nowrap; }
       #heure[hidden] { display: none; }
       @media (max-height: 480px) { #heure { bottom: 50px; font-size: 17px; padding: 8px 14px; } .enchaine #heure { bottom: max(10px, env(safe-area-inset-bottom)); } }
+      #horloge-du-mot[hidden] { display: none; }
+      #horloge-du-mot button { position: fixed; left: max(12px, env(safe-area-inset-left)); top: 50%; z-index: 4; min-height: 52px; padding: 8px 16px; border-radius: 12px; border: 2px solid #7A5230; background: #FFFAF0; color: #3B2A1A; font: 600 20px Andika, sans-serif; cursor: pointer; }
+      #horloge-du-mot button + button { margin-top: 64px; }
+      #horloge-du-mot button.vert { left: auto; right: max(12px, env(safe-area-inset-right)); margin-top: 0; background: #5C9A4A; border-color: #4B8239; color: #fff; }
       #jour { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: 72px; z-index: 3; pointer-events: none; min-width: 74px; padding: 14px 10px 5px; border-radius: 8px; background: linear-gradient(#C8483A 0 9px, #FFFDF6 9px); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.3); color: #3B2A1A; font-family: Andika, sans-serif; text-align: center; line-height: 1.15; }
       #jour[hidden] { display: none; }
       #jour b, #jour span { display: block; }

@@ -24,8 +24,9 @@ const POUR: Record<string, string> = {
  * Lot 2a : les petits mots qui ne disent ni jour ni heure. Ils sont pour Plume : où aller, et ce qui s'y touche.
  * Tout le reste de ce qui se touche dans le village est un leurre : la bonne réponse ne se devine pas à ce qui s'allume.
  */
-type Quand = 'matin' | 'soir' | 'apres-le-repas'
-const HEURES: Record<Quand, string[]> = { matin: ['matin'], soir: ['soir'], 'apres-le-repas': ['apres-midi', 'soir'] }
+type Quand = 'matin' | 'soir' | 'apres-le-repas' | 'quinze-heures'
+const HEURES: Record<Quand, string[]> = { matin: ['matin'], soir: ['soir'], 'apres-le-repas': ['apres-midi', 'soir'], 'quinze-heures': ['apres-midi'] }
+const PONTON = 'port.ponton', LOUTRES = ['ondine', 'perle']
 const OU: Record<string, { ou: string; sur: string; sauf?: string[]; quand?: Quand; jour?: string }> = {
   'd2-1': { ou: 'village.rue-de-mirabou', sur: 'moineaux' },
   'd3-1': { ou: 'village.place', sur: 'fontaine' },
@@ -56,9 +57,16 @@ const OU: Record<string, { ou: string; sur: string; sauf?: string[]; quand?: Qua
   // Lot des animaux : des visiteurs au port, là seulement ces jours-là (tournee.ts, VISITEURS). Toucher le chien vaut le cheval.
   'd1-3': { ou: 'port.quai', sur: 'ane', jour: 'mardi' },
   'd6-1': { ou: 'port.quai', sur: 'cheval' },
+  // Lot du ponton : le bateau et l'horloge. Ondine et Perle sont à côté du bateau : les toucher n'est pas une erreur.
+  'd4-1': { ou: PONTON, sur: 'bateau-des-loutres', sauf: LOUTRES, quand: 'matin' },
+  // L'enfant met l'horloge du ponton à quinze heures : c'est ce qui fait venir l'après-midi (tournee.ts, mettreLHorloge).
+  'd7-1': { ou: PONTON, sur: 'horloge-du-ponton', quand: 'quinze-heures' },
+  'd7p-3': { ou: PONTON, sur: 'bateau-des-loutres', sauf: LOUTRES },
+  'm-7-1': { ou: PONTON, sur: 'bateau-des-loutres', sauf: LOUTRES, quand: 'matin' },
 }
-/** Le soir, dans les journées de courrier, Milo rejoint Rosalie sur la place (elle y est déjà dans les fiches). */
-const LE_SOIR_AILLEURS: Record<string, string> = { milo: 'village.place' }
+/** Le soir, dans les journées de courrier, Milo rejoint Rosalie sur la place (elle y est déjà dans les fiches) ; les loutres
+ *  sont rentrées chez elles : le quai du soir ne les montre pas. */
+const LE_SOIR_AILLEURS: Record<string, string | null> = { milo: 'village.place', ondine: null, perle: null }
 /** Ce que les petits mots ajoutent au village. */
 const EN_PLUS = [
   { id: 'moineaux', lieu: 'village.rue-de-mirabou', etats: [{ id: 'en-choeur' }] },
@@ -73,7 +81,7 @@ const EN_PLUS = [
   { id: 'ane', lieu: 'port.quai', etats: [{ id: 'arrive' }] },
   { id: 'cheval', lieu: 'port.quai', etats: [{ id: 'arrive-avec-le-chien' }] },
 ]
-const CHOSES = ['fontaine', 'banc', 'panneau-d-affichage', 'tilleul', 'caisses', 'filet-de-peche', 'sac-de-lettres', 'fenetre']
+const CHOSES = ['fontaine', 'banc', 'panneau-d-affichage', 'tilleul', 'caisses', 'filet-de-peche', 'sac-de-lettres', 'fenetre', 'bateau-des-loutres', 'horloge-du-ponton']
 
 export const COURRIER_DU_JEU: Courrier[] = LETTRES_DU_JOUR.flatMap((lettre): Courrier[] => {
   if (POUR[lettre.id]) return [{ sorte: 'a-porter', pour: POUR[lettre.id], lettre }]
@@ -87,7 +95,7 @@ export const BUREAU: Bureau = { lieu: BUREAU_LIEU, ancre: 'barnabe', parJour: 3,
 const village = upToTranche(AVENTURE, 1)
 export const HISTOIRE_DU_COURRIER: Histoire = withMail(
   { ...village, depart: { ...village.depart, lieu: BUREAU.lieu }, elements: [...village.elements, ...EN_PLUS],
-    personnages: village.personnages.map((p) => (LE_SOIR_AILLEURS[p.id] && p.ou ? { ...p, ou: { ...p.ou, soir: LE_SOIR_AILLEURS[p.id] } } : p)), moments: [], garanties: [] },
+    personnages: village.personnages.map((p) => (p.id in LE_SOIR_AILLEURS && p.ou ? { ...p, ou: { ...p.ou, soir: LE_SOIR_AILLEURS[p.id] } } : p)), moments: [], garanties: [] },
   COURRIER_DU_JEU, BUREAU, DEFAULT_DICTEES as readonly DicteeDuJeu[],
   { duJour: { avant: DU_JOUR_AVANT, apres: DU_JOUR_APRES }, merci: MERCI, refus: REFUS, fait: FAIT, rienIci: RIEN_ICI, tropTot: { mots: TROP_TOT, sinon: TROP_TOT_ICI } },
 )

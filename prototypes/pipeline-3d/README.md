@@ -4122,7 +4122,7 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   se touchent pareil (rien ne désigne le bon) ; la boîte de quelqu'un vaut sa main ; un refus ne coûte rien.
 - **De près sans se perdre.** Avec une lettre qui reste en main, la vue rapprochée de la rue ne doit pas s'imposer : on n'y voit
   plus le chemin de la place. Plan large d'abord, flèches pour s'approcher, « Voir toute la rue » pour en sortir.
-- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots du ponton (d4-1, d7-1, d7p-3, m-7-1), les colis.
+- **Reste** : les colis à étiqueter sous la dictée.
 - **Un petit mot (lot 2a : d2-1, d3-1, d7-3, d8-3)** est pour Plume : il dit où aller et ce qui s'y touche. En main, TOUT ce qui
   se touche dans le village répond (`leurres` : les choses et les gens), sinon la seule chose qui s'éclaire serait la réponse.
   Ce qu'il fait apparaître et son petit résultat : `src/petits-mots.ts` (les modèles du décor, clonés ; un objet déplacé, le
@@ -4146,7 +4146,15 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   (`VISITEURS`, `faireVenir`, tournee.ts). Leur modèle n'est lu que si leur mot est en main ; sans lui, le quai ne change pas.
   Toucher le chien vaut le cheval (le mot les nomme tous les deux). Leçons : un visiteur ne se met pas devant une autre chose
   à toucher (le chien prenait le doigt des caisses) ; un sac posé à plat ne se voit pas au téléphone, il est refait debout et
-  ouvert (`faireSac`, petits-mots.ts). 32 courriers sur 38 se jouent. Cris synthétisés (`hihan`, `hennit`, `ouaf`, farces.ts).
+  ouvert (`faireSac`, petits-mots.ts). Cris synthétisés (`hihan`, `hennit`, `ouaf`, farces.ts).
+- **Le ponton (23/12 : d4-1, d7-1, d7p-3, m-7-1)** : dans le courrier, `port.ponton` montre le VRAI ponton (celui de la page du
+  bateau), monté par `src/courrier-ponton.ts` ; l'histoire garde le sien. Ses 7 Mo de modèles ne se lisent que si l'on y va :
+  un module lu à la demande n'est pas annoncé avec la page (vite.config.ts, `fichiersAnnonces`). La mer y est toujours haute, les
+  loutres y sont le jour, pas le soir. Quinze heures (d7-1) : l'enfant met l'horloge à l'heure de son mot (`mettreLHorloge`,
+  geste commun aiguilles.ts) ; c'est ce qui fait venir l'après-midi, et l'aide dit la méthode, jamais l'heure. L'anorak est la
+  doudoune du vestiaire (`anorak`), ôtée en quittant le ponton. Leçons : monter à bord et descendre sont des bonds de la classe du ponton
+  (`embarquer`, `debarquer`), pas des sauts de `sautiller`, qui contourne le bateau ; une sortie loin du sujet fait reculer toute
+  l'image (`voirTout`) : la rapprocher plutôt ; `mettreTenue` ôte tout ce qui n'est pas dans sa liste, casquette comprise.
 - **Essayer un seul mot** : `jouer.html#courrier&mots=d2-3,d3-3` (rien n'en est relu ni gardé).
 - Robot : `node outils/jouer-courrier.cjs [--etoiles] [--demain] [--matin]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
 

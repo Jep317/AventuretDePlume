@@ -33,6 +33,8 @@ export const REFUS: Record<string, Replique> = {
   milo: dit('milo', 'Pas pour moi ! Dommage !', 'malice'),
   lucie: dit('lucie', 'Non, ce n’est pas pour moi. Regarde bien ce qu’elle raconte.', 'tendresse'),
   lucien: dit('lucien', 'Hmm… non… pas pour moi. Je peux me rendormir ?', 'calme'),
+  ondine: dit('ondine', 'Ce n’est pas pour moi… Dommage, j’aime tant recevoir des lettres !', 'calme'),
+  perle: dit('perle', 'Attends, je vérifie… Non, ce n’est pas pour moi.', 'calme'),
 }
 
 /** Les petits mots : ce qui se dit quand c'est fait (la chose elle-même se voit : prototypes/pipeline-3d/src/petits-mots.ts). */
@@ -60,7 +62,17 @@ export const FAIT: Record<string, Replique> = {
   'm-3610-1': dit('rosalie', 'Bonne année, mon petit chou ! Tous en chœur !', 'joie', 3),
   'd1-3': dit('plume', 'Bonjour, l’âne ! Oh, des pommes et des carottes pour tout le village !', 'joie', 2),
   'd6-1': dit('plume', 'Ils galopent déjà partout ! Bienvenue à Mirabou, vous deux !', 'enthousiasme', 2),
+  'd4-1': dit('ondine', 'Bonjour, Plume ! Regarde comme il danse sur les vagues !', 'joie', 2),
+  'd7-1': dit('perle', 'Pile à l’heure ! Et bien au chaud. J’aime les gens prudents.', 'joie'),
+  'd7p-3': dit('plume', 'La corde est bien serrée. Il ne partira pas tout seul !', 'joie'),
+  'm-7-1': dit('ondine', 'Et voilà, un grand tour ! Tu reviens quand tu veux.', 'joie', 2),
 }
+/** L'horloge du ponton (d7-1) : ce qu'il faut faire, puis deux aides ; la méthode, jamais l'heure à mettre. */
+export const HORLOGE = dit('plume', 'Je tourne la grande aiguille pour mettre l’heure de mon petit mot.', 'curiosite')
+export const HORLOGE_AIDE = [
+  dit('perle', 'Pas encore ! La petite aiguille montre l’heure. La grande doit être tout en haut.', 'calme'),
+  dit('perle', 'L’après-midi, on continue de compter après midi : à treize heures, la petite aiguille est sur le un.', 'calme'),
+]
 /** La bonne personne, mais pas au moment que dit le mot : elle renvoie au mot, sans dire l'heure (c'est à lire). */
 export const TROP_TOT: Record<string, Replique> = {
   'd5-1': dit('rosalie', 'Ah non, mon petit chou, le four est froid. Relis bien mon mot.', 'tendresse'),

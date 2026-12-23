@@ -51,13 +51,14 @@ export interface MondePlage extends MondeLittoral {
   bateau: { etat: 'la' | 'vide' | 'accoste' | 'echoue'; depuis: number }
 }
 
-type Plus = Partial<Pick<DefTableau, 'meubles' | 'objets' | 'personnages'>>
+/** `sansPlume` : la page a déjà la sienne, qui va de lieu en lieu (tournee.ts). */
+type Plus = Partial<Pick<DefTableau, 'meubles' | 'objets' | 'personnages'>> & { sansPlume?: boolean }
 
 /** Ce qui est commun aux deux lieux : monter le tableau et son décor dans un groupe, le terrain, la mer, ce qui flotte. */
 async function monter(R: Rendu, res: Ressources, png: (c: string) => string, scene: unknown, decorJson: unknown, plus: Plus, h: Hauteur, teinte: Parameters<typeof terrain>[1], zone: [number, number, number, number], mer: [Vector3, Vector3]) {
   const DECOR = lire(decorJson)
   const base = scene as unknown as DefTableau
-  const def = ajouter({ ...base, meubles: [...base.meubles, ...(plus.meubles ?? [])], objets: [...base.objets, ...(plus.objets ?? [])], personnages: [...base.personnages, ...(plus.personnages ?? [])] }, DECOR)
+  const def = ajouter({ ...base, meubles: [...base.meubles, ...(plus.meubles ?? [])], objets: [...base.objets, ...(plus.objets ?? [])], personnages: [...base.personnages.filter((p) => !plus.sansPlume || p.id !== 'plume'), ...(plus.personnages ?? [])] }, DECOR)
   const avant = new Set(R.monde.children)
   const T = await Tableau.monter(def, res)
   const poses = placer(T, DECOR)

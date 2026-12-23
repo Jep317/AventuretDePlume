@@ -16,7 +16,7 @@ const chemin: Record<string, string[]> = {
   barnabe: [], mila: ['village.place', 'village.rue-de-mirabou'], milo: ['village.place', 'village.rue-de-mirabou'], hector: ['village.place', 'village.rue-de-mirabou'],
   capitaine: ['village.place', 'port.quai', 'port.bout-du-quai'],
 }
-const routes: Record<string, string[]> = { 'village.poste': [], 'village.place': ['village.place'], 'village.rue-de-mirabou': ['village.place', 'village.rue-de-mirabou'], 'village.boulangerie': ['village.place', 'village.boulangerie'], 'port.quai': ['village.place', 'port.quai'], 'port.bout-du-quai': ['village.place', 'port.quai', 'port.bout-du-quai'] }
+const routes: Record<string, string[]> = { 'village.poste': [], 'village.place': ['village.place'], 'village.rue-de-mirabou': ['village.place', 'village.rue-de-mirabou'], 'village.boulangerie': ['village.place', 'village.boulangerie'], 'port.quai': ['village.place', 'port.quai'], 'port.bout-du-quai': ['village.place', 'port.quai', 'port.bout-du-quai'], 'port.ponton': ['village.place', 'port.quai', 'port.ponton'] }
 const parId = (id: string) => COURRIER_DU_JEU.find((c) => mailId(c) === id)!
 const A_PORTER = COURRIER_DU_JEU.flatMap((c) => (c.sorte === 'a-porter' ? [c] : []))
 const PETITS_MOTS = COURRIER_DU_JEU.flatMap((c) => (c.sorte === 'petit-mot' ? [c] : []))
@@ -45,10 +45,10 @@ describe('le courrier du jour joué dans le village', () => {
 
   it('un petit mot qui dit une heure ne se fait qu’à cette heure, et la bonne personne répond aussi le reste du temps', () => {
     const avecHeure = PETITS_MOTS.filter((c) => c.quand)
-    expect(avecHeure).toHaveLength(17)
+    expect(avecHeure).toHaveLength(20)
     for (const c of avecHeure) {
       // Le mot lui-même dit l'heure : l'enfant la lit, personne ne la lui dit.
-      expect(c.lettre.texte).toMatch({ soir: /\bsoir\b/, matin: /\bmatin\b/, 'apres-midi': /près le repas/ }[c.quand![0]]!)
+      expect(c.lettre.texte).toMatch({ soir: /\bsoir\b/, matin: /\bmatin\b/, 'apres-midi': /près le repas|quinze heures/ }[c.quand![0]]!)
       if (c.jour) expect(c.lettre.texte.toLowerCase()).toContain(c.jour)
       const p = H.personnages.find((x) => x.id === c.sur)
       if (!p) continue
@@ -94,8 +94,8 @@ describe('le courrier du jour joué dans le village', () => {
           e = play(H, e, ctx, { type: 'dormir' })
           expect(jourDeLaSemaine(e)).toBe('mardi')
         }
-        if (duSoir(cle) && e.moment !== 'soir') {
-          // En plein jour, le mot reste : la bonne personne (ici ou là où elle est) renvoie au mot.
+        if (c.sorte === 'petit-mot' && duSoir(cle) && !c.quand!.includes(e.moment)) {
+          // En plein jour (« après le repas », lui, vaut dès l'après-midi de l'horloge), le mot reste : la bonne personne (ici ou là où elle est) renvoie au mot.
           expect(H.moments.filter((m) => [`suivre.${id}`, `chercher.${id}.${(c as { sur: string }).sur}`].includes(m.id)).flatMap((m) => m.pas).every((p) => p.t !== 'a-ecrire')).toBe(true)
           const tot = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment === `suivre.${id}`)
           if (tot) e = play(H, e, ctx, tot)
@@ -103,6 +103,8 @@ describe('le courrier du jour joué dans le village', () => {
           e = play(H, e, ctx, { type: 'attendre', jusqua: 'soir' })
           expect(e.moment).toBe('soir')
         }
+        // Quinze heures : l'horloge du ponton fait venir l'après-midi (dans la page, une fois les aiguilles à la bonne heure).
+        if (id === 'd7-1') { if (e.moment === 'matin') e = play(H, e, ctx, { type: 'attendre', jusqua: 'apres-midi' }) }
         // La mauvaise personne ne change rien.
         const refus = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment.startsWith(`${mot ? 'chercher' : 'refuser'}.${id}.`))
         // (À la poste pour Barnabé, sur les caisses du quai : il n'y a là rien d'autre à toucher ; ce qui se lit, c'est où et quand.)

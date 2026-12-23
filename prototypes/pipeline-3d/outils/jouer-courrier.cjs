@@ -17,7 +17,7 @@ const captures = val('--captures', '/tmp/courrier')
 const [width, height] = val('--taille', '915x412').split('x').map(Number)
 const ETOILES = args.includes('--etoiles'), DEMAIN = args.includes('--demain'), MATIN = args.includes('--matin')
 const CHOISIS = val('--mots', MATIN ? 'd3-3' : '')          // ces courriers-là seulement (pour partager `--etoiles`, long, en morceaux)
-const TOTAL = CHOISIS ? CHOISIS.split(',').length : ETOILES ? 32 : 10
+const TOTAL = CHOISIS ? CHOISIS.split(',').length : ETOILES ? 36 : 10
 fs.mkdirSync(captures, { recursive: true })
 const POUR = { 'd1-2': 'barnabe', 'd2-2': 'capitaine', 'd3-2': 'milo', 'd4-2': 'hector', 'd5-2': 'mila', 'd6-2': 'barnabe', 'd7-2': 'capitaine', 'd7p-2': 'milo', 'd10-2': 'capitaine' }
 const LIEU = { barnabe: 'village.poste', capitaine: 'port.bout-du-quai', milo: 'village.rue-de-mirabou', hector: 'village.rue-de-mirabou', mila: 'village.rue-de-mirabou' }
@@ -25,6 +25,7 @@ const LIEU = { barnabe: 'village.poste', capitaine: 'port.bout-du-quai', milo: '
 const MOTS = { 'd2-1': ['village.rue-de-mirabou', 'moineaux', 'tilleul'], 'd3-1': ['village.place', 'fontaine', 'banc'], 'd7-3': ['village.poste', 'sac-de-lettres', 'barnabe'], 'd8-3': ['village.place', 'dent', 'panneau-d-affichage'],
   'd3-3': ['port.quai', 'voilier', 'caisses'], 'd5-1': ['village.boulangerie', 'rosalie', 'fenetre'], 'd7p-1': ['village.rue-de-mirabou', 'cadeau', 'tilleul'], 'd8-1': ['port.bout-du-quai', 'lunettes', 'capitaine'],
   'd2-3': ['village.rue-de-mirabou', 'lucien', 'hector'], 'd4-3': ['port.bout-du-quai', 'capitaine', 'filet-de-peche'], 'd5-3': ['village.place', 'milo', 'banc'], 'd6-3': ['village.place', 'rosalie', 'milo'],
+  'd4-1': ['port.ponton', 'bateau-des-loutres', 'horloge-du-ponton'], 'd7-1': ['port.ponton', 'horloge-du-ponton', 'bateau-des-loutres'], 'd7p-3': ['port.ponton', 'bateau-des-loutres', 'horloge-du-ponton'], 'm-7-1': ['port.ponton', 'bateau-des-loutres', 'horloge-du-ponton'],
   'd1-3': ['port.quai', 'ane', 'caisses'], 'd6-1': ['port.quai', 'cheval', 'caisses'],
   'd9-1': ['village.rue-de-mirabou', 'branche', 'tilleul'], 'd9-3': ['village.poste', 'gros-colis', 'sac-de-lettres'], 'd10-1': ['port.quai', 'telephone', null], 'd10-3': ['village.place', 'rosalie', 'banc'],
   'm-456-1': ['village.poste', 'barnabe', 'sac-de-lettres'], 'm-8910-1': ['village.rue-de-mirabou', 'hector', 'tilleul'], 'm-3610-1': ['village.place', 'rosalie', 'banc'], 'd1-1': ['village.place', 'fontaine', 'banc'], 'm-123-1': ['village.poste', 'barnabe', null] }
@@ -40,10 +41,9 @@ const HISTOIRE = JSON.stringify({ version: 1, tableau: { page: 'pont.html', bout
 const JEU = JSON.stringify({ temoin: 1, companion: 'owl', progress: ETOILES ? Object.fromEntries(DICTEES.map((d) => [d, { bestStars: 3, words: {} }])) : {} })
 const route = (de, a) => {
   if (de === a) return []
-  const versPlace = { 'village.place': [], 'port.bout-du-quai': ['port.quai', 'village.place'], 'port.quai': ['village.place'] }[de] ?? ['village.place']
-  const depuis = { 'village.place': [], 'port.bout-du-quai': ['port.quai', 'port.bout-du-quai'] }[a] ?? [a]
-  if (de === 'port.bout-du-quai' && a === 'port.quai') return ['port.quai']
-  if (de === 'port.quai' && a === 'port.bout-du-quai') return ['port.bout-du-quai']
+  const versPlace = { 'village.place': [], 'port.bout-du-quai': ['port.quai', 'village.place'], 'port.ponton': ['port.quai', 'village.place'], 'port.quai': ['village.place'] }[de] ?? ['village.place']
+  const depuis = { 'village.place': [], 'port.bout-du-quai': ['port.quai', 'port.bout-du-quai'], 'port.ponton': ['port.quai', 'port.ponton'] }[a] ?? [a]
+  if (de.startsWith('port.') && a.startsWith('port.')) return de === 'port.quai' || a === 'port.quai' ? [a] : ['port.quai', a]
   return [...versPlace, ...depuis]
 }
 ;(async () => {
@@ -145,7 +145,8 @@ const route = (de, a) => {
     if (MATIN) {
       await f.click('#heure')
       await attendre((x) => x.moment === 'soir' && x.pret && x.noir === 0, 'le soir')
-      verif(!(await etat()).ouverts.includes(`jouer:suivre.${id}`), 'le mot du matin se fait le soir')
+      // (Le voilier n'est plus là ; le bateau des loutres, lui, l'est encore : touché, il renvoie au petit mot.)
+      if ((await etat()).ouverts.includes(`jouer:suivre.${id}`)) { await toucher(`jouer:suivre.${id}`); await attendre((x) => x.bulle, 'pas maintenant, dit'); verif((await pret()).sacoche.includes(l), 'le mot du matin se fait le soir') }
       await vue('matin-trop-tard')
       verif((await etat()).heure?.includes('demain matin'), 'le bouton « Attendre demain matin » manque')
       await f.click('#heure')
@@ -168,6 +169,35 @@ const route = (de, a) => {
     await f.evaluate(() => { window.dites = []; new MutationObserver(() => window.dites.push(document.querySelector('#dit').textContent)).observe(document.querySelector('#dit'), { childList: true, characterData: true, subtree: true }) })
     verif(e.sacoche.includes(l) && e.choisie === l, 'le petit mot n’est plus en main')
     await toucher(v)
+    if (id === 'd7-1') {
+      // L'horloge : une mauvaise heure d'abord (Perle explique), le petit mot relu, puis quinze heures, au doigt.
+      const cadran = () => f.evaluate(() => window.tournee.cadran())
+      const voir = async (quoi) => { for (let j = 0; j < 200; j++) { const c = await cadran(); if (quoi(c)) return c; await p.waitForTimeout(150) } throw new Error('l’horloge ne se montre pas') }
+      const tourner = async (tours) => {
+        const c = await voir((x) => x), en = (a) => [c.x + Math.sin(a) * c.r * 0.7, c.y - Math.cos(a) * c.r * 0.7]
+        await p.mouse.move(...en(0)); await p.mouse.down()
+        for (let j = 1; j <= Math.abs(tours) * 12; j++) await p.mouse.move(...en((Math.sign(tours) * j * Math.PI) / 6))
+        await p.mouse.up()
+        return (await cadran()).heure
+      }
+      await voir((x) => x)
+      await p.waitForTimeout(900)
+      await vue(`jour${jour}-${id}-horloge`)
+      const h1 = await tourner(3)
+      verif(h1 !== '15:00', `déjà ${h1}`)
+      await f.click('#horloge-du-mot [data-id="voila"]')
+      await attendre((x) => x.bulle, 'une aide')
+      await vue(`jour${jour}-${id}-aide`)
+      await f.click('#horloge-du-mot [data-id="mot"]')
+      await attendre((x) => x.lecture, 'le petit mot relu')
+      await f.click('#continuer', { force: true })
+      await voir((x) => x)
+      const h2 = await tourner(1)
+      verif(h2 === '15:00', `quinze heures attendu : ${h2}`)
+      await vue(`jour${jour}-${id}-quinze-heures`)
+      await f.click('#horloge-du-mot [data-id="voila"]')
+      await attendre((x) => x.moment === 'apres-midi', 'l’après-midi')
+    }
     await attendre((x) => !x.sacoche.includes(l), `${id} fait`)
     for (let i = 0; i < 3; i++) await vue(`jour${jour}-${id}-fait${i}`)
     await f.waitForFunction(() => window.dites.some((x) => x), null, { timeout: 30000 })

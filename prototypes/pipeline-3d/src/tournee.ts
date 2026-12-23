@@ -94,7 +94,7 @@ import { monterMachine, type Machine } from './atelier-phare'
 import type { Coin } from './passage-coin'
 import { laVieilleMachine, type PageMachine } from './passage-machine'
 import { aLeSouvenir, saitOuvrir } from './passages'
-import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Euler, Fog, Group, Matrix4, Mesh, MeshStandardMaterial, CircleGeometry, Quaternion, Raycaster, Shape, ShapeGeometry, SphereGeometry, Vector2, Vector3, type Object3D, type SkinnedMesh } from 'three'
+import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Euler, Fog, Group, Matrix4, Mesh, MeshStandardMaterial, CircleGeometry, Quaternion, Raycaster, Shape, ShapeGeometry, SphereGeometry, Vector2, Vector3, type Object3D, type PerspectiveCamera, type SkinnedMesh } from 'three'
 import { begin, leave, listActions, play, start, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
@@ -108,6 +108,8 @@ import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
 import { HISTOIRE, jumpTo, jumpToMoment, openSession, type Seance } from '../../../src/adventure/ecran/partie'
 import { courrierPour, estPetitMot, jourDeLaSemaine, jourPasse, jusquAuCourrier, premierCourrier, semaineProchaine, motsFaitsAujourdhui, HISTOIRE_DU_COURRIER, journeeFinie, lettresEnMain, PAROLES_DU_COURRIER as PAROLES } from '../../../src/adventure/courrier/jeu'
 import { DU_JOUR } from '../../../src/adventure/courrier/fiches'
+import { HORLOGE as HORLOGE_DU_MOT, HORLOGE_AIDE } from '../../../src/adventure/courrier/jeu.textes'
+import type { PontonDuCourrier } from './courrier-ponton'
 import { GATEAUX, PetitsMots } from './petits-mots'
 import { newGame } from '../../../src/adventure/noyau/etat'
 import { sauvegardeDuJeu } from './heros'
@@ -115,14 +117,14 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { ecrire, renommer } from './ecriteaux'
-import { ecrire as ecrireSur, Lecture } from './lire'
+import { ecrire as ecrireSur, Lecture, vueDePres } from './lire'
 import { ajouter as ajouterDecor, animer as animerDecor, cachables as cachablesDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { solidesSous } from './solides'
 import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, placeLibre, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { ecarter, recul as pourParler } from './ecart'
 import { octets, rendu } from './rendu'
 import { Crepuscule } from './attendre'
-import { avantLaCasquette } from './vestiaire'
+import { avantLaCasquette, mettreTenue, rayon as objetsDuVestiaire, tenueDeLHistoire } from './vestiaire'
 import { Tiroir } from './tiroir'
 import { mainAuCote, mainVers } from './deux-mains'
 import { separerArbres } from './arbres'
@@ -135,7 +137,7 @@ import { aPied } from './marche'
 import { monterVie, type VieDuVillage } from './place-vie'
 import { basDeMaison } from './bas'
 import { Masque } from './masque'
-import { farcesOuvertes, jouerSon, lireFarces, monterFarces, UTILES, type Farces } from './farces'
+import { farcesOuvertes, jouerSon, lireFarces, monterFarces, UTILES, type Farces, type Son } from './farces'
 import { ANIMS_PORT } from './port-farces'
 import { Voix } from './voix'
 import { Droles } from './drole'
@@ -153,7 +155,8 @@ const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,luc
 const PNG = import.meta.glob(['../modele/objets/boulangerie.masque.png', '../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/margot/margot.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/margot/margot.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 // Le ponton du port : la tournée garde son ponton provisoire, dans le décor du quai (scene/tournee/ponton.lieu.json) ;
-// le vrai ponton du lot RP (scene/ponton.lieu.json) est monté par la page du bateau (bateau.html, lot JE).
+// le vrai ponton du lot RP (scene/ponton.lieu.json) est monté par la page du bateau (bateau.html, lot JE) et, ici, par les
+// journées de courrier (src/courrier-ponton.ts).
 const DECLS = import.meta.glob(['../scene/*.lieu.json', '!../scene/ponton.lieu.json', '../scene/tournee/*.lieu.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const FICHIERS_DECOR = import.meta.glob('../scene/{place,rue,boulangerie,dedans,theatre,quai,poste,jardin}.decor.json', { import: 'default', eager: true }) as Record<string, unknown>
 const fichierDecor = (nom: string) => FICHIERS_DECOR[`../scene/${nom}.decor.json`]
@@ -166,6 +169,7 @@ addEventListener('error', (e) => signaler(e.message))
 addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
 const params = new URLSearchParams(location.hash.slice(1))
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
+const PONTON = 'port.ponton'
 /** Le courrier du jour (voir en tête) : une autre histoire, dans les mêmes lieux. */
 const COURRIER = params.has('courrier')
 /** `#courrier&mots=d2-3,d3-3` : une partie d'essai avec ces courriers-là seulement ; rien n'en est relu ni gardé. */
@@ -175,6 +179,12 @@ const MOTS_CHOISIS = COURRIER && params.get('mots') ? params.get('mots')!.split(
  *  avance pas et rien n'en est gardé (sauf le registre des jeux annexes). */
 const APRES = !COURRIER && (params.has('apres-tempete') || params.get('annexe') === FACADES)
 const H = COURRIER ? HISTOIRE_DU_COURRIER : HISTOIRE
+// Plume y arrive tournée vers nous et vers les loutres ; la sortie est au début du quai de bois (plus loin, il fallait reculer
+// l'image jusqu'à ne plus voir ce qui se touche).
+if (COURRIER) {
+  const d = lireLieu((await import('../scene/ponton.lieu.json')).default)
+  LIEUX.set(PONTON, { ...d, vue: [4.4, 2.3, 6.8, 0.6, 0, 0.6], plume: [d.plume[0], d.plume[1], 0.9], brume: 190, touchables: d.touchables.map((t) => ({ ...t, zones: [{ centre: [-2.3, 0.03, 3.6], taille: [1.4, 0.06, 1.6] }] })) })
+}
 const ix = indexOf(H)
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? id
 const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
@@ -204,6 +214,7 @@ const CIBLES: Record<string, string[]> = {
 const CIBLES_COURRIER: Record<string, string[]> = {
   fontaine: ['fontaine'], banc: ['banc'], 'panneau-d-affichage': ['panneau'], tilleul: ['tilleul'], caisses: ['caisses'], 'filet-de-peche': ['filet'], 'sac-de-lettres': ['sac'], dent: ['dent'], moineaux: ['moineaux'],
   fenetre: ['boulangerie#fenetre'], voilier: ['voilier'], cadeau: ['cadeau'], lunettes: ['lunettes'], branche: ['branche'], 'gros-colis': ['gros-colis'], telephone: ['telephone', 'caisses'],
+  'bateau-des-loutres': ['bateau', 'bitte'], 'horloge-du-ponton': ['horloge'],
 }
 /** À quelle distance Plume s'en tient (le milieu de la chose ; le tilleul se regarde de la rue, hors de l'aire de jeux). */
 const RECUL_COURRIER: Record<string, number> = { fontaine: 1.25, banc: 0.85, panneau: 0.75, tilleul: 2.3, caisses: 0.8, filet: 0.8, sac: 0.5, dent: 0.5, moineaux: 1.1, cadeau: 0.75, lunettes: 0.6, branche: 0.85, 'gros-colis': 0.6, telephone: 0.7 }
@@ -238,7 +249,7 @@ const LETTRES_VUES: Record<string, string> = { 'lettre.l5': 'lettre-du-tilleul',
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 }, margot: { pitch: 1.35, rate: 1.15 }, rosalie: { pitch: 0.85, rate: 0.95 },
   hector: { pitch: 0.75, rate: 0.9 }, capitaine: { pitch: 0.55, rate: 0.75 }, mila: { pitch: 1.45, rate: 1.1 }, milo: { pitch: 1.3, rate: 1.1 },
-  lucie: { pitch: 1.2, rate: 0.95 }, lucien: { pitch: 1.0, rate: 0.8 }, lili: { pitch: 1.55, rate: 0.9 },
+  ondine: { pitch: 0.85, rate: 0.95 }, perle: { pitch: 1.0, rate: 0.88 }, lucie: { pitch: 1.2, rate: 0.95 }, lucien: { pitch: 1.0, rate: 0.8 }, lili: { pitch: 1.55, rate: 0.9 },
 }
 
 // ─── Le rendu, Plume (qui va de lieu en lieu, sa sacoche en bandoulière) ─────────────────────────
@@ -271,7 +282,7 @@ const VILLAGE = (await import('../scene/village.json')).default as unknown as { 
 const repere = (l: { en: [number, number]; lacet: number }) => new Matrix4().makeRotationY(l.lacet).setPosition(l.en[0], 0, l.en[1])
 /** Le jardin, sur le chemin du moulin : un lieu que le moteur ne connaît pas (comme la boutique de Rosalie). */
 const JARDIN = 'village.jardin'
-const cleDe = (lieu: string) => (lieu.startsWith('port.') ? 'quai' : lieu.slice(lieu.indexOf('.') + 1).replace('rue-de-mirabou', 'rue'))
+const cleDe = (lieu: string) => (COURRIER && lieu === PONTON ? 'ponton' : lieu.startsWith('port.') ? 'quai' : lieu.slice(lieu.indexOf('.') + 1).replace('rue-de-mirabou', 'rue'))
 
 /** Range dans un groupe ce que `habiller` a mis dans la scène (les meubles, les personnages du décor). */
 function ranger(T: Tableau, g: Group): void {
@@ -315,8 +326,16 @@ function gensDe(T: Tableau): Map<string, Gens> {
 
 /** La vieille machine du bout du quai (le passage de Boulon). */
 let machine: Machine | null = null
+/** Le vrai ponton des loutres (journées de courrier). */
+let ponton: PontonDuCourrier | null = null
 async function monterDecor(cle: string): Promise<Decor> {
   const g = new Group()
+  if (cle === 'ponton') {
+    ponton = await (await import('./courrier-ponton')).PontonDuCourrier.monter(R, 'Le ponton des loutres')
+    const { T, groupe, farces } = ponton.monde
+    // Le ponton anime lui-même sa mer, ce qui flotte et ses farces (`ponton.image`).
+    return { groupe, interieur: false, objet: parNom(T, []), poses: [], gens: gensDe(T), T, vie: monterVie([]), farces: { ...farces, image() {} } }
+  }
   if (cle === 'poste') {
     // La pièce et son décor (lot B), Barnabé assis dans son fauteuil (scene/tri.json, sans la lettre ni Plume).
     const tri = (await import('../scene/tri.json')).default as unknown as DefTableau
@@ -559,7 +578,7 @@ const OMBRE_DEHORS = { left: -7, right: 7, top: 6, bottom: -6 }
 function ambiance(d: Decor, decl: DeclLieu): void {
   R.monde.background = new Color(d.interieur ? '#E9D9BE' : '#CFE7F3')
   R.monde.fog = d.interieur ? null : new Fog('#CFE7F3', 22, decl.brume ?? 80)
-  R.camera.far = d.interieur ? 40 : 150
+  R.camera.far = d.interieur ? 40 : ici.lieu === PONTON ? 320 : 150      // du ponton, on voit le large
   R.orbit.maxDistance = d.interieur ? 7 : 30
   Object.assign(soleil.shadow.camera, d.interieur ? OMBRE_DEDANS : OMBRE_DEHORS)
   soleil.shadow.camera.far = d.interieur ? 10 : 30
@@ -2147,6 +2166,7 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   const d = await decorDe(lieu)
   encore(n)
   if (d !== decors.get('dedans') && d !== decors.get('jardin')) { coinSouhaits?.liberer(); rentrer() }
+  if (lieu !== PONTON) await anorak(false)
   for (const x of decors.values()) x.groupe.visible = x === d
   d.groupe.position.set(0, 0, 0)
   d.groupe.rotation.set(0, 0, 0)
@@ -2345,6 +2365,7 @@ function majDecor(): void {
   }
   const b = decor.gens.get('barnabe')
   majVisiteurs()
+  if (COURRIER) majPonton()
   if (COURRIER) petitsMots.maj(decors, new Set(lettresEnMain(etat)), new Set(motsFaitsAujourdhui(etat)), etat.lieu, etat.moment === 'soir', jourDeLaSemaine(etat))
   if (nezRouge) nezRouge.visible = etat.moment === 'soir' && motsFaitsAujourdhui(etat).includes(RONDE)
   // Barnabé sourit quand il a lu la lettre de sa sœur.
@@ -2723,6 +2744,7 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
       encore(n)
       lacet = -1.5
     } else if (nom === 'branche') await approcherDe(n, 'lucien', 0.8)
+    else if (ponton && ici.lieu === PONTON && nom in AU_PONTON) await allerAuPonton(n, nom)
     else await allerVers(n, t, RECUL_COURRIER[nom] ?? 0.6)
     encore(n)
     sacoche()                                                 // la lettre remise quitte la sacoche
@@ -2731,6 +2753,7 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
       if (choisie === 'courrier.d5-3') await course(n)
       else if (choisie === RONDE) await laRonde(n)
       else if (choisie === 'courrier.d6-1') await galop(n)
+      else if (ponton && ici.lieu === PONTON) await motDuPonton(n, choisie!)
       else await petitsMots.jouer(choisie!, decor!, () => tete(plume), g && (() => tete(g.b)))
       encore(n)
       if (g) void g.vie.jouer('joie')
@@ -2967,7 +2990,14 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     }
     if (t.vers.startsWith('annexe:')) { nav.cacher(); await jouerAnnexe(n, t.vers.slice(7)); respirer(); continue }
     $('#mot-btn').classList.remove('attend')
-    const f = faires.get(t.vers)
+    let f = faires.get(t.vers)
+    if (f?.moment === 'suivre.d7-1' && etat.moment !== 'soir') {
+      // Quinze heures : l'enfant met l'horloge du ponton à l'heure de son petit mot ; alors seulement, le mot est fait.
+      nav.cacher()
+      if (!(await mettreLHorloge(n))) { await revenirEnVue(n); continue }
+      ouverts()
+      f = faires.get(t.vers)
+    }
     if (f) {
       nav.cacher()
       // Un geste : le moment commence (s'il n'est pas déjà en cours), puis la case ou la chose touchée devient une
@@ -3095,9 +3125,9 @@ boutonHeure.onclick = () => { if (!pret || !touche || aLu) return; const f = tou
 function majHeure(): void {
   const la = pret && !!touche && !aLu && !lue && lettresEnMain(etat).some((l) => estPetitMot(l) && lues.has(l))
   if (boutonHeure.hidden === la) boutonHeure.hidden = !la
-  const jour = $('#jour'), feuille = `${jourDeLaSemaine(etat)}|${etat.moment === 'soir' ? 'soir 🌙' : 'matin ☀️'}`
+  const jour = $('#jour'), feuille = `${jourDeLaSemaine(etat)}|${etat.moment === 'soir' ? 'soir 🌙' : etat.moment === 'matin' ? 'matin ☀️' : 'après-midi'}`
   if (jour.dataset.jour !== feuille) { jour.dataset.jour = feuille; jour.replaceChildren(...feuille.split('|').map((x, i) => Object.assign(document.createElement(i ? 'span' : 'b'), { textContent: x }))) }
-  jour.hidden = noir > 0.5 || !!aLu || !!lue
+  jour.hidden = noir > 0.5 || !!aLu || !!lue || !$('#horloge-du-mot').hidden
   const texte = jourPasse(etat) ? '📅 Attendre la semaine prochaine' : etat.moment === 'soir' ? '☀️ Attendre demain matin' : '🌙 Attendre le soir'
   if (boutonHeure.textContent !== texte) boutonHeure.textContent = texte
 }
@@ -3214,7 +3244,7 @@ const VISITEURS: Record<string, { mot: string; jour?: string; en: [number, numbe
 const venus = new Map<string, Gens>()
 /** Ils ne sont fabriqués dans la page que si leur mot est là : les autres journées ne les attendent pas. */
 async function faireVenir(): Promise<void> {
-  if (!etat.lieu.startsWith('port.')) return
+  if (!etat.lieu.startsWith('port.') || etat.lieu === PONTON) return
   const la = new Set([...lettresEnMain(etat), ...motsFaitsAujourdhui(etat)]), quai = await decorDe('port.quai')
   for (const [id, v] of Object.entries(VISITEURS)) {
     if (venus.has(id) || !la.has(v.mot)) continue
@@ -3262,6 +3292,120 @@ async function galop(n: number): Promise<void> {
 }
 /** Plume, au bord du quai, tournée vers le bateau qui arrive. */
 const versLeLarge = () => { const o = decor!.objet('voilier')!.racine.position, p = plume.racine.position; return Math.atan2(o.x - p.x, o.z - p.z) }
+
+// ─── Le ponton des loutres (petits mots d4-1, d7-1, d7p-3 et m-7-1 ; src/courrier-ponton.ts) ────────────────────────
+/** Où Plume se met devant chaque chose (x, z, lacet), par le milieu des planches, et la vue de près. */
+const AU_PONTON: Record<string, { en: [number, number, number]; vue: number[] }> = {
+  bateau: { en: [1.15, 0.1, 0.9], vue: [4.3, 1.75, 5.6, 1.9, 0.1, 0.5] },
+  bitte: { en: [3.55, -0.22, 0.6], vue: [5.6, 1.35, 3.6, 3.1, 0.15, 0.6] },
+  horloge: { en: [0.35, 0.12, Math.PI - 0.1], vue: [1.5, 1.35, 3.1, 0.35, 0.5, -0.2] },
+}
+async function allerAuPonton(n: number, nom: string): Promise<void> {
+  // (« Va voir si le bateau est attaché » : c'est la corde qu'on va voir.)
+  const { en: [x, z, l], vue } = AU_PONTON[nom === 'bateau' && choisie === 'courrier.d7p-3' ? 'bitte' : nom]
+  vuDePres = true
+  void cam.aller(vue, 1.4)
+  const p0 = plume.racine.position.clone().setY(0)
+  await sautiller(jalonner([p0, ...(Math.abs(x - p0.x) > 1.5 ? [new Vector3(p0.x + Math.sign(x - p0.x) * 0.5, 0, -0.25), new Vector3(x - Math.sign(x - p0.x) * 0.5, 0, -0.25)] : []), new Vector3(x, 0, z)], 0.4))
+  encore(n)
+  lacet = l
+}
+/** L'anorak (la doudoune du vestiaire), par-dessus la tenue de l'enfant ; il s'ôte en quittant le ponton. */
+let enAnorak = false
+async function anorak(met: boolean): Promise<void> {
+  if (met === enAnorak) return
+  enAnorak = met
+  // (La casquette de Barnabé, elle, est mise par la page, `porterCasquette` : elle reste sur sa tête.)
+  const tenue = [...await tenueDeLHistoire(plume.fiche.id), ...(casquette ? ['casquette:marine'] : [])], objets = await objetsDuVestiaire(plume.fiche.id)
+  await mettreTenue(plume, met ? [...tenue.filter((k) => objets[k.split(':')[0]]?.emplacement !== objets.puffer?.emplacement), 'puffer:bleu'] : tenue, R.image)
+}
+/** Ce qui se voit quand le petit mot est fait. */
+async function motDuPonton(n: number, mot: string): Promise<void> {
+  const P = ponton!, G = (id: string) => decor!.gens.get(id), son = (s: Son) => { if (!params.has('muet')) jouerSon(s) }
+  if (mot === 'courrier.d4-1') {
+    son('ploc')
+    void G('ondine')?.vie.jouer('joie')
+    await P.danser()
+    son('plouf')
+  } else if (mot === 'courrier.d7p-3') {
+    // Une rafale : le bateau tire sur sa corde, qui tient bon.
+    son('fiou')
+    await P.tirer()
+    son('grince')
+  } else if (mot === 'courrier.d7-1') void G('perle')?.vie.jouer('joie')
+  else if (mot === 'courrier.m-7-1') await tourEnBateau(n)
+  encore(n)
+}
+/** Le tour en bateau (m-7-1) : l'anorak, à bord avec Ondine à la barre, le tour de la bouée, et retour aux planches. */
+async function tourEnBateau(n: number): Promise<void> {
+  const P = ponton!, o = decor!.gens.get('ondine')!, p = (x: number, z: number) => new Vector3(x, 0, z)
+  await anorak(true)
+  encore(n)
+  void viePlume.jouer('joie')
+  // Perle fait de la place ; Ondine saute à la barre, loin du grand poteau ; Plume la suit, à l'avant.
+  await faireMarcher('perle', [p(3.45, 0)], -1.2)
+  await faireMarcher('ondine', [p(2.35, 0.42)], 0)
+  await P.embarquer(o.b, 'barre')
+  encore(n)
+  await sautiller([plume.racine.position.clone().setY(0), p(1.45, 0.36), p(2.6, 0.3)])
+  await P.embarquer(plume, 'avant')
+  encore(n)
+  if (!params.has('muet')) jouerSon('plouf')
+  void decor!.gens.get('perle')?.vie.jouer('saluer')
+  void cam.aller([3.4, 2.9, 9.4, 5.6, -0.1, 2.4], 2.5)
+  await P.tour()
+  encore(n)
+  void cam.aller(AU_PONTON.bateau.vue, 1.4)
+  await P.debarquer(plume, 2.6, 0.3)
+  await sautiller([p(2.6, 0.3), p(1.45, 0.2), p(1.15, 0.1)])
+  encore(n)
+  lacet = 0.9
+  await P.debarquer(o.b, 2.35, 0.42)
+  await Promise.all([faireMarcher('ondine', [p(1.9, 0.4)], 0.35), faireMarcher('perle', [p(3.05, 0.4)], -0.6)])
+}
+/** Mettre l'horloge à l'heure du petit mot (d7-1 : quinze heures) : vrai quand c'est la bonne, faux si l'enfant revient. */
+async function mettreLHorloge(n: number): Promise<boolean> {
+  const P = ponton!, A = P.aiguilles, boite = $('#horloge-du-mot')
+  await allerAuPonton(n, 'horloge')
+  await anorak(true)                                          // « quand il fait froid sur le ponton, mets ton anorak »
+  encore(n)
+  await feter('joie', 0.5)
+  await cam.aller(vueDePres(P.monde.horloge, 'cadran', R.camera as PerspectiveCamera, 1.35), 1.2, { brute: true })
+  encore(n)
+  voix.libre(dire(n, HORLOGE_DU_MOT.qui, HORLOGE_DU_MOT.texte, true))
+  for (let essai = 0; ; essai++) {
+    const lacher = A.saisir(canvas, R.camera as PerspectiveCamera, R.orbit)
+    boite.hidden = false
+    const id = await new Promise<string>((r) => boite.querySelectorAll('button').forEach((b) => (b.onclick = () => r(b.dataset.id!))))
+    lacher()
+    boite.hidden = true
+    encore(n)
+    if (id === 'revenir') { P.mettreHeure(etat.moment); return false }
+    if (id === 'mot') { voix.couper(); await montrerLecture(choisie!, 'À lire :', true); encore(n); essai--; continue }
+    noter(`l'horloge du ponton montre ${A.valeur(true)}`)
+    if (A.valeur(true) === '15:00') break
+    const aide = HORLOGE_AIDE[essai % HORLOGE_AIDE.length]
+    voix.libre(dire(n, aide.qui, aide.texte, true))
+  }
+  if (etat.moment === 'matin') etat = aller(etat, { type: 'attendre', jusqua: 'apres-midi' })
+  noter(`(l'heure passe) jour ${etat.jour}, ${etat.moment}`)
+  return true
+}
+/** Les loutres sont au ponton toute la journée, pas le soir ; l'horloge dit l'heure ; le vent souffle avec son petit mot (d7p-3). */
+function majPonton(): void {
+  const d = decors.get('ponton')
+  if (!ponton || !d) return
+  ponton.mettreHeure(etat.moment)
+  ponton.vent = lettresEnMain(etat).includes('courrier.d7p-3') ? 0.5 : 0
+  const la = etat.moment !== 'soir'
+  for (const id of ['ondine', 'perle']) {
+    const b = ponton.monde.T.persos.get(id)!
+    b.racine.visible = la
+    if (la) d.gens.set(id, loutres.get(id) ?? d.gens.get(id)!)
+    else if (d.gens.has(id)) { loutres.set(id, d.gens.get(id)!); d.gens.delete(id) }
+  }
+}
+const loutres = new Map<string, Gens>()
 
 async function finirLeCourrier(n: number): Promise<'fini'> {
   courrierFini = true
@@ -3605,6 +3749,10 @@ function image(dt: number): void {
   venter(horloge)
   volants.image(dt)
   if (COURRIER && etat) { majHeure(); crepuscule?.image(dt) }
+  if (ponton && decor === decors.get('ponton')) {
+    ponton.image(horloge, dt)
+    if (ponton.estABord(plume)) lacet = plume.racine.rotation.y
+  }
   if (COURRIER) petitsMots.image(horloge, dt, ici.lieu === 'village.rue-de-mirabou' && noir < 0.5, !voix.parle && !aLu)
   chambre?.image(horloge, dt)
   facades.image(dt)
@@ -3627,6 +3775,7 @@ function image(dt: number): void {
     const bas = marcher(id, g.b, dt)
     vivre(g.b, g.vie, { t: horloge, plus: bas > 0.001 ? [{ nom: 'accroupir', u: bas }] : [], regard: (id === 'barnabe' ? surElle : null) ?? theatre?.regard(id) ?? tete(plume), ecoute: !!voix.parle || sceneCasquette, humeur: theatre?.humeur(id) ?? humeurs.get(id) ?? { content: 0.4 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole) })
   }
+  ponton?.tenirLaBarre()
   imageCasquette(dt)
   if (decor === decors.get('place')) coinSouhaits?.tenir()
   if (ici.lieu === THEATRE_DEDANS) theatre?.image(dt)
@@ -3691,6 +3840,14 @@ window.tournee = {
   /** Le passage de Boulon : la machine, et si l'on est dans l'atelier. */
   passage: () => ({ marche: machine?.marche ?? 0, trappe: machine?.ouverture ?? 0, coin: !!coin, lire: !$('#passage-lu').hidden && !$('#lecture-pres').hidden, panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
   casquette: casquetteDansTete,
+  /** L'horloge du ponton (petit mot d7-1) : ce qu'elle montre, et son cadran à l'écran (centre, rayon). */
+  cadran: () => {
+    if (!ponton || $('#horloge-du-mot').hidden) return null
+    const h = ponton.monde.horloge, e = h.fiche.etiquettes!.find((x) => x.nom === 'cadran')!, b = canvas.getBoundingClientRect()
+    const px = (v: Vector3) => { const q = h.racine.localToWorld(v).project(R.camera); return [b.left + ((q.x + 1) / 2) * b.width, b.top + ((1 - q.y) / 2) * b.height] }
+    const [x, y] = px(new Vector3(...e.centre)), [, yb] = px(new Vector3(e.centre[0], e.centre[1] + e.largeur / 2, e.centre[2]))
+    return { heure: ponton.aiguilles.valeur(true), x, y, r: Math.abs(y - yb) }
+  },
   figer: () => R.renderer.setAnimationLoop(null),
   reprendre: () => { avant = performance.now(); R.renderer.setAnimationLoop(boucle) },
   lueurs: () => { let n = 0, v = 0; R.monde.traverse((o) => { const m = (o as Mesh).material as { blending?: number; opacity?: number } | undefined; if (m?.blending === 2) { n++; let p: typeof o | null = o, vis = true; while (p) { vis &&= p.visible; p = p.parent } if (vis) v++ } }); return { n, v } },

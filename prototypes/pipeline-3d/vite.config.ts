@@ -81,6 +81,8 @@ function fichiersAnnonces(): Plugin {
         const voir = (nom: string): void => {
           const c = ctx.bundle![nom]
           if (!c || c.type !== 'chunk' || vus.has(nom)) return
+          // Un lieu qui ne sert que dans un cas (le ponton du courrier) se lit quand on y va : il ne retarde pas la page.
+          if (nom !== ctx.chunk!.fileName && c.facadeModuleId?.includes('courrier-ponton')) return
           vus.add(nom)
           programmes.push(nom)
           for (const f of c.referencedFiles) fichiers.add(f)
