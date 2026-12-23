@@ -2,7 +2,7 @@
 // l'arrivée, le tri et la poste l'avaient chacun en quelques lignes).
 //   - une FILE : une réplique à la fois ; `dire` rend une promesse tenue à la FIN de la voix (onend), avec une
 //     minuterie de secours (Android oublie parfois onend) ; jamais une durée fixe choisie par la page ;
-//   - qui parle, et depuis quand : pour la bouche (Personnage.parole) et le geste de celui qui parle ;
+//   - qui parle, et depuis quand, pour le geste de celui qui parle ; sa bouche suit le son lui-même (src/bouche.ts) ;
 //   - la dernière CONSIGNE (ce que l'enfant doit faire) se réentend au bouton haut-parleur ;
 //   - un toucher sur l'image finit la réplique en cours et passe à la suite (src/passer.ts) ; `libre` : une réplique
 //     dite pendant que l'enfant a déjà la main ;
@@ -15,6 +15,7 @@
 // personnage, fabriquées à l'avance : outils/voix/) ; `voix/index.json` dit lesquelles existent. Une réplique sans
 // fichier, un fichier qui ne se joue pas, ou « lire ensemble » : la synthèse du navigateur, comme avant.
 
+import { BoucheTexte, chargerBouches, donnerBouche, lireBouche, suivreSon } from './bouche'
 import { HEROS, ROLE } from './heros'
 import { pourHeros } from './heros-textes'
 import { brancherVoix, ELAN, rappeler, TENUE, TENUE_CONSIGNE } from './passer'
@@ -51,16 +52,20 @@ function chargerEnregistrees(dossier = 'voix/'): Promise<Record<string, Enregist
   if (!e) enregistrees.set(dossier, e = fetch(dossier + 'index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})))
   return e
 }
+/** Un son à jouer ; `bouche` : ses ouvertures mesurées (src/bouche.ts), s'il l'a été. */
+interface Son { url: string; duree: number; vitesse: number; bouche?: string }
+async function sonDe(dossier: string, qui: string, dit: string, vitesse: number): Promise<Son | undefined> {
+  const cle = cleReplique(qui, dit), e = (await chargerEnregistrees(dossier))[cle]
+  if (!e) return
+  const son: Son = { url: dossier + e.fichier, duree: e.duree, vitesse }
+  void chargerBouches(dossier).then((b) => { son.bouche = b[cle] })      // la voix ne l'attend pas
+  return son
+}
 /** Le son d'une réplique : d'abord ceux de la mascotte qui joue, sinon ceux de tous ; `vitesse` : 1, ou la voix de Plume changée. */
-async function enregistrement(qui: string, texte: string): Promise<{ url: string; duree: number; vitesse: number } | undefined> {
+async function enregistrement(qui: string, texte: string): Promise<Son | undefined> {
   const dit = pourHeros(texte)
-  if (HEROS !== ROLE) {
-    const dossier = `voix/${HEROS}/`
-    const e = (await chargerEnregistrees(dossier))[cleReplique(qui === ROLE ? HEROS : qui, dit)]
-    if (e) return { url: dossier + e.fichier, duree: e.duree, vitesse: 1 }
-  }
-  const e = (await chargerEnregistrees())[cleReplique(qui, dit)]
-  return e && { url: 'voix/' + e.fichier, duree: e.duree, vitesse: hauteur(qui) }
+  const sien = HEROS !== ROLE ? await sonDe(`voix/${HEROS}/`, qui === ROLE ? HEROS : qui, dit, 1) : undefined
+  return sien ?? sonDe('voix/', qui, dit, hauteur(qui))
 }
 
 /**
@@ -94,6 +99,8 @@ export class Voix {
   /** La dernière consigne dite : le bouton haut-parleur la redit. */
   consigne: { qui: string; texte: string; bulle?: string[] } | null = null
   private horloge = 0
+  /** La bouche de la parole en cours : son ouverture à cet instant. */
+  private levres: { parle: Parole; a: () => number } | null = null
   private attente: { fin: number; tenir: () => void } | null = null
   private file: Promise<void> = Promise.resolve()
   private generation = 0          // couper() change de génération : ce qui attendait dans la file est oublié
@@ -108,9 +115,9 @@ export class Voix {
 
   constructor(readonly o: OptionsVoix) {
     brancherVoix(this, () => !!o.jeuEnCours?.())
+    donnerBouche(() => this.ouverture())
     if (o.muet) return
-    void chargerEnregistrees()
-    if (HEROS !== ROLE) void chargerEnregistrees(`voix/${HEROS}/`)
+    for (const d of HEROS === ROLE ? ['voix/'] : ['voix/', `voix/${HEROS}/`]) { void chargerEnregistrees(d); void chargerBouches(d) }
   }
 
   /** Durée estimée d'une phrase dite (secondes) : environ 14 caractères par seconde, plus vite si le rythme l'est. */
@@ -137,12 +144,13 @@ export class Voix {
     return Math.max(0, this.estimer(p.qui, p.texte) - (this.horloge - p.debut))
   }
 
-  /** La bouche de `qui` (0 à 1) à cet instant, s'il parle. */
-  bouche(qui: string, rythme = 1, parole: (t: number, r: number) => number): number {
-    const p = this.parle
-    if (!p || p.qui !== qui) return 0
-    return parole(this.horloge - p.debut, rythme)
+  /** L'ouverture de la bouche de celui qui parle (0 à 1). Jamais tout à fait 0 : même bouche fermée, il parle (vie.ts, `retenu`). */
+  private ouverture(): number {
+    const l = this.levres
+    return l && l.parle === this.parle ? Math.max(0.001, l.a()) : 0
   }
+  /** La bouche de `qui` (0 à 1) à cet instant, s'il parle. */
+  bouche(qui: string): number { return this.parle?.qui === qui ? this.ouverture() : 0 }
   /** Depuis quand `qui` parle (secondes), ou -1. */
   depuis(qui: string): number {
     return this.parle?.qui === qui ? this.horloge - this.parle.debut : -1
@@ -313,7 +321,7 @@ export class Voix {
   }
 
   /** Joue le fichier d'une réplique ; rend false (rien n'a été dit) s'il ne se joue pas : la synthèse prend le relais. */
-  private jouer(qui: string, texte: string, enr: { url: string; duree: number; vitesse: number }): Promise<boolean> {
+  private jouer(qui: string, texte: string, enr: Son): Promise<boolean> {
     const parle: Parole = { qui, texte, debut: this.horloge, fin: null }
     const son = lecteur()
     son.onended = son.onerror = null
@@ -345,6 +353,8 @@ export class Voix {
         parti = true
         parle.debut = this.horloge
         this.parle = parle
+        const t = suivreSon(son), dit = new BoucheTexte(pourHeros(texte), enr.duree)
+        this.levres = { parle, a: () => (enr.bouche ? lireBouche(enr.bouche, t()) : dit.a(t())) }
       }).catch(() => fini(false))
     })
   }
@@ -363,8 +373,14 @@ export class Voix {
       const synthese = !this.o.muet && 'speechSynthesis' in window && this.o.permis(texte, lireEnsemble)
       // Sans voix : la durée estimée. Avec voix : la fin de la voix, ou le secours (largement au-delà de l'estimation).
       this.attente = { fin: this.horloge + (synthese ? estime * 1.8 + 2 : estime), tenir: fini }
+      const levres = new BoucheTexte(pourHeros(texte), estime)
+      // La voix du navigateur part avec un retard : la bouche l'attend (une seconde au plus, s'il ne le dit pas).
+      let parti = synthese ? this.horloge + 1 : this.horloge
+      this.levres = { parle, a: () => (this.horloge < parti ? 0 : levres.a(this.horloge - parti)) }
       if (!synthese) return
       const u = new SpeechSynthesisUtterance(pourHeros(texte))
+      u.onstart = () => { parti = this.horloge }
+      u.onboundary = (e) => { if (e.name === 'word') levres.mot(e.charIndex, this.horloge - parti) }
       u.lang = 'fr-FR'
       const v = this.o.reglages[qui] ?? { pitch: 1, rate: 1 }
       u.pitch = v.pitch * hauteur(qui) ** 2
