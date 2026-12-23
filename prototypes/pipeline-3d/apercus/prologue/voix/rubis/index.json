@@ -6108,5 +6108,19 @@
   "exag": 0.81,
   "cfg": 0.35,
   "emotion": null
+ },
+ "9542ffb5": {
+  "qui": "rubis",
+  "texte": "Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?",
+  "fichier": "9542ffb5.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose du côté de la boulangerie. On va voir ?",
+  "duree": 4.03,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

@@ -6108,5 +6108,19 @@
   "exag": 0.8,
   "cfg": 0.3,
   "emotion": null
+ },
+ "5aafcbb6": {
+  "qui": "roussette",
+  "texte": "Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?",
+  "fichier": "5aafcbb6.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose du côté de la boulangerie. On va voir.",
+  "duree": 4.25,
+  "exag": 1.0,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

@@ -6070,5 +6070,19 @@
   "exag": 0.81,
   "cfg": 0.35,
   "emotion": null
+ },
+ "a5c3ae49": {
+  "qui": "pistache",
+  "texte": "Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?",
+  "fichier": "a5c3ae49.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose du côté de la boulangerie, on va voir ?",
+  "duree": 3.41,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

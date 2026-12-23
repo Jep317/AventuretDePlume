@@ -6158,5 +6158,19 @@
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": null
+ },
+ "2864bb79": {
+  "qui": "caramel",
+  "texte": "Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?",
+  "fichier": "2864bb79.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose du côté de la boulangerie. On va voir.",
+  "duree": 4.32,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

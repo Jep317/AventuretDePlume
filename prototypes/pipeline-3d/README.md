@@ -1455,6 +1455,8 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   (Gribouille) : `HEROS=gribouille node outils/jouer-livrer.cjs --lien …` fait répondre les cinq habitants.
 - L'indice de l'arbre (V6a) se dit après la dernière lettre en main, pas en arrivant : `geste` dans
   `ARRIVEES_PROLOGUE`. Le but suivant attend alors la relance.
+- **Un indice dit de quel côté, pas où** (Jérémie, 23/12) : de la place, « du côté de la boulangerie… On va voir ? » (V3b),
+  plus « sur le rebord de la fenêtre » : c'est à l'enfant de trouver l'endroit.
 - Une tâche du lieu finie (V20, toutes les lettres de la rue) : `ARRIVEES_PROLOGUE` sert aussi après un geste ;
   Plume revient d'abord au milieu du plan large (`revenirEnVue`) pour qu'on la voie dire la réplique.
 

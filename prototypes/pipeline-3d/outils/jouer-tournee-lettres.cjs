@@ -275,7 +275,7 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   await capture('fin')
   // Les indices oraux (21/12) : comment donner une lettre, la boulangerie, le quai, le retour à la poste, une lettre pour quelqu'un d'ici.
   const j = (await etat()).journal.join('\n')
-  for (const x of ['Je range les lettres dans ma sacoche', 'quelque chose bouge avec le vent', 'Une lettre est tombée par ici', 'au bout du quai, je crois voir autre chose', 'le filet a attrapé quelque chose', 'Cinq lettres remises', 'je vois des boîtes aux lettres', 'sur le rebord de la fenêtre de la boulangerie', 'Quand tu as fini, va voir Barnabé', 'J’ai une lettre pour quelqu’un, ici'])
+  for (const x of ['Je range les lettres dans ma sacoche', 'quelque chose bouge avec le vent', 'Une lettre est tombée par ici', 'au bout du quai, je crois voir autre chose', 'le filet a attrapé quelque chose', 'Cinq lettres remises', 'je vois des boîtes aux lettres', 'du côté de la boulangerie', 'Quand tu as fini, va voir Barnabé', 'J’ai une lettre pour quelqu’un, ici'])
     verif(j.includes(x), `indice jamais dit : « ${x} »`)
   // La lettre de l'arbre trouvée avant d'avoir tout distribué : son indice ne se dit plus (Jérémie, 23/12).
   verif(!j.includes('quelque chose dans l’arbre'), 'l’indice de l’arbre est dit alors que sa lettre est déjà trouvée')

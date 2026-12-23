@@ -6125,5 +6125,19 @@
   "exag": 0.85,
   "cfg": 0.3,
   "emotion": null
+ },
+ "aeaffe2d": {
+  "qui": "boulon",
+  "texte": "Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?",
+  "fichier": "aeaffe2d.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose du côté de la boulangerie. On va voir.",
+  "duree": 3.26,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

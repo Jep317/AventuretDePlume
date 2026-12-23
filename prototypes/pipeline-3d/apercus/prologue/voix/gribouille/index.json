@@ -6189,5 +6189,19 @@
   "exag": 0.71,
   "cfg": 0.45,
   "emotion": null
+ },
+ "4bc743c2": {
+  "qui": "gribouille",
+  "texte": "Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?",
+  "fichier": "4bc743c2.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose du côté de la boulangerie.  On va voir.",
+  "duree": 4.39,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
