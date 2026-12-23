@@ -2563,6 +2563,9 @@ Jérémie : « Si on choisit la passe, elle se construit tout seul, et le pont s
 - **Généralisé** : une construction par étapes découpe l'objet FINI en morceaux dans l'atelier (`pont_pietons.py`, une fonction par partie), pour que le dernier morceau posé redonne exactement l'objet entier. Contrôle : le glb entier est identique avant et après le découpage.
 - **Pièges** : un nouveau mot à lire se découpe dans `histoire/mots.ts` et prend sa ligne dans le tableau de `socle.test.ts` ; `ecrire` ajoute un texte sans retirer l'ancien (enlever d'abord les objets `userData.ecrit`) ; les objets d'une autre voie (piquets, poutres de la dispute) se cachent selon l'état, pas selon la page.
 - **Lire sur le papier** : sur ordinateur, la fiche qui recopie le texte cachait la première ligne d'un plan de trois lignes. `surLePapier: true` sur l'écrit (`src/pont.ts`) ne garde que les boutons. Toujours regarder un papier à lire aux deux formats.
+- **Un objet hors de son contexte ne se reconnaît pas** (Jérémie : « C'est ça une passe ? ») : posée sèche sur l'herbe, la passe était une table. Elle attend maintenant dans la rivière, l'eau y coule : montrer un objet pendant qu'il SERT.
+- **Nommer avant de faire lire** : avant le plan, le voisin nomme chaque SORTE et dit à quoi elle sert (`SORTES`), et toute la sorte clignote (`eclairer`), les deux tailles ensemble. Jamais une taille, jamais l'ordre du plan : c'est ce qui se lit. Une erreur renvoie au texte : le bouton du plan s'allume.
+- **L'apparence choisie au pont reste partout** : trois pages redessinent la rivière (`pont.ts`, `tempete-barrage.ts` par `VOIE_BARRAGE` de `nuit.ts`, `train.ts` par `#pont=`). Changer un état du barrage ou du pont dans l'une, c'est vérifier les deux autres.
 - **Propre à la scène** : les places des morceaux dans l'eau et les deux vues (`trois`, `h-trois`).
 
 ### L'arrivée au pont revue : une raison d'y aller, deux appels, un choix annoncé (21/12)

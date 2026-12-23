@@ -404,7 +404,15 @@ fs.mkdirSync(dossier, { recursive: true })
       crans += faits
       if (faits === P.etapes.length) continue
       const etapes = P.etapes.slice(faits)
-      if (!faits) await lire(P.defi)
+      if (!faits) {
+        // Chaque sorte est nommée, ses deux tailles clignotent ensemble.
+        const sortes = P.qui === 'firmin' ? ['passes', 'poutres'] : ['cordes', 'poutres', 'rondins']
+        await p.waitForFunction((x) => window.pont.etat().journal.some((l) => l.includes(`ce sont des ${x}`)), sortes[0], { timeout: 60000 })
+        await capture('sorte-' + sortes[0])
+        await lire(P.defi)
+        const j = (await etat()).journal.join(' | ')
+        for (const x of sortes) if (!j.includes(`ce sont des ${x}`)) throw new Error(`les ${x} ne sont pas présentées`)
+      }
       await pret()
       await p.waitForTimeout(500)
       await capture('chantier-' + P.qui)

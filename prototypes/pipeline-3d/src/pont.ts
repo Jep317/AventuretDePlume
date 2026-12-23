@@ -33,7 +33,7 @@ import { upToTranche } from '../../../src/adventure/noyau/tranche'
 import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { AVENTURE } from '../../../src/adventure/histoire'
-import { CHANTIER_A_TROIS, RAPPEL_DU_CHANTIER } from '../../../src/adventure/histoire/chantier'
+import { CHANTIER_A_TROIS, RAPPEL_DU_CHANTIER, SORTES } from '../../../src/adventure/histoire/chantier'
 import { PAROLES_BARRAGE, PAROLES_FIRMIN, PAROLES_PONT, PONT_TROIS_VOIES, RAPPELS_DU_PONT } from '../../../src/adventure/histoire/pont'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
@@ -1105,7 +1105,13 @@ async function derouler(): Promise<void> {
     if (!w || w.pas.t === 'choix' || w.pas.t === 'geste') return
     const p = w.pas
     if (p.t === 'dit' && DISPUTE[p.texte]) await direDispute(p.qui as 'augustin' | 'firmin', p.texte, DISPUTE[p.texte])
-    else if (p.t === 'dit') { const d = dire(p.qui, p.texte, !!p.consigne); if (laMain()) voix.libre(d); else await d }
+    else if (p.t === 'dit' && SORTES.some((s) => s.cle === p.cle)) {
+      // Le chantier à trois : on nomme une sorte de morceaux, les deux tailles clignotent ensemble.
+      const C = CHANTIERS[ici]
+      C?.eclairer(SORTES.find((s) => s.cle === p.cle)!.morceaux)
+      await Promise.all([dire(p.qui, p.texte), attendre(1.6)])
+      C?.eclairer([])
+    } else if (p.t === 'dit') { const d = dire(p.qui, p.texte, !!p.consigne); if (laMain()) voix.libre(d); else await d }
     else if (p.t === 'temps') await temps(w.moment, p.montre)
     else if (p.t === 'defi') await lireDePres(CHANTIER_A_TROIS.some((x) => x.defi === p.defi) ? PLAN_DU_CHANTIER(p.defi) : p.defi === 'les-deux-mots' ? DEUX_MOTS : p.defi === 'plan-du-radeau' ? PLAN_RADEAU : p.defi === 'notice-du-pont' ? NOTICE : p.defi === 'liste-des-fagots' ? LISTE : p.defi === 'plan-du-barrage' ? PLAN_BARRAGE : PLAN(ici === 'riviere.hutte' ? planHutte : M('plan-ouest')))
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
@@ -1708,6 +1714,8 @@ async function chantierATrois(): Promise<void> {
     // Rien ne se dit du morceau à prendre : le plan le dit, et l'enfant le lit (il se relit quand on veut).
     if (!joue(P.plan)) { jouer(P.plan); await derouler() }
     montrerRelire(plan)
+    // Tout s'éclaire une fois, d'un coup : on voit ce qui se touche, pas ce qu'il faut prendre.
+    nav.toutEclairer(4)
     while (reste.length) {
       garderIci('rive')
       void voir(vue, 1.0)
@@ -1718,7 +1726,10 @@ async function chantierATrois(): Promise<void> {
       etat = step(H, etat, ctx, id)
       if (o.aide) {
         await C.refuser(id)
+        // On renvoie au texte : le bouton du plan s'allume pendant qu'on le dit, et un peu après.
+        papierARelire.allumer()
         if (o.dit) await dire(o.dit.qui, o.dit.texte, true, 'non')
+        void attendre(3).then(() => papierARelire.eteindre())
         if (etat.enCours) etat = leave(H, etat, ctx)
         continue
       }
@@ -2492,7 +2503,7 @@ async function auTrain(): Promise<boolean> {
   noter('Plume prend le petit train')
   await fondu(1)
   const ouvertes = garesOuvertes(H, etat, ctx)
-  const gare = await prendreLeTrain({ depuis: 'moulin', ouvertes, descendre: ouvertes, pont: monde.repare ? 'repare' : monde.pietons ? 'pietons' : evalCondition(H, etat, ctx, { evenement: 'pont.decouvert' }) ? 'emporte' : 'sans', vite: VITE > 1, muet: params.has('muet') })
+  const gare = await prendreLeTrain({ depuis: 'moulin', ouvertes, descendre: ouvertes, pont: monde.repare ? 'repare' : monde.pietons ? 'pietons' : monde.emportees ? 'au-barrage' : evalCondition(H, etat, ctx, { evenement: 'pont.decouvert' }) ? 'emporte' : 'sans', vite: VITE > 1, muet: params.has('muet') })
   noter(`Plume descend du train : ${gare}`)
   if (gare === 'mirabou') await auVillage()
   else if (gare === 'moulin') await fondu(0)
@@ -3065,6 +3076,7 @@ function image(dt: number): void {
   // Firmin sort la tête de l'eau (il remonte en une seconde), puis nage sur place.
   if (sortir) { sortir.t += dt; firmin.racine.position.y = EAU - 0.9 * Math.max(0, 1 - sortir.t); if (sortir.t > 1) sortir = null }
   if (ici === 'riviere.rive-ouest') liane.image(horloge, dt)
+  CHANTIERS[ici]?.image(horloge)
   // Sur le dos de Firmin : le trajet tient Plume et Firmin, la caméra les suit.
   if (ici === 'riviere.rive-ouest') {
     const caps = dosFirmin.image(horloge, dt, R.camera.position)

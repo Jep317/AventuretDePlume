@@ -28,6 +28,19 @@ export const CRANS_DU_CHANTIER = CHANTIER_A_TROIS.flatMap((p) => p.etapes).lengt
 
 export const FAITS_CHANTIER: FaitDef[] = [{ id: 'chantier.crans', valeurs: 'nombre', depart: 0 }]
 
+/**
+ * Avant le plan, le voisin nomme chaque SORTE de morceau et dit à quoi elle sert (Jérémie, 23/12 : « C'est ça une passe ?
+ * Il faut l'expliquer ») ; la page éclaire alors les deux tailles ENSEMBLE. Jamais une taille dans ces phrases (ni petit, ni
+ * gros, ni long), jamais l'ordre du plan : c'est ce que l'enfant doit lire. PROPOSÉES (23/12).
+ */
+export const SORTES: { cle: string; qui: 'firmin' | 'augustin'; texte: string; morceaux: string[] }[] = [
+  { cle: 'CT4', qui: 'firmin', texte: 'Ça, ce sont des passes : des portes pour laisser couler l’eau.', morceaux: ['petite-passe', 'grande-passe'] },
+  { cle: 'CT5', qui: 'firmin', texte: 'Et ça, ce sont des poutres : elles retiennent l’eau.', morceaux: ['grosse-poutre', 'petite-poutre'] },
+  { cle: 'CT6', qui: 'augustin', texte: 'Ça, ce sont des cordes, pour bien se tenir.', morceaux: ['longue-corde', 'courte-corde'] },
+  { cle: 'CT7', qui: 'augustin', texte: 'Ça, ce sont des poutres, pour porter le pont.', morceaux: ['longue-poutre', 'courte-poutre'] },
+  { cle: 'CT8', qui: 'augustin', texte: 'Et ça, ce sont des rondins : des bouts de bois tout ronds, pour marcher dessus.', morceaux: ['petits-rondins', 'gros-rondins'] },
+]
+
 const PAS_ENCORE = 'Pas encore ! Regarde bien l’ordre sur mon plan.'
 const PAS_CE_MORCEAU = 'Hum… Ce morceau n’est pas sur mon plan. Relis-le bien !'
 const OUVERT = { tous: [{ fait: 'riviere.voie', vaut: 'partagee' }, { fait: 'voisins.reconcilies' }, { fait: 'pont.etat', vaut: 'emporte' }] }
@@ -45,8 +58,10 @@ function partie(p: Partie, debut: number): Moment[] {
       pas: [
         // PROPOSÉES (23/12), à relire en jeu.
         p.qui === 'firmin'
-          ? { t: 'dit', qui: 'firmin', texte: 'On commence par mon barrage ! Lis mon plan, puis touche le bon morceau.', emotion: { nom: 'enthousiasme', force: 2 }, consigne: true, cle: 'CT1' }
-          : { t: 'dit', qui: 'augustin', texte: 'À mon pont, maintenant ! Lis mon plan, puis touche le bon morceau.', emotion: { nom: 'joie', force: 2 }, consigne: true, cle: 'CT2' },
+          ? { t: 'dit', qui: 'firmin', texte: 'On commence par mon barrage !', emotion: { nom: 'enthousiasme', force: 2 }, cle: 'CT1' }
+          : { t: 'dit', qui: 'augustin', texte: 'À mon pont, maintenant !', emotion: { nom: 'joie', force: 2 }, cle: 'CT2' },
+        ...SORTES.filter((s) => s.qui === p.qui).map((s) => ({ t: 'dit' as const, qui: s.qui, texte: s.texte, emotion: { nom: 'tendresse' as const, force: 1 as const }, cle: s.cle })),
+        { t: 'dit', qui: p.qui, texte: 'Lis mon plan, puis touche le bon morceau.', emotion: { nom: 'enthousiasme', force: 1 }, consigne: true, cle: p.qui === 'firmin' ? 'CT1b' : 'CT2b' },
         { t: 'defi', defi: p.defi },
       ],
     },
