@@ -5403,20 +5403,6 @@
    "force": 1
   }
  },
- "fa286b10": {
-  "qui": "pistache",
-  "texte": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…",
-  "fichier": "fa286b10.mp3",
-  "sim": 1.0,
-  "entendu": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie.",
-  "duree": 3.8,
-  "exag": 0.74,
-  "cfg": 0.35,
-  "emotion": {
-   "nom": "curiosite",
-   "force": 1
-  }
- },
  "3051d28c": {
   "qui": "pistache",
   "texte": "Nos lettres sont prêtes ! Touche la porte, on sort sur la place.",

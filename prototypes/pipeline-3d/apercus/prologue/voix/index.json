@@ -13278,20 +13278,6 @@
    "force": 1
   }
  },
- "8227f794": {
-  "qui": "plume",
-  "texte": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…",
-  "fichier": "8227f794.mp3",
-  "sim": 1.0,
-  "entendu": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie.",
-  "duree": 3.69,
-  "exag": 0.64,
-  "cfg": 0.54,
-  "emotion": {
-   "nom": "curiosite",
-   "force": 1
-  }
- },
  "764e6c48": {
   "qui": "plume",
   "texte": "Nos lettres sont prêtes ! Touche la porte, on sort sur la place.",
