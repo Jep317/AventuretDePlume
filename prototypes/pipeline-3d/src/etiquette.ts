@@ -68,8 +68,20 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
       g.strokeText(texte, px / 2, y)
       g.fillText(texte, px / 2, y)
     } else {
+      // Rien ne sort de la plaque : une capitale attachée monte bien plus haut que sa ligne (la boucle du « M » était coupée,
+      // Jérémie, 23/12), un « g » descend, un trait déborde sur le côté. On mesure l'encre, on réduit s'il le faut, puis on
+      // décale juste assez ; un mot qui tenait déjà ne bouge pas. Toute la famille garde la même taille et la même ligne.
+      const mesureEncre = () => {
+        const m = [texte, ...famille].map((x) => g.measureText(x)), pire = (f: (t: TextMetrics) => number) => Math.max(...m.map(f))
+        return { haut: pire((t) => t.actualBoundingBoxAscent), bas: pire((t) => t.actualBoundingBoxDescent), gauche: pire((t) => t.actualBoundingBoxLeft), droite: pire((t) => t.actualBoundingBoxRight) }
+      }
+      const bord = py * 0.04, avant = mesureEncre()
+      const k = Math.min(1, (py - 2 * bord) / (avant.haut + avant.bas), (px - 2 * bord) / (avant.gauche + avant.droite))
+      if (k < 1) g.font = `${parseFloat(g.font) * k}px '${police}'`
+      const e = mesureEncre()
+      const caler = (x: number, avantLui: number, apres: number, long: number) => Math.min(Math.max(x, avantLui + bord), long - apres - bord)
       mesurer()
-      ecrire(texte, px / 2, py * bas)
+      ecrire(texte, caler(px / 2, e.gauche, e.droite, px), caler(py * bas, e.haut, e.bas, py))
     }
   } else {
     // Plusieurs lignes : la plus grande écriture où tous les mots tiennent, coupés entre deux mots. Un retour à la ligne
