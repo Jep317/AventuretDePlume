@@ -12,6 +12,20 @@ export const DU_JOUR_APRES = [
   dit('barnabe', 'Et ouvre l’œil : il y a peut-être un petit mot pour toi.', 'malice'),
 ]
 
+/** Les colis à étiqueter : Barnabé dicte un mot des dictées ; l'enfant l'écrit sur l'étiquette. Personne n'écrit ni n'épelle le mot. */
+export const COLIS = {
+  la: dit('barnabe', 'Hmpf. J’ai aussi un colis. Il lui manque une étiquette : tu m’aideras à l’écrire ?', 'calme'),
+  fait: [
+    dit('barnabe', 'Hmpf. Belle étiquette ! Ce colis peut partir.', 'joie'),
+    dit('barnabe', 'Un mot secret bien gardé. Hmpf… Moi, je n’ai rien vu !', 'malice'),
+    dit('barnabe', 'Et un colis de moins dans mes pattes ! Merci, Plume.', 'joie'),
+  ],
+}
+/** Au premier colis : pourquoi un mot, n'importe lequel. */
+export const MOT_SECRET = dit('barnabe', 'Sur chaque colis, je mets un mot secret. Pour l’avoir, il faudra me le dire !', 'malice')
+/** Les lettres sont finies, un colis attend encore. */
+export const COLIS_RESTE = dit('barnabe', 'Il reste un colis sans étiquette. On l’écrit maintenant ?', 'calme')
+
 export const MERCI: Record<string, Replique> = {
   'd1-2': dit('barnabe', 'Hmpf… Ma sœur m’invite ! Je vais préparer mes affaires.', 'joie'),
   'd2-2': dit('capitaine', 'Mon vieil ami pense encore à moi ! Ce soir, je lui réponds.', 'joie', 2),

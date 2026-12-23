@@ -99,7 +99,7 @@ import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalL
 import { begin, leave, listActions, play, start, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
-import { textToShow } from '../../../src/adventure/noyau/textes'
+import { dictatedWord, textToShow } from '../../../src/adventure/noyau/textes'
 import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, RELANCES_PROLOGUE, type But, type Relance } from '../../../src/adventure/histoire/prologue'
@@ -107,11 +107,13 @@ import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
 import { HISTOIRE, jumpTo, jumpToMoment, openSession, type Seance } from '../../../src/adventure/ecran/partie'
-import { courrierPour, estPetitMot, jourDeLaSemaine, jourPasse, jusquAuCourrier, premierCourrier, semaineProchaine, motsFaitsAujourdhui, HISTOIRE_DU_COURRIER, journeeFinie, lettresEnMain, PAROLES_DU_COURRIER as PAROLES } from '../../../src/adventure/courrier/jeu'
+import { colisDuJour, colisSansEtiquette, courrierPour, courrierRecu, dictablesPour, estPetitMot, jourDeLaSemaine, jourPasse, jusquAuCourrier, premierCourrier, semaineProchaine, motsFaitsAujourdhui, HISTOIRE_DU_COURRIER, journeeFinie, lettresEnMain, PAROLES_DU_COURRIER as PAROLES } from '../../../src/adventure/courrier/jeu'
 import { DU_JOUR } from '../../../src/adventure/courrier/fiches'
 import { HORLOGE as HORLOGE_DU_MOT, HORLOGE_AIDE } from '../../../src/adventure/courrier/jeu.textes'
 import type { PontonDuCourrier } from './courrier-ponton'
 import { GATEAUX, PetitsMots } from './petits-mots'
+import { ColisDuCourrier, type GrosColis } from './colis'
+import { ecrireMot } from './ecrire'
 import { newGame } from '../../../src/adventure/noyau/etat'
 import { sauvegardeDuJeu } from './heros'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
@@ -499,7 +501,7 @@ async function decorDe(lieu: string): Promise<Decor> {
   let d = decors.get(cle)
   if (!d) {
     d = await monterDecor(cle)
-    if (COURRIER) { const dansLeDecor = d.objet; d.objet = (nom) => petitsMots.objet(nom) ?? dansLeDecor(nom) }
+    if (COURRIER) { const dansLeDecor = d.objet; d.objet = (nom) => petitsMots.objet(nom) ?? colis.objet(nom) ?? dansLeDecor(nom) }
     d.groupe.visible = false
     R.monde.add(d.groupe)
     decors.set(cle, d)
@@ -573,6 +575,7 @@ function marcher(id: string, b: Personnage, dt: number): number {
 }
 const volants = new Volants()
 const petitsMots = new PetitsMots(params.has('muet'))
+const colis = new ColisDuCourrier(R.renderer, params.has('muet'))
 
 // ─── Dedans, dehors ──────────────────────────────────────────────────────────
 const cam = new Camera(R)
@@ -725,6 +728,8 @@ function touchablesDe(id: string, g: Geste, lettre?: string): Touchable[] {
   return out
 }
 
+const COLIS = 'colis-a-etiqueter'
+const estEtiquetage = (moment: string) => COURRIER && moment.startsWith('etiqueter.')
 /** Ce que le moteur ouvre maintenant, dans ce lieu : sorties, dormir, options d'un choix, gestes des moments proposés. */
 function ouverts(): { vers: Set<string>; plus: Touchable[] } {
   faires.clear()
@@ -741,6 +746,12 @@ function ouverts(): { vers: Set<string>; plus: Touchable[] } {
     if (a.type === 'dormir' && !COURRIER && !APRES) vers.add('dormir')
     if (a.type !== 'jouer' || APRES) continue
     const m = ix.moments.get(a.moment)!
+    // Un colis à étiqueter : le toucher, c'est se le faire dicter (une lettre en main ou non).
+    if (estEtiquetage(m.id)) {
+      const vers1 = `jouer:${m.id}`
+      if (m.id === `etiqueter.${colisSansEtiquette(etat)[0]}` && decor?.objet(COLIS)) { faires.set(vers1, { moment: m.id }); plus.push({ vers: vers1, objets: [COLIS] }); vers.add(vers1) }
+      continue
+    }
     const g = premierGeste(m)
     if (!g) continue
     // Un geste avec une lettre : seulement quand c'est elle qui est choisie dans la sacoche.
@@ -2387,6 +2398,7 @@ function majDecor(): void {
   majVisiteurs()
   if (COURRIER) majPonton()
   if (COURRIER) petitsMots.maj(decors, new Set(lettresEnMain(etat)), new Set(motsFaitsAujourdhui(etat)), etat.lieu, etat.moment === 'soir', jourDeLaSemaine(etat))
+  if (COURRIER) colis.maj(decors.get('poste'), petitsMots.neuf && (() => petitsMots.neuf!('colis')), colisSansEtiquette(etat), colisDuJour(etat), grosColisLa())
   if (nezRouge) nezRouge.visible = etat.moment === 'soir' && motsFaitsAujourdhui(etat).includes(RONDE)
   // Barnabé sourit quand il a lu la lettre de sa sœur.
   majMotDoux()
@@ -2827,6 +2839,9 @@ async function derouler(n: number): Promise<void> {
     if (p.t === 'dit' && p.cle === 'C1') montrerLeTiroir()
     if (p.t === 'dit') { const d = dire(n, p.qui, p.texte, !!p.consigne); if (laMain()) voix.libre(d); else await d }
     else if (p.t === 'temps') await temps(n, w.moment, p.montre)
+    else if (p.t === 'defi' && estEtiquetage(w.moment.id)) {
+      if (!(await etiqueter(n, w.moment.id.slice('etiqueter.'.length), p.defi))) { etat = leave(H, etat, seance.ctx); return }
+    }
     else if (p.t === 'defi' && p.defi === 'gazette-1') {
       await lireLaGazette(textToShow(H, etat, p.defi, VERSION)?.texte ?? '')
       encore(n)
@@ -2954,6 +2969,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       noter(`le moment « ${(seul as { moment: string }).moment} » commence`)
       etat = begin(H, etat, seance.ctx, seul)
       await derouler(n)
+      if (COURRIER) colisAnnonce = !lettresEnMain(etat).length
       await direArrivee(n)                                     // le mot de Margot lu : par où commencer
       continue
     }
@@ -3020,6 +3036,14 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       if (!(await mettreLHorloge(n))) { await revenirEnVue(n); continue }
       ouverts()
       f = faires.get(t.vers)
+    }
+    if (f && estEtiquetage(f.moment)) {
+      nav.cacher()
+      noter(`touché : ${t.vers}`)
+      await allerVers(n, t, 0.6)
+      encore(n)
+      await commencerEtiquette(n, f.moment)
+      continue
     }
     if (f) {
       nav.cacher()
@@ -3116,6 +3140,18 @@ async function finDuCourrier(n: number): Promise<'encore' | 'fini' | null> {
     if (ditRentrer !== etat.jour) { ditRentrer = etat.jour; await parler(PAROLES.RENTRER, true) }
     return null
   }
+  // Un colis attend son étiquette : Barnabé le demande (sauf s'il vient de l'annoncer), avant de finir la journée.
+  const aEcrire = listActions(H, etat, seance.ctx).find((a) => a.type === 'jouer' && estEtiquetage(a.moment))
+  if (aEcrire) {
+    if (colisAnnonce) colisAnnonce = false
+    else await parler(PAROLES.COLIS_RESTE, true)
+    const id = await montrerBoutons([{ id: 'colis', texte: '🏷️ J’écris l’étiquette' }, { id: 'fini', texte: 'Plus tard. J’ai fini' }])
+    encore(n)
+    noter(`courrier : ${id}`)
+    if (id === 'fini') return finirLeCourrier(n)
+    if (id === 'colis') await commencerEtiquette(n, (aEcrire as { moment: string }).moment)
+    return 'encore'
+  }
   const recues = new Set(etat.journal.flatMap((x) => x.evenements).map((v) => v.avec?.quoi))
   const reste = (seance.ctx.arrivages ?? []).some((id) => !recues.has(id))
   if (finie) await parler(PAROLES.BILAN)
@@ -3132,6 +3168,46 @@ async function finDuCourrier(n: number): Promise<'encore' | 'fini' | null> {
   await arriver(n, etat.lieu, 'village.place')
   majDecor()
   return 'encore'
+}
+
+// ─── Un colis à étiqueter (src/colis.ts) : Barnabé dicte un mot des dictées, l'enfant l'écrit (src/ecrire.ts) ──────
+/** Barnabé vient d'annoncer le colis en donnant le courrier, et il n'y avait pas de lettre : la question suit aussitôt. */
+let colisAnnonce = false
+/** Le gros colis du petit mot d9-3 : par terre, ou déjà rangé contre le comptoir. */
+const grosColisLa = (): GrosColis => (motsFaitsAujourdhui(etat).includes('courrier.d9-3') ? 'range' : etat.sacoche.includes('courrier.d9-3') ? 'par-terre' : null)
+async function commencerEtiquette(n: number, moment: string): Promise<void> {
+  const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && x.moment === moment)
+  if (!a) return
+  await voix.place()
+  encore(n)
+  noter(`le moment « ${moment} » commence`)
+  etat = begin(H, etat, seance.ctx, a)
+  await derouler(n)
+  sacoche()
+  await revenirEnVue(n)
+}
+/** Rend faux si l'enfant a arrêté : le colis attend, avec le même mot. */
+async function etiqueter(n: number, id: string, defi: string): Promise<boolean> {
+  const mot = dictatedWord(H, etat, defi)
+  if (!mot) throw new Error(`Aucun mot à dicter pour ${id}`)
+  const premier = !Object.keys(etat.joues).some(estEtiquetage)
+  void cam.aller(colis.vue(), 1.2)
+  const reussi = await suspendre(ecrireMot({
+    mot, qui: 'barnabe', titre: 'Écris le mot sur l’étiquette.', ...(premier ? { avant: PAROLES.MOT_SECRET.texte } : {}),
+    dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }),
+  }))
+  encore(n)
+  noter(`l'étiquette de ${id} : ${reussi ?? 'arrêtée'}`)
+  if (!reussi) return false
+  await colis.poserLeMot(id, mot)
+  encore(n)
+  void feter('joie', 0.6)
+  await attendre(0.8)
+  encore(n)
+  void cam.aller(planLarge(), 1.2)
+  await colis.ranger(id, colisDuJour(etat).length, grosColisLa())
+  encore(n)
+  return true
 }
 
 // ─── Attendre l'heure que dit un petit mot : le bouton écrit « Attendre le soir » (le soir : « demain matin ») ──────
@@ -3573,7 +3649,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   seance = COURRIER ? s0 : params.has('livrer') ? { ...s0, etat: mener(s0.ctx, A_LIVRER) } : choix || annexe ? { ...s0, etat: tourneeFaite(s0.ctx, choix) } : lieu || direct ? jumpTo(stock, s0, 7, lieu ?? 'village.poste') : jumpToMoment(stock, s0, 7, 'fin-du-tri', 200000)
   if (COURRIER) {
     const graine = 7
-    seance = { ...s0, ctx: { ...s0.ctx, arrivages: MOTS_CHOISIS ?? courrierPour(sauvegardeDuJeu(), graine) }, etat: newGame(H, s0.ctx.compagnon, graine) }
+    seance = { ...s0, ctx: { ...s0.ctx, arrivages: MOTS_CHOISIS ?? courrierPour(sauvegardeDuJeu(), graine), dictables: dictablesPour(sauvegardeDuJeu(), graine, !!MOTS_CHOISIS) }, etat: newGame(H, s0.ctx.compagnon, graine) }
     seance.etat = premierCourrier(seance.etat, seance.ctx)
   }
   etat = seance.etat
@@ -3600,7 +3676,11 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   arriveeCourrier = 0
   motDemande = -1
   ditHeure = false
+  colisAnnonce = false
+  colis.vider()
   if (COURRIER && repris) {
+    // (Ce qui est déjà reçu ne compte plus : un colis vient toujours entre des lettres.)
+    seance.ctx.arrivages = courrierPour(sauvegardeDuJeu(), etat.graine, courrierRecu(etat))
     ditHeure = mots(reprise!.plus.heure).length > 0
     for (const l of mots(reprise!.plus.lues)) lues.add(l)
     if (mots(reprise!.plus.fini).length) etat = jusquAuCourrier(etat, seance.ctx)
@@ -3784,6 +3864,7 @@ function image(dt: number): void {
     ponton.image(horloge, dt)
     if (ponton.estABord(plume)) lacet = plume.racine.rotation.y
   }
+  if (COURRIER) colis.image(dt)
   if (COURRIER) petitsMots.image(horloge, dt, ici.lieu === 'village.rue-de-mirabou' && noir < 0.5, !voix.parle && !aLu)
   chambre?.image(horloge, dt)
   facades.image(dt)
@@ -3847,7 +3928,7 @@ void commencer(params.has('choix'), await departDonne(true))
 // Pour le robot (outils/jouer-tournee.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { tournee: unknown } }
 window.tournee = {
-  etat: () => ({ semaine: $('#jour').hidden ? null : $('#jour').textContent, heure: boutonHeure.hidden ? null : boutonHeure.textContent, lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit:not([hidden]) button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lues: [...lues], lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent, glisser: !$('#boite-glisser').hidden } : null, annexes: annexes.lire(), panneau: panneauOuvert(), lettresVues: Object.keys(LETTRES_VUES).filter((id) => [...decors.values()].some((d) => { let v = !!d.objet(id); for (let x: Object3D | null = d.objet(id)?.racine ?? null; x; x = x.parent) v &&= x.visible; return v })), livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, but: (() => { const b = butIci(); return b && { cle: b.dit.cle, texte: b.dit.texte, vers: b.vers || null, mot: !!b.mot } })(), bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
+  etat: () => ({ colis: COURRIER ? colisSansEtiquette(etat) : [], etiquettes: colis.mots, semaine: $('#jour').hidden ? null : $('#jour').textContent, heure: boutonHeure.hidden ? null : boutonHeure.textContent, lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit:not([hidden]) button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lues: [...lues], lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent, glisser: !$('#boite-glisser').hidden } : null, annexes: annexes.lire(), panneau: panneauOuvert(), lettresVues: Object.keys(LETTRES_VUES).filter((id) => [...decors.values()].some((d) => { let v = !!d.objet(id); for (let x: Object3D | null = d.objet(id)?.racine ?? null; x; x = x.parent) v &&= x.visible; return v })), livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, but: (() => { const b = butIci(); return b && { cle: b.dit.cle, texte: b.dit.texte, vers: b.vers || null, mot: !!b.mot } })(), bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   // La lettre du rebord de la boulangerie (robots) : vue ou non, et où à l'écran.
   lettreRebord: () => auVent.map(({ o, ou }) => {
@@ -3871,6 +3952,8 @@ window.tournee = {
   /** Le passage de Boulon : la machine, et si l'on est dans l'atelier. */
   passage: () => ({ marche: machine?.marche ?? 0, trappe: machine?.ouverture ?? 0, coin: !!coin, lire: !$('#passage-lu').hidden && !$('#lecture-pres').hidden, panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
   casquette: casquetteDansTete,
+  /** Le mot que Barnabé dicte (robots). */
+  motDicte: () => (etat.enCours && estEtiquetage(etat.enCours.moment) ? dictatedWord(H, etat, `courrier.${etat.enCours.moment.slice('etiqueter.'.length)}`) : null),
   /** L'horloge du ponton (petit mot d7-1) : ce qu'elle montre, et son cadran à l'écran (centre, rayon). */
   cadran: () => {
     if (!ponton || $('#horloge-du-mot').hidden) return null
