@@ -41,7 +41,24 @@ export const FAIT: Record<string, Replique> = {
   'd3-1': dit('plume', 'Et hop, sorti de l’eau ! Il est tout mouillé.', 'joie', 2),
   'd7-3': dit('barnabe', 'Hmpf. Déjà rangé ? Tu vas plus vite que moi.', 'joie'),
   'd8-3': dit('plume', 'La voilà ! Je la garde pour la petite souris.', 'joie', 2),
+  'd3-3': dit('plume', 'Ohé, le bateau ! Bienvenue à Mirabou !', 'enthousiasme', 2),
+  'd5-1': dit('rosalie', 'Prends, mon petit chou, ils sortent du four !', 'tendresse', 2),
+  'd7p-1': dit('plume', 'Un cadeau pour moi ? Oh, merci, merci !', 'joie', 3),
+  'd8-1': dit('plume', 'Les voilà ! Et elles ne sont même pas cassées.', 'joie', 2),
+  'd2-3': dit('lucien', 'Bonsoir, Plume ! Tu vois, le soir, je ne dors plus du tout.', 'joie', 2),
+  'd4-3': dit('capitaine', 'Il était une fois un petit bateau qui suivait la lune… Elle l’a ramené au port.', 'tendresse', 2),
+  'd5-3': dit('milo', 'J’ai gagné ! Non, c’est toi ! On a gagné tous les deux !', 'enthousiasme', 3),
+  'd6-3': dit('rosalie', 'Goûte ma tarte, mon petit chou… et maintenant, on chante !', 'joie', 2),
 }
+/** La bonne personne, mais pas au moment que dit le mot : elle renvoie au mot, sans dire l'heure (c'est à lire). */
+export const TROP_TOT: Record<string, Replique> = {
+  'd5-1': dit('rosalie', 'Ah non, mon petit chou, le four est froid. Relis bien mon mot.', 'tendresse'),
+  'd2-3': dit('lucien', 'Zzz… Hmm ? Pas maintenant… Relis bien mon mot…', 'calme'),
+  'd4-3': dit('capitaine', 'Pas maintenant, moussaillon. Relis bien mon mot.', 'calme'),
+  'd5-3': dit('milo', 'Pas tout de suite ! Relis bien mon mot !', 'malice'),
+  'd6-3': dit('rosalie', 'Ma tarte n’est pas prête, mon petit chou. Relis bien mon mot.', 'tendresse'),
+}
+export const TROP_TOT_ICI = dit('plume', 'Ce n’est pas le bon moment. Je relis le petit mot.', 'curiosite')
 export const RIEN_ICI = dit('plume', 'Non, rien ici. Je relis le petit mot.', 'curiosite')
 
 /** Les relances (la direction, jamais la réponse) : aucune lettre lue ; une lettre en main ; la sacoche vide. */
@@ -53,4 +70,11 @@ export const RENTRER = dit('plume', 'Tout mon courrier est fini ! Je retourne vo
 export const BILAN = dit('barnabe', 'Pas une lettre oubliée. Hmpf… C’est du beau travail.', 'joie')
 /** Les lettres sont remises, un petit mot attend encore : on peut finir quand même. */
 export const MOT_RESTE = dit('barnabe', 'Il te reste un petit mot. Tu le fais maintenant, ou demain ?', 'calme')
+/** Le même, tant qu'il fait jour : attendre le soir est un des choix. */
+export const MOT_RESTE_JOUR = dit('barnabe', 'Il te reste un petit mot. Relis-le bien : tu le fais maintenant, ce soir ou demain ?', 'calme')
+/** Le bouton de l'heure (« Attendre le soir ») : dit une fois, au premier petit mot lu. */
+export const HEURE = dit('plume', 'Un petit mot dit parfois quand venir. Si ce n’est pas l’heure, je peux attendre.', 'curiosite')
+export const LETTRES_DABORD = dit('plume', 'Je porte d’abord toutes mes lettres. Après, je pourrai attendre le soir.', 'calme')
+export const LE_SOIR = dit('plume', 'Voilà le soir ! Je relis mon petit mot : où faut-il aller ?', 'curiosite')
+export const NOUVEAU_JOUR = dit('plume', 'C’est le matin ! Je relis mon petit mot, puis j’irai voir Barnabé à la poste.', 'joie')
 export const PLUS_RIEN = dit('barnabe', 'Plus de courrier pour l’instant. Il y en aura après tes prochaines dictées !', 'calme')
