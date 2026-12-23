@@ -2937,12 +2937,13 @@ function compterRelances(dt: number): void {
 async function direArrivee(n: number, revenir = false): Promise<void> {
   if (APRES && !ditsArrivee.has(ARRIVEE.texte)) { ditsArrivee.add(ARRIVEE.texte); await dire(n, ARRIVEE.qui, ARRIVEE.texte) }
   if (COURRIER || APRES) return
-  // Un petit indice de lettre cachée (en arrivant seulement), puis le but suivant, s'il est nouveau ici.
+  // Un petit indice de lettre cachée (en arrivant ; `geste` : aussi après un geste), puis le but suivant, s'il est nouveau ici.
   let seul = false
-  if (!revenir) for (const a of ARRIVEES_PROLOGUE) {
-    if (a.lieu !== etat.lieu || ditsArrivee.has(a.dit.cle) || !evalCondition(H, etat, seance.ctx, a.si)) continue
+  for (const a of ARRIVEES_PROLOGUE) {
+    if ((revenir && !a.geste) || a.lieu !== etat.lieu || ditsArrivee.has(a.dit.cle) || !evalCondition(H, etat, seance.ctx, a.si)) continue
     ditsArrivee.add(a.dit.cle)
     seul ||= !!a.seul
+    if (revenir) await revenirEnVue(n)
     voix.libre(dire(n, a.dit.qui, a.dit.texte, true))     // l'enfant a la main tout de suite
   }
   const b = butIci()
