@@ -5,6 +5,7 @@
 //   - Au doigt, toujours là, et ils battent doucement ; à la souris, MONTRE s à l'arrivée, puis RAPPEL s toutes les CYCLE s.
 //   - Leur flèche suit le chemin. Ils gardent la même taille à l'écran, si loin que soit le chemin ; un chemin hors du
 //     cadre a le sien collé au bord : il se touche là (la caméra ne se tourne plus à la main).
+//   - À la souris, le chemin survolé montre son rond, un peu plus gros (`survole`).
 //   - Pendant que Plume parle d'un chemin, le sien sautille (`parler`).
 import { hautDesBoutons } from './boutons'
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from 'three'
@@ -50,6 +51,9 @@ const lesImages = () => (images ??= {
   couche: Object.assign(dessin((g) => { unRond(g); g.translate(64 * (1 - FLECHE), 64 * (1 - FLECHE)); g.scale(FLECHE, FLECHE); uneFleche(g) }, 512), { anisotropy: 8 }),
 })
 
+/** De combien grossit le rond du chemin survolé. */
+const GROSSI = 0.3
+
 /** Un rond couché à plat sur le sol : son milieu `au` [x, z], ce que sa flèche montre `vers` [x, z]. */
 export interface RondAuSol { au: [number, number]; vers: [number, number] }
 /** Couché, il s'écrase : un peu plus large que les ronds debout, il paraît de la même taille. */
@@ -58,7 +62,7 @@ const COUCHE = 1.25
 const ETIRE = 1.4
 
 /** Un rond : où il va (`vers`), le point du chemin (monde), un second point plus loin dans le même sens (la flèche). */
-interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; sol: { m: Mesh<PlaneGeometry, MeshBasicMaterial>; bouts: { x: number; y: number }[] } | null; x: number; y: number }
+interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; /** Survolé : de 0 à 1, en douceur. */ vif: number; sol: { m: Mesh<PlaneGeometry, MeshBasicMaterial>; bouts: { x: number; y: number }[] } | null; x: number; y: number }
 
 export class Reperes {
   readonly groupe = new Group()
@@ -67,6 +71,8 @@ export class Reperes {
   private avant = 0
   private force = 0
   private parle: string | null = null
+  /** Le chemin que la souris survole. */
+  survole: string | null = null
   /** Rien ne se montre (on lit de près : la page est pleine de mots). */
   caches: () => boolean = () => false
 
@@ -80,7 +86,7 @@ export class Reperes {
       x.frustumCulled = false
       return x
     }
-    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), regle, sol: auSol ? this.coucher(auSol) : null, x: NaN, y: NaN }
+    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), regle, vif: 0, sol: auSol ? this.coucher(auSol) : null, x: NaN, y: NaN }
     r.o.visible = false
     r.o.add(r.onde, r.rond, r.fleche)
     this.groupe.add(r.o)
@@ -124,8 +130,9 @@ export class Reperes {
     if (!this.liste.length) return
     this.debut ??= t
     const age = t - this.debut
-    const montre = !this.caches() && (doigt || !!this.parle || age < MONTRE || (age - MONTRE) % CYCLE > CYCLE - RAPPEL)
+    const montre = !this.caches() && (doigt || !!this.parle || !!this.survole || age < MONTRE || (age - MONTRE) % CYCLE > CYCLE - RAPPEL)
     this.force += Math.sign((montre ? 1 : 0) - this.force) * Math.min(Math.abs((montre ? 1 : 0) - this.force), dt * 4)
+    for (const r of this.liste) r.vif += ((r.vers === this.survole ? 1 : 0) - r.vif) * Math.min(1, dt * 12)
     const L = innerWidth, l = innerHeight
     camera.updateMatrixWorld()
     // La bulle de celui qui parle ne couvre pas un rond : il descend juste dessous.
@@ -139,7 +146,7 @@ export class Reperes {
       m.scale.setScalar(0.01)
       m.updateWorldMatrix(true, false)
       const p = (x: number, z: number) => px(m.localToWorld(new Vector3(x, 0, z)))
-      const milieu = p(0, 0), large = 2 * COUCHE * (doigt ? RAYON_DOIGT : RAYON_SOURIS) * (dit ? 1.2 + 0.08 * Math.sin(t * 10) : 1.04 + 0.04 * Math.sin(t * 3.2))
+      const milieu = p(0, 0), large = 2 * COUCHE * (doigt ? RAYON_DOIGT : RAYON_SOURIS) * (dit ? 1.2 + 0.08 * Math.sin(t * 10) : 1.04 + 0.04 * Math.sin(t * 3.2) + GROSSI * r.vif)
       const ax = Math.abs(p(1, 0).x - p(-1, 0).x), az = Math.abs(p(0, 1).x - p(0, -1).x)
       const k = Math.min(2, (0.01 * large) / Math.max(1e-6, Math.hypot(ax, az)))
       m.scale.set(ax < az ? k * ETIRE : k, 1, ax < az ? k : k * ETIRE)
@@ -184,7 +191,7 @@ export class Reperes {
       r.o.visible = this.force > 0.01
       // Posé juste devant l'œil, sur la ligne du point : même taille partout, rien ne le cache.
       r.o.position.set((x - L / 2) * parPoint, (l / 2 - y + saut) * parPoint, -distance).applyMatrix4(camera.matrixWorld)
-      const d = 2 * (doigt ? RAYON_DOIGT : RAYON_SOURIS) * parPoint * (dit ? 1.25 : 1 + 0.08 * bat)
+      const d = 2 * (doigt ? RAYON_DOIGT : RAYON_SOURIS) * parPoint * (dit ? 1.25 : 1 + 0.08 * bat + GROSSI * r.vif)
       r.rond.scale.setScalar(d)
       r.fleche.scale.setScalar(d * FLECHE)
       r.fleche.material.rotation = -a
