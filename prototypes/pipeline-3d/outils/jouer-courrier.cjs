@@ -8,7 +8,7 @@
 //     sur deux en touchant le colis, sinon par le bouton de Barnabé ; le mot se lit alors sur l'étiquette ;
 //   - la page rechargée au milieu reprend la journée ; la partie de l'histoire et la sauvegarde du jeu ne bougent pas ;
 //   - avec toutes les étoiles (`--etoiles`), « Encore du courrier » jusqu'à la dernière lettre.
-// Usage : [CHROMIUM=…] node outils/jouer-courrier.cjs [--lien dossier] [--taille 915x412] [--captures dossier] [--etoiles] [--demain] [--matin] [--mots d4-2,d5-1]
+// Usage : [CHROMIUM=…] node outils/jouer-courrier.cjs [--lien dossier] [--taille 915x412] [--captures dossier] [--etoiles] [--demain] [--matin] [--mots d4-2,d5-1] [--conduit ondine|perle]
 const { chromium } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -39,7 +39,9 @@ const rang = (id, semaine = '') => (MARDI.includes(id) && !semaine.startsWith('m
 // (`#mots=` : une partie d'essai avec ce courrier-là seulement ; elle n'est pas gardée.)
 const SEULS = CHOISIS ? '&mots=' + CHOISIS : ''
 const DICTEES = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd7-plus', 'd8', 'd9', 'd10']
-const HISTOIRE = JSON.stringify({ version: 1, tableau: { page: 'pont.html', bouton: 'Aller voir le pont ▶' }, transmis: {}, point: null })
+// `--conduit ondine|perle` (avec `--etoiles --mots m-7-1`) : qui a conduit Plume dans l'histoire ; Perle y revient avant le tour.
+const CONDUIT = val('--conduit', '')
+const HISTOIRE = JSON.stringify({ version: 1, tableau: { page: 'pont.html', bouton: 'Aller voir le pont ▶' }, transmis: CONDUIT ? { conduit: CONDUIT } : {}, point: null })
 const JEU = JSON.stringify({ temoin: 1, companion: 'owl', progress: ETOILES ? Object.fromEntries(DICTEES.map((d) => [d, { bestStars: 3, words: {} }])) : {} })
 const route = (de, a) => {
   if (de === a) return []
@@ -207,6 +209,7 @@ const route = (de, a) => {
     for (let i = 0; i < 3; i++) await vue(`jour${jour}-${id}-fait${i}`)
     await f.waitForFunction(() => window.dites.some((x) => x), null, { timeout: 30000 })
     await vue(`jour${jour}-${id}-dit`)
+    if (CONDUIT && id === 'm-7-1') verif((await etat()).journal.some((l) => l.includes(CONDUIT === 'ondine' ? 'Je te fais confiance' : 'Tu verras peut-être un dauphin')), 'Perle ne dit rien de la traversée avant le tour')
     console.log(`✓ jour ${jour}, petit mot ${id} → ${bon} : ${texte.slice(0, 40)}…`)
     return false
   }
