@@ -814,9 +814,10 @@ function montrerTout(): void {
   if (manque.length) noter(`pas encore dans l'image de ${ici0.lieu} : ${manque.join(', ')}`)
   nav.montrer({ ...ici0, touchables: [...o.plus, ...ici0.touchables] }, o.vers, objetIci)
   // Une lettre en main dans la rue : on voit les boîtes de près pour lire les noms ; sinon le plan large.
+  // Déjà de près, on y reste tant qu'il reste une lettre pour la rue, choisie ou non : boîte après boîte (Jérémie, 23/12).
   // (Le courrier : le plan large d'abord, on peut repartir vers la place ; les flèches mènent près des gens.)
   // « Voir toute la rue » le demande aussi, une lettre en main : c'est de là qu'on repart vers la place.
-  if (ici0.pres && choisie && !COURRIER && !largeVoulu) longer(presX ?? plume.racine.position.x)
+  if (ici0.pres && (choisie || (presX !== null && donner.length)) && !COURRIER && !largeVoulu) longer(presX ?? plume.racine.position.x)
   else if (presX !== null) { presX = null; void cam.aller(ici0.vue, 0.9).then(() => { if (presX === null && pret) voirTout() }) }
   else voirTout()
   flechesDuPanier()
@@ -862,7 +863,9 @@ async function lireBoite(n: number, c: string): Promise<Touchable | null> {
   const t = await new Promise<Touchable | null>((r) => (finLecture = r))
   lue = null
   $('#boite-glisser').hidden = true
-  await lecture.revenir()
+  // Une lettre glissée dans la rue : l'image va droit à la boîte et à qui répond (issueMontree), sans repasser par le plan d'avant.
+  if (t && !COURRIER && faires.get(t.vers)?.case) lecture.quitter()
+  else await lecture.revenir()
   encore(n)
   return t
 }
@@ -2378,9 +2381,10 @@ async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
 /**
  * Une boîte aux lettres : Plume se met DEVANT elle (du côté de son nom, sur la normale de l'étiquette « nom »), en
  * passant par la rue : elle s'écarte d'abord de la boîte où elle est, puis revient devant la suivante ; elle ne
- * traverse jamais les boîtes (Jérémie, 21/12 : « elle pourrait juste être devant »).
+ * traverse jamais les boîtes (Jérémie, 21/12 : « elle pourrait juste être devant »). `cote` : de combien elle se tient à
+ * droite (ou à gauche, négatif) de la boîte, pour ne pas en cacher le nom.
  */
-async function allerDevantBoite(n: number, t: Touchable): Promise<void> {
+async function allerDevantBoite(n: number, t: Touchable, cote = 0): Promise<void> {
   const o = decor!.T.meubles.get(t.objets![0])
   const e = o?.fiche.etiquettes?.find((x) => x.nom === 'nom')
   if (!o || !e) return allerVers(n, t, 0.55)
@@ -2389,14 +2393,49 @@ async function allerDevantBoite(n: number, t: Touchable): Promise<void> {
   const nrm = new Vector3(...e.normale).transformDirection(o.racine.matrixWorld).setY(0)
   if (nrm.lengthSq() < 1e-4) return allerVers(n, t, 0.55)
   nrm.normalize()
-  const but = c.clone().addScaledVector(nrm, 0.5)
+  const but = c.clone().addScaledVector(nrm, 0.5).add(new Vector3(nrm.z, 0, -nrm.x).multiplyScalar(cote))
   const depart0 = plume.racine.position.clone().setY(0)
   if (depart0.distanceTo(but) < 0.1) return
   // S'écarter dans la rue (à 0,9 m de la rangée des boîtes), longer, puis venir devant.
   const ecart = (p: Vector3) => { const d = p.clone().sub(c).dot(nrm); return p.clone().addScaledVector(nrm, Math.max(0, 0.9 - d)) }
   await sautiller(jalonner([depart0, ecart(depart0), ecart(but), but], 0.45))
   encore(n)
-  lacet = Math.atan2(-nrm.x, -nrm.z)
+  lacet = cote ? Math.atan2(c.x - but.x, c.z - but.z) : Math.atan2(-nrm.x, -nrm.z)
+}
+/** De quel côté de sa boîte Plume se tient : jamais entre deux boîtes voisines (elle cacherait un nom). */
+const COTE_BOITE: Record<string, 1 | -1> = { mila: -1, lucien: 1, hector: -1, milo: -1, lucie: 1 }
+/**
+ * Une lettre glissée dans une boîte : l'image montre la boîte (son nom), Plume à côté, et l'habitant qui va répondre
+ * (Jérémie, 23/12 : « Hector parle mais n'est pas visible »). L'œil est entre la boîte et lui, juste assez loin pour les voir tous,
+ * quelle que soit la forme de l'écran. Ensuite, s'il reste une lettre, montrerTout revient de près devant cette boîte.
+ */
+async function montrerLaReponse(n: number, c: string, t: Touchable): Promise<void> {
+  const boite = new Box3().setFromObject(decor!.objet(`boite.${c}`)!.racine), b = boite.getCenter(new Vector3())
+  const g = decor!.gens.get(c), v = g && tete(g.b), sens = COTE_BOITE[c] ?? 1
+  // Quelqu'un debout de ce côté-là, tout près : Plume se met après lui, pas devant. Loin de sa boîte (Milo, à l'aire
+  // de jeux) : elle se tient entre les deux lignes du regard.
+  const loin = v ? (v.x - b.x) * sens : 0, cote = sens * (loin <= 0 ? 0.7 : loin < 1.5 ? loin + 0.8 : 0.95)
+  $('#longer-g').hidden = $('#longer-d').hidden = true
+  presX = b.x
+  // Ce qui doit se voir : la boîte, Plume (la plus large des mascottes tient dans 0,45 m de chaque côté), l'habitant.
+  const pts = [new Vector3(b.x, boite.max.y, b.z), new Vector3(b.x + cote + sens * 0.45, 0.1, b.z + 0.5), new Vector3(b.x + cote + sens * 0.45, 1.15, b.z + 0.5)]
+  if (v) for (const x of [-0.35, 0.35]) pts.push(new Vector3(v.x + x, v.y + 0.3, v.z), new Vector3(v.x + x, v.y - 0.35, v.z))
+  void cam.aller(vueDeFace(v ? (b.x + v.x) / 2 : b.x, pts), 1.3, { brute: true })
+  await allerDevantBoite(n, t, cote)
+}
+/** Une vue de la rue, l'œil en `x`, un peu au-dessus, au plus près où tous ces points sont dans l'image, sous la bulle. */
+function vueDeFace(x: number, pts: Vector3[]): number[] {
+  const boite = new Box3().setFromPoints(pts), m = boite.getCenter(new Vector3()), oeil = new Vector3()
+  const essai = R.camera.clone() as PerspectiveCamera
+  for (let z = boite.max.z + 0.9; ; z += 0.1) {
+    oeil.set(x, m.y + 0.45, z)
+    essai.position.copy(oeil)
+    essai.lookAt(m)
+    essai.updateMatrixWorld()
+    // (Les maisons d'en face commencent en z = 2,4.)
+    if (z > 2 || pts.every((p) => { const q = p.clone().project(essai); return Math.abs(q.x) < 0.92 && q.y < 0.6 && q.y > -0.85 })) break
+  }
+  return [...oeil.toArray(), ...m.toArray()]
 }
 /** Un petit vol (le tilleul) : Plume monte jusqu'à `haut` (m), bat des ailes, redescend. Une mascotte sans ailes saute, le bras tendu. */
 let vol: { t: number; duree: number; haut: number; tenir: () => void; enHaut?: () => void } | null = null
@@ -2816,7 +2855,7 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
       return
     }
   }
-  else if (f.case) await allerDevantBoite(n, t)
+  else if (f.case) await montrerLaReponse(n, f.case, t)
   else await allerVers(n, t, 0.5)
   // Le tilleul : Plume dit qu'elle s'envole, puis s'envole ; la lettre est prise en haut.
   const envol = f.moment === 'lettre-du-tilleul' && !o.aide
@@ -2913,12 +2952,14 @@ function compterRelances(dt: number): void {
 async function direArrivee(n: number, revenir = false): Promise<void> {
   if (APRES && !ditsArrivee.has(ARRIVEE.texte)) { ditsArrivee.add(ARRIVEE.texte); await dire(n, ARRIVEE.qui, ARRIVEE.texte) }
   if (COURRIER || APRES) return
-  // Un petit indice de lettre cachée (en arrivant seulement), puis le but suivant, s'il est nouveau ici.
+  // Un petit indice de lettre cachée (en arrivant, ou `apresGeste`), puis le but suivant, s'il est nouveau ici.
   let seul = false
-  if (!revenir) for (const a of ARRIVEES_PROLOGUE) {
+  for (const a of ARRIVEES_PROLOGUE) {
+    if (revenir && !a.apresGeste) continue
     if (a.lieu !== etat.lieu || ditsArrivee.has(a.dit.cle) || !evalCondition(H, etat, seance.ctx, a.si)) continue
     ditsArrivee.add(a.dit.cle)
     seul ||= !!a.seul
+    if (revenir) { await revenirEnVue(n); dernierBut = null }     // le but d'avant est fait : le suivant se dira, même s'il est pareil
     voix.libre(dire(n, a.dit.qui, a.dit.texte, true))     // l'enfant a la main tout de suite
   }
   const b = butIci()
@@ -3998,6 +4039,8 @@ window.tournee = {
   }),
   lettre: (l: string) => { const b = document.querySelector<HTMLElement>(`#sacoche [data-lettre="${l}"]`); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
   plume: () => { const p = plume.racine.position.clone().setY(0.3).project(R.camera); return { x: p.x, y: p.y } },
+  /** Où est la tête de quelqu'un dans l'image (entre -1 et 1 : dedans). */
+  aLEcran: (qui: string) => { const b = qui === 'plume' ? plume : decor?.gens.get(qui)?.b; if (!b) return null; const v = tete(b), q = v.clone().project(R.camera); return { x: q.x, y: q.y, la: v.toArray().map((k) => +k.toFixed(2)) } },
   vue: () => ({ ici: ici.vue, la: cam.vue() }),
   plumeSol: () => ({ x: plume.racine.position.x, y: plume.racine.position.y, z: plume.racine.position.z }),
   /** Le petit théâtre : jouer tout de suite une pièce (essai à l'œil), et ce qu'il montre. */

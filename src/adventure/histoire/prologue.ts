@@ -95,6 +95,8 @@ const trouver = (id: string, lieu: string, sur: string, lettre: string, montre: 
 
 // Pour les indices du prologue (arrivées et relances).
 const LETTRES_DU_PROLOGUE = ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5', 'lettre.l7', 'lettre.l8', 'lettre-recette']
+/** Une lettre pour la rue de Mirabou dans la sacoche. */
+const LETTRES_DE_LA_RUE: Condition = { un: ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5'].map((l) => ({ possede: l })) }
 /** Les deux lettres de la rive est, que Barnabé donne à la fin du prologue (données avec le choix du soir : un effet ne
  *  passe jamais avant un geste). */
 const DEUX_LETTRES: Effet[] = [{ donner: 'lettre.gisele' }, { donner: 'lettre.anatole' }]
@@ -110,11 +112,15 @@ const SACOCHE: DitPrologue = { qui: 'plume', texte: 'Je range les lettres dans m
 /**
  * Les petits indices des lettres cachées, dits une fois en arrivant (seulement à l'oral, Jérémie, 23/12). Ils ne désignent
  * rien et ce n'est pas grave de passer à côté. `seul` : le but suivant ne se dit pas en plus (il attend la relance).
+ * `apresGeste` : se dit aussi sur place, dès qu'un geste a rendu sa condition vraie.
  */
-export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; seul?: true; dit: DitPrologue }[] = [
+export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; seul?: true; apresGeste?: true; dit: DitPrologue }[] = [
   {
+    // Une fois toutes les lettres en main dans leur boîte (Jérémie, 23/12) : avant, l'enfant distribue.
     lieu: 'village.rue-de-mirabou',
-    si: { tous: [{ evenement: 'sacoche.recue' }, { non: { joue: 'lettre-du-tilleul' } }] },
+    si: { tous: [{ evenement: 'lettre.livree' }, { non: LETTRES_DE_LA_RUE }, { non: { joue: 'lettre-du-tilleul' } }] },
+    seul: true,
+    apresGeste: true,
     dit: { qui: 'plume', texte: 'Oh, je crois que j’ai vu quelque chose dans l’arbre…', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V6a' },
   },
   {
@@ -144,7 +150,6 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; seul?: true; dit:
  * Ordre : la lettre pour quelqu'un d'ici ; distribuer dans la rue ; le mot de Margot (le banc) ; le port ; la poste.
  */
 export interface But { lieu: string; si: Condition; vers?: string; mot?: true; dit: DitPrologue }
-const LETTRES_DE_LA_RUE: Condition = { un: ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5'].map((l) => ({ possede: l })) }
 const EN_TOURNEE: Condition[] = [{ sait: 'indices-de-margot.lus' }, { non: { sait: 'tournee.finie' } }, { non: { joue: 'fin-du-prologue' } }]
 /** Le chemin qui ramène vers la place, de chaque lieu. */
 const VERS_LA_PLACE: Record<string, string> = { 'village.poste': 'village.place', 'village.rue-de-mirabou': 'village.place', 'village.boulangerie': 'village.place', 'port.quai': 'village.place', 'port.bout-du-quai': 'port.quai' }

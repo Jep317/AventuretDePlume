@@ -1412,6 +1412,14 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Pour une boîte (ou tout objet posé contre un mur), Plume vient **devant**, sur la normale de son étiquette, en
   s'écartant d'abord dans la rue : `allerDevantBoite`. Le robot vérifie qu'elle ne passe jamais à moins de 0,3 m
   du pied d'une boîte.
+- **Boîte après boîte** (Jérémie, 23/12) : de près, on y reste tant qu'il reste une lettre pour la rue, choisie ou non ;
+  le plan large revient quand tout est donné, ou par « ◀ Voir toute la rue ».
+- **Qui répond se voit** (Jérémie, 23/12 : « Hector parle mais n'est pas visible ») : après la lettre glissée, l'image
+  montre la boîte et son nom, la mascotte à côté (jamais devant) et l'habitant (`montrerLaReponse`, `vueDeFace` : l'œil
+  recule juste assez pour que tous les points tiennent, sur tout écran). Juger avec la mascotte la plus large
+  (Gribouille) : `HEROS=gribouille node outils/jouer-livrer.cjs --lien …` fait répondre les cinq habitants.
+- L'indice de l'arbre (V6a) se dit après la dernière lettre en main, pas en arrivant : `apresGeste` dans
+  `ARRIVEES_PROLOGUE`. Le but suivant attend alors la relance.
 - Une tâche du lieu finie (V20, toutes les lettres de la rue) : `ARRIVEES_PROLOGUE` sert aussi après un geste ;
   Plume revient d'abord au milieu du plan large (`revenirEnVue`) pour qu'on la voie dire la réplique.
 

@@ -41,6 +41,8 @@ describe('tournée du village : les répliques V1 à V19', () => {
     const va = (...lieux: string[]) => { for (const vers of lieux) e = play(H, e, ctx, { type: 'aller', vers }) }
     const joue = (moment: string, ...branches: string[]) => { e = play(H, e, ctx, { type: 'jouer', moment, branches }) }
     const place = () => but('village.place')?.dit.cle
+    // L'indice de l'arbre (V6a) : une fois toutes les lettres en main dans leur boîte, pas avant (Jérémie, 23/12).
+    const arbre = () => evalCondition(H, e, ctx, ARRIVEES_PROLOGUE.find((a) => a.dit.cle === 'V6a')!.si)
     expect(place()).toBeUndefined()                         // avant le mot de Margot : rien
     va('village.place', 'village.poste')
     joue('la-sacoche', 'prise')
@@ -50,12 +52,14 @@ describe('tournée du village : les répliques V1 à V19', () => {
     expect(but('village.poste')!.vers).toBe('village.place')
     expect([place(), but('village.place')!.vers]).toEqual(['G1.1.village.place', 'village.rue-de-mirabou'])
     va('village.place', 'village.rue-de-mirabou')
-    for (const l of ['l1', 'l2', 'l3']) joue(`livrer.${l}`, 'bonne-boite')
+    for (const l of ['l1', 'l2', 'l3']) { expect(arbre(), `avant ${l}`).toBe(false); joue(`livrer.${l}`, 'bonne-boite') }
+    expect(arbre()).toBe(true)
     for (const l of LIEUX) expect(but(l), l).toBeDefined()
     expect([place(), but('village.place')!.mot]).toEqual(['G2.0.village.place', true])
     va('village.place')
     joue('lettre-sous-le-banc', 'dessous')
     expect(place()).toBe('G1.2.village.place')              // celle du banc est pour la rue
+    expect(arbre()).toBe(false)
     va('village.rue-de-mirabou')
     joue('livrer.l4', 'bonne-boite')
     for (const l of LIEUX) expect(but(l), l).toBeDefined()
