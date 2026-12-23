@@ -33,7 +33,7 @@ import { upToTranche } from '../../../src/adventure/noyau/tranche'
 import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { AVENTURE } from '../../../src/adventure/histoire'
-import { PAROLES_BARRAGE, PAROLES_FIRMIN, PAROLES_PONT, PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
+import { PAROLES_BARRAGE, PAROLES_FIRMIN, PAROLES_PONT, PONT_TROIS_VOIES, RAPPELS_DU_PONT } from '../../../src/adventure/histoire/pont'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
@@ -63,6 +63,7 @@ import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } f
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
+import { ARelire } from './a-relire'
 import { DELAIS, relancer, type Relance } from './relance'
 import { Personnage } from './personnage'
 import { PorterPoser } from './porter'
@@ -739,10 +740,11 @@ async function choisirDePres(l: AChoisir[], large: string, avec: Object3D[] = []
 const lecture = new Lecture(cam, { boite: $('#lecture-pres'), texte: $('#ecrit') })
 let aLu: (() => void) | null = null
 let enLecture = ''
-interface Ecrit { objet: Objet; nom: string; texte: string; style: Style; titre: string }
+/** `rappel` : ce que Plume dit de temps en temps, pendant qu'on choisit, à qui ne pense pas à relire. */
+interface Ecrit { objet: Objet; nom: string; texte: string; style: Style; titre: string; rappel?: { qui: string; texte: string } }
 const texteDe = (defi: string) => (textToShow(H, etat, defi, VERSION) ?? textToShow(H, etat, defi, 'P3'))?.texte ?? ''
-const NOTICE: Ecrit = { objet: M('poteau'), nom: 'notice', texte: texteDe('notice-du-pont'), style: { matiere: 'papier', ecriture: 'imprimerie' }, titre: '📜 La notice' }
-const LISTE: Ecrit = { objet: HM('liste'), nom: 'notice', texte: texteDe('liste-des-fagots'), style: { matiere: 'papier', ecriture: 'attachee' }, titre: '📜 La liste' }
+const NOTICE: Ecrit = { objet: M('poteau'), nom: 'notice', texte: texteDe('notice-du-pont'), style: { matiere: 'papier', ecriture: 'imprimerie' }, titre: '📜 La notice', rappel: RAPPELS_DU_PONT.notice }
+const LISTE: Ecrit = { objet: HM('liste'), nom: 'notice', texte: texteDe('liste-des-fagots'), style: { matiere: 'papier', ecriture: 'attachee' }, titre: '📜 La liste', rappel: RAPPELS_DU_PONT.liste }
 const PLAN = (o: Objet): Ecrit => ({ objet: o, nom: 'texte', texte: texteDe('vieux-plan'), style: { matiere: 'papier', ecriture: 'imprimerie' }, titre: '📜 Le plan' })
 ecrire(R.renderer, M('panneau-grottes'), 'sommet', 'Les grottes', { matiere: 'bois', ecriture: 'imprimerie' }, 1)
 ecrire(R.renderer, M('panneau-grottes'), 'ferme', 'Le moulin', { matiere: 'bois', ecriture: 'imprimerie' }, 1)
@@ -753,7 +755,7 @@ ecrire(R.renderer, M('plan-ouest'), 'texte', PLAN(M('plan-ouest')).texte, PLAN(M
 const DEUX_MOTS: Ecrit = { objet: M('deux-mots'), nom: 'notice', texte: texteDe('les-deux-mots'), style: { matiere: 'papier', ecriture: 'attachee' }, titre: '📜 Les deux mots' }
 ecrire(R.renderer, DEUX_MOTS.objet, DEUX_MOTS.nom, DEUX_MOTS.texte, DEUX_MOTS.style, 7)
 // Sur la souche de la hutte : le plan du barrage de Firmin (voie B), écrit à la main.
-const PLAN_BARRAGE: Ecrit = { objet: planHutte, nom: 'texte', texte: texteDe('plan-du-barrage'), style: { matiere: 'papier', ecriture: 'attachee' }, titre: '📜 Le plan du barrage' }
+const PLAN_BARRAGE: Ecrit = { objet: planHutte, nom: 'texte', texte: texteDe('plan-du-barrage'), style: { matiere: 'papier', ecriture: 'attachee' }, titre: '📜 Le plan du barrage', rappel: RAPPELS_DU_PONT.plan }
 ecrire(R.renderer, planHutte, 'texte', PLAN_BARRAGE.texte, PLAN_BARRAGE.style, 5)
 $('#j-ai-lu').onclick = () => { voix.couper(); const f = aLu; aLu = null; f?.() }
 $('#lire-ensemble').onclick = () => { voix.couper(); void voix.dire('plume', enLecture, { lireEnsemble: true }) }
@@ -768,11 +770,17 @@ async function lireDePres(e: Ecrit): Promise<void> {
 const relire = document.createElement('button')
 relire.id = 'relire'
 relire.hidden = true
-Object.assign(relire.style, { position: 'fixed', left: 'max(12px, env(safe-area-inset-left))', top: '64px', zIndex: '6', fontSize: '17px' })
+Object.assign(relire.style, { position: 'fixed', left: 'max(12px, env(safe-area-inset-left))', top: '76px', zIndex: '6', fontSize: '17px' })
 document.body.append(relire)
 let aRelire: Ecrit | null = null
-function montrerRelire(e: Ecrit | null): void { aRelire = e; relire.hidden = !e; if (e) relire.textContent = e.titre }
-relire.onclick = () => { if (!aLu && pret && aRelire) void (async () => { const t = touche; touche = null; pret = false; await lireDePres(aRelire!); pret = true; touche = t })() }
+const papierARelire = new ARelire(relire)
+function montrerRelire(e: Ecrit | null): void { papierARelire.lu(); aRelire = e; relire.hidden = !e; if (e) relire.textContent = e.titre }
+/** De temps en temps, pendant qu'on choisit : Plume rappelle que le papier se relit, le bouton s'allume. */
+function rappelerLePapier(): void {
+  const r = aRelire?.rappel
+  if (r) papierARelire.image(pret, !occupe() && !voix.parle && !voix.occupee, () => { const d = dire(r.qui, r.texte); voix.libre(d); return d })
+}
+relire.onclick = () => { if (!aLu && pret && aRelire) void (async () => { voix.couper(); papierARelire.lu(); const t = touche; touche = null; pret = false; await lireDePres(aRelire!); pret = true; touche = t })() }
 
 // ─── Les moments des fiches, pas à pas ───────────────────────────────────────────────────────────
 let sortir: { t: number } | null = null
@@ -2489,7 +2497,7 @@ function optionsDuChoix(): [string, string][] {
 const boutonsChoix = document.createElement('div')
 boutonsChoix.id = 'choix-voie'
 boutonsChoix.hidden = true
-Object.assign(boutonsChoix.style, { position: 'fixed', left: '0', right: '0', bottom: 'max(64px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '14px', zIndex: '6', padding: '0 12px' })
+Object.assign(boutonsChoix.style, { position: 'fixed', left: '0', right: '0', bottom: 'max(64px, var(--coin-haut, 0px))', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '14px', zIndex: '6', padding: '0 12px' })
 document.body.append(boutonsChoix)
 const P2 = (ix.moments.get('la-dispute')!.pas.find((x) => x.t === 'dit' && x.cle === 'P2') as { qui: string; texte: string })
 async function choisirUneVoie(dejaDit: boolean): Promise<string> {
@@ -2829,6 +2837,7 @@ function image(dt: number): void {
   attentes = attentes.filter((a) => horloge < a.fin)
   for (const a of prets) a.tenir()
   voix.image(dt)
+  rappelerLePapier()
   cam.image(dt)
   if (suivreLiane) cam.poser(liane.vue(cam.vue(), dt), true)
   pres.image(dt)

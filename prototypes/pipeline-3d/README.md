@@ -4382,3 +4382,18 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - **Des boutons sur l'image ne couvrent rien de touchable** (`#choix.en-bas`, `src/nuit.css`). À la halte, au téléphone, les
   grands boutons couvraient Plume et le poteau : toucher le bras de l'alpage choisissait l'observatoire. Sous 480 points de
   haut, ils tiennent en bas, entre les ronds du coin et la pause. Un robot au format téléphone doit jouer CHAQUE ordre.
+
+## Rappeler qu'un texte se relit (23/12)
+
+Demande de Jérémie : « il regarde les planches, mais il ne sait pas forcément qu'il y a un bouton pour revenir à la notice ».
+
+- *Un seul rappel pour tous* (`src/a-relire.ts`) : tant que l'enfant cherche, Plume dit qu'on peut relire et le bouton du texte
+  s'allume (halo doré, `.a-relire`). Après 25 s de recherche, puis toutes les 70 s ; relire remet à zéro. On désigne le BOUTON,
+  jamais la réponse. Le temps court même s'il touche (celui qui se trompe sans relire est celui qu'on aide) ; il ne coupe
+  aucune parole (6 s de silence d'abord). Phrases : `RAPPEL_DU_MOT` (prologue.ts), `RAPPELS_DU_PONT` (pont.ts).
+- *Au pont*, un papier reçoit son rappel par le champ `rappel` de l'`Ecrit` ; notice, liste et plan du barrage l'ont. Un autre
+  papier : une phrase dans les fiches et ce champ.
+- *Les ronds du coin se mesurent* (`src/coin.ts`) : l'encoche d'un téléphone n'est connue que de la page qui enchaîne, pas du
+  cadre du tableau. Un bouton rangé à droite des ronds prend `--coin` ; au-dessus, `--coin-haut`. Jamais 168 ou 180 points.
+- *Robot* : `outils/jouer-a-relire.cjs mot|notice|liste|plan` (le bouton allumé n'est couvert par rien, se touche pendant la
+  parole, et on rejoue après). `#rappel=8` : le premier rappel au bout de 8 s.
