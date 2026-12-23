@@ -7,7 +7,7 @@
 //     cadre a le sien collé au bord : il se touche là (la caméra ne se tourne plus à la main).
 //   - Pendant que Plume parle d'un chemin, le sien sautille (`parler`).
 import { hautDesBoutons } from './boutons'
-import { CanvasTexture, Group, PerspectiveCamera, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from 'three'
+import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from 'three'
 
 /** Secondes à la souris : montrés à l'arrivée ; puis montrés à nouveau, à chaque cycle. */
 export const MONTRE = 6, RAPPEL = 3, CYCLE = 12
@@ -16,33 +16,49 @@ const RAYON_DOIGT = 22, RAYON_SOURIS = 19, BORD = 34, COIN = 240
 /** Le bouton de pause (src/pause.ts) : son milieu, depuis les deux bords ; son rayon. */
 const PAUSE = { coin: 36, rayon: 24 }
 
-const dessin = (peindre: (g: CanvasRenderingContext2D) => void): CanvasTexture => {
+type Trait = (g: CanvasRenderingContext2D) => void
+const dessin = (peindre: Trait, cote = 128): CanvasTexture => {
   const c = document.createElement('canvas')
-  c.width = c.height = 128
-  peindre(c.getContext('2d')!)
+  c.width = c.height = cote
+  const g = c.getContext('2d')!
+  g.scale(cote / 128, cote / 128)
+  peindre(g)
   const t = new CanvasTexture(c)
   t.colorSpace = SRGBColorSpace
   return t
 }
-let images: { rond: CanvasTexture; fleche: CanvasTexture; onde: CanvasTexture } | null = null
+const unRond: Trait = (g) => {
+  g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2)
+  g.fillStyle = '#FFC93C'; g.fill()
+  g.lineWidth = 9; g.strokeStyle = '#FFFFFF'; g.stroke()
+  g.beginPath(); g.arc(64, 64, 62.5, 0, Math.PI * 2)
+  g.lineWidth = 2.5; g.strokeStyle = 'rgba(90,55,20,.75)'; g.stroke()
+}
+// Vers la droite : la page la tourne.
+const uneFleche: Trait = (g) => {
+  g.beginPath(); g.moveTo(34, 64); g.lineTo(92, 64); g.moveTo(68, 38); g.lineTo(94, 64); g.lineTo(68, 90)
+  g.lineWidth = 15; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#5A3714'; g.stroke()
+}
+/** La taille de la flèche dans son rond. */
+const FLECHE = 0.8
+let images: { rond: CanvasTexture; fleche: CanvasTexture; onde: CanvasTexture; couche: CanvasTexture } | null = null
 const lesImages = () => (images ??= {
-  rond: dessin((g) => {
-    g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2)
-    g.fillStyle = '#FFC93C'; g.fill()
-    g.lineWidth = 9; g.strokeStyle = '#FFFFFF'; g.stroke()
-    g.beginPath(); g.arc(64, 64, 62.5, 0, Math.PI * 2)
-    g.lineWidth = 2.5; g.strokeStyle = 'rgba(90,55,20,.75)'; g.stroke()
-  }),
-  // Vers la droite : la page la tourne.
-  fleche: dessin((g) => {
-    g.beginPath(); g.moveTo(34, 64); g.lineTo(92, 64); g.moveTo(68, 38); g.lineTo(94, 64); g.lineTo(68, 90)
-    g.lineWidth = 15; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#5A3714'; g.stroke()
-  }),
+  rond: dessin(unRond),
+  fleche: dessin(uneFleche),
   onde: dessin((g) => { g.beginPath(); g.arc(64, 64, 56, 0, Math.PI * 2); g.lineWidth = 9; g.strokeStyle = '#FFE08A'; g.stroke() }),
+  // Le même rond et sa flèche, d'une pièce : vu de biais, il lui faut plus de points.
+  couche: Object.assign(dessin((g) => { unRond(g); g.translate(64 * (1 - FLECHE), 64 * (1 - FLECHE)); g.scale(FLECHE, FLECHE); uneFleche(g) }, 512), { anisotropy: 8 }),
 })
 
+/** Un rond couché à plat sur le sol : son milieu `au` [x, z], ce que sa flèche montre `vers` [x, z]. */
+export interface RondAuSol { au: [number, number]; vers: [number, number] }
+/** Couché, il s'écrase : un peu plus large que les ronds debout, il paraît de la même taille. */
+const COUCHE = 1.25
+/** Et étiré dans la profondeur, comme les flèches peintes sur les routes : sa flèche se lit mieux de biais. */
+const ETIRE = 1.4
+
 /** Un rond : où il va (`vers`), le point du chemin (monde), un second point plus loin dans le même sens (la flèche). */
-interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; x: number; y: number }
+interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; sol: { m: Mesh<PlaneGeometry, MeshBasicMaterial>; bouts: { x: number; y: number }[] } | null; x: number; y: number }
 
 export class Reperes {
   readonly groupe = new Group()
@@ -56,7 +72,7 @@ export class Reperes {
 
   /** `lieu` : le point du chemin dans le monde ; `loin` : plus avant sur ce chemin ; `regle` : la place est réglée à la main
    *  (`rond` du fichier de lieu), on ne l'écarte que de la pause elle-même, pas de tout le coin. */
-  poser(vers: string, lieu: () => Vector3, loin: Vector3 | null, regle = false): void {
+  poser(vers: string, lieu: () => Vector3, loin: Vector3 | null, regle = false, auSol?: RondAuSol): void {
     const { rond, fleche, onde } = lesImages()
     const s = (map: CanvasTexture, ordre: number) => {
       const x = new Sprite(new SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, opacity: 0 }))
@@ -64,27 +80,41 @@ export class Reperes {
       x.frustumCulled = false
       return x
     }
-    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), regle, x: NaN, y: NaN }
+    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), regle, sol: auSol ? this.coucher(auSol) : null, x: NaN, y: NaN }
     r.o.visible = false
     r.o.add(r.onde, r.rond, r.fleche)
     this.groupe.add(r.o)
     this.liste.push(r)
     this.debut = null
   }
+  /** Le rond couché : posé sur le sol, dans le décor (un panneau ou quelqu'un devant lui le cache un peu, comme un vrai). */
+  private coucher(f: RondAuSol): NonNullable<Repere['sol']> {
+    const m = new Mesh(new PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: lesImages().couche, transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))
+    m.position.set(f.au[0], 0.03, f.au[1])
+    m.rotation.y = Math.atan2(f.au[1] - f.vers[1], f.vers[0] - f.au[0])
+    m.renderOrder = 4
+    m.visible = false
+    this.groupe.add(m)
+    return { m, bouts: [] }
+  }
   /** Enlève les ronds, sauf celui de `garder` (le chemin que Plume prend). */
   retirer(garder?: string): void {
-    for (const r of this.liste) if (r.vers !== garder) { r.o.removeFromParent(); for (const s of [r.rond, r.fleche, r.onde]) s.material.dispose() }
+    for (const r of this.liste) if (r.vers !== garder) { r.o.removeFromParent(); r.sol?.m.removeFromParent(); r.sol?.m.geometry.dispose(); r.sol?.m.material.dispose(); for (const s of [r.rond, r.fleche, r.onde]) s.material.dispose() }
     this.liste = this.liste.filter((r) => r.vers === garder)
     if (!this.liste.length) this.force = 0
   }
   parler(vers: string | null): void { this.parle = vers }
   /** Ce qu'on voit en ce moment (points de l'écran), pour toucher et pour le robot. */
-  get vus(): { vers: string; x: number; y: number }[] { return this.force > 0.05 ? this.liste.filter((r) => r.o.visible).map(({ vers, x, y }) => ({ vers, x, y })) : [] }
+  get vus(): { vers: string; x: number; y: number }[] { return this.force > 0.05 ? this.liste.filter((r) => r.o.visible || r.sol?.m.visible).map(({ vers, x, y }) => ({ vers, x, y })) : [] }
   /** Le rond sous ce point de l'écran. */
   sous(x: number, y: number, doigt: boolean): string | null {
     const marge = (doigt ? RAYON_DOIGT : RAYON_SOURIS) + 4
     let mieux: { d: number; vers: string } | null = null
-    for (const r of this.vus) { const d = Math.hypot(r.x - x, r.y - y); if (d <= marge && (!mieux || d < mieux.d)) mieux = { d, vers: r.vers } }
+    if (this.force > 0.05) for (const r of this.liste) if (r.o.visible || r.sol?.m.visible) {
+      // Un rond couché se touche d'un bord à l'autre, et peu au-delà : des panneaux à toucher sont tout près.
+      const [a, b] = r.sol?.m.visible ? r.sol.bouts : [r, r], vx = b.x - a.x, vy = b.y - a.y
+      const u = Math.min(1, Math.max(0, ((x - a.x) * vx + (y - a.y) * vy) / (vx * vx + vy * vy || 1))), d = Math.hypot(a.x + u * vx - x, a.y + u * vy - y)
+      if (d <= (r.sol?.m.visible ? 16 : marge) && (!mieux || d < mieux.d)) mieux = { d, vers: r.vers } }
     return mieux?.vers ?? null
   }
 
@@ -101,7 +131,24 @@ export class Reperes {
     // La bulle de celui qui parle ne couvre pas un rond : il descend juste dessous.
     const b = document.querySelector<HTMLElement>('#bulle'), bulle = b && !b.hidden ? b.getBoundingClientRect() : null
     const oeil = new Vector3(), bas = Math.max(BORD, hautDesBoutons() + RAYON_DOIGT + 4)
-    const points = this.liste.map((r) => {
+    const px = (v: Vector3) => { v.project(camera); return { x: ((v.x + 1) / 2) * L, y: ((1 - v.y) / 2) * l } }
+    // Un rond couché qui sort de l'image laisse la place au rond debout, au bord.
+    for (const r of this.liste) if (r.sol) {
+      const { m } = r.sol, dit = this.parle === r.vers
+      // La même taille à l'écran que les autres, si loin et si tourné qu'il soit : sa largeur mesurée à 1 cm, puis mis à l'échelle.
+      m.scale.setScalar(0.01)
+      m.updateWorldMatrix(true, false)
+      const p = (x: number, z: number) => px(m.localToWorld(new Vector3(x, 0, z)))
+      const milieu = p(0, 0), large = 2 * COUCHE * (doigt ? RAYON_DOIGT : RAYON_SOURIS) * (dit ? 1.2 + 0.08 * Math.sin(t * 10) : 1.04 + 0.04 * Math.sin(t * 3.2))
+      const ax = Math.abs(p(1, 0).x - p(-1, 0).x), az = Math.abs(p(0, 1).x - p(0, -1).x)
+      const k = Math.min(2, (0.01 * large) / Math.max(1e-6, Math.hypot(ax, az)))
+      m.scale.set(ax < az ? k * ETIRE : k, 1, ax < az ? k : k * ETIRE)
+      r.sol.bouts = [-1, 1].map((cote) => ({ x: milieu.x + (cote * large) / 2, y: milieu.y }))
+      m.visible = this.force > 0.01 && r.sol.bouts.every((b) => b.x > 0 && b.x < L && b.y > 0 && b.y < l)
+      m.material.opacity = this.force * (dit ? 1 : 0.93 + 0.07 * Math.sin(t * 3.2))
+      if (m.visible) { r.x = (r.sol.bouts[0].x + r.sol.bouts[1].x) / 2; r.y = (r.sol.bouts[0].y + r.sol.bouts[1].y) / 2; r.o.visible = false }
+    }
+    const points = this.liste.filter((r) => !r.sol?.m.visible).map((r) => {
       const p = r.lieu(), q = p.clone().project(camera)
       oeil.copy(p).applyMatrix4(camera.matrixWorldInverse)
       const devant = oeil.z < -camera.near
@@ -139,7 +186,7 @@ export class Reperes {
       r.o.position.set((x - L / 2) * parPoint, (l / 2 - y + saut) * parPoint, -distance).applyMatrix4(camera.matrixWorld)
       const d = 2 * (doigt ? RAYON_DOIGT : RAYON_SOURIS) * parPoint * (dit ? 1.25 : 1 + 0.08 * bat)
       r.rond.scale.setScalar(d)
-      r.fleche.scale.setScalar(d * 0.8)
+      r.fleche.scale.setScalar(d * FLECHE)
       r.fleche.material.rotation = -a
       const u = (t / (dit ? 0.9 : 2.4)) % 1
       r.onde.scale.setScalar(d * (1 + 0.9 * u))

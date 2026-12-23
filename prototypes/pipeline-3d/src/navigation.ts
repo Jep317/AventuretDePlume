@@ -15,7 +15,7 @@
 // tableaux de la tournée s'en servent).
 import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type PerspectiveCamera, type Object3D, type Raycaster } from 'three'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
-import { Reperes } from './reperes'
+import { Reperes, type RondAuSol } from './reperes'
 import type { Morceau } from './solides'
 
 /** Une boîte du lieu (repère du lieu, mètres) : centre et taille. */
@@ -36,7 +36,9 @@ export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; ch
   /** Un chemin que son `vers` ne dit pas (l'entrée des grottes, la passerelle) : il a son rond doré. */
   repere?: boolean
   /** Où poser son rond doré [x, y, z], quand sa porte est derrière autre chose (un panneau à lire) ; sinon : sur elle. */
-  rond?: [number, number, number] }
+  rond?: [number, number, number]
+  /** À la place du rond debout, le même couché à plat sur le sol (devant une porte qu'un panneau cache). */
+  auSol?: RondAuSol }
 
 /** Est-ce une façon de SE DÉPLACER (un lieu des fiches, « aller:… », « chemin:… », le train) ? Pas « dormir » : la porte de
  *  l'auberge finit la journée, elle ne mène nulle part. */
@@ -439,7 +441,7 @@ export class Navigation {
           const f = ch?.length ? sol(ch[ch.length - 1]) : null, a = ch && ch.length > 1 ? sol(ch[ch.length - 2]) : null
           const sens = f && a ? f.clone().sub(a) : p.clone().sub(new Vector3(lieu.plume[0], 0, lieu.plume[1])).setY(0)
           const rond = t.rond && this.groupe.localToWorld(new Vector3(...t.rond))
-          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, sens.length() ? (rond ?? p).clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null, !!rond)
+          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, sens.length() ? (rond ?? p).clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null, !!rond, t.auSol)
         }
       }
     }
