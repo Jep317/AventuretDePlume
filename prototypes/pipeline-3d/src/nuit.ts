@@ -30,6 +30,7 @@ import { planNuit, portrait, type AideDuPlan } from './plan-nuit'
 import TEXTES from '../scene/qg.textes.json'
 import { auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
 import type { Scene } from './pilote'
+import { signalerAgi } from './passer'
 import { Voix } from './voix'
 import { attendreLieu, plusAttendre, selonLeHeros } from './attente'
 import plumeBarrage from './attente/barrage-nuit.webp'
@@ -215,7 +216,10 @@ const REGLAGES: Record<string, { pitch: number; rate: number }> = {
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens) })
 const NOMS: Record<string, string> = { plume: 'Plume', brindille: 'Brindille' }
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? NOMS[id] ?? id
+let bulles = 0
 async function dire(qui: string, texte: string, consigne = false): Promise<void> {
+  if (voix.occupee && !(await voix.place())) return
+  const moi = ++bulles
   $('#bulle').hidden = false
   $('#qui').textContent = nomDe(qui) + ' : '
   $('#dit').textContent = texte
@@ -223,6 +227,7 @@ async function dire(qui: string, texte: string, consigne = false): Promise<void>
   scene?.parle?.(MODELE[qui] ?? qui)
   await voix.dire(qui, texte, { consigne })
   await attendre(0.3)
+  if (moi !== bulles) return           // coupée par une réplique suivante : la bulle est à elle
   scene?.parle?.(null)
   $('#bulle').hidden = true
 }
@@ -247,7 +252,7 @@ function choisir(options: { id: string; bouton: string }[]): Promise<string> {
       b.textContent = o.bouton.charAt(0).toUpperCase() + o.bouton.slice(1)
       b.dataset.id = o.id
       b.dataset.choix = '1'
-      b.onclick = () => { if (sousLEcrit) fermerEcrit(); else boite.hidden = true; ok(o.id) }
+      b.onclick = () => { signalerAgi(); if (sousLEcrit) fermerEcrit(); else boite.hidden = true; ok(o.id) }
       boite.append(b)
     }
     boite.hidden = false
@@ -255,6 +260,8 @@ function choisir(options: { id: string; bouton: string }[]): Promise<string> {
 }
 
 /** Joue ce que le moteur déroule tout seul, jusqu'à ce qu'il attende l'enfant (un geste, un choix) ou plus rien. */
+/** Après ce pas, le moteur attend-il l'enfant (un geste, un choix) ? La réplique se dit alors pendant qu'il a la main. */
+const laMain = () => { const t = waiting(H, step(H, etat, ctx), ctx)?.pas.t; return t === 'geste' || t === 'choix' }
 async function derouler(): Promise<void> {
   // Le moteur a pu changer de lieu sur le pas d'avant (un choix, un geste) : le montrer d'abord.
   if (pageDe(etat.lieu) && etat.lieu !== lieuMontre) await montrerLieu(etat.lieu)
@@ -264,7 +271,7 @@ async function derouler(): Promise<void> {
     // La 2e lettre violette commence : la poste devient la page du tableau d'enquête.
     if (pageDe(etat.lieu) && pageDe(etat.lieu).page !== pageCourante) await montrerLieu(etat.lieu)
     const p = w.pas
-    if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
+    if (p.t === 'dit') { const d = dire(p.qui, p.texte, !!p.consigne); if (laMain()) voix.libre(d); else await d }
     else if (p.t === 'temps') await temps(p.montre)
     else if (p.t === 'a-ecrire') noter(`(à écrire : ${p.quoi})`)
     else if (p.t === 'defi') await aLire(p.defi)
@@ -371,8 +378,8 @@ function relancerALaPoste(): void {
   const p = new Promise<void>((ok) => (quitterLaPoste = ok))
   const occupe = () => attente !== 'poste' || !$('#bulle').hidden
   remettreAZero = relancer(p, [
-    { apres: DELAIS[0], dire: () => { if (!tousPoses()) return dire(GUIDE.poser.qui, GUIDE.poser.texte); montrerLaSortie(); return dire(GUIDE.porte.qui, GUIDE.porte.texte) } },
-    { apres: DELAIS[1], dire: () => { montrerLaSortie(); return dire(GUIDE.vite.qui, GUIDE.vite.texte) } },
+    { apres: DELAIS[0], dire: () => { if (!tousPoses()) return dire(GUIDE.poser.qui, GUIDE.poser.texte, true); montrerLaSortie(); return dire(GUIDE.porte.qui, GUIDE.porte.texte, true) } },
+    { apres: DELAIS[1], dire: () => { montrerLaSortie(); return dire(GUIDE.vite.qui, GUIDE.vite.texte, true) } },
   ], occupe)
 }
 
