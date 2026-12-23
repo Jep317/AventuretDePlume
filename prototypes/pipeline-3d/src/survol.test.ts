@@ -64,7 +64,8 @@ describe('la carte à survoler', () => {
       const autres = Object.entries(CHEMINS).filter(([n]) => n !== nom).map(([, a]) => distLigne(x, z, a) - 0.4)
       const lieux = [...Object.values(LIEUX).map((v) => v.en), ...BATIMENTS.map((b) => b.en)].map(([a, b]) => Math.hypot(a - x, b - z) - 3)
       const places = PAVES.map(([a, b, r]) => Math.hypot(a - x, b - z) - r - 1)
-      expect(Math.min(...autres, ...lieux, ...places), `${nom} [${x}, ${z}]`).toBeLessThan(0)
+      const passerelle = distLigne(x, z, [[-6, -19], [2, -19]]) - 1          // sur le barrage des castors, d'une rive à l'autre
+      expect(Math.min(...autres, ...lieux, ...places, passerelle), `${nom} [${x}, ${z}]`).toBeLessThan(0)
     }
   })
   it('la rue du plan passe entre les deux rangées de maisons du décor', () => {
