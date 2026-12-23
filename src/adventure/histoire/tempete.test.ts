@@ -33,7 +33,9 @@ const construire = (e: Etat): Etat => {
   return e
 }
 const placer = (e: Etat, aide: string, poste: string) => geste(jouer(e, `placer.${aide}`), poste)
-const veille = (e: Etat, poste: string) => geste(jouer(geste(jouer(e, 'partir-en-veille'), poste), `veille.${poste}`), 'fait')
+/** La boulangerie : le volet touché (Hector l'attrape, ou c'est trop haut), puis le crochet si quelqu'un tient le volet. */
+const auVolet = (e: Etat) => (e.faits['tempete.place.hector'] === 'boulangerie' ? geste(geste(e, 'attrape'), 'fait') : geste(e, 'trop-haut'))
+const veille = (e: Etat, poste: string) => { const la = jouer(geste(jouer(e, 'partir-en-veille'), poste), `veille.${poste}`); return poste === 'boulangerie' ? auVolet(la) : geste(la, 'fait') }
 const avec = (e: Etat, faits: Etat['faits'], sait: string[] = []): Etat => ({ ...structuredClone(e), faits: { ...e.faits, ...faits }, sait: [...e.sait, ...sait] })
 
 function auPont(): Etat {
@@ -181,9 +183,12 @@ describe('la règle : trois lieux qu’on peut tous sauver, et là-haut un seul'
   })
 
   it('il faut lire : sans quelqu’un qui sait faire, un lieu ne tient pas, même avec du monde', () => {
-    // Le Capitaine à la boulangerie, Hector au port : personne ne sait faire les nœuds au port.
+    // Le Capitaine à la boulangerie, Hector au port : personne ne sait faire les nœuds au port, personne n'atteint le volet.
     const e = avec(NUIT_A, { ...BIEN_PLACES, ...PLUME_PARTOUT, 'tempete.place.capitaine': 'boulangerie', 'tempete.place.hector': 'port' })
-    expect(resultats(e)).toMatchObject({ port: 'abime', remise: 'abime', boulangerie: 'protege', riviere: 'protege' })
+    expect(resultats(e)).toMatchObject({ port: 'abime', remise: 'abime', boulangerie: 'abime', riviere: 'protege' })
+    // Sans Bérénice, mais avec Hector et du monde, le volet tient.
+    const sansElle = avec(NUIT_A, { ...BIEN_PLACES, ...PLUME_PARTOUT, 'tempete.place.berenice': 'aucun', 'tempete.place.capitaine': 'boulangerie' })
+    expect(resultats(sansElle).boulangerie).toBe('protege')
     // Tout le monde au même endroit : un seul lieu tient.
     const tous = avec(NUIT_A, { ...Object.fromEntries(Object.keys(TEMPETE.AIDES).map((a) => [`tempete.place.${a}`, 'riviere'])), ...PLUME_PARTOUT })
     expect(resultats(tous)).toMatchObject({ port: 'abime', boulangerie: 'abime', riviere: 'protege' })
@@ -248,7 +253,7 @@ describe('la règle : trois lieux qu’on peut tous sauver, et là-haut un seul'
       while (waiting(h, e, ctx)!.pas.t !== 'geste') { const p = waiting(h, e, ctx)!.pas; if (p.t === 'dit') dits.push(`${p.qui} : ${p.texte}`); e = step(h, e, ctx) }
       return dits
     }
-    expect(surPlace(BIEN_PLACES, 'boulangerie')).toEqual(['hector : D’ici, j’attrape le volet. Et je reste très digne.', 'mamie-berenice : Écoute… Le volet grince. Il est juste là.'])
+    expect(surPlace(BIEN_PLACES, 'boulangerie')).toEqual(['mamie-berenice : Écoute… Ça grince, là-haut !', 'hector : Moi, j’attrape tout ! Touche le volet qui claque.'])
     const melange = surPlace({ ...BIEN_PLACES, 'tempete.place.capitaine': 'riviere', 'tempete.place.hector': 'riviere' }, 'riviere')
     expect(melange).toEqual(['augustin : Un, deux, trois… Tirez !', 'firmin : Cette branche ? En une minute, c’est réglé !', 'capitaine : Je ne sais pas trop faire ça… Mais je reste avec toi.'])
     expect(surPlace({}, 'port')).toEqual(['plume : Il n’y a personne… Alors je fais de mon mieux !'])

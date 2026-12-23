@@ -424,16 +424,23 @@ async function veille(): Promise<void> {
   etat = step(H, etat, ctx, id)
   await derouler()
   // Au lieu : la tâche de Plume (le moteur dit le geste et l'ancre ; la page du lieu le fait jouer).
+  // Un lieu peut demander plusieurs gestes de suite (la boulangerie : le volet, puis le crochet). S'il a dit sa propre
+  // consigne, elle est redite à l'enfant qui ne fait rien.
+  const consigneAvant = voix.consigne
   jouer(`veille.${id}`)
   await derouler()
-  const g = waiting(H, etat, ctx)!
-  if (g.pas.t !== 'geste') throw new Error(`veille.${id} : un geste était attendu`)
-  attente = 'geste'
-  const issue = await scene!.geste!(g.pas.sur, texteDuGeste)
-  texteDuGeste = ''
-  attente = 'occupe'
-  etat = step(H, etat, ctx, issue)
-  await derouler()
+  let g = waiting(H, etat, ctx)
+  if (g?.pas.t !== 'geste') throw new Error(`veille.${id} : un geste était attendu`)
+  while (g?.pas.t === 'geste') {
+    attente = 'geste'
+    const geste = scene!.geste!(g.pas.sur, texteDuGeste)
+    const issue = await (voix.consigne !== consigneAvant ? avecRelance(geste) : geste)
+    texteDuGeste = ''
+    attente = 'occupe'
+    etat = step(H, etat, ctx, issue)
+    await derouler()
+    g = waiting(H, etat, ctx)
+  }
   if (passee()) await matin()
   else await auPoste()
 }

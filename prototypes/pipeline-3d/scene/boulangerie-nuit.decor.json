@@ -1,6 +1,6 @@
 {
  "nom": "Le décor de la boulangerie la nuit de la tempête (lot TB) : la rue, la maison de nuit, ses six volets, la charrette des sacs de farine et sa bâche, la palette sous la poulie ; au matin, la farine détrempée et les débris",
- "regle": "Décor jamais jugé par le contrôle. Repère de boulangerie.py (façade à z = 0, rue en +z). Zones de jeu à laisser libres : devant la fenêtre de la cuisine (x de -1,6 à -0,7, z de 0,2 à 1,0 : Plume maintient les volets, place « plume » de la maison) et le chemin de la charrette à la palette (x de 0,6 à 2,4, z de 0,4 à 1,1 : Plume porte les sacs). La page lit « etats » (src/boulangerie-nuit.ts) : pour chaque battant ouvert, ferme, claque, pend (arraché d'un gond, de travers) ou tombe (à terre) ; sacs : combien sont encore sur la charrette (les autres sont montés), secs ou mouilles ; matin : la lumière du matin ; voir : ce qui n'apparaît que dans cet état.",
+ "regle": "Décor jamais jugé par le contrôle. Repère de boulangerie.py (façade à z = 0, rue en +z). Zones de jeu à laisser libres : devant la fenêtre de la cuisine (x de -1,6 à 0,1, z de 0,2 à 1,0 : Plume et Hector, sous le volet de l'étage) et le chemin de la charrette à la palette (x de 0,6 à 2,4, z de 0,4 à 1,1 : Plume porte les sacs). La page lit « etats » (src/boulangerie-nuit.ts) : pour chaque battant ouvert, ferme, claque, pend (arraché d'un gond, de travers) ou tombe (à terre) ; sacs : combien sont encore sur la charrette (les autres sont montés), secs ou mouilles ; matin : la lumière du matin ; voir : ce qui n'apparaît que dans cet état.",
  "etats": {
   "nuit": {
    "titre": "La nuit tombe : tout est ouvert, les sacs attendent sur la charrette",
@@ -10,9 +10,10 @@
    "sacs": 6
   },
   "claquent": {
-   "titre": "La tempête : les volets claquent, la bâche s'envole",
+   "titre": "La tempête : tout est noir, un volet claque à l'étage, la bâche s'envole",
    "volets": {
-    "*": "claque"
+    "*": "ferme",
+    "e0d": "claque"
    },
    "sacs": 6,
    "vent": 1
@@ -41,9 +42,9 @@
   "matin-abime": {
    "titre": "Au matin : un volet arraché, un qui pend, la farine détrempée",
    "volets": {
-    "*": "ouvert",
-    "cg": "tombe",
-    "e0d": "pend"
+    "*": "ferme",
+    "e0g": "pend",
+    "e0d": "tombe"
    },
    "sacs": 6,
    "mouilles": true,
