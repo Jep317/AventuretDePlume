@@ -90,6 +90,9 @@ const PROLOGUE: Action[] = [
   j('livrer.l4', 'bonne-boite'),
   j('lettre-du-tilleul', 'trouvee'),
   j('livrer.l5', 'bonne-boite'),
+  // Celle du port aussi se trouve avant la fin (Jérémie, 23/12) ; la remettre n'est pas compté ici.
+  ...va('village.place', 'port.quai'),
+  j('lettre-des-caisses', 'trouvee'),
   ...va('village.place', 'village.poste'),
   j('tournee-finie', 'fini'),
   j('fin-du-prologue', 'ouvert', 'dormir'),

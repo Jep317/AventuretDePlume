@@ -1219,7 +1219,20 @@ nom, comment remettre une lettre, et rien ne disait de retourner à la poste (ni
   Ce qui doit se voir de loin se pose aussi sur la copie (`lettre` dans place.decor.json, même id : LETTRES_VUES la
   cache quand elle est trouvée). Une lettre à plat ne se voit que par la tranche : elle est debout contre la fenêtre.
   Vérifier d'où on la voit vraiment (hook `tournee.lettreRebord()`, capture au format téléphone) : un réverbère la cachait.
-- Robots : jouer-tournee-lettres vérifie les indices dits, « pas encore » puis « oui » ; jouer-prologue clique « oui ».
+- Robots : jouer-tournee-lettres vérifie les indices dits, « pas encore » puis « oui » (buts et indices revus le 23/12 : « Guider pas à pas ») ; jouer-prologue clique « oui ».
+
+### Guider pas à pas (début de la tournée, 23/12)
+
+Jérémie : « on a des lettres, mais on sait pas du tout où aller […] que l'enfant soit vraiment un peu guidé pas à pas ».
+- **Un seul but à la fois**, dans les fiches : `BUTS_PROLOGUE` (prologue.ts), par étape puis par lieu ; le premier qui tient
+  est le but. Il se dit quand il devient nouveau (en arrivant, après un geste) et se redit après 20 s sans toucher
+  (`relancer`) ; sur la place, la relance d'après dit les choix (`CHOIX_DE_LA_PLACE`). `vers` : le chemin dont Plume parle.
+- **Un indice n'est pas un but** : `ARRIVEES_PROLOGUE` ne garde que les petits indices oraux (arbre, fenêtre), dits une fois.
+- **Obligatoire ou en plus** : la tournée ne se finit qu'avec les lettres du mot de Margot (banc, port) trouvées ; l'arbre,
+  la fenêtre et le filet peuvent être manqués (l1 à l4 et celle de Barnabé font cinq).
+- **Le robot qui se laisse guider** (`jouer-tournee-guidee`) ne connaît que `tournee.etat().but` : s'il se perd, l'enfant
+  aussi. À refaire pour un autre chapitre qui reçoit des buts.
+- `search` ne rend pas le chemin le plus court : une partie menée à un point précis s'écrit coup par coup (`TOURNEE_FAITE`).
 
 ## Ce qui est commun, ce qui est propre à un personnage
 

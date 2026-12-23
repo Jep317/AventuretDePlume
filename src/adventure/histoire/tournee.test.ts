@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { mayBeSpoken, speechOf } from '../noyau/voix'
-import { QUI_CASE, type Pas } from '../noyau/types'
+import { play, start } from '../noyau/actions'
+import { evalCondition, newGame } from '../noyau/etat'
+import { upToTranche } from '../noyau/tranche'
+import { QUI_CASE, type Contexte, type Pas } from '../noyau/types'
 import { AVENTURE } from './index'
-import { ARRIVEES_PROLOGUE, RELANCES_PROLOGUE } from './prologue'
+import { ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, RELANCES_PROLOGUE } from './prologue'
 
 /**
  * La tournée du village (fin du prologue) : répliques V1 à V19, validées provisoirement par Jérémie le 21/12
  * (« Je verrai les répliques en phase de test. Valide pour le moment »).
  */
+const H = upToTranche(AVENTURE, 1)
 const moment = (id: string) => AVENTURE.moments.find((m) => m.id === id)!
 type Geste = Extract<Pas, { t: 'geste' }>
 const geste = (id: string) => moment(id).pas.find((p) => p.t === 'geste') as Geste
@@ -20,27 +24,56 @@ describe('tournée du village : les répliques V1 à V19', () => {
     const v2 = p.findIndex((x) => x.t === 'dit' && x.cle === 'V2')
     expect(p[v2 + 1]).toMatchObject({ t: 'defi', defi: 'indices-de-margot' })
   })
-  it('en arrivant : V3 sur la place (avant le banc), V5 dans la rue (avec une lettre à livrer)', () => {
-    expect(ARRIVEES_PROLOGUE.map((a) => [a.lieu, a.dit.cle])).toEqual([
-      ['village.place', 'V3'], ['village.rue-de-mirabou', 'V5'],
-      // Les indices des lettres cachées (21/12) : retour sur la place, Rosalie qui appelle, la boulangerie, le quai.
-      ['village.place', 'V3a'], ['village.place', 'V3b'], ['village.boulangerie', 'V12a'], ['port.quai', 'V14a'],
-      // Cinq lettres remises : retour à la poste (une seule fois, où qu'on arrive dehors).
-      ['village.place', 'V18a'], ['village.rue-de-mirabou', 'V18a'], ['village.boulangerie', 'V18a'], ['port.quai', 'V18a'], ['port.bout-du-quai', 'V18a'], ['village.rue-de-mirabou', 'V20'],
-      // Une lettre pour quelqu'un d'ici.
-      ['village.boulangerie', 'V5b.village.boulangerie'], ['port.bout-du-quai', 'V5b.port.bout-du-quai'], ['village.poste', 'V5b.village.poste'],
-    ])
-    for (const a of ARRIVEES_PROLOGUE) expect(mayBeSpoken(AVENTURE, a.dit.texte)).toBe(true)
-    for (const r of RELANCES_PROLOGUE) expect(mayBeSpoken(AVENTURE, r.dit.texte)).toBe(true)
+  it('en arrivant : les petits indices de l’arbre, de la fenêtre et de la boulangerie', () => {
+    expect(ARRIVEES_PROLOGUE.map((a) => [a.lieu, a.dit.cle])).toEqual([['village.rue-de-mirabou', 'V6a'], ['village.place', 'V3b'], ['village.boulangerie', 'V12a']])
     expect(RELANCES_PROLOGUE.map((r) => [r.dit.cle, r.apres])).toEqual([['V2a', 0], ['V14b', 45]])
+    for (const d of [...ARRIVEES_PROLOGUE, ...BUTS_PROLOGUE, ...RELANCES_PROLOGUE].map((x) => x.dit).concat(CHOIX_DE_LA_PLACE)) expect(mayBeSpoken(AVENTURE, d.texte)).toBe(true)
+    // Une clé = une réplique dite une fois.
+    const cles = [...ARRIVEES_PROLOGUE, ...BUTS_PROLOGUE].map((x) => x.dit.cle)
+    expect(new Set(cles).size).toBe(cles.length)
   })
-  it('les indices ne disent rien avant leur heure, et se taisent une fois la lettre trouvée', () => {
-    const quand = (cle: string) => ARRIVEES_PROLOGUE.find((a) => a.dit.cle === cle)!.si
-    expect(JSON.stringify(quand('V3a'))).toContain('lettre-des-caisses')
-    expect(JSON.stringify(quand('V3b'))).toContain('lettre-de-la-fenetre')
-    expect(JSON.stringify(quand('V12a'))).toContain('lettre-de-la-fenetre')
-    expect(JSON.stringify(quand('V14a'))).toContain('lettre-des-caisses')
-    expect(JSON.stringify(RELANCES_PROLOGUE.find((r) => r.dit.cle === 'V14b')!.si)).toContain('lettre-des-caisses')
+  it('pas à pas : à chaque étape, un seul but, et dans tous les lieux de la tournée', () => {
+    const LIEUX = ['village.poste', 'village.place', 'village.rue-de-mirabou', 'village.boulangerie', 'port.quai', 'port.bout-du-quai']
+    const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+    let e = start(H, newGame(H, 'owl', 7), ctx)
+    const but = (lieu: string) => BUTS_PROLOGUE.find((b) => b.lieu === lieu && evalCondition(H, { ...e, lieu }, ctx, b.si))
+    const va = (...lieux: string[]) => { for (const vers of lieux) e = play(H, e, ctx, { type: 'aller', vers }) }
+    const joue = (moment: string, ...branches: string[]) => { e = play(H, e, ctx, { type: 'jouer', moment, branches }) }
+    const place = () => but('village.place')?.dit.cle
+    expect(place()).toBeUndefined()                         // avant le mot de Margot : rien
+    va('village.place', 'village.poste')
+    joue('la-sacoche', 'prise')
+    for (const l of ['l1', 'l2', 'l3']) joue(`trier.${l}`, 'bonne-case')
+    joue('fin-du-tri')
+    for (const l of LIEUX) expect(but(l), l).toBeDefined()
+    expect(but('village.poste')!.vers).toBe('village.place')
+    expect([place(), but('village.place')!.vers]).toEqual(['G1.1.village.place', 'village.rue-de-mirabou'])
+    va('village.place', 'village.rue-de-mirabou')
+    for (const l of ['l1', 'l2', 'l3']) joue(`livrer.${l}`, 'bonne-boite')
+    for (const l of LIEUX) expect(but(l), l).toBeDefined()
+    expect([place(), but('village.place')!.mot]).toEqual(['G2.0.village.place', true])
+    va('village.place')
+    joue('lettre-sous-le-banc', 'dessous')
+    expect(place()).toBe('G1.2.village.place')              // celle du banc est pour la rue
+    va('village.rue-de-mirabou')
+    joue('livrer.l4', 'bonne-boite')
+    for (const l of LIEUX) expect(but(l), l).toBeDefined()
+    expect([place(), but('village.place')!.vers]).toEqual(['G3.0.village.place', 'port.quai'])
+    va('village.place', 'port.quai')
+    joue('lettre-des-caisses', 'trouvee')
+    expect([place(), but('village.place')!.vers]).toEqual(['G4.0.village.place', 'village.poste'])
+    expect(but('village.poste')!.dit.cle).toBe('V5b.village.poste')
+    // L'arbre, la fenêtre et le filet manqués : la tournée peut se finir quand même.
+    va('village.place', 'village.poste')
+    joue('remettre.l7', 'donnee')
+    expect(place()).toBe('G5.0.village.place')
+    expect(evalCondition(H, e, ctx, moment('tournee-finie').si!)).toBe(true)
+    expect(['lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-du-filet'].some((m) => e.joues[m])).toBe(false)
+  })
+  it('la tournée ne se finit pas sans la lettre du banc et celle du port', () => {
+    const si = JSON.stringify(moment('tournee-finie').si)
+    expect(si).toContain('lettre-sous-le-banc')
+    expect(si).toContain('lettre-des-caisses')
   })
   it('trouver une lettre : Plume le dit (V4, V6, V13, V15, V16)', () => {
     const trouve = (id: string) => geste(id).issues.find((o) => !o.aide)?.dit
