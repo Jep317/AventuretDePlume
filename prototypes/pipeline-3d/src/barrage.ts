@@ -81,8 +81,21 @@ export class Barrage {
     }
     this.voir('passe', etat === 'avec-passe')
     this.voir('passe.basse', etat === 'bas-avec-passe')
+    this.voir('poutre.basse', etat === 'bas-avec-passe')
     for (const p of CHANTIER.PLACES) this.voir(`rang.${p}`, false)
     this.niveaux(SEUIL + crans * CRAN, etat === 'ferme' ? 'ferme' : avecPasse ? 'passe' : 'dessus')
+  }
+
+  /** Le barrage bas en train de se faire (le chantier à trois, 23/12) : `crans` 0, rien ; 1, la grosse poutre et le cran de
+   *  fagots, l'eau file par le trou où viendra la passe ; 2, la passe y est (« bas-avec-passe »). */
+  bas(crans: number): void {
+    if (crans >= 2) return this.montrer('bas-avec-passe')
+    this.montrer('ouvert')
+    if (crans < 1) return
+    this.refaire = () => this.bas(crans)
+    this.voir('cran.1', true)
+    this.voir('poutre.basse', true)
+    this.niveaux(SEUIL + CRAN * 0.6, 'passe')
   }
 
   /** Le chantier d'après le plan : les couches posées se voient, le lac monte d'un cran par bonne pose. La poutre
@@ -95,6 +108,7 @@ export class Barrage {
     for (let i = 1; i <= 3; i++) { this.voir(`cran.${i}`, false); this.voir(`bout.${i}`, false) }
     this.voir('passe', false)
     this.voir('passe.basse', false)
+    this.voir('poutre.basse', false)
     for (const x of CHANTIER.PLACES) this.voir(`rang.${x}`, p.has(x))
     const haut = SEUIL + (p.has('en-bas') ? CHANTIER.POUTRE_H : 0) + (p.has('dessus') ? CHANTIER.RANG_H : 0) + (p.has('entre') ? CHANTIER.BOUE_H : 0)
     const ferme = p.has('en-bas') && p.has('dessus') && p.has('entre')

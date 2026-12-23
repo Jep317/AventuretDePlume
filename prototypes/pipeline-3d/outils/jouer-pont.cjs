@@ -58,7 +58,7 @@ fs.mkdirSync(dossier, { recursive: true })
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
   const voieDemandee = val('--voie', 'A')
   if (voieDemandee.startsWith('TR')) poserLeTrain('dist-pont')
-  const apres = { TS: '&apres-tempete', TP: '&apres-tempete=plan', C: '&corde', CL: '&sans-corde', F: '&firmin' }[voieDemandee] ?? ''
+  const apres = { TS: '&apres-tempete', TP: '&apres-tempete=plan', C: '&corde', CL: '&sans-corde', F: '&firmin', CH: '&chantier', CH3: '&chantier=3' }[voieDemandee] ?? ''
   await require('./heros.cjs').choisir(p)
   await p.goto(require('./heros.cjs').adresse('pont', path.join(__dirname, '../dist-pont/pont.html')) + '#vite=' + val('--vite', '6') + '&muet' + (require('./heros.cjs').heros === 'gribouille' ? '&sans-annexes' : '') + apres, { timeout: 300000 })
   let n = 0
@@ -380,6 +380,38 @@ fs.mkdirSync(dossier, { recursive: true })
     e = await etat()
     bilan.push(`grenier : ${e.morceaux} morceau(x) recollé(s), plan ${e.joues['plan-recolle'] ? 'recollé' : 'pas fini'}`)
   }
+  // Le chantier à trois (23/12) : les deux plans lus, une erreur de taille et une erreur d'ordre à chacun (rien ne se construit),
+  // puis les bons morceaux ; chaque morceau posé se voit (un cran), le jumeau reste.
+  async function chantierATrois(deja = 0) {
+    let crans = 0
+    for (const P of await p.evaluate(() => window.pont.chantierATrois())) {
+      const faits = Math.max(0, Math.min(P.etapes.length, deja - crans))
+      crans += faits
+      if (faits === P.etapes.length) continue
+      const etapes = P.etapes.slice(faits)
+      if (!faits) await lire(P.defi)
+      await pret()
+      await p.waitForTimeout(500)
+      await capture('chantier-' + P.qui)
+      for (const faux of [etapes[0].jumeau, etapes[1].bon]) {
+        await toucher('piece:' + faux)
+        await pret()
+        e = await etat()
+        if (e.chantierATrois !== crans) throw new Error(`« ${faux} » s'est construit`)
+        bilan.push(`${faux} : refusé, ${e.journal.filter((j) => / : (Pas encore|Hum)/.test(j)).at(-1)}`)
+      }
+      for (const { bon } of etapes) {
+        await toucher('piece:' + bon)
+        await p.waitForTimeout(300)
+        crans++
+        await p.waitForFunction((n) => window.pont.etat().chantierATrois === n, crans, { timeout: 60000 })
+        await attendre(() => window.pont.etat().pret || !window.pont.etat().ouverts.length && !document.querySelector('#lecture-pres').hidden)
+        await capture('pose-' + bon)
+        bilan.push(`${bon} : posé (${crans})`)
+      }
+    }
+    await attendre(() => window.pont.etat().pont === 'repare' && window.pont.etat().pret)
+  }
   async function passe() {
     await lire('plan-passe')
     await pret()
@@ -391,7 +423,7 @@ fs.mkdirSync(dossier, { recursive: true })
     if (e.voie !== 'aucune') throw new Error('« un trou » a choisi une voie')
     bilan.push(`un trou : refusé, ${e.journal.filter((j) => j.startsWith('Firmin')).at(-1)}`)
     await toucher('etiquette:une-passe')
-    await attendre(() => window.pont.etat().voie === 'partagee' && window.pont.etat().pret)
+    await chantierATrois()
     e = await etat()
     if (!e.pietons || e.pont !== 'repare' || !e.reconcilies) throw new Error(`la passe : ${JSON.stringify({ pietons: e.pietons, pont: e.pont, reconcilies: e.reconcilies })}`)
     await capture('pietons')
@@ -418,7 +450,7 @@ fs.mkdirSync(dossier, { recursive: true })
     if ((d.x > 0 ? 'est' : 'ouest') === depart) throw new Error(`Plume n'a pas changé de rive (partie de la rive ${depart}, x ${d.x})`)
     bilan.push(`sur le dos de Firmin depuis la rive ${depart} (${parBouton ? 'bouton' : 'touché dans l’image'}) : plongeon, puis l'autre rive (x ${d.x.toFixed(1)})`)
   }
-  await pret()
+  if (val('--voie', 'A') !== 'CH') await pret()
   await capture('carrefour')
   let e = await etat()
   if (val('--voie', 'A') === 'F') {
@@ -426,6 +458,19 @@ fs.mkdirSync(dossier, { recursive: true })
     await surLeDos('est', true)
     await toucher('chemin:est')
     await fin()
+    if (fautes.length) throw new Error(fautes.join('\n'))
+    console.log(bilan.join('\n') + '\nOK, aucune erreur')
+    await b.close()
+    return
+  }
+  if (voie.startsWith('CH')) {
+    // Le chantier à trois seul (`CH3` : repris au milieu, trois morceaux déjà là), puis le carrefour et la suite.
+    await chantierATrois(voie === 'CH3' ? 3 : 0)
+    await attendre(() => window.pont.etat().boutons.includes('chemin:est'))
+    e = await etat()
+    if (!e.pietons || e.barrage !== 'avec-passe' || !e.reconcilies) throw new Error(`après le chantier : ${JSON.stringify([e.pietons, e.barrage, e.reconcilies])}`)
+    await capture('de-l-autre-cote')
+    await bouton('chemin:est'); await fin(); await jamaisSurLeTrou()
     if (fautes.length) throw new Error(fautes.join('\n'))
     console.log(bilan.join('\n') + '\nOK, aucune erreur')
     await b.close()
@@ -611,7 +656,7 @@ fs.mkdirSync(dossier, { recursive: true })
       if (e.voie !== 'aucune') throw new Error('pas de barrage a choisi une voie')
       bilan.push(`pas de barrage : refusé, ${e.journal.filter((j) => j.startsWith('Firmin')).at(-1)}`)
       await toucher('dessin:barrage-bas-avec-passe')
-      await attendre(() => window.pont.etat().voie === 'partagee' && window.pont.etat().pret)
+      await chantierATrois()
       e = await etat()
       const d = e.journal.join('\n')
       if (!d.includes('L’eau reste, et elle coule') || !d.includes('on partage les poutres')) throw new Error('NR5 ou NR6 absent')

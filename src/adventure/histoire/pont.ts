@@ -435,7 +435,6 @@ export const MOMENTS_PONT: Moment[] = [
             id: 'une-passe',
             effets: [
               { mettre: 'riviere.voie', a: 'partagee' },
-              { mettre: 'barrage', a: 'avec-passe' },
               { mettre: 'voisins.reconcilies', a: true },
               { evenement: 'reconciliation.plan', public: true },
             ],
@@ -448,15 +447,7 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'dit', qui: 'firmin', texte: 'Une passe ! Génial !', emotion: { nom: 'enthousiasme', force: 3 } },
       // À relire en jeu (trois voies).
       { t: 'dit', qui: 'augustin', texte: 'Alors on partage les poutres.', emotion: { nom: 'joie', force: 1, nuance: 'apaisé' } },
-      { t: 'temps', montre: 'Brindille pose les piles, Copeau taille, Firmin et Augustin comparent leurs plans : un pont pour les piétons, et un barrage bas avec sa passe' },
-      { t: 'dit', qui: 'augustin', texte: 'Ce pont est solide parce que nous l’avons construit ensemble.', emotion: { nom: 'fierte', force: 2 }, parceQue: true },
-      { t: 'dit', qui: 'augustin', texte: 'Passe la première, Plume !', emotion: { nom: 'joie', force: 2 } },
-      {
-        t: 'effets',
-        effets: [{ mettre: 'pont.etat', a: 'repare' }, { mettre: 'pont.solidite', a: 'legere' }, { evenement: 'pont.partage', public: true }],
-      },
-      // ACCROCHES (la passe, hors de ce lot) : un petit lac sans île, pas de train ; le CHENAL en barque vers la forêt ;
-      // réconciliation tôt : les deux familles aident Plume ensuite (la nuit de tempête).
+      // La suite : le chantier à trois (chantier.ts), morceau par morceau, jusqu'à « pont-partage ».
     ],
   },
 

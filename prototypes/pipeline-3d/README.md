@@ -2523,6 +2523,17 @@ hutte_bouleau dans les lieux (un commit par lieu), et décider si le lointain (`
 - Robots : `outils/jouer-prologue.cjs` va maintenant jusqu'au départ de la rive est ; `outils/jouer-suite.cjs` vérifie les enchaînements après le pont sans rejouer chaque tableau. `apercus/prologue/` pèse ~90 Mo (le pont 25 Mo, la tournée 18 Mo).
 
 
+### Le chantier à trois : le barrage et le pont montent sous les yeux de l'enfant (23/12)
+
+Jérémie : « Si on choisit la passe, elle se construit tout seul, et le pont se répare tout seul ? » Avant, un écran noir faisait le travail. Maintenant l'enfant lit le plan de Firmin (deux morceaux), puis celui d'Augustin (trois), et touche les bons morceaux dans l'ordre ; Brindille, Copeau et Augustin les posent. Le même chantier sert à la passe et au matin après la tempête.
+
+- **Où** : l'histoire et les textes dans `src/adventure/histoire/chantier.ts` ; les morceaux et leurs mouvements dans `src/chantier-a-trois.ts` ; la mise en scène dans `src/pont.ts` (`chantierATrois`). Essai direct : `pont.html#chantier` (ou `#chantier=3` pour reprendre après trois morceaux). Robots : `jouer-pont --voie CH`, `CH3` ; TS et TP y passent aussi.
+- **Ce que l'enfant doit lire** : les morceaux vont par paires qui ne diffèrent que par la taille (grosse ou petite poutre, longue ou courte corde). Aucune réplique ne nomme le morceau. Deux refus différents : « pas encore » (bon morceau, trop tôt) et « pas sur mon plan » (mauvaise taille).
+- **Reprendre au milieu** : un seul nombre dans l'état (`chantier.crans`, 0 à 5) dit ce qui est posé ; la page dessine le barrage et le pont d'après lui. Une partie quittée reprend au bon morceau.
+- **Généralisé** : une construction par étapes découpe l'objet FINI en morceaux dans l'atelier (`pont_pietons.py`, une fonction par partie), pour que le dernier morceau posé redonne exactement l'objet entier. Contrôle : le glb entier est identique avant et après le découpage.
+- **Pièges** : un nouveau mot à lire se découpe dans `histoire/mots.ts` et prend sa ligne dans le tableau de `socle.test.ts` ; `ecrire` ajoute un texte sans retirer l'ancien (enlever d'abord les objets `userData.ecrit`) ; les objets d'une autre voie (piquets, poutres de la dispute) se cachent selon l'état, pas selon la page.
+- **Propre à la scène** : les places des morceaux dans l'eau et les deux vues (`trois`, `h-trois`).
+
 ### L'arrivée au pont revue : une raison d'y aller, deux appels, un choix annoncé (21/12)
 
 Retours de Jérémie sur le lien ★ : on arrivait au pont sans raison ni choix ; on avait toute l'explication du pont et

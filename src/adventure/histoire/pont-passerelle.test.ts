@@ -5,6 +5,7 @@ import { issueAt, issueInOrder, type Geste } from '../noyau/gestes'
 import { search } from '../noyau/explorer'
 import { upToTranche } from '../noyau/tranche'
 import type { Contexte, Etat } from '../noyau/types'
+import { CHANTIER_A_TROIS } from './chantier'
 import { AVENTURE } from './index'
 import { PONT_TROIS_VOIES } from './pont'
 import { viewValue } from '../noyau/etat'
@@ -20,6 +21,15 @@ const jouer = (e: Etat, moment: string) => {
   return jusqua(begin(h, e, ctx, a))
 }
 const aller = (e: Etat, vers: string) => jusqua(begin(h, e, ctx, { type: 'aller', vers }))
+/** Le chantier à trois, tous les bons morceaux dans l'ordre. */
+const construire = (e: Etat): Etat => {
+  for (const p of CHANTIER_A_TROIS) {
+    if (e.lieu !== p.lieu) e = aller(e, p.lieu)
+    e = jouer(e, p.plan)
+    for (const { bon } of p.etapes) e = jusqua(step(h, jouer(e, `chantier.${bon}`), ctx, bon))
+  }
+  return e
+}
 
 function auPont(): Etat {
   let e = start(h, newGame(h, 'owl', 7), ctx)
@@ -102,6 +112,11 @@ describe('le pont du moulin : trois voies exclusives, pas à pas', () => {
     e = step(h, e, ctx, 'un-trou')
     expect(e.faits['riviere.voie']).toBe('aucune')
     e = jusqua(step(h, e, ctx, 'une-passe'))
+    // D'accord, mais rien n'est construit : c'est l'enfant qui choisit les morceaux.
+    expect([e.faits.barrage, e.faits['pont.etat'], propose(e, 'lire-la-notice')]).toEqual(['ouvert', 'emporte', false])
+    const essai = jouer(aller(e, 'riviere.hutte'), 'chantier.plan-de-firmin')
+    for (const faux of ['petite-poutre', 'petite-passe', 'grande-passe']) expect(step(h, jouer(essai, 'chantier.grosse-poutre'), ctx, faux).faits['chantier.crans'] ?? 0).toBe(0)
+    e = construire(e)
     expect([e.faits['riviere.voie'], e.faits.barrage, e.faits['pont.etat'], e.faits['pont.solidite'], e.faits['voisins.reconcilies']]).toEqual(['partagee', 'avec-passe', 'repare', 'legere', true])
     expect([propose(e, 'lire-la-notice'), viewValue(h, e, ctx, 'train.roule')]).toEqual([false, false])
     e = play(h, e, ctx, { type: 'aller', vers: 'riviere.rive-est' })

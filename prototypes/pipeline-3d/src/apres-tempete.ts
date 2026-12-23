@@ -6,6 +6,7 @@
 // Rien n'est posé à la main dans l'état : tout passe par begin / step / play. Les grottes sont de la tranche 3 : on
 // fabrique la partie avec l'histoire ENTIÈRE ; la page continue ensuite avec sa tranche (l'état reste valable).
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
+import { CHANTIER_A_TROIS, CRANS_DU_CHANTIER } from '../../../src/adventure/histoire/chantier'
 import { issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
 import type { Contexte, Etat, Histoire } from '../../../src/adventure/noyau/types'
 
@@ -51,9 +52,23 @@ export function apresLaTempete(h: Histoire, ctx: Contexte, depart: Etat, avecPla
   return e
 }
 
+/** Le chantier à trois joué d'un trait, tous les bons morceaux dans l'ordre (`jusqu` : combien au plus). */
+export function construireATrois(h: Histoire, ctx: Contexte, depart: Etat, jusqu = CRANS_DU_CHANTIER): Etat {
+  let e = depart, poses = 0
+  const jusqua = () => { while (waiting(h, e, ctx) && !['geste', 'choix'].includes(waiting(h, e, ctx)!.pas.t)) e = step(h, e, ctx) }
+  const jouer = (moment: string) => { e = begin(h, e, ctx, { type: 'jouer', moment, branches: [] }); jusqua() }
+  for (const P of CHANTIER_A_TROIS) {
+    if (poses >= jusqu) break
+    if (e.lieu !== P.lieu) { e = begin(h, e, ctx, { type: 'aller', vers: P.lieu }); jusqua() }
+    jouer(P.plan)
+    for (const { bon } of P.etapes) if (poses < jusqu) { jouer(`chantier.${bon}`); e = step(h, e, ctx, bon); jusqua(); poses++ }
+  }
+  return e
+}
+
 /** `#firmin` (essai) : depuis le matin d'après la tempête, le vieux plan en main, la passe proposée aux deux voisins : ils
- *  sont réconciliés, Plume est sur la rive ouest. */
-export function reconcilier(h: Histoire, ctx: Contexte, depart: Etat): Etat {
+ *  sont réconciliés, Plume est sur la rive ouest. `crans` : le chantier à trois arrêté là (sans lui : tout est construit). */
+export function reconcilier(h: Histoire, ctx: Contexte, depart: Etat, crans?: number): Etat {
   let e = depart
   const jusqua = () => { while (waiting(h, e, ctx) && !['geste', 'choix'].includes(waiting(h, e, ctx)!.pas.t)) e = step(h, e, ctx) }
   e = begin(h, e, ctx, { type: 'aller', vers: 'riviere.rive-ouest' }); jusqua()
@@ -61,6 +76,7 @@ export function reconcilier(h: Histoire, ctx: Contexte, depart: Etat): Etat {
   if (!a) throw new Error('réconcilier : le moteur ne propose pas la passe')
   e = begin(h, e, ctx, a); jusqua()
   e = step(h, e, ctx, 'une-passe'); jusqua()
+  e = construireATrois(h, ctx, e, crans)
   if (!e.faits['voisins.reconcilies']) throw new Error('réconcilier : les voisins ne le sont pas')
   return e
 }

@@ -111,6 +111,7 @@ for (const [m, debut] of Object.entries(PONT_TROIS_VOIES.MORCEAUX).slice(0, 3)) 
 garder('pont-grenier-3-morceaux', 'pont.html', e, { ici: 'riviere.grenier', morceaux: 3, pret: true }, { ou: 'grenier' })
 const apres = apresLaTempete(AVENTURE, c, p0, true, PONT_TROIS_VOIES.MORCEAUX)
 garder('pont-apres-tempete', 'pont.html#apres-tempete=plan', aller(H, apres, 'riviere.rive-ouest'), { ici: 'riviere.rive-ouest', pret: true }, { ou: 'rive' })
+garder('pont-chantier-3', 'pont.html', reconcilier(H, c, apres, 3), { chantierATrois: 3, reconcilies: true, pret: true }, { ou: 'rive' })
 garder('pont-reconcilies', 'pont.html', reconcilier(H, c, apres), { reconcilies: true, pret: true }, { ou: 'rive' })
 
 // La rive est : à la halte, le soir (le baromètre), à la lisière.
