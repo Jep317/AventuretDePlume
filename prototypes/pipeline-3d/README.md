@@ -2244,6 +2244,8 @@ choisir-qui-conduit, larguer-l-amarre) et l'arrivée de la crique du lot RM (ver
   les planches quand le bateau est plus bas) et le bateau part.
 - La crique : le débarcadère va jusqu'au sable sec à marée haute (`LX`), `solPlage` connaît ses planches ; le robot échoue si
   Plume a les pieds sous l'eau.
+- Le bouton qui valide un geste est grand, à côté de ce qu'on règle, et bat dès que l'enfant a changé quelque chose, juste ou
+  non (Jérémie, 24/12 : « un peu discret le bouton »).
 
 Lien d'essai d'une page seule : la poser dans `apercus/prologue/` (`bateau-essai.html`), jamais dans `apercus/`. C'est là que
 sont les mascottes, les voix et le vestiaire ; ailleurs, la page s'arrête dès que l'enfant joue une autre mascotte que Plume
