@@ -42,7 +42,7 @@ const lesImages = () => (images ??= {
 })
 
 /** Un rond : où il va (`vers`), le point du chemin (monde), un second point plus loin dans le même sens (la flèche). */
-interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; x: number; y: number }
+interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; sinon?: { lieu: Vector3; loin: Vector3 | null }; x: number; y: number }
 
 export class Reperes {
   readonly groupe = new Group()
@@ -55,8 +55,9 @@ export class Reperes {
   caches: () => boolean = () => false
 
   /** `lieu` : le point du chemin dans le monde ; `loin` : plus avant sur ce chemin ; `regle` : la place est réglée à la main
-   *  (`rond` du fichier de lieu), on ne l'écarte que de la pause elle-même, pas de tout le coin. */
-  poser(vers: string, lieu: () => Vector3, loin: Vector3 | null, regle = false): void {
+   *  (`rond` du fichier de lieu), on ne l'écarte que de la pause elle-même, pas de tout le coin ; `sinon` : l'autre place, quand la sacoche couvre la
+   *  première. */
+  poser(vers: string, lieu: () => Vector3, loin: Vector3 | null, regle = false, sinon?: Repere['sinon']): void {
     const { rond, fleche, onde } = lesImages()
     const s = (map: CanvasTexture, ordre: number) => {
       const x = new Sprite(new SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, opacity: 0 }))
@@ -64,7 +65,7 @@ export class Reperes {
       x.frustumCulled = false
       return x
     }
-    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), regle, x: NaN, y: NaN }
+    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), regle, sinon, x: NaN, y: NaN }
     r.o.visible = false
     r.o.add(r.onde, r.rond, r.fleche)
     this.groupe.add(r.o)
@@ -101,8 +102,14 @@ export class Reperes {
     // La bulle de celui qui parle ne couvre pas un rond : il descend juste dessous.
     const b = document.querySelector<HTMLElement>('#bulle'), bulle = b && !b.hidden ? b.getBoundingClientRect() : null
     const oeil = new Vector3(), bas = Math.max(BORD, hautDesBoutons() + RAYON_DOIGT + 4)
+    const sac = document.querySelector<HTMLElement>('#sacoche'), lettres = sac && !sac.hidden ? sac.getBoundingClientRect() : null
+    const couvert = (v: Vector3) => {
+      const q = v.clone().project(camera), x = ((q.x + 1) / 2) * L, y = ((1 - q.y) / 2) * l
+      return !!lettres?.width && x > lettres.left - RAYON_DOIGT && x < lettres.right + RAYON_DOIGT && y > lettres.top - RAYON_DOIGT && y < lettres.bottom + RAYON_DOIGT
+    }
     const points = this.liste.map((r) => {
-      const p = r.lieu(), q = p.clone().project(camera)
+      const autre = r.sinon && couvert(r.lieu()) ? r.sinon : null, loin = autre ? autre.loin : r.loin
+      const p = autre ? autre.lieu : r.lieu(), q = p.clone().project(camera)
       oeil.copy(p).applyMatrix4(camera.matrixWorldInverse)
       const devant = oeil.z < -camera.near
       // Derrière l'œil : du côté où il est, à mi-hauteur.
@@ -115,7 +122,7 @@ export class Reperes {
       const dy = Math.abs(s.y - (l - PAUSE.coin)), libre = PAUSE.rayon + RAYON_DOIGT + 3
       if (r.regle && s.x > L / 2) { if (dy < libre) s.x = Math.min(s.x, L - PAUSE.coin - Math.sqrt(libre * libre - dy * dy)) } else if ((s.x > L - 100 || s.x < COIN) && s.y > l - 100) s.y = l - 100
       if (Math.hypot(s.x - x, s.y - y) > 60 || !devant) s.a = Math.atan2(y - s.y, x - s.x)               // hors du cadre : vers le bord
-      else if (r.loin) { const f = r.loin.clone().project(camera); s.a = Math.atan2((-(f.y - q.y) / 2) * l, ((f.x - q.x) / 2) * L) }
+      else if (loin) { const f = loin.clone().project(camera); s.a = Math.atan2((-(f.y - q.y) / 2) * l, ((f.x - q.x) / 2) * L) }
       else s.a = Math.atan2(y - l / 2, x - L / 2)                                                       // vers l'extérieur de l'image
       return s
     })

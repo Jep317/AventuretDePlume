@@ -36,7 +36,11 @@ export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; ch
   /** Un chemin que son `vers` ne dit pas (l'entrée des grottes, la passerelle) : il a son rond doré. */
   repere?: boolean
   /** Où poser son rond doré [x, y, z], quand sa porte est derrière autre chose (un panneau à lire) ; sinon : sur elle. */
-  rond?: [number, number, number] }
+  rond?: [number, number, number]
+  /** La flèche de ce rond montre le bas (au-dessus d'une porte), au lieu de suivre le chemin. */
+  versLeBas?: boolean
+  /** Où va ce rond quand les lettres de la sacoche le couvrent (au téléphone) ; sa flèche suit alors le chemin. */
+  rondSinon?: [number, number, number] }
 
 /** Est-ce une façon de SE DÉPLACER (un lieu des fiches, « aller:… », « chemin:… », le train) ? Pas « dormir » : la porte de
  *  l'auberge finit la journée, elle ne mène nulle part. */
@@ -439,7 +443,9 @@ export class Navigation {
           const f = ch?.length ? sol(ch[ch.length - 1]) : null, a = ch && ch.length > 1 ? sol(ch[ch.length - 2]) : null
           const sens = f && a ? f.clone().sub(a) : p.clone().sub(new Vector3(lieu.plume[0], 0, lieu.plume[1])).setY(0)
           const rond = t.rond && this.groupe.localToWorld(new Vector3(...t.rond))
-          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, sens.length() ? (rond ?? p).clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null, !!rond)
+          const avant = (q: Vector3) => (sens.length() ? q.clone().add(this.groupe.localToWorld(sens.clone().normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null)
+          const sinon = t.rondSinon && this.groupe.localToWorld(new Vector3(...t.rondSinon))
+          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, rond && t.versLeBas ? rond.clone().setY(rond.y - 0.4) : avant(rond ?? p), !!rond, sinon && { lieu: sinon, loin: avant(sinon) })
         }
       }
     }
