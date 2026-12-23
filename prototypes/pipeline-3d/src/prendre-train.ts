@@ -4,7 +4,7 @@
 // (les gares qu'elle sait montrer ensuite ; aux autres le train fait une escale) et l'état du pont.
 import type { Gare } from '../../../src/adventure/histoire/train'
 
-export type PontVu = 'emporte' | 'repare' | 'pietons' | 'sans'
+export type PontVu = 'emporte' | 'repare' | 'pietons' | 'au-barrage' | 'sans'
 export interface Voyage { depuis: Gare; ouvertes: Gare[]; descendre: Gare[]; pont: PontVu; vite?: boolean; muet?: boolean }
 
 export const BOUTON_TRAIN = '🚂 Prendre le petit train'

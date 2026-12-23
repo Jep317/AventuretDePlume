@@ -186,7 +186,7 @@ export async function monterPonton(R: Rendu, res: Ressources, png: (c: string) =
   let avant = 0
   const m: MondePonton = {
     T, groupe, poses, hauteur: h, places, niveau: EAU_HAUTE, bateauPose: false, panneau, horloge, aiguilles,
-    cachables: [M('quai').racine], eaux: [nappe], agite: 0, farces,
+    cachables: ['quai', 'maison.a', 'maison.b', 'maison.c'].map((id) => M(id).racine), eaux: [nappe], agite: 0, farces,
     image(t) {
       farces.image(t, Math.max(0, Math.min(0.2, t - avant)))
       avant = t

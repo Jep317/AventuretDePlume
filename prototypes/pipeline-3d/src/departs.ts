@@ -10,7 +10,7 @@ import { upToTranche } from '../../../src/adventure/noyau/tranche'
 import type { Contexte, Etat, Histoire } from '../../../src/adventure/noyau/types'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
-import { apresLaTempete } from './apres-tempete'
+import { apresLaTempete, reconcilier } from './apres-tempete'
 import { partieDeLaHaut } from './montagne-partie'
 import { auDernierGeste, cheminVers, filer, H as TOUT, ctx, jouerMoment, partieDeNuit } from './nuit-partie'
 import { depart as versLaRiveEst } from './rive-est-depart'
@@ -101,6 +101,7 @@ export const DEPARTS: Record<string, Depart> = {
   grenier: { page: 'pont.html', titre: 'Le plan déchiré', etat: () => poser(RIVIERE, faire(RIVIERE, aller(RIVIERE, apresLaDispute(), 'riviere.grenier'), 'au-grenier')), plus: { ou: 'grenier' }, fini: joues('plan-recolle') },
   radeau: { page: 'pont.html', titre: 'Le radeau des écureuils', etat: () => poser(RIVIERE, faire(RIVIERE, aller(RIVIERE, apresLaDispute(), 'riviere.berge-aux-saules'), 'berge-aux-saules')), plus: { ou: 'C' } },
   passe: { page: 'pont.html#apres-tempete=plan', titre: 'Le vieux plan', etat: () => leLendemain(true), plus: { ou: 'rive' }, fini: joues('proposer-la-passe') },
+  'chantier-a-trois': { page: 'pont.html#apres-tempete=plan', titre: 'Le chantier à trois', etat: () => aller(RIVIERE, reconcilier(AVENTURE, c, leLendemain(true), 0), 'riviere.hutte'), plus: { ou: 'rive' }, fini: joues('pont-partage') },
   'deux-mots': { page: 'pont.html#apres-tempete', titre: 'Les deux mots', etat: () => leLendemain(false), plus: { ou: 'rive' }, fini: joues('les-deux-mots') },
   barometre: {
     page: 'rive-est.html#arrivee=pont', titre: 'Le baromètre',

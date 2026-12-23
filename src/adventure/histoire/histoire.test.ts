@@ -8,6 +8,7 @@ import { verify, type Jeu } from '../noyau/verificateur'
 import { casesOf, expectedCase, issueAt, type Geste } from '../noyau/gestes'
 import { sceneOf, screenProblems } from '../noyau/scene'
 import { mayBeSpoken } from '../noyau/voix'
+import { CHANTIER_A_TROIS } from './chantier'
 import { AVENTURE } from './index'
 import { LETTRES } from './monde'
 
@@ -154,7 +155,7 @@ describe('parties types, jouées par le moteur', () => {
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('riviere.rive-ouest', 'riviere.grenier'), j('au-grenier')])
     for (const fin of ['lin', 'viere', 'se', 'rage', 'tes', 'min']) e = suivre(e, [j(`recoller.${fin}`, 'recolle')])
     expect(e.sait).toEqual(expect.arrayContaining(['passe-a-eau', 'indice.passages-sous-le-moulin']))
-    e = suivre(e, [...va('riviere.rive-ouest'), j('la-dispute'), j('proposer-la-passe', 'une-passe')])
+    e = suivre(e, [...va('riviere.rive-ouest'), j('la-dispute'), j('proposer-la-passe', 'une-passe'), ...CHANTIER_A_TROIS.flatMap((p) => [...va(p.lieu), j(p.plan), ...p.etapes.map((x) => j(`chantier.${x.bon}`, x.bon))])])
     expect([e.faits['riviere.voie'], e.faits.barrage, e.faits['voisins.reconcilies'], e.faits['pont.etat']]).toEqual(['partagee', 'avec-passe', true, 'repare'])
     expect(viewValue(h, e, ctx, 'train.roule')).toBe(false)
     e = suivre(e, [{ type: 'dormir' }])
@@ -200,7 +201,11 @@ describe('parties types, jouées par le moteur', () => {
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), avecCorde)
     expect(e.sacoche).toContain('corde')
     e = suivre(e, [...va('riviere.rive-ouest', 'riviere.berge-aux-saules'), j('berge-aux-saules')])
-    for (let i = 0; i < 4; i++) e = suivre(e, [j('poser-un-tronc', 'pose')])
+    const peut = (m: string) => listActions(h, e, ctx).some((a) => a.type === 'jouer' && a.moment === m)
+    // Le plan demande trois troncs : ni deux, ni quatre (on en reprend un).
+    for (const n of [1, 2, 3, 4]) { e = suivre(e, [j('poser-un-tronc', 'pose')]); expect(peut('attacher-avec-la-corde'), `${n} troncs`).toBe(n === 3) }
+    expect(peut('poser-un-tronc')).toBe(false)
+    e = suivre(e, [j('reprendre-un-tronc', 'repris')])
     expect(listActions(h, e, ctx).some((a) => a.type === 'jouer' && a.moment === 'attacher-avec-des-lianes')).toBe(false)
     e = suivre(e, [j('attacher-avec-la-corde', 'serre'), j('pousser-le-radeau', 'a-l-eau'), ...va('riviere.rive-est', 'riviere.berge-aux-saules', 'riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice')])
     for (let i = 0; i < 5; i++) e = suivre(e, [j('prendre-une-planche', 'prise'), j('poser-une-planche', 'bonne')])

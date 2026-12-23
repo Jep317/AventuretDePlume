@@ -44,6 +44,7 @@ const HISTOIRE: Groupe[] = [
     E('tableau=grottes-jeu&seulement&carrefour&sans-annexes', 'Les plaques du carrefour', 'Lire les deux plaques et choisir la sortie.', 'galerie'),
     E('tableau=bateau&seulement&sans-annexes', 'L’horloge des marées', 'Lire l’heure du départ, régler l’horloge et larguer l’amarre.', 'bateau'),
     D('passe', 'Toucher Augustin ou Firmin et leur montrer le vieux plan pour les réconcilier.', 'reconciliation'),
+    D('chantier-a-trois', 'Lire le plan de Firmin, puis celui d’Augustin, et toucher les bons morceaux dans l’ordre.', 'passe'),
     D('deux-mots', 'Toucher Augustin ou Firmin, le lendemain de la tempête, et lire leurs deux mots.', 'reconciliation'),
     E('tableau=pont&seulement&firmin&sans-annexes', 'Le dos de Firmin', 'Traverser la rivière sur le dos du castor.', 'passe'),
   ] },

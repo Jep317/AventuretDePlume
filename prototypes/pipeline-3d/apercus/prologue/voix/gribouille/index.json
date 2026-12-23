@@ -6151,10 +6151,10 @@
   "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
   "fichier": "754e531a.mp3",
   "sim": 1.0,
-  "entendu": "l'auberge est au fond de la place juste à côté du théâtre.  Touche sa porte !",
-  "duree": 4.02,
-  "exag": 0.59,
-  "cfg": 0.45,
+  "entendu": "l'auberge est au fond de la place.  Juste à côté du théâtre, touche sa porte.",
+  "duree": 3.77,
+  "exag": 0.38,
+  "cfg": 0.5,
   "emotion": null
  },
  "c179a972": {
