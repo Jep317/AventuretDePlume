@@ -19,6 +19,7 @@
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont ; défaut A), #muet, #vite (temps courts, pour le robot).
 // Les répliques, étiquettes et récits viennent des fiches (PROPOSÉS, à relire) ; ce qui manque est « à écrire ».
 import './andika'
+import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { DELAIS, relancer } from './relance'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -31,7 +32,7 @@ import { planNuit, portrait, type AideDuPlan } from './plan-nuit'
 import TEXTES from '../scene/qg.textes.json'
 import { auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
 import type { Scene } from './pilote'
-import { signalerAgi } from './passer'
+import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Voix } from './voix'
 import { attendreLieu, plusAttendre, selonLeHeros } from './attente'
 import plumeBarrage from './attente/barrage-nuit.webp'
@@ -225,6 +226,7 @@ async function dire(qui: string, texte: string, consigne = false): Promise<void>
   $('#qui').textContent = nomDe(qui) + ' : '
   $('#dit').textContent = texte
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, consigne)) { $('#bulle').hidden = true; return }      // l'enfant est passé à la suite
   scene?.parle?.(MODELE[qui] ?? qui)
   await voix.dire(qui, texte, { consigne })
   await attendre(0.3)
@@ -242,6 +244,7 @@ async function temps(montre: string): Promise<void> {
   $('#recit').hidden = true
 }
 const phrase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/\s*;\s*/g, '. ').replace(/[.!…]?$/, (m) => m || '.')
+preterOuverture(() => !$('#choix').hidden)
 function choisir(options: { id: string; bouton: string }[]): Promise<string> {
   return new Promise((ok) => {
     // Une nouvelle de Margot est à l'écran : les boutons viennent dessous (on choisit en la relisant).
@@ -257,12 +260,13 @@ function choisir(options: { id: string; bouton: string }[]): Promise<string> {
       boite.append(b)
     }
     boite.hidden = false
+    donnerLaMain()
   })
 }
 
 /** Joue ce que le moteur déroule tout seul, jusqu'à ce qu'il attende l'enfant (un geste, un choix) ou plus rien. */
-/** Après ce pas, le moteur attend-il l'enfant (un geste, un choix) ? La réplique se dit alors pendant qu'il a la main. */
-const laMain = () => { const t = waiting(H, step(H, etat, ctx), ctx)?.pas.t; return t === 'geste' || t === 'choix' }
+/** Plus que des paroles avant que le moteur attende l'enfant ? Elles se disent pendant qu'il a la main (src/la-main.ts). */
+const laMain = () => mainApres(H, etat, ctx)
 async function derouler(): Promise<void> {
   // Le moteur a pu changer de lieu sur le pas d'avant (un choix, un geste) : le montrer d'abord.
   if (pageDe(etat.lieu) && etat.lieu !== lieuMontre) await montrerLieu(etat.lieu)

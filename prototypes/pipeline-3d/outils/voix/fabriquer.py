@@ -2,7 +2,7 @@
 #   python3 outils/voix/extraire.py /tmp/lignes.json   (répliques des histoires ; puis compléter, voir README « Les voix »)
 #   HF_HUB_DISABLE_XET=1 python outils/voix/fabriquer.py lignes.json outils/voix/references apercus/prologue/voix outils/voix/reglages.json
 # Fabrique une réplique par fichier (Chatterbox), contrôlée par transcription (Whisper small) ; reprend où il s'est arrêté.
-import sys, json, os, re, time, subprocess, unicodedata, difflib, random
+import sys, json, os, re, time, subprocess, unicodedata, difflib, random, gc, ctypes, glob, shutil
 import numpy as np, torch, torchaudio as ta
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 from faster_whisper import WhisperModel
@@ -19,13 +19,16 @@ def reglage(qui, l):
     ex = (l.get('exag') or v['exag']) + v.get('exag_plus', 0)
     return round(min(v.get('exag_maxi', 1), max(v.get('exag_mini', 0), ex)), 2), v.get('cfg_fixe') or l.get('cfg') or v['cfg']
 def reference(nom): return next(p for p in (f'{REF}/{nom}.wav', f'{REF}/{nom}.flac') if os.path.exists(p))
+PRETS = {}   # (qui, exagération) -> référence déjà analysée : elle ne se recalcule pas à chaque réplique
 def preparer(qui, ex):
     # L'intonation vient de la référence du personnage ; le timbre, d'une autre référence si le réglage en nomme une.
+    if (qui, ex) in PRETS: tts.conds = PRETS[qui, ex]; return
     tts.prepare_conditionals(reference(qui), exaggeration=ex)
     nom = VOIX[qui].get('timbre')
     if nom:
         son, sr = ta.load(reference(nom)); son = ta.functional.resample(son, sr, tts.sr)[0, :10 * tts.sr].numpy()
         tts.conds.gen = tts.s3gen.embed_ref(son, tts.sr, device='cpu')
+    PRETS[qui, ex] = tts.conds
 def couper_queue(wav):
     # Chatterbox ajoute parfois un petit bruit après la phrase : un éclat de 0,2 s au plus, après 0,35 s de silence.
     n = tts.sr // 20; x = wav.squeeze(0)
@@ -46,13 +49,47 @@ def norm(t):
     t = unicodedata.normalize('NFD', t.lower()); t = ''.join(c for c in t if unicodedata.category(c) != 'Mn')
     return re.sub(r"[^a-z0-9 ]", ' ', t.replace('’', ' ').replace("'", ' ')).split()
 def pourtts(t): return t.replace('’', "'").replace('…', '...').replace('«', '').replace('»', '').strip()
+# OUVRIERS=4 : quatre répliques à la fois, un cœur chacune. La machine à parler n'est chargée qu'une fois (les ouvriers la
+# partagent : fork) ; chacun écrit dans <dossier>-0, <dossier>-1…, à réunir ensuite. Ils se servent dans la même liste.
+# Un ouvrier grossit peu à peu : il s'arrête après 25 répliques et un neuf prend sa place, comme s'il est tué faute de mémoire.
+N = int(os.environ.get('OUVRIERS', '1')); moi = 0; PRISES = f'{OUT}-prises'; RELAIS = 25
+if N > 1: torch.set_num_threads(1)   # avant tout calcul : un fork après un calcul à plusieurs fils se bloque
+tts = ChatterboxMultilingualTTS.from_pretrained(device='cpu')
+def prendre(k):
+    # Une réplique va à un seul ouvrier : le premier qui crée son jeton.
+    try: os.close(os.open(os.path.join(PRISES, k), os.O_CREAT | os.O_EXCL)); return True
+    except FileExistsError: return False
+if N > 1:
+    shutil.rmtree(PRISES, ignore_errors=True); os.makedirs(PRISES)
+    for f in glob.glob(f'{OUT}-[0-9]/index.json'):   # reprise : ce qui est déjà fait, par n'importe quel ouvrier
+        for k in json.load(open(f)): prendre(k)
+    enfants, tues = {}, 0; a_lancer = list(range(N))
+    while a_lancer or enfants:
+        while a_lancer:
+            moi = a_lancer.pop(); pid = os.fork()
+            if not pid: break
+            enfants[pid] = moi
+        else:
+            pid, etat = os.wait(); qui = enfants.pop(pid)
+            if etat: tues += os.waitstatus_to_exitcode(etat) != 3
+            if etat and tues < 20: a_lancer.append(qui)
+            continue
+        break
+    else:
+        print(f'TOUS FINIS, {tues} ouvrier(s) remplacé(s) après un arrêt', flush=True); sys.exit(bool(tues))   # tués : relancer refait leur dernière réplique
+    OUT = f'{OUT}-{moi}'; os.makedirs(OUT, exist_ok=True)
 man_p = os.path.join(OUT, 'index.json')
 man = json.load(open(man_p)) if os.path.exists(man_p) else {}
-tts = ChatterboxMultilingualTTS.from_pretrained(device='cpu')
-asr = WhisperModel('small', device='cpu', compute_type='int8')
+asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=1 if N > 1 else 0)
 lignes = json.load(open(LIGNES))   # `dit` : écriture que la machine prononce mieux (« Grrr », « Bzzt ») ; la clé reste celle de `texte`
+libc = ctypes.CDLL('libc.so.6')
 for i, l in enumerate(lignes):
     qui, texte = l['qui'], l['texte']; k = cle(qui, texte)
+    if N > 1:
+        if RELAIS == 0: sys.exit(3)
+        if not prendre(k): continue
+        RELAIS -= 1
+    gc.collect(); libc.malloc_trim(0)   # rend la mémoire de la réplique d'avant : sinon un ouvrier grossit jusqu'à être arrêté
     ex, cfg = reglage(qui, l)
     deja = man.get(k)
     refaire = float(os.environ.get('REFAIRE_SOUS', '0'))  # 2e passe : refait les répliques douteuses, garde la meilleure
