@@ -43,7 +43,7 @@
   },
   {
    "vers": "village.boulangerie",
-   "rond": [5.75, 0, 0.08],
+   "rond": [4.4, 0, -2.4],
    "chemin": [
     [
      1.4,
@@ -107,6 +107,7 @@
   },
   {
    "vers": "riviere.rive-ouest",
+   "rond": [5.75, 0, 0.08],
    "chemin": [
     [
      1.8,
