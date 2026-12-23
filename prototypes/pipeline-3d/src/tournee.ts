@@ -77,6 +77,7 @@ import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
 import { BONNE_CLE, monterChambre, type ChambreHorloge } from './horloge-chambre'
 import { finDeJournee } from './fin-journee'
 import { choisirImage, lireGazette } from './gazette'
+import { BOUTON_JOURNAL, BOUTON_MOULIN, ON_Y_VA, OU_SONT_ILS, REMARQUE } from './matin-place.textes'
 import imagePont from './attente/gazette-pont.webp'
 import imagePhare from './attente/gazette-phare.webp'
 import imageLaPoste from './attente/gazette-poste.webp'
@@ -2342,6 +2343,14 @@ function devant(o: { racine: Object3D } | undefined, recul = 0.45, depuis?: Vect
   if (d.length() < 0.01) d.set(0, 0, 1)
   return new Vector3(c.x, 0, c.z).add(d.normalize().multiplyScalar(recul))
 }
+/** Les passages du lieu à reprendre à l'envers quand Plume part d'auprès d'un objet (`acces` du lieu), sauf vers lui-même. */
+function quitter(nom?: string): Vector3[] {
+  const la = plume.racine.position.clone().setY(0)
+  return Object.entries(ici.acces ?? {}).filter(([o]) => o !== nom).flatMap(([o, pts]) => {
+    const r = decor!.objet(o)?.racine
+    return r && new Box3().setFromObject(r).getCenter(new Vector3()).setY(0).distanceTo(la) < 1.6 ? pts.map(([x, z]) => new Vector3(x, 0, z)).reverse() : []
+  })
+}
 /** Plume va devant une chose touchée (le premier objet d'une chose touchable), en petits sauts. */
 async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
   const nom = t.objets?.[0]?.split('#')[0]
@@ -2352,10 +2361,7 @@ async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
   const sol = ([x, z]: [number, number]) => new Vector3(x, 0, z)
   // Les passages du lieu (un portillon) : pour aller à l'objet, et pour repartir d'auprès d'un autre objet.
   const aller = (nom && ici.acces?.[nom]?.map(sol)) || []
-  const retour = Object.entries(ici.acces ?? {}).filter(([o]) => o !== nom).flatMap(([o, pts]) => {
-    const r = decor!.objet(o)?.racine
-    return r && new Box3().setFromObject(r).getCenter(new Vector3()).setY(0).distanceTo(depart0) < 1.6 ? pts.map(sol).reverse() : []
-  })
+  const retour = quitter(nom)
   // Une place « plume » que l'atelier a déclarée sur l'objet (devant la fenêtre de la boulangerie) : Plume s'y tient,
   // au sol, tournée comme la place le dit. Sans elle, devant le centre de l'objet : sur une façade, ce centre est dans
   // la maison, et Plume entrait dans la vitrine (Jérémie, 21/12).
@@ -2435,11 +2441,12 @@ const humeurs = new Map<string, Record<string, number>>()
 /** Ce que montre un pas « temps » : quelques mises en scène connues, sinon un court temps. */
 async function temps(n: number, m: Moment, montre: string): Promise<void> {
   noter(`(temps) ${montre}`)
-  if (m.id === 'gazette-1') return allerVers(n, { vers: '', objets: ['panneau'] }, 0.6)
+  if (m.id === 'gazette-1') return allerVers(n, { vers: '', objets: ['panneau'] }, 0.8)
   if (m.id === 'des-cris-au-loin') {
     if (montre.startsWith('Margot se pose')) {
       // Elle arrive du côté du moulin, en volant, et se pose sur la margelle.
-      await margot.seposer([MARGELLE.clone().add(new Vector3(4.5, 2.2, 1.5)), MARGELLE.clone().add(new Vector3(1.6, 0.9, 0.6)), MARGELLE], 1.8)
+      // Plume vient lui parler, d'où qu'elle soit (Jérémie, 23/12 : restée au panneau, elle lui tournait le dos).
+      await Promise.all([margot.seposer([MARGELLE.clone().add(new Vector3(4.5, 2.2, 1.5)), MARGELLE.clone().add(new Vector3(1.6, 0.9, 0.6)), MARGELLE], 1.8), rejoindreMargot()])
       encore(n)
     } else {
       // Des cris au loin, qu'on ne comprend pas : une bulle sans mots ; Plume tend l'oreille.
@@ -3579,15 +3586,85 @@ async function matin(n: number, id: string): Promise<void> {
   await finDeJournee({ jour: 'tournee', etat, dire: (q, t) => voix.dire(q, t), vite: VITE > 1, muet: params.has('muet') })
   encore(n)
   await leLendemain(n)
+  await leMatin(n)
+}
+/** Le matin sur la place : Plume remarque le journal au panneau, l'enfant va le lire ou part au moulin ; puis les cris. */
+async function leMatin(n: number): Promise<void> {
   auMatin = true
+  await decorDe('village.place')
+  encore(n)
+  afficherLeJournal()
   await arriver(n, 'village.place', 'dormir')
   majDecor()
-  await laGazette(n)
+  const choix = await remarquerLeJournal(n)
+  if (choix === 'journal') await laGazette(n)
   const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && x.moment === 'des-cris-au-loin')
   if (!a) throw new Error('le moteur ne propose pas « des-cris-au-loin »')
   etat = begin(H, etat, seance.ctx, a)
   await derouler(n)
+  // Il avait déjà choisi le moulin : Plume y part, sans le redemander.
+  if (choix === 'moulin') { garder(etat, { dits: [...ditsArrivee], matin: true }); return partirAuMoulin(n, ici.touchables.find((t) => t.vers === MOULIN)!) }
   await versLeMoulin(n)
+}
+const MOULIN = 'riviere.rive-ouest'
+const JOURNAL: Touchable = { vers: 'jouer:gazette-1', objets: ['panneau'] }
+const journalALire = () => listActions(H, etat, seance.ctx).some((x) => x.type === 'jouer' && x.moment === 'gazette-1')
+/** Ce qui se touche ce matin-là : le chemin du moulin (le reste de la place attend), et le journal tant qu'il n'est pas lu. */
+function montrerLeMatin(): Promise<Touchable> {
+  const ts = [...(journalALire() ? [JOURNAL] : []), ...ici.touchables.filter((t) => t.vers === MOULIN)]
+  nav.montrer({ ...ici, touchables: ts }, new Set(ts.map((t) => t.vers)), (o) => decor!.objet(o))
+  ouvertsVus = ts.map((t) => t.vers)
+  voirTout()
+  pret = true
+  return new Promise<Touchable>((r) => (touche = r))
+}
+/** La gazette du matin, punaisée au milieu du panneau (la place « affiche » que l'atelier lui gardait). */
+let journalAffiche: Mesh | null = null
+function afficherLeJournal(): void {
+  const o = decors.get('place')!.T.meubles.get('panneau')!, e = o.fiche.etiquettes!.find((x) => x.nom === 'affiche')!
+  journalAffiche ??= poserPlaque(plaque(R.renderer, 'La gazette de Margot', 'Andika', e.largeur, e.hauteur, '#2B2B33', '#FFFDF6', 3), e)
+  o.racine.add(journalAffiche)
+}
+const DEVANT_LE_PANNEAU = [-2.6, 1.5, -1.4, -5.45, 1.05, -3.6]
+/** Plume remarque le journal neuf ; l'enfant choisit (Jérémie, 23/12 : « il faut qu'il remarque un truc et que l'enfant
+ *  choisisse d'y aller ou non ») : deux boutons écrits, ou toucher le panneau ou le chemin dans l'image. */
+async function remarquerLeJournal(n: number): Promise<'journal' | 'moulin'> {
+  if (!journalALire()) return 'moulin'
+  const c = decor!.objet('panneau')!.racine.getWorldPosition(new Vector3()), ou = plume.racine.position
+  lacet = Math.atan2(c.x - ou.x, c.z - ou.z)
+  void viePlume.jouer('sursauter')
+  // On voit ce qu'elle voit : de la place, l'arbre cache presque tout le panneau.
+  await cam.aller(DEVANT_LE_PANNEAU, 1.4, { brute: true })
+  encore(n)
+  await dire(n, REMARQUE.qui, REMARQUE.texte)
+  lacet = ici.plume[2]
+  await cam.aller(planLarge(), 1)
+  encore(n)
+  const touche0 = montrerLeMatin()
+  void montrerBoutons([{ id: JOURNAL.vers, texte: BOUTON_JOURNAL }, { id: MOULIN, texte: BOUTON_MOULIN }]).then((id) => { if (id) touche?.({ vers: id }) })
+  relancer(touche0, DELAIS.map((apres) => ({ apres, dire: () => suspendre(dire(n, OU_SONT_ILS.qui, OU_SONT_ILS.texte, true)) })), () => !!voix.parle)
+  voix.libre(dire(n, ON_Y_VA.qui, ON_Y_VA.texte, true))
+  const t = await touche0
+  finirLeChoix()
+  encore(n)
+  noter(`touché : ${t.vers}`)
+  return t.vers === MOULIN ? 'moulin' : 'journal'
+}
+/** Un choix est fait : plus rien ne se touche, la parole en cours s'arrête. */
+function finirLeChoix(): void {
+  pret = false
+  touche = null
+  cacherBoutons()
+  nav.cacher()
+  voix.couper()
+  bulle(null)
+}
+/** Où Plume parle à Margot posée sur la fontaine : devant son bec, de profil pour nous. */
+const PRES_DE_MARGOT = new Vector3(-0.6, 0, 0.25)
+async function rejoindreMargot(): Promise<void> {
+  const ou = plume.racine.position.clone().setY(0)
+  if (ou.distanceTo(PRES_DE_MARGOT) > 0.1) await sautiller(jalonner([ou, ...quitter(), PRES_DE_MARGOT], 0.45))
+  lacet = Math.atan2(MARGELLE.x - PRES_DE_MARGOT.x, MARGELLE.z - PRES_DE_MARGOT.z)
 }
 /** La première gazette de Margot, au panneau de la place : Plume va la lire, l'enfant répond en touchant une image. */
 async function laGazette(n: number): Promise<void> {
@@ -3613,15 +3690,18 @@ const lireLaGazette = (texte: string) => lireGazette({ texte, lireAvec: (t) => v
 /** Ce matin-là, une fois les cris entendus : Plume part au moulin (c'est aussi là qu'une partie reprend). */
 async function versLeMoulin(n: number): Promise<void> {
   garder(etat, { dits: [...ditsArrivee], matin: true })
-  // Ce matin, on ne va qu'au moulin (le reste de la place attend : on y reviendra).
-  const vers = 'riviere.rive-ouest'
-  const ts = ici.touchables.filter((t) => t.vers === vers)
-  nav.montrer({ ...ici, touchables: ts }, new Set([vers]), (o) => decor!.objet(o))
-  ouvertsVus = [vers]
-  voirTout()
-  pret = true
-  const t = await new Promise<Touchable>((r) => (touche = r))
-  noter(`touché : ${t.vers}`)
+  // (Le journal pas encore lu, en reprenant une partie : on peut toujours y aller.)
+  for (;;) {
+    const t = await montrerLeMatin()
+    noter(`touché : ${t.vers}`)
+    if (t.vers === MOULIN) return partirAuMoulin(n, t)
+    finirLeChoix()
+    await laGazette(n)
+    garder(etat, { dits: [...ditsArrivee], matin: true })
+  }
+}
+async function partirAuMoulin(n: number, t: Touchable): Promise<void> {
+  const vers = MOULIN
   margot.effacer()
   await partir(n, t)
   // (Le pont est dans la tranche suivante : sa page le joue ; ici, le moteur du village s'arrête au départ.)
@@ -3663,6 +3743,15 @@ function tourneeFaite(ctx: Seance['ctx'], finie: boolean): Etat {
   return commence('fin-du-prologue')
 }
 
+/** `#matin` : le matin qui suit la tournée, sur la place (un essai) : la fin du prologue menée tout droit, la nuit passée. */
+function nuitPassee(ctx: Seance['ctx']): Etat {
+  let e = tourneeFaite(ctx, true)
+  for (let w = waiting(H, e, ctx); w; w = waiting(H, e, ctx)) e = w.pas.t === 'geste' || w.pas.t === 'choix' ? step(H, e, ctx, w.reponses[0]) : step(H, e, ctx)
+  if (e.lieu !== 'village.place') e = play(H, e, ctx, { type: 'aller', vers: 'village.place' })
+  while (e.moment !== 'matin') e = play(H, e, ctx, { type: 'dormir' })
+  return e
+}
+
 async function commencer(choix = false, reprise: Point | null = null): Promise<void> {
   const n = ++partie
   voix.couper()
@@ -3679,7 +3768,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   const annexe = !choix && (params.has('annexe') || APRES)
   // `#horloge` : à la poste, devant l'horloge à oiseau, avant la tournée.
   const direct = !choix && !annexe && !reprise && params.has('horloge')
-  seance = COURRIER ? s0 : params.has('livrer') ? { ...s0, etat: mener(s0.ctx, A_LIVRER) } : choix || annexe ? { ...s0, etat: tourneeFaite(s0.ctx, choix) } : lieu || direct ? jumpTo(stock, s0, 7, lieu ?? 'village.poste') : jumpToMoment(stock, s0, 7, 'fin-du-tri', 200000)
+  seance = COURRIER ? s0 : params.has('matin') ? { ...s0, etat: nuitPassee(s0.ctx) } : params.has('livrer') ? { ...s0, etat: mener(s0.ctx, A_LIVRER) } : choix || annexe ? { ...s0, etat: tourneeFaite(s0.ctx, choix) } : lieu || direct ? jumpTo(stock, s0, 7, lieu ?? 'village.poste') : jumpToMoment(stock, s0, 7, 'fin-du-tri', 200000)
   if (COURRIER) {
     const graine = 7
     seance = { ...s0, ctx: { ...s0.ctx, arrivages: MOTS_CHOISIS ?? courrierPour(sauvegardeDuJeu(), graine), dictables: dictablesPour(sauvegardeDuJeu(), graine, !!MOTS_CHOISIS) }, etat: newGame(H, s0.ctx.compagnon, graine) }
@@ -3743,6 +3832,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   document.querySelectorAll('.billet').forEach((x) => x.remove())
   document.body.classList.remove('en-boutique')
   auMatin = false
+  journalAffiche?.removeFromParent()
   essaye = false
   retourLucie?.()
   flotte?.b.removeFromParent()
@@ -3768,9 +3858,15 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   try {
     if (repris && reprise!.plus.matin === true) {
       await porterCasquette()
+      await decorDe(etat.lieu)
+      encore(n)
+      afficherLeJournal()
       await arriver(n, etat.lieu, null)
       majDecor()
       await versLeMoulin(n)
+    } else if (!repris && params.has('matin')) {
+      await porterCasquette()
+      await leMatin(n)
     } else await promenade(n, null)
   } catch (e) {
     if (!(e instanceof Abandon)) throw e
@@ -3997,6 +4093,8 @@ window.tournee = {
     return { ou, vu, x: r.left + ((q.x + 1) / 2) * r.width, y: r.top + ((1 - q.y) / 2) * r.height, dedans: Math.abs(q.x) < 1 && Math.abs(q.y) < 1 && q.z < 1 }
   }),
   lettre: (l: string) => { const b = document.querySelector<HTMLElement>(`#sacoche [data-lettre="${l}"]`); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
+  /** Vers où Plume est tournée, en ce moment (radians, 0 : vers nous). */
+  lacet: () => plume.racine.rotation.y,
   plume: () => { const p = plume.racine.position.clone().setY(0.3).project(R.camera); return { x: p.x, y: p.y } },
   vue: () => ({ ici: ici.vue, la: cam.vue() }),
   plumeSol: () => ({ x: plume.racine.position.x, y: plume.racine.position.y, z: plume.racine.position.z }),

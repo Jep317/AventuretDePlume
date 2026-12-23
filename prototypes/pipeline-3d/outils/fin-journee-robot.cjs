@@ -44,6 +44,10 @@ async function passerLaFin(f, jour, photo = async () => {}) {
 async function lireLaGazette(f, photo = async () => {}) {
   const lu = async () => { await f.waitForSelector('.annexe.gazette', { timeout: 240000 }); await photo('gazette'); await f.click('.annexe.gazette .vert', { force: true }) }
   const image = async (id) => { await f.waitForSelector('.carte-image', { timeout: 60000 }); await photo('gazette-question'); await f.click(`[data-image="${id}"]`, { force: true }) }
+  // Plume remarque le journal ; l'enfant choisit d'aller le lire (23/12 ; l'autre choix : outils/jouer-matin.cjs).
+  await f.waitForSelector('[data-choix="jouer:gazette-1"]', { timeout: 240000 })
+  await photo('journal-remarque')
+  await f.click('[data-choix="jouer:gazette-1"]', { force: true })
   await lu()
   await image('phare')
   await lu()
