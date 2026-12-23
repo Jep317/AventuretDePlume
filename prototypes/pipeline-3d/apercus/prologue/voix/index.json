@@ -11919,9 +11919,9 @@
   "qui": "plume",
   "texte": "Et Ondine ? Son bateau passe peut-être par la mer…",
   "fichier": "8b056807.mp3",
-  "sim": 0.9,
-  "entendu": "Et, Undine, son bateau passe peut-être par la mer ?",
-  "duree": 3.23,
+  "sim": 0.86,
+  "entendu": "Et on digne, son bateau passe peut-être par la mer.",
+  "duree": 2.92,
   "exag": 0.64,
   "cfg": 0.54,
   "emotion": {
