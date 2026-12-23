@@ -15838,5 +15838,38 @@
    "force": 2,
    "nuance": "bourru, étonné puis tendre"
   }
+ },
+ "b63138de": {
+  "qui": "plume",
+  "texte": "Oh ! Il y a un journal tout neuf sur le panneau.",
+  "fichier": "b63138de.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, il y a un journal tout neuf sur le panneau.",
+  "duree": 2.93,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "cd669658": {
+  "qui": "plume",
+  "texte": "On va le lire ? Ou on part tout de suite vers le moulin, avec mes deux lettres ?",
+  "fichier": "cd669658.mp3",
+  "sim": 1.0,
+  "entendu": "On va le lire, ou on part tout de suite vers le moulin avec mes deux lettres.",
+  "duree": 3.62,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "c8273db3": {
+  "qui": "plume",
+  "texte": "Le journal est sur le panneau, à côté de la poste. Le chemin du moulin est à droite.",
+  "fichier": "c8273db3.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal est sur le panneau, à côté de la poste.  Le chemin du moulin est à droite.",
+  "duree": 4.32,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
  }
 }
