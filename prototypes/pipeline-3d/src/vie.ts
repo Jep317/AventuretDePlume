@@ -304,7 +304,7 @@ export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[
   // Le battement de la bibliothèque : quatre battements de 0,2 à 1,267 s, repris en boucle ; ailes ouvertes à 0,333 s.
   if (vol && vol.ailes > 0.001) plus.push({ nom: 'battre', t: vie.equipement ? 0.2 : vol.phase === null ? 0.333 : 0.2 + ((vol.phase * 1.5) % 1.0667), poids: vol.ailes * (vie.equipement ? 0.45 : 1) })
   // Un petit saut : les ailes s'écartent un instant pour l'équilibre (celui qui en a).
-  if (saut && saut.air > 0.001 && b.fiche.mouvements.some((m) => m.nom === 'battre')) plus.push({ nom: 'battre', t: 0.333, poids: 0.2 * saut.air * Math.sin(Math.PI * saut.u) })
+  if (saut && saut.air > 0.001 && b.fiche.mouvements.some((m) => m.nom === 'battre')) plus.push({ nom: 'battre', t: 0.333, poids: 0.2 * (vie.retenue.get('battre') ?? 1) * saut.air * Math.sin(Math.PI * saut.u) })
   b.mouvoir(o.t, vie.couches(plus), o.fond)
   if (o.fond) { /* dans l'eau : les jambes jouent le mouvement */ }
   else if (marche && marche.k > 0.001) marcher(b, marche)

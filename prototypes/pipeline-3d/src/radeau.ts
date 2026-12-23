@@ -13,6 +13,9 @@ export const ETATS_RADEAU = ['vide', 'troncs-1', 'troncs-2', 'troncs-3', 'troncs
 export type EtatRadeau = (typeof ETATS_RADEAU)[number]
 export type Attache = 'corde' | 'lianes'
 
+/** Le n-ième tronc posé va à la place 5 - n : le bord de l'eau d'abord. Plume pose depuis la berge, sans marcher sur les troncs déjà là. */
+export const placeDuRang = (n: number): number => 5 - n
+
 const RAIL_H = 0.1            // atelier/objets/_berge.py
 const TRONC_R = 0.085
 const ENFONCE = 0.07          // de combien les troncs sont dans l'eau quand il flotte
@@ -64,7 +67,7 @@ export class Radeau {
     this.attache = attache
     const i = ETATS_RADEAU.indexOf(etat)
     const n = Math.min(4, i)
-    this.troncs.forEach((t, k) => (k < n ? this.poser(t, k + 1) : this.auTas(t)))
+    this.troncs.forEach((t, k) => (k < n ? this.poser(t, placeDuRang(k + 1)) : this.auTas(t)))
     for (const [nom, a] of Object.entries(this.attaches)) a.racine.visible = i >= 5 && nom === attache
     this.poussee = 0
     this.u = etat === 'au-ponton' ? 1 : 0
