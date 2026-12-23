@@ -5,7 +5,8 @@ import { evalCondition, newGame } from '../noyau/etat'
 import { upToTranche } from '../noyau/tranche'
 import { QUI_CASE, type Contexte, type Pas } from '../noyau/types'
 import { AVENTURE } from './index'
-import { ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, RELANCES_PROLOGUE } from './prologue'
+import { LETTRES } from './monde'
+import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, RELANCES_PROLOGUE } from './prologue'
 
 /**
  * La tournée du village (fin du prologue) : répliques V1 à V19, validées provisoirement par Jérémie le 21/12
@@ -69,6 +70,16 @@ describe('tournée du village : les répliques V1 à V19', () => {
     expect(place()).toBe('G5.0.village.place')
     expect(evalCondition(H, e, ctx, moment('tournee-finie').si!)).toBe(true)
     expect(['lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-du-filet'].some((m) => e.joues[m])).toBe(false)
+  })
+  it('une lettre trouvée dit toujours où aller : une adresse sur chacune, un but pour Rosalie et le Capitaine', () => {
+    expect(Object.keys(ADRESSES_DES_LETTRES).sort()).toEqual(Object.keys(LETTRES).sort())
+    const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+    const e = { ...start(H, newGame(H, 'owl', 7), ctx), joues: { 'lettre-sous-le-banc': 1, 'lettre-des-caisses': 1 }, sait: ['indices-de-margot.lus'], enCours: null } as unknown as ReturnType<typeof newGame>
+    const but = (lieu: string, l: string) => BUTS_PROLOGUE.find((b) => b.lieu === lieu && evalCondition(H, { ...e, lieu, sacoche: [l] }, ctx, b.si))
+    for (const [l, chez] of [['lettre-recette', 'village.boulangerie'], ['lettre.l8', 'port.bout-du-quai']]) {
+      expect(but(chez, l)?.dit.cle).toBe(`V5b.${chez}`)
+      for (const lieu of ['village.place', 'village.poste', 'port.quai']) { expect(but(lieu, l)?.dit.cle, `${l} ${lieu}`).toBe(`G6.0.${lieu}`); expect(but(lieu, l)?.vers).toBe('') }
+    }
   })
   it('la tournée ne se finit pas sans la lettre du banc et celle du port', () => {
     const si = JSON.stringify(moment('tournee-finie').si)

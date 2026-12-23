@@ -189,6 +189,11 @@ export const BUTS_PROLOGUE: But[] = [
     [['village.place'], 'J’ai une lettre pour quelqu’un de la poste. Touche la poste, on y retourne !', 'village.poste'],
     [['village.rue-de-mirabou', 'village.boulangerie', 'port.quai', 'port.bout-du-quai'], 'J’ai une lettre pour quelqu’un de la poste. On retourne au village ?'],
   ]),
+  // Une lettre trouvée pour quelqu'un d'ailleurs (Rosalie, le Capitaine) : où aller se lit sur l'enveloppe (Jérémie, 23/12).
+  // Aucun chemin ne se montre : le lieu est écrit, c'est à l'enfant de le lire.
+  ...etape('G6', { un: [{ possede: 'lettre-recette' }, { possede: 'lettre.l8' }] }, CURIEUSE, [
+    [['village.place', 'village.rue-de-mirabou', 'village.poste', 'village.boulangerie', 'port.quai', 'port.bout-du-quai'], 'J’ai encore une lettre à donner. Lis l’enveloppe : c’est écrit où il faut aller.', ''],
+  ]),
   // 5. « Pas encore » : chercher ce qui reste, ou revenir voir Barnabé.
   ...etape('G5', TOURNEE_PRETE, DECIDEE, [
     [['village.place'], 'On peut encore se promener. Quand tu as fini, va voir Barnabé à la poste !', 'village.poste'],
@@ -198,6 +203,17 @@ export const BUTS_PROLOGUE: But[] = [
 
 /** Sur la place, si l'enfant hésite encore après le but redit : les choix qu'il a (Jérémie, 23/12). */
 export const CHOIX_DE_LA_PLACE: DitPrologue = { qui: 'plume', texte: 'D’ici, je peux aller à la poste, à la boulangerie, au port, ou dans la rue de Mirabou.', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G0' }
+
+/** L'enfant hésite, une lettre en main : pour quelqu'un d'ailleurs, puis pour quelqu'un d'ici (Jérémie, 23/12 : « il sait pas
+ *  du tout à qui les donner »). PROPOSÉES, à relire en jeu. */
+export const LIS_L_ENVELOPPE: DitPrologue = { qui: 'plume', texte: 'Lis l’enveloppe : c’est écrit où il faut aller.', emotion: CURIEUSE, consigne: true, cle: 'E1' }
+export const QUI_EST_QUI: DitPrologue = { qui: 'plume', texte: 'Tu cherches qui est qui ? Touche quelqu’un : il te dira son nom.', emotion: CURIEUSE, consigne: true, cle: 'E2' }
+
+/** Où habite chacun : la petite adresse sous le nom, sur l'enveloppe (Jérémie, 23/12). La voix ne la lit pas. */
+export const ADRESSES_DES_LETTRES: Record<string, string> = {
+  ...Object.fromEntries(['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5'].map((l) => [l, 'rue de Mirabou'])),
+  'lettre.l7': 'à la poste', 'lettre.l8': 'au bout du quai', 'lettre-recette': 'à la boulangerie',
+}
 
 /**
  * Les relances : dites par l'écran une fois, quand la condition tient depuis `apres` secondes pendant lesquelles

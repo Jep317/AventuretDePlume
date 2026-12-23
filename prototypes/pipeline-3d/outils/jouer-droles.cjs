@@ -1,17 +1,18 @@
 // Le robot des répliques drôles (22/12, src/drole.ts) : il ouvre la tournée construite (dist-tournee/tournee.html), va
 // dans les lieux où vivent des personnages drôles, TOUCHE chacun à l'écran (au milieu du corps) quand personne ne parle,
-// et vérifie que la bulle dit sa réplique (src/drole.textes.ts), puis la suivante au deuxième toucher.
+// et vérifie qu'au premier toucher il dit son nom (PRESENTATIONS, Jérémie, 23/12).
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-droles.cjs
 const { chromium } = require('playwright')
 const path = require('path')
+const args915 = () => process.argv.includes('--telephone')
 ;(async () => {
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-  const p = await b.newPage({ viewport: { width: 1280, height: 720 } })
+  const p = await b.newPage({ viewport: args915() ? { width: 915, height: 412 } : { width: 1280, height: 720 } })
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
   const url = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#vite=4&muet&sans-annexes&repit=0'
   const echecs = []
-  for (const [lieu, ids] of [['village.rue-de-mirabou', ['lucien', 'hector']], ['village.boulangerie', ['rosalie']]]) {
+  for (const [lieu, ids] of [['village.rue-de-mirabou', ['mila', 'milo', 'lucie', 'lucien', 'hector']], ['village.boulangerie', ['rosalie']], ['port.bout-du-quai', ['capitaine']]]) {
     await p.goto('about:blank')                 // seul le dièse change : sans cela, la page ne se recharge pas
     await p.goto(url + '&lieu=' + lieu)
     // le lieu monté, ses gens là, la nuit levée (pas besoin d'un chemin ouvert : on ne fait que toucher pour rire)
@@ -32,12 +33,15 @@ const path = require('path')
       const bulle = await p.evaluate(() => window.tournee.etat().bulle)
       const fin = await p.evaluate(() => window.tournee.etat().journal.slice(-1)[0])
       console.log(`${lieu} ${id} touché → ${bulle ?? '(rien) ; journal : ' + fin}`)
+      const nom = { capitaine: 'Capitaine Écaille' }[id] ?? id[0].toUpperCase() + id.slice(1)
+      if (bulle && !bulle.includes(nom)) echecs.push(`${lieu} ${id} : ne dit pas son nom (${bulle})`)
+      if (process.env.CAPTURES) await p.screenshot({ path: `${process.env.CAPTURES}/${id}.jpg`, type: 'jpeg', quality: 80 })
       if (!bulle) echecs.push(`${lieu} ${id} : pas de réplique`)
       await p.waitForFunction(() => !window.tournee.etat().bulle, null, { timeout: 60000, polling: 500 }).catch(() => {})
     }
   }
   await b.close()
   if (erreurs.length) console.log('ERREURS', erreurs)
-  console.log(echecs.length ? 'ÉCHECS : ' + echecs.join(' ; ') : 'OK : chaque personnage touché dit sa réplique drôle')
+  console.log(echecs.length ? 'ÉCHECS : ' + echecs.join(' ; ') : 'OK : chaque personnage touché dit son nom')
   process.exit(echecs.length || erreurs.length ? 1 : 0)
 })()
