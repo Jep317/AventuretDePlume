@@ -2059,6 +2059,9 @@ function majMotDoux(): void {
 
 // ─── Voir de près en longeant le lieu (la rue : lire les noms des boîtes aux lettres) ──────────────────────────
 let presX: number | null = null
+// De près devant les boîtes, pas de rond doré (Jérémie, 23/12) : il se posait sous la flèche ◀ de la rue. « Voir toute la
+// rue » ramène au plan large, où il revient.
+nav.reperes.caches = () => presX !== null || lue !== null
 /** « Voir toute la rue » touché : le plan large reste jusqu'à une flèche, une autre lettre ou un autre lieu. */
 let largeVoulu = false
 function longer(x: number): void {
