@@ -4675,3 +4675,15 @@ Jérémie, au radeau : « Animation super lente ». Un tronc prenait 19 à 22 s,
 - Encore accroupi, on ne marche pas (les genoux entrent dans le ventre) : un saut à ras de terre.
 - Banc : `scene/porter-tronc.json` (Pistache). Il n'est pas « propre », ni avant ni après : en prenant un objet posé par terre, les mains
   restent courtes et la tête touche le tronc un court instant. À reprendre à part, comme `porter-planche`.
+
+## Le volet de la boulangerie, la nuit de la tempête (23/12)
+
+Jérémie : « Le volet n'est pas en haut. Pas cohérent. […] Le héron doit être utile », « rester appuyé n'est pas clair ».
+- Le volet qui claque est à l'étage (`volet.e0d`), les autres sont fermés, les lampes soufflées. Deux touchers, plus d'appui
+  long : le volet (Hector déplie son cou et le ferme), puis le crochet du mur (Plume y met la corde ; Hector ne peut pas lâcher).
+- Règle : la boulangerie a besoin d'« en-haut » (Hector) et de trois paires de mains. Sans lui, Plume saute, c'est trop haut,
+  et la nouvelle suivante de Margot dit que le volet va tomber : on peut encore changer l'équipe.
+- Moteur : un pas `geste` accepte `si`, et une veille peut enchaîner plusieurs gestes (`nuit.ts`, `veiller` dans `nuit-partie.ts`).
+- Le long cou : l'os `head` est porté au volet après `vivre()`, un tube dessine le cou entre le buste et la tête. Propre à la scène.
+- Leçon : quand un mot à lire dit une chose (« tout en haut »), l'image et le geste doivent la montrer, et le personnage que
+  le mot désigne doit être celui sans qui rien ne se fait.
