@@ -5839,5 +5839,34 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "ed201d71": {
+  "qui": "roussette",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "ed201d71.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 2.14,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7b3050df": {
+  "qui": "barnabe",
+  "texte": "Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Roussette.",
+  "fichier": "7b3050df.mp3",
+  "sim": 0.95,
+  "entendu": "Toutes les lettres, toutes, mff. Même moi, j'en oubliais toujours une. Bravo Roussette !",
+  "duree": 5.98,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, étonné puis tendre"
+  }
  }
 }

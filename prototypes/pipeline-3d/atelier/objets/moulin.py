@@ -3,7 +3,7 @@
 # Enseigne à pictogramme de roue (aucun texte). Origine au pied du milieu de la façade.
 import numpy as np
 
-from fabrique.base import Bo, Cy, V, Rz
+from fabrique.base import Bo, Cy, Prisme, V, Rz
 from fabrique.ouvrage import Objet
 from objets._village import facade
 from objets.pont import pierres
@@ -26,7 +26,9 @@ def decrire():
     o.decor()
     i = facade(o, 0, 0.0, lx=LX, lz=LZ, h=H, mur='#E6DCC8', pierre='#B5AC9C', toit='#8E5A3C', toit2='#6E4430',
                porte='#7A5232', volet='#7A5232', porte_x=-0.5, fenetres=((0.65, 0), (0.65, 1)),
-               enseigne=(-1, 'roue', '#F4E7C8', '#7A5232'), fleurs=('#F4C542',), socle=0.6)
+               enseigne=(-1, 'roue', '#F4E7C8', '#7A5232'), fleurs=('#F4C542',), socle=0.6,
+               # le toit est ouvert sous la lucarne : par la fenêtre on voit le grenier sombre, pas les tuiles (Jérémie, 23/12)
+               trou_toit=(LUC_X - LUC_L - 0.045, LUC_X + LUC_L + 0.045, LUC_Z - LUC_P + 0.01, LUC_Z - 0.03))
     K = o.couleurs(bois='#6E4B2F', fer='#3D4148', sac='#EFE6D2')
     # Le soubassement : un mur de pierre qui prolonge le moulin jusque dans la rivière ; l'axe de la roue en sort.
     o.forme(Bo('soubassement', None, V((LX - 0.1 + MUR) / 2, (FOND + 0.05) / 2, -LZ), V((MUR - LX + 0.1) / 2, (0.05 - FOND) / 2, LZ + 0.05),
@@ -60,7 +62,7 @@ def lucarne(o, K):
     o.forme(Bo('luc_allege', None, V(x, (y0 + bas) / 2, z - 0.03), V(l, (bas - y0) / 2, 0.03), couleur=Kl['lmur']))
     # le fond et les côtés du creux, sombres (le grenier dans l'ombre)
     o.forme(Bo('luc_fond', None, V(x, (y0 + haut) / 2, z - p + 0.01), V(l, (haut - y0) / 2, 0.01), couleur=Kl['creux']))
-    o.forme(Bo('luc_plancher', None, V(x, y0 + 0.01, z - p / 2), V(l, 0.01, p / 2), couleur=Kl['plancher']))
+    o.forme(Bo('luc_plancher', None, V(x, H + 0.005, z - p / 2), V(l, 0.01, p / 2), couleur=Kl['plancher']))
     for s in (-1, 1):
         o.forme(Bo(f'luc_cote{s}', None, V(x + s * (l - 0.005), (y0 + haut) / 2, z - p / 2 - 0.02), V(0.005, (haut - y0) / 2, p / 2 - 0.02), couleur=Kl['creux']))
     o.forme(Bo('luc_plafond', None, V(x, haut - 0.005, z - p / 2 - 0.02), V(l, 0.005, p / 2 - 0.02), couleur=Kl['creux']))
@@ -74,9 +76,12 @@ def lucarne(o, K):
     for s in (-1, 1):
         o.forme(Bo(f'luc_toit{s}', None, V(x + s * r / 2 * 0.95, haut + m + 0.13, z - p / 2 + 0.06), V(r / 2 / np.cos(0.6) * 0.98, 0.025, p / 2 + 0.1),
                    R=Rz(-s * 0.6), couleur=Kl['ltoit']))
+    # le petit pignon : le mur sous ses deux pans (sinon on voit les tuiles du grand toit au-dessus de la fenêtre)
+    o.forme(Prisme('luc_pignon', None, V(x, haut + m, z - 0.03), [(-(l + m), 0), (l + m, 0), (l + m, 0.04), (0, 0.25), (-(l + m), 0.04)], 0.03,
+                   R=np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float), couleur=Kl['lmur']))
     o.accroche('lueur', (x, (bas + haut) / 2 - 0.05, z - p + 0.12), normale=(0, 1, 0), haut=(0, 0, -1))
     for nom, s in (('battant.g', -1), ('battant.d', 1)):
         o.accroche(nom, (x + s * l, bas, z + 0.035), normale=(0, 1, 0), haut=(0, 0, -1))
     # Lola : debout sur le plancher du grenier, juste derrière l'appui, tournée vers la rivière (+z).
-    o.place('lola', (x, z - 0.2), 0.0, sol=round(y0 + 0.02, 3))
+    o.place('lola', (x, z - 0.2), 0.0, sol=round(H + 0.015, 3))
     o.zone('lucarne', (x, (bas + haut) / 2, z), (l + 0.1, (haut - bas) / 2 + 0.1, 0.12))

@@ -2,6 +2,7 @@
 // seule (l'essai : montagne-luge.html, `#jour` pour la voir de jour, `#pause` pour un robot). Le monde : luge-monde.ts ; la course :
 // luge-course.ts. L'enfant lance la luge (« En luge ! »), puis touche la moitié gauche ou droite de l'écran (ou les
 // flèches du clavier). Rien ne dit quel côté est le bon : les deux flèches sont pareilles. Une bosse n'est pas une faute.
+import { boucheEnCours } from './bouche'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Quaternion, Vector3 } from 'three'
 import { PILOTEE, piloter } from './pilote'
@@ -131,7 +132,7 @@ function image(dt: number): void {
   const plus = C.envol !== null ? [{ nom: 'battre', t: C.envol * 1.6, poids: 1 }] : choc >= 0 ? [{ nom: 'sursauter', t: choc * 1.2, poids: Math.min(1, (0.9 - choc) * 4) * 0.8 }]
     : phase === 'arrivee' && depuis > 1.4 && depuis < 3.4 ? [{ nom: 'joie', t: depuis - 1.4, poids: 1 }] : []
   const face = phase === 'attente' || recul < 0.5 || (phase === 'arrivee' && depuis > 1.2)
-  vivre(plume, vie, { t: horloge, plus, regard: face ? R.camera.position : piste(C.u + 9, C.couloir * 1.4).add(new Vector3(0, 0.4, 0)), humeur: choc >= 0 && choc < 0.35 ? { surpris: 1 } : { content: 1 }, bouche: parle ? 0.5 + 0.5 * Math.sin(horloge * 18) : 0 })
+  vivre(plume, vie, { t: horloge, plus, regard: face ? R.camera.position : piste(C.u + 9, C.couloir * 1.4).add(new Vector3(0, 0.4, 0)), humeur: choc >= 0 && choc < 0.35 ? { surpris: 1 } : { content: 1 }, bouche: parle ? boucheEnCours() : 0 })
   vie.image(dt)
   W.image(horloge, dt, p)
 }

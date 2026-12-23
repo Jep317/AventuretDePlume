@@ -4,6 +4,7 @@
 // qu'on touche pour rien (une farce : Pépin refile). Sorties : la lisière en bas, l'alpage en haut.
 // Pépin le hérisson (look validé par Jérémie le 22/12) : il joue de la flûte à côté du tronc, voit Plume, se met en
 // boule, risque un œil, puis file se cacher dans le tronc creux (place « pepin.cache »).
+import { boucheEnCours } from './bouche'
 import { musiqueIci } from './ambiance'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Vector3 } from 'three'
@@ -194,7 +195,7 @@ function bond(vers: Vector3, forme: FormeSaut): Promise<void> {
     plume.racine.position.copy(s.pos)
     plume.racine.rotation.y = L.lacet
     plume.racine.updateMatrixWorld(true)
-    vivre(plume, vie, { t: L.horloge, regard: s.enLair ? vers : R.camera.position, humeur: { content: 0.9 }, bouche: L.parle === 'plume' ? 0.5 + 0.5 * Math.sin(L.horloge * 15) : 0, plus: s.accroupi ? [{ nom: 'accroupir', u: s.accroupi }] : [] })
+    vivre(plume, vie, { t: L.horloge, regard: s.enLair ? vers : R.camera.position, humeur: { content: 0.9 }, bouche: L.parle === 'plume' ? boucheEnCours() : 0, plus: s.accroupi ? [{ nom: 'accroupir', u: s.accroupi }] : [] })
     vie.image(dt)
     if (t >= dureeSaut(forme)) { L.mener = null; ok() }
   }))

@@ -11,6 +11,7 @@
 //   - les personnages du lieu vivent (vie.ts), regardent celui qui parle ;
 //   - la boucle d'image, et ce que le robot demande (où est une chose à l'écran, ce que la page sait).
 // La page du lieu garde sa mise en scène (ses `temps`), ses états (`regler`) et ses gestes propres.
+import { boucheEnCours } from './bouche'
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { Camera } from './camera'
 import { Lecture, type Style } from './lire'
@@ -257,14 +258,14 @@ export class LieuPilote {
       plume.racine.rotation.y = this.lacet
       plume.racine.updateMatrixWorld(true)
       const parleur = this.parle && this.parle !== 'plume' ? this.o.autres?.[this.parle] : undefined
-      vivre(plume, this.vies.get(plume)!, { t: this.horloge, regard: parleur && parleur.racine.visible ? tete(parleur) : this.o.R.camera.position, ecoute: !!parleur, humeur: { content: 0.7 }, bouche: this.parle === 'plume' ? 0.5 + 0.5 * Math.sin(this.horloge * 18) : 0, plus: this.trajet ? [{ nom: 'accroupir', u: this.trajet.s.a(this.trajet.t).accroupi }] : [] })
+      vivre(plume, this.vies.get(plume)!, { t: this.horloge, regard: parleur && parleur.racine.visible ? tete(parleur) : this.o.R.camera.position, ecoute: !!parleur, humeur: { content: 0.7 }, bouche: this.parle === 'plume' ? boucheEnCours() : 0, plus: this.trajet ? [{ nom: 'accroupir', u: this.trajet.s.a(this.trajet.t).accroupi }] : [] })
       this.vies.get(plume)!.image(dt)
     }
     for (const [id, p] of Object.entries(this.o.autres ?? {})) {
       if (!p.racine.visible) continue
       const v = this.vies.get(p)!
       p.racine.updateMatrixWorld(true)
-      vivre(p, v, { t: this.horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: this.parle === id ? 0.5 + 0.5 * Math.sin(this.horloge * 15) : 0 })
+      vivre(p, v, { t: this.horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: this.parle === id ? boucheEnCours() : 0 })
       v.image(dt)
     }
     this.nav.image(this.horloge, this.o.R.camera)

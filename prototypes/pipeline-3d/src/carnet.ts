@@ -12,17 +12,17 @@ export const CASES = [
   { id: 'invites', nom: 'des invités' },
 ] as const
 export type Case = (typeof CASES)[number]['id']
-/** Ce qui peut s'y ranger. `piste` : dessiné au crayon, on sait seulement où chercher ; sinon en couleurs. */
+/** Ce qui peut s'y ranger, et la journée qui le donne. `piste` : dessiné au crayon, on sait seulement où chercher ; sinon en couleurs. */
 export const TROUVAILLES = {
-  recette: { case: 'gateau' },                 // la recette rendue à Rosalie (tournée)
-  lait: { case: 'gateau' },                    // le lait promis par Gisèle (là-haut)
-  amis: { case: 'invites' },                   // ceux à qui Plume a porté une lettre (tournée)
-  ile: { case: 'invites' },                    // ceux qui ont veillé ensemble (la nuit de tempête)
-  gisele: { case: 'invites' },                 // Gisèle a lu la lettre de Rosalie
-  rose: { case: 'lumiere' },                   // la lumière rose des miroirs entiers
-  guirlande: { case: 'lumiere' },              // les éclats des miroirs, en guirlande
-  poeme: { case: 'musique', piste: true },     // le poème bleu signé d'une note
-} as const satisfies Record<string, { case: Case; piste?: boolean }>
+  recette: { case: 'gateau', jour: 'tournee' },             // la recette rendue à Rosalie (tournée)
+  lait: { case: 'gateau', jour: 'la-haut' },                // le lait promis par Gisèle (là-haut)
+  amis: { case: 'invites', jour: 'tournee' },               // ceux à qui Plume a porté une lettre (tournée)
+  ile: { case: 'invites', jour: 'nuit' },                   // ceux qui ont veillé ensemble (la nuit de tempête)
+  gisele: { case: 'invites', jour: 'la-haut' },             // Gisèle a lu la lettre de Rosalie
+  rose: { case: 'lumiere', jour: 'la-haut' },               // la lumière rose des miroirs entiers
+  guirlande: { case: 'lumiere', jour: 'la-haut' },          // les éclats des miroirs, en guirlande
+  poeme: { case: 'musique', jour: 'la-haut', piste: true }, // le poème bleu signé d'une note
+} as const satisfies Record<string, { case: Case; jour: Journee; piste?: boolean }>
 export type Trouvaille = keyof typeof TROUVAILLES
 export const estTrouvaille = (x: unknown): x is Trouvaille => typeof x === 'string' && Object.hasOwn(TROUVAILLES, x)
 
@@ -34,5 +34,9 @@ export function trouvaillesDe(jour: Journee, e: Etat): Trouvaille[] {
     : [['rose', e.faits['fete.lumiere'] === 'rose'], ['guirlande', e.faits['fete.lumiere'] === 'guirlande'], ['lait', oui('gisele.promet-le-lait')], ['poeme', e.sait.includes('indice.poeme-bleu')], ['gisele', oui('fete.invite.gisele')]]
   return l.filter(([, v]) => v).map(([t]) => t)
 }
+const ORDRE: Journee[] = ['tournee', 'nuit', 'la-haut']
+/** Ce que les journées d'AVANT ont laissé dans la trace. Le reste vient d'une autre partie (une page rouverte par un lien
+ *  direct, une journée rejouée) : une case ne doit pas se remplir pour ce que l'enfant n'a pas fait. */
+export const desJoursDAvant = (jour: Journee, l: Trouvaille[]): Trouvaille[] => l.filter((t) => ORDRE.indexOf(TROUVAILLES[t].jour) < ORDRE.indexOf(jour))
 /** Dans l'ordre des cases (elles se remplissent l'une après l'autre), sans doublon. */
 export const ranger = (l: Trouvaille[]): Trouvaille[] => CASES.flatMap((c) => [...new Set(l)].filter((t) => TROUVAILLES[t].case === c.id))

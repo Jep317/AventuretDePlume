@@ -38,12 +38,26 @@ async function passerLaFin(f, jour, photo = async () => {}) {
   if (jour === 'tournee') await continuer('casquette')
   await etape('carnet-rempli')
   verifier(await f.evaluate(() => document.querySelectorAll('.fj-case').length === 4 && document.querySelectorAll('.fj-case.neuve').length > 0), 'le carnet a quatre cases et quelque chose de neuf')
+  // Toucher une case remplie redit pourquoi elle l'est ; une case vide ne se touche pas.
+  const cases = await f.evaluate(() => [...document.querySelectorAll('.fj-case')].map((k) => ({ id: k.dataset.case, remplie: k.matches('.pleine, .piste'), ouverte: !k.disabled })))
+  verifier(cases.every((c) => c.remplie === c.ouverte), 'seules les cases remplies se touchent', cases)
+  await photo(`fin-${jour}-carnet-rempli`)
+  const premiere = cases.find((c) => c.remplie).id
+  const dit = () => f.evaluate(() => document.querySelector('.fj-parole').textContent)
+  const der = await dit()
+  await f.click(`.fj-case[data-case="${premiere}"]`, { force: true })
+  await f.waitForFunction(() => !document.querySelector('.fj-case.pleine, .fj-case.piste').disabled, null, { timeout: 60000 })
+  verifier(cases.filter((c) => c.remplie).length === 1 || (await dit()) !== der, 'la case touchée dit pourquoi elle est remplie', [premiere, der])
   await continuer('carnet')
   await f.waitForSelector('.fin-journee', { state: 'detached', timeout: 30000 })
 }
 async function lireLaGazette(f, photo = async () => {}) {
   const lu = async () => { await f.waitForSelector('.annexe.gazette', { timeout: 240000 }); await photo('gazette'); await f.click('.annexe.gazette .vert', { force: true }) }
   const image = async (id) => { await f.waitForSelector('.carte-image', { timeout: 60000 }); await photo('gazette-question'); await f.click(`[data-image="${id}"]`, { force: true }) }
+  // Plume remarque le journal ; l'enfant choisit d'aller le lire (23/12 ; l'autre choix : outils/jouer-matin.cjs).
+  await f.waitForSelector('[data-choix="jouer:gazette-1"]', { timeout: 240000 })
+  await photo('journal-remarque')
+  await f.click('[data-choix="jouer:gazette-1"]', { force: true })
   await lu()
   await image('phare')
   await lu()

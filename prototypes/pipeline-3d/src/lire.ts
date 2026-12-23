@@ -72,6 +72,12 @@ export class Lecture {
     this.ecran.boite.hidden = false
   }
 
+  /** Cache le texte et laisse la caméra là : la page la mène ailleurs. */
+  quitter(): void {
+    this.ecran.boite.hidden = true
+    this.avant = null
+  }
+
   /** Cache le texte et revient à la vue d'avant. */
   async revenir(duree = 1.1): Promise<void> {
     this.ecran.boite.hidden = true
