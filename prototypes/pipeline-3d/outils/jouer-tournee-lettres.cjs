@@ -71,12 +71,20 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     let e = await pret()
     verif(e.ouverts.includes(`lire:${c}`), `${e.lieu} : la boîte ${c} ne se touche pas (${e.ouverts.join(', ')})`)
     await p.waitForTimeout(300)
-    let o = await p.evaluate((x) => window.tournee.ou(x), `lire:${c}`)
+    // Où toucher la boîte, l'image posée ; null si elle est hors de l'image ou SOUS une lettre de la sacoche (cinq lettres au
+    // téléphone, avec leur adresse, couvrent le bord droit) : on longe alors la rue avec les flèches, comme l'enfant.
+    const viser = async () => {
+      const lire = () => p.evaluate((x) => { const q = window.tournee.ou(x); return q && { ...q, libre: document.elementFromPoint(q.x, q.y)?.tagName === 'CANVAS' } }, `lire:${c}`)
+      let q = await lire()
+      for (let n = 0; n < 20; n++) { await p.waitForTimeout(300); const avant = q; q = await lire(); if (!q === !avant && (!q || Math.hypot(q.x - avant.x, q.y - avant.y) < 1.5)) break }
+      return q?.libre ? q : null
+    }
+    let o = await viser()
     for (let k = 0; !o && k < 12; k++) {
       const fl = k < 5 ? '#longer-d' : '#longer-g'
       if (!(await p.$eval(fl, (b) => !b.hidden && !b.disabled).catch(() => false))) continue
-      await p.click(fl); await p.waitForTimeout(1000)
-      o = await p.evaluate((x) => window.tournee.ou(x), `lire:${c}`)
+      await p.click(fl)
+      o = await viser()
     }
     verif(o, `la boîte ${c} n'est pas dans l'écran`)
     await p.mouse.click(o.x, o.y)

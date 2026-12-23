@@ -308,10 +308,12 @@ export class PetitsMots {
     }
     if (cle === DENT && this.dent) {
       const o = this.dent, de = o.position.clone(), but = d.groupe.worldToLocal(plume())
-      but.y += 0.28
+      but.y += 0.42
       this.son('scintille')
       return this.lancer(1.9, (u) => {
-        o.position.lerpVectors(de, but, lisse(u / 0.5))
+        // Elle monte d'abord, puis vient au-dessus de la tête (tout droit, elle passait au travers de Plume).
+        o.position.lerpVectors(de, but, lisse((u - 0.2) / 0.3))
+        o.position.y = de.y + (but.y - de.y) * lisse(u / 0.3)
         o.rotation.y = u * 9
         o.scale.setScalar(u < 0.8 ? 1 + 0.4 * lisse(u / 0.5) : 1.4 * (1 - lisse((u - 0.8) / 0.2)) + 0.001)
       }).then(() => { o.visible = false; o.rotation.set(0, 0, 0) })

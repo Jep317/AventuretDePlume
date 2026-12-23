@@ -2296,7 +2296,8 @@ function boutonsDuChoix(w: ReturnType<typeof waiting>): void {
   if (!choix || !w) return el.replaceChildren()
   // La question reste écrite au-dessus des boutons (la bulle s'efface après la réplique).
   const question = document.createElement('p')
-  question.textContent = 'Ta tournée est finie ?'
+  const ecrit = question.appendChild(document.createElement('span'))
+  ecrit.textContent = 'Ta tournée est finie ?'
   el.replaceChildren(question, ...choix.options.filter((op) => w.reponses.includes(op.id)).map((op) => {
     const b = document.createElement('button')
     b.textContent = op.bouton

@@ -5077,8 +5077,8 @@
   "texte": "Par là, je vais au moulin.",
   "fichier": "2386b19b.mp3",
   "sim": 1.0,
-  "entendu": "Par là, je vais au moulin.",
-  "duree": 1.72,
+  "entendu": "Par là je vais au moulin",
+  "duree": 2.22,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5121,8 +5121,8 @@
   "texte": "Par ici, je vais au bout du quai.",
   "fichier": "862f73a9.mp3",
   "sim": 1.0,
-  "entendu": "Par ici, je vais au bout du quai.",
-  "duree": 1.41,
+  "entendu": "Par ici je vais au bout du quai.",
+  "duree": 1.72,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5144,7 +5144,7 @@
   "fichier": "da08dfee.mp3",
   "sim": 1.0,
   "entendu": "Par là, je reviens au quai.",
-  "duree": 1.98,
+  "duree": 1.8,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5165,8 +5165,8 @@
   "texte": "Je pourrais monter au grenier du moulin.",
   "fichier": "0e7210b4.mp3",
   "sim": 1.0,
-  "entendu": "Je pourrais monter au grenier du moulin ?",
-  "duree": 1.87,
+  "entendu": "Je pourrais monter au grenier du moulin",
+  "duree": 1.83,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5177,7 +5177,7 @@
   "fichier": "e392e8c3.mp3",
   "sim": 1.0,
   "entendu": "Ce sentier descend à la berge au sol.",
-  "duree": 2.51,
+  "duree": 2.4,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5198,8 +5198,8 @@
   "texte": "Ce chemin va sous les arbres.",
   "fichier": "8b9533a6.mp3",
   "sim": 1.0,
-  "entendu": "Ce chemin va sous les arbres...",
-  "duree": 1.86,
+  "entendu": "ce chemin va sous les arbres",
+  "duree": 1.69,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5647,9 +5647,9 @@
   "qui": "caramel",
   "texte": "Margot a vu une lettre filer vers le port. Touche la porte, on y va !",
   "fichier": "40901a7f.mp3",
-  "sim": 0.9,
-  "entendu": "Margot a vu une d'être filée vers le port.  Touche la porte, on y va.",
-  "duree": 3.82,
+  "sim": 1.0,
+  "entendu": "Margot a vu une lettre filée vers le port.  Touche la porte, on y va !",
+  "duree": 4.11,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -5703,9 +5703,9 @@
   "qui": "caramel",
   "texte": "On peut encore se promener. Quand tu as fini, va voir Barnabé à la poste !",
   "fichier": "7ec2d0ac.mp3",
-  "sim": 0.97,
-  "entendu": "On peut encore se promener, quand tu as fini, il va voir Barnabé à la poste.",
-  "duree": 3.67,
+  "sim": 0.93,
+  "entendu": "On peut encore se promener, quand tu es fini, vas voir Barnabé à la poste.",
+  "duree": 4.42,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -5766,6 +5766,62 @@
   "cfg": 0.3,
   "emotion": {
    "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c1f3a518": {
+  "qui": "caramel",
+  "texte": "Si tu ne te souviens plus du mot de Margot, touche ici : on peut le relire !",
+  "fichier": "c1f3a518.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du mot de Margot, touche ici, on peut le relire.",
+  "duree": 3.36,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "5fda53dc": {
+  "qui": "caramel",
+  "texte": "Si tu ne te souviens plus de l’ordre des planches, touche ici : on peut relire la notice !",
+  "fichier": "5fda53dc.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de l'ordre des planches,  touche ici, on peut relier la notice.",
+  "duree": 4.77,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "2809d715": {
+  "qui": "caramel",
+  "texte": "Si tu ne te souviens plus de la liste de Firmin, touche ici : on peut la relire !",
+  "fichier": "2809d715.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de la liste de firmements, touche ici, on peut la relire.",
+  "duree": 3.97,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "40d7bcc1": {
+  "qui": "caramel",
+  "texte": "Si tu ne te souviens plus du plan du barrage, touche ici : on peut le relire !",
+  "fichier": "40d7bcc1.mp3",
+  "sim": 0.97,
+  "entendu": "Oh, si tu ne te souviens plus du plan du barrage, touche ici, on peut le relire.",
+  "duree": 5.44,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
    "force": 1
   }
  }

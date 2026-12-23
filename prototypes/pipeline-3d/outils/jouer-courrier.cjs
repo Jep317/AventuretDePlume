@@ -79,7 +79,10 @@ const route = (de, a) => {
     for (const sens of ['', ...Array(6).fill('d'), ...Array(8).fill('g')]) {
       if (sens) { const fl = `#longer-${sens}`; if (!(await f.isVisible(fl)) || (await f.isDisabled(fl))) continue; await f.click(fl) }
       await p.waitForTimeout(900)                     // la caméra se pose
-      o = await f.evaluate((v) => window.tournee.ou(v), vers)
+      // Viser quand l'image est posée : machine chargée, la caméra bouge encore, et le doigt tombait à côté de la boîte.
+      const voir = () => f.evaluate((v) => window.tournee.ou(v), vers)
+      o = await voir()
+      for (let n = 0; n < 20; n++) { await p.waitForTimeout(300); const avant = o; o = await voir(); if (!o === !avant && (!o || Math.hypot(o.x - avant.x, o.y - avant.y) < 1.5)) break }
       if (dedans(o)) break
     }
     verif(o && o.x > 0 && o.x < width && o.y > 0 && o.y < height, `${vers} n'est pas dans l'écran`)

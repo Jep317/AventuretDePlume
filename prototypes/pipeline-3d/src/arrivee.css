@@ -15,5 +15,7 @@
 /* Un choix dit par des boutons écrits (la fin de la tournée) : gros, l'un à côté de l'autre. */
 #fin-tournee { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
 #fin-tournee[hidden] { display: none; }
-#fin-tournee p { flex-basis: 100%; margin: 0; text-align: center; font-size: 22px; font-weight: bold; color: #4a2a1a; text-shadow: 0 1px 3px #fffaf0; }
+#fin-tournee p { flex-basis: 100%; margin: 0; text-align: center; font-size: 22px; font-weight: bold; color: #4a2a1a; }
+/* Sur un fond clair : écrite sur la scène, elle se perdait dans les plumes de Plume et le comptoir. */
+#fin-tournee p span { display: inline-block; padding: 2px 16px; border-radius: 12px; background: #fffaf0; box-shadow: 0 2px 8px rgba(80, 50, 20, 0.2); }
 #fin-tournee button { font-size: 24px; padding: 10px 22px; border-radius: 12px; border-width: 2px; background: #fffaf0; box-shadow: 0 2px 8px rgba(80, 50, 20, 0.2); }

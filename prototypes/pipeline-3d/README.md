@@ -4450,3 +4450,13 @@ Demande de Jérémie : « il regarde les planches, mais il ne sait pas forcémen
   cadre du tableau. Un bouton rangé à droite des ronds prend `--coin` ; au-dessus, `--coin-haut`. Jamais 168 ou 180 points.
 - *Robot* : `outils/jouer-a-relire.cjs mot|notice|liste|plan` (le bouton allumé n'est couvert par rien, se touche pendant la
   parole, et on rejoue après). `#rappel=8` : le premier rappel au bout de 8 s.
+
+## Le passage complet du 23/12 (au téléphone) : ce qu'il apprend
+- **Un bouton flottant et un choix écrit ne se partagent pas le bas de l'écran** : « Le mot de Margot » passait sous « Oui, c'est
+  fini ! ». Quand `#fin-tournee` ou `#choix-ecrit` est là, `#flottants` monte au-dessus de la maison (tri.css). Une question
+  écrite sur la scène a toujours un fond clair.
+- **Un robot vise quand l'image est posée** : `ou(…)` lu deux fois de suite au même endroit (jouer-courrier.cjs, `toucher`).
+  Sinon, machine chargée, le doigt tombe à côté et l'on croit le jeu bloqué.
+- **Un chemin passe à 60 cm du milieu d'un mur** : les ailes s'ouvrent à chaque petit saut (cabane du quai, 13 cm). Une chose
+  qui vient au-dessus de la tête monte d'abord, puis se déplace : tout droit, elle traverse le visage (la dent de d8-3).
+- **Lancer le passage** : la partie entière du courrier dure plus d'une heure sous la sonde ; la partager avec `--mots`.
