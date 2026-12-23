@@ -211,5 +211,414 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "59853b06": {
+  "qui": "paillette",
+  "texte": "Oh, une chorale de moineaux ! Quel concert !",
+  "fichier": "59853b06.mp3",
+  "sim": 0.86,
+  "entendu": "Oh, une chorale de moineau, quel concert !",
+  "duree": 4.56,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "a9a78f0a": {
+  "qui": "paillette",
+  "texte": "Je rentre au village pour ce soir ?",
+  "fichier": "a9a78f0a.mp3",
+  "sim": 1.0,
+  "entendu": "Je rentre au village pour ce soir.",
+  "duree": 2.88,
+  "exag": 0.6,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "317f4829": {
+  "qui": "paillette",
+  "texte": "Chut ! Tu entends ? Ça vient de dessous !",
+  "fichier": "317f4829.mp3",
+  "sim": 1.0,
+  "entendu": "Chut! Tu entends? Ça vient de dessous.",
+  "duree": 4.24,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "à voix basse"
+  }
+ },
+ "e1fd418e": {
+  "qui": "paillette",
+  "texte": "Je les ai vues voler ! Margot les a suivies !",
+  "fichier": "e1fd418e.mp3",
+  "sim": 0.78,
+  "entendu": "Je les ai vu voler. Margot les a suivi.",
+  "duree": 3.56,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "561e6785": {
+  "qui": "paillette",
+  "texte": "Il y a une chose que le billet ne demande pas.",
+  "fichier": "561e6785.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une chose que le billet ne demande pas.",
+  "duree": 3.68,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "1f4b6113": {
+  "qui": "paillette",
+  "texte": "J’ai reçu une lettre. Une lettre toute violette !",
+  "fichier": "1f4b6113.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai reçu une lettre, une lettre toute violette.",
+  "duree": 3.4,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "318e8a83": {
+  "qui": "paillette",
+  "texte": "Je ne sais pas. C’est un mystère !",
+  "fichier": "318e8a83.mp3",
+  "sim": 1.0,
+  "entendu": "Je ne sais pas. C'est un mystère.",
+  "duree": 3.68,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "mystérieuse"
+  }
+ },
+ "20b3cff0": {
+  "qui": "paillette",
+  "texte": "Et toi, tu m’aides à le découvrir ?",
+  "fichier": "20b3cff0.mp3",
+  "sim": 1.0,
+  "entendu": "Et toi, tu m'aides à le découvrir ?",
+  "duree": 2.65,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "d458100e": {
+  "qui": "paillette",
+  "texte": "Merci, Ondine ! À bientôt !",
+  "fichier": "d458100e.mp3",
+  "sim": 0.75,
+  "entendu": "Merci Hondine, à bientôt !",
+  "duree": 3.84,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "97b6a0dc": {
+  "qui": "paillette",
+  "texte": "Regarde, j’ai reçu cette lettre.",
+  "fichier": "97b6a0dc.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde, j'ai reçu cette lettre.",
+  "duree": 3.56,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "af51187f": {
+  "qui": "paillette",
+  "texte": "Lis la lettre avec moi. Quand tu as fini, touche le bouton vert.",
+  "fichier": "af51187f.mp3",
+  "sim": 0.92,
+  "entendu": "Lille la lettre avec moi. Quand tu as fini, touche le bouton vert.",
+  "duree": 4.2,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2aa4b3f1": {
+  "qui": "paillette",
+  "texte": "Merci ! En route pour la poste !",
+  "fichier": "2aa4b3f1.mp3",
+  "sim": 1.0,
+  "entendu": "Merci. En route pour la poste.",
+  "duree": 2.5,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "9aca98ab": {
+  "qui": "paillette",
+  "texte": "Margot, attends !",
+  "fichier": "9aca98ab.mp3",
+  "sim": 1.0,
+  "entendu": "Margot, attends !",
+  "duree": 1.65,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "3e1d5b06": {
+  "qui": "paillette",
+  "texte": "Bonjour ! Il y a quelqu’un ?",
+  "fichier": "3e1d5b06.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour, il y a quelqu'un ?",
+  "duree": 3.28,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "hésitante, dans la pénombre"
+  }
+ },
+ "50effd27": {
+  "qui": "paillette",
+  "texte": "Oh ! Qu’est-ce qui t’est arrivé ?",
+  "fichier": "50effd27.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, qu'est-ce qui t'est arrivé ?",
+  "duree": 2.4,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "5db0767e": {
+  "qui": "paillette",
+  "texte": "Oh non… Ça fait mal ?",
+  "fichier": "5db0767e.mp3",
+  "sim": 1.0,
+  "entendu": "Oh non ! Ça fait mal !",
+  "duree": 2.0,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "3e5861ef": {
+  "qui": "paillette",
+  "texte": "On peut l’aider, toi et moi ! Je porte les lettres, et tu m’aides à les lire.",
+  "fichier": "3e5861ef.mp3",
+  "sim": 0.86,
+  "entendu": "On peut l'aider, toi et moi, j'ai porf les lettres et tu m'aides à les lire.",
+  "duree": 4.96,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "chaleureuse"
+  }
+ },
+ "80b25573": {
+  "qui": "paillette",
+  "texte": "Dis, Barnabé, c’est toi qui m’as écrit ?",
+  "fichier": "80b25573.mp3",
+  "sim": 0.89,
+  "entendu": "Dis, Barnabé, c'est toi qui m'a écrit ?",
+  "duree": 4.0,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "5506d0cb": {
+  "qui": "paillette",
+  "texte": "Il me tend sa sacoche. Touche-la pour la prendre !",
+  "fichier": "5506d0cb.mp3",
+  "sim": 0.8,
+  "entendu": "Il me tend sa sacoche.  Touche-la pour l'apprendre.",
+  "duree": 3.4,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "43026649": {
+  "qui": "paillette",
+  "texte": "Lis les prénoms sur le casier. Touche la bonne case !",
+  "fichier": "43026649.mp3",
+  "sim": 1.0,
+  "entendu": "Lis les prénoms sur le casier.  Touche la bonne case.",
+  "duree": 4.8,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "17f83eec": {
+  "qui": "paillette",
+  "texte": "Bravo ! Oui, c’est là !",
+  "fichier": "17f83eec.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo, oui, c'est là !",
+  "duree": 1.65,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "c99bfa1b": {
+  "qui": "paillette",
+  "texte": "Un mot de Margot ! Lis-le : où sont les lettres envolées ?",
+  "fichier": "c99bfa1b.mp3",
+  "sim": 0.82,
+  "entendu": "Un mot de Margot, l'île, où sont les lettres envolées ?",
+  "duree": 4.4,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "9695432c": {
+  "qui": "paillette",
+  "texte": "Une lettre ! Elle était bien cachée.",
+  "fichier": "9695432c.mp3",
+  "sim": 1.0,
+  "entendu": "Une lettre. Elle était bien cachée.",
+  "duree": 4.08,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "d0f12bc6": {
+  "qui": "paillette",
+  "texte": "Relis le mot de Margot.",
+  "fichier": "d0f12bc6.mp3",
+  "sim": 1.0,
+  "entendu": "Relis le mot de Margot",
+  "duree": 2.4,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "19c86641": {
+  "qui": "paillette",
+  "texte": "Une lettre sur le rebord de la fenêtre !",
+  "fichier": "19c86641.mp3",
+  "sim": 1.0,
+  "entendu": "Une lettre sur le rebord de la fenêtre.",
+  "duree": 4.32,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "50f36655": {
+  "qui": "paillette",
+  "texte": "Une lettre, coincée entre les caisses !",
+  "fichier": "50f36655.mp3",
+  "sim": 1.0,
+  "entendu": "une lettre coincée entre les caisses.",
+  "duree": 4.04,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "07bff618": {
+  "qui": "paillette",
+  "texte": "Une lettre prise dans le filet ! Doucement…",
+  "fichier": "07bff618.mp3",
+  "sim": 1.0,
+  "entendu": "Une lettre prise dans le filet, doucement.",
+  "duree": 3.36,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": "concentrée, à mi-voix"
+  }
+ },
+ "8164cde6": {
+  "qui": "paillette",
+  "texte": "Quelle journée ! On va dormir à l’auberge, ou on se promène encore ?",
+  "fichier": "8164cde6.mp3",
+  "sim": 0.92,
+  "entendu": "Chaque journée, on va dormir à l'auberge où on se promène encore.",
+  "duree": 5.56,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "un peu fatiguée"
+  }
+ },
+ "633c0c3d": {
+  "qui": "paillette",
+  "texte": "Ils ont besoin d’aide, tous les deux…",
+  "fichier": "633c0c3d.mp3",
+  "sim": 1.0,
+  "entendu": "Ils ont besoin d'aide, tous les deux.",
+  "duree": 3.64,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
  }
 }
