@@ -22,7 +22,7 @@
 // Mise en route : `#sonde` dans l'adresse, ou `window.__SONDE = true` avant le chargement (outils/sonde.cjs le fait
 // pour les robots). `window.sonde.rapport()` rend le relevé ; si la page a `window.__sondeEcrire` (le robot), le
 // relevé lui est envoyé à chaque nouveauté.
-import { Box3, Matrix4, Mesh, MeshBasicMaterial, Raycaster, SphereGeometry, Vector3, type Object3D, type Scene, type SkinnedMesh, type WebGLRenderer, type Camera } from 'three'
+import { BackSide, Box3, Matrix4, Mesh, MeshBasicMaterial, Raycaster, SphereGeometry, Vector3, type Object3D, type Scene, type SkinnedMesh, type WebGLRenderer, type Camera } from 'three'
 import { FROLEMENT, GROSSE, morceaux, opaque, profondeur, type Morceau } from './solides'
 import { Ecarts, type Proximite } from './ecart'
 export { FROLEMENT, GROSSE, morceaux, profondeur }
@@ -58,6 +58,7 @@ function relire(monde: Scene, peauxSeules = false): { peaux: { mesh: SkinnedMesh
     if ((m as SkinnedMesh).isSkinnedMesh) { peaux.push({ mesh: m as SkinnedMesh, qui: n?.genre === 'perso' ? n.nom : m.name || '?' }); return }
     if (peauxSeules || n?.genre === 'perso') return          // ce que porte un personnage (béret, moustaches) bouge avec lui
     if (!opaque(m.material)) return           // zones à toucher, lueurs, reflets
+    if ([m.material].flat().every((x) => x.side === BackSide)) return          // la voûte du ciel, vue du dedans : on y est, on ne la traverse pas
     if ((m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return
     const mc = morceaux(m.geometry)
     if (mc.length) solides.push({ mesh: m, nom: n?.nom ?? (m.name || 'forme de la page'), genre: n?.genre ?? 'page', morceaux: mc })
