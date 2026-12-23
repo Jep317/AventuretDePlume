@@ -1413,8 +1413,9 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Jérémie : « il faut cliquer sur les lettres pour voir les noms sur la boîte, pas assez intuitif seul ; rajoute le
   clic sur les boîtes directement ». Désormais, dans la rue, **toucher une boîte = la lire de près** (geste commun
   `lire.ts`, `Lecture`, troisième usage après le pont) : la caméra vient en face de l'étiquette « nom », le nom
-  s'écrit aussi en grand en haut ; « ◀ Revenir », ou, si une lettre de la sacoche est choisie, « ✉️ Glisser la
-  lettre » dans CETTE boîte (le moteur juge la case). Toutes les boîtes se lisent, avec ou sans lettre : rien ne
+  s'écrit aussi en grand en bas (la bulle parle en haut) ; « ◀ Revenir ». Une lettre en main, toucher la boîte (de près ou de loin) l'y glisse, sans
+  bouton (Jérémie, 23/12 : « une mécanique inutile ») ; le moteur juge la case. Le bouton « Glisser » ne reste que pour le
+  mot doux et le courrier du jour. Toutes les boîtes se lisent, avec ou sans lettre : rien ne
   désigne la bonne. La voix ne lit pas le nom. Les boîtes à lire ne forcent pas le cadrage du plan large (voirTout).
 - **Les noms se déchiffrent aussi en longeant la rue** (23/12), sans toucher à la taille de la boîte ni de l'étiquette
   (Jérémie a refusé un écriteau plus grand, « mal intégré », et une boîte plus grosse) : `plaque(…, plein)` remplit la
@@ -1424,6 +1425,10 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   du pied d'une boîte.
 - **Boîte après boîte** (Jérémie, 23/12) : de près, on y reste tant qu'il reste une lettre pour la rue, choisie ou non ;
   le plan large revient quand tout est donné, ou par « ◀ Voir toute la rue ».
+- **Une explication à la fois, là où elle sert** (Jérémie, 23/12) : en arrivant, « Touche une boîte pour lire son nom » ;
+  devant la boîte seulement, comment y glisser une lettre (`DEVANT_LA_BOITE`), redit si l'enfant hésite.
+- **Le geste se voit** (Jérémie, 23/12) : la mascotte sort l'enveloppe et la pousse dans la fente (`glisserDansLaFente`,
+  `imageEnveloppe`), la paume dessous pour ne pas la cacher, l'œil de l'autre côté du bras.
 - **Qui répond se voit** (Jérémie, 23/12 : « Hector parle mais n'est pas visible ») : après la lettre glissée, l'image
   montre la boîte et son nom, la mascotte à côté (jamais devant) et l'habitant (`montrerLaReponse`, `vueDeFace` : l'œil
   recule juste assez pour que tous les points tiennent, sur tout écran). Juger avec la mascotte la plus large
