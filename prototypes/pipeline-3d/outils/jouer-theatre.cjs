@@ -157,6 +157,17 @@ const FAUTE = 'zz'
   console.log('cahier : préférée, rejouée, passée : OK')
 
   // Dans la rue, chacun est rentré ; Mila ne propose pas son mot doux juste après (proposer.ts, REPIT).
+  // De la boulangerie, on voit le théâtre : Hector est resté devant sa porte (Jérémie, 23/12).
+  const ouHector = () => p.evaluate(() => window.tournee.ouSeTient('hector'))
+  const devant = await ouHector()
+  await toucher('village.boulangerie')
+  await p.waitForFunction(() => window.tournee.etat().decor === 'village.boulangerie')
+  await pret(); await capture('boulangerie')
+  const vuDeLa = await ouHector()
+  verif(devant.length === 1 && vuDeLa.length === 1 && vuDeLa[0].cle === 'place' && vuDeLa[0].vu && Math.hypot(vuDeLa[0].x - devant[0].x, vuDeLa[0].z - devant[0].z) < 0.1, `de la boulangerie, Hector n'est plus devant son théâtre (${JSON.stringify([devant, vuDeLa])})`)
+  await toucher('village.place')
+  await p.waitForFunction(() => window.tournee.etat().decor === 'village.place')
+  await pret()
   await toucher('village.rue-de-mirabou')
   await p.waitForFunction(() => window.tournee.etat().lieu === 'village.rue-de-mirabou')
   e = await pret(); await capture('rue')
