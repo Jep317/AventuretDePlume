@@ -10,6 +10,7 @@ import numpy as np
 from fabrique.base import Bo, C, Cy, E, Rx, Rz, V, hexa
 from fabrique.ouvrage import Objet
 from objets._theatre import CREME, OR, ROUGE, ROUGE2, lanterne, masque
+from objets._toits import toit_deux_pans
 from objets._village import bandeau, enduit, planches, pot, tuiles
 
 LX, LZ, H = 1.275, 0.9, 3.3           # la profondeur de l'auberge, un rien plus haut : les toits se suivent sans se confondre
@@ -28,7 +29,8 @@ def decrire():
     o.forme(Bo('murs0', None, V(0, H / 2, -LZ), V(LX, H / 2, LZ), paint=enduit(K['mur'], K['pierre'], K['joint'], LX, chaine=False)))
     tt = tuiles(K['toit'], hexa('#7C3022'))
     d = LZ + 0.22
-    o.forme(Bo('toit0', None, V(0, H, -LZ), V(LX, d / np.sqrt(2), d / np.sqrt(2)), R=Rx(np.pi / 4), paint=lambda P: tt(P - V(0, H, -LZ))))
+    toit_deux_pans(o, 0, V(0, H, -LZ), LX, LZ, d, tuile=lambda P: tt(P - V(0, H, -LZ)), dessous=hexa('#7C3022'), deborde=0.0,
+                   pignon=enduit(K['mur'], K['pierre'], K['joint'], LX, socle=0.0, chaine=False))
     o.forme(Bo('corniche0', None, V(0, H - 0.03, 0.04), V(LX - 0.01, 0.04, 0.05), couleur=K['cadre']))
     o.forme(Bo('cheminee0', None, V(-0.6, H + d * 0.62, -LZ * 0.9), V(0.13, 0.32, 0.13), couleur=hexa('#A65A3C')))
     o.forme(Bo('chapeau0', None, V(-0.6, H + d * 0.62 + 0.33, -LZ * 0.9), V(0.16, 0.03, 0.16), couleur=K['pierre']))
@@ -121,8 +123,11 @@ def decrire():
         Q = P - V(cx, AILE_H, 0)
         return tb(np.stack([Q[:, 2], Q[:, 1], Q[:, 0]], 1))
     # Devant le nu du théâtre, l'avant-toit de la boulangerie se prolonge ; derrière, il s'arrête au mur du théâtre.
-    for i, (za, zc, d2, dx) in enumerate(((0.03, z1, AILE_X / 2 + 0.15, 0.0), (zb, 0.03, AILE_X / 2 + 0.075, 0.075))):
-        o.forme(Bo(f'aile_toit{i}', None, V(cx + dx, AILE_H + dx, (za + zc) / 2), V(d2 / np.sqrt(2), d2 / np.sqrt(2), (zc - za) / 2), R=Rz(np.pi / 4), paint=toit_aile))
+    # (Sans pignon : ses deux bouts touchent la boulangerie et le mur du théâtre.)
+    toit_deux_pans(o, '_aile', V(cx, AILE_H, (0.03 + z1) / 2), (z1 - 0.03) / 2, AILE_X / 2, AILE_X / 2 + 0.15, R=np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]]),
+                   tuile=toit_aile, dessous=hexa('#943C2A'), deborde=0.0)
+    d2, dx = AILE_X / 2 + 0.075, 0.075
+    o.forme(Bo('aile_toit1', None, V(cx + dx, AILE_H + dx, (zb + 0.03) / 2), V(d2 / np.sqrt(2), d2 / np.sqrt(2), (0.03 - zb) / 2), R=Rz(np.pi / 4), paint=toit_aile))
 
     o.zone('porte', (0, PH / 2, 0.1), (PL + 0.1, PH / 2 + 0.08, 0.25))
     o.place('seuil', (0, 0.75), 0.0)

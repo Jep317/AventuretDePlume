@@ -9,6 +9,7 @@
 import numpy as np
 
 from fabrique.base import Bo, Cy, E, Rx, V, hexa
+from objets._toits import toit_deux_pans
 
 PORTE_H, PORTE_L = 1.35, 0.42          # hauteur de la porte, demi-largeur
 PORTE_L2 = 0.6                          # demi-largeur d'une double porte (la poste : Plume et Margot y passent de front)
@@ -159,15 +160,14 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
 
     murs = enduit(K['mur'], K['pierre'], K['joint'], lx, socle=socle)
     o.forme(Bo(f'murs{n}', None, P_(0, h / 2, -lz), V(lx, h / 2, lz), R=Ry_, paint=local(murs)))
-    # Le toit : une boîte tournée d'un huitième de tour (faîtage le long de x), pignons peints du mur.
+    # Le toit : deux pans (faîtage le long de x) sur les pignons, qui prolongent l'enduit des murs.
     d = lz + 0.22
     tt = tuiles(K['toit'], K['toit2'])
 
     def toit_(Q):
-        col = tt(Q - np.array([0, h, -lz]))
-        col[np.abs(Q[:, 0]) > lx + 0.05] = K['mur'] * 0.92
-        return col
-    o.forme(Bo(f'toit{n}', None, P_(0, h, -lz), V(lx + 0.08, d / np.sqrt(2), d / np.sqrt(2)), R=Ry_ @ Rx(np.pi / 4), paint=local(toit_)))
+        return tt(Q - np.array([0, h, -lz]))
+    lisse = enduit(K['mur'], K['pierre'], K['joint'], lx, socle=0.0, chaine=False)
+    toit_deux_pans(o, n, P_(0, h, -lz), lx, lz, d, R=Ry_, tuile=local(toit_), dessous=K['toit2'], pignon=local(lisse))
     # La génoise : une corniche sous le bord du toit.
     o.forme(Bo(f'corniche{n}', None, P_(0, h - 0.03, 0.04), V(lx + 0.06, 0.04, 0.05), R=Ry_, couleur=K['cadre']))
     if cheminee:
@@ -343,4 +343,4 @@ def repeignable(o, teintes, regles, tol=0.035):
     o.info['teintes'] = {r: '#%02X%02X%02X' % tuple(int(round(x * 255)) for x in c) for r, c in ref.items()}
 
 
-FACADE_REPEINTE = [('murs', 'mur'), ('toit', 'mur'), ('lucarne0', 'mur'), ('porte0', 'porte')] + [(f'f0_{k}_volet', 'volet') for k in range(8)]
+FACADE_REPEINTE = [('murs', 'mur'), ('pignon', 'mur'), ('lucarne0', 'mur'), ('porte0', 'porte')] + [(f'f0_{k}_volet', 'volet') for k in range(8)]
