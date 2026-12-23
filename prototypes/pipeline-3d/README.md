@@ -2979,6 +2979,9 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   comparant les mots entendus, avec leurs instants, au texte ; `fabriquer.py` le coupe désormais à la source. Il en rate
   parfois un : après toute fabrication, `python outils/voix/couper-bouts.py <dossier>` (garde les originaux avec `--garder`), à lancer
   avant de les donner. Il ne voit pas une répétition collée, sans blanc.
+- *Du silence ou du bruit à la fin* (jeux annexes et Paillette, 23/12) : jusqu’à 2 s que Whisper n’écrit pas, donc que
+  `couper-bouts.py` ne voit pas, et qui retardent la réplique d’après. `couper-apres.py <dossier> <clé…>` coupe au premier
+  silence après le dernier mot entendu. Un mot mal dit se corrige mieux par `dit` (« Li les », une virgule avant le mot).
 - *Une voix plate* (Firmin, 22/12) : la cause est la référence, pas le réglage. Chatterbox recopie la mélodie de
   l'extrait ; monter `exaggeration` sur un extrait plat ne change presque rien. `references-vives.py` fabrique un extrait
   vivant (phrases exclamatives, mélodie élargie) : l'écart de mélodie passe de 2 à 4 ou 5 demi-tons.
