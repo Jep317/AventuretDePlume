@@ -145,6 +145,7 @@ import { basDeMaison } from './bas'
 import { Masque } from './masque'
 import { farcesOuvertes, jouerSon, lireFarces, monterFarces, UTILES, type Farces, type Son } from './farces'
 import { ANIMS_PORT } from './port-farces'
+import { TrainVivant } from './train-vif'
 import { Voix } from './voix'
 import { Droles } from './drole'
 import { PassageMargot } from './passage-margot'
@@ -334,6 +335,8 @@ function gensDe(T: Tableau): Map<string, Gens> {
 
 /** La vieille machine du bout du quai (le passage de Boulon). */
 let machine: Machine | null = null
+/** Le petit train qui attend à la gare, au bout de la rue : il fume un peu. */
+let trainDeLaGare: TrainVivant | null = null
 /** Le vrai ponton des loutres (journées de courrier). */
 let ponton: PontonDuCourrier | null = null
 async function monterDecor(cle: string): Promise<Decor> {
@@ -427,6 +430,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   const sol = detailsDuSol(cle)            // touffes, fleurettes, cailloux (charte des matières, lot V)
   if (sol) g.add(sol)
   separerArbres(g)          // aucun arbre dans un autre
+  if (cle === 'rue') trainDeLaGare = new TrainVivant(T.meubles.get('petit_train')!)
   // La lettre du rebord se voit mieux (retour de Jérémie le 21/12 : introuvable de la place) : plus grande, et son coin
   // se soulève au vent de temps en temps (rien ne la désigne : ni lueur, ni doigt).
   // Vue de la place, c'est la façade de la place qui la porte (scene/place.decor.json, déjà agrandie).
@@ -4053,6 +4057,7 @@ function image(dt: number): void {
   if (decor) animerDecor(decor.poses, horloge)
   if (machine && decors.get('quai')?.groupe.visible) machine.image(horloge, dt)
   coin?.image(horloge, dt)
+  if (decors.get('rue')?.groupe.visible) trainDeLaGare?.image(horloge, dt)
   // La place et la rue vivent (les voisins aussi : la rue se voit depuis la place).
   for (const d of decors.values()) if (d.groupe.visible) d.vie.image(horloge)
   for (const d of decors.values()) d.farces.image(horloge, dt)
