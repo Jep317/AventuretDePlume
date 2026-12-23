@@ -1029,7 +1029,7 @@ main gauche, montre, acquiesce, salue ; Plume sur le pont avant sursaute, se ré
 ### La poste vivante et le prologue réuni (lot D du prologue vivant, 21/12) : bilan du prologue vivant
 
 Réunit A (quai), B (poste), C (mer et quai), E (Ondine). Page `tri.html` : plan large de la pièce (grand angle),
-Plume entre par la porte en sautillant, R9, Barnabé grogne et hausse les épaules, la caméra s'approche, la
+Plume s'arrête sur le seuil et appelle (R9, Barnabé hors de l'image ; Jérémie, 23/12), il répond « Par ici » et elle le rejoint, Barnabé grogne et hausse les épaules, la caméra s'approche, la
 sacoche tendue brille, Plume dit quoi faire (R10, 🔊 pour réentendre), un doigt tapote la cible après 6 s ; au tri,
 R11 à la première lettre, les six cases brillent, R12 à chaque bonne case, Plume triste puis consolée à une
 mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus qu'au journal. Robot `jouer-tri.cjs`
@@ -1238,8 +1238,11 @@ nom, comment remettre une lettre, et rien ne disait de retourner à la poste (ni
 
 Jérémie : « on a des lettres, mais on sait pas du tout où aller […] que l'enfant soit vraiment un peu guidé pas à pas ».
 - **Un seul but à la fois**, dans les fiches : `BUTS_PROLOGUE` (prologue.ts), par étape puis par lieu ; le premier qui tient
-  est le but. Il se dit quand il devient nouveau (en arrivant, après un geste) et se redit après 20 s sans toucher
-  (`relancer`) ; sur la place, la relance d'après dit les choix (`CHOIX_DE_LA_PLACE`). `vers` : le chemin dont Plume parle.
+  est le but. Il se dit quand il devient nouveau (en arrivant, après un geste) et se redit après 20 s sans toucher ; sur la place, la relance d'après dit les choix (`CHOIX_DE_LA_PLACE`). `vers` : le chemin dont Plume parle.
+- **Dire une fois, puis laisser faire** (Jérémie, 23/12 : « attends pour voir si l'enfant connaît la direction ») :
+  `src/but-dit.ts`. Une étape (`etape`, la même dans tous les lieux) ne se redit pas à chaque lieu traversé ; elle se redit
+  s'il s'arrête, plus tôt après un mauvais chemin, et dès l'arrivée au troisième détour. Toucher autre chose ne remet pas
+  les relances à zéro. Une phrase qui apprend quelque chose de plus que celle du lieu d'avant est `neuf`.
 - **Un indice n'est pas un but** : `ARRIVEES_PROLOGUE` ne garde que les petits indices oraux (arbre, fenêtre), dits une fois.
 - **Obligatoire ou en plus** : la tournée ne se finit qu'avec les lettres du mot de Margot (banc, port) trouvées ; l'arbre,
   la fenêtre et le filet peuvent être manqués (l1 à l4 et celle de Barnabé font cinq).
@@ -1418,7 +1421,7 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   montre la boîte et son nom, la mascotte à côté (jamais devant) et l'habitant (`montrerLaReponse`, `vueDeFace` : l'œil
   recule juste assez pour que tous les points tiennent, sur tout écran). Juger avec la mascotte la plus large
   (Gribouille) : `HEROS=gribouille node outils/jouer-livrer.cjs --lien …` fait répondre les cinq habitants.
-- L'indice de l'arbre (V6a) se dit après la dernière lettre en main, pas en arrivant : `apresGeste` dans
+- L'indice de l'arbre (V6a) se dit après la dernière lettre en main, pas en arrivant : `geste` dans
   `ARRIVEES_PROLOGUE`. Le but suivant attend alors la relance.
 - Une tâche du lieu finie (V20, toutes les lettres de la rue) : `ARRIVEES_PROLOGUE` sert aussi après un geste ;
   Plume revient d'abord au milieu du plan large (`revenirEnVue`) pour qu'on la voie dire la réplique.
