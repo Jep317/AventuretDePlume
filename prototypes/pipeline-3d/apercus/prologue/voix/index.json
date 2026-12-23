@@ -1027,14 +1027,15 @@
   "texte": "Toi, tu vas encore boucher ma rivière avec ton barrage !",
   "fichier": "2e9020f0.mp3",
   "sim": 1.0,
-  "entendu": "toi, tu vas encore boucher ma rivière avec ton barrage.",
-  "duree": 2.65,
+  "entendu": "Toi, tu vas encore boucher ma rivière avec ton barrage.",
+  "duree": 2.57,
   "exag": 0.75,
   "cfg": 0.51,
   "emotion": {
    "nom": "colere",
    "force": 2
-  }
+  },
+  "finition": "dispute-forte"
  },
  "120f2fd2": {
   "qui": "augustin",
@@ -1042,29 +1043,31 @@
   "fichier": "120f2fd2.mp3",
   "sim": 1.0,
   "entendu": "Ces poutres sont à mon pont.",
-  "duree": 1.84,
+  "duree": 1.54,
   "exag": 0.87,
   "cfg": 0.47,
   "emotion": {
    "nom": "colere",
    "force": 3,
    "nuance": "tire sur la poutre"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "75a3dfe1": {
   "qui": "firmin",
   "texte": "Non, il me les faut pour mon barrage !",
   "fichier": "75a3dfe1.mp3",
   "sim": 0.71,
-  "entendu": "Non, il me l'est faux pour mon barrage.",
-  "duree": 2.25,
+  "entendu": "Non, il me l'est faux pour mon barrage !",
+  "duree": 1.87,
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": {
    "nom": "colere",
    "force": 3,
    "nuance": "tire sur la poutre"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "4ad7fa84": {
   "qui": "plume",
@@ -2497,45 +2500,48 @@
   "qui": "lola",
   "texte": "Plume ! Ici, en haut !",
   "fichier": "2f203826.mp3",
-  "sim": 0.75,
-  "entendu": "Plume, ici, au haut.",
-  "duree": 4.22,
+  "sim": 0.5,
+  "entendu": "Plume, ici on va.",
+  "duree": 2.88,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "2a793634": {
   "qui": "lola",
   "texte": "Laisse-les. Ce sont deux grognons, ils se disputent tout le temps.",
   "fichier": "2a793634.mp3",
-  "sim": 0.92,
-  "entendu": "Laisse-les, ce sont deux cronions, ils se disputent tout le temps.",
-  "duree": 3.94,
+  "sim": 0.83,
+  "entendu": "Laisse-les, ce sont deux grognons. Ils se disputent tous les temps.",
+  "duree": 3.82,
   "exag": 0.83,
   "cfg": 0.53,
   "emotion": {
    "nom": "malice",
    "force": 2
-  }
+  },
+  "finition": "dispute-forte"
  },
  "534f477d": {
   "qui": "lola",
   "texte": "Moi, j’ai plus important : il y a une lueur bizarre au grenier !",
   "fichier": "534f477d.mp3",
-  "sim": 0.81,
-  "entendu": "Moi, j'ai plus un portom, il y a une lueur bizarre au gogné.",
-  "duree": 5.42,
+  "sim": 0.85,
+  "entendu": "Moi, j'ai plus important. Il y a une lure bizarre au cogné.",
+  "duree": 4.08,
   "exag": 0.83,
   "cfg": 0.53,
   "emotion": {
    "nom": "enthousiasme",
    "force": 2,
    "nuance": "mystérieuse"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "3d4af748": {
   "qui": "lili",
@@ -5716,30 +5722,32 @@
   "texte": "Non, Firmin ! Ce sont mes poutres !",
   "fichier": "ead44f46.mp3",
   "sim": 1.0,
-  "entendu": "Non, Firmin, ce sont mes poutres.",
-  "duree": 2.72,
+  "entendu": "Non, Firmin, ce sont mes poutres !",
+  "duree": 1.9,
   "exag": 0.75,
   "cfg": 0.51,
   "emotion": {
    "nom": "colere",
    "force": 2,
    "nuance": "fâché, il tire sur la poutre"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "5f17264e": {
   "qui": "augustin",
   "texte": "Non ! Tu ne les prends pas !",
   "fichier": "5f17264e.mp3",
   "sim": 1.0,
-  "entendu": "Non. Tu ne les prends pas.",
-  "duree": 2.32,
+  "entendu": "Non, tu ne les prends pas !",
+  "duree": 1.13,
   "exag": 0.87,
   "cfg": 0.47,
   "emotion": {
    "nom": "colere",
    "force": 3,
    "nuance": "à bout, il trépigne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "fc08e5b2": {
   "qui": "plume",
@@ -5760,16 +5768,17 @@
   "qui": "firmin",
   "texte": "Si, Augustin ! Je les prends !",
   "fichier": "e008e61f.mp3",
-  "sim": 1.0,
-  "entendu": "Si, Augustin, je les prends.",
-  "duree": 2.2,
+  "sim": 0.55,
+  "entendu": "Si ! Augustin ! Je l'ai pas !",
+  "duree": 1.82,
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": {
    "nom": "colere",
    "force": 2,
    "nuance": "têtu, il tire sur la poutre"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "13a99aac": {
   "qui": "plume",

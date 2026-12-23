@@ -4852,15 +4852,16 @@
   "texte": "Caramel ! Ici, en haut !",
   "fichier": "0bc1d9ea.mp3",
   "sim": 1.0,
-  "entendu": "Caramel. Ici, en haut.",
-  "duree": 2.45,
+  "entendu": "Caramel, ici, en haut.",
+  "duree": 2.38,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "de37c0f4": {
   "qui": "caramel",
@@ -4877,8 +4878,8 @@
   "qui": "lola",
   "texte": "Rubis ! Ici, en haut !",
   "fichier": "a617f296.mp3",
-  "sim": 0.75,
-  "entendu": "Hebi, ici, en haut.",
+  "sim": 0.0,
+  "entendu": "Ruby, est-ce que c'est toi ?",
   "duree": 2.59,
   "exag": 0.95,
   "cfg": 0.5,
@@ -4886,7 +4887,8 @@
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "ae8c3c05": {
   "qui": "caramel",

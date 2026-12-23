@@ -3068,6 +3068,12 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   personnage lui-même, mélodie × 1,5 (`vivre`) puis débit × 1,22 (ffmpeg `atempo`), et garder son timbre d'origine ; des
   « ! » à la place des virgules dans `dit` ; pauses coupées à 0,13 s ; enfin Praat (hauteur × 1,1, mélodie × 1,4, débit × 1,1).
   4,0 s → 2,95 s, mélodie 1,9 → 3,3 demi-tons. Au-delà de × 1,2, le début se comprend mal. Scripts : `aventure/voix/margot-pressee/` du dossier partagé.
+- *Une réplique à crier* (dispute du pont, Lola à la lucarne, 23/12) : référence d'intonation du personnage passée par `vivre`
+  (hauteur × 1,1 à 1,8, mélodie × 1,3 à 1,9), puis l'effort du cri par ffmpeg (égaliseur + 8 dB vers 3 kHz, compression) ; pour
+  crier vraiment, cette même référence sert aussi de timbre (exag 1,1, cfg 0,3) ; pour appeler, le timbre d'origine (0,9 et 0,4).
+  Ne pas allonger une voyelle dans le texte (« Pluuume ») : le mot se perd. Scripts et prises : `aventure/voix/dispute-forte/` du dossier partagé.
+- *Le volume des sons courts* : `loudnorm` les rate sous 2 s (la dispute était 3 dB plus bas que le reste). Régler le gain avec
+  `ebur128` puis un limiteur (`finir.py` du même dossier) : environ -18 LUFS pour parler, -16 pour appeler, -13,5 pour crier.
 - *Une réplique joyeuse qui sonne triste* (Caramel, 23/12, « on dirait qu'elle est déprimée ») : référence d'intonation faite
   de ses propres répliques les plus chantantes (hauteur × 1,1, mélodie × 1,3), son timbre d'origine, exag 0,95, cfg 0,3 ;
   puis pauses à 0,2 s, Praat (hauteur × 1,06, mélodie × 1,25) et `atempo` 1,05. Hauteur 288 → 335 Hz, mélodie 3,0 → 4,7

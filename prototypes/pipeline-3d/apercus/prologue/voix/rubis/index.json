@@ -4879,8 +4879,8 @@
   "qui": "lola",
   "texte": "Rubis ! Ici, en haut !",
   "fichier": "a617f296.mp3",
-  "sim": 0.75,
-  "entendu": "Hebi, ici, en haut.",
+  "sim": 0.0,
+  "entendu": "Ruby, est-ce que c'est toi ?",
   "duree": 2.59,
   "exag": 0.95,
   "cfg": 0.5,
@@ -4888,7 +4888,8 @@
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "0d171d5e": {
   "qui": "rubis",
