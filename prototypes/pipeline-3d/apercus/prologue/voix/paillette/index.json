@@ -5271,5 +5271,19 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "85ea8474": {
+  "qui": "barnabe",
+  "texte": "Et un colis de moins dans mes pattes ! Merci, Paillette.",
+  "fichier": "85ea8474.mp3",
+  "sim": 0.9,
+  "entendu": "et un colis de moins dans mes pattes.  Merci paillettes.",
+  "duree": 2.8,
+  "exag": 0.62,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
