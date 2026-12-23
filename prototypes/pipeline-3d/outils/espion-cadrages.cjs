@@ -6,6 +6,8 @@
 // Et au REPOS (ce qui se touche est ouvert), si l'écran est un téléphone couché (moins de 480 points de haut) : Plume fait
 // au moins un sixième de la hauteur, chaque chose qui se touche au moins 48 points dans sa plus grande dimension
 // (src/cadrage.ts, mesurerRepos) ; chaque cadrage au repos est rendu avec son image (« repos » dans le JSON).
+// Hors de l'image, ou caché sous un bouton ou une bulle (caméra fixe, 23/12 : l'enfant ne peut plus tourner la vue pour
+// l'atteindre) : se mesure à TOUTES les tailles d'écran, l'ordinateur aussi.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node -r ./outils/espion-cadrages.cjs outils/jouer-tournee.cjs
 const fs = require('node:fs')
 const pw = require('playwright')
@@ -50,12 +52,20 @@ const mesure = () => {
 /** Au repos : la caméra ne bouge plus (la même à deux mesures de suite), ce qui se touche est ouvert. */
 const mesureRepos = () => {
   const R = window.rendu
-  if (!R || !R.mesurerRepos || R.bouge || innerHeight >= 480 || document.documentElement.dataset.dort) return null
+  if (!R || !R.mesurerRepos || R.bouge || document.documentElement.dataset.dort) return null
   const r = R.mesurerRepos()
   if (!r) return null
+  // Sous quoi est la chose ? Neuf points de son cadre, dans l'écran : si aucun n'est sur l'image, un bouton la cache.
+  const toile = document.querySelector('canvas')
+  for (const c of r.cibles) if (c.dedans && c.cadre) {
+    const x0 = Math.max(1, c.cadre[0]), x1 = Math.min(innerWidth - 1, c.cadre[2]), y0 = Math.max(1, c.cadre[1]), y1 = Math.min(innerHeight - 1, c.cadre[3])
+    let n = 0
+    for (const a of [0.15, 0.5, 0.85]) for (const b of [0.15, 0.5, 0.85]) if (document.elementFromPoint(x0 + (x1 - x0) * a, y0 + (y1 - y0) * b)?.tagName === 'CANVAS') n++
+    c.couverte = !!toile && n === 0
+  }
   let lieu = ''
   try { const e = (window.tournee ?? window.pont ?? window.rive)?.etat?.(); lieu = e?.montre ?? e?.ici ?? e?.lieu ?? '' } catch { /* page pas prête */ }
-  return { ...r, page: location.pathname.split('/').pop(), lieu, camera: [...R.camera.position.toArray(), ...R.orbit.target.toArray()].map((x) => +x.toFixed(2)) }
+  return { ...r, ecran: innerHeight, page: location.pathname.split('/').pop(), lieu, camera: [...R.camera.position.toArray(), ...R.orbit.target.toArray()].map((x) => +x.toFixed(2)) }
 }
 const derniere = new Map()
 async function tourRepos(p, f) {
@@ -67,9 +77,12 @@ async function tourRepos(p, f) {
   if (!calme) return
   const cle = [r.page, r.lieu, r.camera.map((x) => x.toFixed(1)).join(','), r.cibles.map((c) => c.vers).sort().join(' ')].join(' | ')
   if (repos.has(cle)) return
-  r.petites = r.cibles.filter((c) => c.dedans && Math.max(c.large, c.haut) < CIBLE_MIN).map((c) => `${c.vers} ${c.large}×${c.haut}`)
-  r.dehors = r.cibles.filter((c) => !c.dedans).map((c) => c.vers)
-  r.mal = !r.dedans || r.plume < PLUME_MIN || r.petites.length > 0 || r.dehors.length > 0
+  const tel = r.ecran < 480
+  r.petites = r.cibles.filter((c) => tel && c.dedans && Math.max(c.large, c.haut) < CIBLE_MIN).map((c) => `${c.vers} ${c.large}×${c.haut}`)
+  // Une chose qui se touche en deux endroits (un sentier, une balançoire) : un seul dans l'image suffit.
+  r.dehors = [...new Set(r.cibles.filter((c) => !c.dedans && !r.cibles.some((d) => d.vers === c.vers && d.dedans)).map((c) => c.vers))]
+  r.couvertes = r.cibles.filter((c) => c.couverte).map((c) => c.vers)
+  r.mal = (tel && (!r.dedans || r.plume < PLUME_MIN)) || r.couvertes.length > 0 || r.petites.length > 0 || r.dehors.length > 0
   r.image = `${sortie.replace(/\.json$/, '')}-repos-${repos.size + 1}.jpg`
   repos.set(cle, r)
   await p.screenshot({ path: r.image, quality: 70 }).catch(() => {})
@@ -104,6 +117,6 @@ process.on('exit', () => {
   console.log(`ESPION : ${tout.length} cadrages vus, ${mal.length} où Plume est bouchée ou hors de l'image → ${sortie}`)
   for (const v of mal) console.log(`  ${v.page} ${v.lieu} cam ${v.camera} : ${v.pire}/9 vus, ${v.hors} hors ; bouche ${JSON.stringify(v.bouche)} (mal ${v.nmal}/${v.fois} mesures) ${v.image ?? ''}`)
   const petits = [...repos.values()].filter((r) => r.mal)
-  if (repos.size) console.log(`AU REPOS (téléphone couché) : ${repos.size} cadrages, ${petits.length} trop larges`)
-  for (const r of petits) console.log(`  ${r.page} ${r.lieu} cam ${r.camera} : Plume ${Math.round(r.plume * 100)} %${r.dedans ? '' : ' (hors de l’image)'}${r.petites.length ? ` ; petites : ${r.petites.join(', ')}` : ''}${r.dehors.length ? ` ; hors de l’image : ${r.dehors.join(', ')}` : ''} ${r.image}`)
+  if (repos.size) console.log(`AU REPOS : ${repos.size} cadrages, ${petits.length} à revoir`)
+  for (const r of petits) console.log(`  ${r.page} ${r.lieu} cam ${r.camera} : Plume ${Math.round(r.plume * 100)} %${r.dedans ? '' : ' (hors de l’image)'}${r.petites.length ? ` ; petites : ${r.petites.join(', ')}` : ''}${r.dehors.length ? ` ; hors de l’image : ${r.dehors.join(', ')}` : ''}${r.couvertes.length ? ` ; sous un bouton : ${r.couvertes.join(', ')}` : ''} ${r.image}`)
 })

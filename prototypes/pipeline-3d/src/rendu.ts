@@ -66,6 +66,16 @@ export interface Rendu {
   bouge?: boolean
 }
 
+/**
+ * La caméra que l'enfant déplaçait au doigt, à la souris ou à la molette : FERMÉE pour l'instant (Jérémie, 23/12 :
+ * « trop compliqué pour un enfant […] verrouiller la caméra pour l'instant et que les tableaux soient fixes »). Le jeu,
+ * lui, la déplace toujours (src/camera.ts). Pour la rendre partout : CAMERA_FIXE = false. Pour un seul essai :
+ * `#camera=libre` dans l'adresse. Une page d'atelier ou de décor, et le vestiaire (on y fait tourner la mascotte pour
+ * voir son dos), l'écrit dans sa page : <html data-camera="libre">.
+ */
+export const CAMERA_FIXE = true
+const cameraLibre = (): boolean => !CAMERA_FIXE || document.documentElement.dataset.camera === 'libre' || new URLSearchParams(location.hash.slice(1)).get('camera') === 'libre'
+
 /** Une pièce de la poste : lumière de la fenêtre à gauche, sol de bois (`sansSol` : le décor apporte le sien). */
 export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   const renderer = new WebGLRenderer({ canvas, antialias: true })
@@ -89,6 +99,8 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   orbit.maxPolarAngle = 1.5
   orbit.minDistance = 0.4
   orbit.maxDistance = 7
+  // Pas `enabled` : les gestes tenus (maintenir.ts, corde.ts…) l'éteignent et le rallument à leur gré.
+  orbit.enableRotate = orbit.enableZoom = cameraLibre()
   monde.add(new HemisphereLight('#FFF6E5', '#B89F7E', 1.0), new AmbientLight('#FFFFFF', 0.22))
   const soleil = new DirectionalLight('#FFEBD0', 2.0)          // la lumière de la fenêtre, à gauche
   soleil.position.set(-2.6, 3.2, 1.8)
