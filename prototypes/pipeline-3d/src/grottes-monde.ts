@@ -9,12 +9,13 @@
 import { separerArbres, varier } from './arbres'
 import { CanvasTexture, CircleGeometry, SRGBColorSpace, Color, ConeGeometry, DodecahedronGeometry, CylinderGeometry, Fog, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, SphereGeometry, TorusGeometry, Vector3, type Object3D } from 'three'
 import { Eau } from './eau'
+import { largeurEau, petitPont } from './ruisseau'
 import { lireFarces, monterFarces, type Farces } from './farces'
 import { Accompagne, Penombre } from './penombre'
 import { nature as details } from './details'
 import { hexton } from './matieres'
 import { bosquet, rochers, semer as semerPartout, surMaillage, terrain, touffes } from './relief'
-import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, dansLaGorge, pres, riviereX, teinte } from './grottes-relief'
+import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, litRuisseau, dansLaGorge, pres, riviereX, teinte } from './grottes-relief'
 import { monterSalleCristaux, type SalleCristaux } from './salle-cristaux'
 import { OUVERTURE, monterSallePeinte, type SallePeinte } from './salle-peinte'
 import type { Rendu } from './rendu'
@@ -58,20 +59,23 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   const riv: Vector3[] = []
   for (let z = -90; z <= 60; z += 1) riv.push(new Vector3(riviereX(z), RIVIERE_Y, z))
   eaux.push(new Eau(riv, { largeur: 6.5, vitesse: 0.5, motif: 1.8 }))
-  const rui = RUISSEAU.map(([x, z]) => new Vector3(x, hauteur(x, z) + 0.09, z))
-  eaux.push(new Eau(rui, { largeur: rui.map((_, i) => 0.42 + i * 0.03), vitesse: 0.9, motif: 0.7, couleur: '#5FA3C2' }))
+  const rui = litRuisseau().fil(0.4, hFin)
+  eaux.push(new Eau(rui, { largeur: rui.map((_, i) => largeurEau(i * 0.4, 1.2)), vitesse: 0.9, motif: 0.7, couleur: '#5FA3C2' }))
   // la source : un filet qui tombe d'entre deux rochers, et son écume
   const [sx, sz] = RUISSEAU[0]
-  const ys = hauteur(sx, sz) + 0.09
+  const ys = rui[0].y
   eaux.push(new Eau([new Vector3(sx - 0.2, ys + 0.75, sz - 0.35), new Vector3(sx - 0.12, ys + 0.7, sz - 0.2), new Vector3(sx - 0.03, ys + 0.12, sz - 0.05), new Vector3(sx, ys, sz)], { genre: 'chute', largeur: 0.22, travers: new Vector3(1, 0, 0), vitesse: 1.4, motif: 0.5 }))
   eaux.push(new Eau([new Vector3(sx, ys + 0.01, sz), new Vector3(RUISSEAU[1][0], hauteur(...RUISSEAU[1]) + 0.1, RUISSEAU[1][1])], { genre: 'ecume', largeur: 0.38, vitesse: 0.8, motif: 0.4 }))
   // les petites chutes là où la pente se raidit
   for (let i = 3; i < RUISSEAU.length - 1; i += 2) {
     const [x0, z0] = RUISSEAU[i], [x1, z1] = RUISSEAU[i + 1]
-    const a = new Vector3(x0, hauteur(x0, z0) + 0.1, z0), b = new Vector3(x1, hauteur(x1, z1) + 0.1, z1)
+    const surEau = (x: number, z: number) => new Vector3(x, rui.reduce((p, q) => (Math.hypot(q.x - x, q.z - z) < Math.hypot(p.x - x, p.z - z) ? q : p)).y + 0.02, z), a = surEau(x0, z0), b = surEau(x1, z1).lerp(surEau(x0, z0), 0.6)
     eaux.push(new Eau([a, a.clone().lerp(b, 0.5).setY((a.y + b.y) / 2 + 0.02), b], { genre: 'ecume', largeur: 0.4, vitesse: 1.1, motif: 0.45 }))
   }
   for (const e of eaux) groupe.add(e.mesh)
+  // le petit pont du chemin, plus bas, là où il passe l'eau
+  const [bx, bz, cap] = [5.25, 10.15, 0.38]
+  groupe.add(petitPont(new Vector3(bx, Math.max(hauteur(bx - 0.6, bz - 1.4), hauteur(bx + 0.6, bz + 1.4), litRuisseau().pres(bx, bz)[1] + 0.25), bz), cap, 3.2, 1.3))
 
   // ─── Rochers, arbres, buissons ; le lointain ; la lanterne sur la montagne ─────────────────────────
   const surRuisseau = (x: number, z: number, m: number) => x > 2 && pres(RUISSEAU, x, z)[0] < m

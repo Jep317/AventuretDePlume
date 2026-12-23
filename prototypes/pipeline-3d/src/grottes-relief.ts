@@ -2,7 +2,7 @@
 //   - l'ENTRÉE : la colline à l'ouest de la rivière. Une petite terrasse plate devant la bouche (y = 0) ; derrière, la
 //     colline monte raide (la bouche est dans son flanc, z = BOUCHE_Z) ; à gauche elle monte encore ; à droite la pente
 //     descend vers la vallée de la rivière, qu'on voit en bas ; au loin à droite, la montagne du Grand Sapin. Un petit
-//     ruisseau sort des rochers à droite de la bouche et dévale vers la vallée (règle du relief de Jérémie : de l'eau
+//     ruisseau sort des rochers à droite de la bouche et descend vers le jardin des mots (règle du relief de Jérémie : de l'eau
 //     qui coule, des niveaux, la montagne au fond) ;
 //   - la GALERIE : un tunnel tiré le long d'un chemin (pas un terrain : une forme creuse), qui s'élargit au carrefour en
 //     deux galeries : à gauche celle qui monte vers la sortie du haut, à droite celle qui descend vers la salle des
@@ -11,6 +11,7 @@
 import { lointain, nappe, pente, ton } from './matieres'
 import { DoubleSide, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Mesh, MeshStandardMaterial, TubeGeometry, Vector3 } from 'three'
 import { bruit, doux } from './relief'
+import { lit, TRACE, type Lit } from './ruisseau'
 
 export const BOUCHE_Z = -2.2
 
@@ -18,8 +19,9 @@ export const BOUCHE_Z = -2.2
 /** La vallée de la rivière, en bas à droite : le milieu de l'eau en x pour chaque z, et son niveau. */
 export const riviereX = (z: number): number => 26 + 3 * Math.sin(z * 0.05) + 2 * Math.sin(z * 0.13 + 1)
 export const RIVIERE_Y = -9.5
-/** Le ruisseau : de la source (à droite de la bouche) jusqu'à la rivière, [x, z] ; il dévale la pente. */
-export const RUISSEAU: [number, number][] = [[2.6, -2.5], [3.1, -1.6], [3.7, -0.6], [4.6, 0.3], [5.6, 0.8], [7.0, 1.6], [8.6, 2.9], [10.5, 3.6], [13, 4.8], [16, 5.5], [19.5, 6.8], [23.5, 7.6]]
+/** Le ruisseau, de la source (à droite de la bouche) vers le jardin des mots, [x, z] : le tracé commun (ruisseau.ts), dans
+ *  le repère d'ici. Il longe le chemin, passe dessous sur un petit pont et descend à gauche du moulin. */
+export const RUISSEAU: [number, number][] = TRACE.filter(([, z]) => z < 12).map(([x, z]) => [x + 20, z + 24.8])
 /** Le chemin qui descend vers la rive du moulin (sortie de la terrasse, devant à droite) : [x, z]. */
 export const CHEMIN: [number, number][] = [[1.2, 2.0], [2.4, 3.6], [3.6, 5.6], [4.4, 8.0], [5.6, 11], [7.5, 14]]
 export const SOMMET = { x: 75, z: -150, y: 78 }
@@ -61,11 +63,19 @@ function sol(x: number, z: number): number {
   const chemin = pres(CHEMIN, x, z)[0]
   return y * (1 - plat) * (chemin < 1.2 ? 0.92 : 1)
 }
+/** Le lit du ruisseau : l'eau suit le sol, sans jamais remonter. */
+let leLit: Lit | undefined
+export function litRuisseau(): Lit {
+  if (leLit) return leLit
+  let y = Infinity
+  const pts: [number, number, number][] = []
+  RUISSEAU.slice(1).forEach(([x, z], i) => { const [a, b] = RUISSEAU[i], n = Math.ceil(Math.hypot(x - a, z - b) / 0.8); for (let k = 0; k < n; k++) { const u = a + (x - a) * k / n, v = b + (z - b) * k / n; y = Math.min(y - 0.02, sol(u, v) - 0.06); pts.push([u, y, v]) } })
+  return (leLit = lit(pts, 0.28, 0.9, { profond: 0.18 }))
+}
 /** La hauteur du terrain partout : le sol, creusé par le lit du ruisseau et par la vallée de la rivière. */
 export function hauteur(x: number, z: number): number {
   let y = sol(x, z)
-  const [d] = pres(RUISSEAU, x, z)
-  if (d < 0.6 && x > 2.2) y -= 0.22 * (1 - (d / 0.6) ** 2)
+  y = litRuisseau().creuser(x, z, y)
   const dr = Math.abs(x - riviereX(z))
   if (dr < 9) y = Math.min(y, RIVIERE_Y - 0.6 + 0.15 * dr * dr)
   return y
@@ -77,7 +87,7 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
   if (dansLaGorge(x, z)) return new Color('#050507')          // le sol de la gorge, dans la bouche : noir
   const [dr] = pres(RUISSEAU, x, z)
   const large = bruit(x + 40, z - 13, 7)                                                 // de grandes taches (7 m)
-  if (dr < 0.45 && x > 2.2) return nappe('pierre', b, 1.6, 2.4)                          // les galets du ruisseau
+  if (dr < 0.6) return nappe('pierre', b, 1.6, 2.4)                          // les galets du ruisseau
   if (Math.abs(x - riviereX(z)) < 5 && y < RIVIERE_Y + 0.5) return nappe('sable', b, 0.5, 1.5)
   let c: Color
   if (y > 46) c = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)

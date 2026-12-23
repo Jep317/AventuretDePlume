@@ -1944,7 +1944,7 @@ Repère et peinture de roche communs : `atelier/objets/_grottes.py`.
 
 - **Entrée** (`grottes.entree`) : terrasse plate devant la bouche (y = 0), la colline qui monte derrière et à gauche, la
   pente qui s'ouvre à droite sur la vallée (la rivière en bas, la montagne du Grand Sapin et sa lanterne au loin), un
-  ruisseau qui sort des rochers à droite de la bouche et dévale par petites chutes (`src/grottes-relief.ts`). Objets :
+  ruisseau qui sort des rochers à droite de la bouche et descend vers le jardin des mots (`src/ruisseau.ts`). Objets :
   `grottes_bouche` (façade de roches en arc, gorge noire, linteau, racines ; zone `entree`, places `plume`, `mamie`),
   `grottes_cloche` (portique, pierre gravée : étiquette `inscription` penchée en arrière ; prise et zone `corde` pour
   « maintenir »), `grottes_cloche_bronze` accrochée sous la traverse (`sonner()` la balance), `grottes_crochet` +
@@ -4278,6 +4278,7 @@ Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa
 - **Les écarts sont calculés, pas écrits** (`src/survol-raccords.ts`) : direction des sorties, repères vus au loin (phare, Grande Lanterne), mêmes objets vus de deux décors. Un décor corrigé fait disparaître son écart. Contrôle : `npx vitest run survol`.
 - **Leçon** : chaque décor était juste seul, les erreurs sont entre les décors (la place envoie au moulin par l'ouest, l'île le met au nord-est). Avant de poser une sortie ou un repère au loin, regarder sa direction sur cette carte.
 - **Les ruisseaux des décors** sont dans `RUISSEAUX` (`src/ile-plan.ts`) : le sol se creuse et l'eau se dessine seuls. Un ruisseau nouveau dans un décor s'y ajoute, prolongé jusqu'à la rivière ou la mer.
+- **Le ruisseau du jardin des mots a une source** (Jérémie, 23/12 : « il sort d'où ce ruisseau ? », puis son choix : la colline des grottes). Un seul tracé, `TRACE` (`src/ruisseau.ts`), lu par l'entrée des grottes, la rive du moulin, le jardin et l'île : le changer là change tout. Commun : `lit()` creuse le terrain sous l'eau et relève la rive du bas à flanc de colline (sinon l'eau flotte au-dessus de la pente) ; `petitPont()` passe un chemin. *Leçon* : un ruisseau, un chemin ou une rivière qui se voit de plusieurs décors se décrit une fois, avec son début et sa fin.
 - **Ce que le jeu construit dans son code** (la remise du jardin, le gros rocher du moulin, la piste de la forêt…) n'est dans aucun fichier de décor, donc la carte ne le voit pas seule : une ligne dans `FAITS` (`src/survol-code.ts`), qui appelle la même fonction que le jeu ; un objet de l'atelier posé par le code : `EN_PLUS` (`src/survol-lieux.ts`).
 - **Le sol d'un décor cache les chemins du plan** : le carré d'herbe de la place fait 28 m sur 14. Un chemin de `ile-plan.ts` doit arriver au bord de ce carré, là où le décor peint le sien, jamais passer dessous.
 - **Les chemins du plan suivent ceux des décors** (Jérémie, 23/12 : « c'est bizarre vu de haut ») : `CHEMINS` reprend les tracés des reliefs du jeu (rive ouest, berge, halte, hutte, grottes, observatoire). Un chemin part d'un autre chemin ou d'un lieu et arrive à un lieu ; `src/survol.test.ts` refuse un bout dans l'herbe et une rue qui passe sous les maisons. Les petits sentiers sont plus étroits (`SENTIERS`). Là où un chemin passe la voie ou un ruisseau, des planches se posent seules (`planches`, src/ile-monde.ts).

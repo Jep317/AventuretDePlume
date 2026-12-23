@@ -11,6 +11,7 @@ import { plaque } from './etiquette'
 import { hexton, lointain, nappe, pente, ton } from './matieres'
 import { objetDuMot, type MotObjet } from './mots-objets'
 import type { ObjetLieu } from './navigation'
+import { petitPont, TRACE } from './ruisseau'
 import { bosquet, bruit, doux, rochers, semer, surMaillage, terrain, touffes, type Hauteur, type Zone } from './relief'
 
 /** Les six places à planter [x, z] : trois devant, trois derrière sur une petite terrasse tenue par un muret (on les voit
@@ -18,13 +19,13 @@ import { bosquet, bruit, doux, rochers, semer, surMaillage, terrain, touffes, ty
 export const TERRASSE = 0.62
 export const PLACES: [number, number][] = [[0.7, 0.05], [-0.75, 0.1], [2.08, 0.0], [-0.12, -1.85], [1.6, -1.9], [-1.88, -1.8]]
 /** Où Plume lance le bateau, et le morceau du ruisseau (0 à 1) où il part et où on le perd de vue. */
-export const RIVE: [number, number] = [2.86, 0.75], DEPART = 0.6, PERDU = 0.97
+export const RIVE: [number, number] = [2.86, 0.75], DEPART = 0.652, PERDU = 0.974
 /** L'arrosoir, près du tonneau. */
 export const ARROSOIR: [number, number] = [-2.35, -0.72]
 
 // ─── Le ruisseau : [x, niveau de l'eau, z], de la colline vers la rivière ─────────────────────────────────────────
-const LIT = new CatmullRomCurve3(([[-3.2, 2.25, -15], [-2.2, 1.6, -11.5], [-0.8, 0.9, -8.6], [0.9, 0.38, -6.4], [2.5, -0.02, -4.7], [3.45, -0.2, -2.9], [3.75, -0.25, -1.0], [3.7, -0.29, 0.8], [4.0, -0.33, 2.6], [5.0, -0.4, 4.6], [6.8, -0.5, 6.8], [9.5, -0.7, 9.5]] as const).map((p) => new Vector3(...p)), false, 'centripetal')
-const FIL = LIT.getPoints(150)
+const LIT = new CatmullRomCurve3(([[-5.5, 3.1, -18.5], [-3.2, 2.25, -15], [-2.2, 1.6, -11.5], [-0.8, 0.9, -8.6], [0.9, 0.38, -6.4], [2.5, -0.02, -4.7], [3.45, -0.2, -2.9], [3.75, -0.25, -1.0], [3.7, -0.29, 0.8], [4.0, -0.33, 2.6], [5.0, -0.4, 4.6], [6.8, -0.5, 6.8], [9.5, -0.7, 9.5]] as const).map((p) => new Vector3(...p)), false, 'centripetal')
+const FIL = LIT.getPoints(165)
 /** Un point du ruisseau (u de 0 à 1 le long du fil de l'eau) et son sens. */
 export const ruisseau = (u: number) => { const p = LIT.getPointAt(Math.min(1, u)), t = LIT.getTangentAt(Math.min(1, u)); return { p, cap: Math.atan2(t.x, t.z) } }
 function pres(x: number, z: number): { d: number; y: number } {
@@ -164,7 +165,12 @@ export function monterJardin(renderer: WebGLRenderer): JardinMonde {
 
   const eaux = [new Eau(FIL, { largeur: FIL.map((_, i) => LARGE * 2 * (0.86 + 0.22 * Math.sin(i * 0.31))), vitesse: 0.75, motif: 1.1, couleur: hexton('eau', 1.6), clair: '#D7EDF4' })]
   // Deux petites chutes dans la pente : de l'écume là où l'eau tombe.
-  for (const u of [0.2, 0.33, 0.45]) { const a = Math.round(u * 150); eaux.push(new Eau(FIL.slice(a, a + 6).map((p) => p.clone().setY(p.y + 0.015)), { largeur: LARGE * 1.5, genre: 'ecume', vitesse: 0.9, motif: 0.8, opacite: 0.7 })) }
+  for (const a of [44, 64, 82]) eaux.push(new Eau(FIL.slice(a, a + 6).map((p) => p.clone().setY(p.y + 0.015)), { largeur: LARGE * 1.5, genre: 'ecume', vitesse: 0.9, motif: 0.8, opacite: 0.7 }))
+  // Plus haut, on le voit venir de la colline des grottes (le tracé commun, ruisseau.ts ; le jardin est en [-14, 20] sur l'île).
+  const amont = new CatmullRomCurve3(TRACE.filter(([, z]) => z < 4).map(([x, z]) => new Vector3(x + 14, 0, z - 20)), false, 'centripetal').getSpacedPoints(75).filter((p) => p.z < -16.9)
+  eaux.push(new Eau(amont.map((p) => p.setY(hl(p.x, p.z) + 0.1 + 0.12 * doux(-17, -20, p.z))), { largeur: 1.5, vitesse: 0.75, motif: 1.1, couleur: hexton('eau', 1.6), clair: '#D7EDF4' }))
+  // Le petit pont du chemin du moulin, au fond.
+  g.add(petitPont(new Vector3(-4.0, pres(-4.0, -16).y + 0.42, -16), 1.95, 2.6, 1.5))
   g.add(...eaux.map((e) => e.mesh))
 
   // ─── Ce qui pousse là de soi-même ────────────────────────────────────────────────────────────────────────────

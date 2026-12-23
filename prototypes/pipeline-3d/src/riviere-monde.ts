@@ -6,11 +6,12 @@ import { cheminDoux } from './chemins'
 import { separerArbres, varier } from './arbres'
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Vector3, type Object3D } from 'three'
 import { Eau, coulerTout } from './eau'
+import { largeurEau, petitPont } from './ruisseau'
 import { Lueur } from './lueur'
 import { hexton, ton } from './matieres'
 import { nature as details } from './details'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { centre, devantRocher, EAU, hauteur, largeur, MER, niveau, RAPIDES, SOMMET, SOURCE_Z, surChemin, surNu, surReplat, surSentierGrottes, teinte, terreBattue, VOIE_Z } from './riviere-relief'
+import { centre, devantRocher, EAU, hauteur, largeur, MER, niveau, PONTS_RUISSEAU, RAPIDES, RUISSEAU, SOMMET, SOURCE_Z, surChemin, surNu, surReplat, surSentierGrottes, teinte, terreBattue, VOIE_Z } from './riviere-relief'
 import { surSentierBerge } from './berge-relief'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
@@ -72,6 +73,13 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
     eaux.push(new Eau(sillage, { genre: 'ecume', largeur: [0.75, 0.9, 1.0, 0.9, 0.7, 0.4], vitesse: 0.55, motif: 0.7 }))
     eaux.push(new Eau([new Vector3(x, EAU + 0.012, -1.95), new Vector3(x, EAU + 0.012, -1.55)], { genre: 'ecume', largeur: 1.1, vitesse: 0.3, motif: 0.5 }))
   }
+  // Le ruisseau du jardin des mots : il descend des grottes, à gauche du moulin ; les chemins le passent sur des planches.
+  const fil = RUISSEAU.fil(0.5, surMaillage(hauteur, PRES))
+  eaux.push(new Eau(fil, { largeur: fil.map((_, i) => largeurEau(i * 0.5, 1.25)), vitesse: 0.8, motif: 0.9, couleur: hexton('eau', 1.6), clair: '#D7EDF4' }))
+  for (const [x, z, cap] of PONTS_RUISSEAU) {
+    const rive = (s: number) => hauteur(x + Math.sin(cap) * 1.5 * s, z + Math.cos(cap) * 1.5 * s)
+    R.monde.add(petitPont(new Vector3(x, Math.max(rive(-1), rive(1), RUISSEAU.pres(x, z)[1] + 0.25), z), cap, 2.6, 1.4))
+  }
   for (const e of eaux) R.monde.add(e.mesh)
 
   // ─── Rochers, arbres, forêts lointaines, la lanterne du Grand Sapin ───────────────────────────────
@@ -79,7 +87,8 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   const auxRapides: [number, number, number][] = RAPIDES.flatMap(([zr, h], i) => [-0.38, -0.1, 0.2, 0.42].map((f, j) => [centre(zr) + f * largeur(zr) + ((i + j) % 3 - 1) * 0.2, zr + ((j % 2) - 0.5) * 0.8, (0.28 + 0.12 * h) * (j % 2 ? 1 : 0.8)] as [number, number, number]))
   const source: [number, number, number][] = [[-2.5, 0, 1.6], [2.2, -1, 1.8], [0.4, -2.8, 2.2], [-1.2, -1.8, 1.2], [3.5, 1.5, 1.0]].map(([dx, dz, r]) => [centre(SOURCE_Z + 2) + dx, SOURCE_Z + 1 + dz, r])
   /** Rien de haut sur le sentier des grottes : retiré APRÈS le semis (dans la règle du semis, tout le reste bougerait). */
-  const horsSentier = (l: [number, number][]) => l.filter(([x, z]) => !surSentierGrottes(x, z, 0.8) && !devantRocher(x, z))
+  const horsSentier = (l: [number, number][]) => l.filter(([x, z]) => !surSentierGrottes(x, z, 0.8) && !devantRocher(x, z) && RUISSEAU.pres(x, z)[0] > 1.6)
+  const horsEau = (l: [number, number][]) => l.filter(([x, z]) => RUISSEAU.pres(x, z)[0] > 0.85)
   R.monde.add(rochers([
     ...auxRapides, ...source,
     [4.1, 6.5, 0.45], [-4.0, 9.0, 0.5], [6.2, 15.6, 0.6], [-6.5, -9.5, 0.8], [-7.5, -11, 0.6], [8.5, -6, 0.7], [9.5, 3.8, 0.5],
@@ -112,10 +121,10 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   // des buissons et de jeunes arbres. Rien de haut là où l'on joue (libre), rien sur l'eau, la voie ni les chemins.
   const T = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i) => [x, z, f(i)])
   const sol = (x: number, z: number) => !surNu(x, z) && !dansRiviere(x, z, 0.9) && Math.abs(z - VOIE_Z) > 1.6 && !surChemin(x, z, 0.5) && !surSentierBerge(x, z) && !surSentierGrottes(x, z, 0.1) && !(Math.abs(x) < 7 && Math.abs(z) < 2.5) && hauteur(x, z) < 6
-  R.monde.add(touffes(T(semer(3000, -34, 34, -40, 28, sol, 61), (i) => 0.7 + (i % 5) * 0.15), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
+  R.monde.add(touffes(T(horsEau(semer(3000, -34, 34, -40, 28, sol, 61)), (i) => 0.7 + (i % 5) * 0.15), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
   R.monde.add(details({
-    amas: T(semer(70, -34, 34, -40, 28, sol, 62), (i) => 0.3 + (i % 5) * 0.12),
-    fleurettes: T(semer(320, -34, 34, -40, 28, sol, 63), (i) => 0.8 + (i % 4) * 0.15),
+    amas: T(horsEau(semer(70, -34, 34, -40, 28, sol, 62)), (i) => 0.3 + (i % 5) * 0.12),
+    fleurettes: T(horsEau(semer(320, -34, 34, -40, 28, sol, 63)), (i) => 0.8 + (i % 4) * 0.15),
     arbustes: T(horsSentier(semer(140, -34, 34, -40, 28, (x, z) => libre(x, z) && hauteur(x, z) < 8, 64)), (i) => 0.5 + (i % 6) * 0.12),
     arbrisseaux: T(horsSentier(semer(30, -34, 34, -40, 28, (x, z) => libre(x, z) && hauteur(x, z) < 8, 65)), (i) => 0.8 + (i % 5) * 0.15),
     bois: T(horsSentier(semer(14, -34, 34, -40, 28, (x, z) => libre(x, z) && hauteur(x, z) < 4, 66)), (i) => 0.8 + (i % 3) * 0.2),

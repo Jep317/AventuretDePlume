@@ -6,6 +6,7 @@
 // moulin, gare, halte, observatoire, alpage, montagne du Grand Sapin (halte-relief.ts : la halte est à x + 28).
 // Seule différence : y = 0 est ici le niveau de la MER (le pont du moulin est à PONT_Y).
 import { SOMMET } from './riviere-relief'
+import { TRACE } from './ruisseau'
 
 export type P2 = [number, number]
 export const PONT_Y = 5
@@ -71,10 +72,11 @@ export const SENTIERS: Record<string, number> = { saules: 0.6, grottes: 0.6, hut
 export const PORT: { h: number; plats: [number, number, number, number][] } = { h: 1.0, plats: [[-62.4, -31.6, 45.8, 52.8], [-62.4, -55.8, 45.8, 54.8]] }
 /** Les chemins pavés (les autres sont en terre). */
 export const PAVES_CHEMINS = new Set(['port', 'rue'])
-/** Les ruisseaux des décors, de la source au bout : celui du jardin des mots (src/jardin-monde.ts) ; celui de la forêt des
+/** Les ruisseaux des décors, de la source au bout : celui du jardin des mots, qui vient
+ *  des grottes (src/ruisseau.ts) ; celui de la forêt des
  *  Murmures (src/murmures-relief.ts), qui devient celui de la halte (src/halte-relief.ts) et passe la voie au ponceau. */
 export const RUISSEAUX: Record<string, P2[]> = {
-  jardin: [[-16.2, 8.5], [-14.8, 11.4], [-13.1, 13.6], [-11.5, 15.3], [-10.6, 17.1], [-10.2, 19.0], [-10.3, 20.8], [-10, 22.6], [-9, 24.6], [-7.2, 26.8], [-4.5, 29.5], [-1.5, 31]],
+  jardin: TRACE.map(([x, z]): P2 => [x, z]),
   foret: [[75.0, -70.0], [71.9, -62.5], [68.7, -54.9], [66.2, -48.9], [64.8, -43.5], [63.4, -37.7], [61.8, -31.9], [60.4, -26.0], [58.8, -20.2], [57.0, -14.5], [47.5, -11.5], [44, -9.6], [39, -8.6], [34, -7.4], [28, -7.0], [22, -6.4], [17.5, -4.8], [16, -2.4], [16, -0.45], [15.8, 1.6], [14, 4.4], [10.5, 7.5], [6, 10.5], [3.2, 13]],
 }
 /** Les sols pavés : la place, la place de la gare, le port ; [x, z, rayon]. */
