@@ -25,6 +25,19 @@ export const DROLES: Record<string, Replique[]> = {
   berenice: [d('berenice', 'Mes lunettes ? Je les cherche depuis ce matin.', 'malice', 1, 'rit doucement')],
 }
 
+/** Dans la tournée, le premier toucher : chacun dit son nom (Jérémie, 23/12 : « j'ai aucun moyen de savoir quel personnage
+ *  s'appelle comment »). PROPOSÉES, à relire en jeu. */
+export const PRESENTATIONS: Record<string, Replique[]> = {
+  mila: [d('mila', 'Bonjour ! Moi, c’est Mila.', 'joie', 1, 'polie')],
+  milo: [d('milo', 'Salut ! Moi, c’est Milo !', 'enthousiasme', 2)],
+  lucie: [d('lucie', 'Bonjour, moi, c’est Lucie.', 'tendresse', 1, 'douce')],
+  lucien: [d('lucien', 'Hmm… Bonjour. Moi, c’est Lucien.', 'calme', 1, 'bâille, ensommeillé')],
+  hector: [d('hector', 'Bonjour. Je m’appelle Hector.', 'calme', 1, 'digne')],
+  rosalie: [d('rosalie', 'Bonjour ! Moi, c’est Rosalie, la boulangère.', 'joie', 2, 'chaleureuse')],
+  capitaine: [d('capitaine', 'Bonjour… Je suis le Capitaine Écaille.', 'tendresse', 1, 'lent')],
+  barnabe: [d('barnabe', 'Hmpf. Moi, c’est Barnabé.', 'colere', 1, 'bougon, sans méchanceté')],
+}
+
 /** Juste après avoir piqué du nez (le gag « pique-du-nez », src/gags.ts), on le touche : il se défend. */
 export const APRES_SOMME: Record<string, Replique> = {
   capitaine: d('capitaine', 'Je ne dormais pas. Je comptais les vagues.', 'gene', 1, 'pris en faute, digne'),
