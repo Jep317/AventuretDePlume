@@ -14,6 +14,7 @@
 //      est la page du lot JR).
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne désigne la réponse (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu ; le cadran de l'horloge à peine).
+import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { Color, Fog, Group, Raycaster, Vector2, Vector3, type DirectionalLight, type Object3D, type PerspectiveCamera } from 'three'
 import { begin, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -206,6 +207,7 @@ async function dire(qui: string, texte: string, consigne = false, geste?: string
   const moi = ++bulles
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
   const g = gens.get(qui)
   if (g && !g.vie.occupe()) void g.vie.jouer(geste ?? 'saluer', 0.7)
   await voix.dire(qui, texte, { consigne })
@@ -346,8 +348,8 @@ async function temps(m: Moment, montre: string): Promise<void> {
     await sautiller(plume, ch.map(([x, z]) => auSol(x, z)), 0.4)
   } else await attendre(1.2)
 }
-/** Après ce pas, le moteur attend-il l'enfant (un geste, un choix) ? La réplique se dit alors pendant qu'il a la main. */
-const laMain = () => { const t = waiting(H, step(H, etat, ctx), ctx)?.pas.t; return t === 'geste' || t === 'choix' }
+/** Plus que des paroles avant que le moteur attende l'enfant ? Elles se disent pendant qu'il a la main (src/la-main.ts). */
+const laMain = () => mainApres(H, etat, ctx)
 async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
@@ -563,6 +565,7 @@ canvas.addEventListener('pointermove', (e) => {
   canvas.style.cursor = n || f ? 'pointer' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); ponton.farces.survoler(null); plage.farces.survoler(null); canvas.style.cursor = '' })
+nav.prendre = (t) => { if (pret && touche) touche(t) }      // touchée pendant qu'on parlait encore (src/passer.ts)
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)

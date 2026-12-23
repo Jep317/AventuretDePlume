@@ -203,6 +203,7 @@ export class LieuPilote {
     c.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
     c.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; versRayon(e); c.style.cursor = this.nav.survoler(this.pret ? rayon : null) ? 'pointer' : '' })
     c.addEventListener('pointerleave', () => { this.nav.survoler(null); c.style.cursor = '' })
+    this.nav.prendre = (t) => { if (this.pret && this.touche && !this.mener) this.touche(t) }      // touchée pendant qu'on parlait encore
     c.addEventListener('pointerup', (e) => {
       if (this.mener || !appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
       versRayon(e)

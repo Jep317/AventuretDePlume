@@ -3,7 +3,7 @@
 // lire, se tromper une fois, trouver, gagner le souvenir. Avec une autre : on en parle, rien ne s'ouvre, le jeu continue.
 // (Pistache : jouer-grottes.cjs.) Boulon (la machine), Gribouille (le rocher), Roussette (la piste) aussi ; `jouer-coins.cjs`
 // joue les deux premiers plus à fond (deux erreurs, relire, refuser). `SERVEUR=…` : un serveur déjà là. En temps réel, dans une petite fenêtre : une à deux minutes.
-// Usage : HEROS=rubis|caramel|paillette|boulon|gribouille|roussette|plume… [SERVEUR=…] CHROMIUM=… node outils/jouer-passages.cjs horloge|ravin|cristaux|machine|rocher|piste [--captures dossier] [--taille 640x360] [--version P5] [--passage non (ravin, piste)]
+// Usage : HEROS=rubis|caramel|paillette|boulon|gribouille|roussette|plume… [SERVEUR=…] CHROMIUM=… node outils/jouer-passages.cjs horloge|ravin|cristaux|machine|rocher|piste [--captures dossier] [--taille 640x360] [--version P5] [--passage non (ravin, piste)] [--pendant : le bon objet touché PENDANT qu'on dit « relis bien » : ce seul toucher coupe la réplique et vaut réponse (src/passer.ts)]
 const { chromium } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -26,7 +26,7 @@ const [width, height] = val('--taille', '640x360').split('x').map(Number), dossi
   const fautes = [], lus = new Set()
   p.on('pageerror', (e) => fautes.push(String(e.stack ?? e).slice(0, 400)))
   await p.route('**/favicon.svg', (r) => r.fulfill({ status: 204 }))
-  await p.goto(`${s.base}jouer.html#tableau=${P.tableau}&seulement&${id}&heros=${heros}&muet&vite${args.includes('--version') ? '&version=' + val('--version') : ''}`)
+  await p.goto(`${s.base}jouer.html#tableau=${P.tableau}&seulement&${id}&heros=${heros}&muet${args.includes('--pendant') ? '' : '&vite'}${args.includes('--version') ? '&version=' + val('--version') : ''}`)
   /** La première page (cadre) où `f(arg)` rend quelque chose de vrai, et ce qu'elle rend. */
   const attendre = async (quoi, f, arg, max = 100) => {
     for (const t0 = Date.now(); Date.now() - t0 < max * 1000; await p.waitForTimeout(120)) {
@@ -40,14 +40,15 @@ const [width, height] = val('--taille', '640x360').split('x').map(Number), dossi
   const presser = (sel) => attendre(sel, (x) => { const e = [...document.querySelectorAll(x)].find((y) => y.offsetParent !== null || y.getClientRects().length); if (!e) return false; e.click(); return true }, sel)
   /** Ce qui s'est dit : le journal de la page qui tient la voix. */
   const dit = (t) => attendre(`« ${t} »`, (x) => { const e = (window.tournee ?? window.montagne ?? window.grottes ?? window.pont)?.etat?.(); return !!e?.journal?.some((l) => l.includes(x)) }, t)
-  const toucher = async (v) => {
+  const ou = async (v) => {
     await attendre(v, ([o, w]) => !!window[o]?.ou?.(w), [P.objet, v])
     await p.waitForTimeout(1500)                               // la caméra finit d'arriver
     const { c, r } = await attendre(v, ([o, w]) => { const q = window[o]?.ou?.(w); return q ? (Array.isArray(q) ? q : [q.x, q.y]) : null }, [P.objet, v])
     let [x, y] = r
     for (let f = c; f.parentFrame(); f = f.parentFrame()) { const q = await (await f.frameElement()).evaluate((e) => { const d = e.getBoundingClientRect(); return [d.left, d.top] }); x += q[0]; y += q[1] }
-    await p.mouse.click(x, y)
+    return [x, y]
   }
+  const toucher = async (v) => p.mouse.click(...(await ou(v)))
   await presser('#aller')
   if (heros !== P.qui) {
     if (dossier) { await attendre('la bulle', (x) => document.querySelector('#bulle')?.textContent.includes(x), P.sans); await photo('ferme') }
@@ -67,10 +68,19 @@ const [width, height] = val('--taille', '640x360').split('x').map(Number), dossi
     await attendre('les mots', () => [...document.querySelectorAll('#j-ai-lu, #passage-lu, [data-choix=lu]')].some((e) => e.getClientRects().length))
     await photo('mots')
     await presser('#j-ai-lu, #passage-lu, [data-choix=lu]')
+    const bon = args.includes('--pendant') ? await ou(P.choix[1]) : null
     await toucher(P.choix[0])
     await dit(P.non)
     await photo('choix')
-    await toucher(P.choix[1])
+    if (bon) {
+      await p.waitForTimeout(900)
+      const parle = () => p.frames().reduce(async (a, c) => (await a) || c.evaluate((x) => { const b = document.querySelector('#bulle'); return !!b && !b.hidden && b.textContent.includes(x) }, P.non).catch(() => false), false)
+      if (!(await parle())) throw new Error('la réplique était déjà finie : rien à couper')
+      const t0 = Date.now()
+      await p.mouse.click(...bon)
+      await attendre('la réponse, du premier toucher', () => { const b = document.querySelector('#bulle'); return !!window.tournee || !!window.montagne || !!window.grottes || !!window.pont ? !b || b.hidden : false }, undefined, 4)
+      console.log(`touché pendant la réplique : elle se tait en ${Date.now() - t0} ms`)
+    } else await toucher(P.choix[1])
     await attendre('le souvenir', () => !!document.querySelector('.annexe .vert'))
     await photo('souvenir')
     await presser('.annexe .vert')

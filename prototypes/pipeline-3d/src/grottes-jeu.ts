@@ -224,6 +224,7 @@ async function dire(qui: string, texte: string, geste?: string, consigne = false
   if (voix.occupee && !(await voix.place())) return
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
   const g = gens.get(qui)
   if (g && !g.vie.occupe()) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
   await voix.dire(qui, texte, { consigne })
@@ -913,6 +914,7 @@ canvas.addEventListener('pointermove', (e) => {
   canvas.style.cursor = n || f || d || ecouter ? 'pointer' : c ? 'grab' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); entree.farces.survoler(null); canvas.style.cursor = '' })
+nav.prendre = (t) => { if (pret && touche) touche(t) }      // touchée pendant qu'on parlait encore (src/passer.ts)
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)

@@ -39,6 +39,7 @@
 // À la poste (lot JA4) : l'étagère des objets trouvés, que Milo vient tenir quand la rue a eu ses lettres
 // (src/objets-trouves.ts), et les cartes postales de Barnabé (src/carte-postale.ts), avec leur mur.
 // `#annexe=objets-trouves`, `carte-postale`, `mot-doux`, `boulangerie`, `ardoise`, `theatre` : la page s'ouvre au bon endroit, la tournée déjà faite.
+import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { annexes, SANS_ANNEXES } from './annexes'
@@ -2011,6 +2012,7 @@ async function dire(n: number, qui: string, texte: string, consigne = false): Pr
   bulle(qui, texte)
   const moi = ++bullesDites
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
   const g = decor?.gens.get(qui)
   // (Sur scène, c'est la pièce qui dit les gestes.)
   if (g && !g.vie.occupe() && !theatre?.enScene && !(qui === 'lucien' && lucienDort)) void g.vie.jouer(qui === 'barnabe' || qui === 'capitaine' ? 'oui' : 'saluer', 0.7)
@@ -2353,8 +2355,8 @@ async function allerVoir(n: number, qui: string): Promise<void> {
   await allerVers(n, { vers: '', objets: [`perso:${qui}`] }, 0.9)
 }
 
-/** Après ce pas, le moteur attend-il l'enfant (un geste, un choix) ? La réplique se dit alors pendant qu'il a la main. */
-const laMain = () => { const t = waiting(H, step(H, etat, seance.ctx), seance.ctx)?.pas.t; return t === 'geste' || t === 'choix' }
+/** Plus que des paroles avant que le moteur attende l'enfant ? Elles se disent pendant qu'il a la main (src/la-main.ts). */
+const laMain = () => mainApres(H, etat, seance.ctx, (t, cle) => cle === 'C6' || t.startsWith('Demain'))
 /** Le moment en cours, pas à pas, jusqu'à ce qu'il attende un geste ou un choix dans l'image (ou qu'il finisse). */
 async function derouler(n: number): Promise<void> {
   for (;;) {
@@ -2878,6 +2880,7 @@ canvas.addEventListener('pointermove', (e) => {
   canvas.style.cursor = v || n || f || b || d ? 'pointer' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); decor?.vie.survoler(null); decor?.farces.survoler(null); canvas.style.cursor = '' })
+nav.prendre = (t) => { if (pret && touche) { const f = touche; touche = null; pret = false; f(t) } }      // touchée pendant qu'on parlait encore (src/passer.ts)
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)

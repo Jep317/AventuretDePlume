@@ -15,6 +15,7 @@
 //     Plume y glisse la lettre (R12). Mauvaise : la réplique du moteur et l'aide suivante (situer, comparer,
 //     découper, lire ensemble), comme sur l'écran d'essai.
 // Les noms des cases, de l'enveloppe et toutes les répliques viennent des fiches de l'histoire (aucun texte écrit ici).
+import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
@@ -221,14 +222,18 @@ const voix = new Voix({
   permis: (texte, ensemble) => mayBeSpoken(H, texte, ensemble),
   rythme: (qui) => T.persos.get(qui)?.fiche.parole?.rythme ?? 1,
 })
+let bulles = 0
 async function dire(qui: string, texte: string, o: { consigne?: boolean } = {}): Promise<void> {
   const n = partie
+  if (voix.occupee && !(await voix.place())) return encore(n)
+  const moi = ++bulles
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, o.consigne)) return bulle(null)          // l'enfant est passé à la suite
   if (o.consigne) $('#reentendre').hidden = false
   await voix.dire(qui, texte, o)
   encore(n)
-  bulle(null)
+  if (moi === bulles) bulle(null)      // coupée par une réplique suivante : la bulle est à elle
 }
 $('#reentendre').onclick = () => { const c = voix.consigne; if (c) { bulle(c.qui, c.texte); void voix.reentendre().then(() => bulle(null)) } }
 
@@ -312,6 +317,7 @@ let anim = { g: repos as { jouer(t: number): unknown }, t: 0, jusqua: 0, puis: u
 const jouerGeste = (g: { jouer(t: number): unknown }, de: number, jusqua: number) => new Promise<void>((r) => { anim = { g, t: de, jusqua, puis: r } })
 const auRepos = () => { anim = { g: repos, t: 0, jusqua: 1e9, puis: undefined } }
 let pret = false            // l'enfant peut toucher
+preterOuverture(() => pret)
 let fausse: string | null = null
 let touche: ((id: string) => void) | null = null
 let etape = 'entree'
@@ -469,20 +475,21 @@ async function jouerDit(n: number, moment: string, pas: Extract<Pas, { t: 'dit' 
     // La consigne de la sacoche : quand elle est tendue, Plume se tourne vers l'enfant et dit quoi faire.
     while (anim.g === donnerSacoche && anim.t < TEMPS.part - 0.01) { await attendre(0.05); encore(n) }
     briller([sacoche.racine])
-    await dire(pas.qui, pas.texte, { consigne: true })
+    voix.libre(dire(pas.qui, pas.texte, { consigne: true }))      // l'enfant peut déjà toucher
     return
   }
   if (pas.cle === 'R11') {
     // La consigne du tri, à la première lettre : quand Plume regarde la lettre, les six cases brillent.
     while (anim.t < TEMPS.vu - 0.01) { await attendre(0.05); encore(n) }
     briller(casesVues.map((c) => c.etiquette))
-    await dire(pas.qui, pas.texte, { consigne: true })
+    voix.libre(dire(pas.qui, pas.texte, { consigne: true }))      // l'enfant peut déjà toucher
     return
   }
   if (moment.startsWith('trier.')) {
     // Barnabé dit à qui est la lettre et la tend en même temps.
     lancerTendre(ensuite)
-    await dire(pas.qui, pas.texte)
+    const d = dire(pas.qui, pas.texte)
+    if (ensuite[0]?.t === 'geste') voix.libre(d); else await d
     return
   }
   if (moment === 'la-sacoche' && pas.cle === 'B1') {
@@ -532,7 +539,9 @@ async function attendreSacoche(n: number, pas: Geste): Promise<string> {
   briller([sacoche.racine])
   pret = true
   etape = 'sacoche'
-  await new Promise<string>((r) => (touche = r))
+  const sac = new Promise<string>((r) => (touche = r))
+  donnerLaMain(refaire)
+  await sac
   encore(n)
   const issue = pas.issues.find((o) => o.id === issueAt(H, pas, pas.issues.find((x) => !x.aide)!.id))!
   noter(`l'enfant touche la sacoche : le moteur répond « ${issue.id} »`)
@@ -579,7 +588,9 @@ async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> 
   void lireLeCasier()
   pret = true
   etape = 'case'
-  const id = await new Promise<string>((r) => (touche = r))
+  const choix = new Promise<string>((r) => (touche = r))
+  donnerLaMain(refaire)
+  const id = await choix
   encore(n)
   const c = casesVues.find((x) => x.id === id)!
   const issue = pas.issues.find((o) => o.id === issueAt(H, pas, id))!
@@ -738,18 +749,25 @@ canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
   if (!pret || !touche) { if (farcesLibres()) farces.toucher(rayon); return }
-  let id: string | null = null
-  if (etape === 'sacoche') id = rayon.intersectObject(toucherSacoche).length ? 'sacoche' : null
-  else {
-    const t = rayon.intersectObjects(casesVues.map((c) => c.cible))[0]
-    id = pres.touche(rayon) ?? (t && casesVues.find((x) => x.cible === t.object)?.id) ?? null
-  }
-  if (!id) return
+  const id = visee(rayon)
+  if (id) prendre(id)
+})
+/** Ce que vise un rayon : la sacoche, ou une case. */
+function visee(r: Raycaster): string | null {
+  if (etape === 'sacoche') return r.intersectObject(toucherSacoche).length ? 'sacoche' : null
+  const t = r.intersectObjects(casesVues.map((c) => c.cible))[0]
+  return pres.touche(r) ?? (t && casesVues.find((x) => x.cible === t.object)?.id) ?? null
+}
+function prendre(id: string): void {
+  if (!pret || !touche) return
   pret = false
+  signalerAgi()
   const f = touche
   touche = null
   f(id)
-})
+}
+/** Touchée pendant qu'on parlait encore (src/passer.ts) : le toucher vaut maintenant. */
+function refaire(r: unknown): (() => void) | null { const id = visee(r as Raycaster); return id ? () => prendre(id) : null }
 
 $('#recommencer').onclick = () => void commencer()
 $('#encore').onclick = () => void commencer()

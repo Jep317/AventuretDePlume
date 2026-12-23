@@ -263,6 +263,7 @@ async function dire(qui: string, texte: string, o: { consigne?: boolean } = {}):
   const n = partie
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, o.consigne)) return bulle(null)          // l'enfant est passé à la suite
   if (o.consigne) $('#reentendre').hidden = false
   await voix.dire(qui, texte, o)
   encore(n)
@@ -885,6 +886,7 @@ canvas.addEventListener('pointermove', (e) => {
   canvas.style.cursor = n || fa || d ? 'pointer' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); farces.survoler(null); canvas.style.cursor = '' })
+nav.prendre = (t) => { if (touche) touche(t) }      // touchée pendant qu'on parlait encore (src/passer.ts)
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
