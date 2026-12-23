@@ -2245,6 +2245,10 @@ choisir-qui-conduit, larguer-l-amarre) et l'arrivée de la crique du lot RM (ver
 - La crique : le débarcadère va jusqu'au sable sec à marée haute (`LX`), `solPlage` connaît ses planches ; le robot échoue si
   Plume a les pieds sous l'eau.
 
+Lien d'essai d'une page seule : la poser dans `apercus/prologue/` (`bateau-essai.html`), jamais dans `apercus/`. C'est là que
+sont les mascottes, les voix et le vestiaire ; ailleurs, la page s'arrête dès que l'enfant joue une autre mascotte que Plume
+(le compagnon du jeu est lu dans sa sauvegarde). L'essayer avec `HEROS=pistache`. `lien.cjs` l'enlève à la réunion.
+
 ### Les grottes jouables (lot JD, 21/12) : la solution D, de la cloche à la sortie du haut
 
 Page `grottes-jeu.html` (`src/grottes-jeu.ts`), branchée sur le moteur (`entree-des-grottes`, `la-galerie` de
