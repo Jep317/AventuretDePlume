@@ -1265,6 +1265,8 @@ de lire l'enveloppe ou de toucher quelqu'un (`LIS_L_ENVELOPPE`, `QUI_EST_QUI`, b
 - `majDecor` passe avant l'image, pour toutes les parties : en reprenant, rien de déjà ramassé ne se voit pendant l'arrivée. Contrôlé par `etat().lettresVues` (jouer-tournee-lettres, jouer-reprise).
 - Rue de Mirabou : la sacoche (V2a) se dit avant « Touche une boîte pour lire son nom… » (V5), le geste à faire venant en dernier.
 - Le but se dit en dernier (`aDire` dans `promenade`) : ce qui se présente tout seul (horloge à oiseau, album, jeu) passe avant, puis « Touche la porte ». Devant les boîtes de près, V5 se redit jusqu’à la première boîte lue. Robot : jouer-tournee-ordre (avec les jeux annexes).
+- Se faire couper la parole (23/12) : `voix.reste` dit combien de secondes il reste à la réplique en cours. À la poste, la remarque sur l'horloge à oiseau vient avant Margot, qui entre sur les derniers mots (`lHorloge(n, true)`, dans le temps « Margot entre » de `fin-du-tri`) : la phrase s'entend jusqu'au bout, sans blanc après elle. Avec Rubis, son choix (chanter, plus tard) se fait d'abord.
+- Pas de bouton entre le tri et la tournée (`enchaine` dans jouer.ts) : on est toujours à la poste, il n'y a rien à valider.
 - Ce que l'histoire attend passe devant un jeu annexe qui en cache un coin (`devant` : le filet et la vieille machine de Boulon).
 
 ### Le toit des maisons (23/12)
