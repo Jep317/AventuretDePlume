@@ -4142,7 +4142,6 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   se touchent pareil (rien ne désigne le bon) ; la boîte de quelqu'un vaut sa main ; un refus ne coûte rien.
 - **De près sans se perdre.** Avec une lettre qui reste en main, la vue rapprochée de la rue ne doit pas s'imposer : on n'y voit
   plus le chemin de la place. Plan large d'abord, flèches pour s'approcher, « Voir toute la rue » pour en sortir.
-- **Reste** : les colis à étiqueter sous la dictée.
 - **Un petit mot (lot 2a : d2-1, d3-1, d7-3, d8-3)** est pour Plume : il dit où aller et ce qui s'y touche. En main, TOUT ce qui
   se touche dans le village répond (`leurres` : les choses et les gens), sinon la seule chose qui s'éclaire serait la réponse.
   Ce qu'il fait apparaître et son petit résultat : `src/petits-mots.ts` (les modèles du décor, clonés ; un objet déplacé, le
@@ -4179,6 +4178,13 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   mot : là toute la journée). Les 38 courriers se jouent. Leçon : quelqu'un d'ajouté dans un lieu ne doit couvrir ni un rond doré, ni le
   milieu d'un chemin, ni une chose à toucher (le banc cachait la route, les tonneaux le bout du quai) : le robot le trouve en
   repassant les AUTRES mots du même lieu. `devant` (navigation.ts) prend tout le doigt : seulement pour ce qui en a besoin.
+- **Les colis (23/12)** : un par dictée réussie à deux étoiles (`colis-d1`… `colis-d10`, `parcelOf`). À la poste, Barnabé dicte un mot de
+  cette dictée, le moins sûr d'abord ; l'enfant l'écrit (`ecrireMot`, commun aux jeux annexes) et son mot se lit sur l'étiquette
+  (`src/colis.ts`), qui reste blanche jusque-là. Il se touche dès qu'il est là, une lettre en main ou non ; sinon Barnabé le
+  demande par deux boutons quand les lettres sont finies. « Arrêter » ou « Plus tard » ne perd rien : même colis, même mot, le lendemain.
+  Pourquoi un mot quelconque : c'est le mot secret du colis. Leçons : tout colis porte les mots de toute sa dictée, il passait donc
+  devant toutes les lettres (« le moins sûr d'abord ») ; `courrierPour` en met un après deux lettres. Un moment ne voit pas dans le
+  journal ce qu'il vient lui-même de faire arriver : l'annonce du colis passe par une connaissance (fiches.ts, `unColis`).
 - **Essayer un seul mot** : `jouer.html#courrier&mots=d2-3,d3-3` (rien n'en est relu ni gardé).
 - Robot : `node outils/jouer-courrier.cjs [--etoiles] [--demain] [--matin]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
 

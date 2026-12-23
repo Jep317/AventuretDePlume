@@ -4,9 +4,10 @@ import { play } from '../noyau/actions'
 import { dayName, pendingArrivals } from '../noyau/etat'
 import { upToTranche } from '../noyau/tranche'
 import type { Contexte, Etat, Histoire } from '../noyau/types'
-import type { DicteeDuJeu, Surete } from '../socle/dictables'
-import { DISTRIBUE, FAIT as FAIT_ID, mailId, mailKey, waitingIds, withMail, type Bureau, type Courrier } from './fiches'
-import { BILAN, DU_JOUR_APRES, DU_JOUR_AVANT, FAIT, LIRE, MERCI, MOT_RESTE, PLUS_RIEN, PORTER, REFUS, RENTRER, RIEN_ICI, SUIVRE, HEURE, LETTRES_DABORD, LE_SOIR, MOT_RESTE_JOUR, NOUVEAU_JOUR, JOUR_PASSE, TROP_TOT, TROP_TOT_ICI } from './jeu.textes'
+import { parcelOf } from '../socle/courrier'
+import { dictableWords, type DicteeDuJeu, type Surete } from '../socle/dictables'
+import { DISTRIBUE, FAIT as FAIT_ID, mailId, mailKey, mailStatus, waitingIds, withMail, type Bureau, type Courrier } from './fiches'
+import { BILAN, COLIS, COLIS_RESTE, MOT_SECRET, DU_JOUR_APRES, DU_JOUR_AVANT, FAIT, LIRE, MERCI, MOT_RESTE, PLUS_RIEN, PORTER, REFUS, RENTRER, RIEN_ICI, SUIVRE, HEURE, LETTRES_DABORD, LE_SOIR, MOT_RESTE_JOUR, NOUVEAU_JOUR, JOUR_PASSE, TROP_TOT, TROP_TOT_ICI } from './jeu.textes'
 import { LETTRES_DU_JOUR } from './lettres'
 
 /**
@@ -14,7 +15,7 @@ import { LETTRES_DU_JOUR } from './lettres'
  * L'histoire n'est donc jamais bloquée ni avancée par le courrier, et sa partie n'est pas touchée.
  *
  * Lot 1 : les lettres à porter dont le destinataire se trouve dans les lieux de la tournée ; puis celles de Perle (au ponton)
- * et de Margot (au quai). Attendent un prochain lot : les colis.
+ * et de Margot (au quai) ; puis les colis : un par dictée, ouvert à deux étoiles, dont l'enfant écrit l'étiquette à la poste.
  */
 const BUREAU_LIEU = 'village.poste'
 const POUR: Record<string, string> = {
@@ -84,51 +85,84 @@ const EN_PLUS = [
 ]
 const CHOSES = ['fontaine', 'banc', 'panneau-d-affichage', 'tilleul', 'caisses', 'filet-de-peche', 'sac-de-lettres', 'fenetre', 'bateau-des-loutres', 'horloge-du-ponton']
 
-export const COURRIER_DU_JEU: Courrier[] = LETTRES_DU_JOUR.flatMap((lettre): Courrier[] => {
+const DICTEES: readonly DicteeDuJeu[] = DEFAULT_DICTEES
+const LETTRES: Courrier[] = LETTRES_DU_JOUR.flatMap((lettre): Courrier[] => {
   if (POUR[lettre.id]) return [{ sorte: 'a-porter', pour: POUR[lettre.id], lettre }]
   const mot = OU[lettre.id]
   if (!mot) return []
   const leurres = [...CHOSES, ...Object.keys(REFUS)].filter((x) => x !== mot.sur && !mot.sauf?.includes(x))
   return [{ sorte: 'petit-mot', ou: mot.ou, sur: mot.sur, ...(mot.quand ? { quand: HEURES[mot.quand] } : {}), ...(mot.jour ? { jour: mot.jour } : {}), leurres, lettre }]
 })
+const COLIS_DU_JEU: Courrier[] = DICTEES.map((d) => ({ sorte: 'colis', colis: parcelOf(`colis-${d.id}`, d) }))
+export const COURRIER_DU_JEU: Courrier[] = [...LETTRES, ...COLIS_DU_JEU]
 export const BUREAU: Bureau = { lieu: BUREAU_LIEU, ancre: 'barnabe', parJour: 3, tranche: 1, motsDatesDes: 2 }
 
 const village = upToTranche(AVENTURE, 1)
 export const HISTOIRE_DU_COURRIER: Histoire = withMail(
   { ...village, depart: { ...village.depart, lieu: BUREAU.lieu }, elements: [...village.elements, ...EN_PLUS],
     personnages: village.personnages.map((p) => (p.id in AILLEURS && p.ou ? { ...p, ou: { ...p.ou, ...AILLEURS[p.id] } } : p)), moments: [], garanties: [] },
-  COURRIER_DU_JEU, BUREAU, DEFAULT_DICTEES as readonly DicteeDuJeu[],
-  { duJour: { avant: DU_JOUR_AVANT, apres: DU_JOUR_APRES }, merci: MERCI, refus: REFUS, fait: FAIT, rienIci: RIEN_ICI, tropTot: { mots: TROP_TOT, sinon: TROP_TOT_ICI } },
+  COURRIER_DU_JEU, BUREAU, DICTEES,
+  { duJour: { avant: DU_JOUR_AVANT, apres: DU_JOUR_APRES }, colis: COLIS, merci: MERCI, refus: REFUS, fait: FAIT, rienIci: RIEN_ICI, tropTot: { mots: TROP_TOT, sinon: TROP_TOT_ICI } },
 )
-export const PAROLES_DU_COURRIER = { LIRE, PORTER, SUIVRE, RENTRER, BILAN, MOT_RESTE, MOT_RESTE_JOUR, PLUS_RIEN, HEURE, LETTRES_DABORD, LE_SOIR, NOUVEAU_JOUR, JOUR_PASSE }
+export const PAROLES_DU_COURRIER = { LIRE, PORTER, SUIVRE, RENTRER, BILAN, MOT_RESTE, MOT_RESTE_JOUR, PLUS_RIEN, HEURE, LETTRES_DABORD, LE_SOIR, NOUVEAU_JOUR, JOUR_PASSE, MOT_SECRET, COLIS_RESTE }
 
 /** Les trois premières dictées donnent toujours leur courrier : la première journée est pleine pour tout le monde. */
 const TOUJOURS = ['d1', 'd2', 'd3']
 
-/** Le courrier qui attend cet enfant, d'après la sauvegarde du jeu (lue, jamais écrite, et relue avec méfiance). */
-export function courrierPour(sauvegarde: unknown, graine: number): string[] {
+/** Les étoiles et la sûreté des mots, d'après la sauvegarde du jeu (lue, jamais écrite, et relue avec méfiance). */
+function progres(sauvegarde: unknown): { etoiles: Record<string, number>; surete: Surete } {
   const etoiles: Record<string, number> = {}, surete: Surete = {}
   const progress = (sauvegarde as { progress?: unknown } | null)?.progress
   for (const [id, p] of Object.entries((progress ?? {}) as Record<string, { bestStars?: unknown; words?: Record<string, { mastery?: unknown }> } | null>)) {
     if (typeof p?.bestStars === 'number') etoiles[id] = p.bestStars
     surete[id] = Object.fromEntries(Object.entries(p?.words ?? {}).flatMap(([w, x]) => (typeof x?.mastery === 'number' ? [[w, x.mastery]] : [])))
   }
-  for (const d of TOUJOURS) etoiles[d] = Math.max(1, etoiles[d] ?? 0)
-  return waitingIds(COURRIER_DU_JEU, { etoiles, surete, graine })
+  return { etoiles, surete }
 }
+/** Le courrier qui attend cet enfant ; `recues` : ce qu'il a déjà reçu. Un colis vient après deux lettres : jamais une
+ *  journée toute en colis tant qu'il reste des lettres (les mots d'un jour passent devant, d'eux-mêmes). */
+export function courrierPour(sauvegarde: unknown, graine: number, recues: readonly string[] = []): string[] {
+  const { etoiles, surete } = progres(sauvegarde)
+  for (const d of TOUJOURS) etoiles[d] = Math.max(1, etoiles[d] ?? 0)
+  const ids = waitingIds(COURRIER_DU_JEU, { etoiles, surete, graine, recues })
+  const colis = ids.filter(estColis), dates = ids.filter((id) => JOUR_DU_MOT.has(mailKey(id)))
+  const lettres = ids.filter((id) => !estColis(id) && !dates.includes(id))
+  return [...dates, ...lettres.flatMap((id, i) => (i % 2 && colis.length ? [id, colis.shift()!] : [id])), ...colis]
+}
+/** Les mots que Barnabé peut dicter à cet enfant (deux étoiles), les moins sûrs d'abord. `toutes` : comme si toutes les dictées étaient réussies (essai). */
+export function dictablesPour(sauvegarde: unknown, graine: number, toutes = false): string[] {
+  const { etoiles, surete } = progres(sauvegarde)
+  return dictableWords([...DICTEES], toutes ? Object.fromEntries(DICTEES.map((d) => [d.id, 3])) : etoiles, surete, graine)
+}
+/** Tout ce que cette partie a déjà reçu. */
+export const courrierRecu = (e: Etat): string[] => mailStatus(COURRIER_DU_JEU, e.journal).arrives
+
+// ─── Les colis à étiqueter ───────────────────────────────────────────
+const COLIS_IDS = new Set(COLIS_DU_JEU.map(mailId))
+export const estColis = (id: string): boolean => COLIS_IDS.has(id)
+/** Les colis arrivés dont l'étiquette n'est pas encore écrite (ils attendent à la poste, même le lendemain). */
+export function colisSansEtiquette(e: Etat): string[] {
+  const { arrives, faits } = mailStatus(COURRIER_DU_JEU, [...e.journal, ...(e.enCours ? [e.enCours.entree] : [])])
+  return arrives.filter((id) => estColis(id) && !faits.includes(id))
+}
+/** Les colis étiquetés aujourd'hui, avec le mot que l'enfant y a écrit. */
+export const colisDuJour = (e: Etat): { id: string; mot: string }[] =>
+  faitsAujourdhui(e).filter(estColis).map((id) => ({ id, mot: e.textes[mailKey(id)] ?? '' }))
 
 /** Les lettres du courrier encore dans la sacoche. */
 export const lettresEnMain = (e: Etat): string[] => e.sacoche.filter((o) => o.startsWith('courrier.'))
 const PETITS_MOTS = new Set(COURRIER_DU_JEU.flatMap((c) => (c.sorte === 'petit-mot' ? [mailKey(mailId(c))] : [])))
 export const estPetitMot = (cle: string): boolean => PETITS_MOTS.has(cle)
-/** Les petits mots déjà faits aujourd'hui (leur résultat se voit jusqu'au soir). */
-export const motsFaitsAujourdhui = (e: Etat): string[] =>
+/** Le courrier fait aujourd'hui. */
+const faitsAujourdhui = (e: Etat): string[] =>
   // (Le moment en cours compte aussi : il n'entre au journal qu'après sa dernière réplique.)
-  [...e.journal.filter((x) => x.jour === e.jour), ...(e.enCours ? [e.enCours.entree] : [])].flatMap((x) => x.evenements).flatMap((v) => (v.id === FAIT_ID && v.avec?.courrier ? [mailKey(v.avec.courrier)] : [])).filter(estPetitMot)
+  [...e.journal.filter((x) => x.jour === e.jour), ...(e.enCours ? [e.enCours.entree] : [])].flatMap((x) => x.evenements).flatMap((v) => (v.id === FAIT_ID && v.avec?.courrier ? [v.avec.courrier] : []))
+/** Les petits mots déjà faits aujourd'hui (leur résultat se voit jusqu'au soir). */
+export const motsFaitsAujourdhui = (e: Etat): string[] => faitsAujourdhui(e).map(mailKey).filter(estPetitMot)
 /** Le courrier de ce jour a-t-il été donné ? */
 export const donneAujourdhui = (e: Etat): boolean => e.journal.some((x) => x.jour === e.jour && x.evenements.some((v) => v.id === DISTRIBUE))
 /** La journée est finie : le courrier a été donné, et tout est remis. */
-export const journeeFinie = (e: Etat): boolean => donneAujourdhui(e) && !lettresEnMain(e).length
+export const journeeFinie = (e: Etat): boolean => donneAujourdhui(e) && !lettresEnMain(e).length && !colisSansEtiquette(e).length
 
 // ─── Les jours de la semaine ─────────────────────────────────────────
 const JOUR_DU_MOT = new Map(COURRIER_DU_JEU.flatMap((c) => (c.sorte === 'petit-mot' && c.jour ? [[mailKey(mailId(c)), c.jour] as const] : [])))
@@ -139,10 +173,10 @@ export function jourPasse(e: Etat): boolean {
   const mots = lettresEnMain(e), demain = dayName(HISTOIRE_DU_COURRIER, e.jour + 1)
   return mots.length > 0 && mots.every((m) => JOUR_DU_MOT.has(m) && ![jourDeLaSemaine(e), demain].includes(JOUR_DU_MOT.get(m)!))
 }
-/** La nuit passe ; et les jours aussi, s'ils n'apporteraient rien : aucun courrier à recevoir, aucun mot en main à faire bientôt. */
+/** La nuit passe ; et les jours aussi, s'ils n'apporteraient rien : aucun courrier à recevoir, aucun mot en main à faire bientôt, aucun colis qui attend. */
 export function jusquAuCourrier(e: Etat, ctx: Contexte): Etat {
   let x = dormir(e, ctx)
-  for (let i = 0; i < 7 && !pendingArrivals(HISTOIRE_DU_COURRIER, x, ctx).length && (!lettresEnMain(x).length || jourPasse(x)); i++) x = dormir(x, ctx)
+  for (let i = 0; i < 7 && !pendingArrivals(HISTOIRE_DU_COURRIER, x, ctx).length && !colisSansEtiquette(x).length && (!lettresEnMain(x).length || jourPasse(x)); i++) x = dormir(x, ctx)
   return x
 }
 /** Un mot daté manqué : les jours passent jusqu'à sa veille, comme au jour où il est arrivé (l'enfant le relit et choisit). */

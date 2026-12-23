@@ -101,6 +101,8 @@ export interface Replique { qui: string; texte: string; emotion?: Emotion }
 export interface Repliques {
   /** En donnant le courrier du jour : avant qu'il aille dans la sacoche, puis après (la consigne). */
   duJour?: { avant: Replique[]; apres: Replique[] }
+  /** Le colis : annoncé en donnant le courrier (`la`), et ce que dit le bureau une fois l'étiquette écrite (`fait`, chacune son tour). */
+  colis?: { la: Replique; fait: Replique[] }
   /** Par lettre à porter : ce que dit celui qui la reçoit. */
   merci?: Record<string, Replique>
   /** Par personnage : ce qu'il dit d'une lettre qui n'est pas pour lui. */
@@ -118,14 +120,21 @@ export interface FichesDuCourrier {
   defis: Defi[]
   moments: Moment[]
   arrivages: Arrivage[]
+  connaissances: string[]
 }
 
 /** Les fiches du courrier, à ajouter à une histoire. `dictees` : les dictées du jeu, pour les mots des colis. */
 export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bureau, dictees: readonly DicteeDuJeu[], repliques: Repliques = {}): FichesDuCourrier {
   const T = bureau.tranche
   const nom = (id: string) => h.personnages.find((p) => p.id === id)?.nom ?? id
-  const out: FichesDuCourrier = { objets: [], defis: [], moments: [], arrivages: [] }
+  const out: FichesDuCourrier = { objets: [], defis: [], moments: [], arrivages: [], connaissances: [] }
   if (!courrier.length) return out
+
+  const colis = courrier.filter((c) => c.sorte === 'colis').map(mailId), aLire = courrier.filter((c) => c.sorte !== 'colis').map(mailId)
+  // Ce qui se dit des lettres ne vaut que s'il en est arrivé ; ce qui se dit du colis, seulement le jour où il arrive.
+  const uneLettre: Condition | undefined = repliques.colis && colis.length && aLire.length ? { un: aLire.map((id) => ({ possede: mailKey(id) })) } : undefined
+  // (Le journal ne porte l'arrivée qu'une fois le moment fini : sue et pas encore écrite, elle est de cet instant.)
+  const unColis: Condition = { un: colis.map((id) => ({ tous: [{ sait: mailKey(id) }, { non: { evenement: ARRIVAGE, avec: { quoi: id } } }] })) }
 
   // Le courrier du jour : une fois par jour de l'histoire, tant qu'il en reste à recevoir.
   out.moments.push({
@@ -138,7 +147,8 @@ export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bu
     pas: [
       ...(repliques.duJour ? repliques.duJour.avant.map((r) => ({ t: 'dit' as const, ...r })) : [{ t: 'a-ecrire' as const, quoi: `ce qu’on voit et ce que dit ${nom(bureau.ancre)} en donnant le courrier du jour` }]),
       { t: 'effets', effets: [{ distribuer: bureau.parJour }, { evenement: DISTRIBUE }] },
-      ...(repliques.duJour?.apres ?? []).map((r) => ({ t: 'dit' as const, ...r, consigne: true })),
+      ...(repliques.duJour?.apres ?? []).map((r) => ({ t: 'dit' as const, ...r, consigne: true, ...(uneLettre ? { si: uneLettre } : {}) })),
+      ...(repliques.colis && colis.length ? [{ t: 'dit' as const, ...repliques.colis.la, si: unColis }] : []),
     ],
   })
 
@@ -234,7 +244,8 @@ export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bu
         versions: {},
       })
       // Le colis reste au bureau : rien ne va dans la sacoche, son arrivée est notée au journal.
-      out.arrivages.push({ id, effets: [] })
+      if (repliques.colis) out.connaissances.push(cle)
+      out.arrivages.push({ id, effets: repliques.colis ? [{ apprendre: cle }] : [] })
       out.moments.push({
         id: `etiqueter.${id}`,
         tranche: T,
@@ -244,8 +255,9 @@ export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bu
         si: { tous: [{ evenement: ARRIVAGE, avec: { quoi: id } }, { non: done(id) }] },
         pas: [
           { t: 'defi', defi: cle },
-          { t: 'a-ecrire', quoi: `ce que devient le colis ${id} une fois l’étiquette écrite` },
+          // (Fait dès que l'étiquette est écrite : la réplique vient après.)
           { t: 'effets', effets: [{ evenement: FAIT, avec: { courrier: id } }] },
+          repliques.colis ? { t: 'dit', ...repliques.colis.fait[colis.indexOf(id) % repliques.colis.fait.length] } : { t: 'a-ecrire', quoi: `ce que devient le colis ${id} une fois l’étiquette écrite` },
         ],
       })
     }
@@ -256,7 +268,7 @@ export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bu
 /** L'histoire avec son courrier : les fiches du courrier s'ajoutent, rien n'est retiré. */
 export function withMail(h: Histoire, courrier: readonly Courrier[], bureau: Bureau, dictees: readonly DicteeDuJeu[], repliques: Repliques = {}): Histoire {
   const f = mailCards(h, courrier, bureau, dictees, repliques)
-  return { ...h, objets: [...h.objets, ...f.objets], defis: [...h.defis, ...f.defis], moments: [...h.moments, ...f.moments], arrivages: [...(h.arrivages ?? []), ...f.arrivages] }
+  return { ...h, objets: [...h.objets, ...f.objets], defis: [...h.defis, ...f.defis], moments: [...h.moments, ...f.moments], arrivages: [...(h.arrivages ?? []), ...f.arrivages], connaissances: [...h.connaissances, ...f.connaissances] }
 }
 
 /**

@@ -4,6 +4,8 @@
 //   - un petit mot : lu, essayé sur une chose où il n'y a rien, puis fait ; une fois, laissé pour demain (`--demain`) ;
 //   - un petit mot qui dit le matin ou le soir : le soir, essayé d'abord en plein jour (il reste en main), puis le bouton
 //     « Attendre le soir » ; `--matin` : un mot du matin lu trop tard, « Attendre demain matin », puis fait ;
+//   - un colis (deux étoiles à sa dictée) : l'étiquette est blanche ; une erreur, « Arrêter », puis le mot dicté est écrit ; un jour
+//     sur deux en touchant le colis, sinon par le bouton de Barnabé ; le mot se lit alors sur l'étiquette ;
 //   - la page rechargée au milieu reprend la journée ; la partie de l'histoire et la sauvegarde du jeu ne bougent pas ;
 //   - avec toutes les étoiles (`--etoiles`), « Encore du courrier » jusqu'à la dernière lettre.
 // Usage : [CHROMIUM=…] node outils/jouer-courrier.cjs [--lien dossier] [--taille 915x412] [--captures dossier] [--etoiles] [--demain] [--matin] [--mots d4-2,d5-1]
@@ -17,7 +19,7 @@ const captures = val('--captures', '/tmp/courrier')
 const [width, height] = val('--taille', '915x412').split('x').map(Number)
 const ETOILES = args.includes('--etoiles'), DEMAIN = args.includes('--demain'), MATIN = args.includes('--matin')
 const CHOISIS = val('--mots', MATIN ? 'd3-3' : '')          // ces courriers-là seulement (pour partager `--etoiles`, long, en morceaux)
-const TOTAL = CHOISIS ? CHOISIS.split(',').length : ETOILES ? 38 : 10
+const TOTAL = CHOISIS ? CHOISIS.split(',').length : ETOILES ? 49 : 10
 fs.mkdirSync(captures, { recursive: true })
 const POUR = { 'd1-2': 'barnabe', 'd2-2': 'capitaine', 'd3-2': 'milo', 'd4-2': 'hector', 'd5-2': 'mila', 'd6-2': 'barnabe', 'd7-2': 'capitaine', 'd7p-2': 'milo', 'd10-2': 'capitaine', 'd8-2': 'perle', 'd9-2': 'margot' }
 const LIEU = { barnabe: 'village.poste', capitaine: 'port.bout-du-quai', milo: 'village.rue-de-mirabou', hector: 'village.rue-de-mirabou', mila: 'village.rue-de-mirabou', perle: 'port.ponton', margot: 'port.quai' }
@@ -206,6 +208,46 @@ const route = (de, a) => {
     return false
   }
 
+  // Un colis : la dictée s'ouvre (au toucher, ou par le bouton) ; au premier, une erreur puis « Arrêter » : il attend encore.
+  let colisVus = 0
+  const ecrireColis = async (jour, auToucher) => {
+    const ouvrir = async () => {
+      if (auToucher) await toucher((await pret()).ouverts.find((x) => x.startsWith('jouer:etiqueter.')))
+      else { await attendre((x) => x.boutons.includes('colis'), 'la question du colis'); await f.click('#choix-ecrit button[data-choix="colis"]') }
+      await f.waitForSelector('.annexe.ecrire')
+      const mot = await f.evaluate(() => window.tournee.motDicte())
+      verif(mot, 'aucun mot dicté')
+      verif(!(await f.evaluate((m) => new RegExp(`(^|[^\\p{L}])${m}([^\\p{L}]|$)`, 'u').test(document.querySelector('.annexe.ecrire').innerText.toLowerCase().replace('écris le mot sur l’étiquette.', '')), mot)), `le mot « ${mot} » est écrit sur l'écran`)
+      const r = await f.evaluate(() => { const b = document.querySelector('.annexe.ecrire'), q = b.getBoundingClientRect(); return { haut: q.top, bas: q.bottom, defile: b.scrollHeight > b.clientHeight + 1 } })
+      verif(r.haut >= 0 && r.bas <= height && !r.defile, `le clavier ne tient pas dans l'écran : ${JSON.stringify(r)}`)
+      return mot
+    }
+    // (Les touches de l'écran, comme au téléphone ; les signes rares sont derrière « â… ».)
+    const taper = async (m) => { for (const c of m) await f.click(`.annexe.ecrire .touches [data-lettre="${c}"]`) }
+    const id = (await etat()).colis[0]
+    let mot = await ouvrir()
+    if (!colisVus++) {
+      await taper('zz')
+      await f.click('.annexe.ecrire .vert')
+      await p.waitForTimeout(400)
+      await vue(`jour${jour}-${id}-erreur`)
+      await f.click('.annexe.ecrire .annexe-sortie')
+      verif((await attendre((x) => x.pret || x.boutons.includes('colis'), 'après « Arrêter »')).colis[0] === id, 'le colis arrêté n’attend plus')
+      const encore = await ouvrir()
+      verif(encore === mot, `le mot a changé : ${mot}, ${encore}`)
+    }
+    await vue(`jour${jour}-${id}-dictee`)
+    await taper(mot)
+    await f.click('.annexe.ecrire .vert')
+    await p.waitForTimeout(300)
+    await f.click('.annexe.ecrire .vert')
+    await attendre((x) => !x.colis.includes(id) && x.etiquettes.includes(mot), `${id} : « ${mot} » sur l'étiquette`)
+    await vue(`jour${jour}-${id}-fait`)
+    total++
+    console.log(`✓ jour ${jour}, ${id} : « ${mot} »${auToucher ? ' (touché)' : ''}`)
+  }
+
+  let total = 0
   try {
     await p.goto(s.base + 'lien.json')
     await p.evaluate(([h, j]) => { localStorage.setItem('plume.aventure.reprise.essai', h); localStorage.setItem('plume.save', j) }, [HISTOIRE, JEU])
@@ -214,7 +256,7 @@ const route = (de, a) => {
     verif((await p.$$eval('#carte button', (x) => x.map((y) => y.textContent))).includes('📬 Le courrier du jour'), 'le bouton du courrier manque')
     await vue('accueil')
     await p.click('text=📬 Le courrier du jour', { force: true })
-    let total = 0, repris = false
+    let repris = false
     const fin = async () => { verif(!fautes.length, fautes.join(' | ')); console.log(`OK : ${total} courrier, ${k} captures dans ${captures}`); await b.close(); process.exit() }
     let dernier = 0, i = 0
     // À chaque tour, le courrier qui vient d'abord, comme l'enfant ; le lundi, un mot du mardi se garde pour le lendemain.
@@ -226,10 +268,12 @@ const route = (de, a) => {
       if (jour !== dernier) {
         dernier = jour
         i = 0
-        if (jour === 1 && !SEULS) verif(lettres.length === 3 && !lettres.some((x) => MARDI.includes(x)), `jour 1 : ${lettres}`)
+        verif(!e.sacoche.length || e.colis.length <= 1, `trop de colis à la fois : ${e.colis}`)
+        if (jour === 1 && !SEULS) verif(lettres.length + e.colis.length === 3 && !lettres.some((x) => MARDI.includes(x)), `jour 1 : ${lettres}`)
         await vue(`jour${jour}-recu`)
-        if (!e.choisie) verif(!e.ouverts.some((x) => x.startsWith('jouer:')), 'une lettre pas encore lue se donne déjà')
+        if (!e.choisie) verif(!e.ouverts.some((x) => x.startsWith('jouer:') && !x.startsWith('jouer:etiqueter.')), 'une lettre pas encore lue se donne déjà')
       }
+      if (lettres.length && jour % 2 && e.pret && e.lieu === 'village.poste' && e.colis.length) { await ecrireColis(jour, true); if (SEULS && total === TOTAL) await fin(); continue }
       if (lettres.length) {
         const id = lettres[0], qui = POUR[id], l = `courrier.${id}`
         if (MOTS[id]) {
@@ -289,6 +333,7 @@ const route = (de, a) => {
       }
       if ((await etat()).lieu !== 'village.poste') { await pret(); await aller('village.poste').catch(async (x) => { if ((await etat()).lieu !== 'village.poste') throw x }) }
       e = await attendre((x) => x.boutons.includes('fini'), 'le choix de la fin')
+      if (e.boutons.includes('colis')) { await ecrireColis(jour, false); if (SEULS && total === TOTAL) await fin(); continue }
       await vue(`jour${jour}-fin`)
       const encore = e.boutons.includes('encore')
       verif(encore === total < TOTAL, `« encore » : ${encore} au jour ${jour}, ${total} faits`)
