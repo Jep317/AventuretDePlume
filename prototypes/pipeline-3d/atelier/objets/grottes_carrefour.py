@@ -38,6 +38,7 @@ def decrire():
         o.etiquette(nom, [round(v, 4) for v in e], PLAQUE[0] - 0.04, PLAQUE[1] - 0.03, normale=[round(v, 4) for v in nz])
         # l'entrée de la galerie, de ce côté du pilier
         o.zone(nom, (s * 0.95, 0.75, -0.6), (0.45, 0.75, 0.35))
-    o.place('plume', (0.0, 1.0), np.pi)
-    o.place('mamie', (-0.35, 0.95), np.pi)
+    o.place('plume', (0.25, 1.0), np.pi)
+    # l'une à côté de l'autre, 30 cm libres entre les deux corps (src/ecart.ts)
+    o.place('mamie', (-0.47, 0.95), np.pi)
     return o

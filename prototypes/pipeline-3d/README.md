@@ -347,6 +347,9 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   `ecarter(points, moi, gens)` pousse un trajet, but compris, hors du tour de ceux qui sont là. La tournée s'en sert pour
   tous les trajets de Plume ; une page qui fait marcher quelqu'un vers quelqu'un fait de même.
 - *Ce qui reste voulu* : assis côte à côte, un câlin, un objet porté à deux. Regarder l'image avant de corriger.
+- quand l'un monte à bord (ou passe une porte) là où un autre attend, l'autre s'écarte D'ABORD, puis l'on passe (`embarquer`,
+  src/bateau.ts) ; deux places voisines d'une fiche (`o.place`) se comptent avec `recul` aussi (carrefour des grottes).
+  Les passages des mascottes se mesurent : `SONDE=dossier ECARTS=1 HEROS=rubis node outils/jouer-passages.cjs horloge`.
 
 **Bilan de la nuit du 22/12** (base ★ w4beqs 3a3bf2a, 17 robots ; grottes et bateau exclus, leurs robots échouent déjà
 sans la sonde). Avant : 118 grosses dont 93 vues. Après : 112 grosses dont 32 vues (la nuit compte désormais ses

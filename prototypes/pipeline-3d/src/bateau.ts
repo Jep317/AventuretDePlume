@@ -435,16 +435,19 @@ async function quiConduit(): Promise<string> {
 async function embarquer(conductrice: string): Promise<void> {
   const autre = conductrice === 'ondine' ? 'perle' : 'ondine'
   void voir('loutres', 1.2)
-  // La conductrice saute à bord et prend la barre ; Plume la suit à l'avant ; l'autre reste sur le ponton.
+  // L'autre loutre fait d'abord de la place (Ondine vers le quai, Perle vers le large) : on montait à travers elle
+  // (sonde, 23/12 : 14 cm). Par le milieu des planches : ni le poteau, ni le rouleau de corde.
+  const ranger = sautiller(B(autre), autre === 'perle' ? [auSol(3.45, 0.0)] : [auSol(1.9, 0.0), auSol(1.45, -0.32)], 0.35)
+  if (autre === 'ondine') await ranger
+  // La conductrice saute à bord et prend la barre ; Plume la suit à l'avant.
   // Loin du grand poteau du ponton (x 1,85 ; z 0,71) : elle le traversait en montant.
   await sautiller(B(conductrice), [auSol(2.35, 0.42)], 0.35)
   prendreLaBarre(conductrice)
   void gens.get(conductrice)!.vie.jouer('joie')
-  await sautiller(plume, [auSol(2.6, 0.3)], 0.35)
+  await ranger
+  await sautiller(plume, [auSol(1.45, 0.36), auSol(2.6, 0.3)], 0.35)
   // À l'avant et du côté du large : ses mains restent hors des planches du quai et de la cabine.
   monterABord(plume, [0.74, 0.15], -1.0)
-  // Par le milieu des planches : ni le poteau, ni le rouleau de corde.
-  await sautiller(B(autre), [auSol(autre === 'perle' ? 2.8 : 1.9, 0.0), auSol(1.6, 0.0)], 0.35)
   tourner(B(autre), bateau.racine.position)
   humeurs.set(conductrice, { content: 1 })
   await attendre(0.6)

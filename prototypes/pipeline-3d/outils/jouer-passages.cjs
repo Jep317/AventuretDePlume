@@ -3,7 +3,7 @@
 // lire, se tromper une fois, trouver, gagner le souvenir. Avec une autre : on en parle, rien ne s'ouvre, le jeu continue.
 // (Pistache : jouer-grottes.cjs.) Boulon (la machine), Gribouille (le rocher), Roussette (la piste) aussi ; `jouer-coins.cjs`
 // joue les deux premiers plus à fond (deux erreurs, relire, refuser). `SERVEUR=…` : un serveur déjà là. En temps réel, dans une petite fenêtre : une à deux minutes.
-// Usage : HEROS=rubis|caramel|paillette|boulon|gribouille|roussette|plume… [SERVEUR=…] CHROMIUM=… node outils/jouer-passages.cjs horloge|ravin|cristaux|machine|rocher|piste [--captures dossier] [--taille 640x360] [--version P5] [--passage non (ravin, piste)]
+// Usage : [SONDE=dossier [ECARTS=1]] HEROS=rubis|caramel|paillette|boulon|gribouille|roussette|plume… [SERVEUR=…] CHROMIUM=… node outils/jouer-passages.cjs horloge|ravin|cristaux|machine|rocher|piste [--captures dossier] [--taille 640x360] [--version P5] [--passage non (ravin, piste)]
 const { chromium } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -23,6 +23,7 @@ const [width, height] = val('--taille', '640x360').split('x').map(Number), dossi
   const s = process.env.SERVEUR ? { base: process.env.SERVEUR, fermer() {} } : require('./serveur.cjs').servir(path.join(__dirname, '../apercus/prologue'))
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] })
   const p = await b.newPage({ viewport: { width, height } })                     // --taille 839x412 : un téléphone couché
+  await require('./sonde.cjs')(p, `passage-${id}-${heros}`)
   const fautes = [], lus = new Set()
   p.on('pageerror', (e) => fautes.push(String(e.stack ?? e).slice(0, 400)))
   await p.route('**/favicon.svg', (r) => r.fulfill({ status: 204 }))
