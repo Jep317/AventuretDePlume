@@ -502,8 +502,8 @@ export const DEFIS_TEMPETE: Defi[] = [
   {
     id: 'noeud-d-ondine',
     tranche: A,
-    but: 'lire les étapes du nœud dessinées par Ondine, et les faire dans l’ordre',
-    attendu: { type: 'ordre', elements: ['deux-tours', 'dessous', 'tirer'] },
+    but: 'lire les étapes du nœud dessinées par Ondine, toucher la corde puis le poteau ; Plume fait les étapes',
+    attendu: { type: 'ordre', elements: ['corde', 'poteau'] },
     consigne: 'imprimerie',
     reponse: 'geste',
     versions: partout('Fais deux tours autour du poteau. Passe la corde dessous. Tire fort !'),

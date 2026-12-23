@@ -1,0 +1,55 @@
+{
+ "nom": "Berge aux saules : pistache prend le tronc 4 au tas et le porte au chantier du radeau (place 1)",
+ "meubles": [
+  {
+   "id": "chantier",
+   "objet": "berge_chantier",
+   "en": [
+    -3.3,
+    11.8
+   ]
+  }
+ ],
+ "objets": [
+  {
+   "id": "tronc.4",
+   "objet": "berge_tronc",
+   "en": [
+    -3.42,
+    10.35
+   ],
+   "lacet": 0.04,
+   "dessus": 0.15
+  }
+ ],
+ "personnages": [
+  {
+   "id": "plume",
+   "modele": "pistache",
+   "en": [
+    -3.42,
+    10.77
+   ],
+   "lacet": 3.1416
+  }
+ ],
+ "geste": {
+  "qui": "plume",
+  "fait": "porter-poser",
+  "objet": "tronc.4",
+  "main": "L",
+  "dans": "chantier",
+  "fente": "place.4",
+  "par": [
+   [
+    -4.1,
+    11.2
+   ],
+   [
+    -4.2,
+    11.7
+   ]
+  ]
+ },
+ "jeu": 0.002
+}

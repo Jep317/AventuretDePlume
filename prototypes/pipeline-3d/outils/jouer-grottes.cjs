@@ -1,9 +1,9 @@
 // Le robot des grottes jouables (lot JD) : il ouvre la page construite (dist-grottes-jeu/grottes-jeu.html) et joue EN
 // TOUCHANT L'ÉCRAN : la bouche touchée (Plume n'ose pas), l'inscription lue (« J'ai lu »), la cloche sonnée deux fois
-// seulement (seul l'écho répond, rien ne change), puis trois fois en maintenant la corde (Mamie Bérénice sort de
+// seulement (seul l'écho répond, Plume propose de relire), puis trois fois (toucher, tirer vers le bas : Mamie Bérénice sort de
 // l'ombre, prend le rouleau) ; la bouche de nouveau : la galerie dans le noir, la corde déroulée ; au carrefour, la
 // salle des cristaux d'abord (Mamie dit non, on reste), puis la sortie ; la tache violette, la lisière.
-// `--voie trop` : quatre coups d'abord (« Trois, pas quatre ! »). `--voie retour` : on redescend vers la rivière sans entrer.
+// `--voie trop` : quatre coups d'abord (Mamie rit de loin et ne vient pas), la pierre touchée et relue, puis trois. `--voie retour` : on redescend vers la rivière sans entrer.
 // HEROS=pistache : il allume le brasero (deux pierres fausses, puis la bonne) ; --passage non : il continue son chemin.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-grottes.cjs [--voie D|trop|retour] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6] [--version P1|P3|P5] [--patience]
 const { chromium, devices } = require('playwright')
@@ -47,19 +47,24 @@ fs.mkdirSync(dossier, { recursive: true })
     if (mobile) await p.touchscreen.tap(o.x, o.y)
     else await p.mouse.click(o.x, o.y)
   }
-  /** Sonner `k` coups : `k` appuis tenus sur la corde ; puis attendre que la page rende le nombre au moteur. */
+  /** Sonner `k` coups, tantôt en touchant la corde, tantôt en la tirant vers le bas ; puis attendre que la page rende le nombre au moteur. */
   const sonner = async (k) => {
     await attendre(() => window.grottes.etat().sonne)
     await p.waitForTimeout(400)
     for (let i = 0; i < k; i++) {
       const c = await p.evaluate(() => window.grottes.ouCorde())
       if (!c.dedans) throw new Error('la corde de la cloche n\'est pas dans l\'écran')
-      await p.mouse.move(c.x, c.y)
-      await p.mouse.down()
-      // Comme un enfant : tenir jusqu'à ce que la cloche sonne (une machine chargée dessine lentement).
+      if (i % 2) {                       // tirer : le coup part avant qu'on lâche, et un seul
+        await p.mouse.move(c.x, c.y)
+        await p.mouse.down()
+        await p.mouse.move(c.x, c.y + 45, { steps: 3 })
+        await p.mouse.up()
+      } else if (mobile) await p.touchscreen.tap(c.x, c.y)
+      else await p.mouse.click(c.x, c.y)
       await p.waitForFunction((x) => window.grottes.etat().coups > x, i, { timeout: 15000 })
-      await p.mouse.up()
-      await p.waitForTimeout(450)
+      const e = await etat()
+      if (e.coups !== i + 1) throw new Error(`${i + 1} gestes, ${e.coups} coups`)
+      await p.waitForTimeout(350)
     }
     await attendre(() => !window.grottes.etat().sonne)
   }
@@ -81,6 +86,9 @@ fs.mkdirSync(dossier, { recursive: true })
       await attendre(() => window.grottes.etat().journal.some((j) => j.includes('Je n’ose pas')))
       await capture('n-ose-pas')
       verifier(true, 'RD1 : Plume n\'ose pas entrer seule')
+      await attendre(() => window.grottes.etat().journal.some((j) => j.includes('Il y a un mot écrit sur la pierre')))
+      verifier(true, 'Plume dit de lire la pierre')
+      await capture('lis-la-pierre')
       await attendre(() => window.grottes.etat().lecture)
       await capture('inscription')
       await p.click('#j-ai-lu')
@@ -88,14 +96,36 @@ fs.mkdirSync(dossier, { recursive: true })
       await sonner(attendu - 1)
       let e = await etat()
       verifier(e.journal.some((j) => j.includes('« trop-peu »')) && !e.mamie && e.avec === null, 'trop peu de coups : seul l\'écho, Mamie ne vient pas')
-      await sonner(voie === 'trop' ? attendu + 1 : attendu)
+      await attendre(() => window.grottes.etat().journal.some((j) => j.includes('On relit la pierre')))
+      verifier(true, 'trop peu : Plume propose de relire')
+      if (voie === 'trop') {
+        await sonner(attendu + 1)
+        await attendre(() => window.grottes.etat().journal.some((j) => j.includes('quel vacarme')))
+        await capture('mamie-rit-de-loin')
+        e = await etat()
+        verifier(!e.mamie && e.avec === null, 'trop de coups : Mamie rit de loin et ne vient pas')
+        await attendre(() => window.grottes.etat().sonne)
+        await p.waitForTimeout(500)
+        const o = await p.evaluate(() => window.grottes.ouPierre())
+        if (mobile) await p.touchscreen.tap(o.x, o.y)
+        else await p.mouse.click(o.x, o.y)
+        await attendre(() => window.grottes.etat().lecture)
+        verifier(true, 'la pierre touchée se relit de près')
+        await p.click('#j-ai-lu')
+        await attendre(() => !window.grottes.etat().lecture)
+        await p.waitForTimeout(1500)
+      }
+      if (args.includes('--patience')) {
+        await attendre(() => window.grottes.etat().journal.some((j) => j.includes('puis tire sur la corde')))
+        verifier(true, 'l\'enfant ne fait rien : Plume le renvoie à la pierre')
+      }
+      await sonner(attendu)
       await attendre(() => window.grottes.etat().mamie)
       await p.waitForTimeout(1500)
       await capture('mamie-arrive')
       await ouvert('aller:grottes.galerie')
       e = await etat()
-      verifier(e.avec === 'mamie-berenice' && !e.rouleau, `Mamie accompagne Plume et a pris le rouleau (${voie === 'trop' ? '« Trois, pas quatre ! »' : 'trois coups'})`)
-      if (voie === 'trop') verifier(e.journal.some((j) => j.includes('Trois, pas quatre')), 'quatre coups : « Trois, pas quatre ! »')
+      verifier(e.avec === 'mamie-berenice' && !e.rouleau, `Mamie accompagne Plume et a pris le rouleau (trois coups)`)
       await capture('bouche-avec-mamie')
       await toucher('aller:grottes.galerie')
       await attendre(() => window.grottes.etat().ici === 'grottes.galerie' && window.grottes.etat().noir < 0.1)

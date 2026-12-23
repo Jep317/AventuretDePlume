@@ -1020,16 +1020,17 @@
   "qui": "lola",
   "texte": "Roussette ! Ici, en haut !",
   "fichier": "7c9e57d7.mp3",
-  "sim": 0.67,
-  "entendu": "Crosse 7. Ici en haut.",
-  "duree": 2.37,
+  "sim": 0.5,
+  "entendu": "Rosette, ici, au haut.",
+  "duree": 2.47,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "f58c7acf": {
   "qui": "mamie-berenice",
@@ -5854,6 +5855,245 @@
    "force": 2,
    "nuance": "bourru, étonné puis tendre"
   }
+ },
+ "38bbf37b": {
+  "qui": "roussette",
+  "texte": "Oh ! Il y a un journal tout neuf sur le panneau.",
+  "fichier": "38bbf37b.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, il y a un journal tout neuf sur le panneau.",
+  "duree": 3.14,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "fed6b0b1": {
+  "qui": "roussette",
+  "texte": "On va le lire ? Ou on part tout de suite vers le moulin, avec mes deux lettres ?",
+  "fichier": "fed6b0b1.mp3",
+  "sim": 1.0,
+  "entendu": "On va le lire, ou on part tout de suite vers le moulin avec mes deux lettres.",
+  "duree": 4.44,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "fb65421e": {
+  "qui": "roussette",
+  "texte": "Le journal est sur le panneau, à côté de la poste. Le chemin du moulin est à droite.",
+  "fichier": "fb65421e.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal est sur le panneau à côté de la poste.  Le chemin du moulin est à droite.",
+  "duree": 5.09,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "05797d1b": {
+  "qui": "roussette",
+  "texte": "Tiens, quelque chose bouge avec le vent…",
+  "fichier": "05797d1b.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens ! Quelque chose bouge avec le vent ?",
+  "duree": 2.49,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "60c02ed6": {
+  "qui": "roussette",
+  "texte": "Et là-bas, au bout du quai, je crois voir autre chose…",
+  "fichier": "60c02ed6.mp3",
+  "sim": 1.0,
+  "entendu": "Et là-bas, au bout du quai, je crois voir autre chose.",
+  "duree": 3.2,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "336f1c77": {
+  "qui": "roussette",
+  "texte": "Tiens, le filet a attrapé quelque chose…",
+  "fichier": "336f1c77.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, le filet a attrapé quelque chose.",
+  "duree": 2.71,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "717f8eb6": {
+  "qui": "roussette",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. Touche la rue pour y aller !",
+  "fichier": "717f8eb6.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabou, touche la rue pour y aller.",
+  "duree": 3.97,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "679416ab": {
+  "qui": "roussette",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. On retourne au village ?",
+  "fichier": "679416ab.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabou.  On retourne au village ?",
+  "duree": 4.08,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "59263785": {
+  "qui": "roussette",
+  "texte": "Regarde le mot de Margot : il me semble qu’on n’a pas encore tout trouvé.",
+  "fichier": "59263785.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde le mot de Margot, il me semble qu'on n'a pas encore tout trouvé.",
+  "duree": 3.83,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "44247b86": {
+  "qui": "roussette",
+  "texte": "Nos lettres sont dans leur boîte ! Mais relis le mot de Margot : on n’a pas encore tout trouvé. On retourne sur la place ?",
+  "fichier": "44247b86.mp3",
+  "sim": 1.0,
+  "entendu": "Nos lettres sont dans leur boîte, mais relis le mot de Margot, on n'a pas encore tout trouvé.  On retourne sur la place.",
+  "duree": 6.52,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a20faebc": {
+  "qui": "roussette",
+  "texte": "On n’a pas encore tout trouvé. Relis le mot de Margot, puis touche la porte.",
+  "fichier": "a20faebc.mp3",
+  "sim": 1.0,
+  "entendu": "On n'a pas encore tout trouvé.  Relis le mot de Margot, puis touche la porte.",
+  "duree": 4.47,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e085b73e": {
+  "qui": "roussette",
+  "texte": "Relis le mot de Margot : on n’a pas encore tout trouvé. On retourne au village ?",
+  "fichier": "e085b73e.mp3",
+  "sim": 1.0,
+  "entendu": "Relis le mot de Margot, on n'a pas encore tout trouvé.  On retourne au village.",
+  "duree": 5.12,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "78203317": {
+  "qui": "roussette",
+  "texte": "J’ai encore du courrier à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "78203317.mp3",
+  "sim": 0.88,
+  "entendu": "J'ai encore du courrier à donner, l'île enveloppe s'est écrit où il faut aller.",
+  "duree": 4.15,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "59240c3d": {
+  "qui": "roussette",
+  "texte": "Quelle journée ! Il est l’heure de dormir.",
+  "fichier": "59240c3d.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle journée ! Il est l'heure de dormir.",
+  "duree": 2.56,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "12b54f70": {
+  "qui": "roussette",
+  "texte": "On va dormir à l’auberge, sur la place. Touche la porte !",
+  "fichier": "12b54f70.mp3",
+  "sim": 1.0,
+  "entendu": "On va dormir à l'auberge, sur la place, touche la porte.",
+  "duree": 3.52,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "c100e306": {
+  "qui": "roussette",
+  "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
+  "fichier": "c100e306.mp3",
+  "sim": 1.0,
+  "entendu": "L'auberge est au fond de la place, juste à côté du théâtre, touche sa porte.",
+  "duree": 4.5,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "22dd022e": {
+  "qui": "roussette",
+  "texte": "Cherche le mot AUBERGE, écrit au-dessus de la porte.",
+  "fichier": "22dd022e.mp3",
+  "sim": 1.0,
+  "entendu": "Cherche le mot au berge écrit au-dessus de la porte.",
+  "duree": 3.12,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d41a5f7e": {
+  "qui": "roussette",
+  "texte": "Il est tard. On ira demain ! Ce soir, on dort à l’auberge.",
+  "fichier": "d41a5f7e.mp3",
+  "sim": 1.0,
+  "entendu": "Il est tard. On ira demain. Ce soir, on dort à l'auberge.",
+  "duree": 3.45,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d2c4e3ed": {
+  "qui": "roussette",
+  "texte": "Merci ! Je dors déjà debout…",
+  "fichier": "d2c4e3ed.mp3",
+  "sim": 1.0,
+  "entendu": "Merci. Je dors déjà debout.",
+  "duree": 3.02,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
  },
  "5aafcbb6": {
   "qui": "roussette",

@@ -5,7 +5,7 @@
 //   offrir  : (registre préparé) le carnet, un cadeau gentil et un péché mignon dans la rue, Mila et ses deux boutons,
 //             Barnabé à la poste ;
 //   acheter : chez Rosalie avec ses gemmes, manger ; pas assez pour la suite ; sortir ;
-//   ardoise : Hector et Milo proposent ; la phrase dans le désordre, l'aide, le menu écrit, le plat, le timbre ; il est
+//   ardoise : Hector a faim, Suzette demande ; la phrase dans le désordre, l'aide, le menu écrit, le plat, le timbre ; il est
 //             encore là après un rechargement ; Hector et Milo sont rentrés dans la rue.
 // Partout : l'histoire n'a pas bougé d'un pas, et Plume se voit à la fin.
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-boulangerie.cjs gouter|offrir|acheter|ardoise [--captures dossier] [--taille 960x540 | --pixel7] [--vite 8]
@@ -97,7 +97,7 @@ let rater          // ce que la page montrait quand ça a raté
     await p.click('.billet .vert'); await note('vide')
     await zone('baguette'); await zone('tarte'); await capture('plateau')
     await p.click('.billet .vert'); await note('Je relis'); await p.click('.billet .vert'); await note('ne demande pas'); await capture('aide')
-    await p.click('.billet .vert'); await note('ce qui est bon')
+    await p.click('.billet .vert'); await note('ce qui est bon'); await p.waitForTimeout(1000)   // ce qui est refusé quitte le plateau
     await zone('chou'); await zone('place.1'); await zone('baguette')
     await p.click('.billet >> text=Lire avec'); await p.click('.billet .vert')
     await payer([2, 2], 'payer'); await dit('Rien ne dépasse')

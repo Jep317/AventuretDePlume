@@ -26,7 +26,7 @@ import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
-import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
+import { peutSeDire } from './permis'
 import { TEMPETE } from '../../../src/adventure/histoire/tempete'
 import { planNuit, portrait, type AideDuPlan } from './plan-nuit'
 import TEXTES from '../scene/qg.textes.json'
@@ -215,7 +215,7 @@ const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   capitaine: { pitch: 0.55, rate: 0.75 }, augustin: { pitch: 0.9, rate: 1.05 }, firmin: { pitch: 0.75, rate: 1.15 }, brindille: { pitch: 1.0, rate: 1.1 },
   perle: { pitch: 1.3, rate: 1.05 }, ondine: { pitch: 1.15, rate: 1 },
 }
-const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens) })
+const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => peutSeDire(H, t, ens) })
 const NOMS: Record<string, string> = { plume: 'Plume', brindille: 'Brindille' }
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? NOMS[id] ?? id
 let bulles = 0

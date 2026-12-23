@@ -2638,16 +2638,17 @@
   "qui": "lola",
   "texte": "Paillette ! Ici, en haut !",
   "fichier": "c9cc6fcd.mp3",
-  "sim": 0.75,
-  "entendu": "Payet ici en haut.",
-  "duree": 1.98,
+  "sim": 0.67,
+  "entendu": "Aïeute, ici et en haut.",
+  "duree": 1.87,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "1943cf81": {
   "qui": "rosalie",
@@ -5742,6 +5743,245 @@
    "force": 2,
    "nuance": "bourru, étonné puis tendre"
   }
+ },
+ "1076cdc9": {
+  "qui": "paillette",
+  "texte": "Oh ! Il y a un journal tout neuf sur le panneau.",
+  "fichier": "1076cdc9.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, il y a un journal tout neuf sur le panneau.",
+  "duree": 2.83,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "544df56f": {
+  "qui": "paillette",
+  "texte": "On va le lire ? Ou on part tout de suite vers le moulin, avec mes deux lettres ?",
+  "fichier": "544df56f.mp3",
+  "sim": 1.0,
+  "entendu": "On va le lire ou on part tout de suite vers le moulin avec mes deux lettres.",
+  "duree": 4.32,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "47c932f8": {
+  "qui": "paillette",
+  "texte": "Le journal est sur le panneau, à côté de la poste. Le chemin du moulin est à droite.",
+  "fichier": "47c932f8.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal est sur le panneau, à côté de la poste.  Le chemin du moulin est à droite.",
+  "duree": 4.61,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "ebc10885": {
+  "qui": "paillette",
+  "texte": "Tiens, quelque chose bouge avec le vent…",
+  "fichier": "ebc10885.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens ! Quelque chose bouge avec le vent.",
+  "duree": 2.41,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a6c46ba0": {
+  "qui": "paillette",
+  "texte": "Et là-bas, au bout du quai, je crois voir autre chose…",
+  "fichier": "a6c46ba0.mp3",
+  "sim": 1.0,
+  "entendu": "Et là-bas, au bout du quai, je crois voir autre chose.",
+  "duree": 3.07,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d3c20755": {
+  "qui": "paillette",
+  "texte": "Tiens, le filet a attrapé quelque chose…",
+  "fichier": "d3c20755.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, le filet a attrapé quelque chose.",
+  "duree": 2.62,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3f187838": {
+  "qui": "paillette",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. Touche la rue pour y aller !",
+  "fichier": "3f187838.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabou.  Touche la rue pour y aller.",
+  "duree": 4.11,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "8be30cc1": {
+  "qui": "paillette",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. On retourne au village ?",
+  "fichier": "8be30cc1.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabou.  On retourne au village !",
+  "duree": 4.87,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "f7bc97b3": {
+  "qui": "paillette",
+  "texte": "Regarde le mot de Margot : il me semble qu’on n’a pas encore tout trouvé.",
+  "fichier": "f7bc97b3.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde le mot de Margot, il me semble qu'on n'a pas encore tout trouvé.",
+  "duree": 3.75,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e5c178c0": {
+  "qui": "paillette",
+  "texte": "Nos lettres sont dans leur boîte ! Mais relis le mot de Margot : on n’a pas encore tout trouvé. On retourne sur la place ?",
+  "fichier": "e5c178c0.mp3",
+  "sim": 1.0,
+  "entendu": "Nos lettres sont dans leur boîte, mais relis le mot de Margot, on n'a pas encore tout trouvé.  On retourne sur la place.",
+  "duree": 6.87,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "15064166": {
+  "qui": "paillette",
+  "texte": "On n’a pas encore tout trouvé. Relis le mot de Margot, puis touche la porte.",
+  "fichier": "15064166.mp3",
+  "sim": 1.0,
+  "entendu": "On n'a pas encore tout trouvé.  Relis le mot de Margot, puis touche la porte.",
+  "duree": 4.22,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4814fbf0": {
+  "qui": "paillette",
+  "texte": "Relis le mot de Margot : on n’a pas encore tout trouvé. On retourne au village ?",
+  "fichier": "4814fbf0.mp3",
+  "sim": 1.0,
+  "entendu": "Relis le mot de Margot, on n'a pas encore tout trouvé.  On retourne au village.",
+  "duree": 4.83,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9888d549": {
+  "qui": "paillette",
+  "texte": "J’ai encore du courrier à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "9888d549.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier à donner.  L'île enveloppe.  C'est écrit où il faut aller.",
+  "duree": 4.27,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0c668eb3": {
+  "qui": "paillette",
+  "texte": "Quelle journée ! Il est l’heure de dormir.",
+  "fichier": "0c668eb3.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle journée ! Il est l'heure de dormir !",
+  "duree": 2.84,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "802d234e": {
+  "qui": "paillette",
+  "texte": "On va dormir à l’auberge, sur la place. Touche la porte !",
+  "fichier": "802d234e.mp3",
+  "sim": 1.0,
+  "entendu": "On va dormir à l'auberge sur la place.  Touche la porte.",
+  "duree": 3.87,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "8945bc24": {
+  "qui": "paillette",
+  "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
+  "fichier": "8945bc24.mp3",
+  "sim": 1.0,
+  "entendu": "L'auberge est au fond de la place, juste à côté du théâtre, touche sa porte",
+  "duree": 4.5,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "4e908cb8": {
+  "qui": "paillette",
+  "texte": "Cherche le mot AUBERGE, écrit au-dessus de la porte.",
+  "fichier": "4e908cb8.mp3",
+  "sim": 0.86,
+  "entendu": "cherche le mot au berge écrit au-dessus de la porte.",
+  "duree": 3.72,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "05f21ec0": {
+  "qui": "paillette",
+  "texte": "Il est tard. On ira demain ! Ce soir, on dort à l’auberge.",
+  "fichier": "05f21ec0.mp3",
+  "sim": 1.0,
+  "entendu": "Il est tard. On ira demain. Ce soir, on dort à l'auberge.",
+  "duree": 4.07,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "5d75265b": {
+  "qui": "paillette",
+  "texte": "Merci ! Je dors déjà debout…",
+  "fichier": "5d75265b.mp3",
+  "sim": 1.0,
+  "entendu": "Merci, je dors déjà debout.",
+  "duree": 2.22,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": null
  },
  "07b5795c": {
   "qui": "paillette",

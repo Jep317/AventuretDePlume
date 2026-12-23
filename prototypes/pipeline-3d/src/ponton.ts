@@ -6,7 +6,7 @@
 // La mer monte et descend avec l'heure (eau.ts, Maree : basse à 10 h 30, haute à 16 h) : à marée basse le bateau est
 // posé sur le sable et l'échelle est découverte, mouillée et verte d'algues ; à marée haute, il flotte.
 // Plume est là pour l'échelle ; Ondine et Perle viendront du lot des personnages (« Places » montre où).
-import { CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, PointLight, Vector3, type DirectionalLight, type PerspectiveCamera } from 'three'
+import { CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, PointLight, Vector3, type DirectionalLight, type MeshStandardMaterial, type PerspectiveCamera } from 'three'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
@@ -14,7 +14,7 @@ import { Camera } from './camera'
 import { ecrire, vueDePres } from './lire'
 import { Meteo, TEMPS } from './meteo'
 import { PortNuit, type EtatsPort } from './port-nuit'
-import { legende, PILOTEE, piloter, quand } from './pilote'
+import { aLEcran, aideDuGeste, legende, PILOTEE, piloter } from './pilote'
 import { equipeDeNuit } from './equipe-nuit'
 import { maree, monterPlage, monterPonton, type MondeLittoral } from './littoral-monde'
 import { octets, rendu } from './rendu'
@@ -111,6 +111,7 @@ const VUES: Record<string, Vues> = {
     remise: [fixe([-0.55, 1.05, -2.55, -2.6, 0.45, -4.3]), 'Remise', 'La vieille remise du port : sa porte, sa barre sur deux crochets, son toit de tôle', 50],
     dedans: [fixe([-1.7, 2.3, -3.2, -2.8, 0.15, -4.25]), 'Dedans', 'Dans la remise, vu d\'en haut (toit parti) : la lentille du vieux phare et sa bâche', 50],
     bitte: [fixe([4.75, 0.85, 1.55, 3.8, 0.02, 0.45]), 'Bitte', 'La bitte du bout du ponton, où l\'on fait le nœud d\'amarrage', 50],
+    noeud: [fixe([4.75, 1.35, 2.35, 3.4, 0.42, 0.35]), 'Nœud', 'Plume, la corde et la bitte : le nœud d\'Ondine', 46],
     equipe: [fixe([2.2, 2.5, 3.5, 1.95, 0.5, 0.3]), 'Équipe', 'La nuit de tempête : Plume et son équipe sur le ponton, sous la lanterne', 46],
   },
   plage: {
@@ -149,7 +150,7 @@ const A = ponton.aiguilles
 A.regler(10 * 60 + 30)
 let lacher: (() => void) | null = null
 A.quandTourne = (m, fini) => { $('#quoi').textContent = `L'horloge : ${hhmm(m / 60 || 12)}${fini ? ' (lâchée)' : ''}` }
-function arreterTourner(): void { lacher?.(); lacher = null; $('#tourner').classList.remove('actif'); lacherNoeud?.(); lacherNoeud = null; $('#noeud').classList.remove('actif') }
+function arreterTourner(): void { lacher?.(); lacher = null; $('#tourner').classList.remove('actif'); lacherNoeud?.() }
 function tourner(): void {
   if (lieu !== 'ponton') aller('ponton')
   cadrer('horloge')
@@ -176,31 +177,96 @@ function marquer(): void {
   for (const k of ['porte', 'toit', 'bache', 'bateau'] as const)
     document.querySelectorAll<HTMLButtonElement>(`[data-${k}p]`).forEach((b) => b.classList.toggle('actif', b.getAttribute(`data-${k}p`) === port.etats[k]))
 }
+// Le nœud d'Ondine en deux touchers (23/12, comme au radeau des écureuils) : la corde, que Plume prend, puis la bitte ;
+// Plume fait ensuite les étapes toute seule. Au début, la corde et la bitte s'éclairent pareil, ensemble : on voit ce qui
+// se touche, le dessin d'Ondine dit quoi en faire. Une aide écrite vient si l'enfant attend, ou commence par la bitte.
 let lacherNoeud: (() => void) | null = null
-function faireNoeud(): void {
+let cordeTenue = false
+const AIDES_NOEUD = { corde: 'Touche la corde.', bitte: 'Touche le poteau.' }
+const matieres = (o: { traverse(f: (m: unknown) => void): void }): MeshStandardMaterial[] => {
+  const l: MeshStandardMaterial[] = []
+  o.traverse((m) => { const x = (m as Mesh).material as MeshStandardMaterial | undefined; if (x?.emissive) { (m as Mesh).material = x.clone(); l.push((m as Mesh).material as MeshStandardMaterial) } })
+  return l
+}
+const LUEURS = { corde: matieres(port.corde.mesh), bitte: matieres(ponton.T.meubles.get('bitte')!.racine) }
+/** La bitte et la corde (là où elle est : lovée sur les planches, ou tenue), à l'écran. */
+const hautBitte = () => { const P = port.corde.poteau; return P.centre.clone().addScaledVector(P.axe, P.haut * 0.6) }
+const pointCorde = () => port.corde.tenue?.clone() ?? port.corde.pied
+const ecranDe = (p: Vector3) => aLEcran(p, R.camera, R.renderer.domElement)
+/** Attend les deux touchers, puis fait le nœud ; `dire` : l'étape qui se fait (-1 : pas encore). Rend faux si l'on arrête. */
+async function faireNoeud(dire: (etape: number) => void = direEtape): Promise<boolean> {
   if (lieu !== 'ponton') aller('ponton')
   arreterTourner()
   etat({ bateau: 'amarre' })
   port.nouer.defaire()
-  cadrer('bitte')
-  lacherNoeud?.()
-  lacherNoeud = port.nouer.saisir($('#vue'), R.camera as PerspectiveCamera, R.orbit)
+  port.corde.tenue = null
+  cordeTenue = false
+  placerPlume(true)
+  cadrer('noeud')
   $('#noeud').classList.add('actif')
-  direEtape()
+  dire(-1)
+  const toile = $('#vue')
+  const fait = await new Promise<boolean>((ok) => {
+    let depuis = performance.now()
+    const touche = (e: PointerEvent) => {
+      // le plus près du doigt, corde ou bitte, avec une large marge
+      const loin = (p: Vector3) => { const [x, y] = ecranDe(p); return Math.hypot(x - e.clientX, y - e.clientY) }
+      const c = cordeTenue ? Infinity : loin(pointCorde()), b = Math.min(loin(hautBitte()), loin(port.corde.poteau.centre))
+      if (Math.min(c, b) > Math.max(60, innerHeight * 0.17)) return
+      e.stopPropagation()
+      depuis = performance.now()
+      if (c < b) {
+        cordeTenue = true
+        port.corde.tenue = devantPlume()
+        aideDuGeste(null)
+      } else if (!cordeTenue) aideDuGeste(AIDES_NOEUD.corde)
+      else finir(true)
+    }
+    const tic = setInterval(() => {
+      const s = (performance.now() - depuis) / 1000
+      // éclairées trois secondes, puis de temps en temps ; la corde prise ne s'éclaire plus
+      const k = s % 8 < 3 ? 0.13 + 0.09 * Math.sin(performance.now() / 160) : 0
+      eclairer(cordeTenue ? 0 : k, k)
+      if (s > (cordeTenue ? 6 : 12)) aideDuGeste(cordeTenue ? AIDES_NOEUD.bitte : AIDES_NOEUD.corde)
+    }, 50)
+    const eclairer = (c: number, b: number) => { for (const [l, k] of [[LUEURS.corde, c], [LUEURS.bitte, b]] as const) for (const m of l) m.emissive.setRGB(k, k * 0.8, k * 0.2) }
+    const finir = (bien: boolean) => {
+      clearInterval(tic)
+      toile.removeEventListener('pointerdown', touche, true)
+      eclairer(0, 0)
+      aideDuGeste(null)
+      lacherNoeud = null
+      cordeTenue = false
+      port.corde.tenue = null
+      $('#noeud').classList.remove('actif')
+      ok(bien)
+    }
+    toile.addEventListener('pointerdown', touche, true)
+    lacherNoeud = () => finir(false)
+  })
+  if (fait) await nouerSeul(dire)
+  return fait
+}
+/** Devant Plume, à hauteur d'ailes : là où elle tient la corde. */
+function devantPlume(): Vector3 {
+  const p = plume[0].racine, a = p.rotation.y
+  return new Vector3(p.position.x + Math.sin(a) * 0.22, p.position.y + 0.3, p.position.z + Math.cos(a) * 0.22)
+}
+async function nouerSeul(dire: (etape: number) => void): Promise<void> {
+  while (!port.nouer.fini) { dire(port.nouer.etape); await port.nouer.faire(1.3) }
+  dire(port.nouer.etape)
 }
 const NOMS_ETAPES = ['un tour autour de la bitte', 'un deuxième tour', 'le bout croisé par-dessus', 'tirer le bout pour serrer']
-function direEtape(): void {
-  const n = port.nouer
-  $('#quoi').textContent = n.fini ? 'Le nœud est fait : le bateau tient.' : `Étape ${n.etape + 1} sur 4 (dessin d'Ondine) : ${NOMS_ETAPES[n.etape]}`
+function direEtape(etape: number): void {
+  $('#quoi').textContent = etape < 0 ? 'Le nœud d\'Ondine : la corde, puis la bitte' : etape >= NOMS_ETAPES.length ? 'Le nœud est fait : le bateau tient.' : `Étape ${etape + 1} sur 4 (dessin d'Ondine) : ${NOMS_ETAPES[etape]}`
 }
-port.nouer.quandEtape = (_i, faite) => { if (faite) direEtape() }
 async function montrerNoeud(): Promise<void> {
   if (lieu !== 'ponton') aller('ponton')
   etat({ bateau: 'amarre' })
   port.nouer.defaire()
-  cadrer('bitte')
-  while (!port.nouer.fini) { direEtape(); await port.nouer.faire(1.4) }
-  direEtape()
+  placerPlume(true)
+  cadrer('noeud')
+  await nouerSeul(direEtape)
 }
 function matin(): void {
   temps('matin', true)
@@ -211,7 +277,7 @@ function matin(): void {
 document.querySelectorAll<HTMLButtonElement>('[data-temps]').forEach((b) => (b.onclick = () => temps(b.dataset.temps!)))
 for (const k of ['porte', 'toit', 'bache', 'bateau'] as const)
   document.querySelectorAll<HTMLButtonElement>(`[data-${k}p]`).forEach((b) => (b.onclick = () => etat({ [k]: b.getAttribute(`data-${k}p`) })))
-$('#noeud').onclick = faireNoeud
+$('#noeud').onclick = () => void faireNoeud()
 // la barre d'essai se replie (sur un téléphone couché, elle cacherait la bitte) ; repliée d'office sur un petit écran
 const plier = (on: boolean) => { $('#barre').classList.toggle('plie', on); $('#plier').classList.toggle('actif', !on) }
 $('#plier').onclick = () => plier(!$('#barre').classList.contains('plie'))
@@ -295,10 +361,10 @@ window.essai = {
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
   option(o: string, on: boolean) { if (o === 'places') places.visible = on; if (o === 'plume') plume.forEach((p) => (p.racine.visible = on)) },
   heure: mettreHeure,
-  temps, foudre: () => meteo.foudre(), port: etat, matin, montrerNoeud, faireNoeud, nouer: port.nouer,
-  /** Le poteau du nœud à l'écran (px) : pour que le robot fasse le nœud comme un doigt. */
-  ecranNoeud: () => port.nouer.ecran(R.camera as PerspectiveCamera, R.renderer.domElement),
-  etatPort: () => ({ ...port.etats, noeud: port.corde.noeud, etape: port.nouer.etape, vent: port.vent, nuit: meteo.actuel.nuit > 0.5, bateauVisible: ponton.T.meubles.get('bateau')!.racine.visible, toitVisible: ponton.T.meubles.get('remise.toit')!.racine.visible, barre: ponton.T.meubles.get('remise.barre')!.racine.visible }),
+  temps, foudre: () => meteo.foudre(), port: etat, matin, montrerNoeud, faireNoeud: () => void faireNoeud(), nouer: port.nouer,
+  /** La corde et la bitte à l'écran (px) : pour que le robot les touche. */
+  ecranNoeud: () => ({ corde: ecranDe(pointCorde()), bitte: ecranDe(hautBitte()) }),
+  etatPort: () => ({ ...port.etats, noeud: port.corde.noeud, etape: port.nouer.etape, cordeTenue, vent: port.vent, nuit: meteo.actuel.nuit > 0.5, bateauVisible: ponton.T.meubles.get('bateau')!.racine.visible, toitVisible: ponton.T.meubles.get('remise.toit')!.racine.visible, barre: ponton.T.meubles.get('remise.barre')!.racine.visible }),
   bateau(e: 'la' | 'vide' | 'accoste' | 'echoue') { plage.bateau.etat = e; plage.bateau.depuis = horloge; marquerBateau() },
   tourner,
   aiguilles: A,
@@ -318,7 +384,7 @@ window.essai = {
 
 // ─── La nuit jouée (lot TJ) : la page pilotée par nuit.html, qui tient le moteur ───────────────────────────────────────
 // La nuit : 16 h, la tempête, la porte de la remise qui claque, le bateau mal amarré qui tire sur sa corde ; le geste du
-// moteur (`bitte-d-amarrage`) est le nœud d'Ondine, fait au doigt. Le matin, d'après les bilans : le bateau au ponton ou
+// moteur (`bitte-d-amarrage`) est le nœud d'Ondine, fait en deux touchers. Le matin, d'après les bilans : le bateau au ponton ou
 // parti (il est dans la crique : on ne le montre pas d'ici), la remise fermée sous son toit ou le toit tombé sur les pavés
 // et la lentille découverte. `port.quai` (la remise) et `port.ponton` sont tous deux sur cette page.
 const pauseP = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * (params.has('vite') ? 0.15 : 1)))
@@ -350,19 +416,18 @@ if (PILOTEE) {
     },
     parle(qui) { equipe.parle(qui) },
     async geste(_sur, texte) {
-      faireNoeud()
-      // Le dessin d'Ondine se LIT (texte relu, n° 9), en grand, pendant qu'on fait le nœud ; sans texte : les étapes.
-      const dire = () => (texte ? legende(texte, true) : legende(port.nouer.fini ? 'Le nœud est fait : le bateau tient.' : `Le nœud d'Ondine, étape ${port.nouer.etape + 1} sur 4 : ${NOMS_ETAPES[port.nouer.etape]}`))
-      dire()
-      port.nouer.quandEtape = () => dire()
-      await quand(() => port.nouer.fini)
+      // Le dessin d'Ondine se LIT (texte relu, n° 9), en grand ; la phrase qui se fait est en couleur, pour relire en
+      // regardant. Sans texte : les étapes.
+      const phrase = [0, 0, 1, 2]
+      await faireNoeud((etape) => (texte ? legende(texte, true, phrase[etape] ?? -1)
+        : legende(etape < 0 ? 'Le nœud d\'Ondine : la corde, puis la bitte' : etape >= 4 ? 'Le nœud est fait : le bateau tient.' : `Le nœud d'Ondine, étape ${etape + 1} sur 4 : ${NOMS_ETAPES[etape]}`)))
       etat({ bateau: 'amarre' })
       legende(null)
       cadrer('equipe')
       await pauseP(1.6)
       return 'fait'
     },
-    etat: () => ({ ...port.etats, etape: port.nouer.etape, fini: port.nouer.fini, vue, lieu, equipe: equipe.presents }),
-    ecran: () => { const n = port.nouer.ecran(R.camera as PerspectiveCamera, R.renderer.domElement); return [n.x, n.y] },
+    etat: () => ({ ...port.etats, etape: port.nouer.etape, fini: port.nouer.fini, cordeTenue, vue, lieu, equipe: equipe.presents }),
+    ecran: () => ecranDe(cordeTenue ? hautBitte() : pointCorde()),
   })
 }
