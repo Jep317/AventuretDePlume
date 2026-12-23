@@ -5342,20 +5342,6 @@
    "force": 1
   }
  },
- "d65ec0cf": {
-  "qui": "paillette",
-  "texte": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…",
-  "fichier": "d65ec0cf.mp3",
-  "sim": 1.0,
-  "entendu": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie.",
-  "duree": 5.04,
-  "exag": 0.64,
-  "cfg": 0.45,
-  "emotion": {
-   "nom": "curiosite",
-   "force": 1
-  }
- },
  "b78f5447": {
   "qui": "paillette",
   "texte": "Nos lettres sont prêtes ! Touche la porte, on sort sur la place.",
@@ -5755,6 +5741,20 @@
    "nom": "fierte",
    "force": 2,
    "nuance": "bourru, étonné puis tendre"
+  }
+ },
+ "07b5795c": {
+  "qui": "paillette",
+  "texte": "Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?",
+  "fichier": "07b5795c.mp3",
+  "sim": 0.95,
+  "entendu": "Ah, je crois voir quelque chose du côté de la boulangerie. On va voir.",
+  "duree": 5.18,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
   }
  }
 }

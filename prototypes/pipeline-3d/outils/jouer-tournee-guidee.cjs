@@ -124,7 +124,7 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   console.log(etapes.join('\n'))
   verif(e.enCours === 'tournee-finie', 'la tournée ne se finit pas en suivant Plume')
   verif(!['lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-du-filet'].some((m) => e.joues.includes(m)), 'une lettre facultative a été prise')
-  for (const x of ['quelque chose dans l’arbre', 'rebord de la fenêtre de la boulangerie']) verif(e.journal.some((l) => l.includes(x)), `indice jamais dit : « ${x} »`)
+  for (const x of ['quelque chose dans l’arbre', 'du côté de la boulangerie']) verif(e.journal.some((l) => l.includes(x)), `indice jamais dit : « ${x} »`)
   await capture('tournee-finie')
   console.log(`OK, ${etapes.length} étapes, ${n} captures dans ${dossier}`)
   await b.close()

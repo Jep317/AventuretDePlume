@@ -136,7 +136,7 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; seul?: true; gest
     // Une fois le premier courrier distribué : à la première arrivée, il n'y a qu'une chose à faire, aller dans la rue.
     lieu: 'village.place',
     si: { tous: [{ evenement: 'lettre.livree' }, { non: { joue: 'lettre-de-la-fenetre' } }] },
-    dit: { qui: 'plume', texte: 'Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V3b' },
+    dit: { qui: 'plume', texte: 'Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V3b' },
   },
   {
     lieu: 'village.boulangerie',
