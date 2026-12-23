@@ -4440,7 +4440,14 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
   `vers` (ce que sa flèche montre), en [x, z]. Il garde à l'écran la taille des autres ronds (Jérémie, 23/12 : pas plus gros) et s'étire un peu
   dans la profondeur, comme une flèche peinte sur la route, pour se lire de biais. Le poser là où ni panneau, ni boîte, ni lettres ne le
   couvrent. Il se touche à 16 points près seulement, pour laisser leur place aux panneaux voisins. Hors de l'image, le rond debout revient.
+  Sous les boutons du bas, le rond debout le remplace aussi, au-dessus d'eux.
   Sous un panneau, le rond mène où dit le panneau : celui du moulin est sous « MOULIN », la boulangerie a le sien, plus à gauche.
+- **On sort du côté où se trouve le lieu suivant** (Jérémie, 23/12, à la boulangerie : « Bizarre de sortir par le côté alors que c'est
+  derrière ») : avant de poser une sortie, regarder sur le plan de l'île où est le lieu suivant par rapport à la caméra. S'il est derrière,
+  tourner la vue pour qu'il se voie. La boulangerie se joue ainsi SUR la vraie place : `VOISINS` (tournee.ts) la pose dans le repère de sa
+  façade, la place et la rue autour ; ce que la place a en double (façade, lettre) est caché (`DOUBLONS`) ; la fontaine et ses bêtes se
+  touchent comme sur la place (`autourDeNous`) ; `soleil` (fichier de lieu) garde les ombres dans le même sens. L'ancienne rue peinte exprès
+  (`boulangerie_rue`, étal, banc) ne sert plus dans la tournée.
 - **Un chemin fermé dit pourquoi** (`FERMES`, chemins-dits.textes.ts ; `surZone`, navigation.ts) : toucher le panneau « MOULIN » pendant la
   tournée fait dire à Plume qu'elle la finit d'abord ; le soir, qu'elle ira demain. Un chemin fermé de plus = une ligne.
 

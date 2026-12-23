@@ -68,6 +68,8 @@ export interface DeclLieu {
   fov?: number
   /** Dehors : jusqu'où l'on voit avant la brume (m), 80 si rien n'est dit (plus loin, pour des montagnes). */
   brume?: number
+  /** Dehors : d'où vient le soleil (repère du lieu), si le lieu est tourné par rapport à celui dont on voit le décor autour. */
+  soleil?: [number, number, number]
   /** Le fichier de décor du lieu (scene/<decor>.decor.json) : ses sorties rejoignent les touchables (`rejoindre`). */
   decor?: string
   /** Sur un écran debout (téléphone), si le plan large ne montre pas tout ce qui se touche : un autre plan. */

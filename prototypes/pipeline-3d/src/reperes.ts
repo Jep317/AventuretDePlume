@@ -132,7 +132,7 @@ export class Reperes {
     const b = document.querySelector<HTMLElement>('#bulle'), bulle = b && !b.hidden ? b.getBoundingClientRect() : null
     const oeil = new Vector3(), bas = Math.max(BORD, hautDesBoutons() + RAYON_DOIGT + 4)
     const px = (v: Vector3) => { v.project(camera); return { x: ((v.x + 1) / 2) * L, y: ((1 - v.y) / 2) * l } }
-    // Un rond couché qui sort de l'image laisse la place au rond debout, au bord.
+    // Un rond couché qui sort de l’image, ou que les boutons du bas couvrent, laisse la place au rond debout, au bord.
     for (const r of this.liste) if (r.sol) {
       const { m } = r.sol, dit = this.parle === r.vers
       // La même taille à l'écran que les autres, si loin et si tourné qu'il soit : sa largeur mesurée à 1 cm, puis mis à l'échelle.
@@ -144,7 +144,7 @@ export class Reperes {
       const k = Math.min(2, (0.01 * large) / Math.max(1e-6, Math.hypot(ax, az)))
       m.scale.set(ax < az ? k * ETIRE : k, 1, ax < az ? k : k * ETIRE)
       r.sol.bouts = [-1, 1].map((cote) => ({ x: milieu.x + (cote * large) / 2, y: milieu.y }))
-      m.visible = this.force > 0.01 && r.sol.bouts.every((b) => b.x > 0 && b.x < L && b.y > 0 && b.y < l)
+      m.visible = this.force > 0.01 && r.sol.bouts.every((b) => b.x > 0 && b.x < L && b.y > 0 && b.y < l - hautDesBoutons())
       m.material.opacity = this.force * (dit ? 1 : 0.93 + 0.07 * Math.sin(t * 3.2))
       if (m.visible) { r.x = (r.sol.bouts[0].x + r.sol.bouts[1].x) / 2; r.y = (r.sol.bouts[0].y + r.sol.bouts[1].y) / 2; r.o.visible = false }
     }
