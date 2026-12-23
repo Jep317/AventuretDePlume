@@ -227,7 +227,8 @@ describe('la règle : trois lieux qu’on peut tous sauver, et là-haut un seul'
     }
     expect(surPlace(BIEN_PLACES, 'boulangerie')).toEqual(['hector : D’ici, j’attrape le volet. Et je reste très digne.', 'mamie-berenice : Écoute… Le volet grince. Il est juste là.'])
     const melange = surPlace({ ...BIEN_PLACES, 'tempete.place.capitaine': 'riviere', 'tempete.place.hector': 'riviere' }, 'riviere')
-    expect(melange).toEqual(['augustin : Un, deux, trois… Tirez !', 'firmin : Cette branche ? En une minute, c’est réglé !', 'capitaine : Je ne sais pas trop faire ça… Mais je reste avec toi.'])
+    expect(melange).toEqual(['augustin : Un, deux, trois… Tirez !', 'firmin : Cette branche ? En une minute, c’est réglé !', 'capitaine : Je ne sais pas trop faire ça… Mais je reste avec toi.',
+      'plume : Il fait trop noir ! On ne voit plus la branche.', 'plume : Touche ma lanterne : je la lève bien haut !'])
     expect(surPlace({}, 'port')).toEqual(['plume : Il n’y a personne… Alors je fais de mon mieux !'])
   })
 

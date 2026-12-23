@@ -3,7 +3,7 @@
 //   - la poste quartier général (qg.html, lot TP) : Barnabé, le grand plan, les portraits qu'on pose ; la porte pour partir ;
 //   - le ponton du port (ponton.html, lots RP et TQ) : le nœud d'amarrage ; au matin, la remise et le bateau ;
 //   - la boulangerie de nuit (boulangerie-nuit.html, lot TB) : maintenir un volet contre le vent ;
-//   - le barrage et la hutte de nuit (tempete-barrage.html, lot TH) : tenir la lanterne levée pendant qu'on tire la branche.
+//   - le barrage et la hutte de nuit (tempete-barrage.html, lot TH) : toucher la lanterne pour la lever, pendant qu'on tire la branche.
 // Déroulé (moteur) : retour à la poste → quartier général (on pose les portraits, librement) → la porte : Margot apporte
 // une nouvelle à LIRE, Plume choisit où aller (trois boutons, les étiquettes des fiches) → la veille dans ce lieu → retour ;
 // trois fois → la nuit finit → le matin : la gazette de Margot sur la place, puis la remise et le ponton, la boulangerie,
@@ -413,7 +413,9 @@ async function veille(): Promise<void> {
   const g = waiting(H, etat, ctx)!
   if (g.pas.t !== 'geste') throw new Error(`veille.${id} : un geste était attendu`)
   attente = 'geste'
-  const issue = await scene!.geste!(g.pas.sur, texteDuGeste)
+  const fait = scene!.geste!(g.pas.sur, texteDuGeste)
+  // À la rivière, Plume a dit quoi toucher : elle le redit à qui ne fait rien.
+  const issue = await (id === 'riviere' ? avecRelance(fait) : fait)
   texteDuGeste = ''
   attente = 'occupe'
   etat = step(H, etat, ctx, issue)
