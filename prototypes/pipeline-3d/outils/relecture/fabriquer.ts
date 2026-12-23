@@ -382,16 +382,20 @@ for (const [k, l] of parCase) {
 for (const c of CASES) {
   const autre = [c.heros, ...HEROS].map((h) => cameras.get(`${c.id}|${h}`)).find((l) => l?.length)
   cameras.set(c.id, (c.heros ? undefined : cameras.get(`${c.id}|plume`)) ?? autre ?? cameras.get(`${c.id}|plume`) ?? [])
+  // Une réplique du tableau redite ailleurs n'en montre pas le lieu : dès qu'une image vient du tableau lui-même, elle passe seule.
+  const ici = c.vu ? cameras.get(c.id)!.filter((g) => releves.some((r) => r.images.includes(g.f) && seJoue(c, r))) : []
+  if (ici.length) cameras.set(c.id, ici)
 }
 const sansImage = CASES.filter((c) => !cameras.get(c.id)!.length)
-for (const c of sansImage) {           // un tableau que les robots ne montrent pas à part : l'image d'une de ses répliques
+for (const c of sansImage) if (!c.vu) {           // un tableau que les robots ne montrent pas à part : l'image d'une de ses répliques
   const i = blocs.get(c.id)!.flatMap((b) => b.l).find((x) => x.i)?.i
   if (i) cameras.set(c.id, [{ i, f: [...imageDe].find(([, x]) => x === i)![0] }])
 }
 /** L'image du chemin : une réplique dite sur place plutôt qu'un papier lu de près, et pas la toute première (la caméra arrive). */
 const affiche = new Map(CASES.map((c) => {
   const l = cameras.get(c.id)!, bonnes = l.filter((g) => releves.some((r) => r.images[0] === g.f && r.genre === 'dit' && seJoue(c, r)))
-  return [c.id, (bonnes[1] ?? bonnes[0] ?? l[1] ?? l[0])?.f as string | undefined]
+  const heure = (g?: { f: string }) => releves.find((r) => r.images[0] === g?.f)?.moment, deux = heure(bonnes[1]) === heure(bonnes[0]) ? bonnes[1] : undefined
+  return [c.id, (deux ?? bonnes[0] ?? l[1] ?? l[0])?.f as string | undefined]
 }))
 const vignettes = demander([...affiche.values()].filter((f): f is string => !!f).map((f) => [abs(f), 'vignette']))
 
