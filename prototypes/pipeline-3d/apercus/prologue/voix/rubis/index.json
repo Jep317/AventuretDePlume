@@ -1754,7 +1754,7 @@
   "fichier": "7c56d566.mp3",
   "sim": 1.0,
   "entendu": "Où est-ce que je vais maintenant ?",
-  "duree": 2.5,
+  "duree": 1.8,
   "exag": 0.74,
   "cfg": 0.35,
   "emotion": {
@@ -2798,7 +2798,7 @@
   "fichier": "38dbcf5d.mp3",
   "sim": 0.75,
   "entendu": "Demain, toi et moi, on met une enquête.",
-  "duree": 3.94,
+  "duree": 2.62,
   "exag": 0.84,
   "cfg": 0.35,
   "emotion": {
@@ -3487,7 +3487,7 @@
   "fichier": "c0f2a335.mp3",
   "sim": 0.92,
   "entendu": "Un timbre, c'est pour l'album du Barnabé, à la poste.",
-  "duree": 4.94,
+  "duree": 3.77,
   "exag": 0.93,
   "cfg": 0.35,
   "emotion": {
@@ -4147,5 +4147,150 @@
   "exag": 0.7,
   "cfg": 0.35,
   "emotion": null
+ },
+ "99d97437": {
+  "qui": "rubis",
+  "texte": "Miam, des petites prunes ! Mais ce n’est pas mon wagon.",
+  "fichier": "99d97437.mp3",
+  "sim": 1.0,
+  "entendu": "Miam, des petites prunes, mais ce n'est pas mon wagon !",
+  "duree": 2.78,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "96272639": {
+  "qui": "rubis",
+  "texte": "Ça souffle ! Vite, à l’abri !",
+  "fichier": "96272639.mp3",
+  "sim": 0.83,
+  "entendu": "Ça souffle.  Jitte à l'abri.",
+  "duree": 3.14,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "0d4380df": {
+  "qui": "rubis",
+  "texte": "J’ai vu la Grande Lanterne de tout près ! Quelle belle journée !",
+  "fichier": "0d4380df.mp3",
+  "sim": 0.92,
+  "entendu": "J'ai vu la grande antenne de tout près, quelle belle journée !",
+  "duree": 4.18,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "085bc8e5": {
+  "qui": "rubis",
+  "texte": "La laine de Gisèle est toujours là. On prépare sa commande ?",
+  "fichier": "085bc8e5.mp3",
+  "sim": 0.91,
+  "entendu": "La laine de Giselle est toujours là.  On prépare sa commande ?",
+  "duree": 3.67,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "49770cfd": {
+  "qui": "rubis",
+  "texte": "Et si je montrais le vieux plan aux deux voisins, près des grosses poutres ?",
+  "fichier": "49770cfd.mp3",
+  "sim": 1.0,
+  "entendu": "Et si je montrais le vieux plan aux deux voisins, près des grosses poutres ?",
+  "duree": 4.78,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "5aa3685d": {
+  "qui": "rosalie",
+  "texte": "Te revoilà, petit rouge-gorge ! Tu viens m’aider, ou choisir une gourmandise ?",
+  "fichier": "5aa3685d.mp3",
+  "sim": 1.0,
+  "entendu": "Te revoilà, petit rouge gorge, tu viens m'aider ou choisir une gourmandise.",
+  "duree": 4.46,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "83e8ab9f": {
+  "qui": "rubis",
+  "texte": "Et hop, sorti de l’eau ! Il est tout mouillé.",
+  "fichier": "83e8ab9f.mp3",
+  "sim": 1.0,
+  "entendu": "Et hop, sorti de l'eau, il est tout mouillé.",
+  "duree": 3.02,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "48cd748d": {
+  "qui": "rosalie",
+  "texte": "Petit rouge-gorge ! C’est l’heure du goûter, et j’ai les pattes dans la pâte !",
+  "fichier": "48cd748d.mp3",
+  "sim": 0.94,
+  "entendu": "Petit rouge gorge, c'est l'heure du goûter et j'ai les pâtes dans la pâte.",
+  "duree": 4.13,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1,
+   "nuance": "pressée"
+  }
+ },
+ "9f48b58b": {
+  "qui": "milo",
+  "texte": "Rubis ! Je garde les objets trouvés. Mais je ne sais plus à qui ils sont !",
+  "fichier": "9f48b58b.mp3",
+  "sim": 0.93,
+  "entendu": "Rubi, je garde les objets trouvés, mais je ne sais plus à qui ils sont.",
+  "duree": 5.47,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "il rit de lui-même"
+  }
+ },
+ "06e21c26": {
+  "qui": "rubis",
+  "texte": "Aïe, c’est dur ! Ce n’est pas mon wagon.",
+  "fichier": "06e21c26.mp3",
+  "sim": 0.9,
+  "entendu": "Rai, c'est dur. Ce n'est pas mon wagon.",
+  "duree": 2.42,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "04496434": {
+  "qui": "rubis",
+  "texte": "Tout à coup, il tombe beaucoup d’eau !",
+  "fichier": "04496434.mp3",
+  "sim": 0.75,
+  "entendu": "Tout à coup, ils tombent beaucoup d'eau !",
+  "duree": 1.9,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  }
  }
 }
