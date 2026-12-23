@@ -268,7 +268,12 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   await capture('pont-repare')
   // Lot PF2 : après la traversée, Firmin (aller l'aider) ou le chemin de l'est (la suite) : le chemin.
   await pretPont()
-  await toucherPont('chemin:est')
+  // (La caméra peut partir juste après la visée : le doigt tombe à côté du rond. On retouche, comme l'enfant.)
+  for (let k = 0; k < 3; k++) {
+    await toucherPont('chemin:est')
+    await p.waitForTimeout(3000)
+    if (!(await g.evaluate(() => window.pont.etat().pret).catch(() => false))) break
+  }
   // Lot TR : le pont mène à la rive est (arrivée par le pont réparé) ; on la lance et on vérifie qu'elle démarre
   // (la rive est, la nuit et le matin ont leurs propres robots).
   await p.waitForFunction(() => { const e = window.prologue.etat(); return e.page.startsWith('rive-est.html') && e.pret }, null, { timeout: 300000 })
