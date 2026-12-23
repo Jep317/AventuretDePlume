@@ -4380,3 +4380,13 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - **Des boutons sur l'image ne couvrent rien de touchable** (`#choix.en-bas`, `src/nuit.css`). À la halte, au téléphone, les
   grands boutons couvraient Plume et le poteau : toucher le bras de l'alpage choisissait l'observatoire. Sous 480 points de
   haut, ils tiennent en bas, entre les ronds du coin et la pause. Un robot au format téléphone doit jouer CHAQUE ordre.
+
+## Le passage complet du 23/12 (au téléphone) : ce qu'il apprend
+- **Un bouton flottant et un choix écrit ne se partagent pas le bas de l'écran** : « Le mot de Margot » passait sous « Oui, c'est
+  fini ! ». Quand `#fin-tournee` ou `#choix-ecrit` est là, `#flottants` monte au-dessus de la maison (tri.css). Une question
+  écrite sur la scène a toujours un fond clair.
+- **Un robot vise quand l'image est posée** : `ou(…)` lu deux fois de suite au même endroit (jouer-courrier.cjs, `toucher`).
+  Sinon, machine chargée, le doigt tombe à côté et l'on croit le jeu bloqué.
+- **Un chemin passe à 60 cm du milieu d'un mur** : les ailes s'ouvrent à chaque petit saut (cabane du quai, 13 cm). Une chose
+  qui vient au-dessus de la tête monte d'abord, puis se déplace : tout droit, elle traverse le visage (la dent de d8-3).
+- **Lancer le passage** : la partie entière du courrier dure plus d'une heure sous la sonde ; la partager avec `--mots`.
