@@ -181,6 +181,7 @@ class Part:
             `cotes` : nombre de côtés). Pour les meubles et les décors (tonneau, poteau, phare).
         't' anneau (centre c, grand rayon M, petit rayon m, orientation R : l'axe est y)
         'b' boîte (centre c, demi-côtés r, orientation R)
+        'p' prisme (centre c, `profil` : un contour convexe de points (z, y), étiré de -l à l le long de x, orientation R)
     proxy  : genre du volume de contrôle ('corps', 'membre', 'doigt', 'souple', 'objet', 'meuble'),
              ou None si la forme n'en donne pas.
     partie : la partie du corps à laquelle elle appartient pour le contrôle (par défaut son os).
@@ -212,11 +213,20 @@ class Part:
             if self.plat != 1.0:
                 # repère local : y le long du boudin, z la face aplatie
                 self.F = frame_y(self.b - self.a, self.face if self.face is not None else Zf)
+        elif k == 'p':
+            self.c, self.profil = np.asarray(self.c, float), np.asarray(self.profil, float)
+            self.R = np.asarray(kw.get('R', np.eye(3)), float)
+            z, y = self.profil.T
+            if (z * np.roll(y, -1) - np.roll(z, -1) * y).sum() < 0:      # toujours dans le même sens : les faces vers l'extérieur
+                self.profil = self.profil[::-1]
+            b = self.profil.max(axis=0) - self.profil.min(axis=0)
+            self.r = np.array([self.l, b[1] / 2, b[0] / 2])
+            self.taille = float(min(self.r))
         else:
             self.c = np.asarray(self.c, float)
             self.R = np.asarray(kw.get('R', np.eye(3)), float)
             self.taille = float(self.m)
-        gros = max(self.ra, self.rb) if k in 'cy' else (float(np.mean(self.r)) if k in 'eb' else self.m)
+        gros = max(self.ra, self.rb) if k in 'cy' else (float(np.mean(self.r)) if k in 'ebp' else self.m)
         self.sig = sig or max(0.08 * gros, 0.0012)
 
     def sdf(self, P):
@@ -231,6 +241,13 @@ class Part:
         if self.k == 'b':
             q = np.abs((P - self.c) @ self.R) - self.r
             return np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(axis=1), 0)
+        if self.k == 'p':
+            Q = (P - self.c) @ self.R
+            z, y = self.profil.T
+            dz, dy = np.roll(z, -1) - z, np.roll(y, -1) - y
+            n = np.hypot(dz, dy)
+            bords = ((Q[:, 2:3] - z) * dy - (Q[:, 1:2] - y) * dz) / n
+            return np.maximum(bords.max(axis=1), np.abs(Q[:, 0]) - self.l)
         if self.k == 'y':
             ab = self.b - self.a
             n = float(np.linalg.norm(ab))
@@ -266,6 +283,15 @@ class Part:
         if self.k == 'b':
             v, f = box_mesh()
             return self.c + (v * self.r) @ self.R.T, f
+        if self.k == 'p':
+            z, y = self.profil.T
+            n = len(z)
+            v = np.array([(x, y[i], z[i]) for x in (-self.l, self.l) for i in range(n)])
+            f = [t for i in range(1, n - 1) for t in ((0, i, i + 1), (n, n + i + 1, n + i))]
+            for i in range(n):
+                j = (i + 1) % n
+                f += [(i, n + i, n + j), (i, n + j, j)]
+            return self.c + v @ self.R.T, np.array(f)
         if self.k == 'y':
             v, f = cylinder_mesh(getattr(self, 'cotes', max(8, round(20 * q))))
             F = frame_y(self.b - self.a, V(0.0123, 0.31, 1))
@@ -321,6 +347,11 @@ def T(nom, os_, c, M, m, R=None, **kw):
 
 def Bo(nom, os_, c, r, R=None, **kw):
     return Part(nom, os_, 'b', c=c, r=r, R=np.eye(3) if R is None else R, **kw)
+
+
+def Prisme(nom, os_, c, profil, l, R=None, **kw):
+    """Un contour convexe (points (z, y)) étiré de -l à l le long de x : un pignon, un pan de toit."""
+    return Part(nom, os_, 'p', c=c, profil=profil, l=l, R=np.eye(3) if R is None else R, **kw)
 
 
 # ─── Motifs de peinture ───────────────────────────────────────────────────────

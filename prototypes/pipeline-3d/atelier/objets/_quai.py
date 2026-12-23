@@ -2,6 +2,8 @@
 # Le préfixe « _ » : ce n'est pas un objet, `fabriquer.py tout` le saute.
 import numpy as np
 
+from objets._toits import toit_deux_pans
+
 
 def lattes(fond, trait, axe, pas, part=0.07, origine=0.0):
     """Des planches le long d'un axe (0 x, 1 y, 2 z) : un trait sombre tous les `pas` mètres."""
@@ -50,7 +52,7 @@ def maison(o, n, pied, lx, lz, h, mur, toit, lacet=0.0, vitre='#5E8FB0', porte='
     suivent `h` (hauteur des murs) : la même maison sert de loin (île) et de près (rive du quai).
     `pied` : le milieu du bas de la façade ; `enterre` : de combien les murs descendent sous le pied
     (pour une maison posée sur une pente). Couleurs en '#…' ou en tableaux."""
-    from fabrique.base import Bo, Rx, V, hexa
+    from fabrique.base import Bo, V, hexa
     col_ = lambda c: hexa(c) if isinstance(c, str) else np.asarray(c, float)
     mur, toit, vitre, porte = col_(mur), col_(toit), col_(vitre), col_(porte)
     cadre = col_(cadre) if cadre is not None else mur * 0.75
@@ -78,7 +80,8 @@ def maison(o, n, pied, lx, lz, h, mur, toit, lacet=0.0, vitre='#5E8FB0', porte='
         return col
     o.forme(Bo(f'maison{n}', None, V(x, y + h / 2 - enterre / 2, z), V(lx, h / 2 + enterre / 2, lz), R=R, paint=murs))
     d = lz + h * 0.12
-    o.forme(Bo(f'toit{n}', None, V(x, y + h, z), V(lx + h * 0.1, d / np.sqrt(2), d / np.sqrt(2)), R=R @ Rx(np.pi / 4), couleur=toit))
+    toit_deux_pans(o, n, V(x, y + h, z), lx, lz, d, R=R, tuile=lambda P: np.tile(toit, (len(P), 1)), dessous=toit * 0.82,
+                   pignon=lambda P: np.tile(mur, (len(P), 1)), deborde=h * 0.1, ep=h * 0.035)
 
 
 def pave(face=None):
@@ -107,7 +110,7 @@ def cabane(o, n, K, pied=(0.0, 0.0, 0.0), lx=0.48, lz=0.32, h=0.62, k=1.0, sens=
     """Une cabane de pêcheur en planches peintes, à toit à deux pentes : la porte d'un côté (`sens` 1 : à droite), la
     fenêtre à volets de l'autre, une marche, une lanterne. `pied` : le milieu du sol ; `k` : sa grandeur ; `K` : ses
     couleurs (mur, joint, toit, tuile, porte, cadre, vitre, volet, pierre, brique, sombre). Sert à quai_cabane et à la rive."""
-    from fabrique.base import Bo, Cy, Rx, V
+    from fabrique.base import Bo, Cy, V
     O = V(*pied)
     c_ = lambda x, y, z: O + V(x * sens, y, z) * k
     r_ = lambda x, y, z: V(x, y, z) * k
@@ -137,7 +140,6 @@ def cabane(o, n, K, pied=(0.0, 0.0, 0.0), lx=0.48, lz=0.32, h=0.62, k=1.0, sens=
     for i, s in enumerate((-1, 1)):
         o.forme(Bo(f'volet{n}{i}', None, c_(-0.2 + s * 0.15, 0.36, lz + 0.008), r_(0.045, 0.09, 0.006),
                    paint=lambda P: np.where((((P[:, 1] - O[1]) / k / 0.03) % 1 < 0.15)[:, None], K['joint'], K['volet'])))
-    # Le toit : une boîte tournée d'un huitième de tour, la moitié basse cachée dans les murs.
     d = lz + 0.1
 
     def toit(P):
@@ -145,7 +147,7 @@ def cabane(o, n, K, pied=(0.0, 0.0, 0.0), lx=0.48, lz=0.32, h=0.62, k=1.0, sens=
         col = np.tile(K['toit'], (len(P), 1))
         col[((Q[:, 1] - h + np.abs(Q[:, 2])) / 0.05) % 1 < 0.12] = K['tuile']
         return col
-    o.forme(Bo(f'toit{n}', None, c_(0, h, 0), r_(lx + 0.06, d / np.sqrt(2), d / np.sqrt(2)), R=Rx(np.pi / 4), paint=toit))
+    toit_deux_pans(o, n, c_(0, h, 0), lx * k, lz * k, d * k, tuile=toit, dessous=K['tuile'], pignon=murs, deborde=0.06 * k, ep=0.035 * k)
     if cheminee:
         o.forme(Bo(f'cheminee{n}', None, c_(-0.28, h + 0.26, -0.1), r_(0.045, 0.12, 0.045), couleur=K['brique']))
         o.forme(Bo(f'cheminee_haut{n}', None, c_(-0.28, h + 0.385, -0.1), r_(0.055, 0.012, 0.055), couleur=K['sombre']))

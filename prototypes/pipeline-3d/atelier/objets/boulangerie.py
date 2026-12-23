@@ -11,6 +11,7 @@ import numpy as np
 from fabrique.base import Bo, C, Cy, E, T, V, Rx, Ry, Rz
 from fabrique.ouvrage import Objet
 from objets._quai import bandes, lattes
+from objets._toits import toit_deux_pans
 from objets._village import repeignable
 
 LX = 1.7                            # demi-largeur de la maison
@@ -86,7 +87,7 @@ def maison(id='boulangerie', nom='La boulangerie', nuit=False):
         col = np.tile(K['toit'], (len(P), 1))
         col[((P[:, 1] - y1 + np.abs(P[:, 2] + PROF / 2)) / 0.1) % 1 < 0.12] = K['tuile']
         return col
-    o.forme(Bo('toit', None, V(0, y1, -PROF / 2), V(LX + 0.12, d / np.sqrt(2), d / np.sqrt(2)), R=Rx(np.pi / 4), paint=toit))
+    toit_deux_pans(o, '', V(0, y1, -PROF / 2), LX, PROF / 2, d, tuile=toit, dessous=K['tuile'], pignon=facade, deborde=0.12)
     o.forme(Bo('cheminee', None, V(1.0, y1 + 0.7, -1.1), V(0.12, 0.35, 0.12), couleur=K['soubassement']))
     o.forme(Bo('cheminee_haut', None, V(1.0, y1 + 1.06, -1.1), V(0.15, 0.025, 0.15), couleur=K['fer']))
     # Murs de côté, mur du fond, sol de la boutique, plafond.
@@ -261,7 +262,7 @@ def maison(id='boulangerie', nom='La boulangerie', nuit=False):
     o.place('plume', (fc + 0.05, 0.55), np.pi, y=0.0)          # devant la fenêtre de la cuisine, face au rebord, au sol
     if not nuit:                                                # le jeu « Mirabou en couleurs » la repeint (src/peindre.ts)
         repeignable(o, {'mur': K['mur'], 'volet': K['boiserie'], 'porte': K['boiserie']},
-                    [('facade', 'mur'), ('etage', 'mur'), ('etage', 'volet'), ('volet', 'volet'), ('cadre_vitrine', 'volet'),
+                    [('facade', 'mur'), ('pignon', 'mur'), ('etage', 'mur'), ('etage', 'volet'), ('volet', 'volet'), ('cadre_vitrine', 'volet'),
                      ('cadre_cuisine', 'volet'), ('porte', 'porte'), ('cadre_porte', 'porte')], tol=0.06)
     return o
 

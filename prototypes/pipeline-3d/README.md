@@ -92,7 +92,7 @@ Dans l'ordre :
    permet de rejouer les mêmes mouvements et le même code sur tous. Des os en plus sont permis
    (`p.os(nom, tête, bout, parent)`).
 3. **Les formes** : `p.forme(E(nom, os, centre, rayons, …))` pour un œuf, `C(nom, os, a, b, ra, rb)`
-   pour une capsule, `T` pour un tore, `Bo` pour une boîte. Chaque forme dit quel os la porte, sa
+   pour une capsule, `T` pour un tore, `Bo` pour une boîte, `Prisme` pour un contour étiré (un pignon). Chaque forme dit quel os la porte, sa
    couleur (`couleur=`) ou sa peinture (`paint=` : une fonction qui reçoit des points et rend des
    couleurs), et son rôle dans le contrôle :
    - `proxy='corps' | 'membre' | 'doigt'` : la forme est aussi un **volume** que le contrôle
@@ -1266,6 +1266,15 @@ de lire l'enveloppe ou de toucher quelqu'un (`LIS_L_ENVELOPPE`, `QUI_EST_QUI`, b
 - Rue de Mirabou : la sacoche (V2a) se dit avant « Touche une boîte pour lire son nom… » (V5), le geste à faire venant en dernier.
 - Le but se dit en dernier (`aDire` dans `promenade`) : ce qui se présente tout seul (horloge à oiseau, album, jeu) passe avant, puis « Touche la porte ». Devant les boîtes de près, V5 se redit jusqu’à la première boîte lue. Robot : jouer-tournee-ordre (avec les jeux annexes).
 - Ce que l'histoire attend passe devant un jeu annexe qui en cache un coin (`devant` : le filet et la vieille machine de Boulon).
+
+### Le toit des maisons (23/12)
+- Un toit fait d'une boîte tournée d'un huitième de tour est juste de face, faux de côté : son bout est un losange dont la moitié basse
+  couvre le mur. Un décor se regarde aussi DE CÔTÉ avant d'être livré.
+- Commun : `toit_deux_pans` (`atelier/objets/_toits.py`), deux pans épais et un pignon ; il sert à `_village.facade`, `_quai.maison`,
+  `_quai.cabane`, la boulangerie, le théâtre. La forme `Prisme` (`base.py`) étire un contour convexe : à prendre pour tout ce qui a un profil.
+- Le pignon est une forme à part (`pignon<n>`) : c'est lui, et non le toit, que « Mirabou en couleurs » repeint avec le mur.
+- Une fenêtre plus haute que le mur devient d'elle-même une lucarne (`lucarne_`, `_village.py`) : avant, elle flottait devant le toit.
+- Un modèle de bâtiment refait : relancer aussi `npx tsx outils/miniatures.ts` (île vue de loin, carte à survoler).
 
 ## Ce qui est commun, ce qui est propre à un personnage
 

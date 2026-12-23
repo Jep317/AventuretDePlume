@@ -9,6 +9,7 @@
 import numpy as np
 
 from fabrique.base import Bo, Cy, E, Rx, V, hexa
+from objets._toits import toit_deux_pans
 
 PORTE_H, PORTE_L = 1.35, 0.42          # hauteur de la porte, demi-largeur
 PORTE_L2 = 0.6                          # demi-largeur d'une double porte (la poste : Plume et Margot y passent de front)
@@ -159,15 +160,14 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
 
     murs = enduit(K['mur'], K['pierre'], K['joint'], lx, socle=socle)
     o.forme(Bo(f'murs{n}', None, P_(0, h / 2, -lz), V(lx, h / 2, lz), R=Ry_, paint=local(murs)))
-    # Le toit : une boîte tournée d'un huitième de tour (faîtage le long de x), pignons peints du mur.
+    # Le toit : deux pans (faîtage le long de x) sur les pignons, qui prolongent l'enduit des murs.
     d = lz + 0.22
     tt = tuiles(K['toit'], K['toit2'])
 
     def toit_(Q):
-        col = tt(Q - np.array([0, h, -lz]))
-        col[np.abs(Q[:, 0]) > lx + 0.05] = K['mur'] * 0.92
-        return col
-    o.forme(Bo(f'toit{n}', None, P_(0, h, -lz), V(lx + 0.08, d / np.sqrt(2), d / np.sqrt(2)), R=Ry_ @ Rx(np.pi / 4), paint=local(toit_)))
+        return tt(Q - np.array([0, h, -lz]))
+    lisse = enduit(K['mur'], K['pierre'], K['joint'], lx, socle=0.0, chaine=False)
+    toit_deux_pans(o, n, P_(0, h, -lz), lx, lz, d, R=Ry_, tuile=local(toit_), dessous=K['toit2'], pignon=local(lisse))
     # La génoise : une corniche sous le bord du toit.
     o.forme(Bo(f'corniche{n}', None, P_(0, h - 0.03, 0.04), V(lx + 0.06, 0.04, 0.05), R=Ry_, couleur=K['cadre']))
     if cheminee:
@@ -222,6 +222,12 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
 
     for k, (fx, e) in enumerate(fenetres):
         y = (REZ * 0.52 if e == 0 else REZ + ETAGE * (e - 1) + ETAGE * 0.5)
+        if e > 0 and y > h:                    # plus haut que le mur : une lucarne dans le toit, pas une fenêtre dans le vide
+            y = lucarne_(o, f'{n}_{k}', f'f{n}_{k}', P_, Ry_, fx, h, lz, d, K, tt, fleurs[k % len(fleurs)] if fleurs else None)
+            info['fenetres'].append(dict(centre=P_(fx, y, 0.05), etage=e, appui=P_(fx, y - 0.2, 0.14)))
+            continue
+        if e > 0:
+            y = min(y, h + 0.045 - 0.385)      # le haut du cadre reste sous le toit (il le perçait d'un trait blanc)
         sans = volet_mobile[1] if volet_mobile and volet_mobile[0] == k else None
         fenetre(o, f'f{n}_{k}', P_, Ry_, fx, y, K, fleurs[k % len(fleurs)] if fleurs else None, balcon=(balcon and e == 1), sans_volet=sans)
         if sans is not None:
@@ -243,9 +249,7 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
                 xx = vx - vl - 0.08 + j * 0.16
                 o.forme(E(f'festons{n}_{j}', None, P_(xx + 0.08, 1.475, 0.575), V(0.075, 0.045, 0.012), R=Ry_, couleur=a_ if j % 2 == 0 else b_, maille=0.3))
     if lucarne:
-        o.forme(Bo(f'lucarne{n}', None, P_(0, h + 0.28, 0.0), V(0.28, 0.3, 0.18), R=Ry_, couleur=K['mur']))
-        o.forme(Bo(f'lucarne_vitre{n}', None, P_(0, h + 0.28, 0.185), V(0.16, 0.18, 0.005), R=Ry_, couleur=K['vitre']))
-        o.forme(Bo(f'lucarne_toit{n}', None, P_(0, h + 0.62, 0.0), V(0.34, 0.16, 0.16), R=Ry_ @ np.array([[1, 0, 0], [0, 0.7071, -0.7071], [0, 0.7071, 0.7071]]), couleur=K['toit']))
+        lucarne_(o, f'{n}', f'lucarne_fenetre{n}', P_, Ry_, 0.0, h, lz, d, K, tt, None)
     if enseigne:
         cote, nom, fond, encre = enseigne
         ex = (porte_x if porte_x is not None else 0) + cote * (PORTE_L + 0.42)
@@ -260,7 +264,20 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
     return info
 
 
-def fenetre(o, nom, P_, Ry_, x, y, K, fleur, balcon=False, l=0.26, hf=0.34, sans_volet=None):
+def lucarne_(o, n, nom, P_, Ry_, x, h, lz, d, K, tt, fleur):
+    """Une lucarne : une petite fenêtre sans volets, dans son bout de mur et sous son petit toit à deux pans, qui entre
+    dans le grand toit (faîtage à `d` au-dessus des murs, hauts de `h`) sans le dépasser. Rend le milieu de la fenêtre."""
+    larg, haut = 0.27, d - 0.34                            # demi-largeur, hauteur de ses murs au-dessus de `h`
+    y, fond = h + haut - 0.25, (lz - 0.08) / 2
+    o.forme(Bo(f'lucarne{n}', None, P_(x, h + haut / 2, -fond), V(larg, haut / 2, fond), R=Ry_, couleur=K['mur']))
+    c, R = P_(x, h + haut, -fond), Ry_ @ np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]])
+    toit_deux_pans(o, f'_lucarne{n}', c, fond, larg, larg + 0.05, R=R, tuile=lambda P: tt((P - c) @ R), dessous=K['toit2'],
+                   pignon=lambda P: np.tile(K['mur'], (len(P), 1)), deborde=0.08, ep=0.04)
+    fenetre(o, nom, P_, Ry_, x, y, K, fleur, l=0.17, hf=0.2, volets=False)
+    return y
+
+
+def fenetre(o, nom, P_, Ry_, x, y, K, fleur, balcon=False, l=0.26, hf=0.34, sans_volet=None, volets=True):
     """Une fenêtre en relief : cadre, vitre à croisillons, appui, volets ouverts, jardinière fleurie."""
     o.forme(Bo(f'{nom}_cadre', None, P_(x, y, 0.02), V(l + 0.045, hf + 0.045, 0.02), R=Ry_, couleur=K['cadre']))
 
@@ -275,7 +292,7 @@ def fenetre(o, nom, P_, Ry_, x, y, K, fleur, balcon=False, l=0.26, hf=0.34, sans
     o.forme(Bo(f'{nom}_appui', None, P_(x, y - hf - 0.06, 0.06), V(l + 0.08, 0.025, 0.07), R=Ry_, couleur=K['pierre']))
     vv = planches(K['volet'], K['volet'] * 0.75, axe=1, pas=0.07, part=0.18)
     for j, sx in enumerate((-1, 1)):
-        if j == sans_volet:
+        if not volets or j == sans_volet:
             continue
         o.forme(Bo(f'{nom}_volet{j}', None, P_(x + sx * (l + 0.045 + l / 2 + 0.01), y, 0.025), V(l / 2, hf + 0.03, 0.012), R=Ry_, paint=lambda P: vv(P)))
     if balcon:
@@ -343,4 +360,4 @@ def repeignable(o, teintes, regles, tol=0.035):
     o.info['teintes'] = {r: '#%02X%02X%02X' % tuple(int(round(x * 255)) for x in c) for r, c in ref.items()}
 
 
-FACADE_REPEINTE = [('murs', 'mur'), ('toit', 'mur'), ('lucarne0', 'mur'), ('porte0', 'porte')] + [(f'f0_{k}_volet', 'volet') for k in range(8)]
+FACADE_REPEINTE = [('murs', 'mur'), ('pignon', 'mur'), ('lucarne0', 'mur'), ('porte0', 'porte')] + [(f'f0_{k}_volet', 'volet') for k in range(8)]
