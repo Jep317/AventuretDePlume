@@ -9,7 +9,7 @@ import { Aiguilles } from './aiguilles'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { lireFarces, monterFarces, type Farces } from './farces'
 import { Eau, Maree, flotter } from './eau'
-import { cheminPlage, cotePlage, EAU_HAUTE, hauteurPlage, hauteurPonton, MAREE, PONTON, surCheminPlage, teintePlage, teintePonton, cotePonton } from './littoral-relief'
+import { BOIS, cheminPlage, cotePlage, EAU_HAUTE, hauteurPlage, hauteurPonton, MAREE, PONTON, surCheminPlage, teintePlage, teintePonton, cotePonton } from './littoral-relief'
 import { nature as details } from './details'
 import { hexton } from './matieres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes, type Hauteur } from './relief'
@@ -159,17 +159,17 @@ export async function monterPonton(R: Rendu, res: Ressources, png: (c: string) =
   const { T, poses, groupe, nappe, farces } = await monter(R, res, png, scenePonton, decorPonton, plus, h, teintePonton, [-26, 22, -24, 22], [new Vector3(-40, EAU_HAUTE, 0), new Vector3(520, EAU_HAUTE, 0)])
   const M = (id: string) => T.meubles.get(id)!
   // l'estran : des rochers, des algues et des coquillages que la marée basse découvre
-  const estran = (x: number, z: number) => x > cotePonton(z) + 0.6 && !(Math.abs(z) < 1.2 && x < PONTON.x0 + 7.2) && !(x > 1 && x < 4.3 && z > 0.5 && z < 2)
+  const estran = (x: number, z: number) => x > cotePonton(z) + 0.6 && !(Math.abs(z) < 1.2 && x < PONTON.x0 + 7.2) && !(x > 1 && x < 4.3 && z > 0.5 && z < 2) && !(z > BOIS.z0 - 0.6 && z < BOIS.z1 + 0.6 && x < PONTON.x0 + 0.5)
   groupe.add(rochers([...semer(26, -2, 9, -10, 9, estran, 21).map(([x, z], i) => [x, z, 0.18 + (i % 5) * 0.08] as [number, number, number]),
-    [cotePonton(-8) + 0.4, -8, 0.6], [cotePonton(-9.5) + 0.8, -9.5, 0.8], [cotePonton(8) + 0.5, 8, 0.55], [cotePonton(10) + 0.7, 10.5, 0.9]], h, hexton('pierre', 1.4)))
+    [cotePonton(-8) + 0.4, -8, 0.6], [cotePonton(-9.5) + 0.8, -9.5, 0.8], [cotePonton(10.5) + 0.7, 10.5, 0.9]], h, hexton('pierre', 1.4)))
   planter(groupe, h, M('modele.algues').racine, semer(34, -1, 8, -9, 9, estran, 22), 0.7, 1.4, 0.0)
   // la côte : des arbres sur les pentes, une forêt lointaine, les collines
-  const terre = (x: number, z: number) => x < cotePonton(z) - 2.5 && !(x > PONTON.quai[0] - 2 && Math.abs(z) < 7.5)
+  const terre = (x: number, z: number) => x < cotePonton(z) - 2.5 && !(x > PONTON.quai[0] - 2 && z > -7.5 && z < 10)
   planter(groupe, h, M('modele.arbre').racine, semer(24, -26, 4, -22, 22, terre, 23), 0.8, 1.2)
   planter(groupe, h, M('modele.sapin').racine, semer(40, -26, 4, -22, 22, (x, z) => terre(x, z) && h(x, z) > 1.5, 24), 0.9, 1.5)
   groupe.add(bosquet(semer(600, -300, 60, -300, 300, (x, z) => { const y = h(x, z); return y > 3 && y < 30 && Math.hypot(x, z) > 26 }, 25).map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), h, hexton('sapin', 1.6)))
   // le sol : sur l'herbe de la côte, pas sur le quai, son pavé ni les maisons derrière, pas sur le sable
-  const pave = (x: number, z: number) => x > PONTON.quai[0] - 5 && x < PONTON.x0 + 0.5 && Math.abs(z) < 9.5
+  const pave = (x: number, z: number) => x > PONTON.quai[0] - 5 && x < PONTON.x0 + 0.5 && z > -9.5 && z < 11.5
   const herbe = (x: number, z: number) => x < cotePonton(z) - 1.2 && !pave(x, z) && h(x, z) > EAU_HAUTE + 0.5
   semerSol(groupe, h, [-26, 22, -24, 22], herbe, (x, z) => herbe(x, z) && x < cotePonton(z) - 2.5, (x, z) => x < cotePonton(z) - 2, 41)
   separerArbres(groupe)          // tout est planté : aucun arbre dans un autre

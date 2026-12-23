@@ -107,6 +107,8 @@ export interface Repliques {
   fait?: Record<string, Replique>
   /** Un petit mot en main, une chose touchée où il ne se passe rien (une personne, elle, dit son `refus`). */
   rienIci?: Replique
+  /** Le bon endroit (ou la bonne personne, ailleurs), mais pas au moment que dit le mot : par petit mot, et sinon. */
+  tropTot?: { mots?: Record<string, Replique>; sinon?: Replique }
 }
 
 export interface FichesDuCourrier {
@@ -181,7 +183,9 @@ export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bu
       const bonMoment = all([...(c.jour !== undefined ? [{ jour: [c.jour] }] : []), ...(c.quand ? [{ moment: c.quand }] : [])])
       const fait: Issue = { id: 'fait', ...(bonMoment ? { si: bonMoment } : {}), effets: [{ retirer: cle }, { evenement: FAIT, avec: { courrier: id } }] }
       // Au bon endroit mais pas au bon moment : rien ne se passe, le mot reste dans la sacoche.
-      const tropTot: Issue[] = bonMoment ? [{ id: 'pas-maintenant', aide: true, si: { non: bonMoment }, aEcrire: 'ce que dit Plume quand c’est le bon endroit mais pas le bon moment' }] : []
+      const ditTropTot = repliques.tropTot?.mots?.[id] ?? repliques.tropTot?.sinon
+      const texteTropTot = ditTropTot ? { dit: ditTropTot } : { aEcrire: 'ce que dit Plume quand c’est le bon endroit mais pas le bon moment' }
+      const tropTot: Issue[] = bonMoment ? [{ id: 'pas-maintenant', aide: true, si: { non: bonMoment }, ...texteTropTot }] : []
       out.moments.push({
         id: `suivre.${id}`,
         tranche: T,
@@ -192,6 +196,16 @@ export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bu
           { t: 'geste', geste: 'toucher', sur: c.sur, defi: cle, issues: [fait, ...tropTot] },
           repliques.fait?.[id] ? { t: 'dit', ...repliques.fait[id] } : { t: 'a-ecrire', quoi: `ce qui se passe quand Plume fait ce que demande le petit mot ${id}` },
         ],
+      })
+      // Quelqu'un que le mot fait trouver ailleurs à une autre heure : là où il est maintenant, il répond aussi.
+      const ailleurs = bonMoment && !h.elements.some((e) => e.id === c.sur) ? cible.lieux.filter((l) => l !== c.ou) : []
+      if (ailleurs.length) out.moments.push({
+        id: `chercher.${id}.${c.sur}`,
+        tranche: T,
+        lieu: ailleurs,
+        fois: 'repetable',
+        si: all([{ possede: cle }, ...cible.si]),
+        pas: [{ t: 'geste', geste: 'toucher', sur: c.sur, defi: cle, issues: [{ id: 'pas-ici', aide: true, ...texteTropTot }] }],
       })
       for (const leurre of c.leurres ?? []) {
         const la = whereIs(h, leurre, T)

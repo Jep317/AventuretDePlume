@@ -16,7 +16,7 @@ const chemin: Record<string, string[]> = {
   barnabe: [], mila: ['village.place', 'village.rue-de-mirabou'], milo: ['village.place', 'village.rue-de-mirabou'], hector: ['village.place', 'village.rue-de-mirabou'],
   capitaine: ['village.place', 'port.quai', 'port.bout-du-quai'],
 }
-const routes: Record<string, string[]> = { 'village.poste': [], 'village.place': ['village.place'], 'village.rue-de-mirabou': ['village.place', 'village.rue-de-mirabou'] }
+const routes: Record<string, string[]> = { 'village.poste': [], 'village.place': ['village.place'], 'village.rue-de-mirabou': ['village.place', 'village.rue-de-mirabou'], 'village.boulangerie': ['village.place', 'village.boulangerie'], 'port.quai': ['village.place', 'port.quai'], 'port.bout-du-quai': ['village.place', 'port.quai', 'port.bout-du-quai'] }
 const parId = (id: string) => COURRIER_DU_JEU.find((c) => mailId(c) === id)!
 const A_PORTER = COURRIER_DU_JEU.flatMap((c) => (c.sorte === 'a-porter' ? [c] : []))
 const PETITS_MOTS = COURRIER_DU_JEU.flatMap((c) => (c.sorte === 'petit-mot' ? [c] : []))
@@ -43,23 +43,50 @@ describe('le courrier du jour joué dans le village', () => {
     for (const d of dits) expect(mayBeSpoken(H, d.texte), d.texte).toBe(true)
   })
 
+  it('un petit mot qui dit une heure ne se fait qu’à cette heure, et la bonne personne répond aussi le reste du temps', () => {
+    const avecHeure = PETITS_MOTS.filter((c) => c.quand)
+    expect(avecHeure).toHaveLength(8)
+    for (const c of avecHeure) {
+      // Le mot lui-même dit l'heure : l'enfant la lit, personne ne la lui dit.
+      expect(c.lettre.texte).toMatch(c.quand![0] === 'soir' ? /\bsoir\b/ : /\bmatin\b/)
+      const p = H.personnages.find((x) => x.id === c.sur)
+      if (!p) continue
+      expect(p.ou?.[c.quand![0]]).toBe(c.ou)
+      expect(TEXTES.TROP_TOT[mailId(c)].qui).toBe(c.sur)
+      expect(TEXTES.TROP_TOT[mailId(c)].texte).not.toMatch(/soir|matin/)
+      const la = H.moments.filter((m) => m.pas.some((x) => x.t === 'geste' && x.sur === c.sur && x.defi === `courrier.${mailId(c)}`)).flatMap((m) => m.lieu)
+      for (const l of Object.values(p.ou ?? {})) expect(la).toContain(l)
+    }
+  })
+
   it('sans étoile, une journée pleine ; avec toutes les étoiles, tout le courrier arrive et se remet', () => {
-    expect(courrierPour({}, 1).sort()).toEqual(['d1-2', 'd2-1', 'd2-2', 'd3-1', 'd3-2'])
-    for (const faux of [null, 'x', { progress: 3 }, { progress: { d1: null, d2: { bestStars: 'a', words: null } } }]) expect(courrierPour(faux, 1)).toHaveLength(5)
+    expect(courrierPour({}, 1).sort()).toEqual(['d1-2', 'd2-1', 'd2-2', 'd2-3', 'd3-1', 'd3-2', 'd3-3'])
+    for (const faux of [null, 'x', { progress: 3 }, { progress: { d1: null, d2: { bestStars: 'a', words: null } } }]) expect(courrierPour(faux, 1)).toHaveLength(7)
     const progress = Object.fromEntries(DEFAULT_DICTEES.map((d) => [d.id, { bestStars: 3, words: {} }]))
     const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [], arrivages: courrierPour({ progress }, 1) }
     expect(ctx.arrivages).toHaveLength(COURRIER_DU_JEU.length)
     let e: Etat = open(H, start(H, newGame(H, 'owl', 1), ctx), ctx)
     const jouer = (moment: string) => { const a = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment === moment); expect(a, moment).toBeDefined(); e = play(H, e, ctx, a!) }
-    for (let jour = 1; jour <= 5; jour++) {
+    for (let jour = 1; jour <= 7; jour++) {
       expect(e.lieu).toBe('village.poste')
       expect(journeeFinie(e)).toBe(false)
       jouer('courrier.du-jour')
-      expect(lettresEnMain(e)).toHaveLength(jour < 5 ? 3 : 1)
-      for (const cle of lettresEnMain(e)) {
+      expect(lettresEnMain(e)).toHaveLength(3)
+      // Comme l'enfant : les lettres et les mots du matin d'abord, puis il attend le soir.
+      const duSoir = (cle: string) => { const c = parId(cle.slice('courrier.'.length)); return c.sorte === 'petit-mot' && !!c.quand?.includes('soir') }
+      for (const cle of lettresEnMain(e).sort((a, b) => +duSoir(a) - +duSoir(b))) {
         const id = cle.slice('courrier.'.length), c = parId(id), mot = c.sorte === 'petit-mot', route = mot ? routes[c.ou] : chemin[(c as { pour: string }).pour]
         expect(estPetitMot(cle)).toBe(mot)
         for (const vers of route) e = play(H, e, ctx, { type: 'aller', vers })
+        if (duSoir(cle) && e.moment !== 'soir') {
+          // En plein jour, le mot reste : la bonne personne (ici ou là où elle est) renvoie au mot.
+          expect(H.moments.filter((m) => [`suivre.${id}`, `chercher.${id}.${(c as { sur: string }).sur}`].includes(m.id)).flatMap((m) => m.pas).every((p) => p.t !== 'a-ecrire')).toBe(true)
+          const tot = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment === `suivre.${id}`)
+          if (tot) e = play(H, e, ctx, tot)
+          expect(e.sacoche).toContain(cle)
+          e = play(H, e, ctx, { type: 'attendre', jusqua: 'soir' })
+          expect(e.moment).toBe('soir')
+        }
         // La mauvaise personne ne change rien.
         const refus = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment.startsWith(`${mot ? 'chercher' : 'refuser'}.${id}.`))
         if (mot) expect(refus, `un leurre au même endroit : ${id}`).toBeDefined()

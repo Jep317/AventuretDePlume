@@ -79,3 +79,76 @@ def maison(o, n, pied, lx, lz, h, mur, toit, lacet=0.0, vitre='#5E8FB0', porte='
     o.forme(Bo(f'maison{n}', None, V(x, y + h / 2 - enterre / 2, z), V(lx, h / 2 + enterre / 2, lz), R=R, paint=murs))
     d = lz + h * 0.12
     o.forme(Bo(f'toit{n}', None, V(x, y + h, z), V(lx + h * 0.1, d / np.sqrt(2), d / np.sqrt(2)), R=R @ Rx(np.pi / 4), couleur=toit))
+
+
+def pave(face=None):
+    """Le pavé du port (rive, esplanade, route) : de petits pavés en rangs décalés, joints moins d'un ton. `face` : le z du
+    mur de quai au-dessus de l'eau, peint en pierres taillées."""
+    from fabrique.matieres import k_nappe, ton
+    from objets.quai import EAU
+
+    def f(P):
+        dessus = P[:, 1] > -0.002
+        u, v = P[:, 0] / 0.16, P[:, 2] / 0.12
+        decale = np.floor(v) % 2 * 0.5
+        k = k_nappe(P, 2.0, 2.85, 1.8) - np.where((np.floor(u + decale) + np.floor(v)) % 3 == 0, 0.25, 0.0)
+        k = k - (dessus & ((((u + decale) % 1) < 0.08) | ((v % 1) < 0.1))) * 0.8
+        col = ton('pave', k)
+        if face is not None:
+            mur = P[:, 2] < face + 0.002
+            uu, vv = P[:, 0] / 0.32, (P[:, 1] - EAU) / 0.16
+            kf = k_nappe(P, 1.6, 2.3, 0.9, 1.0) - ((((uu + np.floor(vv) % 2 * 0.5) % 1 < 0.04) | ((vv % 1) < 0.08))) * 0.8
+            col = np.where(mur[:, None], ton('pierre', kf), col)
+        return col
+    return f
+
+
+def cabane(o, n, K, pied=(0.0, 0.0, 0.0), lx=0.48, lz=0.32, h=0.62, k=1.0, sens=1, cheminee=True):
+    """Une cabane de pêcheur en planches peintes, à toit à deux pentes : la porte d'un côté (`sens` 1 : à droite), la
+    fenêtre à volets de l'autre, une marche, une lanterne. `pied` : le milieu du sol ; `k` : sa grandeur ; `K` : ses
+    couleurs (mur, joint, toit, tuile, porte, cadre, vitre, volet, pierre, brique, sombre). Sert à quai_cabane et à la rive."""
+    from fabrique.base import Bo, Cy, Rx, V
+    O = V(*pied)
+    c_ = lambda x, y, z: O + V(x * sens, y, z) * k
+    r_ = lambda x, y, z: V(x, y, z) * k
+
+    def murs(P):
+        Q = (P - O) / k
+        x, y, z = Q[:, 0] * sens, Q[:, 1], Q[:, 2]
+        col = np.tile(K['mur'], (len(P), 1))
+        col[((x + z) / 0.06) % 1 < 0.08] = K['joint']          # planches verticales
+        col[y < 0.05] = K['pierre']
+        devant = z > lz - 0.002
+        porte = devant & (np.abs(x - 0.2) < 0.1) & (y < 0.44)
+        col[devant & (np.abs(x - 0.2) < 0.115) & (y < 0.46)] = K['cadre']
+        col[porte] = K['porte']
+        col[porte & (np.abs(x - 0.2 - 0.06) < 0.012) & (np.abs(y - 0.23) < 0.012)] = K['sombre']
+        fen = devant & (np.abs(x + 0.2) < 0.085) & (np.abs(y - 0.36) < 0.085)
+        col[devant & (np.abs(x + 0.2) < 0.1) & (np.abs(y - 0.36) < 0.1)] = K['cadre']
+        col[fen] = K['vitre']
+        col[fen & ((np.abs(x + 0.2) < 0.008) | (np.abs(y - 0.36) < 0.008))] = K['cadre']
+        cote = np.abs(np.abs(x) - lx) < 0.002
+        rond = cote & (np.hypot(z, y - 0.4) < 0.07)
+        col[cote & (np.hypot(z, y - 0.4) < 0.085)] = K['cadre']
+        col[rond] = K['vitre']
+        return col
+    o.forme(Bo(f'murs{n}', None, c_(0, h / 2, 0), r_(lx, h / 2, lz), paint=murs))
+    # Les volets ouverts de part et d'autre de la fenêtre.
+    for i, s in enumerate((-1, 1)):
+        o.forme(Bo(f'volet{n}{i}', None, c_(-0.2 + s * 0.15, 0.36, lz + 0.008), r_(0.045, 0.09, 0.006),
+                   paint=lambda P: np.where((((P[:, 1] - O[1]) / k / 0.03) % 1 < 0.15)[:, None], K['joint'], K['volet'])))
+    # Le toit : une boîte tournée d'un huitième de tour, la moitié basse cachée dans les murs.
+    d = lz + 0.1
+
+    def toit(P):
+        Q = (P - O) / k
+        col = np.tile(K['toit'], (len(P), 1))
+        col[((Q[:, 1] - h + np.abs(Q[:, 2])) / 0.05) % 1 < 0.12] = K['tuile']
+        return col
+    o.forme(Bo(f'toit{n}', None, c_(0, h, 0), r_(lx + 0.06, d / np.sqrt(2), d / np.sqrt(2)), R=Rx(np.pi / 4), paint=toit))
+    if cheminee:
+        o.forme(Bo(f'cheminee{n}', None, c_(-0.28, h + 0.26, -0.1), r_(0.045, 0.12, 0.045), couleur=K['brique']))
+        o.forme(Bo(f'cheminee_haut{n}', None, c_(-0.28, h + 0.385, -0.1), r_(0.055, 0.012, 0.055), couleur=K['sombre']))
+    # La marche devant la porte, une lanterne à côté.
+    o.forme(Bo(f'marche{n}', None, c_(0.2, 0.02, lz + 0.05), r_(0.13, 0.02, 0.05), couleur=K['pierre']))
+    o.forme(Cy(f'lanterne{n}', None, c_(0.36, 0.46, lz + 0.03), c_(0.36, 0.52, lz + 0.03), 0.022 * k, couleur=K['porte'], cotes=8))

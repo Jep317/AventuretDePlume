@@ -519,21 +519,24 @@ const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   noisette: { pitch: 1.45, rate: 1.2 }, moka: { pitch: 1.3, rate: 1.15 },
   leo: { pitch: 1.25, rate: 1 }, lola: { pitch: 1.5, rate: 1.2 }, lili: { pitch: 1.55, rate: 0.9 }, lino: { pitch: 1.6, rate: 1.1 }, lulu: { pitch: 1.8, rate: 1 },
 }
-const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), rythme: (qui) => gens.get(qui)?.b.fiche.parole?.rythme ?? 1 })
+const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), rythme: (qui) => gens.get(qui)?.b.fiche.parole?.rythme ?? 1, jeuEnCours: () => !!maintenu || !!noeud || suivreLiane || !!liane.enRoute })
 function bulle(qui: string | null, texte = ''): void {
   $('#bulle').hidden = !qui
   if (!qui) return
   $('#qui').textContent = nomDe(qui) + ' : '
   $('#dit').textContent = texte
 }
+let bulles = 0
 async function dire(qui: string, texte: string, consigne = false, geste?: string): Promise<void> {
+  if (voix.occupee && !(await voix.place())) return
+  const moi = ++bulles
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
   const g = gens.get(qui)
   if (g && !g.vie.occupe() && !nageurs.has(qui)) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
   await voix.dire(qui, texte, { consigne })
   await attendre(0.25)
-  bulle(null)
+  if (moi === bulles) bulle(null)      // coupée par une réplique suivante : la bulle est à elle
 }
 
 // ─── Se déplacer en petits sauts (le sol du lieu), nager, pousser un fagot ─────────────────────────
@@ -849,11 +852,14 @@ async function temps(m: Moment, montre: string): Promise<void> {
     await attendre(1.1)
     regardPlume = null
   } else if (montre.startsWith('Plume s’approche du poteau')) {
-    await sautiller(plume, [auSol(-6.1, 1.5)])
+    await sautiller(plume, [auSol(-6.25, 1.6)])                 // plus loin du bout du garde-corps : son aile y entrait
     tourner(plume, M('poteau').racine.position)
     await attendre(0.3)
   } else if (m.id === 'pont-repare' && montre.startsWith('Augustin saute')) {
-    await sautiller(augustin, [new Vector3(-0.6, 0.07, 0.2), new Vector3(-0.3, PASSE_Y, 0.8), new Vector3(0.2, PASSE_Y, 0.85)], 0.3)
+    // De la poutre au passage, d'un seul grand saut : en petits sauts, son pied traversait le bord du passage (sonde, 22/12).
+    await sautiller(augustin, [new Vector3(-0.6, 0.07, 0.2)], 0.3)
+    await bondir(augustin, new Vector3(-0.3, PASSE_Y, 0.8))
+    await sautiller(augustin, [new Vector3(0.2, PASSE_Y, 0.85)], 0.3)
     tourner(augustin, plume.racine.position)
     void gens.get('augustin')!.vie.jouer('joie')
     humeurs.set('augustin', { content: 1 })
@@ -1054,13 +1060,15 @@ async function pietonsEnsemble(): Promise<void> {
   for (let k = 0; k < 3; k++) { jouerTous(['brindille', 'copeau'], 'queue'); void gens.get('augustin')!.vie.jouer('pencher'); await attendre(0.8) }
   humeurs.set('augustin', { content: 1 }); humeurs.set('firmin', { content: 1 })
 }
+/** Après ce pas, le moteur attend-il l'enfant (un geste, un choix) ? La réplique se dit alors pendant qu'il a la main. */
+const laMain = () => { const t = waiting(H, step(H, etat, ctx), ctx)?.pas.t; return t === 'geste' || t === 'choix' }
 async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
     if (!w || w.pas.t === 'choix' || w.pas.t === 'geste') return
     const p = w.pas
     if (p.t === 'dit' && DISPUTE[p.texte]) await direDispute(p.qui as 'augustin' | 'firmin', p.texte, DISPUTE[p.texte])
-    else if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
+    else if (p.t === 'dit') { const d = dire(p.qui, p.texte, !!p.consigne); if (laMain()) voix.libre(d); else await d }
     else if (p.t === 'temps') await temps(w.moment, p.montre)
     else if (p.t === 'defi') await lireDePres(p.defi === 'les-deux-mots' ? DEUX_MOTS : p.defi === 'notice-du-pont' ? NOTICE : p.defi === 'liste-des-fagots' ? LISTE : p.defi === 'plan-du-barrage' ? PLAN_BARRAGE : PLAN(ici === 'riviere.hutte' ? planHutte : M('plan-ouest')))
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
@@ -1093,7 +1101,7 @@ async function planche(id: string): Promise<void> {
   const o = T.objets.get(`planche.${id}`)!
   const fente = places.suivant()!
   // Devant la planche, face au râtelier (vers l'aval).
-  await sautiller(plume, [devantPlanche(o)], 0.25)
+  await sautiller(plume, [new Vector3(o.position.x, PASSE_Y, 0.82), devantPlanche(o)], 0.25)      // par le milieu : son aile entrait dans le garde-corps
   const g = porterPlanche(id, fente)
   noter(`Plume porte la planche de ${NOMS[id]} (${g.choix.sauts} sauts, chute ${g.choix.chute} m)`)
   // Pendant qu'elle porte, Augustin va déjà à la place suivante sur sa poutre (raccourci, 21/12).
@@ -1197,15 +1205,18 @@ async function solutionA(reprise = false): Promise<void> {
   for (const d of PAROLES_PONT.repare) {
     const g = ({ lola: 'hourra', lino: 'rire' } as Record<string, string>)[d.qui]
     if (g) void gens.get(d.qui)?.vie.jouer(g)
-    await dire(d.qui, d.texte, false, d.qui === 'augustin' ? 'non' : undefined)
+    await dire(d.qui, d.texte, true, d.qui === 'augustin' ? 'non' : undefined)
   }
   for (const id of ENFANTS) void gens.get(id)!.vie.jouer('applaudir')
   await traverserLePont()
 }
 /** Plume traverse le pont réparé ; le petit train passe derrière elle. */
+/** Le passage a un garde-corps de chaque côté (z 0,40 et 1,31) : Plume, ailes ouvertes à chaque saut, tient juste entre les
+ *  deux (sonde, 22/12 : une aile dedans dès z 0,72 ou 0,98). */
+const MILIEU_DU_PASSAGE = () => [new Vector3(-0.3, PASSE_Y, 0.85), new Vector3(2.5, PASSE_Y, 0.85), new Vector3(5.6, PASSE_Y, 0.83), auSol(6.6, 0.95)]
 async function traverserLePont(): Promise<void> {
   void voir('traverse', 2.4)
-  await sautiller(plume, [new Vector3(-0.3, PASSE_Y, 0.72), new Vector3(2.5, PASSE_Y, 0.8), new Vector3(5.2, PASSE_Y, 0.86), auSol(6.6, 0.95)], 0.4)
+  await sautiller(plume, MILIEU_DU_PASSAGE(), 0.4)
   monde.train.roule = true
   monde.train.depart = horloge
   void gens.get('plume')!.vie.jouer('joie')
@@ -1279,7 +1290,7 @@ async function fagot(id: string): Promise<void> {
   const o2 = (w.pas as Geste).issues.find((x) => x.id === issue)!
   noter(`touché : le fagot « ${id} » → le moteur répond « ${issue} »`)
   if (o2.aide) {
-    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, false, 'non')
+    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, true, 'non')
     if (etat.enCours) etat = leave(H, etat, ctx)
     // Firmin le repose sur le tas (le fagot y retourne en haut).
     tas.push(id)
@@ -1324,7 +1335,7 @@ async function monter(e: ElementBarrage): Promise<void> {
   etat = step(H, etat, ctx, issue)
   await chantier.poser(e, place, !o2.aide)
   if (o2.aide) {
-    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, false, 'non')
+    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, true, 'non')
     if (etat.enCours) etat = leave(H, etat, ctx)
   } else {
     void gens.get('firmin')!.vie.jouer('oui')
@@ -1463,10 +1474,10 @@ const FACE = new Quaternion(), HAUT = new Vector3(0, 1, 0)
 // lueur, ni doigt). Deux au plus par attente ; tout toucher (une farce comprise) remet le compte à zéro ; jamais sur
 // une parole.
 const RELANCES_MORCEAUX: Relance[] = [
-  { apres: 10, dire: () => dire('lola', 'Regarde tous ces bouts de papier par terre !') },
-  { apres: 15, dire: () => dire('plume', 'Je ramasse un bout de papier, et je cherche son autre moitié.') },
+  { apres: 10, dire: () => dire('lola', 'Regarde tous ces bouts de papier par terre !', true) },
+  { apres: 15, dire: () => dire('plume', 'Je ramasse un bout de papier, et je cherche son autre moitié.', true) },
 ]
-const RELANCES_CASE: Relance[] = [{ apres: 10, dire: () => dire('lola', 'Sur quel début de mot il va ?') }]
+const RELANCES_CASE: Relance[] = [{ apres: 10, dire: () => dire('lola', 'Sur quel début de mot il va ?', true) }]
 /** Attend un toucher ; tant qu'il ne vient pas, dit les relances (src/relance.ts), chacune après son délai de silence. */
 function attendreToucherRelance(touchables: Touchable[], relances: Relance[]): Promise<Touchable> {
   const attente = attendreToucher(touchables)
@@ -1532,7 +1543,7 @@ async function recoller(fin: string): Promise<void> {
     // Ça ne fait pas un mot : le morceau glisse de la table, tombe doucement et revient où il était, par terre.
     const doux = new IssueDouce(o, new Vector3(0, 0, 1), GR.parTerre(fin), 0.28)
     await piste(doux.duree, (u) => doux.jouer(u))
-    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, false, 'hausser')
+    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, true, 'hausser')
     if (etat.enCours) etat = leave(H, etat, ctx)
   } else {
     recolles.add(fin)
@@ -1591,7 +1602,7 @@ async function proposerLaPasse(): Promise<void> {
     etat = step(H, etat, ctx, issue)
     noter(`touché : l'étiquette « ${issue} » → ${o2.aide ? 'aide' : 'juste'}`)
     if (!o2.aide) break
-    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, false, 'non')
+    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, true, 'non')
   }
   montrerRelire(null)
   for (const id of ETIQUETTES) ajouts[`etiquette.${id}`].visible = id === 'une-passe'
@@ -1604,7 +1615,7 @@ async function proposerLaPasse(): Promise<void> {
 /** « Passe la première ! » : Plume traverse le pont des piétons (pas de train : les rails pendent toujours). */
 async function traverserLesPietons(): Promise<void> {
   void voir('traverse', 2.4)
-  await sautiller(plume, [new Vector3(-0.3, PASSE_Y, 0.8), new Vector3(2.5, PASSE_Y, 0.85), new Vector3(5.2, PASSE_Y, 0.86), auSol(6.6, 0.95)], 0.4)
+  await sautiller(plume, MILIEU_DU_PASSAGE(), 0.4)
   void gens.get('plume')!.vie.jouer('joie')
   jouerTous(ENFANTS.filter((id) => ICI(B(id))), 'applaudir')
   await attendre(2)
@@ -1679,7 +1690,7 @@ async function lesDeuxMots(): Promise<void> {
     etat = step(H, etat, ctx, issue)
     noter(`touché : le dessin « ${issue} » → ${o2.aide ? 'aide' : 'juste'}`)
     if (!o2.aide) break
-    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, false, 'non')
+    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, true, 'non')
   }
   montrerRelire(null)
   for (const id of DESSINS) ajouts[`dessin.${id}`].visible = id === 'barrage-bas-avec-passe'
@@ -1848,7 +1859,7 @@ function etatDuRadeau(): EtatRadeau {
   return n ? (`troncs-${Math.min(4, n)}` as EtatRadeau) : 'vide'
 }
 /** Un grand saut droit jusqu'à un point (monter sur la balançoire). */
-const bondir = (b: Personnage, a: Vector3) => new Promise<void>((tenir) => trajets.set(b, { s: new Sautiller([b.racine.position.clone(), a], GRAND, 0), t: 0, tenir }))
+const bondir = (b: Personnage, a: Vector3) => new Promise<void>((tenir) => trajets.set(b, { s: new Sautiller([b.racine.position.clone(), a], GRAND, 0, [...gens.values()].find((g) => g.b === b)?.vie), t: 0, tenir }))
 /** Une glissade : chacun saute sur sa balançoire, on lâche, et tout le monde finit dans les feuilles. */
 async function glissade(premiere: boolean): Promise<void> {
   await Promise.all(RANGS.map(async ([id, i]) => {
@@ -1893,7 +1904,7 @@ async function solutionC(reprise = false): Promise<void> {
   for (const id of ECUREUILS) tourner(B(id), plume.racine.position)
   if (propose('berge-aux-saules')) { jouer('berge-aux-saules'); await derouler() }
   montrerRelire(PLAN_RADEAU)
-  if (propose('poser-un-tronc')) await dire(PAROLES_RADEAU.troncs.qui, PAROLES_RADEAU.troncs.texte, false, 'expliquer')
+  if (propose('poser-un-tronc')) await dire(PAROLES_RADEAU.troncs.qui, PAROLES_RADEAU.troncs.texte, true, 'expliquer')
   while (propose('poser-un-tronc')) {
     garderIci('C')
     void voirB('tas', 1.2)
@@ -1907,7 +1918,7 @@ async function solutionC(reprise = false): Promise<void> {
   lacets.set(plume, placeChantier('plume').lacet)
   if (propose('attacher-avec-la-corde')) {
     // La corde lovée sur la grève : on la touche, puis le nœud au doigt.
-    await dire(PAROLES_RADEAU.corde.qui, PAROLES_RADEAU.corde.texte, false, 'expliquer')
+    await dire(PAROLES_RADEAU.corde.qui, PAROLES_RADEAU.corde.texte, true, 'expliquer')
     void voirB('corde', 1.2)
     await attendreToucher([{ vers: 'corde', objets: ['corde'] }])
     jouer('attacher-avec-la-corde')
@@ -2144,7 +2155,7 @@ const GUIDE = {
 }
 const BOUTONS = { foret: '🌲 Prendre le chemin de la forêt', moulin: '↩ Revenir au moulin', village: '🏡 Rentrer au village', rester: 'Rester au pont', grottes: '🕯️ Aller aux grottes', port: '⛵ Aller voir Ondine au port', firmin: '🦫 Monter sur le dos de Firmin' }
 const occupe = () => !$('#bulle').hidden || !!aLu || trajets.size > 0 || noir > 0.05
-const parole = (d: { qui: string; texte: string }) => () => dire(d.qui, d.texte)
+const parole = (d: { qui: string; texte: string }) => () => dire(d.qui, d.texte, true)
 /** Attendre un toucher dans l'image, avec des relances et, s'il y en a, des boutons écrits (qui valent un toucher). */
 function attendreGuide(t: Touchable[], relances: Relance[] = [], boutons: { id: string; texte: string }[] = []): Promise<string> {
   const p = attendreToucher(t).then((x) => x.vers)
@@ -2193,7 +2204,7 @@ async function auBoutDuPont(): Promise<string> {
   etatDuPont()
   void voir(chezCastors ? 'h-est' : firminPorte() ? 'est-dos' : 'est', 1.6)
   if (!chezCastors && rocherAPresenter()) await auRocher(true)
-  if (!butDit) { butDit = true; await dire(GUIDE.versLEst.qui, GUIDE.versLEst.texte, true) }
+  if (!butDit) { butDit = true; voix.libre(dire(GUIDE.versLEst.qui, GUIDE.versLEst.texte, true)) }
   // Réconcilié, Firmin nage au bord et propose de porter Plume (22/12).
   const porte = !chezCastors && firminPorte()
   if (porte) {
@@ -2284,7 +2295,7 @@ async function auTrain(): Promise<boolean> {
 async function rentrerAuVillage(): Promise<'village' | 'port' | 'rester'> {
   const port = bateauAPrendre()
   const but = port ? GUIDE.villageOuPort : GUIDE.village
-  await dire(but.qui, but.texte, true)
+  voix.libre(dire(but.qui, but.texte, true))
   const id = await montrerBoutons([{ id: 'village', texte: BOUTONS.village }, ...(port ? [{ id: 'port', texte: BOUTONS.port }] : []), { id: 'rester', texte: BOUTONS.rester }])
   noter(`chemin du village : ${id}`)
   return id === 'village' || id === 'port' ? id : 'rester'
@@ -2292,7 +2303,7 @@ async function rentrerAuVillage(): Promise<'village' | 'port' | 'rester'> {
 /** Le sentier des grottes : Plume dit où il mène, deux boutons écrits. */
 async function allerAuxGrottes(): Promise<boolean> {
   void voir('grottes', 1.4)
-  await dire(GUIDE.allerAuxGrottes.qui, GUIDE.allerAuxGrottes.texte, true)
+  voix.libre(dire(GUIDE.allerAuxGrottes.qui, GUIDE.allerAuxGrottes.texte, true))
   const id = await montrerBoutons([{ id: 'grottes', texte: BOUTONS.grottes }, { id: 'rester', texte: BOUTONS.rester }])
   noter(`sentier des grottes : ${id}`)
   if (id !== 'grottes') return false

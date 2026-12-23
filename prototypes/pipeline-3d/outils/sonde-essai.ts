@@ -3,6 +3,7 @@
 import { BoxGeometry, CylinderGeometry, PlaneGeometry, Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { morceaux, profondeur } from '../src/sonde'
+import { dansEllipsoide, vide } from '../src/ecart'
 import { contourner } from '../src/navigation'
 import { Mesh } from 'three'
 
@@ -37,5 +38,10 @@ vu('but gardé', ch[ch.length - 1].distanceTo(new Vector3(2, 0, 0.1)), 0)
 const plat = new Mesh(new BoxGeometry(3, 0.05, 3))
 plat.updateMatrixWorld(true)
 vu('un plancher (sous 8 cm) ne dévie rien', contourner([new Vector3(-1, 0, 0), new Vector3(1, 0, 0)], [{ mesh: plat, morceaux: morceaux(plat.geometry) }]).every((p) => Math.abs(p.z) < 1e-6) ? 1 : 0, 1)
+// L'écart entre deux personnages (src/ecart.ts).
+vu('au cœur du ventre : le plus petit rayon', dansEllipsoide(new Vector3(), [0.24, 0.2, 0.22]), 0.2)
+vu('4 cm sous le flanc', dansEllipsoide(new Vector3(0.2, 0, 0), [0.24, 0.24, 0.24]), 0.04)
+vu('hors du ventre', dansEllipsoide(new Vector3(0.25, 0, 0), [0.24, 0.2, 0.22]), 0)
+vu('le vide entre deux corps', vide([new Vector3(0, 0, 0), new Vector3(0.2, 0, 0)], [new Vector3(0.5, 0, 0), new Vector3(0.9, 0, 0)]).d, 0.3)
 console.log(fautes ? `${fautes} réponses fausses` : 'Sonde juste.')
 process.exit(fautes ? 1 : 0)

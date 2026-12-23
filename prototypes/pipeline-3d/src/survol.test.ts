@@ -31,6 +31,16 @@ describe('la carte à survoler', () => {
     expect(l.map((x) => x.decor).sort()).toEqual(['ponton', 'quai'])
     for (const v of l) expect(v.grave, v.decor).toBe(false)
   })
+  it('le quai de bois vu du ponton est celui du quai : mêmes objets, mêmes places sur l\'île', () => {
+    const poses = (id: string, o: string) => entrees(parId(id).fichiers).filter((e) => e.objet === o && !(e as { scene?: string }).scene).map((e) => [...surIle(parId(id), e.en!), (e.lacet ?? 0) + parId(id).lacet])
+    const bois = entrees(parId('ponton').fichiers).filter((e) => e.en && e.en[1] > 4.2 && e.en[0] < -1.2 && e.objet !== 'quai_nuage')
+    expect(bois.map((e) => e.objet)).toContain('quai_bout')
+    for (const e of bois) {
+      const [x, z] = surIle(parId('ponton'), e.en!), l = (e.lacet ?? 0) + parId('ponton').lacet
+      const ecart = Math.min(...poses('quai', e.objet).map(([a, b, c]) => Math.hypot(a - x, b - z) + Math.abs(Math.sin((c - l) / 2))))
+      expect(ecart, e.objet).toBeLessThan(0.05)
+    }
+  })
   it('la boîte à souhaits est là où le jeu la pose', () => {
     const [b] = EN_PLUS.place
     expect([...b.en!, b.lacet]).toEqual(BOITE)
