@@ -1273,6 +1273,7 @@ de lire l'enveloppe ou de toucher quelqu'un (`LIS_L_ENVELOPPE`, `QUI_EST_QUI`, b
 - Commun : `toit_deux_pans` (`atelier/objets/_toits.py`), deux pans épais et un pignon ; il sert à `_village.facade`, `_quai.maison`,
   `_quai.cabane`, la boulangerie, le théâtre. La forme `Prisme` (`base.py`) étire un contour convexe : à prendre pour tout ce qui a un profil.
 - Le pignon est une forme à part (`pignon<n>`) : c'est lui, et non le toit, que « Mirabou en couleurs » repeint avec le mur.
+- Une fenêtre plus haute que le mur devient d'elle-même une lucarne (`lucarne_`, `_village.py`) : avant, elle flottait devant le toit.
 - Un modèle de bâtiment refait : relancer aussi `npx tsx outils/miniatures.ts` (île vue de loin, carte à survoler).
 
 ## Ce qui est commun, ce qui est propre à un personnage
