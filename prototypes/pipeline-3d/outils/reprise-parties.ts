@@ -73,7 +73,7 @@ e = mener(H1, neuve, (x) => x.faits.prologue === 'fini', 3)
 if (e.lieu !== 'village.place') e = play(H1, e, c, { type: 'aller', vers: 'village.place' })
 while (e.moment !== 'matin') e = play(H1, e, c, { type: 'dormir' })
 if (listActions(H1, e, c).some((a) => a.type === 'jouer' && a.moment === 'des-cris-au-loin')) e = poser(H1, faire(H1, e, 'des-cris-au-loin'))
-garder('tournee-matin', 'tournee.html', e, { lieu: 'village.place', moment: 'matin', ouverts: ['riviere.rive-ouest'], pret: true }, { matin: true, dits: [] })
+garder('tournee-matin', 'tournee.html', e, { lieu: 'village.place', moment: 'matin', ouverts: ['jouer:gazette-1', 'riviere.rive-ouest'], pret: true }, { matin: true, dits: [] })
 
 // Le pont.
 let p0 = start(H, newGame(H, 'owl', 7), c)

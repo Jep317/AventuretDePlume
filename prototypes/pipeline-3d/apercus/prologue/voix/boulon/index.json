@@ -5857,6 +5857,7 @@
    "force": 1
   }
  },
+<<<<<<< HEAD
  "a8e8078e": {
   "qui": "boulon",
   "texte": "Tiens, quelque chose bouge avec le vent…",
@@ -5864,6 +5865,15 @@
   "sim": 1.0,
   "entendu": "Tiens, quelque chose bouge avec le vent.",
   "duree": 2.21,
+=======
+ "7719fa2e": {
+  "qui": "boulon",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "7719fa2e.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 1.97,
+>>>>>>> 02d712f448ee6b9e6e687343487671c4e51b9763
   "exag": 0.85,
   "cfg": 0.3,
   "emotion": {
@@ -5871,6 +5881,7 @@
    "force": 1
   }
  },
+<<<<<<< HEAD
  "9e35c8b7": {
   "qui": "boulon",
   "texte": "Et là-bas, au bout du quai, je crois voir autre chose…",
@@ -5995,6 +6006,21 @@
   "emotion": {
    "nom": "curiosite",
    "force": 1
+=======
+ "2287fd32": {
+  "qui": "barnabe",
+  "texte": "Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Boulon.",
+  "fichier": "2287fd32.mp3",
+  "sim": 0.95,
+  "entendu": "Toutes les lettres, toutes, mff. Même moi, j'en oubliais toujours une. Bravo Boulon !",
+  "duree": 6.02,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, étonné puis tendre"
+>>>>>>> 02d712f448ee6b9e6e687343487671c4e51b9763
   }
  }
 }

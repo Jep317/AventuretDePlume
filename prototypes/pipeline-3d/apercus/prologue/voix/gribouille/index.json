@@ -5921,6 +5921,7 @@
    "force": 1
   }
  },
+<<<<<<< HEAD
  "831f6037": {
   "qui": "gribouille",
   "texte": "Tiens, quelque chose bouge avec le vent…",
@@ -5928,6 +5929,15 @@
   "sim": 1.0,
   "entendu": "Tiens ! Quelque chose bouge avec le vent ?",
   "duree": 2.57,
+=======
+ "34a93825": {
+  "qui": "gribouille",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "34a93825.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 1.61,
+>>>>>>> 02d712f448ee6b9e6e687343487671c4e51b9763
   "exag": 0.64,
   "cfg": 0.45,
   "emotion": {
@@ -5935,6 +5945,7 @@
    "force": 1
   }
  },
+<<<<<<< HEAD
  "3bd6739a": {
   "qui": "gribouille",
   "texte": "Et là-bas, au bout du quai, je crois voir autre chose…",
@@ -6059,6 +6070,21 @@
   "emotion": {
    "nom": "curiosite",
    "force": 1
+=======
+ "b7c12267": {
+  "qui": "barnabe",
+  "texte": "Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Gribouille.",
+  "fichier": "b7c12267.mp3",
+  "sim": 0.95,
+  "entendu": "Toutes les lettres, toutes, mff. Même moi, j'en oubliais toujours une. Bravo Gribouille !",
+  "duree": 6.41,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, étonné puis tendre"
+>>>>>>> 02d712f448ee6b9e6e687343487671c4e51b9763
   }
  }
 }

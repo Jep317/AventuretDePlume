@@ -5728,6 +5728,7 @@
    "force": 1
   }
  },
+<<<<<<< HEAD
  "ebc10885": {
   "qui": "paillette",
   "texte": "Tiens, quelque chose bouge avec le vent…",
@@ -5763,6 +5764,15 @@
   "sim": 1.0,
   "entendu": "Tiens, le filet a attrapé quelque chose.",
   "duree": 2.62,
+=======
+ "e8fbd4b7": {
+  "qui": "paillette",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "e8fbd4b7.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 1.9,
+>>>>>>> 02d712f448ee6b9e6e687343487671c4e51b9763
   "exag": 0.64,
   "cfg": 0.45,
   "emotion": {
@@ -5770,6 +5780,7 @@
    "force": 1
   }
  },
+<<<<<<< HEAD
  "3f187838": {
   "qui": "paillette",
   "texte": "J’ai encore du courrier pour la rue de Mirabou. Touche la rue pour y aller !",
@@ -5866,6 +5877,21 @@
   "emotion": {
    "nom": "curiosite",
    "force": 1
+=======
+ "63d75711": {
+  "qui": "barnabe",
+  "texte": "Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Paillette.",
+  "fichier": "63d75711.mp3",
+  "sim": 0.95,
+  "entendu": "Toutes les lettres, toutes, mff. Même moi, j'en oubliais toujours une. Bravo Paillette !",
+  "duree": 6.02,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, étonné puis tendre"
+>>>>>>> 02d712f448ee6b9e6e687343487671c4e51b9763
   }
  }
 }

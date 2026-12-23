@@ -874,12 +874,12 @@ function image(dt: number): void {
   plume.racine.updateMatrixWorld(true)
   const parle = voix.parle?.qui
   const regardPlume = margotB.racine.visible ? tete(margotB) : R.camera.position
-  vivre(plume, vies.get(plume)!, { t: horloge, regard: regardPlume, ecoute: parle === 'margot', humeur: { content: 0.7 }, bouche: voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole), plus: trajet ? [{ nom: 'accroupir', u: trajet.s.a(trajet.t).accroupi }] : [] })
+  vivre(plume, vies.get(plume)!, { t: horloge, regard: regardPlume, ecoute: parle === 'margot', humeur: { content: 0.7 }, bouche: voix.bouche('plume'), plus: trajet ? [{ nom: 'accroupir', u: trajet.s.a(trajet.t).accroupi }] : [] })
   if (margotB.racine.visible) {
     vies.get(margotB)!.image(dt)
     margot.image(dt)
     margotB.racine.updateMatrixWorld(true)
-    vivre(margotB, vies.get(margotB)!, { t: horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: voix.bouche('margot', margotB.fiche.parole?.rythme, Personnage.parole) })
+    vivre(margotB, vies.get(margotB)!, { t: horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: voix.bouche('margot') })
   }
   vies.get(plume)!.image(dt)
   nav.image(horloge, R.camera)

@@ -283,9 +283,9 @@ const repos = {
     plume.racine.rotation.y = lacet
     plume.racine.updateMatrixWorld(true)
     const parle = !!voix.parle
-    vivre(plume, viePlume, { t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: regard.plume(), ecoute: parle, humeur: humeur.plume, bouche: voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole) })
+    vivre(plume, viePlume, { t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: regard.plume(), ecoute: parle, humeur: humeur.plume, bouche: voix.bouche('plume') })
     vieBarnabe.libre = !parle
-    vivre(barnabe, vieBarnabe, { t: horloge, regard: regard.barnabe(), ecoute: parle, humeur: humeur.barnabe, bouche: voix.bouche('barnabe', barnabe.fiche.parole?.rythme, Personnage.parole) })
+    vivre(barnabe, vieBarnabe, { t: horloge, regard: regard.barnabe(), ecoute: parle, humeur: humeur.barnabe, bouche: voix.bouche('barnabe') })
     montrerVers(barnabe, 'R', milieuTas(), vieBarnabe.dose('montrerR') / MONTRER_TAS)
   },
 }
@@ -824,8 +824,8 @@ function image(dt: number): void {
   anim.g.jouer(anim.t)
   if (anim.g !== repos) {
     // Pendant un geste, le geste mène le corps ; la bouche suit la voix.
-    plume.machoire(voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole))
-    barnabe.machoire(voix.bouche('barnabe', barnabe.fiche.parole?.rythme, Personnage.parole))
+    plume.machoire(voix.bouche('plume'))
+    barnabe.machoire(voix.bouche('barnabe'))
   }
   // Ce qui brille pulse doucement.
   const k = 0.18 + 0.16 * Math.sin(horloge * 4)

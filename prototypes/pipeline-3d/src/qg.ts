@@ -11,6 +11,7 @@
 //     plaisir, seulement quand l'enfant a la main (pilotée : entre deux veilles), jamais pendant une réplique, une
 //     lecture, un portrait tenu ni quand Margot est là. L'utile (portraits, plan, porte) est cherché d'abord.
 // Rien ne décide ici qui va où : ce sera le moteur (lot TM) ; la page dit seulement où chaque portrait est posé.
+import { boucheEnCours } from './bouche'
 import { tonner } from './ambiance'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import {
@@ -398,7 +399,7 @@ function poser(t: number, dt: number): void {
   vivre(barnabe, vieBarnabe, { t, regard: quiParle === 'berenice' && berenice.racine.visible ? berenice.versMonde(berenice.position('head')) : regard, humeur: { triste: 0.15 } })
   if (berenice.racine.visible) {
     vieBerenice.image(dt)
-    vivre(berenice, vieBerenice, { t, regard: barnabe.versMonde(barnabe.position('head')), humeur: { content: 0.3 }, bouche: quiParle === 'berenice' ? 0.25 + 0.25 * Math.sin(t * 11) : 0 })
+    vivre(berenice, vieBerenice, { t, regard: barnabe.versMonde(barnabe.position('head')), humeur: { content: 0.3 }, bouche: quiParle === 'berenice' ? boucheEnCours() : 0 })
   }
   if (margot.racine.visible) {
     vieMargot.image(dt)

@@ -5802,6 +5802,7 @@
    "force": 1
   }
  },
+<<<<<<< HEAD
  "e6cf4e9a": {
   "qui": "pistache",
   "texte": "Tiens, quelque chose bouge avec le vent…",
@@ -5809,6 +5810,15 @@
   "sim": 1.0,
   "entendu": "Tiens, quelque chose bouge avec le vent.",
   "duree": 2.17,
+=======
+ "31444372": {
+  "qui": "pistache",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "31444372.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 1.18,
+>>>>>>> 02d712f448ee6b9e6e687343487671c4e51b9763
   "exag": 0.74,
   "cfg": 0.35,
   "emotion": {
@@ -5816,6 +5826,7 @@
    "force": 1
   }
  },
+<<<<<<< HEAD
  "2f082f6b": {
   "qui": "pistache",
   "texte": "Et là-bas, au bout du quai, je crois voir autre chose…",
@@ -5940,6 +5951,21 @@
   "emotion": {
    "nom": "curiosite",
    "force": 1
+=======
+ "f04903e6": {
+  "qui": "barnabe",
+  "texte": "Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Pistache.",
+  "fichier": "f04903e6.mp3",
+  "sim": 0.95,
+  "entendu": "Toutes les lettres, toutes, mff. Même moi, j'en oubliais toujours une. Bravo Pistache !",
+  "duree": 6.12,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, étonné puis tendre"
+>>>>>>> 02d712f448ee6b9e6e687343487671c4e51b9763
   }
  }
 }
