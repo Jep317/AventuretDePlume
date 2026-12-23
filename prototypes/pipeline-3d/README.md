@@ -4258,3 +4258,9 @@ dialogues ». Tout est dans le commun (`src/passer.ts`, branché par `src/voix.t
 - *Rien de perdu* : s'il ne visait rien d'utile, la dernière réplique sautée (elle dit quoi faire) se dit pendant qu'il a déjà la main.
 - *Le moteur n'a plus que des paroles avant un geste* : elles se disent toutes pendant que l'enfant a la main (`src/la-main.ts`).
 - *Robots* : `jouer-passages.cjs … --pendant` (le bon objet touché pendant « relis bien ») ; `jouer-sauter.cjs` (un toucher, puis ce qui se dit).
+- *Toute l'histoire, dialogues coupés* (23/12) : `outils/toucher-pendant.cjs` se charge devant n'importe quel robot
+  (`NODE_OPTIONS="--require …"`), touche l'image à chaque réplique et signale celles qui sont perdues. Quatre leçons :
+  *couper n'enlève rien à l'enfant* (le papier tenu au tableau d'enquête reste en main quand on touche à côté) ; *le 🔊 d'une
+  consigne se montre avant de demander `voix.saute`*, sinon il manque quand elle est coupée ; *ce qui ne répondrait pas ne
+  prend pas le toucher* (un moineau déjà en vol cachait le chat). *Un simple toucher n'arrête pas la caméra*
+  (`src/camera.ts` : seul un doigt qui glisse la prend ; elle restait à mi-chemin, la porte à toucher hors de l'écran). La nuit et la montagne : `VITE=0` ; leur `#vite` va 8 fois plus vite.

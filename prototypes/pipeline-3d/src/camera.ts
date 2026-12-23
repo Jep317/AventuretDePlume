@@ -45,8 +45,18 @@ export class Camera {
   private taillePlume = 0
   private readonly rayon = new Raycaster()
 
+  /** La main vient de prendre la caméra (la page cesse ce qu'elle suivait). */
+  surPrise: (() => void) | null = null
+
   constructor(readonly R: Rendu) {
-    R.orbit.addEventListener('start', () => { this.arreter(); this.main = true })
+    // Seul un doigt qui GLISSE (ou la molette) prend la caméra. Un simple toucher (il coupe une réplique, il touche une chose)
+    // laisse finir le mouvement en cours : sinon l'image restait à mi-chemin, ce qu'on doit toucher hors de l'écran (23/12).
+    const prise = () => { this.arreter(); this.main = true; this.surPrise?.() }
+    let appui: { x: number; y: number } | null = null, tourne = false
+    addEventListener('pointerdown', (e) => { appui = { x: e.clientX, y: e.clientY } }, true)
+    for (const fin of ['pointerup', 'pointercancel']) addEventListener(fin, () => { appui = null; tourne = false }, true)
+    addEventListener('pointermove', (e) => { if (tourne && appui && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) { tourne = false; prise() } }, true)
+    R.orbit.addEventListener('start', () => { if (appui) tourne = true; else prise() })
     addEventListener('resize', () => this.ouverture())
   }
 

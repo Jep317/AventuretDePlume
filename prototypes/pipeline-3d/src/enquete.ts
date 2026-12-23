@@ -210,6 +210,7 @@ function survoler(): void {
 async function toucher(): Promise<string> {
   if (PILOTEE && !attendu) return 'rien'
   const s = sous()
+  if (!s && PILOTEE) return 'rien'          // un toucher à côté coupe une réplique (src/passer.ts) : le papier tenu reste en main
   if (!s) { const lache = tenu; tenu = null; return lache ? `lâché ${lache.id}` : 'rien' }
   // Un papier tenu, touché sur un papier déjà épinglé (ou posé sur la tablette) : c'est cette case (ou la tablette)
   // qu'on vise ; les papiers couvrent leur case.
