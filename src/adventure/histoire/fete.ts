@@ -1,5 +1,6 @@
 import type { Emotion } from '../noyau/emotions'
 import type { Condition, Defi, Effet, Element, FaitDef, Issue, Lieu, Moment, Objet, Pas, Recompense, Valeur, VueDef } from '../noyau/types'
+import { LAISSER_L_HORLOGE } from './horloge'
 
 /**
  * Le chapitre 3 de la fin de l'histoire, « La fête de la Grande Lanterne » (lot FM, 24/12). Conception ACCEPTÉE par Jérémie
@@ -330,7 +331,7 @@ export const ELEMENTS_FETE: Element[] = [
 const OUVERTE: Condition = { fait: 'guet.fait', depuisNuits: 1 }
 const MYSTERE_OUVERT = non({ fait: 'mystere.resolu' })
 const IL_RESTE: Condition = { un: [MYSTERE_OUVERT, vaut('horloge.etat', 'arretee')] }
-const COMMENCER: Effet[] = [passerA('preparatifs'), { evenement: 'fete.preparee', public: true }]
+const COMMENCER: Effet[] = [passerA('preparatifs'), ...LAISSER_L_HORLOGE, { evenement: 'fete.preparee', public: true }]
 const CARTONS_FINIS: Condition = { fait: 'fete.cartons', min: 3 }
 const SUR_LA_PLACE: Condition = { tous: [etape('preparatifs'), { joue: 'sur-la-place' }] }
 

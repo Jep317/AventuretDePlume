@@ -4983,6 +4983,32 @@ banc compare aussi des réveils, comme le fera l'horloge détraquée.
 - *Pas fait* : la voix (la page dit les phrases) ; les personnages ne s'effacent pas s'ils sont entre l'œil et le mur (`ChoixDePres` le
   fait : à mettre en commun si un tableau en a besoin).
 
+## Le moteur du chapitre de l'horloge (24/12, lot HM)
+
+`src/adventure/histoire/horloge.ts` : la place de la gare et la tour, six tableaux, sept défis (textes ACCEPTÉS), quatre
+façons d'avoir la roue. Rien ne change encore à l'écran : les tableaux JH1 à JH3 le branchent.
+
+- **Lieux et choses à toucher** : `village.gare` (`chef-de-gare`, `table-d-hector`, `cadran-d-essai`, `guichet`,
+  `colis-du-train`, `grande-horloge`), `village.tour-de-l-horloge` (`notice-de-l-horloge`, `mecanisme`, `vieille-roue`,
+  `grandes-aiguilles`), et `roues-en-bois` à la berge. L'état de chaque chose se lit par `visibleState`.
+- **Qui juge** : le cadran par `issueForValue` (« 09:00 », puis « 16:00 »), les trois gestes par `issueInOrder` (rang
+  `horloge.remontage`), les étiquettes par leur nom. Le guichet compte ses gemmes : `PRIX_DE_LA_ROUE` juste → `compte-juste`.
+- **Les façons ne se ferment pas** : le bouton choisi chez Hector (`horloge.facon`) sert seulement à redire le but. L'enfant
+  qui passe chez les écureuils en allant chez Augustin garde la roue trouvée. Seule la commande payée ferme les autres.
+- **Une consigne lue ici sert ailleurs** : la notice est recopiée dans la sacoche (`notice-recopiee`, qui rouvre le même
+  défi). Sans elle, il faudrait retenir « douze » de la tour à la berge : on jugerait la mémoire, pas la lecture.
+- **Le but suivant est dans les fiches** : `butDeLHorloge(h, etat, ctx)` rend la phrase à redire et le lieu où aller, à
+  chaque instant du chapitre (null : pas commencé ou fini). Une page n'écrit plus ses relances elle-même. Le test joue le
+  chapitre en suivant SEULEMENT ces buts (`horloge-joueur.ts`), avec chaque voie et chaque façon : s'il arrive au bout,
+  l'enfant guidé aussi. À reprendre pour tout chapitre où l'on circule librement.
+- **Le train de 4 heures est un repère** (comme la marée haute) : le jeu propose lui-même « Attendre le train de 4 heures ».
+- **Pour la fête** : `horloge.etat`, `horloge.roue`, `heure.vraie`, `fete.heure`, `horloge.laissee` ont `pourLaFete`.
+  Les préparatifs commencés sans horloge réparée écrivent `horloge.laissee` ; elle se répare encore après la fête, sans la
+  réponse d'Anatole.
+- **Pièges** : la berge est un lieu de la tranche 3, donc le moment des écureuils aussi. Un personnage n'est touchable
+  qu'à un lieu de sa fiche : à la gare, on touche `chef-de-gare`, pas `hector`. Une vieille partie n'a pas les faits
+  neufs dans `faits` : les lire par `factValue`, jamais directement.
+
 ## Le tunnel et le terrier de Mamie Bérénice (24/12, lot ED2 du mystère)
 
 Page d'essai `souterrain.html` (`src/souterrain.ts`), deux lieux, décor seulement. La page de jeu (lot JE4) reprend
@@ -5010,6 +5036,7 @@ Fiches : `src/adventure/histoire/mystere.ts` (rien n'est à récrire dans une pa
 - **Comparer** : issues `la-meme` et `pas-la-meme` (`pareil` et `different` du geste). L'issue d'aide ne porte que la première aide ; la page prend la suivante dans `COMPARER.aides`, d'après `waiting(...).aides`.
 - **Où joue quoi** : JE1 `trois-pistes`, `pousser-le-meuble` (trois touchers), les comparaisons, `guetter-ce-soir`, `le-matin-du-nom`, deviner, `enquete-ou-horloge` ; JE2 `chez-rosalie` puis `comparer.rosalie`, `la-page-des-gardiens` ; JE3 `se-cacher`, `eteindre-la-lampe`, `la-patte-violette`, `lire-la-troisieme-lettre`, `apres-le-guet` ; JE4 `dans-le-tunnel`, `chez-mamie-berenice`, `le-brouillon`, `le-secret-du-terrier`, `le-dire-a-barnabe`, `margot-veut-savoir`, `c-est-un-secret`, `et-celui-la` ; JE5 `la-flute-du-tronc`, `poser-le-poeme`, `poeme-de-pepin`, `pepin-confie-son-poeme`, `porter-le-poeme.<sans-nom|signe>`.
 - **Guider** : `BUTS_MYSTERE` (même forme que `BUTS_PROLOGUE`) : le premier dont la condition est vraie, dans le lieu où l'on est ; `vers` est toujours une sortie ouverte. Il se redit quand l'enfant tourne en rond.
+- **Trois chapitres ouverts à la fois** : l'horloge peut se faire avant, pendant ou après l'enquête. Une page cherche d'abord un but du mystère, puis `butDeLHorloge` ; « Aller voir l'horloge » (`enquete.laissee`) fait taire les buts du mystère hors de la poste. Dès que Mamie dit son secret à la fête, l'enquête s'arrête : ni portrait, ni secret à garder, ni but.
 - **Le chapitre d'avant s'arrête tout seul** : au réveil, `trois-pistes` se lance ; `montagne.ts` rend la main quand il l'attend.
 - **Leçons.** Un moment sans effet avant son dernier geste se découpe : le guet en fait cinq, et fermer la page au milieu ne perd rien. Un chapitre qui s'ajoute commence par ENREGISTRER des parties avec les fiches d'avant (`parties-types/mystere/avant-…`) : elles servent aussi de départ aux tests, bien plus vite qu'une partie rejouée. Un état d'élément dans un lieu du prologue ne cite que des faits et des savoirs, jamais un moment.
 - **À faire** : ouvrir `poste` vers le tunnel et `galerie` vers le terrier dans leurs fichiers de lieu (JE4). L'écriture de Bérénice est en imprimerie (`ECRITURE_DE_BERENICE`), alors que les lettres violettes 1 et 2 se montrent encore en attaché : à accorder avant JE1, sinon « Gisèle attache ses lettres » n'écarte personne.

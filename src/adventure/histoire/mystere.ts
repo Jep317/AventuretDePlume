@@ -38,6 +38,8 @@ const MEUBLE = vrai('meuble.pousse'), GUET = vrai('guet.fait'), DEVINE = vrai('m
 const auSoir: Condition = { moment: ['soir'] }
 /** À la fête (fete.ts), Mamie dit son secret à tout le monde : après cela, plus personne n'enquête ni ne garde de secret. */
 const SECRET_DIT: Condition = { joue: 'le-secret-de-mamie' }
+/** Le chapitre de l'horloge (horloge.ts) se joue quand on veut, même avant celui-ci. */
+const HORLOGE_ARRETEE: Condition = { fait: 'horloge.etat', vaut: 'arretee' }
 const EN_ENQUETE = tous(COMMENCE, non(SECRET_DIT))
 const PEPIN = vrai('pepin.rencontre')
 /** Avant la page des gardiens et avant le terrier, l'enfant ne sait pas pourquoi. */
@@ -247,7 +249,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
     pas: [
       temps('Barnabé est déjà devant le tableau d’enquête ; à côté, quatre portraits et une loupe'),
       dit('MY1', 'barnabe', 'La deuxième lettre te remercie pour la nuit de la tempête. Qui était là, cette nuit-là ?', { nom: 'curiosite', force: 2, nuance: 'réfléchit' }),
-      dit('MY2', 'barnabe', 'Et l’horloge de la gare qui est arrêtée depuis la tempête ! Hmpf. Rien ne marche, ici.', { nom: 'colere', force: 1, nuance: 'bougon' }),
+      dit('MY2', 'barnabe', 'Et l’horloge de la gare qui ne marche plus ! Hmpf. Rien ne va, ici.', { nom: 'colere', force: 1, nuance: 'bougon' }, { si: HORLOGE_ARRETEE }),
       dit('MY3', 'barnabe', 'Trois questions : qui, comment, pourquoi. Par laquelle on commence ?', { nom: 'determination', force: 1 }), // FIXE
       dit('MY3a', 'plume', 'Touche une question du tableau : Barnabé nous donnera une piste.', { nom: 'enthousiasme', force: 1 }, { consigne: true }),
       { t: 'effets', effets: [{ apprendre: 'indice.merci-pour-la-nuit' }, { evenement: 'enquete.commencee' }] },
@@ -478,7 +480,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
     lieu: POSTE,
     fois: 'repetable',
     ancre: 'barnabe',
-    si: tous(EN_ENQUETE, { joue: 'le-matin-du-nom' }, non(DEVINE)),
+    si: tous(EN_ENQUETE, { joue: 'le-matin-du-nom' }, non(DEVINE), HORLOGE_ARRETEE),
     pas: [
       {
         t: 'choix',
