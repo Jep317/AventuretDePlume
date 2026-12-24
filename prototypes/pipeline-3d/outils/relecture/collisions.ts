@@ -15,6 +15,14 @@ const PRES = 0.8
 /** Un tableau est dit contrôlé à partir de tant de secondes de jeu. */
 const CONTROLE = 3
 
+/** Un contact aussi bref (s) et aussi léger (m) ne se voit pas en jouant : il n'est pas listé (24/12 : 68 sur 430). */
+const FUGACE = { duree: 0.3, max: 0.05 }
+/** D'une scène à l'autre, le lieu change un instant avant la page (ou après) : la page dit alors le tableau. */
+const ENTRE_DEUX: [RegExp, string][] = [
+  [/^montagne-luge /, 'crete'], [/^montagne-observatoire /, 'observatoire'], [/^montagne-foret /, 'foret'], [/^montagne-alpage /, 'alpage'],
+  [/^montagne-halte /, 'deux-chemins'], [/^ponton |^qg port/, 'veille-port'], [/^qg riviere/, 'veille-riviere'],
+]
+
 type Ref = [string, number, number]
 interface Etat { page: string; lieu: string; etape: string; moment: string }
 interface Brute { voie: string; heros: string; qui: string; dans: string; genre: string; os: string; max: number; duree: number; ou: number[]; etat: Etat; quand: number; film?: string }
@@ -56,13 +64,20 @@ export function collisions(dossier: string, voies: string[][], o: Outils): Recor
   const brutes: Brute[] = [], temps: Record<string, { s: number; t: number }> = {}
   const CASES = o.cases as { id: string }[]
   /** La case d'un relevé : page, lieu et étape ; à défaut, sans regarder l'étape. */
-  const caseDe = (voie: string, e: Etat) => { const r = { page: e.page, lieu: e.lieu, etape: e.etape, voie }; return (CASES.find((c) => o.seJoue(c as never, r)) ?? CASES.find((c) => o.seJoue(c as never, r, true)))?.id }
+  const caseDe = (voie: string, e: Etat) => { const r = { page: e.page, lieu: e.lieu, etape: e.etape, voie }; return (CASES.find((c) => o.seJoue(c as never, r)) ?? CASES.find((c) => o.seJoue(c as never, r, true)))?.id ?? ENTRE_DEUX.find(([p]) => p.test(`${e.page} ${e.lieu}`))?.[1] ?? voisine.get(`${voie} ${e.page}`) }
+  /** À défaut encore : le tableau où cette voie passe le plus de temps dans la même page. */
+  const voisine = new Map<string, string>()
   const sansCase = new Set<string>()
   for (const [voie, , h] of voies) {
     const la = path.join(dossier, voie)
     if (!existsSync(la)) continue
-    for (const f of readdirSync(la).filter((x) => x.endsWith('.json'))) {
-      const r = JSON.parse(readFileSync(path.join(la, f), 'utf8'))
+    const releves = readdirSync(la).filter((x) => x.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(la, f), 'utf8')))
+    const duree = new Map<string, number>()
+    for (const r of releves) for (const { etat, secondes } of Object.values(r.lieux) as { etat: Etat; secondes: number }[]) {
+      const c = caseDe(voie, etat), k = `${voie} ${etat.page}`
+      if (c && secondes > (duree.get(k) ?? 0)) { duree.set(k, secondes); voisine.set(k, c) }
+    }
+    for (const r of releves) {
       for (const { etat, secondes } of Object.values(r.lieux) as { etat: Etat; secondes: number }[]) {
         const c = caseDe(voie, etat)
         if (!c) { if (secondes > CONTROLE) sansCase.add(`${etat.page} ${etat.lieu} ${etat.etape}`); continue }
@@ -88,10 +103,12 @@ export function collisions(dossier: string, voies: string[][], o: Outils): Recor
   }
 
   const fichier = path.join(dossier, 'registre.json'), registre: Connue[] = existsSync(fichier) ? JSON.parse(readFileSync(fichier, 'utf8')) : []
+  let fugaces = 0
   const pris = new Set<string>(), rang = new Map(CASES.map((c, i) => [c.id, i])), liste: Record<string, unknown>[] = []
   for (const { cle, l } of groupes) {
     const pire = l[0], [lieu] = cle.split('|')
     if (CACHETTE(pire.qui, pire.dans)) continue
+    if (pire.max < FUGACE.max && l.every((b) => b.duree <= FUGACE.duree)) { fugaces++; continue }
     const cases = [...new Set(l.map((b) => caseDe(b.voie, b.etat)).filter((c): c is string => !!c))].sort((a, b) => rang.get(a)! - rang.get(b)!)
     if (!cases.length) { sansCase.add(`${pire.etat.page} ${pire.etat.lieu} ${pire.etat.etape}`); continue }
     const dit = pire.genre === 'perso' ? o.nom(pire.dans) : chose(pire.dans, o.lisible)
@@ -102,7 +119,7 @@ export function collisions(dossier: string, voies: string[][], o: Outils): Recor
     pris.add(k.id)
     const f = l.find((b) => b.film)
     liste.push({
-      id: k.id, c: cases[0], ...(cases.length > 1 ? { aussi: cases.slice(1) } : {}), n: titre, cm: Math.round(pire.max * 1000) / 10, s: Math.round(Math.max(...l.map((b) => b.duree)) * 10) / 10, p: piste(pire),
+      id: k.id, c: cases[0], ...(cases.length > 1 ? { aussi: cases.slice(1) } : {}), n: titre, cm: Math.round(pire.max * 1000) / 10, s: Math.round(Math.max(...l.map((b) => b.duree)) * 10) / 10, p: piste(pire), ...(pire.qui === 'plume' || pire.dans === 'plume' ? { m: 1 } : {}),
       // Vue seulement avec une autre mascotte : c'est avec elle qu'il faut la rejouer.
       ...(l.some((b) => b.heros === 'plume') ? {} : { h: pire.heros }),
       r: `${pire.qui} (${pire.os}) dans ${pire.dans}, ${pire.etat.page} ${pire.etat.lieu} ${pire.etat.moment || pire.etat.etape}, en [${pire.ou.join(' ; ')}], voie ${pire.voie}`,
@@ -110,6 +127,7 @@ export function collisions(dossier: string, voies: string[][], o: Outils): Recor
     })
   }
   writeFileSync(fichier, JSON.stringify(registre, null, 1))
+  if (fugaces) console.log(`${fugaces} contacts trop brefs et trop légers pour se voir, non listés`)
   if (sansCase.size) console.log('collisions, relevés sans tableau :\n  ' + [...sansCase].slice(0, 30).join('\n  '))
   const vus = Object.fromEntries(Object.entries(temps).filter(([, x]) => x.s >= CONTROLE).map(([c, x]) => [c, { s: Math.round(x.s), t: x.t }]))
   console.log(`${liste.length} collisions vues, ${liste.filter((x) => x.v).length} filmées, ${Object.keys(vus).length} tableaux contrôlés sur ${CASES.length}`)
@@ -117,12 +135,18 @@ export function collisions(dossier: string, voies: string[][], o: Outils): Recor
 }
 
 /** Le nom d'une chose du décor : « quai_reverbere (decor24) » → « réverbère ». Celles que leur nom de code dit mal : la table. */
-const CHOSES: Record<string, string> = { jardin: 'muret du jardin', terre: 'la terre du trou', trou: 'le bord du trou', 'forme de la page': 'une chose posée là', quai: 'le plancher du quai' }
+const CHOSES: Record<string, string> = { jardin: 'muret du jardin', terre: 'la terre du trou', trou: 'le bord du trou', 'forme de la page': 'une chose posée là', quai: 'le plancher du quai',
+  'riviere.rive-ouest': 'la berge', 'riviere.grenier': 'le grenier du moulin', 'rive-est': 'le quai de la rive est', mirabou: 'le quai du village', 'de-bois': 'le quai de bois', jetee: 'la jetée',
+  'montagne.sommet': 'le sol du sommet', hutte_rive: 'la hutte des castors', poste: 'un meuble de la poste', chambre: 'un meuble de la chambre', dehors: 'le décor de dehors', dedans: 'la boulangerie, à l’intérieur',
+  pietons: 'le pont des piétons', repare: 'le pont réparé', don: 'la lampe', edredon: 'l’édredon', mecanisme: 'le mécanisme', bequille: 'la béquille', lunette: 'la longue-vue', rechange: 'la pièce de rechange',
+  bouche: 'la bouche de la grotte', 'rang.en-bas': 'la rangée du bas', 'rang.entre': 'la rangée du milieu', 'rang.dessus': 'la rangée du dessus', 'roue.douze-dents': 'la roue à douze dents', voie_ferree: 'la voie du train',
+  'fait.poutre': 'la poutre posée', 'attache.corde': 'la corde attachée', 'poutre.augustin': 'la poutre d’Augustin', jeux_siege: 'le siège des jeux', place_grande_table: 'la grande table', bois_flotte: 'le bois flotté', debarcadere: 'le débarcadère', ratelier: 'le râtelier', nenuphars: 'les nénuphars', debris: 'des débris' }
 function chose(id: string, lisible: (x: string) => string): string {
   const net = id.replace(/ \(decor\d*\)$/, ''), boite = /^boite\.(\w+)$/.exec(net), facade = /^facade\.(\w+)$/.exec(net)
   if (boite) return `boîte aux lettres (${lisible(boite[1])})`
   if (facade) return `façade (${lisible(facade[1]).toLowerCase()})`
-  return CHOSES[net] ?? lisible(net.replace(/^(quai|rue|place|port|village|scene|decor)[_.-](?=.)/, '').replace(/[_.-]?\d+$/, '')).toLowerCase()
+  const court = net.replace(/^(quai|rue|place|port|village|scene|decor|plage)[_.-](?=.)/, '').replace(/^modele\./, '').replace(/[_.-]?\d+$/, '')
+  return CHOSES[net] ?? CHOSES[court] ?? lisible(court).toLowerCase()
 }
 /** Voulu, et rien ne s'en voit : le dedans d'une cachette (Jérémie, 24/12 : « collision intérieure pas grave »). */
 const CACHETTE = (qui: string, dans: string) => qui === 'plume' && dans === 'grand_sac'
