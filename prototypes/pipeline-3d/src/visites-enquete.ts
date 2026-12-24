@@ -65,7 +65,7 @@ export function issueDuMot(d: Defi, mot: string): string | null {
 }
 
 /** Où l'on se tient chez Rosalie : la table (scene/visites.decor.json), l'image qui les montre, Plume devant. */
-const VUE_ROSALIE: Vue = [2.0, 1.5, 3.2, 0.12, 0.72, 1.0]
+export const VUE_ROSALIE: Vue = [2.0, 1.5, 3.2, 0.12, 0.72, 1.0]
 export const PLUME_ROSALIE: [number, number] = [-0.62, 1.95]
 
 export class Visites {

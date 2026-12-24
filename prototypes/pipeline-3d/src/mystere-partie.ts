@@ -3,7 +3,7 @@
 // partie rendue attend l'enfant là où le tableau commence.
 //   const D = partieDuMystere({ ...nuit, poeme: true }, 'guet')
 // `poeme` : le poème bleu a été ramassé dans la forêt (sinon, il est encore sur le sentier).
-import { begin, listActions, play } from '../../../src/adventure/noyau/actions'
+import { begin, listActions, play, step } from '../../../src/adventure/noyau/actions'
 import { finishMoment } from '../../../src/adventure/noyau/robot'
 import type { Action, Etat } from '../../../src/adventure/noyau/types'
 import { partieDeLaHaut, type Nuit } from './montagne-partie'
@@ -72,3 +72,10 @@ export function versPepin(n: Nuit): { etat: Etat; arrivee: Action } {
 }
 /** Le pas d'après : dans la forêt des Murmures, la flûte dans le tronc (le poème à poser devant). */
 export const partieDePepin = (n: Nuit): Etat => { const v = versPepin(n); return fin(begin(H, v.etat, ctx, v.arrivee)) }
+/** Encore après : Pépin a choisi, Plume est au village avec le poème (`soir` : Rosalie est alors sur la place, sinon chez elle). */
+export function partieDuPoeme(n: Nuit, facon: 'sans-nom' | 'signer', soir = false): Etat {
+  let e = jouer(partieDePepin(n), 'poser-le-poeme')
+  e = jouerMoment(e, 'poeme-de-pepin')
+  e = aller(fin(step(H, e, ctx, facon)), 'village.place')
+  return soir ? auSoir(e) : e
+}

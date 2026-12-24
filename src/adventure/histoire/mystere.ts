@@ -232,7 +232,7 @@ const porter = (facon: 'sans-nom' | 'signe', objet: string, montre: string, effe
   tranche: A,
   lieu: [BOULANGERIE, 'village.place'],
   fois: 'une',
-  si: tous({ possede: objet }, { fait: 'pepin.poeme', vaut: facon }),
+  si: tous({ possede: objet }, { fait: 'pepin.poeme', vaut: facon }, { present: 'rosalie' }),
   pas: [
     { t: 'geste', geste: 'glisser', sur: 'rosalie', objet, issues: [{ id: 'donne', montre, effets: [{ retirer: objet }, ...effets, { evenement: 'poeme.livre', avec: { facon } }] }] },
     ...suite,
