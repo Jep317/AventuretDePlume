@@ -5094,6 +5094,7 @@ Fiches : `src/adventure/histoire/mystere.ts` (rien n'est à récrire dans une pa
 - **Leçons.** Un moment sans effet avant son dernier geste se découpe : le guet en fait cinq, et fermer la page au milieu ne perd rien. Un chapitre qui s'ajoute commence par ENREGISTRER des parties avec les fiches d'avant (`parties-types/mystere/avant-…`) : elles servent aussi de départ aux tests, bien plus vite qu'une partie rejouée. Un état d'élément dans un lieu du prologue ne cite que des faits et des savoirs, jamais un moment.
 - **À faire** : ouvrir `poste` vers le tunnel et `galerie` vers le terrier dans leurs fichiers de lieu (JE4). L'écriture de Bérénice (trois lettres violettes, brouillon) est en grosse imprimerie, choix de Jérémie : `ECRITURE_DE_BERENICE` et `ENCRE_DE_BERENICE` (`gardiens.ts`).
 
+
 ## Le mystère : petits objets et gestes (lot ED3, 24/12)
 
 L'album du Capitaine, la tarte et le carnet de Rosalie, et six gestes. Rien n'est encore branché dans le jeu. Deux bancs d'essai :
@@ -5111,6 +5112,20 @@ L'album du Capitaine, la tarte et le carnet de Rosalie, et six gestes. Rien n'es
 - Cotes pour écrire assise (Mamie) : assise 0,108 m, table 0,32 m, bord à 0,19 m d'elle, feuille à 0,30 m.
 - Robot (1 min) : `CHROMIUM=… node outils/jouer-mystere-objets.cjs`. Il lit l'album et le carnet dans leurs trois longueurs, et mesure de combien les mains manquent leur but (8 mm au plus).
 - *Limites* : les mains et les meubles ne sont pas passés au contrôle des traversées ; Barnabé pousse d'une seule main (l'autre bras ne fait pas le tour de son ventre).
+
+## Les visites de l'enquête, et toucher un mot sur la page (lot JE2, 24/12)
+
+Tableaux 4 et 5 du mystère, joués par la page du village : `tournee.html#enquete` (`src/visites-enquete.ts`). Rosalie tient sa table dehors (`scene/visites.decor.json`), le Capitaine ouvre son album au bout du quai.
+
+- **Toucher un mot** (`src/toucher-mot.ts`) : `plaque` et `ecrire`, sur plusieurs lignes, notent où est chaque mot (`userData.mots`) ; `motSous(rayon, plaque)` rend celui qu'on touche, `souligner` le marque un instant, bon ou pas. TOUS les mots se touchent pareil. Un mot que le défi ne connaît pas (`issueDuMot` rend null) fait seulement redire la consigne : ce n'est ni une erreur, ni une aide.
+- **La bulle dans la marge** : pendant qu'une page se lit (`body.lit-une-page`), la bulle va à droite de la page. Au milieu, elle couvrait la première ligne.
+- **S'approcher d'un tout petit objet** : `orbit.minDistance` arrête la caméra avant la page (le carnet restait à 19 points au lieu de 49). La baisser le temps de la lecture, puis la remettre, comme `Comparer`.
+- **Comparer dehors** : `new Comparer(cam, places, bordsDePage, 0.8, 0)`. Le dernier nombre éteint sa lampe : avec le soleil, les feuilles sortaient toutes blanches. Les places peuvent être deux `Rectangle` calculés, sans étiquettes sur un meuble.
+- **Le passage de main avec la poste** : entrer à la poste garde le point (Plume à la poste) puis `signalerFin({ vers: 'poste' })` ; la page de la poste rend `{ vers: 'village' }`, l'état sur la place. `jouer.ts` reste à écrire à la réunion. Où l'on va pendant l'enquête : `EN_VILLE` (src/tournee.ts) ; un autre chemin répond « Plus tard ! ».
+- **Un jeu annexe qui sert l'histoire** passe par un petit moment du moteur que la page joue (`la-clochette-de-l-album`), jamais par un fait écrit à la main : le vérificateur le refuse, et il a raison.
+- Buts ajoutés : MB25, MB26 (ce qu'il reste à voir) et MB27 (sur le quai).
+- Robot : `node outils/jouer-visites.cjs rosalie|capitaine|poste --pixel7 [--version P1|P3|P5]`, une minute chacun.
+- *Limites* : le soir (Rosalie sur la place) et le poème de Pépin sont à JE5 ; aucun but de l'horloge ici.
 
 ## La foule (24/12, essai de charge de la fête, lot FT)
 
@@ -5221,6 +5236,7 @@ vue large du banc tout le monde est en modèle léger (la règle en permet deux 
 - *Propre au banc* : le pré, l'estrade en caisses. Le vrai sommet est le lot FD1.
 - *Pas fait* : danser à deux, boire, caler la danse sur l'air de Pépin (lot JF4) ; assis, on danse du buste et des bras seulement ; pas
   essayé sur un vrai téléphone.
+
 
 ## Les petits objets de l'horloge : une montre dans la main, une manivelle, une clé (lot HD2, 24/12)
 Objets `horloge_*` (tous dans `atelier/objets/_horloge.py`) : `roue_huit`, `roue_dix`, `roue_douze` (écureuils), `roue_neuve`,
@@ -5424,3 +5440,45 @@ l'alpage, la sortie `montagne.sentier` ne s'ouvre que quand le moteur le dit, le
 - *Ce qui a coûté* : les plans rapprochés dans une foule. Un invité léger au premier plan dépasse vite le tiers de l'image : placer la
   caméra ENTRE les invités et ceux qui parlent, pas derrière les invités.
 - *Reste* : la cadence sur un vrai téléphone (`#fps`), les voix des deux répliques de `fete-sommet.textes.ts` et celles de la fiche.
+
+## Le chapitre de l'horloge, jouable (lot JH1)
+
+`PAGES=horloge,horloge-gare npx vite build` puis `node outils/jouer-horloge.cjs [--erreur] [--doigt --taille 915x412] [--moment apres-midi]`.
+
+- **`horloge.html` tient le moteur**, `horloge-gare.html` montre la rue, la gare et la tour (un seul monde). Ce que la page du moteur a de commun avec la nuit et la montée est dans `src/page-moteur.ts` (écran noir, bulle, voix, récit, boutons, relances) : la prochaine page de chapitre part de là. `nuit.ts` et `montagne.ts` gardent leur copie tant qu'on n'y touche pas.
+- **Ajouter un tableau** : un fichier qui rend un `Tableaux` (`src/horloge-monde.ts`) : ce qui se touche porte le nom de l'ANCRE du moment ; `temps` se trouve par le début du texte, `lire` par le défi, `gestes` par l'ancre. Un geste rend une issue, une valeur (« 09:00 ») ou l'élément d'un ordre : `horloge.ts` demande au moteur. Aucune page ne juge.
+- **Relances** : jamais écrites dans une page, `butDeLHorloge` les donne. Une relance pendant un geste redit la dernière consigne.
+- **Enchaîner** : quand le tableau suivant est au même endroit (la montre choisie, puis le cadran d'à côté), `ENCHAINER` le lance sans revenir au plan large. Sinon l'enfant retombe sur la place sans savoir quoi toucher.
+- **Comparer deux objets** (deuxième usage de `comparer.ts`) : `entiere: true` met la chose entière sous la loupe, pas son premier écrit ; `poser(x, cote)` donne une place fixe à chacune, quel que soit l'ordre où l'enfant les prend ; on peut en reprendre une seule (`reprendre`) et garder l'autre sous les yeux pour la suite.
+- **Tenir un objet dans un lieu piloté** : `OptionsLieu.apres`, appelé après les corps ; avant eux, `vivre` remettrait les bras.
+- **Coût** : les cadrages. Une vue se règle sur les photos du robot, ordinateur et téléphone côte à côte.
+
+## Trouver la roue de l'horloge (lot JH2)
+
+`PAGES=horloge,horloge-gare,horloge-riviere npx vite build`, puis `node outils/jouer-horloge.cjs --facon augustin|ecureuils|commande|boulon [--erreur] [--taille 915x412]` (Boulon : `HEROS=boulon`, et `apercus/prologue/mascottes` copié dans `dist-lien/`). Dans l'adresse : `#depuis=roue` (l'heure vraie est trouvée), `#de=dino` (Augustin peut donner sa roue), `#de=owl` (il ne peut pas).
+
+- **Où** : la tour, le guichet, le train et les colis dans `src/horloge-roue.ts` (page de la gare) ; le moulin et la berge dans `horloge-riviere.html` (`src/horloge-riviere.ts`), qui reçoit `etatDeLaRiviere` et non l'état du moteur : la rivière est celle que l'enfant a laissée au chapitre du pont.
+- **Pour JH3** : `OBJET_DE_LA_ROUE[horloge.roue]` donne l'objet à poser sur l'axe. La page s'arrête à `la-roue-dans-la-tour` (`fini`, horloge.ts) ; `mecanisme` est déjà une chose à toucher.
+- **L'établi des écureuils** (`berge_etabli`) : trois accroches pour les roues, une petite machine à essayer. L'erreur se voit (la roue coince, ou saute) avant d'être dite ; rien ne juge avant l'essai.
+- **Trois choses pareilles à distinguer en lisant** : même forme, même taille, même papier (`_gare.py`, `dans_un_colis`) ; la bonne n'est jamais la première ; ce qu'il y a dedans ne dépasse qu'après le choix.
+- **Payer sans être corrigé par le panneau** : `composerSomme({ poser, sansArreter, nomBourse })` rend la somme posée, le moteur juge ; la bourse porte un nom, ce ne sont pas les gemmes de l'enfant.
+- **Un écrit tenu en main** (`L.lire(null, …)`) se lisait sur ordinateur et pas sur téléphone : la règle « petit écran, on lit sur l'objet » cachait le texte alors qu'il n'y a pas d'objet. Classe `en-main` (gestes-pont.css). Le mot de Gisèle, à l'alpage, avait le même défaut.
+- **`scene.cesser`** est maintenant rendu par tous les lieux pilotés : sans lui, un bouton écrit choisi laissait les flèches ouvertes pendant la suite.
+- **Une sortie hors de l'image ne guide personne** : le robot échoue si ce qu'il doit toucher n'est pas à l'écran. Le plan large du moulin a été reculé pour cela.
+- **Train de 4 heures** : il entre en gare tout seul dès que c'est l'heure ; avant, un bouton écrit fait passer le temps.
+- **Coût** : les cadrages, encore. Le robot en 30 secondes par façon (`#depuis=roue`) a valu mieux que des photos posées à la main.
+
+
+## La nuit de guet (lot JE3, tableau 6 de « Qui écrit en violet ? »)
+
+`guet.html`, `src/guet.ts` ; boutons des cachettes : `src/guet.textes.ts` ; toutes les autres phrases viennent de `mystere.ts`. Aperçu : `PAGE=guet npx vite build`.
+Dans l'adresse : `#version=P3`, `clochette=0` (l'enfant n'a pas fait les grottes), `muet`, `vite`, `sans-relance`.
+
+- **Ce qu'elle joue** : `se-cacher`, `eteindre-la-lampe`, `la-patte-violette`, `lire-la-troisieme-lettre`, `apres-le-guet`, puis elle signale sa fin. Le matin (`le-matin-du-nom`) est à la page de la poste (JE1).
+- **Trois cachettes, un choix libre** : bouton écrit et rond doré du même nom, toutes justes. Les trois se règlent par `PosteEnquete.cacher` (hauteur prise sur les yeux) ; la page n'ajoute que le bond pour y entrer et en sortir.
+- **La nuit s'éclaire** : la pénombre commune suffit pour le décor, pas pour l'histoire. Un pinceau de lune sur la planche montre la patte ; une lueur froide au milieu de la pièce rend les visages. Les deux montent quand la lampe s'éteint.
+- **La lettre se lit au téléphone** : `gestes-pont.css` cache le texte d'écran sous 500 px de haut, et la feuille au sol reste trop petite. La page remet le texte, à 30 points, encre violette. `surLaFeuille` (`src/lire.ts`) : l'encre seule sur une feuille déjà teintée, sans rectangle crème.
+- **Filmer une action au sol** : la caméra devant, basse, dans l'axe de la pièce ; on voit d'un coup le trou, la patte et Barnabé qui ronfle. De côté, la planche ouverte se présentait par la tranche et semblait disparaître.
+- **Robot pas à pas** : `node outils/jouer-guet.cjs [dossier] --cachette sac|comptoir|porte [--image] [--pixel7] [--version P3] [--sans-clochette]`. La page se fige (`window.guet.figer()`) et le robot avance son temps (`avancer(s)`), une image dessinée par pas : une minute au lieu de plus de deux. À reprendre pour les prochains robots.
+- **Reste pour la réunion du chapitre** : ajouter `guet` à `jouer.ts` (page, lieu, image d'attente) et à `outils/lien.cjs`, la reprise d'une vraie partie enchaînée, les 25 gemmes de la fin de journée, les voix (après l'avis de Jérémie sur les phrases).
+- **Propre à la scène** : les « Z », le bond, la lune. Rien n'en a été rendu commun : aucun autre tableau n'en a besoin.

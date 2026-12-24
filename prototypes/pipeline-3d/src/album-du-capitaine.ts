@@ -29,6 +29,8 @@ export class AlbumDuCapitaine {
   constructor(private readonly renderer: WebGLRenderer, readonly livre: Objet, readonly ferme: Objet) { this.ouvrir(false) }
 
   get ouvert(): boolean { return this.livre.racine.visible }
+  /** La page de droite, écrite (ses mots se touchent : src/toucher-mot.ts). */
+  get page(): Mesh | undefined { return this.plaques.get('texte') }
 
   ouvrir(oui: boolean): void {
     this.livre.racine.visible = oui

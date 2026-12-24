@@ -18,6 +18,7 @@ const PAGES = [
   'montagne', 'montagne-halte', 'montagne-foret', 'montagne-alpage', 'montagne-observatoire', 'montagne-luge',
   'preparatifs', 'preparatifs-poste', 'preparatifs-place',
   'grottes-jeu', 'bateau', 'heure-du-bain',
+  'guet', 'horloge', 'horloge-gare', 'horloge-riviere',
   'sentier-jeu', 'fete-sommet',
   'vestiaire',
 ]
