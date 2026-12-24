@@ -2151,7 +2151,7 @@ faire un tour sur elle-même : ne pas le jouer si elle est déjà à sa place.
 ### Relances au grenier et morceau tenu lisible (22/12)
 - `attendreToucherRelance(touchables, relances)` (pont.ts) : tant que rien n'est touché, chaque relance est dite après son délai de silence ; tout toucher (une farce comprise) remet le compte à zéro ; jamais sur une parole ; rien qui brille. Premier usage : grenier (Lola puis Plume avant de ramasser, Lola quand un morceau est tenu). À rendre commun (navigation.ts) le jour où un deuxième tableau en a besoin.
 - Un objet tenu dont on doit lire le mot se tourne vers la caméra, un peu devant les ailes (sinon l'aile le cache selon l'angle).
-- Récompense `plan-recolle` (5 gemmes, 1 coffre), avant ou après une voie.
+- Récompense `plan-recolle` (10 gemmes, 1 coffre), avant ou après une voie.
 ### Corrections de la tournée : boulangerie, banc du capitaine, passage du bout du quai (22/12)
 - Retours de Jérémie (captures) : Plume à moitié dans la vitrine de la boulangerie ; le capitaine traversé par l'assise et le dossier de son banc ; passage du quai vers le bout du quai encombré, Plume traversait tout, endroit à toucher peu clair.
 - *Faiblesse de la chaîne, corrigée à sa source* : `allerVers` (tournee.ts) visait le centre de l'objet touché ; pour une façade, ce centre est dans la maison. Désormais, une place `plume` déclarée par l'atelier sur l'objet (boulangerie.py : devant la fenêtre de la cuisine) dit où Plume se tient et vers où elle regarde (`ObjetLieu.places`, navigation.ts). À déclarer sur tout objet de façade qu'on touche.
@@ -5567,7 +5567,7 @@ Mêmes page et robot que le sommet : `fete-sommet.html#etoile` commence à l'heu
 
 Même construction et même robot que la roue (dans l'adresse, `#depuis=tour` : Plume rapporte la roue ; `&de=dino` celle d'Augustin, `&de=owl` celle en bois) ; il va maintenant jusqu'à la lettre d'Anatole (`--roue` : il s'arrête avant). `--erreur` fait aussi les gestes dans le désordre et deux heures fausses.
 
-- **Où** : `src/horloge-sonne.ts` (tour, puis gare), objets dans `scene/horloge-sonne.decor.json` ; Rosalie et son pain dans `src/horloge-heure.ts`. `src/horloge.ts` va au bout du chapitre et appelle `fini()` ; les 30 gemmes et la fin de journée sont pour RH.
+- **Où** : `src/horloge-sonne.ts` (tour, puis gare), objets dans `scene/horloge-sonne.decor.json` ; Rosalie et son pain dans `src/horloge-heure.ts`. `src/horloge.ts` va au bout du chapitre et appelle `fini()` ; les 60 gemmes et la fin de journée sont pour RH.
 - **Devenu commun** : `Mouvements` et `mettreALHeure` (cadran à régler, avec « Revoir la montre »), aux deux endroits où l'on met une heure ; `arrive()` d'un tableau, appelé quand Plume est arrivée (un cadrage posé avant est effacé par l'arrivée).
 - **L'état de l'horloge ailleurs** : `src/horloge-partout.ts` lit les souvenirs (avant la tempête : juste ; après : arrêtée ; réparée : juste, ou en retard avec la roue de bois). La rue et le quai du petit train règlent leurs aiguilles avec ; réparée, elle sonne une fois par demi-journée en arrivant dans la rue ou sur la place. Aujourd'hui la vue de départ de la rue tourne le dos à la tour : on l'y entend, on ne la voit pas.
 - **Le désordre ne punit pas** : un geste trop tôt fait bouger la pièce un peu, puis on relit la notice. La notice reste lisible à tout moment et rien ne montre le geste suivant.
@@ -5580,7 +5580,7 @@ Même construction et même robot que la roue (dans l'adresse, `#depuis=tour` : 
 ## Le chapitre de l'horloge réuni à l'histoire (lot RH, 24/12)
 
 - **La partie fabriquée suit la rivière de l'enfant** : enchaînée, `horloge.html` part de la partie-type de SA voie (`partieDeLaVoie`, `src/horloge-partie.ts`). `souvenirs.reposer` ne rend que les faits ; ce qui se mesure en nuits (« le barrage est fermé depuis une nuit », la roue de rechange d'Augustin) vient de la partie-type. Avant, elle était prise d'après la mascotte : Augustin offrait sa roue à qui avait réparé le pont. Toute page de chapitre a la même question à se poser.
-- **Fin de journée** : `finDeJournee({ jour: 'horloge' })`, 30 gemmes. Une journée qui ne met rien de neuf dans le carnet de la fête ne l'ouvre plus.
+- **Fin de journée** : `finDeJournee({ jour: 'horloge' })`, 60 gemmes. Une journée qui ne met rien de neuf dans le carnet de la fête ne l'ouvre plus.
 - **Images** : `src/attente/gare.webp` (l'attente) et `fin-horloge.webp`. Une image de fin de journée se cadre avec son sujet à droite : le coffre cache le milieu.
 - **Voies de relecture** : `horlogeMoulin`, `Berge`, `Train`, `Boulon` s'arrêtent avec la roue (`--roue`) ; `horlogeSonne` et `horlogeSonneBois` jouent la fin.
 - **Bilan du chapitre**. Généralisé : `page-moteur.ts`, `comparer.ts`, `Mouvements`, les buts dits par le moteur. Propre à la scène : montres, roues, manivelle. Le plus coûteux : les cadrages au téléphone. Méthode : à la réunion, jouer la page AVEC les choix d'une autre partie que celle de l'essai ; c'est là que la faute d'Augustin s'est vue.
@@ -5593,7 +5593,7 @@ La poste (`poste-mystere.html`) est le centre : on en part et on y revient. La t
 - **Une page qui reçoit une partie joue d'abord le moment en cours** (`if (etat.enCours) await derouler()`). Sans cela, la forêt ne laissait plus toucher le tronc : la flûte n'avait pas été entendue.
 - **Un même lieu, une seule page.** La poste du retour (Margot, le secret) avait sa propre page ; ses vues et ses gestes sont passés dans `src/poste-mystere.ts`.
 - **L'horloge n'interrompt pas l'enquête** : `enqueteQuittee` garde la partie, y compris si l'on ferme la page. Au retour, seuls les faits `horloge.*` sont relus.
-- **Fin** : quand le secret est gardé et le poème donné, `finDeJournee({ jour: 'enquete' })` (25 gemmes, la tarte et Pépin au carnet), puis « Préparer la fête ».
+- **Fin** : quand le secret est gardé et le poème donné, `finDeJournee({ jour: 'enquete' })` (50 gemmes, la tarte et Pépin au carnet), puis « Préparer la fête ».
 - **Robots** : `node outils/jouer-mystere.cjs <lien> [--seulement debut,nuit,secret,flute,horloge]`, de 1 à 4 min chacun, depuis `jouer.html` ; `outils/jouer-reprise.cjs --seulement mystere`, huit endroits où reprendre.
 - **Impasses trouvées en jouant la chaîne**, invisibles page par page : le trou caché par la vue du tableau, le tunnel à contresens au deuxième passage, la forêt sans le poème.
 - **Propre à la scène** : les vues du trou, de l'oreille et de la fenêtre.
