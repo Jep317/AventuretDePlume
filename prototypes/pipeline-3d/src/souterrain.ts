@@ -6,6 +6,7 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import { DirectionalLight } from 'three'
 import { Camera } from './camera'
 import { ajouter, lire, placer } from './decor'
+import { GARDIENS } from '../../../src/adventure/histoire/gardiens'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { le_long } from './grottes-relief'
@@ -46,7 +47,7 @@ const M = (id: string): Objet => { const o = T.meubles.get(id); if (!o) throw ne
 const plume = T.persos.get('plume')!, mamie = T.persos.get('berenice')!
 const tunnel = monterTunnel(R, M, plume.racine), terrier = monterTerrier(R, M, D_TERRIER)
 R.monde.add(tunnel.groupe, terrier.groupe)
-// Texte PROPOSÉ (chapitre 1, « Brouillon de Mamie ») : dans le jeu il viendra des fiches (défi brouillon-de-mamie).
+// Texte accepté par Jérémie (chapitre 1, « Brouillon de Mamie ») : dans le jeu il viendra des fiches (défi brouillon-de-mamie).
 terrier.brouillon('Viens à Mirabou. On a besoin de toi.')
 const cam = new Camera(R)
 
@@ -66,9 +67,9 @@ const VUES: Record<Lieu, Record<string, { nom: string; vue: number[]; quoi: stri
   terrier: {
     large: { nom: 'Le lieu', vue: LIEU_TERRIER.vue, quoi: LIEU_TERRIER.titre, fov: LIEU_TERRIER.fov },
     table: { nom: 'La table', vue: [0.03, 1.12, 0.66, 0.07, 0.32, -0.4], quoi: "Les grandes feuilles, la plume d'oie et l'encre de mûre", fov: 42 },
-    brouillon: { nom: 'Le brouillon', vue: [0.02, 0.86, -0.08, 0, 0.33, -0.21], quoi: 'Le brouillon, lu de près (texte proposé)', fov: 42 },
+    brouillon: { nom: 'Le brouillon', vue: [0.02, 0.86, -0.08, 0, 0.33, -0.21], quoi: 'Le brouillon, lu de près', fov: 42 },
     etagere: { nom: "L'étagère", vue: [-0.25, 1.0, -0.35, -0.44, 0.66, -1.86], quoi: 'La vieille lanterne et la clochette des gardiens, les bocaux de mûres', fov: 48 },
-    portraits: { nom: 'Les portraits', vue: [0.35, 1.2, -0.75, 0.62, 1.16, -1.8], quoi: 'Basile et Olga, les deux premiers gardiens (noms proposés)', fov: 48 },
+    portraits: { nom: 'Les portraits', vue: [0.35, 1.2, -0.75, 0.62, 1.16, -1.8], quoi: `${GARDIENS[0].nom} et ${GARDIENS[1].nom}, les deux premiers gardiens`, fov: 48 },
     porte: { nom: 'La porte', vue: [-0.3, 0.95, 0.75, -2.1, 0.62, -0.95], quoi: 'La vieille porte de bois : derrière, la galerie des grottes', fov: 48 },
     tunnel: { nom: 'Le tunnel', vue: [0.3, 1.0, 1.1, 2.05, 0.6, -0.9], quoi: 'Le départ du tunnel vers la poste', fov: 50 },
   },

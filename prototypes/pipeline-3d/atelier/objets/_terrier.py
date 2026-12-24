@@ -230,9 +230,9 @@ def _oeil(o, x, y, z, r=0.0105):
     o.forme(E(f'eclat{x}', None, V(x + r * 0.3, y + r * 0.45, z + r * 0.5), V(r * 0.3, r * 0.3, r * 0.2), couleur='#FFFFFF', maille=0.3))
 
 
-def portrait_basile():
-    """Basile, le premier gardien : un vieux blaireau à lunettes rondes, écharpe verte."""
-    o = _cadre('terrier_portrait_basile', 'Portrait de Basile')
+def portrait_blaireau():
+    """Le premier gardien (son nom : gardiens.ts) : un vieux blaireau à lunettes rondes, écharpe verte."""
+    o = _cadre('terrier_portrait_blaireau', 'Portrait du premier gardien, le blaireau')
     K = o.couleurs(gris='#8C877E', blanc='#EFEAE0', noir='#3A3632', echarpe='#5C7A4A', or_='#C79A4A', nez='#2B2320', manteau='#6A4F37')
     o.forme(E('buste', None, V(0, -0.12, 0.012), V(0.1, 0.06, 0.02), couleur=K['manteau'], maille=0.6))
     o.forme(E('echarpe', None, V(0, -0.075, 0.022), V(0.066, 0.022, 0.02), couleur=K['echarpe'], maille=0.6))
