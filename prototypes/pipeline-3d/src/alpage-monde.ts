@@ -140,7 +140,7 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
   planter(M('modele.bouleau').racine, semer(6, -16, 18, -2, 16, (x, z) => libre(x, z, 1.0) && !devant(x, z) && Math.hypot(x, z) > 7 && !(x > 4 && z < 2), 32), 0.9, 1.2)
   groupe.add(bosquet(semer(900, -400, 400, -400, 300, (x, z) => { const y = hauteur(x, z); return y > MER_Y + 4 && y < 30 && Math.hypot(x, z) > 40 }, 13).map(([x, z], i) => [x, z, 1.8 + (i % 7) * 0.3]), dessine, hexton('sapin', 1.6)))
   // au plus près de la ferme : des buissons, des fougères au pied des murs, des fleurs, une souche
-  planter(M('modele.buisson').racine, [[-9.4, -2.6], [-9.0, 0.4], [1.0, -4.8], [-0.4, 3.2], [10.6, -2.6]], 0.7, 1.0)
+  planter(M('modele.buisson').racine, [[-9.4, -2.6], [-9.0, 0.4], [1.0, -4.8], [-0.4, 3.2], [10.6, -1.1]], 0.7, 1.0)
   planter(M('modele.fougere').racine, [[-6.6, -3.0], [-9.3, -1.4], [2.6, -2.6], [11.0, -4.2], [-1.2, -4.6]], 0.8, 1.1)
   planter(M('modele.fleurs').racine, semer(28, -12, 16, -16, 12, (x, z) => libre(x, z) && !devant(x, z) && hauteur(x, z) < 4, 31), 0.8, 1.2)
   planter(M('modele.fleurs').racine, [[-8.0, 1.8], [0.4, -3.8], [3.0, 2.4]], 0.7, 0.9)
