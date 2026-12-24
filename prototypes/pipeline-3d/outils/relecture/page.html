@@ -419,15 +419,15 @@ function vueCollisions() {
   } })
   const compte = () => { puces.forEach((b, i) => { b.textContent = `${FILTRES[i][1]} (${nb(FILTRES[i][0])})` }); const n = l.filter((x) => rangee(x) === 'corriger' && !tris[x.id].envoyee).length; envoi.hidden = !n; envoi.textContent = n > 1 ? `Faire corriger les ${n}` : 'Faire corriger celle-là' }
   compte()
-  const vus = D.cases.filter((c) => D.collisions.vus[c.id]), jamais = D.cases.filter((c) => !D.collisions.vus[c.id] && c.vues.length), nettes = vus.filter((c) => !collisionsDe(c).length)
+  const vus = D.cases.filter((c) => D.collisions.vus[c.id]), jamais = D.cases.filter((c) => !D.collisions.vus[c.id] && c.vues.length && !c.heros), attendent = D.cases.filter((c) => !D.collisions.vus[c.id] && c.heros), nettes = vus.filter((c) => !collisionsDe(c).length)
   const titres = (t, cs) => (cs.length ? el('details', { style: 'margin-top:18px' }, el('summary', { style: 'min-height:44px;font-weight:700;cursor:pointer' }, `${t} (${cs.length})`), el('div', { className: 'liens' }, cs.map((c) => el('a', { href: lien(c.id) }, c.titre)))) : null)
   const montrees = l.filter((x) => rangee(x) === filtre), finies = parties.filter((x) => tris[x.id]?.choix === 'corriger')
-  return [onglets('collisions'), el('p', { className: 'note' }, `Un personnage entre dans une chose ou dans quelqu’un, et cela se voit. ${vus.length} tableaux contrôlés sur ${vus.length + jamais.length}. Rien n’est corrigé avant ton choix.`),
+  return [onglets('collisions'), el('p', { className: 'note' }, `Un personnage entre dans une chose ou dans quelqu’un, et cela se voit. ${vus.length} tableaux contrôlés sur ${vus.length + jamais.length}, avec Plume. Rien n’est corrigé avant ton choix.`),
     el('div', { className: 'puces', style: 'margin-top:12px' }, puces), el('div', { className: 'actions', style: 'margin-top:12px' }, envoi), etat,
     montrees.length ? null : el('p', { style: 'margin:18px 0' }, filtre === 'trier' ? '✓ Tout est trié.' : 'Aucune pour l’instant.'),
     ...D.cases.map((c) => { const la = montrees.filter((x) => x.c === c.id); return la.length ? el('section', { className: 'bloc', style: 'scroll-margin-top:80px' }, el('h3', {}, el('a', { href: lien(c.id), style: 'color:inherit' }, c.titre), el('small', {}, `${controle(c)}, ${la.length > 1 ? la.length + ' collisions' : 'une collision'}`)), la.map((x) => carte(x, c, compte))) : null }).filter(Boolean),
     ...(filtre === 'corriger' && finies.length ? [el('section', { className: 'bloc' }, el('h3', {}, 'Corrigées : plus vues au dernier contrôle'), finies.map((x) => el('p', { className: 'note' }, '✓ ' + x.n)))] : []),
-    titres('Tableaux contrôlés, sans collision', nettes), titres('Tableaux pas encore contrôlés', jamais)].filter(Boolean)
+    titres('Tableaux contrôlés, sans collision', nettes), titres('Tableaux pas encore contrôlés', jamais), titres('Passages des autres mascottes, après ton accord', attendent)].filter(Boolean)
 }
 
 // ─── Un tableau ───

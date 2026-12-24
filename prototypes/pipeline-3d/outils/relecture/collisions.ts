@@ -91,6 +91,7 @@ export function collisions(dossier: string, voies: string[][], o: Outils): Recor
   const pris = new Set<string>(), rang = new Map(CASES.map((c, i) => [c.id, i])), liste: Record<string, unknown>[] = []
   for (const { cle, l } of groupes) {
     const pire = l[0], [lieu] = cle.split('|')
+    if (CACHETTE(pire.qui, pire.dans)) continue
     const cases = [...new Set(l.map((b) => caseDe(b.voie, b.etat)).filter((c): c is string => !!c))].sort((a, b) => rang.get(a)! - rang.get(b)!)
     if (!cases.length) { sansCase.add(`${pire.etat.page} ${pire.etat.lieu} ${pire.etat.etape}`); continue }
     const dit = pire.genre === 'perso' ? o.nom(pire.dans) : chose(pire.dans, o.lisible)
@@ -123,5 +124,7 @@ function chose(id: string, lisible: (x: string) => string): string {
   if (facade) return `façade (${lisible(facade[1]).toLowerCase()})`
   return CHOSES[net] ?? lisible(net.replace(/^(quai|rue|place|port|village|scene|decor)[_.-](?=.)/, '').replace(/[_.-]?\d+$/, '')).toLowerCase()
 }
+/** Voulu, et rien ne s'en voit : le dedans d'une cachette (Jérémie, 24/12 : « collision intérieure pas grave »). */
+const CACHETTE = (qui: string, dans: string) => qui === 'plume' && dans === 'grand_sac'
 /** Ce qui vole ou flotte autour des gens : le frôler n'est pas une collision. */
 const LEGER = /^(papillon|libellule|luciole|feuille|bulle|flocon|plume-au-vent)/
