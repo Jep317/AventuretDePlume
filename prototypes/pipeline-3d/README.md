@@ -4462,6 +4462,31 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   (`souhaits-place.ts`, `jambe`) : la cheville se calcule depuis la hanche (cuisse à plat devant, mollet qui pend en avant), jamais
   depuis le pied au repos, sinon les petits corps ronds ont l'air debout ; les mains se posent après `vivre` (`tenir`).
 
+### La gazette de Margot et l'album du Capitaine (lot JA9, 24/12) : jeux annexes 5 et 17
+
+- **Ce que c'est.** Sur la place, Margot attend un reporter, posée sur la fontaine : l'enfant regarde une image du village et
+  choisit un titre parmi trois (le vrai, celui de Margot, qui exagère, un faux tout proche). Tous s'impriment ; le lendemain
+  on félicite Plume, ou le village arrive une casserole sur la tête et l'on imprime un rectificatif. Le journal reste au
+  panneau, et se relit. Au bout du quai, les vieilles photos du Capitaine ont perdu leur légende : trois à lire, une à coller.
+- **Où.** `src/reporter.ts` + `reporter.textes.ts` + `reporter-place.ts` (casseroles, une du panneau) ;
+  `src/photos-capitaine.ts` + `photos-capitaine.textes.ts`, dans l'album de l'histoire (`album-du-capitaine.ts`,
+  `montrerPhoto`). Les noms des gardiens viennent de `gardiens.ts` seulement.
+- **Un jeu qui attend l'histoire.** `apres` dans le catalogue (`annexes.ts`) : une clé d'`annexes.voir`. Tant qu'elle n'est pas
+  vue, le jeu ne se propose pas, l'album de timbres dit « bientôt », et ici l'objet n'est pas posé. L'album du Capitaine attend
+  `PAGE_DES_GARDIENS_LUE` : le lot JE2 l'écrit en montrant la page des gardiens. `#annexe=album-capitaine` l'ouvre à l'essai.
+  Pour le mystère : `clochetteLue()` (photos-capitaine.ts) dit si la légende de la clochette a été lue.
+- **Une image et des textes à lire.** `choisirCarte({ image, ecartees, note })` : l'image à gauche, les textes à droite, 28
+  points au téléphone couché ; debout, l'image passe au-dessus. Le panneau ne juge rien : c'est le jeu.
+- **Refaire les images.** `PAGE=photos-capitaine npx vite build && node outils/photos-capitaine.cjs [id…]` (un petit studio :
+  vrais modèles, et deux silhouettes simples pour les gardiens disparus, passées en brun) ;
+  `PAGE=tournee npx vite build && node outils/photos-gazette.cjs [id…]` (prises dans la vraie page, sans la mascotte).
+- **Vérifier.** `node outils/jouer-gazette.cjs vrai|margot|faux|album|suite [--pixel7]` ; `src/annexes-ja9.test.ts`.
+- **Leçons.** (1) Laisser choisir la bêtise, et la jouer : un mauvais titre n'est pas refusé, il a une suite drôle, puis on le
+  corrige en relisant. (2) Un titre faux doit différer du vrai par un mot de la fin, sinon il s'écarte sans lire. (3) Un acteur
+  de passage qui s'installe (Margot) regarde trop : Plume ne la fixe que lorsqu'elle parle (`perchee`).
+- **Bilan.** Devenu commun : l'image à côté des cartes, `apres`, `accrocher` et `dessusDeTete` (poser une chose sur une tête).
+  Propre à la scène : les casseroles, le studio des photos. Le plus coûteux : les dix images.
+
 ## L'île vue du dessus, à survoler (22/12) : contrôler que les décors se raccordent
 
 Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa vraie place et à sa vraie taille sur l'île de `ile-plan.ts`.
@@ -4863,15 +4888,6 @@ Accord de Jérémie : « Ondine conduit » ou « Perle conduit » change quelque
 - *Essayer* : `bateau.html#abord` commence à la marée haute ; `nuit.html#matin&conduit=perle`. Robots : `jouer-bateau.cjs
   --conduit`, `jouer-nuit.cjs --conduit`, `jouer-suite.cjs`.
 
-## Porter, d'un bon pas (23/12)
-Jérémie, au radeau : « Animation super lente ». Un tronc prenait 19 à 22 s, quatre fois de suite : des sauts de 13 cm et d'une seconde.
-- **À la source, pas dans la page** : `src/porter.ts` règle son allure (`CHARGE`, `SAUT`, `MARCHE`, `RYTHME`, `DEMI_TOUR`). Un tronc : 7 à 8 s ;
-  une planche du pont d'essai : 5 s. Le « 1,6 fois plus vite » de la page du pont est retiré.
-- Chargés aussi, seuls les petits oiseaux sautillent ; les autres marchent (`marcher`), et l'objet suit leur bassin (sinon le menton entre dedans).
-- Le chemin est une courbe lue sans mémoire (`Trajet`) : on se tourne peu à peu, sans à-coup aux points de passage.
-- Encore accroupi, on ne marche pas (les genoux entrent dans le ventre) : un saut à ras de terre.
-- Banc : `scene/porter-tronc.json` (Pistache). Il n'est pas « propre », ni avant ni après : en prenant un objet posé par terre, les mains
-  restent courtes et la tête touche le tronc un court instant. À reprendre à part, comme `porter-planche`.
 ## L'eau qui se comprend (24/12)
 Jérémie, à l'abreuvoir de l'alpage : « On dirait que la prise d'eau est en hauteur. Et c'est quoi ? » La rigole restait à niveau, donc
 commençait au-dessus du ruisseau, et le bac était un tronc plein avec une bande d'eau dessus, vu par le petit bout.
@@ -4931,15 +4947,6 @@ Jérémie : « pour aller à l'alpage il traverse le bloc de rocher et traverse 
 - **Une chose loin de l'attente a son chemin** : `par` d'une `Chose` (lieu-pilote.ts) ; on en revient de même. Sans lui, on va tout droit
   (vers Chevrette, elle passait à travers le muret de l'enclos).
 - **Essai** : `src/chemins-eau.test.ts` refuse un chemin de la montée qui met les pieds dans l'eau. Lieu nouveau avec un ruisseau : une ligne dans `LIEUX`.
-## L'eau qui se comprend (24/12)
-Jérémie, à l'abreuvoir de l'alpage : « On dirait que la prise d'eau est en hauteur. Et c'est quoi ? » La rigole restait à niveau, donc
-commençait au-dessus du ruisseau, et le bac était un tronc plein avec une bande d'eau dessus, vu par le petit bout.
-- **On suit l'eau** : le ruisseau continue à côté ; une planche entre deux pierres le retient ; la rigole y puise à la hauteur de l'eau et
-  DESCEND ; le trop-plein retourne au ruisseau. Une prise d'eau ne se fait jamais plus haute que l'eau qu'elle prend.
-- **Un contenant se montre par son long côté, vraiment creux** (quatre parois et un fond), l'eau presque à ras bord ; quelqu'un qui s'en
-  sert (la brebis) dit à quoi il sert mieux qu'un mot.
-- Les hauteurs de la prise sont dans `RETENUE` (`src/alpage-relief.ts`) et `PRISE` (`alpage_abreuvoir.py`) : à changer ensemble, avec la
-  pente du pré à cet endroit. *Piège* : deux tracés qui se suivent creusaient deux fois leur lit au raccord ; on prend le plus proche.
 ## Ce que la sacoche garde longtemps : dire d'où ça vient et à quoi ça sert (24/12, la pomme de Lucie)
 
 Jérémie, à l'alpage, devant une pomme sur un papier crème : « Je ne comprends pas d'où vient cette lettre et pourquoi ça montre
@@ -5029,6 +5036,32 @@ banc compare aussi des réveils, comme le fera l'horloge détraquée.
 - *Pas fait* : la voix (la page dit les phrases) ; les personnages ne s'effacent pas s'ils sont entre l'œil et le mur (`ChoixDePres` le
   fait : à mettre en commun si un tableau en a besoin).
 
+## Le moteur du chapitre de l'horloge (24/12, lot HM)
+
+`src/adventure/histoire/horloge.ts` : la place de la gare et la tour, six tableaux, sept défis (textes ACCEPTÉS), quatre
+façons d'avoir la roue. Rien ne change encore à l'écran : les tableaux JH1 à JH3 le branchent.
+
+- **Lieux et choses à toucher** : `village.gare` (`chef-de-gare`, `table-d-hector`, `cadran-d-essai`, `guichet`,
+  `colis-du-train`, `grande-horloge`), `village.tour-de-l-horloge` (`notice-de-l-horloge`, `mecanisme`, `vieille-roue`,
+  `grandes-aiguilles`), et `roues-en-bois` à la berge. L'état de chaque chose se lit par `visibleState`.
+- **Qui juge** : le cadran par `issueForValue` (« 09:00 », puis « 16:00 »), les trois gestes par `issueInOrder` (rang
+  `horloge.remontage`), les étiquettes par leur nom. Le guichet compte ses gemmes : `PRIX_DE_LA_ROUE` juste → `compte-juste`.
+- **Les façons ne se ferment pas** : le bouton choisi chez Hector (`horloge.facon`) sert seulement à redire le but. L'enfant
+  qui passe chez les écureuils en allant chez Augustin garde la roue trouvée. Seule la commande payée ferme les autres.
+- **Une consigne lue ici sert ailleurs** : la notice est recopiée dans la sacoche (`notice-recopiee`, qui rouvre le même
+  défi). Sans elle, il faudrait retenir « douze » de la tour à la berge : on jugerait la mémoire, pas la lecture.
+- **Le but suivant est dans les fiches** : `butDeLHorloge(h, etat, ctx)` rend la phrase à redire et le lieu où aller, à
+  chaque instant du chapitre (null : pas commencé ou fini). Une page n'écrit plus ses relances elle-même. Le test joue le
+  chapitre en suivant SEULEMENT ces buts (`horloge-joueur.ts`), avec chaque voie et chaque façon : s'il arrive au bout,
+  l'enfant guidé aussi. À reprendre pour tout chapitre où l'on circule librement.
+- **Le train de 4 heures est un repère** (comme la marée haute) : le jeu propose lui-même « Attendre le train de 4 heures ».
+- **Pour la fête** : `horloge.etat`, `horloge.roue`, `heure.vraie`, `fete.heure`, `horloge.laissee` ont `pourLaFete`.
+  Les préparatifs commencés sans horloge réparée écrivent `horloge.laissee` ; elle se répare encore après la fête, sans la
+  réponse d'Anatole.
+- **Pièges** : la berge est un lieu de la tranche 3, donc le moment des écureuils aussi. Un personnage n'est touchable
+  qu'à un lieu de sa fiche : à la gare, on touche `chef-de-gare`, pas `hector`. Une vieille partie n'a pas les faits
+  neufs dans `faits` : les lire par `factValue`, jamais directement.
+
 ## Le tunnel et le terrier de Mamie Bérénice (24/12, lot ED2 du mystère)
 
 Page d'essai `souterrain.html` (`src/souterrain.ts`), deux lieux, décor seulement. La page de jeu (lot JE4) reprend
@@ -5049,6 +5082,17 @@ Les gardiens (Victor, Olga, Bérénice) ne sont écrits qu'à un endroit : `src/
 - **Reste** : `galerie.lieu.json` n'a pas encore de sortie vers `grottes.terrier` (à ouvrir avec l'histoire, sinon l'enfant y va trop tôt),
   ni la poste vers le tunnel ; phrases de `chemins-dits.textes.ts` pour ces deux lieux.
 - *Ce qui a coûté* : raccorder la porte à la paroi irrégulière des grottes. *Mesures* : 5,1 Mo (2,5 gzip), 29 dessins au plus.
+
+## Le moteur du mystère « Qui écrit en violet ? » (24/12, lot EM) : ce que chaque page doit brancher
+Fiches : `src/adventure/histoire/mystere.ts` (rien n'est à récrire dans une page). Partie de départ : `partieDuMystere({ ...nuit, poeme }, etape)` et `partieDePepin(nuit)` de `src/mystere-partie.ts`, puis `souvenirs.reposer`. Étapes : soir, matin, indices, guet, nom, descente, secret.
+- **Une ancre, plusieurs moments** : l'identifiant dit lequel jouer. Loupe : `comparer.lettres-violettes`, `comparer.gisele`, `comparer.poeme` (le couple posé), au carnet `comparer.rosalie`. Panneau : le portrait touché cherche `deviner.<id>`, sinon `relire.<id>` (déjà écarté), sinon `pas-encore-de-nom` (avant le guet) ; après `deviner.berenice`, un papier glissé dessous joue `un-indice-pour-berenice` avec l'identifiant de l'indice pour issue. Tableau : `piste.<question>` au toucher, `au-tableau.<indice>` en glissant. Un couple ou un portrait qui n'a pas de moment n'a rien à dire : la page le rend, sans bruit d'erreur.
+- **Comparer** : issues `la-meme` et `pas-la-meme` (`pareil` et `different` du geste). L'issue d'aide ne porte que la première aide ; la page prend la suivante dans `COMPARER.aides`, d'après `waiting(...).aides`.
+- **Où joue quoi** : JE1 `trois-pistes`, `pousser-le-meuble` (trois touchers), les comparaisons, `guetter-ce-soir`, `le-matin-du-nom`, deviner, `enquete-ou-horloge` ; JE2 `chez-rosalie` puis `comparer.rosalie`, `la-page-des-gardiens` ; JE3 `se-cacher`, `eteindre-la-lampe`, `la-patte-violette`, `lire-la-troisieme-lettre`, `apres-le-guet` ; JE4 `dans-le-tunnel`, `chez-mamie-berenice`, `le-brouillon`, `le-secret-du-terrier`, `le-dire-a-barnabe`, `margot-veut-savoir`, `c-est-un-secret`, `et-celui-la` ; JE5 `la-flute-du-tronc`, `poser-le-poeme`, `poeme-de-pepin`, `pepin-confie-son-poeme`, `porter-le-poeme.<sans-nom|signe>`.
+- **Guider** : `BUTS_MYSTERE` (même forme que `BUTS_PROLOGUE`) : le premier dont la condition est vraie, dans le lieu où l'on est ; `vers` est toujours une sortie ouverte. Il se redit quand l'enfant tourne en rond.
+- **Trois chapitres ouverts à la fois** : l'horloge peut se faire avant, pendant ou après l'enquête. Une page cherche d'abord un but du mystère, puis `butDeLHorloge` ; « Aller voir l'horloge » (`enquete.laissee`) fait taire les buts du mystère hors de la poste. Dès que Mamie dit son secret à la fête, l'enquête s'arrête : ni portrait, ni secret à garder, ni but.
+- **Le chapitre d'avant s'arrête tout seul** : au réveil, `trois-pistes` se lance ; `montagne.ts` rend la main quand il l'attend.
+- **Leçons.** Un moment sans effet avant son dernier geste se découpe : le guet en fait cinq, et fermer la page au milieu ne perd rien. Un chapitre qui s'ajoute commence par ENREGISTRER des parties avec les fiches d'avant (`parties-types/mystere/avant-…`) : elles servent aussi de départ aux tests, bien plus vite qu'une partie rejouée. Un état d'élément dans un lieu du prologue ne cite que des faits et des savoirs, jamais un moment.
+- **À faire** : ouvrir `poste` vers le tunnel et `galerie` vers le terrier dans leurs fichiers de lieu (JE4). L'écriture de Bérénice (trois lettres violettes, brouillon) est en grosse imprimerie, choix de Jérémie : `ECRITURE_DE_BERENICE` et `ENCRE_DE_BERENICE` (`gardiens.ts`).
 
 ## Le mystère : petits objets et gestes (lot ED3, 24/12)
 
@@ -5131,6 +5175,24 @@ Vingt-trois objets `fete_*` (`atelier/objets/_fete.py`), et ce qui les fait bril
 - *Ce qui a coûté le plus* : régler ensemble le siège, le plâtre, le repose-pied et le castor de devant (sa gourde touchait le pied).
 - *Pas fait* : la charrette et la chaise n'avancent pas encore avec leurs porteurs (lots de jeu JF) ; pas essayé sur un vrai téléphone.
 
+- **S'en servir** : `new Comparer(cam, emplacementsDe(meuble))` (étiquettes vierges `comparer.gauche` et `comparer.droite`, sur le même
+  mur) ; `poser(aComparer(objet, 'texte'))` deux fois ; `demander({ boutons, juger, aides, relances })` ; `ranger()`. La page appelle
+  `image(dt)` AVANT `cam.image(dt)`, et `toucher(rayon)` à chaque toucher. Elle cesse de placer elle-même ce qui est posé.
+- **Le même facteur pour les deux**, côte à côte comme à la loupe : sinon « grosses lettres » et « petites lettres » se ressemblent.
+  Une chose épaisse se mesure à son devant, plus près de l'œil (un réveil débordait de sa place).
+- **La loupe grossit la chose, pas la caméra** : la caméra ne bouge plus une fois en face. Elle est réglée sur la plus petite des
+  deux écritures (28 points au moins), et la plus grande peut dépasser l'image.
+- **Qui écrit comment** : `Style` (src/lire.ts) reçoit `encre` et `haut` (la taille des lettres, en mètres). Sans `haut`, un mot court
+  remplit sa feuille : le poème de Pépin sortait aussi gros que la lettre violette. Une écriture « toute petite » fait environ la
+  moitié d'une grosse (7,5 mm contre 16 au plus) ; plus petite, la loupe coupe la grosse au téléphone.
+- **Les aides** viennent une par une après une réponse qui ne va pas, et disent quoi regarder ; la dernière se répète. `juger` est
+  à la page (le moteur) : le geste ne connaît pas la bonne réponse, donc ne peut pas la montrer.
+- *Pièges* : la caméra commune reste toujours un peu au-dessus de l'horizontale (`maxPolarAngle`), ce qui penche une image prise à
+  30 cm : le geste la libère, puis la rend. Un mur que la fenêtre rase laisse les papiers gris : une lampe à la place de l'œil, la
+  même pour les deux.
+- *Pas fait* : la voix (la page dit les phrases) ; les personnages ne s'effacent pas s'ils sont entre l'œil et le mur (`ChoixDePres` le
+  fait : à mettre en commun si un tableau en a besoin).
+
 ## Les gestes de la fête (lot FP, 24/12)
 
 Six gestes que tout le monde sait faire, sur le modèle entier comme sur le léger, dans `src/gestes-fete.ts`. Banc : `fete-gestes.html`
@@ -5195,6 +5257,25 @@ Trois jeux tenus par les enfants d'Augustin. Règles et panneaux : `src/lino-lit
 - **Bilan** : rien de neuf à rendre commun (panneau, proposer, relancer, inviter ont suffi) ; propre à la scène : la craie et les cadrages ; le plus coûteux : le cadrage de la marelle.
 - Robot : `outils/jouer-ja7.cjs marelle|blagues|lino`.
 
+## Trois petits jeux dans leur propre page : la halte, le vide-grenier, le bain (24/12, lot JA10, jeux 14, 16 et 26)
+
+- **Où.** `chef-de-halte.html` (depuis la halte, quand le petit train est là), `vide-grenier.html` (depuis le pont, une fois la
+  dispute passée), `heure-du-bain.html` (depuis la crique, ou quand Perle a conduit). Le tableau reste ouvert dessous.
+- **Rendu commun, à la deuxième fois.** `src/ouvrir-page.ts` : ouvrir un jeu par-dessus un tableau et reprendre la main (venu du
+  petit train). `src/annexe-page.ts` (`PageAnnexe`) : décor, voix, marche, timbre, retour, vues couchées et debout, robot.
+  `src/regler-heure.ts` : lire une heure écrite et la mettre sur une pancarte, avec trois aides. Un jeu de plus = ses textes, son
+  décor et sa partie.
+- **Resté propre à la scène.** Les wagons et leurs noms, la mer qui monte, la table d'Augustin.
+- **Une heure se règle comme une annonce** (leçon de la pancarte « Prochain départ ») : la mer ne vient pas parce qu'on tourne
+  l'aiguille, elle vient parce que c'est écrit dans le carnet. Une autre heure ne punit pas : on relit.
+- **La trace se voit.** Le train siffle au retour, l'objet gardé est au balcon de l'auberge (`src/objet-garde.ts`), les coquillages
+  sont sur le débarcadère.
+- **Piège : la distance de la caméra.** `rendu()` l'arrête à 7. Une vue plus reculée est raccourcie SANS RIEN DIRE : debout, un
+  coquillage sortait de l'image et la partie ne pouvait plus finir. `PageAnnexe` la porte à 60. Le robot échoue maintenant tout de
+  suite quand ce qu'il doit toucher est hors de l'image, au lieu d'attendre sans fin.
+- **Robots.** `outils/jouer-ja10.cjs <jeu> [--taille 412x915] [--fois n]` ; le jouer aussi DEBOUT, c'est là que le défaut était.
+- **Ce qui a coûté le plus.** Le cadrage debout, puis trouver un endroit visible pour la trace.
+
 ## Le moteur de la fête (24/12, lot FM)
 
 Pour les tableaux jouables de la fête (JF1 à JF4). Fiches : `src/adventure/histoire/fete.ts` ; elles disent tout ce qui se joue, une page n'invente ni réplique ni règle.
@@ -5219,6 +5300,27 @@ Pour les tableaux jouables de la fête (JF1 à JF4). Fiches : `src/adventure/his
   du carrefour, sur demande ou quand l'enfant attend trop. Pour toutes les nuits d'après : `lumieresDeLaLanterne(faits)`, puis `couleurDeLanterne`.
 - *Leçons* : un mot dicté choisi dans les dictées réussies a un `secours`, sinon l'enfant qui n'en a aucune reste bloqué ; un fait d'un chapitre pas
   encore écrit se déclare `provisoire`, et la vraie fiche passe devant toute seule.
+
+## La gare et la tour de l'horloge (lot HD1, 24/12)
+
+Le décor du chapitre « L'horloge détraquée » : Plume se promène rue de Mirabou ↔ place de la gare ↔ tour. Page d'essai :
+`PAGE=gare npx vite build`, `gare.html` (`#lieu=rue|gare|tour`) ; robot : `outils/jouer-gare.cjs` (`MOBILE=1` : téléphone).
+
+- **Pour les pages de jeu** (JH1 à JH3) : `src/gare-monde.ts`. `GrandeHorloge.regler('arretee' | 'juste' | 'lente', heure)`
+  (arrêtée : 11 h 30 ; en retard : dix minutes) ; `monterGare` (cadran d'essai, porte de la tour, colis présents ou non) ;
+  `monterTour` (`roue`, `manivelle`, `porte`, `remonter`, `vieilleRoue`, `regler`, `entrer`). Les engrenages tournent l'un par
+  l'autre, un cran à chaque battement du balancier, et seulement si une roue est posée.
+- **Fichiers** : `scene/gare.lieu.json` et `scene/tour.lieu.json` (`village.gare`, `village.tour-de-l-horloge`), sortie vers la
+  gare dans `scene/rue.lieu.json`. Le guichet et le quai des colis sont dans le décor de la rue (on les voit de loin) ; la
+  table, le catalogue et les colis sont dans `scene/gare.decor.json`, même repère, chargé par la seule page qui s'y joue.
+- **Pas encore ouvert dans le jeu** : la sortie existe, mais le moteur (lot HM) doit l'ouvrir. La tournée ne montre donc rien de plus.
+- **Déplacer la tour** : `gare.tour` dans `scene/rue.decor.json` et `scene/train.decor.json`, `TOUR_HORLOGE` dans `src/ile-plan.ts` ;
+  un essai (`src/survol.test.ts`) refuse que les trois ne disent pas la même chose.
+- **Atelier** : tout est dans `atelier/objets/_gare.py`. Le pas des dents (`MODULE`) est celui des roues du lot HD2 : une roue de
+  douze dents tombe dans les creux des voisines. La même fonction `roue` fait la grande roue, le pignon et la vieille roue (tordue ou droite).
+- **Leçons** : (1) le grand cadran vu de l'intérieur n'a pas d'aiguilles : elles se liraient à l'envers, et l'enfant apprend l'heure ;
+  le petit cadran du mécanisme est à l'endroit. (2) `rendu` garde l'œil à 12 m au plus de ce qu'il vise (`R.orbit.maxDistance`) : un
+  plan large plus lointain est rapproché sans rien dire, et des chemins sortent de l'image ; le mettre à 22 dehors, comme le village.
 
 ## Le sommet de la fête (24/12, lot FD1 de la fête)
 

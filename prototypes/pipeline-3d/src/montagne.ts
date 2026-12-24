@@ -17,6 +17,7 @@
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
 // nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot),
 // #annexe=etoiles|panneaux|panneaux-observatoire|pelotes|machine|chanson (un jeu annexe tout de suite), #ravin, #piste (les passages de Caramel et de Roussette), #sans-annexes (aucun habitant ne propose de jeu).
+import { ECRITURE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
 import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
@@ -136,7 +137,7 @@ function reglage(lieu: string): Record<string, unknown> {
 /** Au tableau d'enquête, le soir : chaque papier de la page, l'indice du moteur, ce qui y est écrit (les fiches). La lettre
  *  violette du matin y est déjà ; Plume rapporte le reste. */
 const PAPIERS: { id: string; indice: string; ecriture: 'attachee' | 'imprimerie'; texte: () => string }[] = [
-  { id: 'lettre_violette_2', indice: 'indice.porte-fermee', ecriture: 'attachee', texte: () => texteDe('lettre-violette-2') },
+  { id: 'lettre_violette_2', indice: 'indice.porte-fermee', ecriture: ECRITURE_DE_BERENICE, texte: () => texteDe('lettre-violette-2') },
   { id: 'poeme', indice: 'indice.poeme-bleu', ecriture: 'imprimerie', texte: () => texteDe('poeme-bleu') },
   { id: 'mot', indice: 'indice.lettres-attachees', ecriture: 'attachee', texte: () => texteDe('mot-de-gisele') },
   // « ce qu'a dit Anatole : Bérénice ne voit plus les étoiles » : la carte garde ce qu'il a dit.
@@ -360,6 +361,8 @@ async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
     if (!w || w.pas.t === 'choix' || (w.pas.t === 'geste' && w.moment.id.startsWith('au-tableau.'))) return
+    // Le lendemain matin commence l'enquête (mystere.ts) : c'est le tableau suivant qui la joue.
+    if (w.moment.id === 'trois-pistes') return
     // La journée va finir (le retour part de lui-même) : c'est la dernière occasion de proposer le jeu du lieu.
     if (w.moment.id === 'retour-de-la-montagne' && (await proposerAnnexe())) continue
     const p = w.pas

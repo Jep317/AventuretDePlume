@@ -676,6 +676,8 @@
   {"id": "gare.minutes", "objet": "ponton_aiguille_minutes", "en": [0, 0], "sur": "gare.tour", "accroche": "minutes", "echelle": 3.4, "lacet": -3.1416},
   {"id": "gare.heures.quai", "objet": "ponton_aiguille_heures", "en": [0, 0], "sur": "gare.tour", "accroche": "heures.quai", "echelle": 3.4, "lacet": -6.0214},
   {"id": "gare.minutes.quai", "objet": "ponton_aiguille_minutes", "en": [0, 0], "sur": "gare.tour", "accroche": "minutes.quai", "echelle": 3.4, "lacet": -3.1416},
+  {"id": "gare.guichet", "objet": "gare_guichet", "en": [13.0, 3.8], "lacet": -1.5708},
+  {"id": "gare.quai-colis", "objet": "gare_quai_colis", "en": [14.0, 8.1], "lacet": -1.5708},
   {
    "objet": "quai_reverbere",
    "en": [
@@ -687,8 +689,8 @@
   {
    "objet": "quai_pot_fleurs",
    "en": [
-    11.5,
-    3.3
+    12.4,
+    4.6
    ],
    "echelle": 1.3
   },

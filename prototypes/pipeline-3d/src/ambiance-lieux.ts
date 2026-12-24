@@ -34,6 +34,9 @@ export const LIEUX_SONORES: Record<string, SonDuLieu> = {
   'village.poste': { fond: { pendule: 0.45 }, dedans: true },
   'village.place': { fond: { ruisseau: 0.4 }, semis: [MERLES] },
   'village.rue-de-mirabou': { fond: { ruisseau: 0.12, vent: 0.14 }, semis: [MERLES] },
+  // La gare et sa tour (chapitre de l'horloge) : le grand air du quai ; dans la tour, le vent sous le toit.
+  'village.gare': { fond: { vent: 0.2 }, semis: [MERLES] },
+  'village.tour-de-l-horloge': { fond: { vent: 0.3 }, dedans: true },
   'village.boulangerie': { fond: { ruisseau: 0.12, feu: 0.35 }, semis: [MERLES_LOIN] },
   'village.dedans': { fond: { feu: 0.5 }, dedans: true },
   'village.theatre': { fond: { pendule: 0.12 }, dedans: true },
@@ -53,6 +56,9 @@ export const LIEUX_SONORES: Record<string, SonDuLieu> = {
   'foret.plage-est': { fond: { mer: 0.55 }, semis: [MOUETTES] },
   'grottes.entree': { fond: { vent: 0.2, grotte: 0.5 }, semis: [{ ...GOUTTES, chaque: [7, 15], volume: 0.2 }] },
   'grottes.galerie': { fond: { grotte: 0.85 }, semis: [GOUTTES], dedans: true },
+  // Sous la poste (chapitre du mystère) : la terre étouffe tout ; chez Mamie, un petit feu et une pendule.
+  'village.sous-la-poste': { fond: { grotte: 0.35 }, semis: [{ ...GOUTTES, chaque: [9, 18], volume: 0.2 }], dedans: true },
+  'grottes.terrier': { fond: { feu: 0.35, pendule: 0.2 }, dedans: true },
   // Là-haut.
   'foret.murmures': { fond: { ruisseau: 0.42, vent: 0.12 }, semis: [MERLES] },
   'foret.murmures@soir': { fond: { ruisseau: 0.42, vent: 0.12, grillon: 0.35 }, semis: [CHOUETTE] },

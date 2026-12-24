@@ -9,8 +9,8 @@ import { DEJA_LUES, peutSeDire } from './permis'
 const A_LIRE = ['Ton pain est doux comme la lune. Je pense à toi.', 'Je dors le jour. Réveille-moi à 7 heures du soir.',
   // Le brouillon de Mamie Bérénice, au mur de son terrier : l'enfant le lit.
   'Viens à Mirabou. On a besoin de toi.',
-  // La règle gravée au pied de la Grande Lanterne : l'enfant la lit.
-  'Allume-moi à la première étoile.']
+  // Le catalogue des colis, au guichet de la gare ; la règle gravée sous la Grande Lanterne.
+  'Roue d’horloge, douze dents : 12 gemmes. Le colis arrive par le train de 4 heures.', 'Allume-moi à la première étoile.']
 
 describe('ce que la voix peut dire', () => {
   it('aucune phrase écrite dans une page n’est muette sans qu’on l’ait voulu', () => {

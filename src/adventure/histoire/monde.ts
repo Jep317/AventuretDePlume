@@ -1,4 +1,4 @@
-import type { Capacite, Element, FaitDef, Lieu, Melange, Objet, Personnage, Recompense, Temps, VueDef } from '../noyau/types'
+import type { Capacite, Condition, Element, FaitDef, Lieu, Melange, Objet, Personnage, Recompense, Temps, VueDef } from '../noyau/types'
 
 /**
  * Le monde du début de l'aventure : prologue (le courrier envolé) et pont du moulin.
@@ -21,6 +21,8 @@ export const TEMPS: Temps = {
 const franchissable = { vue: 'pont.franchissable', vaut: true } as const
 const radeau = { fait: 'radeau', vaut: 'au-ponton' } as const
 const corde = { fait: 'galerie.corde-guide', vaut: 'posee' } as const
+/** La galerie se traverse avec la corde-guide, ou par le passage du terrier une fois ouvert (mystere.ts). */
+const galerieOuverte: Condition = { un: [corde, { fait: 'passage.terrier' }] }
 
 export const LIEUX: Lieu[] = [
   { id: 'port.quai', region: 'port', tranche: 1, sorties: [{ vers: 'village.place' }, { vers: 'port.bout-du-quai' }, { vers: 'port.ponton' }] },
@@ -78,10 +80,10 @@ export const LIEUX: Lieu[] = [
   // Lot RM (Jérémie, 21/12 21 h 56) : pour l'instant, seule Mamie Bérénice guide dans le noir ; le compagnon qui éclaire
   // viendra plus tard (la capacité « éclairer » est gardée, elle n'ouvre plus la galerie). Sans Mamie, Plume n'ose pas
   // entrer : elle reste au seuil, la cloche reste là.
-  { id: 'grottes.entree', region: 'grottes', tranche: 3, sorties: [{ vers: 'riviere.rive-ouest' }, { vers: 'grottes.galerie', si: { un: [{ capacite: 'guide-dans-le-noir' }, corde] } }] },
-  { id: 'grottes.galerie', region: 'grottes', tranche: 3, sorties: [{ vers: 'grottes.entree' }, { vers: 'foret.lisiere', si: corde }] },
+  { id: 'grottes.entree', region: 'grottes', tranche: 3, sorties: [{ vers: 'riviere.rive-ouest' }, { vers: 'grottes.galerie', si: { un: [{ capacite: 'guide-dans-le-noir' }, galerieOuverte] } }] },
+  { id: 'grottes.galerie', region: 'grottes', tranche: 3, sorties: [{ vers: 'grottes.entree' }, { vers: 'foret.lisiere', si: galerieOuverte }] },
   // La forêt n'est ici qu'un point d'arrivée : le début du chapitre suivant.
-  { id: 'foret.lisiere', region: 'foret', tranche: 2, sorties: [{ vers: 'riviere.rive-est' }, { vers: 'foret.plage-est' }, { vers: 'grottes.galerie', si: corde }] },
+  { id: 'foret.lisiere', region: 'foret', tranche: 2, sorties: [{ vers: 'riviere.rive-est' }, { vers: 'foret.plage-est' }, { vers: 'grottes.galerie', si: galerieOuverte }] },
 ]
 
 // ─── Les éléments qui changent ──────────────────────────────────────

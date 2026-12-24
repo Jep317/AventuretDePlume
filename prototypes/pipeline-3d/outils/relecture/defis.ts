@@ -62,6 +62,7 @@ const HISTOIRE: Groupe[] = [
     D('indices', 'Ranger tous les indices : qui, comment, pourquoi.', 'enquete'),
   ] },
   { titre: 'La fête de la Grande Lanterne', l: [
+    E('tableau=preparatifs&voie=A', 'Préparer la fête', 'Écrire les cartons d’invitation, charger les caisses et choisir une lumière.', 'fete-poste'),
     E('tableau=sentier-jeu', 'La montée au sommet', 'Lire la lettre de Mamie Bérénice et trouver le bon panneau, à trois carrefours.', 'montee'),
   ] },
 ]
@@ -80,7 +81,12 @@ const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('marelle', 'La marelle de Lulu', 'Sauter sur les mots dans l’ordre de la phrase.', 'j-enfants'),
   J('blagues', 'Barnabé doit rire', 'Lire trois fins et choisir celle qui fait rire.', 'j-enfants'),
   J('lino-lit', 'Lino lit', 'Suivre la phrase et toucher le mot que Lino a mal lu.', 'j-lino', 'pont'),
+  J('gazette', 'La gazette de Margot', 'Regarder l’image et choisir le titre du journal.', 'j-gazette'),
+  J('album-capitaine', 'L’album du Capitaine', 'Lire trois légendes et coller la bonne sous la photo.', 'j-album'),
   J('pelotes', 'Les pelotes de Gisèle', 'Lire la commande et remplir le panier.', 'j-poste', 'montagne'),
+  J('chef-de-halte', 'Le chef de halte', 'Lire les billets, trouver les wagons, et régler l’heure du départ.', 'j-halte', 'rive-est'),
+  J('vide-grenier', 'Le vide-grenier d’Augustin', 'Écrire les étiquettes et rendre la monnaie.', 'j-grenier', 'pont'),
+  J('heure-du-bain', 'L’heure du bain de Perle', 'Lire l’heure de la mer et régler la pancarte.', 'j-bain', 'bateau'),
   J('panneaux', 'Les pancartes de Chevrette, à l’alpage', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('panneaux-observatoire', 'Les pancartes de Chevrette, à l’observatoire', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('etoiles', 'Les étoiles d’Anatole', 'Relier les lettres du ciel pour écrire un mot.', 'j-lahaut', 'montagne'),

@@ -12,6 +12,7 @@ import { ecrire, vueDePres, type Style } from './lire'
 import { DUREE, PatteQuiSort } from './patte'
 import type { Couche, Personnage } from './personnage'
 import { caleQuiPousse, petitsPas, pousser, pousserDeLaBequille, reculPourPousser } from './pousser'
+import { DEFIS_MYSTERE } from '../../../src/adventure/histoire/mystere'
 import { octets, rendu } from './rendu'
 import { Rougir } from './rougir'
 import { SeCacher, type Cachette } from './se-cacher'
@@ -99,8 +100,9 @@ const nom = poser(plaque(R.renderer, 'Pépin ♪', 'Playwrite FR Trad', eNom.lar
 O('lettre.pepin').racine.add(nom)
 const rouge = new Rougir(P('pepin'))
 const patte = new PatteQuiSort(P('patte'), O('lettre.patte'), { bord: new Vector3(X.patte, 0, 0), vers: new Vector3(1, 0, 0), pose: new Vector3(X.patte + 0.2, 0.001, 0) })
-// Le carnet : la commande de Rosalie, dans sa main attachée (les trois longueurs du document de la fin, PROPOSÉES).
-const CARNET = ['Tarte aux mûres. Mes pattes sont violettes !', 'Mardi : une tarte aux mûres pour Hector. Mes pattes sont toutes violettes !', 'Mardi : une tarte aux mûres pour Hector. Mes pattes sont toutes violettes ! Ne pas oublier le sucre.']
+// Le carnet : la commande de Rosalie, dans sa main attachée (les trois longueurs de la fiche).
+const LONGUEURS = DEFIS_MYSTERE.find((d) => d.id === 'carnet-de-rosalie')!.versions
+const CARNET = (['P1', 'P3', 'P5'] as const).map((p) => LONGUEURS[p]!.texte!)
 let page = ecrire(R.renderer, O('carnet'), 'texte', CARNET[0], VIOLET, 9)
 const bequilleRangee = { pos: O('bequille').racine.position.clone(), q: O('bequille').racine.quaternion.clone() }
 let cachette: Cachette = 'sac'

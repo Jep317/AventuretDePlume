@@ -25,6 +25,8 @@ import * as SOUHAITS from '../../src/souhaits.textes'
 import * as LINO_LIT from '../../src/lino-lit.textes'
 import * as BLAGUES from '../../src/blagues.textes'
 import * as MARELLE from '../../src/marelle.textes'
+import * as REPORTER from '../../src/reporter.textes'
+import * as PHOTOS from '../../src/photos-capitaine.textes'
 import * as TROUVES from '../../src/objets-trouves.textes'
 import * as CARTE from '../../src/carte-postale.textes'
 import * as DROLE from '../../src/drole.textes'
@@ -34,6 +36,10 @@ import * as PASSAGES from '../../src/passages.textes'
 import * as JARDIN from '../../src/jardin.textes'
 import * as REVES from '../../src/reves.textes'
 import * as BATEAU from '../../src/bateau.textes'
+import * as CHEF_DE_HALTE from '../../src/chef-de-halte.textes'
+import * as VIDE_GRENIER from '../../src/vide-grenier.textes'
+import * as BAIN from '../../src/heure-du-bain.textes'
+import * as REGLER_HEURE from '../../src/regler-heure.textes'
 import * as BATEAU_PAPIER from '../../src/bateau-papier.textes'
 import * as CHEMINS_DITS from '../../src/chemins-dits.textes'
 import * as MONTEE_BALANCOIRE from '../../src/balancoire-monte.textes'
@@ -60,7 +66,7 @@ import { reglageVoix, type Emotion } from '../../../../src/adventure/noyau/emoti
   // Les répliques dites hors des moments (arrivées dans un lieu, indices) : tout ce que les fiches exportent.
   for (const m of [PROLOGUE, PONT, CHANTIER, RIVE, TEMPETE, FETE]) fouiller(Object.values(m))
   // Les jeux annexes (hors du moteur) : le socle, puis un fichier de textes par jeu.
-  for (const m of [SOCLE_ANNEXES, FIN_JOURNEE, MOT_DOUX, ETOILES, PANNEAUX, PELOTES, THEATRE, ATTENTE, GOUTER, ARDOISE, TROUVES, CARTE, FACADES, SOUHAITS, LINO_LIT, BLAGUES, MARELLE, POTEAU, POMME, DROLE, PASSAGES, COURRIER, COLIS, JARDIN, REVES, BATEAU, BATEAU_PAPIER, CHEMINS_DITS, MONTEE_BALANCOIRE, MATIN, PREPARATIFS, SOMMET, MACHINE, CHANSON]) fouiller(Object.values(m))
+  for (const m of [SOCLE_ANNEXES, FIN_JOURNEE, MOT_DOUX, ETOILES, PANNEAUX, PELOTES, THEATRE, ATTENTE, GOUTER, ARDOISE, TROUVES, CARTE, FACADES, SOUHAITS, REPORTER, PHOTOS, LINO_LIT, BLAGUES, MARELLE, POTEAU, POMME, DROLE, PASSAGES, COURRIER, COLIS, JARDIN, PREPARATIFS, REVES, BATEAU, BATEAU_PAPIER, CHEF_DE_HALTE, VIDE_GRENIER, BAIN, REGLER_HEURE, CHEMINS_DITS, MONTEE_BALANCOIRE, MATIN, SOMMET, MACHINE, CHANSON]) fouiller(Object.values(m))
   const lignes = [...vu.values()].map((l) => ({ ...l, reglage: reglageVoix(car.get(l.qui), l.emotion), timbre: car.get(l.qui)?.voix.timbre }))
   writeFileSync(sortie, JSON.stringify({ lignes, caracteres: CARACTERES.map((c) => ({ id: c.id, nom: (c as { nom?: string }).nom, voix: c.voix })) }, null, 1))
 }

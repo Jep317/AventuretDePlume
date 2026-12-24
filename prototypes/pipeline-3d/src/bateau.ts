@@ -38,6 +38,9 @@ import { souvenirs } from './souvenirs'
 import { lisse } from './gestes'
 import { Lecture, ecrire, vueDePres, type Style } from './lire'
 import { farcesOuvertes, jouerSon, pourLeRobot, type Son } from './farces'
+import { PROPOSER as BAIN } from './heure-du-bain.textes'
+import { jeuDemande, jouerAPart } from './jeux-a-part'
+import { peutProposer, proposer } from './proposer'
 import { maree, monterPlage, monterPonton } from './littoral-monde'
 import { hauteurPlage } from './littoral-relief'
 import { Navigation, auDoigt, jalonner, lireLieu, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
@@ -696,6 +699,7 @@ let dansLaCrique = false
 
 // ─── La partie ──────────────────────────────────────────────────────────────────────────────────────────
 async function partie(): Promise<void> {
+  if (jeuDemande('heure-du-bain')) await jouerAPart('heure-du-bain', dire)
   if (params.has('abord')) await aLaMareeHaute()
   else await auPonton()
   const conductrice = await quiConduit()
@@ -705,6 +709,9 @@ async function partie(): Promise<void> {
 }
 async function finir(): Promise<void> {
   await attendre(0.8)
+  // Perle a conduit : la voilà à la crique, elle voudrait se baigner (jeu annexe 26).
+  if (etat.faits['bateau.conductrice'] === 'perle' && peutProposer('heure-du-bain')
+    && await proposer({ jeu: 'heure-du-bain', qui: 'perle', repliques: BAIN.map((r) => r.texte), dire: (qui, texte) => dire(qui, texte), taire: () => voix.couper() })) await jouerAPart('heure-du-bain', dire)
   if (ENCHAINE) { await fondu(1); souvenirs.retenir(H, DEPART, etat, 'crique'); return signalerFin({ conduit: String(etat.faits['bateau.conductrice']) }) }
   $('#fin p').textContent = etat.faits['bateau.conductrice'] === 'perle' ? 'Perle a conduit Plume jusqu’à la crique !' : 'Ondine a conduit Plume jusqu’à la crique !'
   $('#fin').hidden = false
