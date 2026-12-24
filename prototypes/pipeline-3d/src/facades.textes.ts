@@ -97,5 +97,7 @@ export const ARRIVEE = d('plume', 'La tempête est partie. Mais regarde les murs
 export const OU_ALLER = {
   facades: d('plume', 'Lili a sorti ses pinceaux. On va la voir, dans la rue de Mirabou ?', 'curiosite'),
   souhaits: d('plume', 'J’ai vu une boîte rouge, sur la place. On va la lire ?', 'curiosite'),
+  marelle: d('plume', 'Lulu joue à la marelle, sur la place. On va sauter avec elle ?', 'curiosite'),
+  blagues: d('plume', 'Lino est à la poste, avec ses blagues. On va l’écouter ?', 'curiosite'),
   promenade: d('plume', 'On se promène ! Touche l’endroit où tu veux aller.', 'joie'),
 }
