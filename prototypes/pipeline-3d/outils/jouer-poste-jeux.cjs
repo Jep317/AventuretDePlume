@@ -10,7 +10,7 @@
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-poste-jeux.cjs trouves|carte|soir [--captures dossier] [--taille 960x540 | --pixel7] [--vite 8]
 const { jouerAnnexe } = require('./robot-annexe.cjs')
 
-jouerAnnexe({ nom: 'poste-jeux', parties: ['trouves', 'carte', 'soir'], patience: 60000, degage: true }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
+jouerAnnexe({ nom: 'poste-jeux', parties: ['trouves', 'carte', 'soir'], patience: 60000, degage: true, aPart: ['tournee-finie'] }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
   const ouvrir = async (a) => { await p.goto('about:blank'); await p.goto(a) }
   const rendus = async () => (await etat()).annexes.traces['objets-trouves']?.rendus.join() ?? ''
   const objet = (z) => toucher('trouves#' + z)

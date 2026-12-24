@@ -13,9 +13,10 @@ const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
  * taille : l'écran par défaut ; doigt : il touche au lieu de cliquer ; patience : l'attente la plus longue (ms) ;
  * immobile : de combien une chose peut encore bouger quand on la touche (points : une bouteille flotte) ;
  * degage : un bouton peut couvrir le milieu, on touche plus haut, comme un doigt ;
- * approcher(p) : la chose n'est pas à l'image ; faire un pas vers elle (essai k), rendre false quand on ne peut pas.
+ * aPart : les moments de l'histoire qui peuvent se jouer d'eux-mêmes pendant le jeu, à ne pas compter ;
+ * approcher(p, k) : la chose n'est pas à l'image ; faire un pas vers elle (essai k) ou rendre false quand on ne peut pas.
  */
-function jouerAnnexe({ nom, parties, page = 'tournee', taille = '960x540', doigt = false, patience = 90000, immobile = 1, degage = false, approcher }, jouer) {
+function jouerAnnexe({ nom, parties, page = 'tournee', taille = '960x540', doigt = false, patience = 90000, immobile = 1, degage = false, aPart = [], approcher }, jouer) {
   const partie = args[0]
   if (!parties.includes(partie)) throw new Error(`${parties.join(', ')} ?`)
   const g = typeof page === 'function' ? page(partie) : page
@@ -64,7 +65,7 @@ function jouerAnnexe({ nom, parties, page = 'tournee', taille = '960x540', doigt
     /** Le jeu est fini : l'histoire n'a pas bougé d'un pas, et Plume se voit. */
     const vueFin = async (joues) => {
       const e = await pret()
-      verif(e.joues.join() === joues, 'le jeu annexe a fait avancer l’histoire')
+      verif(e.joues.filter((j) => !aPart.includes(j)).join() === joues, 'le jeu annexe a fait avancer l’histoire')
       await p.waitForTimeout(500)
       await plumeSeVoit()
       return e
