@@ -6405,5 +6405,75 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "1665f425": {
+  "qui": "paillette",
+  "texte": "Ils ont écrit chacun un mot. Lis-les : quel barrage leur plaira à tous les deux ?",
+  "fichier": "1665f425.mp3",
+  "sim": 1.0,
+  "entendu": "Ils ont écrit chacun un mot. Lilay ! Quel barrage leur plaira à tous les deux ?",
+  "duree": 4.45,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ee9b9c9e": {
+  "qui": "paillette",
+  "texte": "Le professeur a laissé un mot. Lis-le !",
+  "fichier": "ee9b9c9e.mp3",
+  "sim": 1.0,
+  "entendu": "Le professeur a laissé un mot.  LIS-LE !",
+  "duree": 3.02,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3d21adef": {
+  "qui": "paillette",
+  "texte": "Oh, un papier bleu ! Lis-le avec moi.",
+  "fichier": "3d21adef.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, un papier bleu, lille-le avec moi !",
+  "duree": 3.22,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "daf5e34f": {
+  "qui": "paillette",
+  "texte": "Il y a un mot sur la porte. Lis-le : à quelle heure faut-il le réveiller ?",
+  "fichier": "daf5e34f.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un mot sur la porte.  Lis-le, à quelle heure faut-il le réveiller ?",
+  "duree": 3.95,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "383a6b3c": {
+  "qui": "paillette",
+  "texte": "Le journal de Margot ! Lis la nouvelle avec moi.",
+  "fichier": "383a6b3c.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal de Margot, l'île à Nouvelle avec moi.",
+  "duree": 3.25,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
  }
 }

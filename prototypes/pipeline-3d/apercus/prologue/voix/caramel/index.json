@@ -6518,5 +6518,75 @@
   "exag": 0.95,
   "cfg": 0.3,
   "duree": 4.42
+ },
+ "c241c334": {
+  "qui": "caramel",
+  "texte": "Ils ont écrit chacun un mot. Lis-les : quel barrage leur plaira à tous les deux ?",
+  "fichier": "c241c334.mp3",
+  "sim": 1.0,
+  "entendu": "Ils ont écrit chacun un mot. Lis-les ! Quel barrage leur plaira à tous les deux ?",
+  "duree": 5.44,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0ab1d42b": {
+  "qui": "caramel",
+  "texte": "Le professeur a laissé un mot. Lis-le !",
+  "fichier": "0ab1d42b.mp3",
+  "sim": 1.0,
+  "entendu": "Le professeur a laissé un mot. Lis-le.",
+  "duree": 3.61,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0460f512": {
+  "qui": "caramel",
+  "texte": "Oh, un papier bleu ! Lis-le avec moi.",
+  "fichier": "0460f512.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, un papier bleu ! Lis-le avec moi !",
+  "duree": 3.89,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "d3e09104": {
+  "qui": "caramel",
+  "texte": "Il y a un mot sur la porte. Lis-le : à quelle heure faut-il le réveiller ?",
+  "fichier": "d3e09104.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un mot sur la porte. Lis-le ! À quelle heure faut-il le réveiller ?",
+  "duree": 4.69,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "95b52497": {
+  "qui": "caramel",
+  "texte": "Le journal de Margot ! Lis la nouvelle avec moi.",
+  "fichier": "95b52497.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal de Margot lit la nouvelle avec moi.",
+  "duree": 3.03,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
  }
 }

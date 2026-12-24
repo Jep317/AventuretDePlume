@@ -17380,5 +17380,119 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "89dca702": {
+  "qui": "augustin",
+  "texte": "Je dois rester sur la poutre pour clouer. Tu m’apportes les planches ?",
+  "fichier": "89dca702.mp3",
+  "sim": 1.0,
+  "entendu": "Je dois rester sur la poutre pour clouer, tu m'apportes les planches.",
+  "duree": 3.49,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": "demande gentiment un coup de main"
+  }
+ },
+ "ec1be3c8": {
+  "qui": "augustin",
+  "texte": "Lis bien la notice : elle dit dans quel ordre.",
+  "fichier": "ec1be3c8.mp3",
+  "sim": 1.0,
+  "entendu": "Lis bien la notice. Elle dit dans quel ordre.",
+  "duree": 2.45,
+  "exag": 0.51,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "encourage"
+  }
+ },
+ "1d502c12": {
+  "qui": "firmin",
+  "texte": "Lis ma liste : elle dit quel bois il me faut !",
+  "fichier": "1d502c12.mp3",
+  "sim": 1.0,
+  "entendu": "Li maliste. Elle dit quel bois il me faut.",
+  "duree": 2.5,
+  "exag": 0.86,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "551ff370": {
+  "qui": "plume",
+  "texte": "Ils ont écrit chacun un mot. Lis-les : quel barrage leur plaira à tous les deux ?",
+  "fichier": "551ff370.mp3",
+  "sim": 1.0,
+  "entendu": "Ils ont écrit chacun un mot.  Lille et quel barrage leur plaira à tous les deux.",
+  "duree": 3.42,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "911fb4ef": {
+  "qui": "plume",
+  "texte": "Le professeur a laissé un mot. Lis-le !",
+  "fichier": "911fb4ef.mp3",
+  "sim": 1.0,
+  "entendu": "le professeur a laissé un mot  LILLE",
+  "duree": 2.66,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4b916efe": {
+  "qui": "plume",
+  "texte": "Oh, un papier bleu ! Lis-le avec moi.",
+  "fichier": "4b916efe.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, un papier bleu, l'île avec moi.",
+  "duree": 2.25,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "1888fb58": {
+  "qui": "plume",
+  "texte": "Il y a un mot sur la porte. Lis-le : à quelle heure faut-il le réveiller ?",
+  "fichier": "1888fb58.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un mot sur la porte.  Lile, à quelle heure faut-il le réveiller ?",
+  "duree": 3.24,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9ee10b6b": {
+  "qui": "plume",
+  "texte": "Le journal de Margot ! Lis la nouvelle avec moi.",
+  "fichier": "9ee10b6b.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal de Margot.  Lille à Nouvelle avec moi.",
+  "duree": 3.07,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
  }
 }
