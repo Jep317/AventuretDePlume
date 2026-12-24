@@ -2005,7 +2005,7 @@ Repère et peinture de roche communs : `atelier/objets/_grottes.py`.
 - **Galerie** (`grottes.galerie`) : pas un terrain mais un **tube** tiré le long d'un chemin (`galerie(chemin, rayon)`),
   sol presque plat, bosses, strates ; il s'élargit au carrefour en deux galeries (gauche : elle monte vers la sortie du
   haut ; droite : elle descend vers la salle des cristaux, quelques cristaux luisent tout au fond). Une niche dans la
-  paroi droite garde `grottes_porte` (fermée, ne s'ouvre pas, rien de violet). `grottes_carrefour` : pilier, deux plaques
+  paroi droite garde la porte de bois (`grottes_porte_cadre` et `grottes_porte_battant` depuis le 24/12 ; fermée, rien de violet ; elle s'ouvre après le terrier, `porte.ouvrir(1)`). `grottes_carrefour` : pilier, deux plaques
   de bois gravées tournées chacune vers sa galerie (étiquettes et zones `sortie`, `salle`, comme `parObjet` du défi
   plaques-du-carrefour). La corde-guide court le long de la paroi gauche, tenue par des pitons : `derouler(k)` (0 absente,
   1 posée jusqu'au crochet de sortie), `tache(oui)` : la tache violette près de la sortie.
@@ -4977,3 +4977,24 @@ banc compare aussi des réveils, comme le fera l'horloge détraquée.
   même pour les deux.
 - *Pas fait* : la voix (la page dit les phrases) ; les personnages ne s'effacent pas s'ils sont entre l'œil et le mur (`ChoixDePres` le
   fait : à mettre en commun si un tableau en a besoin).
+
+## Le tunnel et le terrier de Mamie Bérénice (24/12, lot ED2 du mystère)
+
+Page d'essai `souterrain.html` (`src/souterrain.ts`), deux lieux, décor seulement. La page de jeu (lot JE4) reprend
+`src/souterrain-monde.ts` : `monterTunnel` (`village.sous-la-poste`, `planche(0 | 0.25 | 1)`) et `monterTerrier`
+(`grottes.terrier`, `porte.ouvrir(k)`, `brouillon(texte)`). Plan : `TUNNEL`, `TERRIER`, `PORTE_GROTTES` (`src/ile-plan.ts`).
+Les gardiens (Victor, Olga, Bérénice) ne sont écrits qu'à un endroit : `src/adventure/histoire/gardiens.ts`.
+
+- **Une porte vue de deux lieux** = deux objets (`_cadre`, `_battant`, accrochés par « gonds ») et `src/porte-bois.ts` : elle
+  s'ouvre pareil des deux côtés, et `passage('terre' | 'roche')` montre un bout de couloir dont la lumière est PEINTE
+  (`MeshBasicMaterial`, aucune lampe), caché tant qu'elle est fermée.
+- **`galerie` (`grottes-relief.ts`) est devenue commune** : `peindre` (sa matière), `axe` (hauteur du milieu), `percer` (enlever
+  des morceaux de paroi). Les morceaux enlevés sont grands : avancer l'encadrement devant la paroi (il cache les bords) au lieu
+  d'agrandir le trou, qui mange alors le sol. Un trou dans la voûte se borde d'un petit puits, sinon on voit le vide.
+- **Une pièce ronde** : triangles tournés vers le dedans, la caméra peut reculer hors de la pièce ; mais on la garde DEDANS pour
+  la vue large (sinon le fond noir et les couloirs voisins se voient). Un cadre rond suit la paroi : `rayonPiece(y)` ET l'écart de côté.
+- **Mamie qui écrit** : ses bras sont courts, le bord de la table est à 0,19 m de sa place « assis », la feuille à 0,30 m, assise
+  à 0,108 m, table à 0,32 m (cotes du lot ED3).
+- **Reste** : `galerie.lieu.json` n'a pas encore de sortie vers `grottes.terrier` (à ouvrir avec l'histoire, sinon l'enfant y va trop tôt),
+  ni la poste vers le tunnel ; phrases de `chemins-dits.textes.ts` pour ces deux lieux.
+- *Ce qui a coûté* : raccorder la porte à la paroi irrégulière des grottes. *Mesures* : 5,1 Mo (2,5 gzip), 29 dessins au plus.
