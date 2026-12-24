@@ -58,7 +58,8 @@ describe('le prologue seul : ce qui est livré en premier se suffit', () => {
     expect(groupes).toEqual([COMPAGNONS])
     // Dans toute l'aventure, Gribouille (porter lourd) fait une différence. Pistache (éclairer) n'en fait plus depuis le
     // lot RM (21/12) : seule Mamie Bérénice guide dans la galerie, le compagnon qui éclaire viendra plus tard.
-    expect(companionClasses(AVENTURE, COMPAGNONS).map((g) => g.length).sort()).toEqual([1, COMPAGNONS.length - 1])
+    // Boulon (redresser une roue) en fait une dans l'horloge détraquée (lot HM, 24/12).
+    expect(companionClasses(AVENTURE, COMPAGNONS).map((g) => g.length).sort()).toEqual([1, 1, COMPAGNONS.length - 2])
   })
 })
 

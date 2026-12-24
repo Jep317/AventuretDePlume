@@ -4977,3 +4977,28 @@ banc compare aussi des réveils, comme le fera l'horloge détraquée.
   même pour les deux.
 - *Pas fait* : la voix (la page dit les phrases) ; les personnages ne s'effacent pas s'ils sont entre l'œil et le mur (`ChoixDePres` le
   fait : à mettre en commun si un tableau en a besoin).
+
+## Le moteur du chapitre de l'horloge (24/12, lot HM)
+
+`src/adventure/histoire/horloge.ts` : la place de la gare et la tour, six tableaux, sept défis (textes ACCEPTÉS), quatre
+façons d'avoir la roue. Rien ne change encore à l'écran : les tableaux JH1 à JH3 le branchent.
+
+- **Lieux et choses à toucher** : `village.gare` (`chef-de-gare`, `table-d-hector`, `cadran-d-essai`, `guichet`,
+  `colis-du-train`, `grande-horloge`), `village.tour-de-l-horloge` (`notice-de-l-horloge`, `mecanisme`, `vieille-roue`,
+  `grandes-aiguilles`), et `roues-en-bois` à la berge. L'état de chaque chose se lit par `visibleState`.
+- **Qui juge** : le cadran par `issueForValue` (« 09:00 », puis « 16:00 »), les trois gestes par `issueInOrder` (rang
+  `horloge.remontage`), les étiquettes par leur nom. Le guichet compte ses gemmes : `PRIX_DE_LA_ROUE` juste → `compte-juste`.
+- **Les façons ne se ferment pas** : le bouton choisi chez Hector (`horloge.facon`) sert seulement à redire le but. L'enfant
+  qui passe chez les écureuils en allant chez Augustin garde la roue trouvée. Seule la commande payée ferme les autres.
+- **Une consigne lue ici sert ailleurs** : la notice est recopiée dans la sacoche (`notice-recopiee`, qui rouvre le même
+  défi). Sans elle, il faudrait retenir « douze » de la tour à la berge : on jugerait la mémoire, pas la lecture.
+- **Le but suivant est dans les fiches** : `butDeLHorloge(h, etat, ctx)` rend la phrase à redire et le lieu où aller, à
+  chaque instant du chapitre (null : pas commencé ou fini). Une page n'écrit plus ses relances elle-même. Le test joue le
+  chapitre en suivant SEULEMENT ces buts (`horloge-joueur.ts`), avec chaque voie et chaque façon : s'il arrive au bout,
+  l'enfant guidé aussi. À reprendre pour tout chapitre où l'on circule librement.
+- **Le train de 4 heures est un repère** (comme la marée haute) : le jeu propose lui-même « Attendre le train de 4 heures ».
+- **Pour la fête** : `horloge.etat`, `horloge.roue`, `heure.vraie`, `fete.heure`, `horloge.laissee` ont `pourLaFete`.
+  `LAISSER_L_HORLOGE` est à mettre là où la fête commence.
+- **Pièges** : la berge est un lieu de la tranche 3, donc le moment des écureuils aussi. Un personnage n'est touchable
+  qu'à un lieu de sa fiche : à la gare, on touche `chef-de-gare`, pas `hector`. Une vieille partie n'a pas les faits
+  neufs dans `faits` : les lire par `factValue`, jamais directement.

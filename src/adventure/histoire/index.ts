@@ -1,5 +1,6 @@
 import type { Histoire } from '../noyau/types'
 import { CARACTERES } from './caracteres'
+import { CAPACITES_HORLOGE, DEFIS_HORLOGE, ELEMENTS_HORLOGE, FAITS_HORLOGE, GARANTIES_HORLOGE, LIEUX_HORLOGE, MOMENTS_HORLOGE, OBJETS_HORLOGE, REPERES_HORLOGE, SORTIES_HORLOGE, VUES_HORLOGE } from './horloge'
 import { CAPACITES, CONNAISSANCES, ELEMENTS, FAITS, LIEUX, MELANGES, OBJETS, PERSONNAGES, RECOMPENSES, TEMPS, VUES } from './monde'
 import { CONNAISSANCES_MONTAGNE, DEFIS_MONTAGNE, ELEMENTS_MONTAGNE, FAITS_MONTAGNE, LIEUX_MONTAGNE, MOMENTS_MONTAGNE, OBJETS_MONTAGNE, PERSONNAGES_MONTAGNE, SORTIES_MONTAGNE, VUES_MONTAGNE } from './montagne'
 import { DEFIS_CHANTIER, FAITS_CHANTIER, MOMENTS_CHANTIER } from './chantier'
@@ -8,24 +9,25 @@ import { DEFIS_PROLOGUE, MOMENTS_PROLOGUE } from './prologue'
 import { DEFIS_RIVE_EST, MOMENTS_RIVE_EST } from './rive-est'
 import { CONNAISSANCES_TEMPETE, DEFIS_TEMPETE, ELEMENTS_TEMPETE, FAITS_TEMPETE, MOMENTS_TEMPETE, PERSONNAGES_TEMPETE, VUES_TEMPETE } from './tempete'
 
-/** Les fiches du début de l'aventure : prologue, pont du moulin, rive est, nuit de tempête et chapitre « Là-haut ». */
+/** Les fiches du début de l'aventure : prologue, pont du moulin, rive est, nuit de tempête, « Là-haut », et l'horloge détraquée. */
+const SORTIES_AJOUTEES = [SORTIES_MONTAGNE, SORTIES_HORLOGE]
 export const AVENTURE: Histoire = {
   id: 'plume-et-la-grande-lanterne',
   depart: { lieu: 'port.quai', jour: 1, moment: 'matin' },
-  temps: TEMPS,
+  temps: { ...TEMPS, reperes: [...TEMPS.reperes, ...REPERES_HORLOGE] },
   portage: { max: 1, avec: { capacite: 'porter-lourd', max: 2 } },
-  faits: [...FAITS, ...FAITS_CHANTIER, ...FAITS_TEMPETE, ...FAITS_MONTAGNE],
-  vues: [...VUES, ...VUES_TEMPETE, ...VUES_MONTAGNE],
-  lieux: [...LIEUX.map((l) => (SORTIES_MONTAGNE[l.id] ? { ...l, sorties: [...l.sorties, ...SORTIES_MONTAGNE[l.id]] } : l)), ...LIEUX_MONTAGNE],
-  elements: [...ELEMENTS, ...ELEMENTS_TEMPETE, ...ELEMENTS_MONTAGNE],
+  faits: [...FAITS, ...FAITS_CHANTIER, ...FAITS_TEMPETE, ...FAITS_MONTAGNE, ...FAITS_HORLOGE],
+  vues: [...VUES, ...VUES_TEMPETE, ...VUES_MONTAGNE, ...VUES_HORLOGE],
+  lieux: [...LIEUX.map((l) => ({ ...l, sorties: [...l.sorties, ...SORTIES_AJOUTEES.flatMap((s) => s[l.id] ?? [])] })), ...LIEUX_MONTAGNE, ...LIEUX_HORLOGE],
+  elements: [...ELEMENTS, ...ELEMENTS_TEMPETE, ...ELEMENTS_MONTAGNE, ...ELEMENTS_HORLOGE],
   personnages: [...PERSONNAGES, ...PERSONNAGES_TEMPETE, ...PERSONNAGES_MONTAGNE],
-  objets: [...OBJETS, ...OBJETS_MONTAGNE],
+  objets: [...OBJETS, ...OBJETS_MONTAGNE, ...OBJETS_HORLOGE],
   connaissances: [...CONNAISSANCES, ...CONNAISSANCES_TEMPETE, ...CONNAISSANCES_MONTAGNE],
-  capacites: CAPACITES,
+  capacites: [...CAPACITES, ...CAPACITES_HORLOGE],
   recompenses: RECOMPENSES,
   melanges: MELANGES,
-  moments: [...MOMENTS_PROLOGUE, ...MOMENTS_PONT, ...MOMENTS_CHANTIER, ...MOMENTS_RIVE_EST, ...MOMENTS_TEMPETE, ...MOMENTS_MONTAGNE],
-  defis: [...DEFIS_PROLOGUE, ...DEFIS_PONT, ...DEFIS_CHANTIER, ...DEFIS_RIVE_EST, ...DEFIS_TEMPETE, ...DEFIS_MONTAGNE],
+  moments: [...MOMENTS_PROLOGUE, ...MOMENTS_PONT, ...MOMENTS_CHANTIER, ...MOMENTS_RIVE_EST, ...MOMENTS_TEMPETE, ...MOMENTS_MONTAGNE, ...MOMENTS_HORLOGE],
+  defis: [...DEFIS_PROLOGUE, ...DEFIS_PONT, ...DEFIS_CHANTIER, ...DEFIS_RIVE_EST, ...DEFIS_TEMPETE, ...DEFIS_MONTAGNE, ...DEFIS_HORLOGE],
   caracteres: CARACTERES,
   garanties: [
     { type: 'seul-auteur', evenement: 'riviere.traversee', moment: 'riviere-traversee', libelle: 'seule l’arrivée sur la rive est résout la rivière' },
@@ -43,5 +45,6 @@ export const AVENTURE: Histoire = {
     { type: 'ouvre', moment: 'le-matin-d-apres', alors: { vue: 'montagne.ouverte', vaut: true }, libelle: 'le matin d’après ouvre la forêt et la montagne' },
     { type: 'ouvre', moment: 'le-tableau-d-enquete', alors: { fait: 'enquete.ouverte' }, libelle: 'Barnabé ouvre le tableau d’enquête' },
     { type: 'seul-auteur', evenement: 'la-haut.fini', moment: 'retour-de-la-montagne', libelle: 'seul le retour de la montagne finit la journée là-haut' },
+    ...GARANTIES_HORLOGE,
   ],
 }
