@@ -14,13 +14,17 @@ export interface Defi {
   essai: string
   /** La case de histoire.ts où tout se relit. */
   tableau: string
+  /** Ses textes (src/<module>.textes.ts), quand le tableau réunit plusieurs jeux : ses voix manquantes se comptent là. */
+  module?: string
   /** Une seule mascotte peut le jouer. */
   heros?: string
 }
 export interface Groupe { titre: string; si?: string; l: Defi[] }
 
 const D = (id: string, fait: string, tableau: string): Defi => ({ titre: DEPARTS[id].titre, fait, essai: `depart=${id}&sans-annexes`, tableau })
-const J = (annexe: string, titre: string, fait: string, tableau: string, ou = 'tournee', plus = ''): Defi => ({ titre, fait, essai: `tableau=${ou}&seulement&annexe=${annexe}${plus}&annexes=neuf&jeu`, tableau })
+/** Les jeux dont le fichier de textes ne porte pas leur nom. */
+const TEXTES: Record<string, string> = { boulangerie: 'gouter', gazette: 'reporter', 'album-capitaine': 'photos-capitaine', echo: 'echo-farceur', 'panneaux-observatoire': 'panneaux' }
+const J = (annexe: string, titre: string, fait: string, tableau: string, ou = 'tournee', plus = ''): Defi => ({ titre, fait, essai: `tableau=${ou}&seulement&annexe=${annexe}${plus}&annexes=neuf&jeu`, tableau, module: TEXTES[annexe] ?? annexe })
 const E = (essai: string, titre: string, fait: string, tableau: string): Defi => ({ titre, fait, essai, tableau })
 const P = (heros: string, essai: string, titre: string, fait: string): Defi => ({ titre: `${MASCOTTES[heros]} : ${titre}`, fait, essai: `${essai}&jeu&annexes=neuf`, tableau: `p-${heros}`, heros })
 

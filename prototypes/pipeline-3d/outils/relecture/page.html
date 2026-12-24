@@ -52,6 +52,14 @@ main{padding-block:20px 120px}
 .voie>div{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:center;gap:6px;max-width:640px}
 .voie>div>svg{width:18px;height:18px;fill:var(--trait)}
 .voie .tuile b{font-size:16px}.voie .tuile span{font-size:13px}
+.synthese{display:block;background:var(--corail);color:var(--surcorail);font-weight:700;font-size:14px;line-height:1.3;padding:7px 12px}
+.tuile .synthese{color:var(--surcorail);padding:7px 12px}.voie .tuile .synthese{font-size:13px}
+.el .synthese{display:inline-block;border-radius:8px;padding:2px 9px;font-size:13.5px;margin-top:4px}
+.el .faites{display:block;margin-top:4px}
+.tete .synthese{border-radius:12px;padding:10px 14px;font-size:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.tete .synthese button{background:var(--bg);color:var(--ink)}
+.tri{background:var(--case);border-radius:14px;padding:10px 14px;margin-top:12px}.tri label{font-weight:700;display:flex;gap:10px;align-items:center;min-height:44px}
+.reste .el:not(.manque),.reste section.bloc:not(:has(.manque)){display:none}
 .puis{font-size:14px;color:var(--doux);margin-top:6px}
 .puis a,.liens a{color:inherit}
 .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
@@ -188,8 +196,23 @@ const herosDe = (c) => (c?.heros ?? heros)
 const nomDe = (qui, h) => (qui === 'plume' ? D.mascottes.find((m) => m.id === h).n : D.noms[qui] ?? qui)
 /** Une réplique telle que cette mascotte la fait entendre. */
 function replique(id, h) {
-  const v = D.voix[id], x = h === 'plume' ? undefined : v.h?.[h], a = x?.a ?? v.a
+  // Un texte changé pour cette mascotte et pas encore enregistré : le jeu le dit en voix de synthèse, pas avec l'ancien son.
+  const v = D.voix[id], x = h === 'plume' ? undefined : v.h?.[h], a = x?.a ?? (x?.t ? undefined : v.a)
   return { qui: v.q, nom: nomDe(v.q, h), texte: x?.t ?? v.t, emotion: v.e, son: a ?? null, taux: v.q === 'plume' && !x?.sien ? D.mascottes.find((m) => m.id === h).taux : 1, prete: v.q === 'plume' && h !== 'plume' && !!a && !x?.sien, clef: id }
+}
+/** Les voix d'un tableau (ou des seuls textes d'un jeu) avec la mascotte choisie : combien, et combien sans enregistrement. */
+function compter(c, module) {
+  const son = new Map()
+  for (const b of c.blocs) if (!module || b.module === module) for (const x of b.l) if (x.k === 'v') son.set(x.id, !!replique(x.id, x.h ?? herosDe(c)).son)
+  return { tout: son.size, reste: [...son.values()].filter((y) => !y).length }
+}
+const direReste = ({ tout, reste }) => (reste === tout ? (tout > 1 ? `⚠ Tout en voix de synthèse (${tout} répliques)` : '⚠ Une réplique, en voix de synthèse') : `⚠ Voix de synthèse : ${reste} sur ${tout}`)
+const direFaites = ({ tout }) => (tout ? '✓ Voix toutes enregistrées' : '')
+/** « Seulement ce qui reste à enregistrer » : la même case dans les deux onglets. */
+let seulReste = garde.lire('seulReste', false)
+function tri(l, quoi) {
+  const n = l.filter((x) => x.reste).length, k = el('input', { type: 'checkbox', id: 'seul-reste', checked: seulReste, onchange: () => { seulReste = k.checked; garde.ecrire('seulReste', seulReste); const y = scrollY; afficher(true); scrollTo(0, y); $('#seul-reste')?.focus({ preventScroll: true }) } })
+  return el('div', { className: 'tri' }, el('p', {}, n ? `⚠ ${n} ${quoi} sur ${l.length} ont encore des voix de synthèse avec ${nomDe('plume', heros)}.` : `✓ Aucune voix de synthèse avec ${nomDe('plume', heros)}.`), n || seulReste ? el('label', {}, k, 'Montrer seulement ceux-là') : null)
 }
 function dessinerMascottes() {
   $('#mascottes').replaceChildren(...D.mascottes.map((m) => el('button', { ariaPressed: String(m.id === heros), onclick: () => { heros = m.id; garde.ecrire('mascotte', heros); arreter(); dessinerMascottes(); const y = scrollY; afficher(true); scrollTo(0, y) } }, el('i', { style: `background:${COULEURS[m.id]}` }), m.n)))
@@ -276,8 +299,8 @@ async function envoyer(cles, b, etat) {
 const laCase = (id) => D.cases.find((c) => c.id === id)
 const lien = (id) => '#t-' + id
 function tuile(c, resume = true) {
-  const n = c.blocs.reduce((s, b) => s + b.l.filter((x) => x.k === 'v').length, 0), m = Object.keys(brouillons).filter((k) => plein(brouillons[k]) && brouillons[k].tableau === c.titre).length
-  return el('a', { className: 'tuile', href: lien(c.id) }, c.vignette ? el('img', { alt: '', src: 'data:image/webp;base64,' + c.vignette }) : el('div', { className: 'vide' }, 'Textes et voix'), el('b', {}, c.titre), el('span', {}, resume ? c.resume : `${n} répliques`, m ? ` · ${m} à modifier` : ''))
+  const n = c.blocs.reduce((s, b) => s + b.l.filter((x) => x.k === 'v').length, 0), m = Object.keys(brouillons).filter((k) => plein(brouillons[k]) && brouillons[k].tableau === c.titre).length, v = compter(c)
+  return el('a', { className: 'tuile', href: lien(c.id) }, c.vignette ? el('img', { alt: '', src: 'data:image/webp;base64,' + c.vignette }) : el('div', { className: 'vide' }, 'Textes et voix'), v.reste ? el('em', { className: 'synthese', style: 'font-style:normal' }, direReste(v)) : null, el('b', {}, c.titre), el('span', {}, resume ? c.resume : `${n} répliques`, m ? ` · ${m} à modifier` : '', v.reste || !v.tout ? '' : el('small', { style: 'display:block;font-size:inherit;margin-top:3px' }, direFaites(v))))
 }
 function chemin(ch) {
   const cases = D.cases.filter((c) => c.ch === ch.id), rang = new Map(D.cases.map((c, i) => [c.id, i])), vus = new Set(), sortie = []
@@ -308,9 +331,10 @@ function chemin(ch) {
 function vueChemin() {
   const res = el('div')
   const q = el('input', { id: 'cherche', type: 'search', placeholder: 'Chercher une phrase, un nom, un mot…', ariaLabel: 'Chercher dans toute l’histoire', oninput: () => { chercher(q.value, res); suite.hidden = !!q.value.trim() } })
-  const suite = el('div', {}, D.chapitres.map((ch) => el('section', { className: 'chapitre' }, el('h2', {}, ch.titre), ch.aCote ? el('div', { className: 'grille' }, D.cases.filter((c) => c.ch === ch.id && (!c.heros || heros === 'plume' || c.heros === heros)).map((c) => tuile(c))) : chemin(ch))))
+  const montres = D.cases.filter((c) => !c.heros || heros === 'plume' || c.heros === heros)
+  const suite = el('div', {}, seulReste ? D.chapitres.map((ch) => { const l = montres.filter((c) => c.ch === ch.id && compter(c).reste); return l.length ? el('section', { className: 'chapitre' }, el('h2', {}, ch.titre), el('div', { className: 'grille' }, l.map((c) => tuile(c)))) : null }) : D.chapitres.map((ch) => el('section', { className: 'chapitre' }, el('h2', {}, ch.titre), ch.aCote ? el('div', { className: 'grille' }, D.cases.filter((c) => c.ch === ch.id && (!c.heros || heros === 'plume' || c.heros === heros)).map((c) => tuile(c))) : chemin(ch))))
   const v = Object.values(D.voix).length
-  return [onglets(''), q, el('p', { className: 'note', style: 'margin-top:10px' }, `${D.cases.length} tableaux, ${v} répliques, ${Object.keys(D.docs).length} écrits. Page mise à jour le ${new Date(D.fait).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. `, el('a', { href: '#demandes', style: 'color:inherit' }, 'Mes demandes')), res, suite]
+  return [onglets(''), q, el('p', { className: 'note', style: 'margin-top:10px' }, `${D.cases.length} tableaux, ${v} répliques, ${Object.keys(D.docs).length} écrits. Page mise à jour le ${new Date(D.fait).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. `, el('a', { href: '#demandes', style: 'color:inherit' }, 'Mes demandes')), tri(montres.map((c) => compter(c)), 'tableaux'), res, suite]
 }
 const nu = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase()
 function chercher(q, res) {
@@ -329,11 +353,12 @@ const onglets = (la) => el('nav', { className: 'onglets', ariaLabel: 'Vues de la
 const enJeu = (essai, h) => `https://raw.githack.com/Jep317/AventuretDePlume/${D.etoile}/prototypes/pipeline-3d/apercus/prologue/jouer.html#${essai}${h === 'plume' ? '' : '&heros=' + h}`
 const boutonJouer = (d) => el('a', { className: 'jouer', href: enJeu(d.essai, d.heros ?? heros), target: '_blank', rel: 'noopener', ariaLabel: 'Jouer : ' + d.titre }, 'Jouer')
 function vueJeux() {
-  return [onglets('jeux'), el('p', { className: 'note' }, `Chaque bouton lance le jeu tout de suite, avec ${nomDe('plume', heros)}. Rien n’est gardé dans la partie de l’enfant.`),
-    el('div', { className: 'sauts', style: 'margin-top:10px' }, D.jeux.map((g, i) => el('a', { href: '#jeux', onclick: (e) => { e.preventDefault(); $('#groupe-' + i).scrollIntoView() } }, g.titre.replace(/^Courrier : l/, 'L')))),
-    ...D.jeux.map((g, i) => el('section', { className: 'bloc', id: 'groupe-' + i, style: 'scroll-margin-top:80px' }, el('h3', {}, g.titre, g.si ? el('small', {}, g.si) : ''), g.l.map((d) => {
-      const e = el('div', { className: 'el jeu' }), c = laCase(d.tableau)
-      e.append(el('div', { className: 'ligne' }, el('div', {}, el('span', { className: 'qui' }, d.titre), el('br'), d.fait), boutonJouer(d)),
+  const voixDuJeu = (d) => compter(laCase(d.tableau), d.module), groupes = D.jeux.map((g) => ({ ...g, l: seulReste ? g.l.filter((d) => voixDuJeu(d).reste) : g.l })).filter((g) => g.l.length)
+  return [onglets('jeux'), el('p', { className: 'note' }, `Chaque bouton lance le jeu tout de suite, avec ${nomDe('plume', heros)}. Rien n’est gardé dans la partie de l’enfant.`), tri(D.jeux.flatMap((g) => g.l).map(voixDuJeu), 'jeux'),
+    el('div', { className: 'sauts', style: 'margin-top:10px' }, groupes.map((g, i) => el('a', { href: '#jeux', onclick: (e) => { e.preventDefault(); $('#groupe-' + i).scrollIntoView() } }, g.titre.replace(/^Courrier : l/, 'L')))),
+    ...groupes.map((g, i) => el('section', { className: 'bloc', id: 'groupe-' + i, style: 'scroll-margin-top:80px' }, el('h3', {}, g.titre, g.si ? el('small', {}, g.si) : ''), g.l.map((d) => {
+      const e = el('div', { className: 'el jeu' }), c = laCase(d.tableau), v = voixDuJeu(d)
+      e.append(el('div', { className: 'ligne' }, el('div', {}, el('span', { className: 'qui' }, d.titre), el('br'), d.fait, v.reste ? el('div', {}, el('span', { className: 'synthese' }, direReste(v) + (d.module ? '' : ', dans tout le tableau'))) : el('small', { className: 'faites' }, direFaites(v))), boutonJouer(d)),
         el('div', { className: 'bas' }, el('a', { href: lien(c.id) }, 'Relire le tableau'), modifier({ genre: 'c', case: c, titre: `Le jeu « ${d.titre} »`, repere: `défi ${d.essai.replace(/&(sans-annexes|seulement|annexes=neuf|jeu)(?=&|$)/g, '')}, tableau ${c.id}` }, e)))
       return e
     })))]
@@ -348,13 +373,14 @@ function ligne(x, c, ailleurs) {
   const ou = ailleurs ? el('small', { style: 'display:block' }, el('a', { href: lien(c.id), style: 'color:inherit' }, c.titre)) : null
   let cible
   if (x.k === 'v') {
-    const r = replique(x.id, h), couleur = r.qui === 'plume' ? nomDe('plume', h) : r.nom
+    const h2 = x.h ?? h, r = replique(x.id, h2), couleur = r.qui === 'plume' ? nomDe('plume', h2) : r.nom
+    e.classList.toggle('manque', !r.son)
     const faire = (b) => { regarder(x, r); return jouer(r.son ?? { dire: r.texte }, r.son ? r.taux : 1, b) }
     const b = boutonSon(faire)
     e.lancer = () => faire(b)
     l.className = 'ligne'
     l.append(b)
-    dit.append(el('span', { className: 'texte', onclick: () => regarder(x, r) }, el('span', { className: 'qui' }, couleur + ' '), r.texte), ...[[x.si, r.emotion, !r.son ? 'voix du téléphone, pas encore enregistrée' : r.prete ? 'voix de Plume adaptée, pas encore la sienne' : ''].filter(Boolean).join(' · ')].filter(Boolean).map((t) => el('small', {}, t)))
+    dit.append(el('span', { className: 'texte', onclick: () => regarder(x, r) }, el('span', { className: 'qui' }, couleur + ' '), r.texte), ...[[x.si, r.emotion, r.son && r.prete ? 'voix de Plume adaptée, pas encore la sienne' : ''].filter(Boolean).join(' · ')].filter(Boolean).map((t) => el('small', {}, t)), ...(r.son ? [] : [el('div', {}, el('span', { className: 'synthese' }, '⚠ Voix de synthèse'))]))
     cible = { genre: 'v', titre: `Réplique de ${couleur} : « ${r.texte} »`, repere: `voix ${x.id} (${r.qui}), tableau ${c.id}` }
   } else if (x.k === 'd') {
     const d = D.docs[x.id]
@@ -437,6 +463,11 @@ function vueTableau(c) {
   const surTableau = el('div', { className: 'rang' }, el('span', {}, 'Tout ce tableau'))
   surTableau.append(modifier({ genre: 'c', case: c, titre: 'Le tableau entier', repere: `tableau ${c.id}` }, tete))
   tete.append(surTableau)
+  const v = compter(c)
+  if (v.reste) {
+    const voir = el('button', { type: 'button', ariaPressed: 'false', onclick: () => { const seul = corps.classList.toggle('reste'); voir.setAttribute('aria-pressed', String(seul)); voir.textContent = seul ? 'Tout montrer' : 'Montrer seulement celles-là'; if (seul) $('.manque', corps)?.scrollIntoView({ block: 'center' }) } }, 'Montrer seulement celles-là')
+    tete.append(el('div', { className: 'synthese' }, direReste(v), v.reste < v.tout ? voir : null))
+  } else if (v.tout) tete.append(el('p', { className: 'note' }, direFaites(v)))
   return [el('div', { id: 'tableau' }, tete, el('div', { className: 'cote' }, ecran, el('div', {}, lesVues.length > 1 ? vues : null, rep, outils, seuls, sauts, lesLiens)), corps)]
 }
 

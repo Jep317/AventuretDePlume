@@ -4819,6 +4819,11 @@ animations au toucher ; « Modifier » ouvre un fil. RÈGLE : elle est toujours 
   « C'est fini ! » propose de rejouer. `&jeu` : un jeu du village joué à part, sur un registre à lui. La liste :
   `outils/relecture/defis.ts`. Un défi ajouté = son départ, son premier moment dans `departs.test.ts`, sa ligne dans la liste.
   Robot : `node outils/jouer-seuls.cjs <donnees.json de la page>` ouvre chaque bouton et en garde une image.
+- VOIX DE SYNTHÈSE RESTANTES (demande de Jérémie du 24/12) : la page marque chaque tableau, jeu et réplique que le jeu dit encore
+  avec la voix du téléphone, pour la mascotte choisie, et sait ne montrer que ceux-là. Rien à tenir à la main : c'est compté
+  d'après `apercus/prologue/voix/**/index.json`. Un jeu du village compte les voix de son seul fichier `*.textes.ts` (`module` dans
+  `defis.ts` ; `TEXTES` si le fichier porte un autre nom) ; un défi de l'histoire, celles de tout son tableau.
+  Hors du compte : « Lire avec Plume », toujours en voix de synthèse.
 
 Ce que ce travail apprend :
 - Un robot qui ouvre `dist-<page>/` se contente du lien (`apercus/prologue`) : `jouer.sh` pose un raccourci et l'enlève. En

@@ -159,7 +159,7 @@ function docDuDefi(id: string): O | null {
   return doc(id, d.but, d.consigne, [...vus].map(([t, n]) => [n, t]))
 }
 
-interface Bloc { titre: string; si?: string; l: O[]; /** Un moment des fiches : il se joue ici et nulle part ailleurs. */ moment?: boolean }
+interface Bloc { titre: string; /** Le fichier src/<module>.textes.ts d'où il vient : les voix d'un jeu se comptent là. */ module?: string; si?: string; l: O[]; /** Un moment des fiches : il se joue ici et nulle part ailleurs. */ moment?: boolean }
 const blocs = new Map<string, Bloc[]>(CASES.map((c) => [c.id, []]))
 // Les noms du code n'ont pas d'accents : ceux qui servent de titres les retrouvent ici.
 const ACCENTS: Record<string, string> = Object.fromEntries('arrivee fenetre/fenêtre peche/pêche repare/réparé recolle/recollé entree apres/après arrivees/arrivées general/général envoye/envoyé dabord/d’abord tournee deja/déjà pret/prêt prete/prête regle/règle ecrit/écrit ecrire/écrire ecriteau/écriteau trouve/trouvé trouves/trouvés donnee meme/même barometre/baromètre tempete/tempête berenice/Bérénice riviere/rivière prevenir/prévenir prevenus/prévenus protege/protégé abime/abîmé perchee deuxieme/deuxième enquete/enquête poeme/poème mure/mûre fermee oubliee gisele/Gisèle crete/crête reveiller/réveiller reveille/réveille reveil/réveil telescope/télescope tot/tôt hector/Hector rosalie/Rosalie anatole/Anatole milo/Milo mila/Mila perle/Perle ondine/Ondine saulet/Saulet firmin/Firmin augustin/Augustin margot/Margot lucie/Lucie pepin/Pépin chevrette/Chevrette gouters/goûters gouts/goûts gouter/goûter heros/héros piece/pièce problemes/problèmes preferee/préférée etonnes/étonnés reactions/réactions reve/rêve reves/rêves droles/drôles presentations/présentations presentation/présentation etiquettes/étiquettes dictees/dictées gagne/gagné attachees/attachées etoiles/étoiles recoit/reçoit controle/contrôle gardee/gardée boites/boîtes dechire/déchiré reverbere/réverbère bouee/bouée jetee/jetée balancoire/balançoire araignee/araignée herisson/hérisson colere/colère fierte/fierté curiosite/curiosité determination/détermination inquietude/inquiétude gene/gêne echo/écho ile/île'.split(' ').map((x) => { const [k, v] = x.split('/'); return [k, v ?? k.replace(/ee$/, 'ée')] }))
@@ -251,7 +251,7 @@ for (const c of CASES) {
       if (l.length && l[0].k === 'v') l[0].si = lisible(exp).toLowerCase()
       tout.push(...l)
     }
-    if (tout.length) blocs.get(c.id)!.push({ titre: MODULES[mod] ?? lisible(mod), l: tout })
+    if (tout.length) blocs.get(c.id)!.push({ titre: MODULES[mod] ?? lisible(mod), module: mod, l: tout })
     if (!textes[mod]) oublies.push(`src/${mod}.textes.ts n'existe plus (case ${c.id})`)
   }
 }
@@ -347,9 +347,12 @@ for (const c of CASES) {
       const qui = parNom.get(plat(r.qui ?? '')) ?? 'plume', connus = parTexte.get(plat(r.texte)) ?? []
       const id = connus.find((i) => voix[i].q === qui) ?? connus[0] ?? voixDe(qui, r.texte.replace(/'/g, '’'), undefined, c.id)
       if (!connus.length) noter(r.texte, id)
-      if (deja.has(id)) continue
+      // Une bulle sans un mot (« … ! … ! ») n'est pas une voix.
+      if (deja.has(id) || !/\p{L}/u.test(r.texte)) continue
       deja.add(id)
-      l.push({ k: 'v', id, v: [r.voie], ...(existe(r.images[0]) ? { i: image(r.images[0], c.id) } : {}) })
+      // Entendue seulement avec une autre mascotte que Plume : c'est elle qui la dit, quelle que soit celle qu'on relit.
+      const seule = releves.some((y) => y.genre === 'dit' && y.heros === 'plume' && plat(y.texte) === plat(r.texte)) ? undefined : r.heros
+      l.push({ k: 'v', id, v: [r.voie], ...(seule ? { h: seule } : {}), ...(existe(r.images[0]) ? { i: image(r.images[0], c.id) } : {}) })
     } else if (r.genre === 'choix') {
       const t = r.texte.split(' | ')
       if (choix.some((x) => x.t.join() === t.join()) || choix.length > 11) continue
@@ -457,12 +460,12 @@ const donnees = {
   cases: CASES.map((c) => ({
     id: c.id, ch: c.chapitre, titre: c.titre, resume: c.resume, essai: c.essai, heros: c.heros, tronc: c.tronc, suites: c.suites ?? [],
     vues: cameras.get(c.id)!.map(({ i }) => i), vuesDe: Object.fromEntries(HEROS.filter((h) => h !== c.heros && cameras.get(`${c.id}|${h}`)?.length).map((h) => [h, cameras.get(`${c.id}|${h}`)!.map(({ i }) => i)])), vignette: vignettes[abs(affiche.get(c.id) ?? '')]?.vignette,
-    blocs: blocs.get(c.id)!.filter((b) => b.l.length).map(({ titre, si, l }) => ({ titre, si, l })), sons: sonsDe(c), farces: farces.get(c.id),
+    blocs: blocs.get(c.id)!.filter((b) => b.l.length).map(({ titre, si, module, l }) => ({ titre, si, module, l })), sons: sonsDe(c), farces: farces.get(c.id),
   })),
   jeux: groupes((id) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? lisible(id), (d, m) => DEFAULT_DICTEES.find((x) => x.id === d)?.words.find((w) => w.id === m)?.text ?? m),
   voix, docs, bruits,
 }
-for (const g of donnees.jeux) for (const d of g.l) if (!CASES.some((c) => c.id === d.tableau)) oublies.push(`défi « ${d.titre} » → tableau « ${d.tableau} »`)
+for (const g of donnees.jeux) for (const d of g.l) if (!CASES.some((c) => c.id === d.tableau)) oublies.push(`défi « ${d.titre} » → tableau « ${d.tableau} »`); else if (d.module && !blocs.get(d.tableau)!.some((b) => b.module === d.module)) oublies.push(`défi « ${d.titre} » : le tableau « ${d.tableau} » n'a pas les textes « ${d.module} »`)
 for (const c of CASES) for (const s of c.suites ?? []) if (!CASES.some((x) => x.id === s.vers)) oublies.push(`flèche ${c.id} → ${s.vers}`)
 if (aVenir) console.log(`${aVenir} moments des derniers chapitres sont encore sans case (à venir)`)
 if (oublies.length) { console.error('Rien n’est écrit : à ranger dans outils/relecture/histoire.ts\n  ' + oublies.join('\n  ')); process.exit(1) }
@@ -473,5 +476,6 @@ for (const f of readdirSync(SITE, { recursive: true, withFileTypes: true })) { c
 for (const f of [tmp + '.json', tmp + '.sortie.json']) rmSync(f, { recursive: true, force: true })
 const v = Object.values(voix)
 console.log(`${CASES.length} tableaux, ${v.length} répliques (${v.filter((x) => !x.a).length} sans voix enregistrée), ${Object.keys(docs).length} écrits, ${tousLesBlocs.filter((x) => x.k === 'v' && !x.i).length} répliques sans image, ${[...farces.values()].flat().length} animations (${[...farces.values()].flat().filter((x) => x.i).length} filmées)`)
+{ const n = CASES.filter((c) => blocs.get(c.id)!.some((b) => b.l.some((x) => x.k === 'v' && !voix[x.id].a))).length; console.log(`voix de synthèse : encore dans ${n} tableaux`) }
 console.log(`sans image de caméra : ${CASES.filter((c) => !cameras.get(c.id)!.length).map((c) => c.id).join(', ') || 'aucun'}`)
 console.log(`${changes.length} fichiers réécrits dans ${SITE}`)
