@@ -154,6 +154,7 @@ import { PassageMargot } from './passage-margot'
 import { remplirSacoche } from './sacoche'
 import './page.css'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin, signalerVu } from './enchaine'
+import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import './tri.css'
 import './arrivee.css'
@@ -3931,7 +3932,7 @@ async function partirAuMoulin(n: number, t: Touchable): Promise<void> {
   // (Le pont est dans la tranche suivante : sa page le joue ; ici, le moteur du village s'arrête au départ.)
   if (listActions(H, etat, seance.ctx).some((x) => x.type === 'aller' && x.vers === vers)) etat = aller(etat, { type: 'aller', vers })
   noter(`→ ${vers} : Plume part au moulin`)
-  if (ENCHAINE) return signalerFin()
+  if (ENCHAINE) { souvenirs.retenir(H, seance.etat, etat); return signalerFin() }
   $('#quoi').textContent = 'Plume part au moulin (la suite : pont.html).'
 }
 /** Une action libre jouée par le moteur ; ce qui se joue de soi-même en route est noté. */

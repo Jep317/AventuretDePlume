@@ -327,13 +327,13 @@ export const FAITS: FaitDef[] = [
   { id: 'pont.etat', valeurs: ['emporte', 'repare'], depart: 'emporte', definitif: ['repare'] },
   { id: 'pont.planches', valeurs: 'nombre', depart: 0 },
   { id: 'pile', valeurs: 'nombre', depart: 5 },
-  { id: 'pont.solidite', valeurs: ['aucune', 'legere', 'forte'], depart: 'aucune', definitif: ['legere', 'forte'] },
+  { id: 'pont.solidite', valeurs: ['aucune', 'legere', 'forte'], depart: 'aucune', definitif: ['legere', 'forte'], pourLaFete: true },
   // Ajustement du format : la passerelle est un fait à part, pour qu'un pont réparé ne redevienne pas passerelle.
   { id: 'passerelle', valeurs: 'oui-non', depart: false, definitif: [true] },
   { id: 'barrage', valeurs: ['ouvert', 'ferme', 'avec-passe'], depart: 'ouvert' },
   { id: 'barrage.crans', valeurs: 'nombre', depart: 0 },
   // Trois voies (21/12) : le tas de poutres va à une seule voie, pour toujours (aucune tant qu'on n'a pas choisi).
-  { id: 'riviere.voie', valeurs: ['aucune', 'augustin', 'firmin', 'partagee'], depart: 'aucune', definitif: ['augustin', 'firmin', 'partagee'] },
+  { id: 'riviere.voie', valeurs: ['aucune', 'augustin', 'firmin', 'partagee'], depart: 'aucune', definitif: ['augustin', 'firmin', 'partagee'], pourLaFete: true },
   { id: 'barrage.fagots', valeurs: 'nombre', depart: 0 },
   { id: 'plan.morceaux', valeurs: 'nombre', depart: 0 },
   { id: 'galerie.corde-guide', valeurs: ['absente', 'posee'], depart: 'absente', definitif: ['posee'] },
@@ -341,7 +341,7 @@ export const FAITS: FaitDef[] = [
   { id: 'radeau.troncs', valeurs: 'nombre', depart: 0 },
   { id: 'radeau.attache', valeurs: 'oui-non', depart: false, definitif: [true] },
   { id: 'bateau.navette', valeurs: 'oui-non', depart: false, definitif: [true] },
-  { id: 'bateau.conductrice', valeurs: ['aucune', 'ondine', 'perle'], depart: 'aucune' },
+  { id: 'bateau.conductrice', valeurs: ['aucune', 'ondine', 'perle'], depart: 'aucune', pourLaFete: true },
   // Faits nommés : un personnage peut les dire.
   nomme('rosalie.a-retrouve-sa-recette', 'Rosalie a retrouvé sa recette'),
   nomme('capitaine.a-des-nouvelles', 'le capitaine a eu des nouvelles de son ami'),

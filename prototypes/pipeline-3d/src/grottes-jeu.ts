@@ -37,6 +37,7 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import { Camera } from './camera'
 import { ajouter, lire as lireDecor, placer } from './decor'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import { Echo, clochette, tinter } from './echo'
 import { monterEntree, monterGalerie } from './grottes-monde'
 import { CHEMINS, cheminCorde, hauteur, le_long, surParoi } from './grottes-relief'
@@ -116,6 +117,8 @@ function partieAuxGrottes(): Etat {
   return e
 }
 let etat: Etat = partieAuxGrottes()
+/** La partie telle que la page la fabrique : ce qui change ensuite, c'est l'enfant (src/souvenirs.ts). */
+const DEPART = etat
 const journal: string[] = []
 function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
@@ -914,7 +917,10 @@ async function finir(): Promise<void> {
   await fondu(1)
   noter(`fin : ${etat.lieu}, corde ${etat.faits['galerie.corde-guide']}, avec ${etat.avec ?? 'personne'}`)
   // Par la lisière, la rive est ; par le sentier, retour au pont (jouer.html garde où l'on en était là-bas).
-  if (ENCHAINE) return signalerFin(etat.lieu === 'foret.lisiere' ? { berenice: '1' } : { vers: 'riviere' })
+  if (ENCHAINE) {
+    souvenirs.retenir(H, DEPART, etat, etat.lieu === 'foret.lisiere' ? 'grottes' : undefined)
+    return signalerFin(etat.lieu === 'foret.lisiere' ? { berenice: '1' } : { vers: 'riviere' })
+  }
   $('#fin p').textContent = etat.lieu === 'foret.lisiere' ? 'Plume est sortie des grottes, à la lisière de la forêt !' : 'Plume redescend vers la rivière.'
   $('#fin').hidden = false
 }

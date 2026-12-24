@@ -34,6 +34,7 @@ import { AVENTURE } from '../../../src/adventure/histoire'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import { lisse } from './gestes'
 import { Lecture, ecrire, vueDePres, type Style } from './lire'
 import { farcesOuvertes, jouerSon, pourLeRobot, type Son } from './farces'
@@ -91,6 +92,8 @@ function partieAuPort(): Etat {
   return e
 }
 let etat: Etat = partieAuPort()
+/** La partie telle que la page la fabrique : ce qui change ensuite, c'est l'enfant (src/souvenirs.ts). */
+const DEPART = etat
 const journal: string[] = []
 function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
@@ -702,7 +705,7 @@ async function partie(): Promise<void> {
 }
 async function finir(): Promise<void> {
   await attendre(0.8)
-  if (ENCHAINE) { await fondu(1); return signalerFin({ conduit: String(etat.faits['bateau.conductrice']) }) }
+  if (ENCHAINE) { await fondu(1); souvenirs.retenir(H, DEPART, etat, 'crique'); return signalerFin({ conduit: String(etat.faits['bateau.conductrice']) }) }
   $('#fin p').textContent = etat.faits['bateau.conductrice'] === 'perle' ? 'Perle a conduit Plume jusqu’à la crique !' : 'Ondine a conduit Plume jusqu’à la crique !'
   $('#fin').hidden = false
 }
