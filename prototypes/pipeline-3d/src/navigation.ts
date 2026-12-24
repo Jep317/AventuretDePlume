@@ -15,6 +15,7 @@
 // tableaux de la tournée s'en servent).
 import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type PerspectiveCamera, type Object3D, type Raycaster } from 'three'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
+import { nomDuChemin } from './chemins-noms'
 import { Reperes, type RondAuSol } from './reperes'
 import type { Morceau } from './solides'
 
@@ -310,6 +311,30 @@ export function arrivee(lieu: DeclLieu, depuis: string | null, long = 2.2, pas?:
   return jalonner(fin([...retour.chemin!.map(sol).reverse(), attente], long), pas)
 }
 
+/**
+ * Le sens d'un chemin à la hauteur d'un point (le rond doré) : du point du chemin le plus proche vers celui qui est
+ * `avant` m plus loin. Pas sa toute fin : un sentier de montagne tourne, et sa fin peut partir à l'opposé de ce qu'on voit
+ * (24/12, la forêt : la flèche de l'alpage montrait la gauche, le sentier partait à droite). Tout au bout : son dernier pas.
+ */
+export function sensDuChemin(chemin: [number, number][], ici: Vector3, avant = 2.5): Vector3 | null {
+  const pts = chemin.map(sol), but = ici.clone().setY(0)
+  let mieux = { d: Infinity, i: 1, p: pts[0] }
+  for (let i = 1; i < pts.length; i++) {
+    const ab = pts[i].clone().sub(pts[i - 1]), u = Math.min(1, Math.max(0, but.clone().sub(pts[i - 1]).dot(ab) / (ab.lengthSq() || 1)))
+    const p = pts[i - 1].clone().addScaledVector(ab, u), d = p.distanceTo(but)
+    if (d < mieux.d) mieux = { d, i, p }
+  }
+  let reste = avant, bout = mieux.p.clone()
+  for (let i = mieux.i; i < pts.length && reste > 0; i++) {
+    const d = bout.distanceTo(pts[i])
+    bout = d > reste ? bout.lerp(pts[i], reste / d) : pts[i].clone()
+    reste -= d
+  }
+  const s = bout.sub(mieux.p)
+  if (s.length() < 0.3) s.copy(pts[pts.length - 1]).sub(pts[pts.length - 2])
+  return s.length() ? s : null
+}
+
 /** Un picto (un caractère, emoji compris) dans une bulle ronde, toujours face à la caméra. */
 function bulle(picto: string): Sprite {
   const c = document.createElement('canvas')
@@ -339,6 +364,7 @@ const auDoigt = () => dernierPointeur !== 'mouse'
 const PETITE = 0.05
 if (typeof addEventListener === 'function') addEventListener('pointerdown', (e) => { dernierPointeur = (e as PointerEvent).pointerType }, true)
 
+declare global { interface Window { /** Pour les robots : le lieu, ses ronds et leurs étiquettes, à l'écran en ce moment. */ chemins?: () => { lieu: string; ronds: { vers: string; x: number; y: number }[]; etiquettes: { vers: string; x: number; y: number; large: number; haut: number }[] } } }
 /** Ce qui se touche dans le lieu montré : le survol, le toucher. */
 export class Navigation {
   /** Les zones et les lueurs (à mettre dans la scène, dans le repère du lieu). */
@@ -362,6 +388,7 @@ export class Navigation {
    */
   montrer(lieu: DeclLieu, ouverts: Set<string>, objet: (nom: string) => ObjetLieu | undefined): void {
     this.ranger()
+    if (typeof window !== 'undefined') window.chemins = () => ({ lieu: lieu.lieu, ronds: this.reperes.vus, etiquettes: this.reperes.etiquettes })
     for (const t of lieu.touchables) {
       if (!ouverts.has(t.vers)) continue
       const c: Cible = { t, zones: [], lueurs: [], mats: [], bulles: [], plats: [] }
@@ -439,11 +466,11 @@ export class Navigation {
         const z = c.plats[0] ?? c.zones[0], ch = t.chemin
         const p = this.centre(z)
         if (p) {
-          // La flèche suit la fin du chemin ; sans chemin déclaré, elle s'éloigne de la place de Plume.
-          const f = ch?.length ? sol(ch[ch.length - 1]) : null, a = ch && ch.length > 1 ? sol(ch[ch.length - 2]) : null
-          const sens = f && a ? f.clone().sub(a) : p.clone().sub(new Vector3(lieu.plume[0], 0, lieu.plume[1])).setY(0)
+          // La flèche suit le chemin là où est le rond ; sans chemin déclaré, elle s'éloigne de la place de Plume.
+          const ici = this.groupe.worldToLocal(p.clone()), rondIci = t.rond ? new Vector3(...t.rond) : ici
+          const sens = (ch && ch.length > 1 ? sensDuChemin(ch, rondIci) : null) ?? ici.sub(new Vector3(lieu.plume[0], 0, lieu.plume[1])).setY(0)
           const rond = t.rond && this.groupe.localToWorld(new Vector3(...t.rond))
-          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, sens.length() ? (rond ?? p).clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null, !!rond, t.auSol)
+          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, sens.length() ? (rond ?? p).clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null, !!rond, t.auSol, nomDuChemin(lieu.lieu, t.vers))
         }
       }
     }

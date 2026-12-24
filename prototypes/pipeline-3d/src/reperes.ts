@@ -6,6 +6,7 @@
 //   - Leur flèche suit le chemin. Ils gardent la même taille à l'écran, si loin que soit le chemin ; un chemin hors du
 //     cadre a le sien collé au bord : il se touche là (la caméra ne se tourne plus à la main).
 //   - À la souris, le chemin survolé montre son rond, un peu plus gros (`survole`).
+//   - Une étiquette collée au rond dit où il mène (Jérémie, 24/12 : « Je ne sais pas où vont ces flèches ») : src/chemins-noms.ts.
 //   - Pendant que Plume parle d'un chemin, le sien sautille (`parler`).
 import { hautDesBoutons } from './boutons'
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from 'three'
@@ -51,6 +52,36 @@ const lesImages = () => (images ??= {
   couche: Object.assign(dessin((g) => { unRond(g); g.translate(64 * (1 - FLECHE), 64 * (1 - FLECHE)); g.scale(FLECHE, FLECHE); uneFleche(g) }, 512), { anisotropy: 8 }),
 })
 
+/** L'étiquette du rond : hauteur de la plaque et des lettres (points), marge autour du mot, espace avec le rond. */
+const PLAQUE = 30, LETTRES = 19, MARGE = 10, ECART = 5
+interface Etiquette { s: Sprite; large: number; /** Où elle est collée au rond (rang dans `PLACES`). */ cote: number; /** Son milieu à l'écran. */ x: number; y: number }
+/** Une petite plaque de bois clair, comme les écriteaux du décor. */
+function plaque(nom: string): Etiquette {
+  const police = (g: CanvasRenderingContext2D) => { g.font = `600 ${LETTRES}px Andika, sans-serif` }
+  const mesure = document.createElement('canvas').getContext('2d')!
+  police(mesure)
+  const large = Math.ceil(mesure.measureText(nom).width) + 2 * MARGE, fin = 3
+  const c = document.createElement('canvas')
+  c.width = large * fin; c.height = PLAQUE * fin
+  const g = c.getContext('2d')!
+  g.scale(fin, fin)
+  g.beginPath(); g.roundRect(1.5, 1.5, large - 3, PLAQUE - 3, 8)
+  g.fillStyle = '#FFF6E5'; g.fill()
+  g.lineWidth = 2; g.strokeStyle = '#7A5230'; g.stroke()
+  police(g)
+  g.fillStyle = '#3B2A1A'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'
+  g.fillText(nom, large / 2, PLAQUE / 2 + LETTRES * 0.34)
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  const s = new Sprite(new SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, opacity: 0 }))
+  s.renderOrder = 23
+  s.frustumCulled = false
+  s.visible = false
+  return { s, large, cote: 0, x: 0, y: 0 }
+}
+/** Où l'étiquette se colle au rond, par ordre de préférence : dessous, dessus, à droite, à gauche. */
+const PLACES: [number, number][] = [[0, 1], [0, -1], [1, 0], [-1, 0]]
+
 /** De combien grossit le rond du chemin survolé. */
 const GROSSI = 0.3
 
@@ -62,7 +93,7 @@ const COUCHE = 1.25
 const ETIRE = 1.4
 
 /** Un rond : où il va (`vers`), le point du chemin (monde), un second point plus loin dans le même sens (la flèche). */
-interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; /** Survolé : de 0 à 1, en douceur. */ vif: number; sol: { m: Mesh<PlaneGeometry, MeshBasicMaterial>; bouts: { x: number; y: number }[] } | null; x: number; y: number }
+interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; /** Survolé : de 0 à 1, en douceur. */ vif: number; sol: { m: Mesh<PlaneGeometry, MeshBasicMaterial>; bouts: { x: number; y: number }[] } | null; nom: Etiquette | null; x: number; y: number }
 
 export class Reperes {
   readonly groupe = new Group()
@@ -77,8 +108,8 @@ export class Reperes {
   caches: () => boolean = () => false
 
   /** `lieu` : le point du chemin dans le monde ; `loin` : plus avant sur ce chemin ; `regle` : la place est réglée à la main
-   *  (`rond` du fichier de lieu), on ne l'écarte que de la pause elle-même, pas de tout le coin. */
-  poser(vers: string, lieu: () => Vector3, loin: Vector3 | null, regle = false, auSol?: RondAuSol): void {
+   *  (`rond` du fichier de lieu), on ne l'écarte que de la pause elle-même, pas de tout le coin ; `nom` : où il mène, écrit à côté. */
+  poser(vers: string, lieu: () => Vector3, loin: Vector3 | null, regle = false, auSol?: RondAuSol, nom?: string | null): void {
     const { rond, fleche, onde } = lesImages()
     const s = (map: CanvasTexture, ordre: number) => {
       const x = new Sprite(new SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, opacity: 0 }))
@@ -86,10 +117,11 @@ export class Reperes {
       x.frustumCulled = false
       return x
     }
-    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), regle, vif: 0, sol: auSol ? this.coucher(auSol) : null, x: NaN, y: NaN }
+    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), regle, vif: 0, sol: auSol ? this.coucher(auSol) : null, nom: nom ? plaque(nom) : null, x: NaN, y: NaN }
     r.o.visible = false
     r.o.add(r.onde, r.rond, r.fleche)
     this.groupe.add(r.o)
+    if (r.nom) this.groupe.add(r.nom.s)
     this.liste.push(r)
     this.debut = null
   }
@@ -105,14 +137,16 @@ export class Reperes {
   }
   /** Enlève les ronds, sauf celui de `garder` (le chemin que Plume prend). */
   retirer(garder?: string): void {
-    for (const r of this.liste) if (r.vers !== garder) { r.o.removeFromParent(); r.sol?.m.removeFromParent(); r.sol?.m.geometry.dispose(); r.sol?.m.material.dispose(); for (const s of [r.rond, r.fleche, r.onde]) s.material.dispose() }
+    for (const r of this.liste) if (r.vers !== garder) { r.o.removeFromParent(); r.nom?.s.removeFromParent(); r.nom?.s.material.map?.dispose(); r.nom?.s.material.dispose(); r.sol?.m.removeFromParent(); r.sol?.m.geometry.dispose(); r.sol?.m.material.dispose(); for (const s of [r.rond, r.fleche, r.onde]) s.material.dispose() }
     this.liste = this.liste.filter((r) => r.vers === garder)
     if (!this.liste.length) this.force = 0
   }
   parler(vers: string | null): void { this.parle = vers }
   /** Ce qu'on voit en ce moment (points de l'écran), pour toucher et pour le robot. */
   get vus(): { vers: string; x: number; y: number }[] { return this.force > 0.05 ? this.liste.filter((r) => r.o.visible || r.sol?.m.visible).map(({ vers, x, y }) => ({ vers, x, y })) : [] }
-  /** Le rond sous ce point de l'écran. */
+  /** Les étiquettes qu'on voit : leur mot est à l'image, leur cadre en points (pour le robot). */
+  get etiquettes(): { vers: string; x: number; y: number; large: number; haut: number }[] { return this.force > 0.05 ? this.liste.flatMap((r) => (r.nom?.s.visible ? [{ vers: r.vers, x: r.nom.x, y: r.nom.y, large: r.nom.large, haut: PLAQUE }] : [])) : [] }
+  /** Le rond, ou son étiquette, sous ce point de l'écran. */
   sous(x: number, y: number, doigt: boolean): string | null {
     const marge = (doigt ? RAYON_DOIGT : RAYON_SOURIS) + 4
     let mieux: { d: number; vers: string } | null = null
@@ -121,6 +155,7 @@ export class Reperes {
       const [a, b] = r.sol?.m.visible ? r.sol.bouts : [r, r], vx = b.x - a.x, vy = b.y - a.y
       const u = Math.min(1, Math.max(0, ((x - a.x) * vx + (y - a.y) * vy) / (vx * vx + vy * vy || 1))), d = Math.hypot(a.x + u * vx - x, a.y + u * vy - y)
       if (d <= (r.sol?.m.visible ? 16 : marge) && (!mieux || d < mieux.d)) mieux = { d, vers: r.vers } }
+    if (!mieux) return this.etiquettes.find((e) => Math.abs(x - e.x) <= e.large / 2 && Math.abs(y - e.y) <= e.haut / 2)?.vers ?? null
     return mieux?.vers ?? null
   }
 
@@ -199,6 +234,40 @@ export class Reperes {
       r.onde.scale.setScalar(d * (1 + 0.9 * u))
       r.rond.material.opacity = r.fleche.material.opacity = this.force * (dit ? 1 : 0.86 + 0.14 * bat)
       r.onde.material.opacity = this.force * (1 - u) * 0.9
+    }
+    this.nommer(camera, distance, parPoint, doigt, bulle)
+  }
+  /** Pose les étiquettes : chacune garde son côté du rond tant qu'elle n'y couvre ni un rond, ni une autre, ni un bouton, ni la bulle. */
+  private nommer(camera: PerspectiveCamera, distance: number, parPoint: number, doigt: boolean, bulle: DOMRect | null): void {
+    const L = innerWidth, l = innerHeight, rayon = (doigt ? RAYON_DOIGT : RAYON_SOURIS) * 1.1
+    const vus = this.liste.filter((r) => r.o.visible || r.sol?.m.visible)
+    type Cadre = [number, number, number, number]            // milieu x, y ; demi-largeur, demi-hauteur
+    const pris: Cadre[] = vus.map((r) => [r.x, r.y, r.sol?.m.visible ? rayon * COUCHE : rayon, rayon])
+    if (bulle) pris.push([bulle.x + bulle.width / 2, bulle.y + bulle.height / 2, bulle.width / 2, bulle.height / 2])
+    for (const r of this.liste) if (r.nom && !vus.includes(r)) r.nom.s.visible = false
+    for (const r of vus) {
+      const e = r.nom
+      if (!e) continue
+      const demi = e.large / 2, sol = r.sol?.m.visible ? COUCHE : 1
+      const cadre = (cote: number): Cadre => {
+        const [cx, cy] = PLACES[cote]
+        const x = r.x + cx * (rayon * sol + ECART + demi), y = r.y + cy * (rayon + ECART + PLAQUE / 2)
+        return [cy ? Math.min(L - demi - 6, Math.max(demi + 6, x)) : x, y, demi, PLAQUE / 2]
+      }
+      const gene = ([x, y, a, b]: Cadre) => (x - a < 4 || x + a > L - 4 || y - b < 4 || y + b > l - hautDesBoutons() - 2 || (y + b > l - 66 && (x + a > L - 66 || x - a < COIN - 40)) ? 100 : 0)
+        + pris.reduce((n, [X, Y, A, B]) => n + Math.max(0, Math.min(a + A - Math.abs(x - X), 60)) * Math.max(0, Math.min(b + B - Math.abs(y - Y), 60)), 0)
+      let c = cadre(e.cote)
+      if (gene(c) > 0) {
+        e.cote = PLACES.map((_, k) => ({ k, g: gene(cadre(k)) })).sort((a, b) => a.g - b.g || a.k - b.k)[0].k
+        c = cadre(e.cote)
+      }
+      pris.push(c)
+      ;[e.x, e.y] = c
+      const k = 1 + 0.12 * Math.max(r.vif, this.parle === r.vers ? 1 : 0)
+      e.s.visible = this.force > 0.01
+      e.s.position.set((e.x - L / 2) * parPoint, (l / 2 - e.y) * parPoint, -distance).applyMatrix4(camera.matrixWorld)
+      e.s.scale.set(e.large * k * parPoint, PLAQUE * k * parPoint, 1)
+      e.s.material.opacity = this.force
     }
   }
 }
