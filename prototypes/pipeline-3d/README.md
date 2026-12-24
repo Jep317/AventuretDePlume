@@ -4937,3 +4937,19 @@ Dans la forêt des Murmures, une balançoire à contrepoids monte Plume jusqu'au
 - *Leçon, caméra* : `cam.figee` arrête aussi le suivi de Plume au téléphone (`suivre`), pas seulement le repos. Sans cela, sous 480 px de haut, l'œil avançait tout seul dans les fougères. Regarder TOUJOURS une nouvelle vue à moins de 480 px de haut et au-dessus : ce ne sont pas les mêmes images.
 - *Leçon, image* : ce qui doit se voir au croisement (Moka la tête en bas) commande la place du reste : la fourche est au tiers du trajet, pas au milieu, et la perche est derrière le panier.
 - Robot : `jouer-montagne.cjs --montee balancoire` (défaut) ou `sentier` ; un toucher pendant la montée doit la faire tourner.
+
+### Lino lit, Barnabé doit rire, la marelle (lot JA7, 24/12) : jeux annexes 8, 11 et 20
+
+Trois jeux tenus par les enfants d'Augustin. Règles et panneaux : `src/lino-lit.ts`, `src/blagues.ts`, `src/marelle.ts` ; textes : `*.textes.ts` à côté ; dessin à la craie : `src/marelle-place.ts`.
+
+- **Lino lit** (`pont.ts`, au bout du pont ; `pont.html#annexe=lino-lit`) : la phrase est écrite, Lino la lit à voix haute et dit parfois un mot pour un autre (`[gâteau|bateau]` : écrit, dit). L'enfant touche ce mot, ou « Bien lu ! ». Trois histoires : 4, 3, puis 2 erreurs. Il se touche dès que la dispute est entendue ; il ne propose de lui-même que quand une voie est finie.
+- **Barnabé doit rire** (la poste, village APRÈS la tempête ; `tournee.html#annexe=blagues`) : trois fins par blague (drôle, sérieuse, sans rapport). Chaque blague trouvée fait entrer quelqu'un, qui rit à sa façon ; la quatrième est pour Barnabé. Deux tournées de quatre.
+- **La marelle** (la place, village APRÈS la tempête ; `tournee.html#annexe=marelle`) : un mot par case, mélangés ; Plume saute dans l'ordre, puis au Ciel. Deux marelles de trois phrases, un seul ordre possible.
+- **Pourquoi après la tempête** : Plume ne rencontre les enfants d'Augustin qu'au pont, après la tournée.
+- **Traces** pour la fête : `lino-lit.histoires`, `blagues.series`, `marelle.finies`.
+- *Leçon, toucher quelqu'un qui bouge* : `nav.montrer` mesure les zones une fois. Quelqu'un qui marche encore quand on rend la main se touche là où il ÉTAIT. Attendre la fin de sa marche avant de finir le jeu.
+- *Leçon, lire au sol* : caméra presque au-dessus, Plume à côté des mots et non devant, craie blanche et grasse (`plein`). À 45°, Plume cachait un rang entier et la craie fine se perdait sur le dallage.
+- *Leçon, sans le son* : ce qui se montre pendant une réplique (le mot trouvé, en vert) disparaît aussitôt si la voix est coupée ; lui donner sa propre durée.
+- *Leçon, la poste* : elle a sa propre liste de jeux proposés, AVANT la question de Barnabé ; un jeu de la poste s'y ajoute aussi.
+- **Bilan** : rien de neuf à rendre commun (panneau, proposer, relancer, inviter ont suffi) ; propre à la scène : la craie et les cadrages ; le plus coûteux : le cadrage de la marelle.
+- Robot : `outils/jouer-ja7.cjs marelle|blagues|lino`.

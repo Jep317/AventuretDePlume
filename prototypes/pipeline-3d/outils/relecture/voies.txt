@@ -48,6 +48,9 @@ rosalie|jouer-couleurs.cjs rosalie --pixel7
 souhaits|jouer-couleurs.cjs souhaits --pixel7
 kiosque|jouer-couleurs.cjs kiosque --pixel7
 table|jouer-couleurs.cjs table --pixel7
+marelle|jouer-ja7.cjs marelle --taille 915x412
+blagues|jouer-ja7.cjs blagues --taille 915x412
+lino|jouer-ja7.cjs lino --taille 915x412
 horloge|jouer-passages.cjs horloge|rubis
 ravin|jouer-passages.cjs ravin|caramel
 cristaux|jouer-passages.cjs cristaux|paillette
