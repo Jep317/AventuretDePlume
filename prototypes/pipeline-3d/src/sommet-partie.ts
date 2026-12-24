@@ -5,6 +5,8 @@
 //   #devine, #barnabe        l'enfant a deviné ; Barnabé le savait aussi
 //   #tarte                   Rosalie a donné sa tarte violette
 //   #pepin                   le poème signé : Pépin est de la fête
+//   #horloge=juste|lente     l'horloge de la gare est réparée, ou retarde
+//   #lumiere=miroir,lucioles les lumières choisies sur la place
 //   #eclats                  la guirlande d'éclats de l'observatoire
 import { open } from '../../../src/adventure/noyau/actions'
 import { repairGame } from '../../../src/adventure/noyau/etat'
@@ -13,6 +15,7 @@ import { avancerLaFete } from '../../../src/adventure/histoire/fete-partie'
 import laHaut from '../../../src/adventure/histoire/parties-types/la-haut/la-haut-2026-12-22.json'
 import { sanitizeAdventure } from '../../../src/adventure/sauvegarde'
 import { ctx, H, voieDeLaNuit, VOIES } from './nuit-partie'
+import { lumieresEcrites } from './lanterne-rallumee'
 import { souvenirs } from './souvenirs'
 
 export const SOMMET = 'montagne.sommet'
@@ -24,6 +27,7 @@ function essais(p: URLSearchParams): Record<string, Valeur> {
     ...(p.has('barnabe') && { 'secret.barnabe': true }),
     ...(p.has('tarte') && { 'rosalie.tarte-offerte': true }),
     ...(p.has('pepin') && { 'pepin.rencontre': true, 'pepin.poeme': 'signe' }),
+    ...(p.has('horloge') && { 'horloge.etat': p.get('horloge')!, 'fete.heure': true }),
     ...(p.has('eclats') && { 'fete.lumiere': 'guirlande' }),
   }
 }
@@ -32,5 +36,7 @@ function essais(p: URLSearchParams): Record<string, Valeur> {
 export function partieAuSommet(p: URLSearchParams): Etat {
   const e = souvenirs.reposer(H, repairGame(H, sanitizeAdventure(laHaut).parties.robot).etat)
   const matin = open(H, { ...e, faits: { ...e.faits, 'guet.fait': true, ...essais(p) } }, ctx)
-  return avancerLaFete(H, matin, ctx, (x) => x.lieu === SOMMET)
+  // Les lumières choisies sur la place, que l'avance automatique rechoisirait à sa façon.
+  const [un, deux] = p.has('lumiere') ? lumieresEcrites(p.get('lumiere')) : [1, 2].map((n) => String(souvenirs.fait(`lanterne.lumiere.${n}`) ?? 'aucune')).filter((l) => l !== 'aucune')
+  return avancerLaFete(H, matin, ctx, (x) => x.lieu === SOMMET, { ...(un && { 'choisir-la-lumiere': un }), 'une-autre-lumiere': deux ?? 'une-seule' })
 }

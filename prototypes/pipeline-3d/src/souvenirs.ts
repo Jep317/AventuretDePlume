@@ -148,12 +148,14 @@ export function memoire(m = new Map<string, string>()): Stock {
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) }
 }
 const ESSAIS = ['tableau', 'depart', 'jeu', 'livrer']
-function desPages(): Souvenirs {
+/** Où se range ce qui appartient à la partie : le navigateur (null pour un essai), et la mémoire de la page ouverte. */
+export function rangement(): { stock: Stock | null; secours: Stock } {
   const page = pageOuverte() as (Window & { souvenirsDEssai?: Stock }) | null
-  if (!page) return new Souvenirs(null, memoire())
+  if (!page) return { stock: null, secours: memoire() }
   const adresse = new URLSearchParams(page.location.hash.slice(1))
   let stock: Stock | null = null
   try { stock = ESSAIS.some((x) => adresse.has(x)) ? null : localStorage } catch { /* le navigateur refuse */ }
-  return new Souvenirs(stock, (page.souvenirsDEssai ??= memoire()))
+  return { stock, secours: (page.souvenirsDEssai ??= memoire()) }
 }
-export const souvenirs = desPages()
+const ici = rangement()
+export const souvenirs = new Souvenirs(ici.stock, ici.secours)

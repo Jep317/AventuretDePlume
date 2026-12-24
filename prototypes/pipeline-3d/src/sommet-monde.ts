@@ -170,6 +170,7 @@ export async function monterSommet(R: Rendu, res: Ressources, png: (c: string) =
   const grande = new HaloLanterne(lanterne, 3.2)
   const coeur = lanterne.racine.localToWorld(new Vector3(...lanterne.fiche.accroches!.find((a) => a.nom === 'lumiere')!.centre)).add(new Vector3(0, 0.75, 0))
   grande.feu.position.copy(coeur)
+  grande.allumer(0)                               // ici, c'est la page qui la rallume, même dans une partie finie
   const couronne = lueur('#FFFFFF')
   couronne.position.copy(coeur)
   Object.assign(couronne.material, { fog: false, blending: NormalBlending })
