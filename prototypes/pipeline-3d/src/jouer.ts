@@ -103,10 +103,14 @@ let pointDeSuite: Point | null = null
 const montagne = (): Tableau => ({ page: `montagne.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}${laHaut}`, bouton: 'Monter là-haut ▶', titre: 'La journée là-haut' })
 /** La montée de la fête (lot JF2) : la page lit les choix de l'enfant dans ses souvenirs (src/souvenirs.ts). */
 const MONTEE: Tableau = { page: 'sentier-jeu.html', bouton: 'Monter au sommet ▶' }
+/** Le lendemain de la fête (lot JF4) : la carte postale au mur de la poste ; puis l'île est à l'enfant. */
+const LENDEMAIN: Tableau = { page: 'preparatifs.html#lendemain', bouton: 'Rentrer à la poste ▶', titre: 'Le lendemain de la fête' }
 function suite(page: string, s: Record<string, string> | undefined): Tableau | null {
   const nom = page.split('#')[0]
   pointDeSuite = null
   if (page.includes('apres-tempete')) { voieRiviere = s?.voie ?? voieRiviere; return montagne() }
+  if (s?.vers === 'lendemain') return LENDEMAIN
+  if (s?.vers === 'fin') return null         // toute l'histoire est jouée
   if (s?.vers === 'sentier' || nom === 'preparatifs.html') return MONTEE
   if (nom === 'montagne.html') return null   // le retour à la poste : fin du lien pour l'instant
   if (nom === 'nuit.html') laHaut = (['alpage', 'observatoire', 'pomme'] as const).map((k) => (s?.[k] ? `&${k}=${s[k]}` : '')).join('')
@@ -143,7 +147,7 @@ let liste: Tableau[] = [...TABLEAUX]
 // ─── Reprendre où l'on en était (lot CR2, src/reprise.ts) ─────────────────────────────────────────────────────
 // Gardé : le tableau en cours (dès qu'il part), ce que les tableaux se transmettent, et le dernier point de reprise que le
 // tableau a envoyé. `#tableau=…` (un essai) ne lit ni n'écrit rien : il ne remplace pas la partie de l'enfant.
-const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-est.html', 'nuit.html', 'montagne.html', 'grottes-jeu.html', 'bateau.html', 'sentier-jeu.html', 'fete-sommet.html']
+const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-est.html', 'nuit.html', 'montagne.html', 'grottes-jeu.html', 'bateau.html', 'preparatifs.html', 'sentier-jeu.html', 'fete-sommet.html']
 let point: Point | null = null
 /** Le navigateur peut refuser tout stockage (réglages, cadre d'un autre site) : on joue alors sans reprise. */
 const stockage = (() => { try { return localStorage } catch { return null } })()
@@ -313,7 +317,7 @@ addEventListener('message', (e) => {
       if (seul) $('#aller').hidden = true
       enChemin(true)
     }
-    else { const la = liste[rang].page.startsWith('montagne.html'); cadre?.remove(); cadre = null; ecran(params.has('depart') ? 'C’est fini !' : la ? A_SUIVRE : 'À suivre !', true); if (la && !params.has('depart')) boutonsDuBas([boutonCourrier, boutonVillage]) }
+    else { const la = liste[rang].page.startsWith('montagne.html'), toutFini = m.suite?.vers === 'fin'; cadre?.remove(); cadre = null; ecran(params.has('depart') ? 'C’est fini !' : toutFini ? 'L’île est à toi !' : la ? A_SUIVRE : 'À suivre !', true); if ((la || toutFini) && !params.has('depart')) boutonsDuBas([boutonCourrier, boutonVillage]) }
   }
 })
 

@@ -5424,9 +5424,7 @@ l'alpage, la sortie `montagne.sentier` ne s'ouvre que quand le moteur le dit, le
 (20 s). Tableaux 5 et 6 : `src/fete-sommet.ts` (la page), `src/sommet-fete.ts` (ce qu'on accroche et ce qu'on sert), `src/sommet-partie.ts`
 (la partie d'essai : `#voie`, `#devine`, `#barnabe`, `#tarte`, `#pepin`, `#eclats` ; `#secret` commence au tableau 6).
 
-- **Pour JF4** : tout part de `laSuite()`. Le moteur est au premier pas de `le-ciel-s-assombrit`, Plume tient la lampe et la clochette
-  (`don`), le soir est là, les invités sont à leur place. Enlever l'arrêt `LA_SUITE`, puis `W.ciel.sansEtoiles` quand la première étoile
-  doit paraître (avant, le ciel reste vide exprès : personne ne doit la voir trop tôt).
+- **La suite** : `laSuite()` passe la main à `src/fete-soir.ts` (« L'étoile, la Lanterne, la fête », plus bas).
 - **L'enchaînement** : la montée finit par `signalerFin({ vers: 'sommet' })`, et `jouer.ts` ouvre cette page. La reprise garde les
   décorations et les plats (`plus.accroches`, `plus.servis`).
 - *Rendu commun* : le plateau d'objets à poser, au toucher ou en glissant (`src/plateau.ts` : jetons dessinés au chargement, ronds dorés
@@ -5482,3 +5480,26 @@ Dans l'adresse : `#version=P3`, `clochette=0` (l'enfant n'a pas fait les grottes
 - **Robot pas à pas** : `node outils/jouer-guet.cjs [dossier] --cachette sac|comptoir|porte [--image] [--pixel7] [--version P3] [--sans-clochette]`. La page se fige (`window.guet.figer()`) et le robot avance son temps (`avancer(s)`), une image dessinée par pas : une minute au lieu de plus de deux. À reprendre pour les prochains robots.
 - **Reste pour la réunion du chapitre** : ajouter `guet` à `jouer.ts` (page, lieu, image d'attente) et à `outils/lien.cjs`, la reprise d'une vraie partie enchaînée, les 25 gemmes de la fin de journée, les voix (après l'avis de Jérémie sur les phrases).
 - **Propre à la scène** : les « Z », le bond, la lune. Rien n'en a été rendu commun : aucun autre tableau n'en a besoin.
+
+## L'étoile, la Lanterne, la fête et la carte postale (24/12, lot JF4 de la fête)
+
+Mêmes page et robot que le sommet : `fete-sommet.html#etoile` commence à l'heure, `#danse` à la fête ; `#horloge=juste|lente`,
+`#lumiere=miroir,lucioles`. Le lendemain : `preparatifs.html#lendemain` (robot : `outils/jouer-preparatifs.cjs --lendemain`).
+
+- **Tableaux 7 à 9** : `src/fete-soir.ts` (`monterLaSoiree`), branché dans `fete-sommet.ts` : l'heure à lire (carton d'Anatole et montre, ou
+  tour de la gare si l'horloge est réparée), la première étoile, la lumière posée puis l'appui long, la danse, les « parce que »
+  (une flèche sur chaque ami qui a quelque chose à dire), la photo, le cadre, le coffre.
+- **Enchaînement** : la fête finit par `vers: 'lendemain'` (poste), le lendemain par `vers: 'fin'` (« L'île est à toi ! »).
+  Essai court : `node outils/jouer-suite.cjs dist-lien --fete`.
+- *Devenu commun* : `src/lanterne-rallumee.ts` (la Lanterne prend, dans TOUS les lieux d'où on la voit, la lumière choisie ; à essayer
+  partout avec `#lanterne=miroir`) ; `src/coffre.ts` (le coffre à gemmes, sorti de la fin de journée) ; `src/photo-fete.ts` (photographier
+  l'image, la garder, la relire) ; `reperes.ts` tourne sa flèche vers le bas quand le rond est posé juste au-dessus de la chose.
+- *Propre à la scène* : les cadrages sur chaque ami (`vueDe` essaie plusieurs angles et garde le plus dégagé).
+- *Corrigé à la source* : la page des préparatifs ne s'ouvrait plus, car le décor commun de la poste avait gagné un meuble
+  (`qg_vieux_meuble`) qu'elle ne chargeait pas. **Un objet ajouté à `scene/poste.decor.json` se déclare dans CHAQUE page qui lit ce
+  fichier** (`grep -l poste.decor.json src/*.ts`).
+- **Méthode** : pour regarder le ciel, `orbit.maxPolarAngle` doit s'ouvrir, sinon la caméra est relevée sans rien dire ; un ciel « entre soir et
+  nuit » tire vers le violet, couleur réservée à l'histoire : aller jusqu'au bleu de nuit.
+- *Ce qui a coûté* : voir celui qui parle au milieu de vingt-six invités.
+- *Reste* : la cadence sur un vrai téléphone (`#danse&pepin&fps`), les voix. Pas fait : la pièce de théâtre rejouée sur l'estrade (elle est dite,
+  pas montrée), les façades peintes vues de nuit, l'invention de Boulon portée par la mascotte.

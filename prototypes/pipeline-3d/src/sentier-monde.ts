@@ -148,7 +148,7 @@ export async function monterSentier(R: Rendu, res: Ressources, png: (c: string) 
   const lanterne = M('lanterne')
   { const [x, z] = ILE.depuisIle(SOMMET.x, SOMMET.z); lanterne.position.set(x, hMoyen(x, z) - 0.3, z) }
   const halo = new HaloLanterne(lanterne, 5)
-  R.monde.add(halo.halo)
+  R.monde.add(halo.halo, halo.feu)
 
   // ─── Le brouillard : la brume du ciel, et des nappes qui glissent au ras du sol ────────────────
   const ciel = new Crepuscule(R, { brouillard: [4, VOIT] })

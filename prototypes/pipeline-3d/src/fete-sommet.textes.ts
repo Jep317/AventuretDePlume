@@ -11,4 +11,9 @@ export const PHRASES_DU_SOMMET = [COMMENT_DECORER, LA_TABLE_ATTEND]
 export const TITRE = 'Le sommet'
 export const RECIT = 'Le jour de la fête. Tout le monde monte.'
 export const PARTIR = '▶ Arriver au sommet'
-export const A_SUIVRE = 'À suivre : la première étoile'
+export const A_SUIVRE = 'La Grande Lanterne est rallumée !'
+// La soirée (lot JF4) : les boutons écrits. Les répliques sont toutes dans les fiches (FE40 à FE52, src/adventure/histoire/fete.ts).
+export const C_EST_L_HEURE = 'C’est l’heure !'
+export const PAS_ENCORE = 'Pas encore'
+export const NOMS_DES_LUMIERES = { lentille: 'la lentille', miroir: 'le miroir rose', lucioles: 'les lucioles' } as const
+export const NOMS_DES_CADRES = { bois: 'Le cadre en bois', fleurs: 'Le cadre à fleurs', etoiles: 'Le cadre à étoiles' } as const

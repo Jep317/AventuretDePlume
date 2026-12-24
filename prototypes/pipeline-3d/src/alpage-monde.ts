@@ -5,10 +5,11 @@
 // barrent le sentier du sommet et s'accrochent à la montagne ; la Grande Lanterne au-dessus, qui vacille faiblement.
 // Deux états du matin (`etat`) : « matin-protege » et « matin-abime » (scene/alpage.decor.json, champ « etats »).
 // Rien ici ne connaît l'histoire ni les boutons d'une page. Les bêtes de Gisèle ne sont pas là (question en attente).
-import { AdditiveBlending, CanvasTexture, Color, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
+import { AdditiveBlending, CanvasTexture, Color, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, NormalBlending, PlaneGeometry, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
 import { ajouter, lire, montrer, placer, type Pose } from './decor'
 import { nature as details } from './details'
 import { Eau, coulerTout } from './eau'
+import { lanterneRallumee } from './lanterne-rallumee'
 import { hexton, nappe } from './matieres'
 import { separerArbres, varier } from './arbres'
 import { bande, bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
@@ -243,6 +244,8 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
   lueur.position.copy(cristal)
   lueur.scale.setScalar(5)
   groupe.add(lueur)
+  const feu = lanterneRallumee()              // après la fête : la lumière choisie, franche
+  if (feu) { lueur.material.color.copy(feu); lueur.material.blending = NormalBlending; lueur.scale.setScalar(9) }
 
   // ─── Les papillons autour des fleurs ; l'état du matin ────────────────────────────────────────────────
   const papillons = ['papillon.1', 'papillon.2', 'papillon.3'].map((id) => M(id))
@@ -254,7 +257,7 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
     image(t) {
       coulerTout(eaux, t)
       for (const n of nuages) n.o.position.x = n.x + Math.sin(t * 0.05 * n.v + n.z) * 2.5
-      lueur.material.opacity = 0.32 + 0.12 * Math.sin(t * 2.3) + 0.08 * Math.sin(t * 7.1 + 1)
+      lueur.material.opacity = feu ? 0.8 + 0.04 * Math.sin(t * 1.1) : 0.32 + 0.12 * Math.sin(t * 2.3) + 0.08 * Math.sin(t * 7.1 + 1)
       papillons.forEach((p, i) => {
         const [x, z] = PAP[i], a = t * 0.7 + i * 2.1
         p.position.set(x + Math.cos(a) * 0.6, hauteur(x, z) + 0.55 + Math.sin(t * 2.3 + i) * 0.12, z + Math.sin(a * 1.3) * 0.45)

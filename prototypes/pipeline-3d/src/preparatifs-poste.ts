@@ -3,13 +3,15 @@
 // qui se touche (le carnet, un carton, la porte), fait écrire le mot, puis rend le carton complet (`carton`) : il rejoint la
 // pile de Margot. Les trois prêts, Margot et une hirondelle les emportent par la fenêtre.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
-import { Vector3 } from 'three'
+import { TextureLoader, Vector3 } from 'three'
 import { boucheEnCours } from './bouche'
 import { Camera } from './camera'
 import { ajouter, animer, lire, placer, type Decor } from './decor'
+import { encadrer } from './fete-objets'
 import { ecrire } from './lire'
 import { LieuPilote, VITE, type Place } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
+import { CADRES, type CartePostale } from './photo-fete'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
@@ -20,9 +22,9 @@ import LIEU from '../scene/poste.lieu.json'
 import './page.css'
 import './gestes-pont.css'
 
-const GLB = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,margot}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{casier_tri,poste,table_basse,qg_vieux_meuble,fete_carnet,fete_carton,nature_hirondelle,nature_hirondelle_aile}.glb', '../modele/objets/poste_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,margot}.png', '../modele/barnabe/platre.png', '../modele/objets/{casier_tri,poste,table_basse,qg_vieux_meuble,fete_carnet,fete_carton,nature_hirondelle,nature_hirondelle_aile}.png', '../modele/objets/poste_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,margot}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste,table_basse,qg_vieux_meuble,fete_carnet,fete_carton,nature_hirondelle,nature_hirondelle_aile}.json', '../modele/objets/poste_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,margot}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{casier_tri,poste,qg_vieux_meuble,table_basse,fete_carnet,fete_carton,fete_cadre_*,nature_hirondelle,nature_hirondelle_aile}.glb', '../modele/objets/poste_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,margot}.png', '../modele/barnabe/platre.png', '../modele/objets/{casier_tri,poste,qg_vieux_meuble,table_basse,fete_carnet,fete_carton,fete_cadre_*,nature_hirondelle,nature_hirondelle_aile}.png', '../modele/objets/poste_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,margot}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste,qg_vieux_meuble,table_basse,fete_carnet,fete_carton,fete_cadre_*,nature_hirondelle,nature_hirondelle_aile}.json', '../modele/objets/poste_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const f = new FontFace('Andika', octets(andika))
 await f.load()
@@ -30,12 +32,16 @@ await f.load()
 
 // ─── La poste, et la table des préparatifs devant Barnabé ───
 const TABLE = { x: 0.2, z: 1.08, taille: 1.75 }, HAUT = 0.34 * TABLE.taille
+/** Sur le grand mur libre, à droite de la porte : le mur du fond est déjà plein. */
+const MUR = { x: 1.785, y: 1.42, z: 1.0, lacet: -Math.PI / 2, echelle: 2 }
 const CARTONS = ['soir', 'cadeau', 'place'] as const
 const DECOR: Decor[] = [
   ...lire(POSTE),
   { id: 'table', objet: 'table_basse', en: [TABLE.x, TABLE.z], echelle: TABLE.taille },
   { id: 'carnet', objet: 'fete_carnet', en: [TABLE.x - 0.33, TABLE.z - 0.12], y: HAUT, lacet: 0.12, echelle: 1.25 },
   ...CARTONS.map((c, k): Decor => ({ id: `carton.${c}`, objet: 'fete_carton', en: [TABLE.x - 0.12 + 0.3 * k, TABLE.z + 0.2], y: HAUT, lacet: [0.08, -0.05, -0.12][k], echelle: 1.35 })),
+  // La carte postale de la fête, au mur (le lendemain, lot JF4) ; un seul des trois cadres se voit.
+  ...CADRES.map((c): Decor => ({ id: `cadre.${c}`, objet: `fete_cadre_${c}`, en: [MUR.x, MUR.z], y: MUR.y, lacet: MUR.lacet, echelle: MUR.echelle })),
   { id: 'hirondelle', objet: 'nature_hirondelle', en: [-3, -0.35], y: 1, echelle: 2.4 },
   { id: 'hirondelle.g', objet: 'nature_hirondelle_aile', en: [0, 0], sur: 'hirondelle', accroche: 'aile.g', echelle: 2.4 },
   { id: 'hirondelle.d', objet: 'nature_hirondelle_aile', en: [0, 0], sur: 'hirondelle', accroche: 'aile.d', echelle: 2.4 },
@@ -57,6 +63,7 @@ const VUES: Record<string, number[]> = {
   large: [0.25, 1.62, 3.1, 0.25, 0.62, 0.55, 52],
   table: [0.2, 1.6, 2.35, 0.2, 0.55, 0.98, 46],
   carnet: [-0.1, 1.45, 1.95, -0.1, 0.6, 0.9, 46],
+  mur: [0.75, 1.45, 1.35, 1.78, 1.4, 1.0, 46],
   porte: [-0.7, 1.35, 2.7, 1.0, 0.7, 0.1, 56],
   fenetre: [0.95, 1.35, 2.6, -0.6, 0.85, 0.1, 56],
 }
@@ -64,9 +71,10 @@ const DECL = LIEU as unknown as DeclLieu
 const L = new LieuPilote({
   R, cam, plume, sol: () => 0, M,
   lieu: { ...DECL, plume: ATTENTE, touchables: DECL.touchables.filter((t) => t.vers === 'village.place').map((t) => ({ ...t, chemin: [[0.95, 0.12], [1.45, 0.06], [1.85, 0.04], [2.3, 0.02]] as [number, number][] })) },
-  choses: { carnet: { objets: ['carnet'], repere: false }, ...Object.fromEntries(CARTONS.map((c) => [`carton.${c}`, { objets: [`carton.${c}`], repere: false }])) },
+  choses: { carnet: { objets: ['carnet'], repere: false }, ...Object.fromEntries(CARTONS.map((c) => [`carton.${c}`, { objets: [`carton.${c}`], repere: false }])), 'carte-postale': { objets: ['cadre.bois'], repere: true, dessus: true } },
   vues: VUES, autres: { barnabe: T.persos.get('barnabe')! }, image: monde,
 })
+for (const c of CADRES) M(`cadre.${c}`).racine.visible = false
 cam.poser(VUES.large)
 L.poser(ATTENTE)
 
@@ -120,6 +128,16 @@ const DUREE_TOUR = 4.6
 const surLeTour = (k: number) => { const u = Math.min(0.9999, Math.max(0, k)) * (TOUR.length - 1), i = Math.floor(u), p = (j: number) => TOUR[Math.min(TOUR.length - 1, Math.max(0, j))], t = u - i
   return new Vector3().set(...(['x', 'y', 'z'] as const).map((a) => 0.5 * (2 * p(i)[a] + (p(i + 1)[a] - p(i - 1)[a]) * t + (2 * p(i - 1)[a] - 5 * p(i)[a] + 4 * p(i + 1)[a] - p(i + 2)[a]) * t * t + (3 * p(i)[a] - p(i - 1)[a] - 3 * p(i + 1)[a] + p(i + 2)[a]) * t ** 3)) as [number, number, number]) }
 
+/** Le lendemain de la fête : sa photo est au mur, dans le cadre choisi. */
+async function afficher(c: CartePostale): Promise<void> {
+  const cadre = M(`cadre.${c.cadre}`), t = await new TextureLoader().loadAsync(c.image)
+  t.colorSpace = 'srgb'
+  encadrer(cadre, t)
+  cadre.racine.visible = true
+  M('carnet').racine.visible = false
+  L.o.choses['carte-postale'].objets = [`cadre.${c.cadre}`]
+}
+
 function monde(t: number, dt: number): void {
   animer(poses, t)
   ouverture += (ouvrir - ouverture) * Math.min(1, dt * 5)
@@ -159,7 +177,7 @@ function monde(t: number, dt: number): void {
 L.demarrer()
 
 L.piloter({
-  regler(e) {
+  async regler(e) {
     const l = (e.cartons ?? {}) as Record<string, { phrase: string; fini: boolean }>
     for (const c of CARTONS) {
       const o = M(`carton.${c}`)
@@ -169,6 +187,7 @@ L.piloter({
       if (l[c].fini && !faits.includes(c)) { o.position.copy(surLaPile(faits.length)); faits.push(c) }
     }
     if (e.envoles && !partis) cacherMargot()
+    if (e.carte) await afficher(e.carte as CartePostale)
   },
   async arriver() { L.poser(ATTENTE); await L.attendre(0.4) },
   toucher(ids: string[]) {
@@ -182,6 +201,10 @@ L.piloter({
       await L.attendre(montre.startsWith('Barnabé') ? 3.2 : 1.6)
       void L.voir('large', 1.4)
       await L.attendre(0.5)
+    } else if (montre.startsWith('la carte postale')) {
+      await L.voir('mur', 1.8)
+      await L.attendre(2.6)
+      await L.voir('large', 1.4)
     } else if (montre.startsWith('Margot et')) await sEnvoler()
     else await L.attendre(0.8)
   },

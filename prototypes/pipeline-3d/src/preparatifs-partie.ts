@@ -42,6 +42,9 @@ export const poserLEssai = (o: Essai) => (e: Etat): Etat => ({
 /** `#etape=place` : la partie à l'arrivée sur la place, les invitations parties. */
 export const aLaPlace = (e: Etat, ctx: Contexte) => avancerLaFete(H, e, ctx, (x) => x.lieu === 'village.place')
 
+/** Le matin d'après la fête, à la poste, juste avant ce que dit Barnabé ; `cadre` : celui que l'enfant a choisi. */
+export const leLendemain = (e: Etat, ctx: Contexte, cadre: string) => avancerLaFete(H, e, ctx, (x) => x.enCours?.moment === 'le-lendemain-de-la-fete', { 'la-carte-postale': cadre })
+
 /** Les mots de l'enfant : pendant l'essai, toutes les dictées comptent (src/ecrire.ts). */
 export const contexte = (dictables: string[]): Contexte => ({ ...CTX, dictables })
 export { H }
