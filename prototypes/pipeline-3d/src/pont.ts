@@ -65,6 +65,7 @@ import { DosDeFirmin, DUREE as DUREE_DOS, PLONGEON, type Bord } from './dos-firm
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
+import { boutonCarnet, JEU as SIESTES, LeChat, LIRE_LE_CARNET, ouvrirLeCarnet, TOUCHER as CHAT_QUI_DORT, trouverLeChat } from './siestes'
 import { boutonDuJeu, jeuDemande, jouerAPart } from './jeux-a-part'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { ARelire } from './a-relire'
@@ -349,7 +350,7 @@ const LIEUX: Record<Cle, Lieu> = {
     // en aval (la berge aux saules, lot JC), la grève descend plus bas que la rive : le sol suit le terrain ; au bout du
     // passage, la pente (revu 21/12)
     sol: (x, z) => (Math.abs(x) < 5.6 && z > 0.36 && z < 1.36 ? PASSE_Y : z > 6 ? Math.max(niveau(z), hauteur(x, z)) : Math.max(0, hauteur(x, z), marche(x, z))),
-    masque: new Masque(), objet: (nom) => (nom === 'rocher' ? rocher.objet : objetRive(nom)),
+    masque: new Masque(), objet: (nom) => (nom === 'rocher' ? rocher.objet : leChat.objet(nom) ?? objetRive(nom)),
   },
   'riviere.hutte': {
     groupe: HU.groupe, ciel: [22, 85, 140], soleil: [-7, 10, 6], ombre: 10, sol: HU.sol, masque: new Masque(),
@@ -2487,6 +2488,16 @@ async function auBoutDuPont(): Promise<string> {
 const HUTTE_EST: [number, number] = [4.0, -2.55]
 const CHEMIN_DE_BERGE: [number, number] = [5.0, -2.7]
 let tourDePiste = 0
+// ─── Le chat qui dort (jeu annexe 21, src/siestes.ts) ───
+const leChat = new LeChat(R)
+const hoteSiestes = {
+  dire: Object.assign((qui: string, texte: string) => dire(qui, texte), { couper: () => voix.couper() }),
+  taire: () => voix.couper(),
+  lireEnsemble: (texte: string) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) },
+  noter,
+  approcher: () => cam.aller(leChat.vue(R.camera.position), 1.1, { brute: true }),
+}
+boutonCarnet(() => touche?.({ vers: LIRE_LE_CARNET }))
 async function carrefour(): Promise<string> {
   // (La marque s'efface à chaque passage : gardée, elle faisait traverser Plume plus tard, sur le pont cassé.)
   const auBout = aLEst
@@ -2525,12 +2536,14 @@ async function carrefour(): Promise<string> {
   if (est) t.push({ vers: 'chemin:est', objets: ['chemin-est'] })
   const porte = est && firminPorte()
   if (porte) { t.push({ vers: 'dos:firmin', objets: ['perso:firmin'], repere: true }); void firminAuBord('ouest', 3) }
+  await leChat.installer(LIEUX['riviere.rive-ouest'].groupe, 'riviere.rive-ouest', LIEUX['riviere.rive-ouest'].sol)
+  if (leChat.la) t.push(CHAT_QUI_DORT)
   // Avant la dispute, la vue des deux appels (Plume, les poutres au loin, la lucarne) ; ensuite, le carrefour.
   void voir(porte ? 'carrefour-dos' : est ? 'carrefour-est' : propose('la-dispute') ? 'appels' : 'carrefour', 1.6)
   noter(`le carrefour : ${t.map((x) => x.vers).join(', ')}`)
   // Le guidage : chemin de l'est ouvert, le but redit et un bouton ; sinon, qui aider, puis la piste qui reste.
-  // Le petit train, et le vide-grenier d'Augustin (jeu annexe 16) une fois qu'il sait qui l'aide.
-  const train = [...(trainPossible() ? [{ id: 'train', texte: BOUTON_TRAIN }] : []), ...boutonDuJeu('vide-grenier', !propose('la-dispute') && voie() !== 'aucune')]
+  // Le petit train, le vide-grenier d'Augustin et les « Hm. » de Copeau (jeux annexes 16 et 22) une fois qu'il sait qui l'aide.
+  const train = [...(trainPossible() ? [{ id: 'train', texte: BOUTON_TRAIN }] : []), ...boutonDuJeu('vide-grenier', !propose('la-dispute') && voie() !== 'aucune'), ...boutonDuJeu('copeau', !propose('la-dispute') && voie() !== 'aucune')]
   const direChemins = () => (propose('la-dispute') ? Promise.resolve() : chemins(true))
   // Ses choix de chemins, dits dès qu'elle a la main (d'abord la dispute : avant elle, il n'y a qu'un but).
   if (!propose('la-dispute')) setTimeout(() => void chemins(), 0)
@@ -2707,6 +2720,9 @@ async function rive(): Promise<void> {
     if (v === 'chemin:est') return finir()
     if (v === 'train') { if (await auTrain()) return finir(true); continue }
     if (v === 'annexe:vide-grenier') { await jouerAPart('vide-grenier', dire); continue }
+    if (v === LIRE_LE_CARNET) { await ouvrirLeCarnet(hoteSiestes); continue }
+    if (v === `annexe:${SIESTES}`) { await trouverLeChat('riviere.rive-ouest', hoteSiestes); continue }
+    if (v === 'annexe:copeau') { await jouerAPart('copeau', dire); continue }
     if (v === 'dos:firmin') await surLeDosDeFirmin()
     else if (v === 'passage:rocher') await auRocher(false)
     else if (v === `annexe:${LINO_LIT}`) await linoLit()
@@ -2926,7 +2942,7 @@ async function reprendre(plus: Record<string, unknown>): Promise<void> {
   return rive()
 }
 async function partie(reprise: Point | null): Promise<void> {
-  if (jeuDemande('vide-grenier')) await jouerAPart('vide-grenier', dire)
+  for (const id of ['vide-grenier', 'copeau'] as const) if (jeuDemande(id)) await jouerAPart(id, dire)
   const repris = relireEtat(H, reprise)
   if (repris) { etat = repris; return reprendre(reprise!.plus) }
   if (APRES_TEMPETE) return apresLaNuit()
@@ -3089,6 +3105,7 @@ const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parl
 function image(dt: number): void {
   son.image(dt)
   horloge += dt
+  leChat.image(horloge)
   // Le plan lu au milieu d'un geste : ce qui bougeait attend.
   const gel = relecture
   if (gel) for (const a of attentes) a.fin += dt
@@ -3219,6 +3236,7 @@ void partie(await departDonne())
 // Pour le robot (outils/jouer-pont.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { pont: unknown } }
 window.pont = {
+  chat: () => leChat.groupe.getWorldPosition(new Vector3()).toArray(),
   etat: () => ({
     papier: papier.visible,
     ici, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit button')).map((b) => b.dataset.choix), posees: [...posees], pont: etat.faits['pont.etat'], planches: etat.faits['pont.planches'],
