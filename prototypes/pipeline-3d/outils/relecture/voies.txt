@@ -38,6 +38,8 @@ ardoise|jouer-boulangerie.cjs ardoise --pixel7
 gouter|jouer-boulangerie.cjs gouter --pixel7
 offrir|jouer-boulangerie.cjs offrir
 annMont|jouer-annexes-montagne.cjs --dossier apercus/prologue --jeu etoiles --taille 915x412
+annMachine|jouer-annexes-montagne.cjs --dossier apercus/prologue --jeu machine --taille 915x412
+annChanson|jouer-annexes-montagne.cjs --dossier apercus/prologue --jeu chanson --taille 915x412
 jardin|jouer-jardin.cjs jardin --pixel7
 reves|jouer-jardin.cjs reves --pixel7
 bateauPapier|jouer-jardin.cjs bateau --pixel7

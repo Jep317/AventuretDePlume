@@ -4980,6 +4980,23 @@ Les choix passaient d'une page à l'autre dans l'adresse ; rien ne gardait toute
 - *Un essai* (`#tableau=…`) a un registre à lui, dans la mémoire de la page ouverte. « Recommencer du début » efface, au nouveau départ seulement.
   Une partie d'avant ce registre est complétée à la reprise avec ce que jouer.ts se transmettait ; le reste de son passé n'est pas connu.
 - Robot : `node outils/jouer-souvenirs.cjs [--seulement bateau,grottes,la-haut,efface]` (2 min) ; `jouer-prologue.cjs` vérifie l'arrivée, la tournée et le pont.
+
+## La machine à inventions et la chanson de Pépin (lot JA8, 24/12)
+
+Deux jeux annexes de la forêt des Murmures. *La machine* (`machine*.ts`, `invention.ts`) : trois rouleaux écrivent une phrase, le levier fabrique ce qu'elle dit (216 inventions) ; on invente, ou on lit une commande du village et on devine quoi fabriquer. La préférée va vivre sur la place (`invention-place.ts`). *La chanson* (`chanson*.ts`) : le dernier mot de quatre couplets ; deux mots sur quatre riment et les deux sont bons.
+
+- **Commun, né ici** : `L.noir(oui)` (lieu-pilote.ts), passer dans un autre coin du même lieu, tiré du terrier.
+- **Propre à la scène** : l'atelier et sa terrasse (`ATELIER`, murmures-relief.ts), le panneau « Chez Noisette et Moka », la machine, ses 18 pièces.
+- **Beaucoup d'images, peu de modèles** : 6 objets, 6 actions, 6 accessoires. L'action est un mouvement du groupe, l'accessoire se pose sur une ancre donnée par l'objet. Regarder une planche de toutes les paires avant le jeu : les défauts sont dans les ancres.
+- **Une phrase drôle ne se juge pas** : l'invention fausse sort quand même, on rit, puis on relit la commande. Les aides figent ce qui est juste, sans jamais finir la phrase.
+- **S'ouvre après le mystère** : la chanson attend le fait `mystere.resolu` (`MYSTERE_RESOLU`, chanson.ts) ET `pret: true` (annexes.ts). Le chapitre du mystère pose le fait et met `pret`. D'ici là, seulement `montagne.html#annexe=chanson`.
+- **Pour la fête finale** : `preferee()` (machine.ts) et `paroles()`, `versDe()` (chanson.ts).
+- *Leçon, panneau* : un panneau tient les deux tiers bas du téléphone. Il lui faut sa vue à lui (`mots`), où les personnages sont dans le tiers haut ; la vue du dialogue les met dessous.
+- *Leçon, geste en boucle* : un geste qui a un début et une fin ne se rejoue pas en entier. On reprend entre deux images où la pose est la même (le balancement de la flûte), sinon les bras retombent à chaque tour.
+- *Leçon, panneau de bois* : une pancarte près du sentier remplit l'écran au téléphone, où l'œil avance vers Plume. La poser au-delà de ce que Plume approche, puis regarder à 640x360.
+- *Ce qui a coûté* : les mots écrits sur un cylindre (sens de la matière), la place de l'atelier dans une forêt déjà pleine.
+- Robots : `jouer-annexes-montagne.cjs --jeu machine` et `--jeu chanson`, environ 2 min chacun.
+
 ## Comparer deux choses côte à côte (lot EG du mystère, 24/12)
 
 Geste commun `src/comparer.ts` ; banc `comparer.html` (`src/comparer-banc.ts`, textes proposés dans `scene/comparer.textes.json`).
@@ -5111,3 +5128,4 @@ Objets `horloge_*` (tous dans `atelier/objets/_horloge.py`) : `roue_huit`, `roue
   l'écart ne bouge pas en changeant le geste, c'est le volume. (2) Les mains fines ne pincent que 5 mm : une montre se tient à plat dans la paume.
   (3) Un geste contrôlé se joue dans le repère du monde : pour en montrer plusieurs dans une page, décaler les `en` du tableau, pas un groupe autour.
 - Ce qui a coûté le plus : tenir la montre. Resté propre au banc : la table, les vues.
+

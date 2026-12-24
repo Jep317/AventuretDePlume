@@ -10,7 +10,7 @@ import { nature } from './details'
 import { Eau, coulerTout } from './eau'
 import { lueurGrandeLanterne } from './grande-lanterne'
 import { hexton, ton } from './matieres'
-import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, POINTS_RUISSEAU, RONDINS, solDesMurmures, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surBalancoire, surPiste, terreBattue, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
+import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, POINTS_RUISSEAU, RONDINS, solDesMurmures, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surBalancoire, surPiste, surAtelier, PANNEAU_ATELIER, terreBattue, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
 import { separerArbres, varier } from './arbres'
 import { genePlanches } from './rondins'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
@@ -143,11 +143,13 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
     !surChemin(x, z, m) && !surRuisseau(x, z, m + 0.4) && Math.hypot(x - BUTTE.x, z - BUTTE.z) > 3.5 && !courPepin(x, z) && Math.hypot(x - LAC.x, z - LAC.z) > rayonLac(x, z) + 3
   /** Devant la caméra d'en bas : rien de haut. */
   const devant = (x: number, z: number) => z > 8 && Math.abs(x - 2) < 9
+  /** Le panneau de l'atelier, au bord du sentier. */
+  const pres = (x: number, z: number) => Math.hypot(x - PANNEAU_ATELIER[0], z - PANNEAU_ATELIER[1] - 0.6) < 1.1
   const arbres = new Group()
   R.monde.add(arbres)
   function planter(modele: Object3D, liste: [number, number][], e0: number, e1: number, h: (x: number, z: number) => number = hauteur, h1 = 0): void {
     liste.forEach(([x, z], i) => {
-      if (vueDuJardin(x, z) || surPiste(x, z) || (h === hauteur && surBalancoire(x, z, h1, 3.8))) return                       // le vieux jardin et la piste restent à découvert (sans changer le reste du semis)
+      if (vueDuJardin(x, z) || surPiste(x, z) || surAtelier(x, z) || pres(x, z) || (h === hauteur && surBalancoire(x, z, h1, 3.8))) return                       // le vieux jardin, la piste, l'atelier restent à découvert (sans changer le reste du semis)
       const c = modele.clone()
       c.visible = true
       c.position.set(x, h(x, z) - 0.08, z)
@@ -176,7 +178,7 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   R.monde.add(monte.groupe)
 
   // ─── Rochers, cailloux, détails de forme (src/details.ts) ──────────────────────────────────────
-  const T3 = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i): [number, number, number] => [x, z, f(i)]).filter(([x, z]) => Math.hypot(x - JARDIN.x, z - JARDIN.z) > 4.2 && !surPiste(x, z) && !surBalancoire(x, z))
+  const T3 = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i): [number, number, number] => [x, z, f(i)]).filter(([x, z]) => Math.hypot(x - JARDIN.x, z - JARDIN.z) > 4.2 && !surPiste(x, z) && !surBalancoire(x, z) && !surAtelier(x, z, false) && !pres(x, z))
   // de gros rochers moussus de part et d'autre de chaque marche du ruisseau, et quelques-uns dans la pente
   const pierres: [number, number, number][] = []
   marches.forEach((m, i) => {

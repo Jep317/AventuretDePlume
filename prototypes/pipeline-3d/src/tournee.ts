@@ -88,6 +88,7 @@ import { ARRIVEE, ENSEIGNES, type Enseigne, type Habitant, OU_ALLER } from './fa
 import { couleurs, Facades, planche } from './peindre'
 import { construit, JEU as SOUHAITS, jouerSouhaits } from './souhaits'
 import * as COIN from './souhaits-place'
+import { InventionDeLaPlace } from './invention-place'
 import imageBalancoire from './attente/souhait-balancoire.webp'
 import imageKiosque from './attente/souhait-kiosque.webp'
 import imageTable from './attente/souhait-table.webp'
@@ -442,7 +443,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   ecrire(R.renderer, (id) => T.meubles.get(cle === 'boulangerie' && id === 'facade.boulangerie' ? 'boulangerie' : id))
   ranger(T, g)
   await facades.monter(T, CHEZ, async (f) => R.image(PNG['../modele/objets/' + f]), APRES)
-  if (cle === 'place') g.add((coinSouhaits = await monterSouhaits()).groupe)
+  if (cle === 'place') g.add((coinSouhaits = await monterSouhaits()).groupe, (invention = new InventionDeLaPlace()).groupe)
   const sol = detailsDuSol(cle)            // touffes, fleurettes, cailloux (charte des matières, lot V)
   if (sol) g.add(sol)
   separerArbres(g)          // aucun arbre dans un autre
@@ -513,6 +514,8 @@ function majEnseignes(): void {
   for (const [lieu, id] of [['place', 'facade.boulangerie'], ['boulangerie', 'boulangerie']]) renommer(R.renderer, 'facade.boulangerie', decors.get(lieu)?.T.meubles.get(id), ENSEIGNES.rosalie.ecrit)
 }
 let coinSouhaits: COIN.CoinDesSouhaits | null = null
+/** L'invention préférée de la machine de Noisette et Moka (jeu 3), qui vit sur la place. */
+let invention: InventionDeLaPlace | null = null
 async function monterSouhaits(): Promise<COIN.CoinDesSouhaits> {
   const neuf = await chargerObjets(R, res, (c) => PNG['../modele/' + c], COIN.MODELES)
   const c = new COIN.CoinDesSouhaits(R.renderer, (m) => ({ racine: neuf(m), fiche: FICHES[`../modele/objets/${m}.json`] as FicheObjet }))
@@ -4187,6 +4190,7 @@ canvas.addEventListener('pointerup', (e) => {
     if (r0) { dire(partie, r0.qui, r0.texte).catch(() => {}); return }
     const fa = farcesLibres() ? autourDeNous()?.farces.toucher(rayon) : null
     if (fa) { noter(`farce : ${fa}`); return }
+    if (farcesLibres() && autourDeNous() === decors.get('place') && invention?.toucher(rayon)) { noter('pour le plaisir : invention'); return }
     const b = vieOuverte() ? autourDeNous()?.vie.toucher(rayon) : null; if (b) { noter(`pour le plaisir : ${b}`); return }
     // Le panneau d'un chemin encore fermé (le moulin, avant la fin de la tournée) : Plume dit pourquoi elle n'y va pas.
     const ferme = pret && farcesLibres() ? cheminFerme() : null
@@ -4252,6 +4256,7 @@ function image(dt: number): void {
   chambre?.image(horloge, dt)
   facades.image(dt)
   coinSouhaits?.image(horloge)
+  if (autourDeNous() === decors.get('place')) invention?.image(dt)
   compterRelances(dt)
   rappelerLeMot()
   plume.racine.rotation.y = lacet
@@ -4351,6 +4356,8 @@ window.tournee = {
   jouerPiece: (p: Histoire) => representer(partie, p),
   /** Mirabou en couleurs, la boîte à souhaits : ce qui est construit. */
   souhait: () => coinSouhaits?.montre ?? null,
+  /** L'invention préférée posée sur la place (jeu 3). */
+  invention: () => invention?.phrase ?? null,
   /** Où se tient quelqu'un du village (robots) : le décor qui le montre, sa place dans ce décor, et s'il est dans l'image. */
   ouSeTient: (id: string) => [...decors].flatMap(([cle, d]) => {
     const o = d.groupe.visible ? d.gens.get(id)?.b.racine : undefined

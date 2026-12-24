@@ -60,7 +60,7 @@ export interface EtatPage { parle?: boolean; defi?: boolean; geste?: boolean; no
 export const farcesOuvertes = (e: EtatPage): boolean => !e.parle && !e.defi && !e.geste && !e.ailleurs && (e.noir ?? 0) < 0.5
 
 // ─── Les petits bruits (synthétisés : aucun fichier) ───────────────────────────────────────────────────────────
-export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'tonnerre' | 'trois-coups' | 'rideau' | 'bravos' | 'air' | 'sifflet' | 'tchou' | 'bele' | 'chanson' | 'hihan' | 'hennit' | 'ouaf'
+export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'ronfle' | 'tonnerre' | 'trois-coups' | 'rideau' | 'bravos' | 'air' | 'sifflet' | 'tchou' | 'bele' | 'chanson' | 'hihan' | 'hennit' | 'ouaf' | 'ronfle' | 'grince-flute'
 let ctx: AudioContext | null = null
 let sonsOuverts = true
 /** Couper ou rouvrir les bruits des farces (la page, une option des parents). */
@@ -119,6 +119,10 @@ const SONS: Record<Son, (c: AudioContext) => void> = {
   hihan: (c) => [0, 0.72].forEach((d) => { note(c, 480, 700, d, 0.26, 'sawtooth', 0.035); note(c, 330, 240, d + 0.3, 0.34, 'sawtooth', 0.045) }),
   hennit: (c) => Array.from({ length: 11 }, (_, i) => note(c, 1050 - i * 55, 900 - i * 50, i * 0.075, 0.08, 'triangle', 0.09 - i * 0.005)),
   ouaf: (c) => [0, 0.24].forEach((d) => { note(c, 520, 230, d, 0.13, 'sawtooth', 0.05); souffle(c, d, 0.1, 0.08, 1400) }),
+  /** Une invention qui ronfle (jeu annexe 3) : une bouffée grave, puis un petit sifflement. */
+  ronfle: (c) => { note(c, 95, 70, 0, 0.8, 'sawtooth', 0.03); note(c, 700, 520, 1.2, 0.7, 'sine', 0.02) },
+  /** Une fausse note de la flûte de Pépin (jeu annexe 15). */
+  'grince-flute': (c) => { note(c, 880, 860, 0, 0.18, 'sine', 0.09); note(c, 830, 700, 0.18, 0.45, 'triangle', 0.08) },
   scintille: (c) => [0, 0.09, 0.18, 0.27].forEach((d, i) => note(c, 1760 + i * 220, 1760 + i * 220, d, 0.25, 'sine', 0.035)),
 }
 /** Joue un petit bruit (sans bruit si le navigateur n'a pas de son, ou si les bruits sont coupés). */
