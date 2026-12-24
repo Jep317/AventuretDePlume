@@ -1,0 +1,1 @@
+{"id":"fete_roue","nom":"Une roue de la charrette","genre":"objet","images":{"":"fete_roue.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":501,"triangles":962,"os":0,"image":[256,256],"formes":11,"blender":"5.3.1","glb":72932,"png":4521,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.348}}
