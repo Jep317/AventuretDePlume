@@ -62,7 +62,7 @@ const COUCHE = 1.25
 const ETIRE = 1.4
 
 /** Un rond : où il va (`vers`), le point du chemin (monde), un second point plus loin dans le même sens (la flèche). */
-interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; /** Survolé : de 0 à 1, en douceur. */ vif: number; sol: { m: Mesh<PlaneGeometry, MeshBasicMaterial>; bouts: { x: number; y: number }[] } | null; x: number; y: number }
+interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; /** Montré par son bouton : de 0 à 1. */ seul: number; /** Survolé : de 0 à 1, en douceur. */ vif: number; sol: { m: Mesh<PlaneGeometry, MeshBasicMaterial>; bouts: { x: number; y: number }[] } | null; x: number; y: number }
 
 export class Reperes {
   readonly groupe = new Group()
@@ -73,6 +73,8 @@ export class Reperes {
   private parle: string | null = null
   /** Le chemin que la souris survole. */
   survole: string | null = null
+  /** Les chemins du bouton écrit survolé : leur rond seul se montre (src/liens-boutons.ts). */
+  designes: readonly string[] = []
   /** Rien ne se montre (on lit de près : la page est pleine de mots). */
   caches: () => boolean = () => false
 
@@ -86,7 +88,7 @@ export class Reperes {
       x.frustumCulled = false
       return x
     }
-    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), regle, vif: 0, sol: auSol ? this.coucher(auSol) : null, x: NaN, y: NaN }
+    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), regle, seul: 0, vif: 0, sol: auSol ? this.coucher(auSol) : null, x: NaN, y: NaN }
     r.o.visible = false
     r.o.add(r.onde, r.rond, r.fleche)
     this.groupe.add(r.o)
@@ -110,13 +112,14 @@ export class Reperes {
     if (!this.liste.length) this.force = 0
   }
   parler(vers: string | null): void { this.parle = vers }
+  private forceDe(r: Repere): number { return Math.max(this.force, r.seul) }
   /** Ce qu'on voit en ce moment (points de l'écran), pour toucher et pour le robot. */
-  get vus(): { vers: string; x: number; y: number }[] { return this.force > 0.05 ? this.liste.filter((r) => r.o.visible || r.sol?.m.visible).map(({ vers, x, y }) => ({ vers, x, y })) : [] }
+  get vus(): { vers: string; x: number; y: number }[] { return this.liste.filter((r) => this.forceDe(r) > 0.05 && (r.o.visible || r.sol?.m.visible)).map(({ vers, x, y }) => ({ vers, x, y })) }
   /** Le rond sous ce point de l'écran. */
   sous(x: number, y: number, doigt: boolean): string | null {
     const marge = (doigt ? RAYON_DOIGT : RAYON_SOURIS) + 4
     let mieux: { d: number; vers: string } | null = null
-    if (this.force > 0.05) for (const r of this.liste) if (r.o.visible || r.sol?.m.visible) {
+    for (const r of this.liste) if (this.forceDe(r) > 0.05 && (r.o.visible || r.sol?.m.visible)) {
       // Un rond couché se touche d'un bord à l'autre, et peu au-delà : des panneaux à toucher sont tout près.
       const [a, b] = r.sol?.m.visible ? r.sol.bouts : [r, r], vx = b.x - a.x, vy = b.y - a.y
       const u = Math.min(1, Math.max(0, ((x - a.x) * vx + (y - a.y) * vy) / (vx * vx + vy * vy || 1))), d = Math.hypot(a.x + u * vx - x, a.y + u * vy - y)
@@ -132,7 +135,11 @@ export class Reperes {
     const age = t - this.debut
     const montre = !this.caches() && (doigt || !!this.parle || !!this.survole || age < MONTRE || (age - MONTRE) % CYCLE > CYCLE - RAPPEL)
     this.force += Math.sign((montre ? 1 : 0) - this.force) * Math.min(Math.abs((montre ? 1 : 0) - this.force), dt * 4)
-    for (const r of this.liste) r.vif += ((r.vers === this.survole ? 1 : 0) - r.vif) * Math.min(1, dt * 12)
+    for (const r of this.liste) {
+      const designe = !this.caches() && this.designes.includes(r.vers)
+      r.seul = Math.min(1, Math.max(0, r.seul + (designe ? 1 : -1) * dt * 4))
+      r.vif += ((designe || r.vers === this.survole ? 1 : 0) - r.vif) * Math.min(1, dt * 12)
+    }
     const L = innerWidth, l = innerHeight
     camera.updateMatrixWorld()
     // La bulle de celui qui parle ne couvre pas un rond : il descend juste dessous.
@@ -151,8 +158,8 @@ export class Reperes {
       const k = Math.min(2, (0.01 * large) / Math.max(1e-6, Math.hypot(ax, az)))
       m.scale.set(ax < az ? k * ETIRE : k, 1, ax < az ? k : k * ETIRE)
       r.sol.bouts = [-1, 1].map((cote) => ({ x: milieu.x + (cote * large) / 2, y: milieu.y }))
-      m.visible = this.force > 0.01 && r.sol.bouts.every((b) => b.x > 0 && b.x < L && b.y > 0 && b.y < l - hautDesBoutons())
-      m.material.opacity = this.force * (dit ? 1 : 0.93 + 0.07 * Math.sin(t * 3.2))
+      m.visible = this.forceDe(r) > 0.01 && r.sol.bouts.every((b) => b.x > 0 && b.x < L && b.y > 0 && b.y < l - hautDesBoutons())
+      m.material.opacity = this.forceDe(r) * (dit ? 1 : 0.93 + 0.07 * Math.sin(t * 3.2))
       if (m.visible) { r.x = (r.sol.bouts[0].x + r.sol.bouts[1].x) / 2; r.y = (r.sol.bouts[0].y + r.sol.bouts[1].y) / 2; r.o.visible = false }
     }
     const points = this.liste.filter((r) => !r.sol?.m.visible).map((r) => {
@@ -188,7 +195,7 @@ export class Reperes {
       const dit = this.parle === r.vers
       const saut = dit ? Math.abs(Math.sin(t * 5)) * 12 : 0
       r.x = x; r.y = y
-      r.o.visible = this.force > 0.01
+      r.o.visible = this.forceDe(r) > 0.01
       // Posé juste devant l'œil, sur la ligne du point : même taille partout, rien ne le cache.
       r.o.position.set((x - L / 2) * parPoint, (l / 2 - y + saut) * parPoint, -distance).applyMatrix4(camera.matrixWorld)
       const d = 2 * (doigt ? RAYON_DOIGT : RAYON_SOURIS) * parPoint * (dit ? 1.25 : 1 + 0.08 * bat + GROSSI * r.vif)
@@ -197,8 +204,8 @@ export class Reperes {
       r.fleche.material.rotation = -a
       const u = (t / (dit ? 0.9 : 2.4)) % 1
       r.onde.scale.setScalar(d * (1 + 0.9 * u))
-      r.rond.material.opacity = r.fleche.material.opacity = this.force * (dit ? 1 : 0.86 + 0.14 * bat)
-      r.onde.material.opacity = this.force * (1 - u) * 0.9
+      r.rond.material.opacity = r.fleche.material.opacity = this.forceDe(r) * (dit ? 1 : 0.86 + 0.14 * bat)
+      r.onde.material.opacity = this.forceDe(r) * (1 - u) * 0.9
     }
   }
 }

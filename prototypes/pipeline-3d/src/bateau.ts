@@ -14,6 +14,7 @@
 //      est la page du lot JR).
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne désigne la réponse (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu ; le cadran de l'horloge à peine).
+import { designer, relier } from './liens-boutons'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { Color, Fog, Group, Raycaster, Vector2, Vector3, type DirectionalLight, type Object3D, type PerspectiveCamera } from 'three'
@@ -274,7 +275,7 @@ function attendreToucher(touchables: Touchable[]): Promise<Touchable> {
   const d = LIEUX[ici].decl
   nav.montrer({ ...d, touchables }, new Set(touchables.map((t) => t.vers)), LIEUX[ici].objet)
   pret = true
-  return new Promise((r) => (touche = (t) => { nav.cacher(); pret = false; touche = null; $('#choix').hidden = true; r(t) }))
+  return new Promise((r) => (touche = (t) => { nav.cacher(); pret = false; touche = null; $('#choix').hidden = true; designer([]); r(t) }))
 }
 
 // ─── Lire de près (le panneau des marées) ───────────────────────────────────────────────────────────────
@@ -431,6 +432,7 @@ async function quiConduit(): Promise<string> {
     b.dataset.option = o.id
     b.onclick = () => touche?.({ vers: `choix:${o.id}` })
     $('#choix').append(b)
+    relier(b, [`choix:${o.id}`])
   }
   const t = attendreToucher(w.pas.options.map((o) => ({ vers: `choix:${o.id}`, objets: [`perso:${o.id}`] })))
   $('#choix').hidden = false

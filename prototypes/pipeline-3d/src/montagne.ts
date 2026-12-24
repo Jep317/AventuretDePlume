@@ -55,6 +55,7 @@ import { ctx, H, type VoieNuit } from './nuit-partie'
 import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHaut, lePassage, PASSAGES_FORET, passageAPresenter, registre, remarquerIci, souffle } from './montagne-annexes'
 import { respirer } from './proposer'
 import { Cadres, type Scene } from './pilote'
+import { direSurvol, relier } from './liens-boutons'
 import { DEJA_DONNEE, PLUS_HAUT } from './poteau.textes'
 import { octets } from './rendu'
 import { remplirSacoche } from './sacoche'
@@ -248,9 +249,10 @@ async function temps(montre: string): Promise<void> {
 }
 /** `image` : ce qui se touche dans l'image et vaut un choix (rend l'id touché) ; le premier des deux gagne. */
 preterOuverture(() => !$('#choix').hidden)
-function choisir(options: { id: string; bouton: string }[], image?: () => Promise<string>): Promise<string> {
+function choisir(options: { id: string; bouton: string }[], image?: () => Promise<string>, valent: Record<string, string> = {}): Promise<string> {
   return new Promise((rendre) => {
-    const ok = (id: string) => { signalerAgi(); $('#choix').hidden = true; if (image) scene?.cesser?.(); rendre(id) }
+    const la = scene
+    const ok = (id: string) => { signalerAgi(); $('#choix').hidden = true; la?.designer?.([]); la?.surSurvol?.(null); direSurvol(null); if (image) scene?.cesser?.(); rendre(id) }
     void image?.().then(ok)
     const boite = $('#choix')
     boite.innerHTML = ''
@@ -262,7 +264,9 @@ function choisir(options: { id: string; bouton: string }[], image?: () => Promis
       b.dataset.id = o.id
       b.onclick = () => ok(o.id)
       boite.append(b)
+      if (image) relier(b, Object.keys(valent).filter((v) => valent[v] === o.id), (vers) => la?.designer?.(vers))
     }
+    if (image) la?.surSurvol?.(direSurvol)
     boite.hidden = false
     donnerLaMain()
   })
@@ -413,7 +417,7 @@ async function demander(autres: () => { id: string; bouton: string }[] = () => [
     const plus = autres()
     attente = 'choix'
     const relance = image && setInterval(() => { const c = voix.consigne; if (c && !voix.parle) void voix.dire(c.qui, c.texte) }, (VITE ? 4 : 30) * 1000)
-    const touche = await choisir([...options, ...plus], image && (() => scene!.toucher!(Object.keys(image))))
+    const touche = await choisir([...options, ...plus], image && (() => scene!.toucher!(Object.keys(image))), image)
     clearInterval(relance)
     attente = 'occupe'
     const id = image?.[touche] ?? touche

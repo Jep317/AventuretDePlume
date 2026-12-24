@@ -906,6 +906,7 @@ window.rive = {
     enCours: etat.enCours?.moment ?? null, lecture: !$('#lecture-pres').hidden, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, finTexte: $('#fin p').textContent, noir, journal: [...journal],
   }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
+  ronds: () => nav.reperes.vus,
   /** Lire de près pour choisir : la hauteur des mots à l'écran (null : pas ouvert). */
   pres: () => pres.etat(),
   /** Les bonnes réponses, d'après les fiches (pour que le robot se trompe exprès une fois, puis réussisse). */
