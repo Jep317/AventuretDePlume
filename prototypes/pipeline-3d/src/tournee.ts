@@ -2120,7 +2120,9 @@ async function jouerLesFacades(n: number): Promise<void> {
       const v = tete(decor!.gens.get('lili')!.b), ou = new Vector3(v.x - 0.75, 0, v.z + 0.4), de = plume.racine.position.clone().setY(0)
       presX = null
       void cam.aller([v.x + 0.1, 1.0, v.z + 2.7, v.x - 0.2, 0.42, v.z], 1.4)
-      await sautiller(jalonner([de, new Vector3(de.x, 0, Math.max(de.z, ou.z)), ou], 0.45))
+      // Lili est peut-être devant une autre maison : on la rejoint par la rue, pas en passant contre Hector.
+      const parLaRue = etat.lieu === 'village.rue-de-mirabou' && Math.abs(ou.x - de.x) > 1.5
+      await sautiller(jalonner([de, ...(parLaRue ? [de.x, ou.x].map((x) => new Vector3(x, 0, 0.55)) : [new Vector3(de.x, 0, Math.max(de.z, ou.z))]), ou], 0.45))
       encore(n)
       lacet = Math.atan2(v.x - ou.x, v.z - ou.z)
     })()),
