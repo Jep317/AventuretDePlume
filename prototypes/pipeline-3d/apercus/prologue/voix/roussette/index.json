@@ -7017,5 +7017,19 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "eef8817f": {
+  "qui": "roussette",
+  "texte": "Je vais remettre les morceaux dans l’ordre !",
+  "fichier": "eef8817f.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.43,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
