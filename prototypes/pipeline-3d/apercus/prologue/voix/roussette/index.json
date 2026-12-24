@@ -6638,5 +6638,55 @@
   "exag": 0.8,
   "cfg": 0.3,
   "emotion": null
+ },
+ "fc2077c0": {
+  "qui": "moka",
+  "texte": "Ohé, Roussette ! Tu veux monter en volant ?",
+  "fichier": "fc2077c0.mp3",
+  "sim": 0.86,
+  "entendu": "Oui, Roussette, tu veux monter en volant ?",
+  "duree": 3.37,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "58157436": {
+  "qui": "roussette",
+  "texte": "Les écureuils ont laissé leur sac de noisettes. Je monte comment ?",
+  "fichier": "58157436.mp3",
+  "sim": 0.73,
+  "entendu": "Les écureuils ont laissé leurs sacs de noisette.  Je monte comment ?",
+  "duree": 3.49,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "31b4bd26": {
+  "qui": "moka",
+  "texte": "Coucou, Roussette !",
+  "fichier": "31b4bd26.mp3",
+  "sim": 1.0,
+  "entendu": "Coucou, roussette.",
+  "duree": 1.91,
+  "exag": 0.75,
+  "cfg": 0.6,
+  "emotion": null
+ },
+ "59efc647": {
+  "qui": "roussette",
+  "texte": "Je tire la corde… et hop, je monte !",
+  "fichier": "59efc647.mp3",
+  "sim": 1.0,
+  "entendu": "Je tire la corde et hop, je monte.",
+  "duree": 2.82,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
  }
 }

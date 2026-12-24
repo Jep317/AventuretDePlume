@@ -6639,5 +6639,52 @@
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": null
+ },
+ "46f6b181": {
+  "qui": "moka",
+  "texte": "Ohé, Caramel ! Tu veux monter en volant ?",
+  "fichier": "46f6b181.mp3",
+  "sim": 0.8,
+  "entendu": "Oh, et caramel. Tu veux monter en volant ?",
+  "duree": 3.14,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "165477e7": {
+  "qui": "caramel",
+  "texte": "Les écureuils ont laissé leur sac de noisettes. Je monte comment ?",
+  "fichier": "165477e7.mp3",
+  "sim": 1.0,
+  "entendu": "Les écureuils ont laissé leur sac de noisettes. Je monte, comment ?",
+  "duree": 4.66,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f348e3b1": {
+  "qui": "moka",
+  "texte": "Coucou, Caramel !",
+  "fichier": "f348e3b1.mp3",
+  "sim": 1.0,
+  "entendu": "Coucou Caramel",
+  "duree": 1.67,
+  "exag": 0.75,
+  "cfg": 0.6,
+  "emotion": null
+ },
+ "2d70a986": {
+  "qui": "caramel",
+  "texte": "Je tire la corde… et hop, je monte !",
+  "fichier": "2d70a986.mp3",
+  "sim": 0.91,
+  "entendu": "Je tiens la corde et hop, je monte.",
+  "duree": 2.73,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
  }
 }

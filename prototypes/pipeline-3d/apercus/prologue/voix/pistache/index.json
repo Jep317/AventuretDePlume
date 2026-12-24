@@ -6600,5 +6600,55 @@
   "exag": 0.69,
   "cfg": 0.35,
   "emotion": null
+ },
+ "37ed75b5": {
+  "qui": "moka",
+  "texte": "Ohé, Pistache ! Tu veux monter en volant ?",
+  "fichier": "37ed75b5.mp3",
+  "sim": 0.8,
+  "entendu": "Oh, hey, pistache, tu veux monter en volant ?",
+  "duree": 4.0,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "9e0c0757": {
+  "qui": "pistache",
+  "texte": "Les écureuils ont laissé leur sac de noisettes. Je monte comment ?",
+  "fichier": "9e0c0757.mp3",
+  "sim": 1.0,
+  "entendu": "Les écureuils ont laissé leur sac de noisettes. Je monte comment ?",
+  "duree": 3.37,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7aacdda1": {
+  "qui": "moka",
+  "texte": "Coucou, Pistache !",
+  "fichier": "7aacdda1.mp3",
+  "sim": 1.0,
+  "entendu": "coucou pistache",
+  "duree": 2.22,
+  "exag": 0.75,
+  "cfg": 0.6,
+  "emotion": null
+ },
+ "6a232636": {
+  "qui": "pistache",
+  "texte": "Je tire la corde… et hop, je monte !",
+  "fichier": "6a232636.mp3",
+  "sim": 1.0,
+  "entendu": "Je tire la corde et hop, je monte.",
+  "duree": 2.44,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
  }
 }

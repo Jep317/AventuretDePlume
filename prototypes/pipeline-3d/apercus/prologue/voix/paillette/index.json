@@ -6526,5 +6526,55 @@
   "exag": 0.59,
   "cfg": 0.45,
   "emotion": null
+ },
+ "1d65d222": {
+  "qui": "moka",
+  "texte": "Ohé, Paillette ! Tu veux monter en volant ?",
+  "fichier": "1d65d222.mp3",
+  "sim": 0.67,
+  "entendu": "Oh et paillettes, tu veux monter en volant ?",
+  "duree": 2.71,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "61aa8640": {
+  "qui": "paillette",
+  "texte": "Les écureuils ont laissé leur sac de noisettes. Je monte comment ?",
+  "fichier": "61aa8640.mp3",
+  "sim": 0.91,
+  "entendu": "Les écureuils ont laissé leur sac de noisette. Je monte comment ?",
+  "duree": 3.66,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "627040c0": {
+  "qui": "moka",
+  "texte": "Coucou, Paillette !",
+  "fichier": "627040c0.mp3",
+  "sim": 0.5,
+  "entendu": "Coucou, paillettes,",
+  "duree": 1.25,
+  "exag": 0.65,
+  "cfg": 0.6,
+  "emotion": null
+ },
+ "6e657605": {
+  "qui": "paillette",
+  "texte": "Je tire la corde… et hop, je monte !",
+  "fichier": "6e657605.mp3",
+  "sim": 1.0,
+  "entendu": "Je tire la corde et hop, je monte.",
+  "duree": 2.99,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
  }
 }
