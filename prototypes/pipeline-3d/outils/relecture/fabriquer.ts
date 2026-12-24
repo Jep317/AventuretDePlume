@@ -15,6 +15,7 @@ import { MOMENTS_HORLOGE } from '../../../../src/adventure/histoire/horloge'
 import { ECRITEAUX } from '../../../../src/adventure/histoire/monde'
 import { MOMENTS_MYSTERE } from '../../../../src/adventure/histoire/mystere'
 import { DEFAULT_DICTEES } from '../../../../src/data/dictees'
+import { collisions } from './collisions'
 import { groupes } from './defis'
 import { COURRIER_DU_JEU } from '../../../../src/adventure/courrier/jeu'
 import { LIEUX_SONORES } from '../../src/ambiance-lieux'
@@ -314,7 +315,8 @@ const parNom = new Map<string, string>([['plume', 'plume'], ...AVENTURE.personna
 const casesDuTexte = new Map<string, string[]>()
 for (const [c, l] of blocs) for (const b of l) if (b.moment || !/^(prologue|pont|rive|nuit|lahaut|mystere|horloge|fete)$/.test(CASES.find((x) => x.id === c)!.chapitre)) for (const x of b.l) if (x.k === 'v') casesDuTexte.set(x.id, [...(casesDuTexte.get(x.id) ?? []), c])
 const PARTOUT = new Set(['chemins', 'toucher', 'attente'])
-const seJoue = (c: (typeof CASES)[number], r: Releve): boolean => !!c.vu?.some((v) => v.page.test(r.page) && (!v.lieu || v.lieu.test(r.lieu)) && (!v.voie || v.voie.test(r.voie)) && (!v.etape || v.etape.test(r.etape ?? '')))
+/** `large` : sans regarder l'étape. */
+const seJoue = (c: (typeof CASES)[number], r: Pick<Releve, 'page' | 'lieu' | 'voie' | 'etape'>, large = false): boolean => !!c.vu?.some((v) => v.page.test(r.page) && (!v.lieu || v.lieu.test(r.lieu)) && (!v.voie || v.voie.test(r.voie)) && (large || !v.etape || v.etape.test(r.etape ?? '')))
 /** La case d'un relevé : d'après la page et le lieu, sauf si sa phrase n'est dite que dans une autre case de l'histoire. */
 const derniere: Record<string, string> = {}
 for (const r of releves) {
@@ -464,6 +466,7 @@ const donnees = {
   })),
   jeux: groupes((id) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? lisible(id), (d, m) => DEFAULT_DICTEES.find((x) => x.id === d)?.words.find((w) => w.id === m)?.text ?? m),
   voix, docs, bruits,
+  collisions: collisions(path.join(RELEVES, 'collisions'), voies, { cases: CASES, seJoue: seJoue as never, heros: HEROS, lisible, nom: (id) => (id === 'plume' ? 'Plume' : AVENTURE.personnages.find((p) => p.id === id)?.nom ?? lisible(id)), poser: (nom, f) => paquets.poser(nom, f) }),
 }
 for (const g of donnees.jeux) for (const d of g.l) if (!CASES.some((c) => c.id === d.tableau)) oublies.push(`défi « ${d.titre} » → tableau « ${d.tableau} »`); else if (d.module && !blocs.get(d.tableau)!.some((b) => b.module === d.module)) oublies.push(`défi « ${d.titre} » : le tableau « ${d.tableau} » n'a pas les textes « ${d.module} »`)
 for (const c of CASES) for (const s of c.suites ?? []) if (!CASES.some((x) => x.id === s.vers)) oublies.push(`flèche ${c.id} → ${s.vers}`)
