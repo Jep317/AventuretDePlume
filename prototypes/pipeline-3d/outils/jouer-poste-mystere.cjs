@@ -4,7 +4,7 @@
 // mauvaise réponse d'abord), le village, le guet. Le matin du nom : les autres suspects (leur scène drôle), Bérénice, un
 // indice qui ne colle pas, deux qui collent, le trou ; au retour, Barnabé, Margot et « C'est un secret ! », la forêt et le
 // village (joués en coulisse), le coffre et le carnet. Au bout : aucune erreur, tout mot à lire assez grand.
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
@@ -12,7 +12,7 @@ const fs = require('fs')
   const dir = process.argv.slice(2).find((a) => !a.startsWith('--')) || '/tmp/jouer-poste-mystere'
   const suf = pixel7 ? '-pixel7' : ''
   fs.mkdirSync(dir, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(pixel7 ? { viewport: { width: 915, height: 412 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } })
   const p = await ctx.newPage()
   await require('./heros.cjs').choisir(p)

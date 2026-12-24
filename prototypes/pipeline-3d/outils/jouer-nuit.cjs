@@ -18,25 +18,23 @@
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-nuit.cjs [dossier des pages] --voie A|B|passe|aucune
 //         --plan mieux|abime|rattrape [--taille 915x412] [--doigt] [--captures /tmp/nuit]
 const { passerLaFin } = require('./fin-journee-robot.cjs')
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const http = require('http')
 const path = require('path')
 const fs = require('fs')
 const { toucherLesFarces } = require('./farces-robot.cjs')
 ;(async () => {
-  const args = process.argv.slice(2)
-  const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
   const AVEC = ['--voie', '--plan', '--taille', '--captures', '--veilles', '--conduit']
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'apercus/tempete')
-  const voie = opt('--voie', 'A'), plan = opt('--plan', 'mieux')
-  const taille = opt('--taille', '1280x720').split('x').map(Number)
+  const voie = val('--voie', 'A'), plan = val('--plan', 'mieux')
+  const taille = val('--taille', '1280x720').split('x').map(Number)
   const doigt = args.includes('--doigt')
-  const captures = opt('--captures', null)
+  const captures = val('--captures', null)
   if (captures) fs.mkdirSync(captures, { recursive: true })
   // Un petit serveur pour le dossier (file:// donnerait une origine à chaque cadre).
   const serveur = require('./serveur.cjs').servir(dossier).serveur   // comme un hébergeur : bons types, textes compressés
   const port = serveur.address().port
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+  const b = await lancerNavigateur({ son: true })
   const p = await b.newPage({ viewport: { width: taille[0], height: taille[1] }, hasTouch: doigt })
   await require('./sonde.cjs')(p, 'nuit')
   const erreurs = []
@@ -47,7 +45,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   // `--mot` : l'hirondelle a porté le mot tout droit à Margot (rive est) ; elle a prévenu les deux, là-haut.
   const MOT = args.includes('--mot')
   // `--conduit ondine|perle` : Plume est passée par le bateau ; au matin, au ponton, les loutres en reparlent.
-  const CONDUIT = opt('--conduit', null)
+  const CONDUIT = val('--conduit', null)
   await require('./heros.cjs').choisir(p)
   await p.goto(`http://localhost:${port}/nuit.html#muet&vite&voie=${voie}${MATIN ? '&matin' : ''}${MOT ? '&mot=margot' : ''}${CONDUIT ? `&conduit=${CONDUIT}` : ''}`)
   await p.waitForFunction(() => window.nuit, null, { timeout: 60000 })

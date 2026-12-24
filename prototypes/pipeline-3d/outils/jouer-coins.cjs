@@ -5,7 +5,8 @@
 // le bouton, puis le bon ; le souvenir est gardé, on revient d'où l'on vient. `--passage non` : elle refuse, rien n'est
 // gardé. Une autre (sans HEROS : Plume) : on en parle, aucun bouton, on continue.
 // Usage : [CHROMIUM=…] [SERVEUR=…] [HEROS=…] node outils/jouer-coins.cjs machine [--passage non] [--captures dossier] [--pixel7] [--version P5] [--vite 4]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 const heros = require('./heros.cjs')
@@ -15,15 +16,13 @@ const PASSAGES = {
   machine: { page: 'tournee', fenetre: 'tournee', qui: 'boulon', hash: 'machine&calme', objets: ['petite-roue', 'grande-roue', 'petite-cle'] },
   rocher: { page: 'pont', fenetre: 'pont', qui: 'gribouille', hash: 'rocher', objets: ['fleur', 'feuille', 'plume'] },
 }
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const quoi = args[0], P = PASSAGES[quoi]
 if (!P) throw new Error(`quel passage ? ${Object.keys(PASSAGES).join(', ')}`)
 const dossier = val('--captures', `/tmp/passage-${quoi}`), mobile = args.includes('--pixel7')
 fs.mkdirSync(dossier, { recursive: true })
 
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const p = await (await b.newContext(mobile ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: 1280, height: 720 } })).newPage()
   await require('./sonde.cjs')(p, P.fenetre)
   const fautes = []

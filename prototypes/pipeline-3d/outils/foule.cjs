@@ -4,9 +4,8 @@
 // Usage : FOULE_BRUTE=1 PAGES=foule npx vite build ; node outils/foule.cjs regle|legers|brute|tout-leger|figee|fete [20,29] [--image dossier]
 //   (tout-leger : personne en entier ; figee : et les ombres du décor dessinées une fois ; fete : et la moitié du décor semé)
 //   node outils/foule.cjs page <dossier> <page.html> [secondes] : les mêmes comptes sur une page du lien, pour comparer.
-const { chromium } = require('playwright')
+const { args, lancerNavigateur } = require('./robot.cjs')
 const { servir } = require('./serveur.cjs')
-const args = process.argv.slice(2)
 const image = args.includes('--image') ? args.splice(args.indexOf('--image'), 2)[1] : null
 const [quoi = 'regle', a, b, c] = args
 
@@ -35,7 +34,7 @@ const compter = (fois) => {
 }
 
 ;(async () => {
-  const nav = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const nav = await lancerNavigateur()
   // Le téléphone de référence (Redmi Note 11), couché ; finesse 1, celle où il se stabilise (rendu.ts).
   const p = await nav.newPage({ viewport: { width: 873, height: 393 }, deviceScaleFactor: image ? 2 : 1 })
   p.on('pageerror', (e) => console.error('ERREUR', e.message))

@@ -4,19 +4,17 @@
 // que Chevrette est retrouvée si elle s'était sauvée, et que rien ne désigne la planche.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-montee.cjs [dist-sentier-jeu/sentier-jeu.html] [--voie A|B|passe|aucune]
 //   [--chevrette echappee] [--devant margot|gisele|mascotte] [--erreur] [--aide] [--taille 915x412] [--doigt] [--carrefour 2] [--captures dossier]
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 const { choisir, adresse } = require('./heros.cjs')
 ;(async () => {
-  const args = process.argv.slice(2)
-  const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
   const fichier = args[0] && !args[0].startsWith('--') ? args[0] : 'dist-sentier-jeu/sentier-jeu.html'
-  const voie = opt('--voie', 'A'), chevrette = opt('--chevrette', 'abri'), devant = opt('--devant', 'margot'), captures = opt('--captures')
-  const erreur = args.includes('--erreur'), aide = args.includes('--aide'), doigt = args.includes('--doigt'), depuis = Number(opt('--carrefour', 1))
-  const [width, height] = opt('--taille', '1280x720').split('x').map(Number)
+  const voie = val('--voie', 'A'), chevrette = val('--chevrette', 'abri'), devant = val('--devant', 'margot'), captures = val('--captures')
+  const erreur = args.includes('--erreur'), aide = args.includes('--aide'), doigt = args.includes('--doigt'), depuis = Number(val('--carrefour', 1))
+  const [width, height] = val('--taille', '1280x720').split('x').map(Number)
   if (captures) fs.mkdirSync(captures, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width, height }, hasTouch: doigt })
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))

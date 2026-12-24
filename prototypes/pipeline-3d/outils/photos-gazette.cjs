@@ -1,6 +1,6 @@
 // Les images du journal de Margot (jeu annexe 5, src/reporter.ts) : prises dans la vraie page du village, sans la mascotte.
 //   PAGE=tournee npx vite build && node outils/photos-gazette.cjs [banc quai …]   → src/attente/journal-<id>.webp
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 const VUES = {   // le lieu, l'œil, ce qu'il regarde
@@ -11,7 +11,7 @@ const VUES = {   // le lieu, l'œil, ce qu'il regarde
 }
 ;(async () => {
   const ids = process.argv.slice(2)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: 640, height: 480 } })
   p.on('pageerror', (e) => console.log('ERR', e.message))
   await p.goto('file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#annexe=souhaits&sans-annexes&muet&calme&annexes=neuf')

@@ -5,22 +5,20 @@
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-preparatifs.cjs [dossier=dist-lien] [--voie A|B|passe|aucune]
 //         [--plus "miroir=eclats&pepin=0&etape=place"] [--lumieres lucioles,miroir] [--arret] [--taille 915x412] [--doigt] [--captures dossier]
 //         [--lendemain] : seulement le matin d'après la fête (la carte au mur, touchée une fois dans l'image, puis « Aller sur l'île »).
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
-  const args = process.argv.slice(2)
-  const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
   const AVEC = ['--voie', '--plus', '--lumieres', '--taille', '--captures', '--max']
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'dist-lien')
-  const voie = opt('--voie', 'A'), plus = opt('--plus', ''), captures = opt('--captures', null)
-  const voulues = opt('--lumieres', 'lucioles,miroir').split(',')
-  const [large, haut] = opt('--taille', '1280x720').split('x').map(Number)
+  const voie = val('--voie', 'A'), plus = val('--plus', ''), captures = val('--captures', null)
+  const voulues = val('--lumieres', 'lucioles,miroir').split(',')
+  const [large, haut] = val('--taille', '1280x720').split('x').map(Number)
   const lendemain = args.includes('--lendemain')
   const doigt = args.includes('--doigt')
   if (captures) fs.mkdirSync(captures, { recursive: true })
   const { serveur } = require('./serveur.cjs').servir(dossier)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+  const b = await lancerNavigateur({ son: true })
   try {
     const p = await b.newPage({ viewport: { width: large, height: haut }, hasTouch: doigt })
     const erreurs = []
@@ -58,7 +56,7 @@ const fs = require('fs')
       const e = await etat()
       if (e.erreurs.length || erreurs.length) throw new Error('erreur dans la page : ' + [...e.erreurs, ...erreurs].join(' ; '))
       if (e.fin) break
-      if (Date.now() - t0 > Number(opt('--max', 480)) * 1000) verifier(false, 'trop long', e)
+      if (Date.now() - t0 > Number(val('--max', 480)) * 1000) verifier(false, 'trop long', e)
       if (e.attente === 'toucher') {
         verifier(e.ouverts.length > 0 && e.consigne, 'toujours quelque chose à toucher, et un but dit', e)
         // Le carnet se rouvre une fois, entre deux cartons.

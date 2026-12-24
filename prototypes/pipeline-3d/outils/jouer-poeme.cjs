@@ -5,17 +5,15 @@
 //   sans-nom le soir : Rosalie est sur la place ; on la touche tout de suite ; la flûte au loin.
 // Les deux à la fois. Vérifié : le but dit, l'objet parti de la sacoche, le moment joué, Plume et Rosalie dans l'image.
 // Usage : [CHROMIUM=…] node outils/jouer-poeme.cjs [--voie signer|sans-nom] [--taille 915x412] [--captures dossier] [--vite 6]
-const { chromium } = require('playwright')
+const { val, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2), val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const captures = val('--captures', '/tmp/poeme')
 fs.mkdirSync(captures, { recursive: true })
-const verif = (c, m) => { if (!c) throw new Error(m) }
 const VOIES = { signer: { taille: '1280x720', objet: 'poeme-signe', moment: 'porter-le-poeme.signe', but: 'Rosalie est à la boulangerie', dit: 'C’est Pépin !' }, 'sans-nom': { taille: '915x412', plus: '&soir', objet: 'poeme-bleu', moment: 'porter-le-poeme.sans-nom', but: 'Rosalie est là !', dit: 'Comme c’est joli' } }
 const { choisir, adresse } = require('./heros.cjs')
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const base = adresse('tournee', path.resolve(__dirname, '../dist-tournee/tournee.html'))
   let rate = 0
   await Promise.all(Object.entries(VOIES).filter(([v]) => val('--voie', v) === v).map(async ([voie, V]) => {

@@ -12,30 +12,28 @@
 //         [--montee balancoire|sentier] [--crete planer|sentier]
 //         [--erreur] [--taille 915x412] [--doigt] [--captures /tmp/montagne]
 const { mettreAuTableau, passerLaFin } = require('./fin-journee-robot.cjs')
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const http = require('http')
 const path = require('path')
 const fs = require('fs')
 const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
 ;(async () => {
-  const args = process.argv.slice(2)
-  const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
   const AVEC = ['--max', '--ordre', '--voie', '--alpage', '--observatoire', '--pomme', '--taille', '--captures', '--crete', '--montee']
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'apercus/montagne')
-  const ordre = opt('--ordre', 'alpage'), voie = opt('--voie', 'A'), alpage = opt('--alpage', 'protege'), obs = opt('--observatoire', 'protege'), pomme = opt('--pomme', '1')
+  const ordre = val('--ordre', 'alpage'), voie = val('--voie', 'A'), alpage = val('--alpage', 'protege'), obs = val('--observatoire', 'protege'), pomme = val('--pomme', '1')
   const annexes = args.includes('--annexes')
   // --crete planer (défaut) | sentier : comment on passe de l'alpage à l'observatoire (et retour)
-  const crete = opt('--crete', 'planer')
+  const crete = val('--crete', 'planer')
   // --montee balancoire (défaut) | sentier : comment on monte de la forêt à l'alpage
-  const montee = opt('--montee', 'balancoire')
+  const montee = val('--montee', 'balancoire')
   const erreur = args.includes('--erreur')
-  const taille = opt('--taille', '1280x720').split('x').map(Number)
+  const taille = val('--taille', '1280x720').split('x').map(Number)
   const doigt = args.includes('--doigt')
-  const captures = opt('--captures', null)
+  const captures = val('--captures', null)
   if (captures) fs.mkdirSync(captures, { recursive: true })
   const serveur = require('./serveur.cjs').servir(dossier).serveur   // comme un hébergeur : bons types, textes compressés
   const port = serveur.address().port
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+  const b = await lancerNavigateur({ son: true })
   const p = await b.newPage({ viewport: { width: taille[0], height: taille[1] }, hasTouch: doigt })
   await require('./sonde.cjs')(p, 'montagne')
   const erreurs = []
@@ -58,7 +56,7 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   let heureEssayee = false
   const t0 = Date.now()
   for (let tour = 0; ; tour++) {
-    if (Date.now() - t0 > Number(opt('--max', 1800)) * 1000) { const e = await etat(); throw new Error('trop long : ' + JSON.stringify({ ...e, journal: e.journal.slice(-15) })) }
+    if (Date.now() - t0 > Number(val('--max', 1800)) * 1000) { const e = await etat(); throw new Error('trop long : ' + JSON.stringify({ ...e, journal: e.journal.slice(-15) })) }
     const e = await etat()
     if (e.erreurs.length || erreurs.length) throw new Error('erreur dans la page : ' + [...e.erreurs, ...erreurs].join(' ; '))
     if (e.fin) break

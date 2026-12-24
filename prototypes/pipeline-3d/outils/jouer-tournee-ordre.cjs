@@ -2,16 +2,16 @@
 // oiseau d'abord, « Touche la porte » en dernier ; dans la rue, devant les boîtes de près (◀ ▶), « Touche une boîte »
 // se redit tant qu'aucune n'a été lue, puis plus.
 // Usage : CHROMIUM=… node outils/jouer-tournee-ordre.cjs [--captures dossier]   (page : PAGE=tournee npx vite build)
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 const i = process.argv.indexOf('--captures'), dossier = i > 0 ? process.argv[i + 1] : '/tmp/tournee-ordre'
 fs.mkdirSync(dossier, { recursive: true })
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const p = await (await b.newContext({ ...devices['Pixel 7 landscape'] })).newPage()
   p.on('pageerror', (e) => { console.error(e); process.exit(1) })
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   const etat = () => p.evaluate(() => window.tournee.etat())
   const pret = async () => { await p.waitForFunction(() => window.tournee.etat().pret, null, { timeout: 120000 }); return etat() }
   const dites = async (t) => (await etat()).journal.filter((l) => l.includes(t)).length

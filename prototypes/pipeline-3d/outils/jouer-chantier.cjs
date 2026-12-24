@@ -3,15 +3,14 @@
 // l'enfant (une chose, puis un piquet) : une mauvaise place d'abord (elle doit revenir sur la berge, rien de posé), puis
 // les quatre bonnes ; le barrage doit être fermé (le lac haut, l'eau d'aval basse). Captures dans le dossier donné.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-chantier.cjs [dossier] [--taille 915x412]
-const { chromium } = require('playwright')
+const { args, lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
-  const args = process.argv.slice(2)
   const dir = args.find((a) => !a.startsWith('--') && !/^\d+x\d+$/.test(a)) ?? '/tmp/chantier'
   const taille = (args.includes('--taille') ? args[args.indexOf('--taille') + 1] : '1280x720').split('x').map(Number)
   fs.mkdirSync(dir, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: taille[0], height: taille[1] } })
   await require('./sonde.cjs')(p, 'chantier')
   const erreurs = []

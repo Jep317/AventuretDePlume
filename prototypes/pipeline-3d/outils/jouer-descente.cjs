@@ -6,20 +6,18 @@
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-descente.cjs [dossier] [--pourquoi 0] [--berenice 0] [--poeme 0]
 //         [--taille 915x412] [--doigt] [--porte] [--tout-droit] (sans revoir Mamie) [--captures dossier] [--film] (une image
 //         toutes les 0,7 s, entre deux touchers) [--lent] (au vrai rythme)
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
-  const args = process.argv.slice(2)
-  const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
   const AVEC = ['--pourquoi', '--berenice', '--poeme', '--taille', '--captures', '--max']
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'dist-lien')
-  const [pourquoi, berenice, poeme] = ['--pourquoi', '--berenice', '--poeme'].map((n) => opt(n, '1'))
-  const taille = opt('--taille', '1280x720').split('x').map(Number)
-  const doigt = args.includes('--doigt'), droit = args.includes('--tout-droit'), porte = args.includes('--porte'), film = args.includes('--film'), captures = opt('--captures', null)
+  const [pourquoi, berenice, poeme] = ['--pourquoi', '--berenice', '--poeme'].map((n) => val(n, '1'))
+  const taille = val('--taille', '1280x720').split('x').map(Number)
+  const doigt = args.includes('--doigt'), droit = args.includes('--tout-droit'), porte = args.includes('--porte'), film = args.includes('--film'), captures = val('--captures', null)
   if (captures) fs.mkdirSync(captures, { recursive: true })
   const serveur = require('./serveur.cjs').servir(dossier).serveur
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+  const b = await lancerNavigateur({ son: true })
   const p = await b.newPage({ viewport: { width: taille[0], height: taille[1] }, hasTouch: doigt })
   await require('./sonde.cjs')(p, 'descente')
   const erreurs = []
@@ -39,7 +37,7 @@ const fs = require('fs')
   const t0 = Date.now(), vus = new Set(), touches = []
   for (;;) {
     const e = await etat()
-    if (Date.now() - t0 > Number(opt('--max', 420)) * 1000) throw new Error('trop long : ' + JSON.stringify({ ...e, journal: e.journal.slice(-15) }))
+    if (Date.now() - t0 > Number(val('--max', 420)) * 1000) throw new Error('trop long : ' + JSON.stringify({ ...e, journal: e.journal.slice(-15) }))
     if (e.erreurs.length || erreurs.length) throw new Error('erreur dans la page : ' + [...e.erreurs, ...erreurs].join(' ; '))
     if (e.fin) break
     const c = e.page ? cadre(e.page) : null

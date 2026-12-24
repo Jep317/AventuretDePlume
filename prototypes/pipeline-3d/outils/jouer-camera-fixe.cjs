@@ -2,13 +2,13 @@
 // il glisse le doigt (ou la souris), tourne la molette et pince : la caméra ne doit pas bouger. Puis la même page avec
 // `#camera=libre` : elle doit bouger (sinon l'essai ne prouverait rien).
 // Usage : [CHROMIUM=…] node outils/jouer-camera-fixe.cjs [--lien dossier] [--pages tournee,pont] [--doigt]
-const { chromium, devices } = require('playwright')
-const args = process.argv.slice(2), val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
+const { devices } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const doigt = args.includes('--doigt')
 const pages = val('--pages', 'arrivee,tri,tournee,pont,rive-est,grottes-jeu,bateau,montagne-alpage,qg,ponton').split(',')
 ;(async () => {
   const s = require('./serveur.cjs').servir(val('--lien', __dirname + '/../apercus/prologue'))
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const fautes = []
   /** De combien la caméra bouge quand on la tire (m), la page arrêtée : ses propres mouvements ne comptent pas. */
   const essai = async (page, plus) => {

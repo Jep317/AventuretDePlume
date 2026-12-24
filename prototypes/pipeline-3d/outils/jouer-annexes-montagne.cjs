@@ -9,14 +9,11 @@
 // Chaque jeu tourne dans son onglet, en même temps que les autres.
 // Joue dans le lien construit (apercus/prologue, ou --dossier).
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-annexes-montagne.cjs [--jeu etoiles] [--dossier d] [--captures d] [--taille 1280x720]
-const { chromium } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs'), path = require('node:path')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const captures = val('--captures', '/tmp/annexes-montagne'), dossier = path.resolve(val('--dossier', path.join(__dirname, '../apercus/prologue')))
 const [width, height] = val('--taille', '960x540').split('x').map(Number)
 fs.mkdirSync(captures, { recursive: true })
-const verif = (c, m) => { if (!c) throw new Error(m) }
 
 const JEUX = {
   async etoiles({ p, capture, choix, etat, retoucher }) {
@@ -213,7 +210,7 @@ async function ranger({ p }) {
 
 ;(async () => {
   const { serveur } = require('./serveur.cjs').servir(dossier)   // comme un hébergeur : bons types
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   let rate = 0
   await Promise.all(Object.keys(JEUX).filter((j) => !args.includes('--jeu') || val('--jeu') === j).map(async (jeu) => {
     const debut = Date.now()

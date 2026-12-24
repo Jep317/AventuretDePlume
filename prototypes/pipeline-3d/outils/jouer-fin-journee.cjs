@@ -3,20 +3,18 @@
 // La nuit et « Là-haut » finissent dans leurs robots (jouer-nuit.cjs --matin, jouer-montagne.cjs).
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-fin-journee.cjs [dossier des pages] [--captures dossier] [--taille 915x412]
 const { lireLaGazette, passerLaFin } = require('./fin-journee-robot.cjs')
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
-const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const AVEC = ['--captures', '--taille']
 const dossier = args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'apercus/prologue'
-const captures = opt('--captures', null)
-const [width, height] = opt('--taille', '915x412').split('x').map(Number)
+const captures = val('--captures', null)
+const [width, height] = val('--taille', '915x412').split('x').map(Number)
 if (captures) fs.mkdirSync(captures, { recursive: true })
 const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi} : ${JSON.stringify(plus)}`); console.log('OK  ' + quoi) }
 ;(async () => {
   const { serveur } = require('./serveur.cjs').servir(dossier)
   const url = (p) => `http://localhost:${serveur.address().port}/${p}`
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const c = await b.newContext({ viewport: { width, height } })
   const fautes = []
   c.on('weberror', (e) => fautes.push(e.error().message))

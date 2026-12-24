@@ -5,18 +5,18 @@
 //   capitaine : au bout du quai, la page (une aide, la dernière gardienne), l'album s'ouvre au jeu 17, un chemin fermé.
 // Partout : les mots de la page se lisent (28 points), le moteur apprend les indices, Plume se voit à la fin.
 // Usage : [CHROMIUM=…] node outils/jouer-visites.cjs rosalie|capitaine|poste [--version P1|P3|P5] [--taille 960x540 | --pixel7] [--captures dossier] [--vite 8]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2), partie = args[0]
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
+const partie = args[0]
 const dossier = val('--captures', '/tmp/visites'), version = val('--version', 'P1')
 const [w, h] = val('--taille', '960x540').split('x').map(Number)
 fs.mkdirSync(dossier, { recursive: true })
 if (!['rosalie', 'capitaine', 'poste'].includes(partie)) throw new Error('rosalie, capitaine ou poste ?')
 let rater
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'], deviceScaleFactor: 1 } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
   await require('./heros.cjs').choisir(p)
@@ -27,7 +27,6 @@ let rater
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${partie}-${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => ({ ...window.tournee.etat(), visite: window.tournee.visite() }))
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   rater = async () => { await capture('rate'); const e = await etat(); return JSON.stringify({ fautes, lieu: e.lieu, pret: e.pret, ouverts: e.ouverts, visite: { ...e.visite, sait: 0, ecrits: 0 }, journal: e.journal.slice(-14) }, null, 1) }
   const dit = (x) => p.waitForFunction((x) => window.tournee?.etat().journal.some((l) => l.includes(x)), x)
   const pose = async (f, a) => {           // un point de l'écran qui ne bouge plus

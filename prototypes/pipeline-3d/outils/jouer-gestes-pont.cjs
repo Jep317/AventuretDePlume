@@ -1,15 +1,14 @@
 // Robot du banc des gestes du pont (lot PE) : lit les trois écrits de près, prend une mauvaise planche (elle doit revenir
 // au râtelier), puis pose les cinq dans l'ordre de la notice. Captures dans le dossier donné.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-gestes-pont.cjs [dossier] [--taille 844x390]
-const { chromium } = require('playwright')
+const { args, lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
-  const args = process.argv.slice(2)
   const dir = args.find((a) => !a.startsWith('--') && !/^\d+x\d+$/.test(a)) ?? '/tmp/gestes-pont'
   const taille = (args.includes('--taille') ? args[args.indexOf('--taille') + 1] : '1280x720').split('x').map(Number)
   fs.mkdirSync(dir, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: taille[0], height: taille[1] } })
   await require('./sonde.cjs')(p, 'gestes-pont')
   const erreurs = []

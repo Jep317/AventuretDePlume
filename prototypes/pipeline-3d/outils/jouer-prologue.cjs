@@ -5,13 +5,12 @@
 // n'est visible, qu'aucune erreur n'arrive, et prend des captures.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-prologue.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { lireLaGazette, passerLaFin } = require('./fin-journee-robot.cjs')
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 const http = require('node:http')
 
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/prologue')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 const vite = val('--vite', '6')
@@ -23,7 +22,7 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   // Un petit serveur, comme githack : même origine pour le jeu, la page qui enchaîne et les tableaux.
   const serveur = require('./serveur.cjs').servir(racine).serveur   // comme un hébergeur : bons types, textes compressés
   const base = `http://127.0.0.1:${serveur.address().port}/`
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
   await require('./sonde.cjs')(p, 'prologue')
@@ -32,7 +31,6 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   require('./serveur.cjs').surveiller(p, fautes)
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 75, type: 'jpeg' })
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   const shell = () => p.evaluate(() => window.prologue.etat())
   const cadre = (nom) => p.frames().find((f) => f.url().includes(nom))
   const sansFautes = () => { if (fautes.length) throw new Error('erreur dans la page : ' + fautes.join(' | ')) }

@@ -4,15 +4,14 @@
 // et la carte postale. Vérifie aussi la règle de la foule (deux modèles entiers de loin).
 // Usage : node outils/jouer-fete-sommet.cjs [dist-fete-sommet/fete-sommet.html] [--taille 915x412] [--images dossier] [--adresse voie=A&devine] [--peu]
 //   --peu : une décoration seulement ; --adresse secret : commence au tableau 6 ; etoile : au tableau 7 ; danse : à la Lanterne rallumée.
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
-  const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d }
   const fichier = args.find((a) => a.endsWith('.html')) ?? 'dist-fete-sommet/fete-sommet.html'
-  const [w, h] = opt('--taille', '1280x720').split('x').map(Number), images = opt('--images', null), adresse = opt('--adresse', '')
+  const [w, h] = val('--taille', '1280x720').split('x').map(Number), images = val('--images', null), adresse = val('--adresse', '')
   if (images) fs.mkdirSync(images, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: w, height: h } })
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
@@ -161,7 +160,7 @@ const fs = require('fs')
   await cliquer('.fj-coffre'); await new Promise((ok) => setTimeout(ok, 5200))
   await attendre(() => window.feteSommet.etat().fin, 'la fin')
   await image('fin')
-  if (args.includes('--photo')) fs.writeFileSync(opt('--photo'), Buffer.from(JSON.parse(await p.evaluate(() => localStorage.getItem('plume.aventure.carte-postale.essai'))).image.split(',')[1], 'base64'))
+  if (args.includes('--photo')) fs.writeFileSync(val('--photo'), Buffer.from(JSON.parse(await p.evaluate(() => localStorage.getItem('plume.aventure.carte-postale.essai'))).image.split(',')[1], 'base64'))
   e = await etat()
   verifier(e.gemmes === gemmes + 100, `cent gemmes (${gemmes} → ${e.gemmes})`)
   verifier(e.faits['fete.faite'] === true && e.faits['fete.cadre'] === 'etoiles', 'la fête est faite, le cadre est gardé')

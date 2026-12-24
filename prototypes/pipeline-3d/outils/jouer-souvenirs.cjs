@@ -5,12 +5,10 @@
 //   la-haut  : le soir de la journée là-haut (Chevrette, la lumière, l'invitée, les indices au tableau) ;
 //   efface   : un essai ne lit ni n'écrit rien, un souvenir illisible n'arrête rien, « Recommencer du début » efface.
 // Usage : [CHROMIUM=…] node outils/jouer-souvenirs.cjs [--lien dossier] [--seulement bateau,grottes] [--captures dossier]
-const { chromium } = require('playwright')
+const { val, verif, lancerNavigateur } = require('./robot.cjs')
 const { execFileSync } = require('node:child_process')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const lien = path.resolve(val('--lien', path.join(__dirname, '../apercus/prologue')))
 const captures = val('--captures', '/tmp/souvenirs')
 const seulement = val('--seulement', '').split(',').filter(Boolean)
@@ -20,12 +18,11 @@ const REPRISE = cle('reprise'), SOUVENIRS = cle('souvenirs')
 const VRAI = JSON.stringify({ temoin: 'la vraie sauvegarde', gemmes: 123, companion: COMPAGNONS[heros] })
 fs.mkdirSync(captures, { recursive: true })
 const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
-const verif = (c, m) => { if (!c) throw new Error(m) }
 
 ;(async () => {
   const { soir, haut } = JSON.parse(execFileSync('npx', ['tsx', 'outils/souvenirs-parties.ts'], { cwd: path.join(__dirname, '..'), maxBuffer: 1e8 }))
   const s = require('./serveur.cjs').servir(lien)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const rates = []
   const partie = (page, etat, transmis = {}) => JSON.stringify({ version: 1, tableau: { page, bouton: 'Continuer ▶' }, transmis, point: etat ? { etat, plus: {} } : null })
   /** Ouvre le lien avec ce qui est gardé (null : la clé s'en va). */

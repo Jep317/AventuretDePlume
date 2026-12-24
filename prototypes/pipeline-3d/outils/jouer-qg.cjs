@@ -3,14 +3,14 @@
 // Il prend un portrait et le pose sur un lieu, en pose un deuxième au même lieu, en déplace un, en raccroche un ; il lit
 // un mot d'aide et un mot d'appel ; il fait entrer Margot par la fenêtre ; il vérifie qu'aucune erreur n'est apparue
 // et que rien ne brille au repos (aucune lueur visible tant qu'on ne survole rien).
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
   const pixel7 = process.argv.includes('--pixel7')
   const dir = process.argv.slice(2).find((a) => !a.startsWith('--')) || '/tmp/jouer-qg'
   fs.mkdirSync(dir, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(pixel7 ? { viewport: { width: 915, height: 412 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } })
   const p = await ctx.newPage()
   await require('./sonde.cjs')(p, 'qg')

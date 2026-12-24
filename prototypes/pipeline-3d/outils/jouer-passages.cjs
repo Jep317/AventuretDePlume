@@ -4,10 +4,9 @@
 // (Pistache : jouer-grottes.cjs.) Boulon (la machine), Gribouille (le rocher), Roussette (la piste) aussi ; `jouer-coins.cjs`
 // joue les deux premiers plus à fond (deux erreurs, relire, refuser). `SERVEUR=…` : un serveur déjà là. En temps réel, dans une petite fenêtre : une à deux minutes.
 // Usage : [SONDE=dossier [ECARTS=1]] HEROS=rubis|caramel|paillette|boulon|gribouille|roussette|plume… [SERVEUR=…] CHROMIUM=… node outils/jouer-passages.cjs horloge|ravin|cristaux|machine|rocher|piste [--captures dossier] [--taille 640x360] [--version P5] [--passage non (ravin, piste)] [--pendant : le bon objet touché PENDANT qu'on dit « relis bien » : ce seul toucher coupe la réplique et vaut réponse (src/passer.ts)]
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2), val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const PASSAGES = {
   horloge: { tableau: 'tournee', qui: 'rubis', objet: 'tournee', choix: ['choix:grande', 'choix:petite'], non: 'pas cette clé', sans: 'Il attend celle d’un rouge-gorge.' },
   ravin: { tableau: 'montagne', qui: 'caramel', objet: 'scene', choix: ['choix:panier', 'choix:seau'], non: 'pas celle-là', sans: 'un grand saut de lapin' },
@@ -21,7 +20,7 @@ if (!P) throw new Error(`Quel passage ? ${Object.keys(PASSAGES).join(', ')}`)
 const [width, height] = val('--taille', '640x360').split('x').map(Number), dossier = val('--captures', null)
 ;(async () => {
   const s = process.env.SERVEUR ? { base: process.env.SERVEUR, fermer() {} } : require('./serveur.cjs').servir(path.join(__dirname, '../apercus/prologue'))
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] })
+  const b = await lancerNavigateur({ plus: ['--mute-audio'] })
   const p = await b.newPage({ viewport: { width, height } })                     // --taille 839x412 : un téléphone couché
   await require('./sonde.cjs')(p, `passage-${id}-${heros}`)
   const fautes = [], lus = new Set()

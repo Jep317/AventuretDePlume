@@ -8,10 +8,10 @@
 //   halte    : (registre préparé) la septième sieste : la dernière ligne du carnet, le timbre ;
 //   retour   : (tournée, tout est trouvé) le chat est revenu sur son banc, plus de carnet ni de jeu.
 // Usage : [CHROMIUM=…] node outils/jouer-siestes.cjs <partie> [--captures dossier] [--taille 915x412] [--pixel7]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path'), fs = require('node:fs')
-const args = process.argv.slice(2), partie = args[0]
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
+const partie = args[0]
 const dossier = val('--captures', '/tmp/siestes'), [width, height] = val('--taille', '915x412').split('x').map(Number)
 fs.mkdirSync(dossier, { recursive: true })
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
@@ -30,7 +30,7 @@ if (!P) throw new Error('partie ? ' + Object.keys(PARTIES).join(', '))
 const API = P.page === 'rive-est' ? 'rive' : P.page
 let rater
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const p = await (await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width, height }, hasTouch: true })).newPage()
   await require('./heros.cjs').choisir(p)
   p.setDefaultTimeout(60000)
@@ -38,7 +38,6 @@ let rater
   p.on('pageerror', (e) => fautes.push(String(e)))
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${partie}-${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   const etat = () => p.evaluate((a) => window[a].etat(), API)
   const journal = () => p.$eval('#journal', (x) => x.textContent)
   rater = async () => { await capture('rate'); return JSON.stringify({ journal: (await journal()).split('\n').slice(-9), fautes }) }

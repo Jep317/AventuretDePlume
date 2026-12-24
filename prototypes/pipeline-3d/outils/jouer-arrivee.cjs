@@ -5,20 +5,18 @@
 // TOUCHE le chemin de la poste dans l'image (le panneau, la rue : pas de bouton), et attend la fin (le moteur a joué
 // « arrivee » et propose la poste). Il prend des captures en route.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-arrivee.cjs [--captures dossier] [--taille 1280x720] [--version P1|P3|P5]
-const { chromium } = require('playwright')
+const { val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 const { toucherLesFarces } = require('./farces-robot.cjs')
 
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/arrivee-captures')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 const version = val('--version', 'P1')
 fs.mkdirSync(dossier, { recursive: true })
 
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: w, height: h } })
   await require('./sonde.cjs')(p, 'arrivee')
   const fautes = []

@@ -9,11 +9,9 @@
 //   - la page rechargée au milieu reprend la journée ; la partie de l'histoire et la sauvegarde du jeu ne bougent pas ;
 //   - avec toutes les étoiles (`--etoiles`), « Encore du courrier » jusqu'à la dernière lettre.
 // Usage : [CHROMIUM=…] node outils/jouer-courrier.cjs [--lien dossier] [--taille 915x412] [--captures dossier] [--etoiles] [--demain] [--matin] [--mots d4-2,d5-1] [--conduit ondine|perle]
-const { chromium } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const lien = path.resolve(val('--lien', path.join(__dirname, '../apercus/prologue')))
 const captures = val('--captures', '/tmp/courrier')
 const [width, height] = val('--taille', '915x412').split('x').map(Number)
@@ -52,12 +50,11 @@ const route = (de, a) => {
 }
 ;(async () => {
   const s = require('./serveur.cjs').servir(lien)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const p = await (await b.newContext({ viewport: { width, height } })).newPage()
   await require('./sonde.cjs')(p, 'courrier')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e.stack || e).slice(0, 600)))
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   let k = 0, f
   const vue = (nom) => p.screenshot({ path: `${captures}/${String(++k).padStart(2, '0')}-${nom}.jpg`, type: 'jpeg', quality: 80 })
   const etat = () => f.evaluate(() => window.tournee.etat())

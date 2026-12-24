@@ -5,18 +5,15 @@
 //   sans-nom   au téléphone couché : le tronc touché tout de suite ; le poème sans nom ; la chanson de même ; on redescend.
 // Vérifié : rien d'autre ne s'ouvre tant que Pépin attend, la relance du choix se dit, l'état du moteur à la fin.
 // Usage : [CHROMIUM=…] node outils/jouer-pepin.cjs [--voie signer] [--dossier d] [--captures d] [--taille 640x360]
-const { chromium } = require('playwright')
+const { val, verif, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs'), path = require('node:path')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const captures = val('--captures', '/tmp/pepin'), dossier = path.resolve(val('--dossier', path.join(__dirname, '../apercus/prologue')))
 fs.mkdirSync(captures, { recursive: true })
-const verif = (c, m) => { if (!c) throw new Error(m) }
 const VOIES = { signer: { taille: '1280x720', objet: 'poeme-signe', fait: 'signe' }, 'sans-nom': { taille: '915x412', doigt: true, objet: 'poeme-bleu', fait: 'sans-nom' } }
 
 ;(async () => {
   const { serveur } = require('./serveur.cjs').servir(dossier)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   let rate = 0
   await Promise.all(Object.entries(VOIES).filter(([v]) => val('--voie', v) === v).map(async ([voie, V]) => {
     const debut = Date.now(), [width, height] = val('--taille', V.taille).split('x').map(Number)

@@ -32,15 +32,14 @@
 // Mirabou et retour (Rive est n'est pas proposée, la voie est coupée) ; le train jusqu'au village, la nuit, le retour au
 // pont. `TRA` : A d'abord ; le train passe alors la rivière et la page finit à la rive est.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG|GR|PO|TR|TRA] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 const { toucherLesFarces } = require('./farces-robot.cjs')
 const { jouerLeTrain, cadreDuTrain, poserLeTrain } = require('./train-robot.cjs')
 const { lisible } = require('./lire-de-pres.cjs')
 
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/pont-captures')
 const mobile = args.includes('--pixel7')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
@@ -48,7 +47,7 @@ fs.mkdirSync(dossier, { recursive: true })
 
 ;let ecrireEtat = async () => {}
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(mobile ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
   await require('./sonde.cjs')(p, 'pont')

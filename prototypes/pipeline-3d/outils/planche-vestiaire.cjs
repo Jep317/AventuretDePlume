@@ -1,7 +1,7 @@
 // Une planche d'images du vestiaire en 3D : chaque objet porté, de face ou d'un autre côté, sur vestiaire.html.
 // Usage : [CHROMIUM=…] [COLS=4] [L=420] [H=440] [FACTEUR=1] [HEROS=pistache] node outils/planche-vestiaire.cjs <dossier des pages> <image.jpg> <cases.json>
 //   cases : [{ "titre": "…", "tenue": ["beanie:rouge"], "vue": "face" | "dos" | "cote" | "tete" | "pieds" | "trois", "mouvement": "joie", "u": 0.5 }]
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const http = require('http'), fs = require('fs'), path = require('path')
 const VUES = { face: [0.5, 0.72, 2.55, 0, 0.47, 0], dos: [-0.9, 0.85, -2.35, 0, 0.47, 0], cote: [2.5, 0.65, 0.2, 0, 0.47, 0], tete: [0.3, 1.0, 1.75, 0, 0.8, 0], pieds: [0.4, 0.3, 1.0, 0, 0.12, 0], trois: [1.5, 0.8, 2.05, 0, 0.47, 0], cou: [0.25, 0.6, 1.2, 0, 0.42, 0] }
 const TYPES = { '.html': 'text/html', '.json': 'application/json', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg' }
@@ -15,7 +15,7 @@ const TYPES = { '.html': 'text/html', '.json': 'application/json', '.webp': 'ima
     fs.createReadStream(f).pipe(r)
   }).listen(0)
   const L = Number(process.env.L || 420), H = Number(process.env.H || 440), COLS = Number(process.env.COLS || 4)
-  const nav = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const nav = await lancerNavigateur()
   const F = Number(process.env.FACTEUR || 1)
   const p = await nav.newPage({ viewport: { width: L, height: H }, deviceScaleFactor: F })
   p.on('pageerror', (e) => console.log('ERR', e.message))

@@ -7,11 +7,10 @@
 //   bateau     (23) tout droit au ruisseau : le nom écrit, le bateau lancé.
 //   recroiser  (23) le bateau lancé repasse sous le pont (dist-pont ; le port et la mer : jouer-bateau.cjs --papier).
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-jardin.cjs jardin|reves|bateau|recroiser [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const partie = args[0]
 if (!['jardin', 'reves', 'bateau', 'recroiser'].includes(partie)) throw new Error('partie : jardin, reves, bateau ou recroiser')
 const dossier = val('--captures', `/tmp/jardin-${partie}`), page = partie === 'recroiser' ? 'pont' : 'tournee'
@@ -20,7 +19,7 @@ fs.mkdirSync(dossier, { recursive: true })
 
 let laPage
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(mobile ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = (laPage = await ctx.newPage())
   p.setDefaultTimeout(180000)   // la place met plus d’une minute à s’afficher sans carte graphique
@@ -31,7 +30,6 @@ let laPage
   const adresse = require('./heros.cjs').adresse(page, path.join(__dirname, `../dist-${page}/${page}.html`))
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   const attendre = (f, x) => p.waitForFunction(f, x)
   const etat = () => p.evaluate((x) => window[x].etat(), page)
   const dit = (morceau) => attendre(([x, m]) => window[x].etat().journal.some((l) => l.includes(m)), [page, morceau])

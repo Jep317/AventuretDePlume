@@ -5,11 +5,10 @@
 // fin. Rechargé : tout est là. Dans la rue, chacun est rentré chez soi. L'histoire n'a pas bougé d'un pas.
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-theatre.cjs [--piece hector,mer,cheval,musique] [--captures dossier]
 //         [--taille 1280x720 | --pixel7 | --debout] [--vite 6] [--spectacle : seulement jouer la pièce, une image par réplique]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/theatre')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 const [hero, ou, probleme, fin] = val('--piece', 'margot,mer,cheval,voyage').split(',')
@@ -17,7 +16,7 @@ fs.mkdirSync(dossier, { recursive: true })
 const FAUTE = 'zz'
 
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : args.includes('--debout') ? { ...devices['Pixel 7'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
   await require('./heros.cjs').choisir(p)
@@ -29,7 +28,6 @@ const FAUTE = 'zz'
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   const sain = () => verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | '))
   const dit = async (morceau, fois = 1) => p.waitForFunction(([x, k]) => window.tournee.etat().journal.filter((l) => l.includes(x)).length >= k, [morceau, fois])
   const pret = async () => { await p.waitForFunction(() => { const e = window.tournee?.etat(); return e?.pret && e.noir < 0.05 && !e.panneau }); sain(); return etat() }

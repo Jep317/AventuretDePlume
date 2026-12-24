@@ -3,17 +3,16 @@
 //     une fois les ronds éteints, la flèche de la lisière se montre SEULE ; sur la flèche, le bouton s'éclaire, lui seul ;
 //   - la halte de la rive est (rive-est.html, boutons communs de src/boutons.ts) : « Prendre le petit train », et le train.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-boutons-fleches.cjs [dossier construit] [--captures dossier]
-const { chromium } = require('playwright')
+const { args, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
 const captures = args.includes('--captures') ? args[args.indexOf('--captures') + 1] : null
 const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--captures') ?? 'apercus/prologue')
 const verifier = (ok, quoi, vu) => { if (!ok) throw new Error(`RATÉ : ${quoi} ${JSON.stringify(vu)}`); console.log('OK ', quoi) }
 ;(async () => {
   if (captures) fs.mkdirSync(captures, { recursive: true })
   const { serveur } = require('./serveur.cjs').servir(dossier)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: 1145, height: 840 } })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(e.message))

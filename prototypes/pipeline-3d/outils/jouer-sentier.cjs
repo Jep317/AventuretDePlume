@@ -1,13 +1,13 @@
 // Le robot du sentier du sommet (lot FD2, décor seul) : la page se charge sans erreur, chaque vue se dessine sous le
 // plafond de triangles, le brouillard se lève et retombe, les trois mots de chaque panneau tiennent dans l'image et se
 // lisent, la cloche se balance. Usage : node outils/jouer-sentier.cjs [--taille 915x412] [--images dossier] [--vues a,b:0]
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
   const arg = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d)
   const [w, h] = arg('--taille', '1280x720').split('x').map(Number), images = arg('--images')
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: w, height: h } })
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))

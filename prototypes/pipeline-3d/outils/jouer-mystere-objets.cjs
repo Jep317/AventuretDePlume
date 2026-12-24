@@ -3,13 +3,14 @@
 //   CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-mystere-objets.cjs [dossier]      (téléphone couché, 915 × 412)
 // L'album : fermé, touché il s'ouvre, touché il se lit de près (28 points au moins, les trois longueurs), « J'ai lu » en sort.
 // Les gestes : les mains atteignent ce qu'elles touchent du début à la fin ; la patte pose sa lettre et s'en va.
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
   const dir = process.argv[2] || '/tmp/jouer-mystere-objets'
   fs.mkdirSync(dir, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext({ ...devices['Pixel 7'], viewport: { width: 915, height: 412 }, deviceScaleFactor: 1 })
   const erreurs = []
   let ok = true

@@ -8,45 +8,10 @@
 //   soir    : « Oui, c'est fini » : Milo rentre avant la casquette.
 // Partout : l'histoire n'a pas bougé d'un pas, et Plume se voit à la fin.
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-poste-jeux.cjs trouves|carte|soir [--captures dossier] [--taille 960x540 | --pixel7] [--vite 8]
-const { chromium, devices } = require('playwright')
-const path = require('node:path')
-const fs = require('node:fs')
-const args = process.argv.slice(2), partie = args[0]
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
-const dossier = val('--captures', '/tmp/poste-jeux')
-const [w, h] = val('--taille', '960x540').split('x').map(Number)
-fs.mkdirSync(dossier, { recursive: true })
-if (!['trouves', 'carte', 'soir'].includes(partie)) throw new Error('trouves, carte ou soir ?')
+const { jouerAnnexe } = require('./robot-annexe.cjs')
 
-let rater          // ce que la page montrait quand ça a raté
-;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
-  const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
-  const p = await ctx.newPage()
-  await require('./heros.cjs').choisir(p)
-  p.setDefaultTimeout(60000)
-  await require('./sonde.cjs')(p, 'poste-jeux-' + partie)
-  const fautes = []
-  p.on('pageerror', (e) => fautes.push(String(e)))
-  const adresse = (annexe, plus = '') => `${require('./heros.cjs').adresse('tournee', path.resolve(__dirname, '../dist-tournee/tournee.html'))}#annexe=${annexe}&vite=${val('--vite', '8')}&muet&calme${plus}`
-  let n = 0
-  const capture = (nom) => p.screenshot({ path: `${dossier}/${partie}-${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
-  const etat = () => p.evaluate(() => window.tournee.etat())
-  const verif = (c, m) => { if (!c) throw new Error(m) }
-  const dit = (x) => p.waitForFunction((x) => window.tournee?.etat().journal.some((l) => l.includes(x)), x)
-  const pret = async () => { await p.waitForFunction(() => window.tournee?.etat().pret); verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | ')); return etat() }
-  rater = async () => { await capture('rate'); const e = await etat(); return JSON.stringify({ lieu: e.lieu, pret: e.pret, ouverts: e.ouverts, boutons: e.boutons, bulle: e.bulle, gens: e.gens, traces: e.annexes.traces, journal: e.journal.slice(-8) }) }
-  const choix = (id) => p.click(`[data-choix="${id}"]`)
+jouerAnnexe({ nom: 'poste-jeux', parties: ['trouves', 'carte', 'soir'], patience: 60000, degage: true }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
   const ouvrir = async (a) => { await p.goto('about:blank'); await p.goto(a) }
-  const toucher = async (vers) => {
-    await p.waitForFunction((v) => { const e = window.tournee.etat(); return e.pret && e.ouverts.includes(v) }, vers)
-    let o = null, avant = null
-    for (let k = 0; k < 40; k++) { avant = o; await p.waitForTimeout(250); o = await p.evaluate((x) => window.tournee.ou(x), vers); if (o && avant && Math.hypot(o.x - avant.x, o.y - avant.y) < 1) break }
-    verif(o, `${vers} n'est pas dans l'écran`)
-    const libre = await p.evaluate(({ x, y }) => { for (let k = 0; k < 14; k++) if (document.elementFromPoint(x, y - k * 8)?.id === 'vue') return y - k * 8; return null }, o)
-    verif(libre !== null, `${vers} est sous un bouton`)
-    await p.mouse.click(o.x, libre)
-  }
   const rendus = async () => (await etat()).annexes.traces['objets-trouves']?.rendus.join() ?? ''
   const objet = (z) => toucher('trouves#' + z)
   const note = (x) => p.waitForFunction((x) => document.querySelector('.billet-note')?.textContent.includes(x), x)
@@ -61,14 +26,6 @@ let rater          // ce que la page montrait quand ça a raté
     for (const [i, [, a]] of r.z.entries()) for (const [, c] of r.z.slice(i + 1)) pas = Math.min(pas, Math.hypot(a.x - c.x, a.y - c.y))
     verif(pas >= 44, `les objets sont trop serrés pour le doigt : ${Math.round(pas)} px`)
     return Math.round(pas)
-  }
-  const vueFin = async (joues) => {
-    const e = await pret()
-    verif(e.joues.filter((j) => j !== 'tournee-finie').join() === joues, 'le jeu annexe a fait avancer l’histoire')
-    await p.waitForTimeout(500)
-    const v = await p.evaluate(() => window.tournee.plume())
-    verif(Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95, 'Plume hors de l’image')
-    return e
   }
   const timbre = async () => { await p.waitForSelector('.annexe.gagne'); await capture('timbre'); await p.click('.annexe .vert') }
   // L'horloge et les autres jeux se proposeraient : ils ont leurs robots.
@@ -156,7 +113,4 @@ let rater          // ce que la page montrait quand ça a raté
     await p.waitForFunction(() => window.tournee.etat().enCours === 'fin-du-prologue'); await capture('casquette')
     verif((await etat()).gens.join() === 'barnabe', 'Milo est resté : ' + (await etat()).gens)
   }
-  verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | '))
-  console.log(`${partie} : OK ; ${n} captures dans ${dossier}`)
-  await b.close()
-})().catch(async (err) => { console.error(partie, err.message, await rater?.().catch(() => '')); process.exit(1) })
+})
