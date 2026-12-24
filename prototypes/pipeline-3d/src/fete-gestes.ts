@@ -1,5 +1,5 @@
 // Banc d'essai des gestes de la fête (lot FP, 24/12), sans moteur : vingt habitants sur un pré, selon la règle de la foule
-// (src/foule.ts : quatre modèles entiers, les autres légers). Un bouton par moment. Les gestes sont dans src/gestes-fete.ts ;
+// (src/foule.ts) : dans la vue large tout le monde est léger et les ombres sont figées ; de près, les quatre de devant sont entiers. Un bouton par moment. Les gestes sont dans src/gestes-fete.ts ;
 // le pré et l'estrade ne sont pas ceux du sommet (lot FD1).
 import { BoxGeometry, Color, Fog, Mesh, MeshStandardMaterial, Vector3 } from 'three'
 import { Camera } from './camera'
@@ -16,8 +16,8 @@ import './page.css'
 type Fichiers = Record<string, string>
 const GLB = import.meta.glob(['../modele/{plume,barnabe,berenice,pepin}/{plume,barnabe,berenice,pepin}.glb', '../modele/objets/fete_gobelet.glb'], { query: '?inline', import: 'default', eager: true }) as Fichiers
 const PNG = import.meta.glob(['../modele/{plume,barnabe,berenice,pepin}/{plume,barnabe,berenice,pepin}.png', '../modele/objets/fete_gobelet.png'], { query: '?inline', import: 'default', eager: true }) as Fichiers
-const FOULE_GLB = import.meta.glob('../modele/{anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,chevrette}/{anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,chevrette}.glb', { query: '?leger', import: 'default', eager: true }) as Fichiers
-const FOULE_PNG = import.meta.glob('../modele/{anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,chevrette}/{anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,chevrette}.png', { query: '?leger', import: 'default', eager: true }) as Fichiers
+const FOULE_GLB = import.meta.glob('../modele/{plume,barnabe,berenice,pepin,anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,chevrette}/{plume,barnabe,berenice,pepin,anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,chevrette}.glb', { query: '?leger', import: 'default', eager: true }) as Fichiers
+const FOULE_PNG = import.meta.glob('../modele/{plume,barnabe,berenice,pepin,anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,chevrette}/{plume,barnabe,berenice,pepin,anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,chevrette}.png', { query: '?leger', import: 'default', eager: true }) as Fichiers
 const FICHES = import.meta.glob(['../modele/{plume,barnabe,berenice,pepin,anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,chevrette}/*.json', '!../modele/**/*.essai.json', '../modele/objets/fete_gobelet.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const glb = { ...FOULE_GLB, ...GLB }, png = { ...FOULE_PNG, ...PNG }
 const res: Ressources = { glb: async (c) => octets(glb['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
@@ -33,7 +33,9 @@ function place(i: number): [number, number] {
 }
 const QUI = [...Object.keys(DEVANT), ...FOULE]
 const DEF = { nom: 'fete-gestes', meubles: [], objets: [], jeu: 0.002, personnages: QUI.map((id, i) => ({ id, modele: id, en: DEVANT[id] ?? place(i - 4), lacet: 0 })) } as unknown as DefTableau
-const GOBELETS: Decor[] = QUI.filter((id) => id !== 'pepin').map((id) => ({ id: `gobelet.${id}`, objet: 'fete_gobelet', en: [0, 0] }))
+/** Les quatre de devant ont une doublure légère, pour la vue large. */
+const ENTIERS = 4, TOUS = [...QUI, ...QUI.slice(0, ENTIERS)]
+const GOBELETS: Decor[] = TOUS.map((_, i) => ({ id: `gobelet.${i}`, objet: 'fete_gobelet', en: [0, 0] }))
 
 const canvas = document.querySelector<HTMLCanvasElement>('#vue')!
 const R = rendu(canvas, true)
@@ -41,6 +43,8 @@ R.monde.background = new Color('#F3C9A4')
 R.monde.fog = new Fog('#F3C9A4', 12, 40)
 const T = await Tableau.monter(ajouter(DEF, GOBELETS), res)
 await R.habiller(T, (c) => png['../modele/' + c])
+const L = await Tableau.monter({ ...DEF, nom: 'fete-gestes-legers', personnages: DEF.personnages.slice(0, ENTIERS) }, { ...res, glb: async (c) => octets(FOULE_GLB['../modele/' + c]) })
+await R.habiller(L, (c) => FOULE_PNG['../modele/' + c])
 const cam = new Camera(R)
 const sol = (x: number, z: number) => doux(-3.4, -6, z) * 0.9 * bruit(x, z, 7)
 R.monde.add(terrain(sol, (_x, _y, _z, p, n) => pente(n, p), { x0: -16, x1: 16, z0: -20, z1: 9, pas: 0.9 }))
@@ -51,24 +55,24 @@ for (let k = 0; k < 5; k++) {
   o.castShadow = o.receiveShadow = true
   R.monde.add(o)
 }
-T.persos.get('pepin')!.racine.position.y = ESTRADE
+for (const t of [T, L]) t.persos.get('pepin')!.racine.position.y = ESTRADE
 
 // ─── Les gestes ───
 const devantNous = new Vector3(0, 1.2, 9)
 const gobelets: Gobelet[] = []
-const membres: Membre[] = QUI.map((id, i) => {
-  const b = T.persos.get(id)!, vie = new Vivant(b, { graine: 3 + 7 * i, calme: 6, repertoire: [{ nom: 'oui' }, { nom: 'joie', poids: 0.6 }] })
+const membres: Membre[] = TOUS.map((id, i) => {
+  const b = (i < QUI.length ? T : L).persos.get(id)!, vie = new Vivant(b, { graine: 3 + 7 * i, calme: 6, repertoire: [{ nom: 'oui' }, { nom: 'joie', poids: 0.6 }] })
   apprendreFete(b)
   // Un voisin sur deux danse à l'inverse de l'autre : les uns ont les bras en l'air, les autres en bas.
-  vie.mesure.decalage = i % 2 ? 0.5 : 0
-  const g = T.meubles.get(`gobelet.${id}`)
-  if (g) gobelets.push(new Gobelet(b, g))
-  return { b, vie, premier: i < 4, regard: devantNous, humeur: { content: 0.9 } }
+  vie.mesure.decalage = i % 2 && id !== 'pepin' ? 0.5 : 0
+  gobelets.push(new Gobelet(b, T.meubles.get(`gobelet.${i}`)!))
+  return { b, vie, premier: i < ENTIERS, regard: devantNous, humeur: { content: 0.9 } }
 })
-const M = (id: string) => membres[QUI.indexOf(id)]
+const estLa = (id: string) => (_: Membre, i: number) => TOUS[i] === id
 const foule = new Foule(R.monde, membres, sol)
-const mamie = M('berenice'), pepin = M('pepin')
-for (const m of [mamie, pepin]) m.vie.mesure.decalage = 0
+/** L'entière et sa doublure. */
+const mamies = membres.filter(estLa('berenice')), pepins = membres.filter(estLa('pepin'))
+const estMamie = (m: Membre) => mamies.includes(m), estPepin = (m: Membre) => pepins.includes(m)
 
 type Scene = 'danser' | 'chanter' | 'applaudir' | 'verre' | 'mamie' | 'pepin'
 let scene: Scene = 'danser', depuis = 0, encore = 0
@@ -76,15 +80,15 @@ function jouer(s: Scene): void {
   scene = s
   depuis = encore = 0
   for (const g of ['danser', 'chanter', 'verre', 'balancer'] as const) foule.tenir(g, 0, { retard: 0 })
-  mamie.vie.tenir('parler-a-tous', 0)
-  for (const m of membres) m.vie.libre = s === 'mamie' && m !== mamie
+  for (const m of mamies) m.vie.tenir('parler-a-tous', 0)
+  for (const m of membres) m.vie.libre = s === 'mamie' && !estMamie(m)
   // Pépin joue quand on danse et quand on chante ; il écoute Mamie, et la fête l'applaudit.
-  pepin.vie.tenir('flute-scene', s === 'danser' || s === 'chanter' || s === 'pepin' ? 1 : 0, 0.5)
-  if (s === 'danser' || s === 'chanter') foule.tenir(s, 1, { sauf: [pepin] })
-  if (s === 'pepin') foule.tenir('balancer', 1, { sauf: [pepin] })
-  if (s === 'mamie') mamie.vie.tenir('parler-a-tous', 1, 0.5)
-  if (s === 'verre') foule.tenir('verre', 0.5, { sauf: [pepin], retard: 0 })
-  for (const g of gobelets) g.montrer(s === 'verre')
+  for (const m of pepins) m.vie.tenir('flute-scene', s === 'danser' || s === 'chanter' || s === 'pepin' ? 1 : 0, 0.5)
+  if (s === 'danser' || s === 'chanter') foule.tenir(s, 1, { sauf: pepins })
+  if (s === 'pepin') foule.tenir('balancer', 1, { sauf: pepins })
+  if (s === 'mamie') for (const m of mamies) m.vie.tenir('parler-a-tous', 1, 0.5)
+  if (s === 'verre') foule.tenir('verre', 0.5, { sauf: pepins, retard: 0 })
+  gobelets.forEach((g, i) => g.montrer(s === 'verre' && TOUS[i] !== 'pepin'))
   document.querySelectorAll<HTMLButtonElement>('[data-scene]').forEach((b) => b.classList.toggle('actif', b.dataset.scene === s))
 }
 let heure = 0
@@ -92,15 +96,15 @@ function image(dt: number): void {
   const avant = depuis
   heure += dt
   depuis += dt
-  if (scene === 'applaudir' && (encore -= dt) <= 0) { foule.ensemble('applaudir', { retard: 0.35 }); pepin.vie.jouer('incliner'); encore = 3 }
+  if (scene === 'applaudir' && (encore -= dt) <= 0) { foule.ensemble('applaudir', { retard: 0.35 }); for (const m of pepins) void m.vie.jouer('incliner'); encore = 3 }
   // Mamie lève son verre la première, tous la suivent.
-  if (scene === 'verre' && avant < 1.4 && depuis >= 1.4) { mamie.vie.tenir('verre', 1, 0.6); foule.tenir('verre', 1, { sauf: [mamie, pepin], retard: 0.6, montee: 0.6 }) }
+  if (scene === 'verre' && avant < 1.4 && depuis >= 1.4) { for (const m of mamies) m.vie.tenir('verre', 1, 0.6); foule.tenir('verre', 1, { sauf: [...mamies, ...pepins], retard: 0.6, montee: 0.6 }) }
   const tete = (m: Membre) => m.b.versMonde(new Vector3(0, m.b.fiche.taille * 0.85, 0))
   for (const m of membres) {
-    m.regard = m !== mamie && scene === 'mamie' && m !== pepin ? devantNous : m !== pepin && scene === 'pepin' ? tete(pepin) : devantNous
-    m.bouche = scene === 'chanter' && m !== pepin ? boucheChant(heure, { allure: 1, decalage: m.vie.mesure.decalage }) * m.vie.dose('chanter') : 0
+    m.regard = scene === 'pepin' && !estPepin(m) ? tete(pepins[0]) : devantNous
+    m.bouche = scene === 'chanter' && !estPepin(m) ? boucheChant(heure, { allure: 1, decalage: m.vie.mesure.decalage }) * m.vie.dose('chanter') : 0
   }
-  if (scene === 'mamie') { mamie.regard = regardATous(mamie.b, heure, devantNous); mamie.bouche = 0.7 * Math.max(0, Math.sin(heure * 13)) * (heure % 3.5 < 2.8 ? 1 : 0) }
+  if (scene === 'mamie') for (const m of mamies) { m.regard = regardATous(m.b, heure, devantNous); m.bouche = 0.7 * Math.max(0, Math.sin(heure * 13)) * (heure % 3.5 < 2.8 ? 1 : 0) }
   foule.image(heure, dt)
   for (const g of gobelets) g.image()
 }
@@ -109,7 +113,10 @@ function image(dt: number): void {
 const VUES = { tous: [0, 1.75, 7.7, 0, 0.62, 0], devant: [0.2, 1.25, 5.6, 0.1, 0.65, 1.2], mamie: [0.45, 0.95, 4.4, 0, 0.5, 2.1], pepin: [0.5, 1.15, 0.55, 0, 0.74, -1.9] }
 type Vue = keyof typeof VUES
 function voir(v: Vue, net = false): void {
-  const l = [...VUES[v]], large = v === 'tous' ? Math.max(1, 1.7 / R.camera.aspect) : 1
+  const loin = v === 'tous'
+  membres.forEach((m, i) => { m.b.racine.visible = i >= QUI.length ? loin : i >= ENTIERS || !loin })
+  foule.figerOmbres(R.renderer, loin)
+  const l = [...VUES[v]], large = loin ? Math.max(1, 1.7 / R.camera.aspect) : 1
   cam.poser([l[3] + (l[0] - l[3]) * large, l[4] + (l[1] - l[4]) * large, l[5] + (l[2] - l[5]) * large, l[3], l[4], l[5]], net)
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => b.classList.toggle('actif', b.dataset.vue === v))
 }
@@ -140,5 +147,4 @@ window.banc = {
     for (let k = 0; k < s * 30; k++) image(1 / 30)
     R.renderer.render(R.monde, R.camera)
   },
-  gestes: () => Object.fromEntries(membres.map((m, i) => [QUI[i], m.b.fiche.nom])),
 }
