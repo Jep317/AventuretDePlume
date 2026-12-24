@@ -5488,7 +5488,7 @@ Mêmes page et robot que le sommet : `fete-sommet.html#etoile` commence à l'heu
 
 - **Tableaux 7 à 9** : `src/fete-soir.ts` (`monterLaSoiree`), branché dans `fete-sommet.ts` : l'heure à lire (carton d'Anatole et montre, ou
   tour de la gare si l'horloge est réparée), la première étoile, la lumière posée puis l'appui long, la danse, les « parce que »
-  (une flèche sur chaque ami qui a quelque chose à dire), la photo, le cadre, le coffre.
+  (sans flèche sur les amis : c'est au choix, la consigne suffit, Jérémie 24/12), la photo, le cadre, le coffre.
 - **Enchaînement** : la fête finit par `vers: 'lendemain'` (poste), le lendemain par `vers: 'fin'` (« L'île est à toi ! »).
   Essai court : `node outils/jouer-suite.cjs dist-lien --fete`.
 - *Devenu commun* : `src/lanterne-rallumee.ts` (la Lanterne prend, dans TOUS les lieux d'où on la voit, la lumière choisie ; à essayer
