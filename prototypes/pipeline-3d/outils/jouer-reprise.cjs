@@ -22,7 +22,7 @@ const CLE = cleDe(heros)
 const vraie = (h) => JSON.stringify({ temoin: 'la vraie sauvegarde', gemmes: 123, companion: COMPAGNONS[h] })
 const VRAI = vraie(heros)
 fs.mkdirSync(captures, { recursive: true })
-const OBJET = { tri: 'tri', tournee: 'tournee', pont: 'pont', 'rive-est': 'rive', nuit: 'nuit', montagne: 'montagne' }
+const OBJET = { tri: 'tri', tournee: 'tournee', pont: 'pont', 'rive-est': 'rive', nuit: 'nuit', montagne: 'montagne', 'poste-mystere': 'mystere', descente: 'descente', horloge: 'horloge' }
 const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
 ;(async () => {
@@ -80,8 +80,9 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     await pret(p)
     // une fois la tournée du village faite, le courrier du jour est proposé aussi (src/jouer.ts, tourneeFaite)
     // et le village à repeindre, une fois la tempête passée (tempetePassee)
-    const village = nom === 'montagne' || x.page.includes('apres-tempete')
-    const courrier = !['arrivee', 'tri', 'tournee'].includes(nom)
+    const enquete = x.nom.startsWith('mystere-')
+    const village = nom === 'montagne' || nom === 'horloge' || enquete || x.page.includes('apres-tempete')
+    const courrier = enquete || !['arrivee', 'tri', 'tournee'].includes(nom)
     verif(pareil(await boutons(p), ['▶ Reprendre', ...(courrier ? ['📬 Le courrier du jour'] : []), ...(village ? ['🎨 Se promener au village'] : []), '↻ Recommencer du début']), 'boutons : ' + (await boutons(p)).join(', '))
     await p.click('#aller', { force: true })
     const f = p.frames().find((y) => y.url().includes(`/${nom}.html`))

@@ -18,7 +18,9 @@ import type { Objet } from './tableau'
 /** Un rectangle tourné quelque part : la face d'une chose (dans son repère) ou un emplacement (dans le monde), en mètres. */
 export interface Rectangle { centre: Vector3; normale: Vector3; haut: Vector3; largeur: number; hauteur: number }
 /** `profondeur` : l'épaisseur de la chose (une feuille : rien ; un réveil : ce qui vient vers l'œil paraît plus grand). */
-export interface AComparer { id: string; racine: Object3D; face: Rectangle; profondeur: number }
+/** `entiere` : la loupe montre la chose entière (une montre ouverte : son cadran et son petit mot), pas seulement son premier écrit. */
+/** `changer` : la chose prend l'allure qu'elle a pendant qu'on la compare (une feuille neutre : src/feuille.ts), puis la sienne. */
+export interface AComparer { id: string; racine: Object3D; face: Rectangle; profondeur: number; entiere?: boolean; changer?(compare: boolean): void }
 export type Cote = 0 | 1
 
 /** Les noms des deux étiquettes vierges qu'un meuble déclare pour servir d'emplacements. */
@@ -147,7 +149,9 @@ export class Comparer {
   private readonly retour: HTMLButtonElement
   private readonly recadrer = () => { if (this.avant) { this.viser(); this.cam.poser(this.face!.vue, true); this.lampe.position.fromArray(this.face!.vue) } }
 
-  constructor(private readonly cam: Camera, private readonly places: [Rectangle, Rectangle], private readonly bords: () => Bords = bordsDePage, private readonly duree = 0.8) {
+  constructor(private readonly cam: Camera, private readonly places: [Rectangle, Rectangle], private readonly bords: () => Bords = bordsDePage, private readonly duree = 0.8,
+    /** La lumière sur les deux choses : 0 dehors, où le soleil suffit (les feuilles sortaient toutes blanches). */
+    private readonly eclat = ECLAT) {
     const b = (this.retour = document.createElement('button'))
     b.id = 'comparer-les-deux'
     b.type = 'button'
@@ -165,10 +169,11 @@ export class Comparer {
   get ids(): [string | null, string | null] { return [0, 1].map((c) => this.la().find((p) => p.cote === c)?.x.id ?? null) as [string | null, string | null] }
   private la(): Posee[] { return this.posees.filter((p) => !p.part) }
 
-  /** Pose une chose sur l'emplacement libre (gauche, puis droite). Rend faux si les deux sont pris ou si elle y est déjà. */
-  async poser(x: AComparer): Promise<boolean> {
+  /** Pose une chose sur l'emplacement libre (gauche, puis droite), ou sur celui de `voulu` (deux montres gardent leur côté, quel que
+   *  soit l'ordre où l'enfant les prend). Rend faux si la place est prise ou si elle y est déjà. */
+  async poser(x: AComparer, voulu?: Cote): Promise<boolean> {
     if (this.posees.some((p) => p.x.id === x.id)) return false
-    const la = this.la(), cote = ([0, 1] as const).find((c) => !la.some((p) => p.cote === c))
+    const la = this.la(), cote = ([0, 1] as const).find((c) => (voulu ?? c) === c && !la.some((p) => p.cote === c))
     if (cote === undefined) return false
     const r = x.racine, parent = r.parent
     if (!parent) throw new Error(`« ${x.id} » n'est pas dans l'image.`)
@@ -177,6 +182,7 @@ export class Comparer {
     const de = lire(r)
     const p: Posee = { x, cote, chez, taille: de.s, de, vers: de, t: 0, arc: 0.1, part: false, arrivee: [] }
     this.posees.push(p)
+    x.changer?.(true)
     this.viser()
     const arrivee = this.attendre(p)
     if (la.length) await Promise.all([arrivee, this.approcher()])
@@ -242,7 +248,7 @@ export class Comparer {
   }
 
   image(dt: number): void {
-    this.lampe.intensity = MathUtils.clamp(this.lampe.intensity + (this.avant ? dt : -dt) * ECLAT, 0, ECLAT)
+    this.lampe.intensity = MathUtils.clamp(this.lampe.intensity + (this.avant ? dt : -dt) * this.eclat, 0, this.eclat)
     for (const p of this.posees) {
       if (p.t >= 1) continue
       p.t = Math.min(1, p.t + dt / this.duree)
@@ -256,6 +262,7 @@ export class Comparer {
         r.position.copy(p.chez.p)
         r.quaternion.copy(p.chez.q)
         r.scale.copy(p.chez.e)
+        p.x.changer?.(false)
       }
       for (const f of p.arrivee.splice(0)) f()
     }
@@ -323,7 +330,7 @@ export class Comparer {
     }
   }
   private regard(x: AComparer): Vector3 {
-    const m = ecritDe(x)[0]
+    const m = x.entiere ? null : ecritDe(x)[0]
     if (!m) return x.face.centre
     x.racine.updateWorldMatrix(true, true)
     return x.racine.worldToLocal(m.getWorldPosition(new Vector3()))
@@ -332,7 +339,7 @@ export class Comparer {
    *  sans écriture (une montre), la plus grande des deux choses remplit la partie libre de l'écran. */
   private grossissement(la: Posee[], k: number): number {
     const f = this.face!, b = this.bords(), ppm = f.ppm / (1 - DEVANT)
-    const hauts = la.flatMap((p) => ecritDe(p.x).map((m) => (m.userData.ecrit as { haut: number }).haut * p.taille * k * ppm))
+    const hauts = la.filter((p) => !p.x.entiere).flatMap((p) => ecritDe(p.x).map((m) => (m.userData.ecrit as { haut: number }).haut * p.taille * k * ppm))
     const remplir = facteurCommun(la.map((p) => taille(p, k * ppm)), [innerWidth - b.gauche - b.droite, innerHeight - b.haut - b.bas], f.d * (1 - DEVANT) * ppm)
     return MathUtils.clamp(hauts.length ? Math.max(remplir, (SEUIL * 1.15) / Math.min(...hauts)) : remplir, LOUPE_AU_MOINS, LOUPE_AU_PLUS)
   }
@@ -353,9 +360,9 @@ export class Comparer {
 /** Largeur, hauteur et épaisseur d'une chose posée, à `k` fois sa vraie taille. */
 const taille = (p: Posee, k: number): [number, number, number] => [p.x.face.largeur * p.taille * k, p.x.face.hauteur * p.taille * k, p.x.profondeur * p.taille * k]
 const lire = (r: Object3D): Pose => ({ p: r.position.clone(), q: r.quaternion.clone(), s: r.scale.x })
-/** Les plaques écrites d'une chose (etiquette.ts). */
+/** Les plaques écrites d'une chose (etiquette.ts), celles qu'on voit. */
 function ecritDe(x: AComparer): Mesh[] {
   const l: Mesh[] = []
-  x.racine.traverse((o) => { if ((o.userData.ecrit as { texte?: string } | undefined)?.texte) l.push(o as Mesh) })
+  x.racine.traverseVisible((o) => { if ((o.userData.ecrit as { texte?: string } | undefined)?.texte) l.push(o as Mesh) })
   return l
 }

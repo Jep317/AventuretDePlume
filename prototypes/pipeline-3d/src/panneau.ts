@@ -58,6 +58,11 @@ export function ouvrirPanneau(o: OptionsPanneau): Panneau {
   note.setAttribute('aria-live', 'polite')
   boite.append(haut, corps, note)
   document.body.append(boite)
+  // Le panneau s'ouvre au lever du doigt : le « clic » que le téléphone envoie juste après tomberait sur la touche née sous
+  // le doigt (un « p » écrit tout seul). Un clic ne compte que si le doigt s'est posé dans le panneau (detail 0 : clavier).
+  let pose = false
+  boite.addEventListener('pointerdown', () => { pose = true }, true)
+  boite.addEventListener('click', (e) => { if (!pose && e.detail) { e.stopPropagation(); e.preventDefault() } }, true)
   // La bulle de la page se cache : ce qui est dit pendant un jeu (le mot à écrire) ne doit pas se lire derrière.
   document.body.classList.add('annexe-ouverte')
   let parle = 0                                      // la suite de répliques en cours (0 : le panneau se tait)

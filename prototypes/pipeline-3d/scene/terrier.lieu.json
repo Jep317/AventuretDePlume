@@ -1,0 +1,88 @@
+{
+ "lieu": "grottes.terrier",
+ "titre": "Le terrier de Mamie Bérénice : à gauche la vieille porte des grottes, au milieu la table et le fauteuil, à droite le tunnel de la poste",
+ "decor": "terrier",
+ "vue": [
+  0.0,
+  1.3,
+  2.28,
+  0.02,
+  0.72,
+  -0.9
+ ],
+ "fov": 54,
+ "vueEtroite": [
+  0.0,
+  1.5,
+  4.6,
+  0.0,
+  0.7,
+  -0.9
+ ],
+ "plume": [
+  -0.85,
+  0.1,
+  2.5
+ ],
+ "touchables": [
+  {
+   "vers": "grottes.galerie",
+   "objets": [
+    "porte#porte"
+   ],
+   "chemin": [
+    [
+     -0.85,
+     0.1
+    ],
+    [
+     -1.2,
+     -0.3
+    ],
+    [
+     -2.05,
+     -0.87
+    ],
+    [
+     -2.9,
+     -1.2
+    ]
+   ]
+  },
+  {
+   "vers": "village.sous-la-poste",
+   "zones": [
+    {
+     "centre": [
+      1.85,
+      0.03,
+      -0.75
+     ],
+     "taille": [
+      0.9,
+      0.06,
+      0.9
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     -0.85,
+     0.1
+    ],
+    [
+     0.9,
+     0.3
+    ],
+    [
+     1.9,
+     -0.8
+    ],
+    [
+     2.7,
+     -1.1
+    ]
+   ]
+  }
+ ]
+}

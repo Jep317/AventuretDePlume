@@ -1,0 +1,117 @@
+{
+ "nom": "Plume tourne la manivelle de l'horloge",
+ "images": 390,
+ "points": 23363,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.03275010976560276,
+   "duree": 6.266666666666667,
+   "quand": 0.6
+  },
+  {
+   "quoi": "pliure (head) × hips.ventre",
+   "max": 0.032379385674909986,
+   "duree": 6.216666666666667,
+   "quand": 3.183333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.019005552895883862,
+   "duree": 3.9833333333333334,
+   "quand": 5.983333333333333
+  },
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.012050101620876535,
+   "duree": 0.6,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (hips) × thighR.cuisseR",
+   "max": 0.009165645403803359,
+   "duree": 1.9166666666666665,
+   "quand": 3.25
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.0077864607405144295,
+   "duree": 0.6666666666666666,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (hips) × upperArmL.brasL",
+   "max": 0.007112664931700597,
+   "duree": 5.633333333333334,
+   "quand": 5.9
+  },
+  {
+   "quoi": "pliure (hips) × thighL.cuisseL",
+   "max": 0.005598505842257379,
+   "duree": 1.1500000000000001,
+   "quand": 3.25
+  },
+  {
+   "quoi": "pliure (hips) × shinL.jambeL",
+   "max": 0.005368019237857173,
+   "duree": 1.25,
+   "quand": 3.25
+  },
+  {
+   "quoi": "pliure (hips) × shinR.jambeR",
+   "max": 0.005029450513354652,
+   "duree": 1.0499999999999998,
+   "quand": 3.25
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.00500128887752491,
+   "duree": 0.7666666666666666,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (thighR) × shinR.jambeR",
+   "max": 0.003622185917371217,
+   "duree": 0.75,
+   "quand": 3.25
+  },
+  {
+   "quoi": "pliure (thighL) × shinL.jambeL",
+   "max": 0.003413470990691319,
+   "duree": 0.5499999999999999,
+   "quand": 3.25
+  }
+ ],
+ "prise": 0.000008173516314311791,
+ "glisse": 6.642880476452723e-7,
+ "horsPortee": 0,
+ "poignet": 1.096649865983122,
+ "choix": {
+  "prise": "poignee",
+  "paume": [
+   0,
+   -0.7,
+   0.9
+  ],
+  "doigts": [
+   0,
+   1,
+   0.2
+  ],
+  "penche": 0.5,
+  "portee": 0.95,
+  "poignet": 1.09
+ },
+ "recherche": null,
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.03288495620221252,
+ "secondes": 6.7,
+ "propre": true
+}

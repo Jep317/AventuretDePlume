@@ -18,9 +18,15 @@ export const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
 export type VoieNuit = 'A' | 'B' | 'passe' | 'aucune'
 export const VOIES: Record<VoieNuit, string> = { A: 'augustin', B: 'firmin', passe: 'partagee', aucune: 'aucune' }
 
-const enAttente = (e: Etat) => { const w = waiting(H, e, ctx); return !!w && !['geste', 'choix'].includes(w.pas.t) }
+/** La voie d'après l'adresse, sinon d'après le souvenir de la partie (src/souvenirs.ts), sinon A. */
+export const voieDeLaNuit = (adresse: string | null, souvenir: string | null): VoieNuit => {
+  const l = Object.keys(VOIES) as VoieNuit[]
+  return l.find((v) => v === adresse) ?? l.find((v) => VOIES[v] === souvenir) ?? 'A'
+}
+
+const enAttente = (e: Etat, c = ctx) => { const w = waiting(H, e, c); return !!w && !['geste', 'choix'].includes(w.pas.t) }
 /** Avance tant que le moteur n'attend pas l'enfant (sans rien montrer). */
-export function filer(e: Etat): Etat { while (enAttente(e)) e = step(H, e, ctx); return e }
+export function filer(e: Etat, c = ctx): Etat { while (enAttente(e, c)) e = step(H, e, c); return e }
 export function jouerMoment(e: Etat, moment: string): Etat {
   const a = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment === moment)
   if (!a) throw new Error(`Le moteur ne propose pas « ${moment} »`)
@@ -68,19 +74,19 @@ export function avecLeBateau(e: Etat, qui: 'ondine' | 'perle'): Etat {
 }
 
 /** Le chemin du moteur jusqu'à un lieu (les lieux traversés ne sont pas montrés). */
-export function cheminVers(e: Etat, lieu: string): Action[] {
+export function cheminVers(e: Etat, lieu: string, c = ctx): Action[] {
   if (e.lieu === lieu) return []
   const vus = new Set([e.lieu])
   let front: { e: Etat; chemin: Action[] }[] = [{ e, chemin: [] }]
   for (let d = 0; d < 6 && front.length; d++) {
     const suivant: typeof front = []
     for (const f of front) {
-      for (const a of listActions(H, f.e, ctx)) {
+      for (const a of listActions(H, f.e, c)) {
         if (a.type !== 'aller' || vus.has(a.vers)) continue
         vus.add(a.vers)
         const chemin = [...f.chemin, a]
         if (a.vers === lieu) return chemin
-        suivant.push({ e: filer(play(H, f.e, ctx, a)), chemin })
+        suivant.push({ e: filer(play(H, f.e, c, a), c), chemin })
       }
     }
     front = suivant

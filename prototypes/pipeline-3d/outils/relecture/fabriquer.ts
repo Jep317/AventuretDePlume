@@ -10,8 +10,12 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path'
 import { AVENTURE } from '../../../../src/adventure/histoire'
 import { CARACTERES } from '../../../../src/adventure/histoire/caracteres'
+import { MOMENTS_FETE } from '../../../../src/adventure/histoire/fete'
+import { MOMENTS_HORLOGE } from '../../../../src/adventure/histoire/horloge'
 import { ECRITEAUX } from '../../../../src/adventure/histoire/monde'
+import { MOMENTS_MYSTERE } from '../../../../src/adventure/histoire/mystere'
 import { DEFAULT_DICTEES } from '../../../../src/data/dictees'
+import { collisions } from './collisions'
 import { groupes } from './defis'
 import { COURRIER_DU_JEU } from '../../../../src/adventure/courrier/jeu'
 import { LIEUX_SONORES } from '../../src/ambiance-lieux'
@@ -69,7 +73,7 @@ for (const h of HEROS) index[h] = existsSync(`${VOIX}/${h}/index.json`) ? JSON.p
 const voix: Record<string, O> = {}
 /** Les voix de Plume vont par tableau, celles des sept autres en trois parts : un paquet reste léger au téléphone. */
 function voixDe(qui: string, texte: string, emotion: O | undefined, c: string): string {
-  const ch = CASES.find((x) => x.id === c)!.chapitre, partie = /^(prologue|pont)$/.test(ch) ? 'debut' : /^(rive|nuit|lahaut)$/.test(ch) ? 'suite' : 'a-cote'
+  const ch = CASES.find((x) => x.id === c)!.chapitre, partie = /^(prologue|pont)$/.test(ch) ? 'debut' : /^(rive|nuit|lahaut|mystere|horloge|fete)$/.test(ch) ? 'suite' : 'a-cote'
   const id = cle(qui, texte)
   if (voix[id]) return id
   const v: O = { q: qui, t: texte }
@@ -87,9 +91,12 @@ function voixDe(qui: string, texte: string, emotion: O | undefined, c: string): 
 // ─── Les fiches, tableau par tableau ───
 const caseDe = new Map<string, string>()       // moment → case
 const oublies: string[] = []
+/** Les trois derniers chapitres se jouent lot par lot : un moment sans case y est « à venir », il ne fait pas échouer la page. */
+const A_VENIR = new Set([...MOMENTS_MYSTERE, ...MOMENTS_HORLOGE, ...MOMENTS_FETE].map((m) => m.id))
+let aVenir = 0
 for (const m of AVENTURE.moments) {
   const c = CASES.find((x) => x.moments?.test(m.id))
-  if (c) caseDe.set(m.id, c.id); else oublies.push(`moment « ${m.id} » (${m.lieu ?? 'partout'})`)
+  if (c) caseDe.set(m.id, c.id); else if (A_VENIR.has(m.id)) aVenir++; else oublies.push(`moment « ${m.id} » (${m.lieu ?? 'partout'})`)
 }
 const textes: Record<string, O> = {}
 for (const f of readdirSync('src').filter((x) => x.endsWith('.textes.ts'))) {
@@ -153,7 +160,7 @@ function docDuDefi(id: string): O | null {
   return doc(id, d.but, d.consigne, [...vus].map(([t, n]) => [n, t]))
 }
 
-interface Bloc { titre: string; si?: string; l: O[]; /** Un moment des fiches : il se joue ici et nulle part ailleurs. */ moment?: boolean }
+interface Bloc { titre: string; /** Le fichier src/<module>.textes.ts d'où il vient : les voix d'un jeu se comptent là. */ module?: string; si?: string; l: O[]; /** Un moment des fiches : il se joue ici et nulle part ailleurs. */ moment?: boolean }
 const blocs = new Map<string, Bloc[]>(CASES.map((c) => [c.id, []]))
 // Les noms du code n'ont pas d'accents : ceux qui servent de titres les retrouvent ici.
 const ACCENTS: Record<string, string> = Object.fromEntries('arrivee fenetre/fenêtre peche/pêche repare/réparé recolle/recollé entree apres/après arrivees/arrivées general/général envoye/envoyé dabord/d’abord tournee deja/déjà pret/prêt prete/prête regle/règle ecrit/écrit ecrire/écrire ecriteau/écriteau trouve/trouvé trouves/trouvés donnee meme/même barometre/baromètre tempete/tempête berenice/Bérénice riviere/rivière prevenir/prévenir prevenus/prévenus protege/protégé abime/abîmé perchee deuxieme/deuxième enquete/enquête poeme/poème mure/mûre fermee oubliee gisele/Gisèle crete/crête reveiller/réveiller reveille/réveille reveil/réveil telescope/télescope tot/tôt hector/Hector rosalie/Rosalie anatole/Anatole milo/Milo mila/Mila perle/Perle ondine/Ondine saulet/Saulet firmin/Firmin augustin/Augustin margot/Margot lucie/Lucie pepin/Pépin chevrette/Chevrette gouters/goûters gouts/goûts gouter/goûter heros/héros piece/pièce problemes/problèmes preferee/préférée etonnes/étonnés reactions/réactions reve/rêve reves/rêves droles/drôles presentations/présentations presentation/présentation etiquettes/étiquettes dictees/dictées gagne/gagné attachees/attachées etoiles/étoiles recoit/reçoit controle/contrôle gardee/gardée boites/boîtes dechire/déchiré reverbere/réverbère bouee/bouée jetee/jetée balancoire/balançoire araignee/araignée herisson/hérisson colere/colère fierte/fierté curiosite/curiosité determination/détermination inquietude/inquiétude gene/gêne echo/écho ile/île'.split(' ').map((x) => { const [k, v] = x.split('/'); return [k, v ?? k.replace(/ee$/, 'ée')] }))
@@ -217,8 +224,10 @@ function ecritures(x: unknown, l: [string, string][] = [], nom = ''): [string, s
 }
 const MODULES: Record<string, string> = {
   passages: 'Le passage', poteau: 'Au poteau et à la longue-vue', 'objets-trouves': 'Les objets trouvés', 'carte-postale': 'La carte postale', pelotes: 'Les pelotes', 'bateau-papier': 'Le bateau en papier', bateau: 'Au ponton',
-  'mot-doux': 'Les mots doux', ardoise: 'L’ardoise de Suzette', gouter: 'Le goûter', theatre: 'Le théâtre', jardin: 'Le jardin des mots', reves: 'Les rêves de Lucien', facades: 'Les façades', souhaits: 'Les souhaits',
-  etoiles: 'Les étoiles', panneaux: 'Les pancartes', machine: 'La machine à inventions', chanson: 'La chanson de Pépin', 'chemins-dits': 'Les chemins', drole: 'Répliques drôles et présentations', attente: 'Pendant l’attente', 'fin-journee': 'La fin de journée', annexes: 'L’album de timbres',
+  'mot-doux': 'Les mots doux', ardoise: 'L’ardoise de Suzette', gouter: 'Le goûter', theatre: 'Le théâtre', jardin: 'Le jardin des mots', reves: 'Les rêves de Lucien', facades: 'Les façades', souhaits: 'Les souhaits', reporter: 'La gazette de Margot', 'photos-capitaine': 'L’album du Capitaine', 'lino-lit': 'Lino lit', blagues: 'Les blagues de Lino', marelle: 'La marelle',
+  'echo-farceur': 'L’écho farceur', copeau: 'Que dit Copeau ?', bouteilles: 'Les bouteilles à la mer', siestes: 'Les siestes du chat',
+  'chef-de-halte': 'Le chef de halte', 'vide-grenier': 'Le vide-grenier', 'heure-du-bain': 'L’heure du bain', 'regler-heure': 'Régler l’heure',
+  etoiles: 'Les étoiles', panneaux: 'Les pancartes', machine: 'La machine à inventions', chanson: 'La chanson de Pépin', 'chemins-dits': 'Les chemins', drole: 'Répliques drôles et présentations', attente: 'Pendant l’attente', 'fin-journee': 'La fin de journée', annexes: 'L’album de timbres', preparatifs: 'Les préparatifs de la fête', horloge: 'L’horloge détraquée', guet: 'Les cachettes du guet', 'fete-sommet': 'Le sommet de la fête',
 }
 for (const c of CASES) {
   const vus = new Set(blocs.get(c.id)!.flatMap((b) => b.l.map((x) => x.id)))
@@ -243,7 +252,7 @@ for (const c of CASES) {
       if (l.length && l[0].k === 'v') l[0].si = lisible(exp).toLowerCase()
       tout.push(...l)
     }
-    if (tout.length) blocs.get(c.id)!.push({ titre: MODULES[mod] ?? lisible(mod), l: tout })
+    if (tout.length) blocs.get(c.id)!.push({ titre: MODULES[mod] ?? lisible(mod), module: mod, l: tout })
     if (!textes[mod]) oublies.push(`src/${mod}.textes.ts n'existe plus (case ${c.id})`)
   }
 }
@@ -277,7 +286,7 @@ for (const c of CASES) {
 for (const e of AVENTURE.elements) {
   const t = e.cases?.map((x) => x.etiquette).filter(Boolean).join(' · ')
   if (!t) continue
-  const c = CASES.find((x) => x.sons?.includes(e.lieu ?? '') && ['prologue', 'pont', 'rive', 'nuit', 'lahaut'].includes(x.chapitre) && (x.id !== 'enquete' || e.id.includes('enquete')) && (e.lieu !== 'village.poste' || x.id !== 'poste' || !/enquete|plan|nuit/.test(e.id)))
+  const c = CASES.find((x) => x.sons?.includes(e.lieu ?? '') && ['prologue', 'pont', 'rive', 'nuit', 'lahaut', 'mystere', 'horloge', 'fete'].includes(x.chapitre) && (x.id !== 'enquete' || e.id.includes('enquete')) && (e.lieu !== 'village.poste' || x.id !== 'poste' || !/enquete|plan|nuit/.test(e.id)))
   if (c) {
     const l = blocs.get(c.id)!, b = l.find((x) => x.titre === 'Écrit dans le décor') ?? (l.push({ titre: 'Écrit dans le décor', l: [] }), l.at(-1)!)
     b.l.push(doc(`decor.${e.id}`, lisible(e.id), e.ecriture ?? 'imprimerie', [['', t]]))
@@ -304,9 +313,10 @@ const noter = (t: string, id: string) => { const k = plat(t), l = parTexte.get(k
 for (const [id, v] of Object.entries(voix)) { noter(v.t, id); for (const h of HEROS) if (v.h?.[h]?.t) noter(v.h[h].t, id) }
 const parNom = new Map<string, string>([['plume', 'plume'], ...AVENTURE.personnages.map((p): [string, string] => [plat(p.nom), p.id]), ...CARACTERES.map((c): [string, string] => [plat((c as O).nom ?? c.id), c.id]), ...HEROS.map((h): [string, string] => [plat(MASCOTTES[h]), 'plume'])])
 const casesDuTexte = new Map<string, string[]>()
-for (const [c, l] of blocs) for (const b of l) if (b.moment || !/^(prologue|pont|rive|nuit|lahaut)$/.test(CASES.find((x) => x.id === c)!.chapitre)) for (const x of b.l) if (x.k === 'v') casesDuTexte.set(x.id, [...(casesDuTexte.get(x.id) ?? []), c])
+for (const [c, l] of blocs) for (const b of l) if (b.moment || !/^(prologue|pont|rive|nuit|lahaut|mystere|horloge|fete)$/.test(CASES.find((x) => x.id === c)!.chapitre)) for (const x of b.l) if (x.k === 'v') casesDuTexte.set(x.id, [...(casesDuTexte.get(x.id) ?? []), c])
 const PARTOUT = new Set(['chemins', 'toucher', 'attente'])
-const seJoue = (c: (typeof CASES)[number], r: Releve): boolean => !!c.vu?.some((v) => v.page.test(r.page) && (!v.lieu || v.lieu.test(r.lieu)) && (!v.voie || v.voie.test(r.voie)) && (!v.etape || v.etape.test(r.etape ?? '')))
+/** `large` : sans regarder l'étape. */
+const seJoue = (c: (typeof CASES)[number], r: Pick<Releve, 'page' | 'lieu' | 'voie' | 'etape'>, large = false): boolean => !!c.vu?.some((v) => v.page.test(r.page) && (!v.lieu || v.lieu.test(r.lieu)) && (!v.voie || v.voie.test(r.voie)) && (large || !v.etape || v.etape.test(r.etape ?? '')))
 /** La case d'un relevé : d'après la page et le lieu, sauf si sa phrase n'est dite que dans une autre case de l'histoire. */
 const derniere: Record<string, string> = {}
 for (const r of releves) {
@@ -339,9 +349,12 @@ for (const c of CASES) {
       const qui = parNom.get(plat(r.qui ?? '')) ?? 'plume', connus = parTexte.get(plat(r.texte)) ?? []
       const id = connus.find((i) => voix[i].q === qui) ?? connus[0] ?? voixDe(qui, r.texte.replace(/'/g, '’'), undefined, c.id)
       if (!connus.length) noter(r.texte, id)
-      if (deja.has(id)) continue
+      // Une bulle sans un mot (« … ! … ! ») n'est pas une voix.
+      if (deja.has(id) || !/\p{L}/u.test(r.texte)) continue
       deja.add(id)
-      l.push({ k: 'v', id, v: [r.voie], ...(existe(r.images[0]) ? { i: image(r.images[0], c.id) } : {}) })
+      // Entendue seulement avec une autre mascotte que Plume : c'est elle qui la dit, quelle que soit celle qu'on relit.
+      const seule = releves.some((y) => y.genre === 'dit' && y.heros === 'plume' && plat(y.texte) === plat(r.texte)) ? undefined : r.heros
+      l.push({ k: 'v', id, v: [r.voie], ...(seule ? { h: seule } : {}), ...(existe(r.images[0]) ? { i: image(r.images[0], c.id) } : {}) })
     } else if (r.genre === 'choix') {
       const t = r.texte.split(' | ')
       if (choix.some((x) => x.t.join() === t.join()) || choix.length > 11) continue
@@ -449,13 +462,15 @@ const donnees = {
   cases: CASES.map((c) => ({
     id: c.id, ch: c.chapitre, titre: c.titre, resume: c.resume, essai: c.essai, heros: c.heros, tronc: c.tronc, suites: c.suites ?? [],
     vues: cameras.get(c.id)!.map(({ i }) => i), vuesDe: Object.fromEntries(HEROS.filter((h) => h !== c.heros && cameras.get(`${c.id}|${h}`)?.length).map((h) => [h, cameras.get(`${c.id}|${h}`)!.map(({ i }) => i)])), vignette: vignettes[abs(affiche.get(c.id) ?? '')]?.vignette,
-    blocs: blocs.get(c.id)!.filter((b) => b.l.length).map(({ titre, si, l }) => ({ titre, si, l })), sons: sonsDe(c), farces: farces.get(c.id),
+    blocs: blocs.get(c.id)!.filter((b) => b.l.length).map(({ titre, si, module, l }) => ({ titre, si, module, l })), sons: sonsDe(c), farces: farces.get(c.id),
   })),
   jeux: groupes((id) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? lisible(id), (d, m) => DEFAULT_DICTEES.find((x) => x.id === d)?.words.find((w) => w.id === m)?.text ?? m),
   voix, docs, bruits,
+  collisions: collisions(path.join(RELEVES, 'collisions'), voies, { cases: CASES, seJoue: seJoue as never, heros: HEROS, lisible, oiseau: (id) => /chouette|hibou|duc|mouette|héron|hirondelle|moineau|oiseau/i.test(AVENTURE.personnages.find((p) => p.id === id)?.espece ?? ''), nom: (id) => (id === 'plume' ? 'Plume' : AVENTURE.personnages.find((p) => p.id === id)?.nom ?? lisible(id)), poser: (nom, f) => paquets.poser(nom, f) }),
 }
-for (const g of donnees.jeux) for (const d of g.l) if (!CASES.some((c) => c.id === d.tableau)) oublies.push(`défi « ${d.titre} » → tableau « ${d.tableau} »`)
+for (const g of donnees.jeux) for (const d of g.l) if (!CASES.some((c) => c.id === d.tableau)) oublies.push(`défi « ${d.titre} » → tableau « ${d.tableau} »`); else if (d.module && !blocs.get(d.tableau)!.some((b) => b.module === d.module)) oublies.push(`défi « ${d.titre} » : le tableau « ${d.tableau} » n'a pas les textes « ${d.module} »`)
 for (const c of CASES) for (const s of c.suites ?? []) if (!CASES.some((x) => x.id === s.vers)) oublies.push(`flèche ${c.id} → ${s.vers}`)
+if (aVenir) console.log(`${aVenir} moments des derniers chapitres sont encore sans case (à venir)`)
 if (oublies.length) { console.error('Rien n’est écrit : à ranger dans outils/relecture/histoire.ts\n  ' + oublies.join('\n  ')); process.exit(1) }
 paquets.finir()
 ecrire('donnees.json', JSON.stringify(donnees))
@@ -464,5 +479,6 @@ for (const f of readdirSync(SITE, { recursive: true, withFileTypes: true })) { c
 for (const f of [tmp + '.json', tmp + '.sortie.json']) rmSync(f, { recursive: true, force: true })
 const v = Object.values(voix)
 console.log(`${CASES.length} tableaux, ${v.length} répliques (${v.filter((x) => !x.a).length} sans voix enregistrée), ${Object.keys(docs).length} écrits, ${tousLesBlocs.filter((x) => x.k === 'v' && !x.i).length} répliques sans image, ${[...farces.values()].flat().length} animations (${[...farces.values()].flat().filter((x) => x.i).length} filmées)`)
+{ const n = CASES.filter((c) => blocs.get(c.id)!.some((b) => b.l.some((x) => x.k === 'v' && !voix[x.id].a))).length; console.log(`voix de synthèse : encore dans ${n} tableaux`) }
 console.log(`sans image de caméra : ${CASES.filter((c) => !cameras.get(c.id)!.length).map((c) => c.id).join(', ') || 'aucun'}`)
 console.log(`${changes.length} fichiers réécrits dans ${SITE}`)

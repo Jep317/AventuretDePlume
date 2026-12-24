@@ -179,7 +179,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   // ─── La Grande Lanterne : une lueur faible, qui vacille (le cristal fendu brille mal : src/grande-lanterne.ts) ─
   const grande = new HaloLanterne(lanterne)
   const cristal = grande.cristal
-  R.monde.add(grande.halo)
+  R.monde.add(grande.halo, grande.feu)
 
   // ─── Le baromètre : l'aiguille sur l'un des quatre mots ─────────────────────────────────────────
   const aiguille = M('aiguille').racine

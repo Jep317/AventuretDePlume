@@ -6,8 +6,10 @@
 import { BoxGeometry, CapsuleGeometry, Color, Fog, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, SphereGeometry, Vector3 } from 'three'
 import { HISTOIRE as H } from '../../../src/adventure/ecran/partie'
 import { indexOf } from '../../../src/adventure/noyau/etat'
-import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
+import { ECRITURE_DE_BERENICE, ENCRE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
+import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { plaque, poser } from './etiquette'
+import { POLICES } from './lire'
 import { octets, rendu } from './rendu'
 import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
 import { separerArbres } from './arbres'
@@ -31,7 +33,7 @@ const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
 
-const f = new FontFace('Playwrite FR Trad', octets(attachee))
+const f = new FontFace(POLICES[ECRITURE_DE_BERENICE], octets(andika))
 await f.load()
 ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
 
@@ -84,7 +86,7 @@ function ecrire(): void {
   const e = lettre.fiche.etiquettes!.find((x) => x.nom === 'texte')!
   const v = VERSIONS[version]
   const texte = defi.versions[v]!.texte!
-  ecrit = poser(plaque(R.renderer, texte, 'Playwrite FR Trad', e.largeur, e.hauteur, '#4A2A7A', null, 6), e)
+  ecrit = poser(plaque(R.renderer, texte, POLICES[ECRITURE_DE_BERENICE], e.largeur, e.hauteur, ENCRE_DE_BERENICE, null, 6), e)
   lettre.racine.add(ecrit)
   $('#texte').textContent = `Texte ${v}`
 }

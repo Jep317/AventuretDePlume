@@ -295,3 +295,58 @@ body:has(.annexe.machine) #outils { display: none; }
 .chanson-paroles { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; width: max-content; max-width: calc(100vw - 140px); box-sizing: border-box; padding: 8px 26px; border-radius: 14px; background: rgba(255, 253, 246, 0.95); border: 2px solid #C9A97E; font-family: 'Andika', system-ui, sans-serif; font-size: clamp(22px, 6.8vh, 34px); line-height: 1.35; color: #3B2A1A; text-align: center; }
 body:has(.chanson-paroles) #bulle, body:has(.chanson-paroles) #outils, body:has(.annexe.chanson) #outils { visibility: hidden; }
 @media (max-width: 640px) and (orientation: portrait) { .annexe.chanson { width: auto; margin-bottom: 52px; } .annexe.chanson .annexe-boutons { flex-wrap: wrap; } .chanson-paroles { max-width: 94vw; width: 94vw; bottom: 64px; } }
+
+/* Lino lit (jeu 8) : la phrase en grand, chaque mot se touche ; aucun ne se distingue des autres. */
+.annexe.lino { min-width: min(820px, calc(100vw - 16px)); }
+.lino-titre { margin: 0; text-align: center; font-size: clamp(15px, 4vh, 19px); color: #8A5D36; }
+.lino-phrase { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(6px, 2vh, 14px) 4px; margin: clamp(6px, 3vh, 22px) 0; }
+.annexe .lino-mot { min-width: 48px; padding: 4px 9px; border-color: transparent; border-bottom: 2px dashed #D9C6A5; border-radius: 8px; background: transparent; font-size: clamp(24px, 8vh, 38px); line-height: 1.3; }
+.annexe .lino-mot:disabled { opacity: 0.4; }
+.annexe .trouve, .annexe .lino-mot.trouve:disabled { opacity: 1; border: 2px solid #57A35C; background: #E3F5E1; color: inherit; }
+.annexe .lino-phrase:has(.trouve) .lino-mot:not(.trouve) { opacity: 1; }
+/* Barnabé doit rire (jeu 11) : la question, et trois fins à lire. */
+.blague-question { margin: 0 0 clamp(6px, 2vh, 14px); text-align: center; font-weight: bold; font-size: clamp(22px, 6.4vh, 31px); line-height: 1.25; }
+.annexe .blague-carte { width: min(270px, 29vw); min-width: 170px; min-height: clamp(76px, 27vh, 130px); padding: 8px 12px; border-width: 3px; border-color: #C9A24A; background: #FFF9DF; font-size: clamp(19px, 5.4vh, 26px); line-height: 1.3; box-shadow: 0 3px 6px rgba(80, 40, 30, 0.2); }
+.annexe .blague-carte.choisi { border-color: #B8322E; box-shadow: 0 0 0 2px #B8322E; }
+/* La marelle (jeu 20) : la phrase qu'on saute, au bord de l'image. */
+.marelle-phrase { width: min(300px, 32vw); }
+@media (max-width: 640px) and (orientation: portrait) { .annexe .blague-carte { width: 100%; min-height: 60px; } .marelle-phrase { width: calc(100vw - 90px); } }
+
+/* Une image à regarder, et des textes à lire à côté (src/cartes.ts, `image`) : la gazette de Margot, l'album du Capitaine.
+   Un texte à lire fait 28 points au moins sur un téléphone couché. */
+.annexe:is(.avec-image, .une) { width: min(1000px, calc(100vw - 16px)); }
+.annexe:is(.avec-image, .une) .annexe-corps { flex-direction: row; align-items: center; justify-content: center; gap: 16px; min-height: 0; }
+.image-a-lire { flex: 0 1 40%; align-self: stretch; min-height: min(56vh, 380px); border: 5px solid #FFFDF6; border-radius: 6px; box-shadow: 0 2px 6px rgba(50, 30, 10, 0.3); background: center / cover #C9B48C; }
+.legendes .image-a-lire { flex-basis: 36%; }
+.a-cote { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: clamp(8px, 2.6vh, 18px); }
+.avec-image .cartes { flex-direction: column; flex-wrap: nowrap; gap: clamp(6px, 1.8vh, 12px); }
+.annexe:is(.titres, .legendes) .cartes button { width: 100%; padding: 2px 14px; font-size: clamp(28px, 6.8vh, 32px); line-height: 1.16; text-align: left; border-width: 3px; }
+.annexe .titre-journal { background: #FFFDF6; border-color: #8C8478; border-radius: 4px; }
+.annexe .legende-photo { background: #FBEFD2; border-color: #B98552; border-radius: 4px; }
+.annexe:is(.titres, .legendes) .cartes button.choisi { border-color: #2B5C8A; background: #E8F1FA; box-shadow: 0 0 0 2px #2B5C8A; }
+.annexe .cartes button:disabled { opacity: 0.38; }
+.une-numero, .une-titre, .une-rectificatif { margin: 0; text-align: center; }
+.une-numero { font-size: clamp(18px, 4.6vh, 24px); color: #6B5540; }
+.une-titre { font-size: clamp(32px, 9vh, 48px); line-height: 1.15; font-weight: bold; }
+.une-rectificatif { padding-top: 6px; border-top: 2px solid #8C8478; font-size: clamp(28px, 6.8vh, 32px); line-height: 1.2; }
+@media (orientation: portrait) {
+  .annexe:is(.avec-image, .une) .annexe-corps { flex-direction: column; align-items: stretch; }
+  .image-a-lire { flex: none; min-height: 0; height: 32vh; }
+}
+
+/* « Que dit Copeau ? » (jeu 22) : les phrases à droite, Copeau reste en vue à gauche ; téléphone debout : en bas. */
+@media (min-aspect-ratio: 1/1) { .annexe.a-cote-de-lui { margin-right: 0; min-width: 0; width: min(62vw, 640px); } }
+@media (max-aspect-ratio: 1/1) { .annexe.a-cote-de-lui { margin-bottom: 0; } }
+
+/* Les lettres du vieil ami, à relire (jeu 10). */
+.lettre-lue { margin: 0; padding: clamp(10px, 4vh, 26px) clamp(16px, 4vw, 40px); background: #FDF6DF; border: 1px solid #D8B565; border-radius: 6px; font-size: clamp(28px, 7.4vh, 36px); line-height: 1.4; white-space: pre-line; }
+.annexe.lettres .annexe-boutons { align-items: center; }
+.annexe.phrase.grande .etiquette { font-size: clamp(28px, 7.2vh, 34px); }
+
+/* Les siestes du chat (jeu 21) : le carnet et son bouton, à portée de main dans chaque lieu. */
+#carnet-chat { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); z-index: 4; min-height: 48px; padding: 4px 14px; font: bold 18px 'Andika', sans-serif; border: 2px solid #9A4632; border-radius: 14px; background: #FFF4DC; color: #3A2A1A; cursor: pointer; }
+#carnet-chat[hidden], .annexe-ouverte #carnet-chat, .en-boutique #carnet-chat, body:has(#choix-ecrit:not([hidden])) #carnet-chat, body:has(.lecture-pres:not([hidden])) #carnet-chat, body:has(#fin:not([hidden])) #carnet-chat { display: none; }
+.annexe.carnet-chat .cartes { flex-direction: column; flex-wrap: nowrap; gap: clamp(5px, 1.6vh, 12px); }
+.annexe.carnet-chat .cartes .ligne-carnet { font-size: clamp(28px, 6.8vh, 30px); line-height: 1.2; min-height: 0; padding-block: 4px; border-width: 0 0 2px; border-radius: 0; border-color: #B9CBE0; background: #FFFDF5; }
+.annexe.carnet-chat .cartes .vue { color: #2F7D37; }
+.annexe.en-bas { margin-bottom: 0; }

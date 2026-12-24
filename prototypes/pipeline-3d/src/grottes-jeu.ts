@@ -22,6 +22,7 @@
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Sans Mamie, Plume n'entre pas (le moteur ne propose pas la
 // galerie) : la bouche ne mène qu'à la cloche.
 import { direLesChemins } from './chemins-dits'
+import { annexes, SANS_ANNEXES } from './annexes'
 import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, CircleGeometry, Color, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Raycaster, SphereGeometry, TorusGeometry, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -37,6 +38,7 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import { Camera } from './camera'
 import { ajouter, lire as lireDecor, placer } from './decor'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import { Echo, clochette, tinter } from './echo'
 import { monterEntree, monterGalerie } from './grottes-monde'
 import { CHEMINS, cheminCorde, hauteur, le_long, surParoi } from './grottes-relief'
@@ -44,6 +46,9 @@ import { Lecture, ecrire, type Style } from './lire'
 import { farcesOuvertes, jouerSon, pourLeRobot } from './farces'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage } from './personnage'
+import { ECHO_NOM, PROPOSER as SON_ECHO } from './echo-farceur.textes'
+import { jeuDemande, jouerAPart } from './jeux-a-part'
+import { peutProposer, proposer } from './proposer'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { DELAIS, relancer } from './relance'
 import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
@@ -116,9 +121,11 @@ function partieAuxGrottes(): Etat {
   return e
 }
 let etat: Etat = partieAuxGrottes()
+/** La partie telle que la page la fabrique : ce qui change ensuite, c'est l'enfant (src/souvenirs.ts). */
+const DEPART = etat
 const journal: string[] = []
 function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
-const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
+const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id === 'echo' ? 'L’écho' : id)
 const propose = (m: string) => listActions(H, etat, ctx).some((a) => a.type === 'jouer' && a.moment === m)
 const peutAller = (v: string) => listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === v)
 
@@ -217,7 +224,7 @@ function leLong(ch: keyof typeof CHEMINS, u0: number, u1: number, d = 0, n = 24)
   return Array.from({ length: n + 1 }, (_, k) => { const a = le_long(CHEMINS[ch], u0 + ((u1 - u0) * k) / n); return a.p.clone().addScaledVector(a.droite, d) })
 }
 
-const REGLAGES: Record<string, { pitch: number; rate: number }> = { plume: { pitch: 1.1, rate: 1 }, [MAMIE]: { pitch: 0.8, rate: 0.85 } }
+const REGLAGES: Record<string, { pitch: number; rate: number }> = { plume: { pitch: 1.1, rate: 1 }, [MAMIE]: { pitch: 0.8, rate: 0.85 }, echo: { pitch: 1.25, rate: 0.8 } }
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => peutSeDire(H, t, ens), rythme: (qui) => gens.get(qui)?.b.fiche.parole?.rythme ?? 1 })
 function bulle(qui: string | null, texte = ''): void {
   $('#bulle').hidden = !qui
@@ -878,6 +885,8 @@ async function laGalerie(): Promise<void> {
   suivre = true
   cadrerSuivi(1)
   await fondu(0)
+  // L'écho apprivoisé (jeu annexe 9) dit le nom de Plume à chaque passage.
+  if (annexes.trace('echo', (t): t is true => t === true) && !SANS_ANNEXES) await dire('echo', ECHO_NOM.texte)
   if (propose('la-galerie')) jouer('la-galerie')
   await derouler()
   // Le carrefour : on touche une plaque ; le moteur juge.
@@ -903,6 +912,8 @@ async function laGalerie(): Promise<void> {
   // Mamie dit au revoir et retourne dans le noir ; Plume sort à la lisière.
   tourner(mamie, plume.racine.position)
   tourner(plume, mamie.racine.position)
+  // Avant de se quitter, l'écho farceur (jeu annexe 9) : si l'on veut.
+  if (peutProposer('echo') && await proposer({ jeu: 'echo', qui: MAMIE, repliques: SON_ECHO.map((r) => r.texte), dire: (qui, texte) => dire(qui, texte), taire: () => voix.couper() })) await jouerAPart('echo', dire)
   await dire(MAMIE, PROPOSE.revoir, 'saluer')
   const retour = sautiller(mamie, leLong('sortie', 0.88, 0.7, -0.2, 6), 0.3)
   await sautiller(plume, leLong('sortie', 0.86, 1, 0, 6), 0.3)
@@ -914,7 +925,10 @@ async function finir(): Promise<void> {
   await fondu(1)
   noter(`fin : ${etat.lieu}, corde ${etat.faits['galerie.corde-guide']}, avec ${etat.avec ?? 'personne'}`)
   // Par la lisière, la rive est ; par le sentier, retour au pont (jouer.html garde où l'on en était là-bas).
-  if (ENCHAINE) return signalerFin(etat.lieu === 'foret.lisiere' ? { berenice: '1' } : { vers: 'riviere' })
+  if (ENCHAINE) {
+    souvenirs.retenir(H, DEPART, etat, etat.lieu === 'foret.lisiere' ? 'grottes' : undefined)
+    return signalerFin(etat.lieu === 'foret.lisiere' ? { berenice: '1' } : { vers: 'riviere' })
+  }
   $('#fin p').textContent = etat.lieu === 'foret.lisiere' ? 'Plume est sortie des grottes, à la lisière de la forêt !' : 'Plume redescend vers la rivière.'
   $('#fin').hidden = false
 }
@@ -939,6 +953,7 @@ async function directALEcho(): Promise<void> {
 const chemins = (relance = false) => direLesChemins({ lieu: ici, ouverts: () => (pret ? nav.ouverts.map((t) => t.vers) : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(qui, texte) }, relance)
 async function partie(): Promise<void> {
   ambiance('grottes.entree')
+  if (jeuDemande('echo')) await jouerAPart('echo', dire)
   if (params.has('echo') || params.has('brasero') || params.has('carrefour') || CRISTAUX_DIRECT) return directALEcho()
   plume.racine.position.copy(auSol(4.6, 8.4))
   cam.poser(VUES.arrivee)
@@ -1015,6 +1030,14 @@ $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
 const versCamera = new Raycaster()
 const PAROIS = galerie.groupe.children.filter((o) => ((o as Mesh).material as MeshStandardMaterial | undefined)?.vertexColors)
+/** La paroi n'est jamais entre Plume (en `p`) et la caméra : `o` se rapproche d'elle s'il le faut. */
+function devantLaParoi(o: Vector3, p: Vector3): void {
+  const de = p.clone().setY(p.y + 1.05), vers = o.clone().sub(de), l = vers.length()
+  versCamera.set(de, vers.normalize())
+  versCamera.far = l + 0.3
+  const h = versCamera.intersectObjects(PAROIS, false)[0]
+  if (h) o.copy(de).addScaledVector(vers, Math.min(l, Math.max(0.9, h.distance - 0.3)))
+}
 /** La caméra de la galerie : derrière Plume, un peu au-dessus, le regard devant elle. */
 function cadrerSuivi(k: number): void {
   const p = plume.racine.position, l = plume.racine.rotation.y
@@ -1022,17 +1045,12 @@ function cadrerSuivi(k: number): void {
   const d = sensCam ? sensCam.clone().setY(0).normalize() : new Vector3(Math.sin(l), 0, Math.cos(l))
   penche += ((sensCam && halte >= 0 ? HALTES[halte].cote * 0.38 : 0) - penche) * k
   const o = p.clone().addScaledVector(d, -2.1).add(new Vector3(-d.z, 0, d.x).multiplyScalar(penche)).setY(p.y + (sensCam ? 1.6 : 1.45))
-  if (sensCam) {
-    // la paroi n'est jamais entre Plume et la caméra : elle se rapproche s'il le faut
-    const de = p.clone().setY(p.y + 1.05), vers = o.clone().sub(de), l0 = vers.length()
-    versCamera.set(de, vers.normalize())
-    versCamera.far = l0 + 0.3
-    const h = versCamera.intersectObjects(PAROIS, false)[0]
-    if (h) o.copy(de).addScaledVector(vers, Math.max(0.9, h.distance - 0.3))
-  }
+  devantLaParoi(o, p)
   const c = p.clone().addScaledVector(d, 2.2).setY(p.y + (sensCam ? 0.55 : 0.6))
   const v = cam.vue()
   const a = new Vector3().fromArray(v).lerp(o, k), b = new Vector3().fromArray(v, 3).lerp(c, k)
+  // la galerie de la sortie tourne : en retard sur Plume, la caméra couperait le virage à travers la roche
+  if (!sensCam) devantLaParoi(a, p)
   R.cadrer([a.x, a.y, a.z, b.x, b.y, b.z])
 }
 // Ce qu'on entend ici (src/ambiance-lieux.ts).

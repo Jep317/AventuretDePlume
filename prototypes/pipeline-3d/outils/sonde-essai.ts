@@ -1,8 +1,9 @@
 // L'essai de la géométrie de la sonde des traversées (src/sonde.ts), sans navigateur : npx tsx outils/sonde-essai.ts
 // Sort avec le code 1 si une réponse est fausse.
-import { BoxGeometry, CylinderGeometry, PlaneGeometry, Vector3 } from 'three'
+import { BoxGeometry, CylinderGeometry, Matrix4, PlaneGeometry, Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { morceaux, profondeur } from '../src/sonde'
+import { epaisseur, transpercer } from '../src/solides'
 import { dansEllipsoide, vide } from '../src/ecart'
 import { contourner } from '../src/navigation'
 import { Mesh } from 'three'
@@ -38,6 +39,12 @@ vu('but gardé', ch[ch.length - 1].distanceTo(new Vector3(2, 0, 0.1)), 0)
 const plat = new Mesh(new BoxGeometry(3, 0.05, 3))
 plat.updateMatrixWorld(true)
 vu('un plancher (sous 8 cm) ne dévie rien', contourner([new Vector3(-1, 0, 0), new Vector3(1, 0, 0)], [{ mesh: plat, morceaux: morceaux(plat.geometry) }]).every((p) => Math.abs(p.z) < 1e-6) ? 1 : 0, 1)
+// Une planche de 2 cm : un bras (une ligne de points tous les 3 cm, un seul os) qui la traverse, ou qui s'y pose.
+const planche = morceaux(new BoxGeometry(1, 0.02, 0.2))
+vu('l\'épaisseur d\'une planche de 2 cm', epaisseur(planche[0]), 0.0178, 0.001)
+const bras = (haut: number) => { const W = new Float32Array(30), ar = new Uint32Array(18); for (let i = 0; i < 10; i++) { W[3 * i] = 0.1; W[3 * i + 1] = haut - 0.03 * i; if (i) ar.set([i - 1, i], 2 * i - 2) } return transpercer(planche, W, ar, new Uint16Array(10), new Matrix4(), 1)?.d ?? 0 }
+vu('un bras au travers de la planche', bras(0.145) >= 0.03 ? 1 : 0, 1)
+vu('un bras posé dessus, 5 mm dedans', bras(0.275), 0)
 // L'écart entre deux personnages (src/ecart.ts).
 vu('au cœur du ventre : le plus petit rayon', dansEllipsoide(new Vector3(), [0.24, 0.2, 0.22]), 0.2)
 vu('4 cm sous le flanc', dansEllipsoide(new Vector3(0.2, 0, 0), [0.24, 0.24, 0.24]), 0.04)

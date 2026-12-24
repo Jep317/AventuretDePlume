@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sous la poste : le tunnel et le terrier</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, chapitre du mystère, décor : le tunnel de Mamie Bérénice sous la poste (marches de terre, planche, étais, racines, corde-guide tachée de violet) et son terrier rond (table, grandes feuilles, plume d'oie, encre de mûre, bocaux, fauteuil, châle violet, vieille lanterne et clochette des gardiens, portraits de Basile et Olga, porte des grottes).">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe" id="lieux"><button data-lieu="tunnel">Tunnel</button><button data-lieu="terrier">Terrier</button></span>
+      <span class="groupe" id="vues"></span>
+      <span class="groupe" id="etats"></span>
+      <span class="groupe"><button data-voir="plume">Plume</button><button data-voir="berenice">Mamie</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/souterrain.ts"></script>
+  </body>
+</html>

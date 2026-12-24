@@ -1,1 +1,0 @@
-const t=new URL("attente-poste-dehors-BOT0fzlh.webp",import.meta.url).href,e=new URL("attente-poste-dehors-Ktld3nWU.webp",import.meta.url).href,n=new URL("attente-ponton-DWtiawW6.webp",import.meta.url).href,o=new URL("attente-ponton-CKsc5MbU.webp",import.meta.url).href;export{e as a,n as p,o as s,t as v};

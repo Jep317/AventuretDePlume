@@ -28,7 +28,7 @@ fs.mkdirSync(dossier, { recursive: true })
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
   await require('./heros.cjs').choisir(p)
-  await p.goto(require('./heros.cjs').adresse('grottes-jeu', path.join(__dirname, '../dist-grottes-jeu/grottes-jeu.html')) + '#vite=' + val('--vite', '6') + '&muet&version=' + val('--version', 'P1'), { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
+  await p.goto(require('./heros.cjs').adresse('grottes-jeu', path.join(__dirname, '../dist-grottes-jeu/grottes-jeu.html')) + '#vite=' + val('--vite', '6') + '&muet&sans-annexes&version=' + val('--version', 'P1'), { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.grottes.etat())

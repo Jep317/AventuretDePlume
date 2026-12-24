@@ -14,13 +14,17 @@ export interface Defi {
   essai: string
   /** La case de histoire.ts où tout se relit. */
   tableau: string
+  /** Ses textes (src/<module>.textes.ts), quand le tableau réunit plusieurs jeux : ses voix manquantes se comptent là. */
+  module?: string
   /** Une seule mascotte peut le jouer. */
   heros?: string
 }
 export interface Groupe { titre: string; si?: string; l: Defi[] }
 
 const D = (id: string, fait: string, tableau: string): Defi => ({ titre: DEPARTS[id].titre, fait, essai: `depart=${id}&sans-annexes`, tableau })
-const J = (annexe: string, titre: string, fait: string, tableau: string, ou = 'tournee', plus = ''): Defi => ({ titre, fait, essai: `tableau=${ou}&seulement&annexe=${annexe}${plus}&annexes=neuf&jeu`, tableau })
+/** Les jeux dont le fichier de textes ne porte pas leur nom. */
+const TEXTES: Record<string, string> = { boulangerie: 'gouter', gazette: 'reporter', 'album-capitaine': 'photos-capitaine', echo: 'echo-farceur', 'panneaux-observatoire': 'panneaux' }
+const J = (annexe: string, titre: string, fait: string, tableau: string, ou = 'tournee', plus = ''): Defi => ({ titre, fait, essai: `tableau=${ou}&seulement&annexe=${annexe}${plus}&annexes=neuf&jeu`, tableau, module: TEXTES[annexe] ?? annexe })
 const E = (essai: string, titre: string, fait: string, tableau: string): Defi => ({ titre, fait, essai, tableau })
 const P = (heros: string, essai: string, titre: string, fait: string): Defi => ({ titre: `${MASCOTTES[heros]} : ${titre}`, fait, essai: `${essai}&jeu&annexes=neuf`, tableau: `p-${heros}`, heros })
 
@@ -60,6 +64,17 @@ const HISTOIRE: Groupe[] = [
     D('observatoire', 'Lire le mot de la porte, réveiller le professeur le soir et lui donner sa lettre.', 'observatoire'),
     D('luge', 'Regarder au télescope, puis descendre en évitant les bosses.', 'retour'),
     D('indices', 'Ranger tous les indices : qui, comment, pourquoi.', 'enquete'),
+    D('poeme-de-pepin', 'Poser le poème devant le tronc, puis choisir : sans nom, ou signé avec Pépin.', 'foret'),
+  ] },
+  { titre: 'Les lettres violettes et l’horloge', l: [
+    E('tableau=guet', 'La nuit de guet', 'Choisir une cachette, éteindre la lampe et lire la troisième lettre.', 'guet'),
+    E('tableau=horloge', 'Quelle heure est-il ?', 'Comparer deux montres et régler l’heure vraie.', 'horloge-heure'),
+    E('tableau=horloge&depuis=roue', 'Trouver la roue', 'Lire la notice et trouver la roue à douze dents.', 'horloge-roue'),
+    E('tableau=horloge&depuis=tour', 'Remonter l’horloge', 'Faire les trois gestes de la notice dans l’ordre, puis mettre l’heure vraie.', 'horloge-sonne'),
+  ] },
+  { titre: 'La fête de la Grande Lanterne', l: [
+    E('tableau=preparatifs&voie=A', 'Préparer la fête', 'Écrire les cartons d’invitation, charger les caisses et choisir une lumière.', 'fete-poste'),
+    E('tableau=sentier-jeu', 'La montée au sommet', 'Lire la lettre de Mamie Bérénice et trouver le bon panneau, à trois carrefours.', 'montee'),
   ] },
 ]
 const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
@@ -74,12 +89,24 @@ const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('reves', 'Le rêve de Lucien', 'Écrire un mot qui devient un rêve.', 'j-jardin'),
   J('facades', 'Les couleurs de Lili', 'Lire les consignes et repeindre les façades.', 'j-couleurs'),
   J('souhaits', 'La boîte à souhaits', 'Lire les souhaits et choisir ce que le village construit.', 'j-couleurs', 'tournee', '&apres-tempete'),
+  J('marelle', 'La marelle de Lulu', 'Sauter sur les mots dans l’ordre de la phrase.', 'j-enfants'),
+  J('blagues', 'Barnabé doit rire', 'Lire trois fins et choisir celle qui fait rire.', 'j-enfants'),
+  J('lino-lit', 'Lino lit', 'Suivre la phrase et toucher le mot que Lino a mal lu.', 'j-lino', 'pont'),
+  J('gazette', 'La gazette de Margot', 'Regarder l’image et choisir le titre du journal.', 'j-gazette'),
+  J('album-capitaine', 'L’album du Capitaine', 'Lire trois légendes et coller la bonne sous la photo.', 'j-album'),
   J('pelotes', 'Les pelotes de Gisèle', 'Lire la commande et remplir le panier.', 'j-poste', 'montagne'),
+  J('chef-de-halte', 'Le chef de halte', 'Lire les billets, trouver les wagons, et régler l’heure du départ.', 'j-halte', 'rive-est'),
+  J('vide-grenier', 'Le vide-grenier d’Augustin', 'Écrire les étiquettes et rendre la monnaie.', 'j-grenier', 'pont'),
+  J('heure-du-bain', 'L’heure du bain de Perle', 'Lire l’heure de la mer et régler la pancarte.', 'j-bain', 'bateau'),
+  J('echo', 'L’écho farceur', 'Lire la phrase de l’écho et trouver le mot qu’il a changé.', 'j-echo', 'grottes-jeu'),
+  J('copeau', 'Que dit Copeau ?', 'Lire trois phrases et choisir ce que veut dire son « Hm ».', 'j-copeau', 'pont'),
+  J('bouteilles', 'Les bouteilles à la mer', 'Remettre en ordre les morceaux d’une vieille lettre.', 'j-bouteilles'),
+  J('siestes', 'Les siestes du chat', 'Lire le carnet du chat et trouver où il dort, dans toute l’île.', 'j-siestes'),
   J('panneaux', 'Les pancartes de Chevrette, à l’alpage', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('panneaux-observatoire', 'Les pancartes de Chevrette, à l’observatoire', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('etoiles', 'Les étoiles d’Anatole', 'Relier les lettres du ciel pour écrire un mot.', 'j-lahaut', 'montagne'),
   J('machine', 'La machine à inventions', 'Écrire une phrase avec trois rouleaux, puis lire les commandes du village.', 'j-lahaut', 'montagne'),
-  J('chanson', 'La chanson de Pépin (s’ouvrira après le mystère)', 'Choisir les mots qui riment pour finir la chanson.', 'j-lahaut', 'montagne'),
+  J('chanson', 'La chanson de Pépin (dès qu’on l’a rencontré)', 'Choisir les mots qui riment pour finir la chanson.', 'j-lahaut', 'montagne'),
 ] }
 const PASSAGES: Groupe = { titre: 'Les passages secrets', si: 'chacun se joue avec sa mascotte', l: [
   P('pistache', 'tableau=grottes-jeu&seulement&brasero', 'le brasero', 'Allumer le brasero et lire la salle peinte.'),

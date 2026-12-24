@@ -42,6 +42,7 @@ import { apresLaTempete, reconcilier } from './apres-tempete'
 import { separerArbres } from './arbres'
 import { ajouter, animer, lire as lireDecor, placer, type Pose } from './decor'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import { plaque } from './etiquette'
 import { monterHutte } from './hutte-monde'
@@ -64,6 +65,8 @@ import { DosDeFirmin, DUREE as DUREE_DOS, PLONGEON, type Bord } from './dos-firm
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
+import { boutonCarnet, JEU as SIESTES, LeChat, LIRE_LE_CARNET, ouvrirLeCarnet, TOUCHER as CHAT_QUI_DORT, trouverLeChat } from './siestes'
+import { boutonDuJeu, jeuDemande, jouerAPart } from './jeux-a-part'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { ARelire } from './a-relire'
 import { DELAIS, relancer, type Relance } from './relance'
@@ -77,6 +80,8 @@ import type { Coin } from './passage-coin'
 import { leGrosRocher, rocherPousse, type PageRocher } from './passage-rocher'
 import { aLeSouvenir } from './passages'
 import { annexes, SANS_ANNEXES } from './annexes'
+import { JEU as LINO_LIT, jouerLinoLit } from './lino-lit'
+import { peutProposer, respirer } from './proposer'
 import { panneauOuvert } from './panneau'
 import { EAU, hauteur, niveau, SENTIER_GROTTES } from './riviere-relief'
 import { garderAuDessus } from './relief'
@@ -142,8 +147,10 @@ if (APRES_TEMPETE) etat = apresLaTempete(AVENTURE, ctx, etat, params.get('apres-
 // `#firmin` (essai, robot) : les deux voisins sont déjà réconciliés (la passe, par le moteur) ; on ouvre sur le carrefour.
 // `#rocher` : la même partie, tout de suite devant le gros rocher (le passage de Gribouille).
 // `#chantier` ou `#chantier=2` : d'accord, mais rien (ou seulement tant de morceaux) n'est encore construit.
-const ESSAI_FIRMIN = params.has('firmin') || params.has('rocher') || params.has('chantier')
+const ESSAI_FIRMIN = params.get('annexe') === 'lino-lit' || params.has('firmin') || params.has('rocher') || params.has('chantier')
 if (ESSAI_FIRMIN) etat = reconcilier(H, ctx, apresLaTempete(AVENTURE, ctx, etat, true, PONT_TROIS_VOIES.MORCEAUX), params.has('chantier') ? Number(params.get('chantier')) || 0 : undefined)
+/** La partie telle que la page la fabrique : ce qui change ensuite, c'est l'enfant (src/souvenirs.ts). */
+const DEPART = etat
 const journal: string[] = []
 function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
 const NOMS_PERSOS: Record<string, string> = { plume: 'Plume', leo: 'Léo', lola: 'Lola', lili: 'Lili', lino: 'Lino', lulu: 'Lulu', brindille: 'Brindille', copeau: 'Copeau' }
@@ -343,7 +350,7 @@ const LIEUX: Record<Cle, Lieu> = {
     // en aval (la berge aux saules, lot JC), la grève descend plus bas que la rive : le sol suit le terrain ; au bout du
     // passage, la pente (revu 21/12)
     sol: (x, z) => (Math.abs(x) < 5.6 && z > 0.36 && z < 1.36 ? PASSE_Y : z > 6 ? Math.max(niveau(z), hauteur(x, z)) : Math.max(0, hauteur(x, z), marche(x, z))),
-    masque: new Masque(), objet: (nom) => (nom === 'rocher' ? rocher.objet : objetRive(nom)),
+    masque: new Masque(), objet: (nom) => (nom === 'rocher' ? rocher.objet : leChat.objet(nom) ?? objetRive(nom)),
   },
   'riviere.hutte': {
     groupe: HU.groupe, ciel: [22, 85, 140], soleil: [-7, 10, 6], ombre: 10, sol: HU.sol, masque: new Masque(),
@@ -1484,7 +1491,7 @@ async function nuitDeTempete(): Promise<void> {
   noter(`(soir) tempête annoncée ; Plume rentre à la poste (${etat.lieu})`)
   await fondu(1)
   await intertitre('Le soir, le vent se lève : une tempête arrive !')
-  if (ENCHAINE) return signalerFin()
+  if (ENCHAINE) { souvenirs.retenir(H, DEPART, etat); return signalerFin() }
   $('#fin p').textContent = 'Une tempête arrive ! Plume rentre à la poste.'
   $('#fin').hidden = false
   await new Promise<void>(() => {})
@@ -2481,6 +2488,16 @@ async function auBoutDuPont(): Promise<string> {
 const HUTTE_EST: [number, number] = [4.0, -2.55]
 const CHEMIN_DE_BERGE: [number, number] = [5.0, -2.7]
 let tourDePiste = 0
+// ─── Le chat qui dort (jeu annexe 21, src/siestes.ts) ───
+const leChat = new LeChat(R)
+const hoteSiestes = {
+  dire: Object.assign((qui: string, texte: string) => dire(qui, texte), { couper: () => voix.couper() }),
+  taire: () => voix.couper(),
+  lireEnsemble: (texte: string) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) },
+  noter,
+  approcher: () => cam.aller(leChat.vue(R.camera.position), 1.1, { brute: true }),
+}
+boutonCarnet(() => touche?.({ vers: LIRE_LE_CARNET }))
 async function carrefour(): Promise<string> {
   // (La marque s'efface à chaque passage : gardée, elle faisait traverser Plume plus tard, sur le pont cassé.)
   const auBout = aLEst
@@ -2490,6 +2507,7 @@ async function carrefour(): Promise<string> {
     if (v === 'chemin:est' || v === 'dos:firmin') return v
   }
   await revenirAuPont(auBout && ici === 'riviere.hutte' ? ['Plume repasse sur le barrage des castors.'] : [])
+  if (linoPropose()) await linoLit()
   if (rocherAPresenter()) await auRocher(true)
   const t: Touchable[] = []
   // Arrivée revue (21/12) : Augustin, Firmin ou le tas de poutres = s'approcher de la dispute (la première fois), puis
@@ -2513,15 +2531,19 @@ async function carrefour(): Promise<string> {
   }
   if (grottesAVoir()) t.push({ vers: 'aller:grottes.entree', objets: ['chemin-grottes', 'panneau-grottes'] })
   if (!propose('la-dispute')) t.push({ vers: 'passage:rocher', objets: ['rocher#tout'] })
+  if (linoLa()) t.push({ vers: `annexe:${LINO_LIT}`, objets: ['perso:lino'], devant: true })
   const est = estOuvert()
   if (est) t.push({ vers: 'chemin:est', objets: ['chemin-est'] })
   const porte = est && firminPorte()
   if (porte) { t.push({ vers: 'dos:firmin', objets: ['perso:firmin'], repere: true }); void firminAuBord('ouest', 3) }
+  await leChat.installer(LIEUX['riviere.rive-ouest'].groupe, 'riviere.rive-ouest', LIEUX['riviere.rive-ouest'].sol)
+  if (leChat.la) t.push(CHAT_QUI_DORT)
   // Avant la dispute, la vue des deux appels (Plume, les poutres au loin, la lucarne) ; ensuite, le carrefour.
   void voir(porte ? 'carrefour-dos' : est ? 'carrefour-est' : propose('la-dispute') ? 'appels' : 'carrefour', 1.6)
   noter(`le carrefour : ${t.map((x) => x.vers).join(', ')}`)
   // Le guidage : chemin de l'est ouvert, le but redit et un bouton ; sinon, qui aider, puis la piste qui reste.
-  const train = trainPossible() ? [{ id: 'train', texte: BOUTON_TRAIN }] : []
+  // Le petit train, le vide-grenier d'Augustin et les « Hm. » de Copeau (jeux annexes 16 et 22) une fois qu'il sait qui l'aide.
+  const train = [...(trainPossible() ? [{ id: 'train', texte: BOUTON_TRAIN }] : []), ...boutonDuJeu('vide-grenier', !propose('la-dispute') && voie() !== 'aucune'), ...boutonDuJeu('copeau', !propose('la-dispute') && voie() !== 'aucune')]
   const direChemins = () => (propose('la-dispute') ? Promise.resolve() : chemins(true))
   // Ses choix de chemins, dits dès qu'elle a la main (d'abord la dispute : avant elle, il n'y a qu'un but).
   if (!propose('la-dispute')) setTimeout(() => void chemins(), 0)
@@ -2585,6 +2607,30 @@ async function auRocher(appeler: boolean): Promise<void> {
   rocherVu = true
   annexes.voir('passage.rocher')
   await leGrosRocher(pageRocher, VERSION === 'P5', appeler)
+}
+// ─── Lino lit (jeu annexe 8, lot JA7) : au bout du pont, dès que la dispute est entendue ─────────────────────────────
+const VERS_LINO_LIT = params.get('annexe') === LINO_LIT
+let linoVu = false
+/** Lino se touche pour qu'il lise ; il ne le demande de lui-même qu'une fois, quand une voie est finie. */
+const linoLa = () => !propose('la-dispute') && ici === 'riviere.rive-ouest' && B('lino').racine.visible
+const linoPropose = () => !linoVu && linoLa() && (VERS_LINO_LIT || (estOuvert() && peutProposer(LINO_LIT)))
+async function linoLit(): Promise<void> {
+  linoVu = true
+  const lino = B('lino'), l0 = lacets.get(lino) ?? lino.racine.rotation.y, p = lino.racine.position
+  const fait = await jouerLinoLit({
+    dire: Object.assign((qui: string, texte: string) => dire(qui, texte), { couper: () => voix.couper() }),
+    taire: () => voix.couper(),
+    approcher: async () => {
+      void cam.aller([p.x - 1.15, p.y + 0.85, p.z + 2.3, p.x - 0.35, p.y + 0.3, p.z, 40], 1.4 / VITE, { brute: true })
+      await sautiller(plume, [auSol(p.x - 1.3, p.z + 0.1)], 0.4)
+      tourner(plume, p)
+      tourner(lino, plume.racine.position)
+    },
+    fete: () => void gens.get('lino')!.vie.jouer('joie'),
+  })
+  respirer()
+  lacets.set(lino, l0)
+  noter(fait ? 'Lino a lu son histoire' : 'Lino lit : une autre fois')
 }
 const lola = B('lola')
 let avantRocher: { plume: Vector3; lacet: number; lola: Vector3; lacetLola: number; visible: boolean; vue: number[] } | null = null
@@ -2659,7 +2705,7 @@ const pageRocher: PageRocher = {
 async function partirVers(vers: 'grottes' | 'bateau', texte: string): Promise<void> {
   noter(`(fin) ${texte}`)
   await fondu(1)
-  if (ENCHAINE) return signalerFin({ vers, ...pourLaSuite() })
+  if (ENCHAINE) { souvenirs.retenir(H, DEPART, etat); return signalerFin({ vers, ...pourLaSuite() }) }
   $('#fin p').textContent = texte
   $('#fin').hidden = false
 }
@@ -2673,8 +2719,13 @@ async function rive(): Promise<void> {
     const v = await carrefour()
     if (v === 'chemin:est') return finir()
     if (v === 'train') { if (await auTrain()) return finir(true); continue }
+    if (v === 'annexe:vide-grenier') { await jouerAPart('vide-grenier', dire); continue }
+    if (v === LIRE_LE_CARNET) { await ouvrirLeCarnet(hoteSiestes); continue }
+    if (v === `annexe:${SIESTES}`) { await trouverLeChat('riviere.rive-ouest', hoteSiestes); continue }
+    if (v === 'annexe:copeau') { await jouerAPart('copeau', dire); continue }
     if (v === 'dos:firmin') await surLeDosDeFirmin()
     else if (v === 'passage:rocher') await auRocher(false)
+    else if (v === `annexe:${LINO_LIT}`) await linoLit()
     else if (v === 'jouer:la-dispute') {
       jouer('la-dispute')
       await derouler()
@@ -2891,6 +2942,7 @@ async function reprendre(plus: Record<string, unknown>): Promise<void> {
   return rive()
 }
 async function partie(reprise: Point | null): Promise<void> {
+  for (const id of ['vide-grenier', 'copeau'] as const) if (jeuDemande(id)) await jouerAPart(id, dire)
   const repris = relireEtat(H, reprise)
   if (repris) { etat = repris; return reprendre(reprise!.plus) }
   if (APRES_TEMPETE) return apresLaNuit()
@@ -2957,7 +3009,7 @@ async function finir(enTrain = false): Promise<void> {
   const fini = enTrain ? 'Le petit train a passé la rivière !' : etat.faits.radeau === 'au-ponton' && etat.faits['pont.etat'] !== 'repare' && !etat.faits.passerelle ? 'Le radeau des écureuils a traversé !'
     : etat.faits['voisins.reconcilies'] ? 'Augustin et Firmin sont réconciliés !'
     : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'Le barrage des castors tient bon !'
-  if (ENCHAINE) { await fondu(1); return signalerFin({ vers: 'rive-est', arrivee, ...pourLaSuite(), ...(enTrain ? { train: '1' } : {}) }) }
+  if (ENCHAINE) { await fondu(1); souvenirs.retenir(H, DEPART, etat, arrivee); return signalerFin({ vers: 'rive-est', arrivee, ...pourLaSuite(), ...(enTrain ? { train: '1' } : {}) }) }
   $('#fin p').textContent = fini
   $('#fin').hidden = false
 }
@@ -3053,6 +3105,7 @@ const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parl
 function image(dt: number): void {
   son.image(dt)
   horloge += dt
+  leChat.image(horloge)
   // Le plan lu au milieu d'un geste : ce qui bougeait attend.
   const gel = relecture
   if (gel) for (const a of attentes) a.fin += dt
@@ -3183,6 +3236,7 @@ void partie(await departDonne())
 // Pour le robot (outils/jouer-pont.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { pont: unknown } }
 window.pont = {
+  chat: () => leChat.groupe.getWorldPosition(new Vector3()).toArray(),
   etat: () => ({
     papier: papier.visible,
     ici, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit button')).map((b) => b.dataset.choix), posees: [...posees], pont: etat.faits['pont.etat'], planches: etat.faits['pont.planches'],

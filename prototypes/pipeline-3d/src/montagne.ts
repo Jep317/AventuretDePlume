@@ -16,7 +16,10 @@
 // boutons écrits. Les répliques, défis et récits viennent des fiches (PROPOSÉS, à relire par Jérémie).
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
 // nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot),
+// #pepin (chapitre du mystère, lot JE5 : la flûte dans le tronc, le poème posé devant, Pépin, les deux boutons ; un état du
+// moteur donné au point de reprise et déjà dans l'enquête fait pareil, sans l'adresse),
 // #annexe=etoiles|panneaux|panneaux-observatoire|pelotes|machine|chanson (un jeu annexe tout de suite), #ravin, #piste (les passages de Caramel et de Roussette), #sans-annexes (aucun habitant ne propose de jeu).
+import { ECRITURE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
 import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
@@ -47,11 +50,14 @@ import { finDeJournee as recompenser } from './fin-journee'
 import { A_SUIVRE } from './fin-journee.textes'
 import { TABLEAU } from '../../../src/adventure/histoire/montagne'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { partieDeLaHaut, proposes, type Nuit } from './montagne-partie'
-import { ctx, H, type VoieNuit } from './nuit-partie'
+import { aller as menerA, versPepin } from './mystere-partie'
+import { BUTS_MYSTERE } from '../../../src/adventure/histoire/mystere'
+import { ctx, H, voieDeLaNuit } from './nuit-partie'
 import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHaut, lePassage, PASSAGES_FORET, passageAPresenter, registre, remarquerIci, souffle } from './montagne-annexes'
 import { respirer } from './proposer'
 import { Cadres, quand, type Scene } from './pilote'
@@ -80,10 +86,12 @@ const params = new URLSearchParams(location.hash.slice(1))
 const VITE = params.has('vite')
 const MAISON = params.get('maison') ?? 'index.html'
 const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
+/** L'adresse d'abord, puis le souvenir de la partie (src/souvenirs.ts). */
+const laNuit = (lieu: 'alpage' | 'observatoire') => ((params.get(lieu) ?? (ENCHAINE ? souvenirs.bilan(lieu) : null)) === 'abime' ? 'abime' : 'protege')
 const NUIT: Nuit = {
-  voie: (['A', 'B', 'passe', 'aucune'] as const).find((v) => v === params.get('voie')) ?? ('A' as VoieNuit),
-  alpage: params.get('alpage') === 'abime' ? 'abime' : 'protege',
-  observatoire: params.get('observatoire') === 'abime' ? 'abime' : 'protege',
+  voie: voieDeLaNuit(params.get('voie'), ENCHAINE ? souvenirs.voie() : null),
+  alpage: laNuit('alpage'),
+  observatoire: laNuit('observatoire'),
   pomme: params.get('pomme') !== '0',
 }
 for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
@@ -94,7 +102,15 @@ for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as 
 const ix = indexOf(H)
 
 // ─── Le moteur : la partie au matin d'après la tempête, juste avant la halte ───────────────────────────────
-const D = partieDeLaHaut(NUIT)
+const PEPIN = params.has('pepin')
+/** Le chapitre de Pépin : les vrais choix de l'enfant reposés sur la partie, sauf ceux qu'il va faire ici. */
+function partieDeLEnquete(): ReturnType<typeof versPepin> {
+  const v = versPepin(NUIT)
+  if (!ENCHAINE) return v
+  const e = souvenirs.reposer(H, v.etat)
+  return { ...v, etat: { ...e, faits: { ...e.faits, 'pepin.rencontre': false, 'pepin.poeme': 'aucun' } } }
+}
+const D = PEPIN ? partieDeLEnquete() : partieDeLaHaut(NUIT)
 let etat: Etat = D.etat
 const journal: string[] = []
 const noter = (s: string) => { journal.push(s); $('#journal').textContent = journal.slice(-14).join('\n') }
@@ -103,6 +119,10 @@ const actions = () => listActions(H, etat, ctx)
 const propose = (m: string) => actions().some((a) => a.type === 'jouer' && a.moment === m)
 const allers = () => actions().flatMap((a) => (a.type === 'aller' ? [a.vers] : []))
 const joue = (m: string) => (etat.joues[m] ?? 0) > 0
+/** L'enquête des lettres violettes est commencée : on ne revient ici que pour Pépin. */
+const enEnquete = () => joue('trois-pistes')
+/** Pépin attend le poème, ou qu'on choisisse : rien d'autre ne se propose. */
+const pepinAttend = () => enEnquete() && (propose('poser-le-poeme') || propose('poeme-de-pepin'))
 const soirVenu = () => etat.moment === 'soir'
 function jouer(m: string): void {
   const a = actions().find((x) => x.type === 'jouer' && x.moment === m)
@@ -124,7 +144,8 @@ const bilan = (p: string) => String(etat.faits[`tempete.bilan.${p}`] ?? 'protege
 /** Ce que la page d'un lieu doit montrer, d'après le moteur. */
 function reglage(lieu: string): Record<string, unknown> {
   const moment = soirVenu() ? 'soir' : 'jour'
-  if (lieu === 'foret.murmures') return { moment, voie: NUIT.voie, poeme: texteDe('poeme-bleu'), poemeRamasse: joue('poeme-bleu'), balancoireConnue: etat.faits['balancoire.connue'] === true }
+  if (lieu === 'foret.murmures') return { moment, voie: NUIT.voie, poeme: texteDe('poeme-bleu'), poemeRamasse: joue('poeme-bleu'), balancoireConnue: etat.faits['balancoire.connue'] === true,
+    ...(enEnquete() && { pepin: propose('poeme-de-pepin') ? 'choix' : joue('poser-le-poeme') ? 'apres' : 'attend', poemeSigne: texteDe('poeme-signe') }) }
   if (lieu === 'montagne.alpage') return { moment, bilan: bilan('alpage'), chevrette: etat.faits.chevrette }
   if (lieu === 'montagne.observatoire') return { moment, bilan: bilan('observatoire'), motPorte: texteDe('mot-de-la-porte'), reveille: joue('reveiller-anatole') }
   if (lieu === 'village.poste') return { papiers: auTableau() }
@@ -133,7 +154,7 @@ function reglage(lieu: string): Record<string, unknown> {
 /** Au tableau d'enquête, le soir : chaque papier de la page, l'indice du moteur, ce qui y est écrit (les fiches). La lettre
  *  violette du matin y est déjà ; Plume rapporte le reste. */
 const PAPIERS: { id: string; indice: string; ecriture: 'attachee' | 'imprimerie'; texte: () => string }[] = [
-  { id: 'lettre_violette_2', indice: 'indice.porte-fermee', ecriture: 'attachee', texte: () => texteDe('lettre-violette-2') },
+  { id: 'lettre_violette_2', indice: 'indice.porte-fermee', ecriture: ECRITURE_DE_BERENICE, texte: () => texteDe('lettre-violette-2') },
   { id: 'poeme', indice: 'indice.poeme-bleu', ecriture: 'imprimerie', texte: () => texteDe('poeme-bleu') },
   { id: 'mot', indice: 'indice.lettres-attachees', ecriture: 'attachee', texte: () => texteDe('mot-de-gisele') },
   // « ce qu'a dit Anatole : Bérénice ne voit plus les étoiles » : la carte garde ce qu'il a dit.
@@ -245,7 +266,7 @@ async function planer(): Promise<void> {
 /** Un pas « temps » (ou ce que montre une issue) : le lieu le met en scène ; le récit s'écrit en petit, sans voix. */
 async function temps(montre: string): Promise<void> {
   noter(`(${montre})`)
-  if (montre.startsWith('une petite flûte')) void son.musique('flute-pepin', 0.5)
+  if (montre.startsWith('une petite flûte') || montre.startsWith('la flûte joue tout près')) void son.musique('flute-pepin', 0.5)
   if (montre.startsWith('une luge attend')) await versLaLuge()
   else if (pageCourante === LUGE && scene?.descendre) { attente = 'luge'; await scene.descendre(); attente = 'occupe'; return }
   if (montre.startsWith('Plume se laisse porter')) return planer()
@@ -268,7 +289,7 @@ async function temps(montre: string): Promise<void> {
 }
 /** `image` : ce qui se touche dans l'image et vaut un choix (rend l'id touché) ; le premier des deux gagne. */
 preterOuverture(() => !$('#choix').hidden)
-function choisir(options: { id: string; bouton: string }[], image?: () => Promise<string>, valent: Record<string, string> = {}): Promise<string> {
+function choisir(options: { id: string; bouton: string }[], image?: () => Promise<string>, valent: Record<string, string> = {}, enBas = !!image): Promise<string> {
   return new Promise((rendre) => {
     const la = scene
     const ok = (id: string) => { signalerAgi(); $('#choix').hidden = true; la?.designer?.([]); la?.surSurvol?.(null); direSurvol(null); if (image) scene?.cesser?.(); rendre(id) }
@@ -276,7 +297,7 @@ function choisir(options: { id: string; bouton: string }[], image?: () => Promis
     const boite = $('#choix')
     boite.innerHTML = ''
     // Quand l'image répond aussi, les boutons descendent et ne la voilent pas (Plume et le poteau étaient dessous).
-    boite.classList.toggle('en-bas', !!image)
+    boite.classList.toggle('en-bas', enBas)
     for (const o of options) {
       const b = document.createElement('button')
       b.textContent = o.bouton
@@ -292,7 +313,7 @@ function choisir(options: { id: string; bouton: string }[], image?: () => Promis
 }
 /** La sacoche : ce qu'on peut donner ici (les lettres de là-haut, la pomme de Lucie), quand le moteur le propose. */
 let choisie: string | null = null
-const POUR: Record<string, string> = { 'lettre.gisele': 'livrer.gisele', 'lettre.anatole': 'livrer.anatole', pomme: 'la-pomme-de-chevrette' }
+const POUR: Record<string, string> = { 'lettre.gisele': 'livrer.gisele', 'lettre.anatole': 'livrer.anatole', pomme: 'la-pomme-de-chevrette', 'poeme-bleu': 'poser-le-poeme' }
 let relancerToucher: (() => void) | null = null
 function sacoche(montrer = true): void {
   if (!montrer) { $('#sacoche').hidden = true; return }
@@ -326,7 +347,7 @@ async function direLaPomme(): Promise<void> {
 
 // ─── Le moteur pas à pas ─────────────────────────────────────────────────────────────────────────────
 /** Les défis lus de près : où est l'écrit (la page du lieu s'en approche). */
-const ECRIT_DU_DEFI: Record<string, string> = { 'poeme-bleu': 'papier-bleu', 'mot-de-gisele': 'gisele', 'mot-de-la-porte': 'mot-de-la-porte' }
+const ECRIT_DU_DEFI: Record<string, string> = { 'poeme-bleu': 'papier-bleu', 'mot-de-gisele': 'gisele', 'mot-de-la-porte': 'mot-de-la-porte', 'poeme-signe': 'poeme-signe' }
 /** Un geste du moteur : l'enfant l'a déjà fait en touchant (rend l'issue) ; les aiguilles : la page rend l'heure. */
 async function geste(m: Moment, g: Geste): Promise<void> {
   if (g.geste === 'tourner') {
@@ -357,6 +378,8 @@ async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
     if (!w || w.pas.t === 'choix' || (w.pas.t === 'geste' && w.moment.id.startsWith('au-tableau.'))) return
+    // Le lendemain matin commence l'enquête (mystere.ts) : c'est le tableau suivant qui la joue.
+    if (w.moment.id === 'trois-pistes') return
     // La journée va finir (le retour part de lui-même) : c'est la dernière occasion de proposer le jeu du lieu.
     if (w.moment.id === 'retour-de-la-montagne' && (await proposerAnnexe())) continue
     const p = w.pas
@@ -398,6 +421,7 @@ const replique = (cle: string) => H.moments.flatMap((m) => m.pas).flatMap((p) =>
  *  chemins ne se demandent qu'à la halte, là où on les choisit) ; null : il ne reste qu'à dire les chemins. */
 function but(): { qui: string; texte: string } | null {
   if (voix.consigne) return voix.consigne
+  if (enEnquete()) return BUTS_MYSTERE.find((b) => b.lieu === etat.lieu && evalCondition(H, etat, ctx, b.si))?.dit ?? null
   const [gisele, anatole] = [etat.sacoche.includes('lettre.gisele'), etat.sacoche.includes('lettre.anatole')]
   if (gisele && anatole) return etat.lieu === 'riviere.rive-est' ? replique('MO17') : null
   return anatole ? replique('MO20') : gisele ? replique('MO25') : null
@@ -441,9 +465,13 @@ function ouverts(): { ids: string[]; moments: Record<string, string> } {
   }
   // La pomme encore dans la sacoche : toucher Chevrette, c'est comme toucher la pomme.
   if (choisie !== 'pomme' && etat.sacoche.includes('pomme') && propose('la-pomme-de-chevrette')) moments.chevrette = 'la-pomme-de-chevrette'
+  // Pépin est dans son tronc : le poème se pose devant (choisi dans la sacoche, ou en touchant le tronc). Ensuite, on redescend.
+  if (propose('poser-le-poeme')) return { ids: ['tronc-creux'], moments: { 'tronc-creux': 'poser-le-poeme' } }
+  // Revenue pour la flûte sans avoir ramassé le poème : lui d'abord, sans quoi Pépin n'aurait rien à voir.
+  if (enEnquete() && propose('poeme-bleu')) return { ids: ['papier-bleu'], moments: { 'papier-bleu': 'poeme-bleu' } }
   // La pomme en main : l'image ne montre plus que la pierre où la poser (la ranger, dans la sacoche, rouvre le reste).
   if (moments['pierre-plate']) return { ids: ['pierre-plate'], moments }
-  const ids = [...allers(), ...Object.keys(moments), ...annexesIci(ouEnEstOn()).map((j) => `annexe:${j}`)]
+  const ids = [...allers().filter((l) => !enEnquete() || l === 'foret.lisiere'), ...Object.keys(moments), ...annexesIci(ouEnEstOn()).map((j) => `annexe:${j}`)]
   if (etat.lieu === 'montagne.observatoire' && !soirVenu() && actions().some((a) => a.type === 'attendre')) ids.push('attendre:soir')
   return { ids, moments }
 }
@@ -472,16 +500,17 @@ async function attendreToucher(ids: string[]): Promise<string | null> {
 
 /** Le choix que le moteur attend, en boutons écrits ; rend l'option touchée (null : il n'attend pas de choix). `autres` :
  *  des boutons que le moteur ne connaît pas (le train, un jeu annexe) ; `faire` les joue, puis le choix revient.
- *  `image` : ce qui se touche aussi dans l'image, et l'option (ou l'autre chose à faire) que cela vaut. */
-async function demander(autres: () => { id: string; bouton: string }[] = () => [], faire?: (id: string) => Promise<void>, image?: Record<string, string>): Promise<string | null> {
+ *  `image` : ce qui se touche aussi dans l'image, et l'option (ou l'autre chose à faire) que cela vaut.
+ *  `enBas` : les boutons en bas, l'image reste visible, et la consigne est redite si l'enfant ne choisit pas. */
+async function demander(autres: () => { id: string; bouton: string }[] = () => [], faire?: (id: string) => Promise<void>, image?: Record<string, string>, enBas = !!image): Promise<string | null> {
   const w = waiting(H, etat, ctx)
   if (w?.pas.t !== 'choix') return null
   const options = w.pas.options.filter((o) => !o.si || evalCondition(H, etat, ctx, o.si)).map((o) => ({ id: o.id, bouton: o.bouton ?? o.id }))
   for (;;) {
     const plus = autres()
     attente = 'choix'
-    const choix = choisir([...options, ...plus], image && (() => scene!.toucher!(Object.keys(image))), image)
-    if (image) relancerIci(choix, () => false, [relance, relance])
+    const choix = choisir([...options, ...plus], image && (() => scene!.toucher!(Object.keys(image))), image, enBas)
+    if (enBas) relancerIci(choix, () => false, [relance, relance])
     const touche = await choix
     attente = 'occupe'
     const id = image?.[touche] ?? touche
@@ -512,6 +541,31 @@ async function monterALAlpage(): Promise<void> {
     await apres(avant)
   }
   await derouler()
+}
+
+/** Pépin a dit son secret : porter le poème sans nom, ou l'aider à signer (deux boutons, sous l'image). */
+async function choixDePepin(): Promise<void> {
+  jouer('poeme-de-pepin')
+  await derouler()
+  void (scene as Scene & { montrerPepin(): Promise<void> }).montrerPepin()
+  const id = await demander(undefined, undefined, undefined, true)
+  if (id) etat = step(H, etat, ctx, id)
+  await derouler()
+}
+/** Plume redescend avec le poème : le chemin jusqu'à la place du village n'est pas montré, et ce tableau est fini. */
+async function auVillage(): Promise<void> {
+  attente = 'fin'
+  voix.consigne = null
+  noir('Vers le village')
+  etat = menerA(etat, 'village.place')
+  garder(etat)
+  noter(`Fin avec Pépin : ${JSON.stringify({ poeme: etat.faits['pepin.poeme'], sacoche: etat.sacoche })}`)
+  if (ENCHAINE) {
+    souvenirs.retenir(H, D.etat, etat)
+    return signalerFin({ vers: 'village' }, etat)
+  }
+  noir(A_SUIVRE, imageSuite)
+  $('#fin').hidden = false
 }
 
 /** Le poteau et les chemins de la halte : toucher le bras ou le sentier vaut le bouton écrit (on va à l'alpage par la forêt). */
@@ -556,12 +610,14 @@ async function journee(): Promise<void> {
   for (;;) {
     garder(etat)
     if (etat.lieu === 'village.poste') return auSoir()
+    if (etat.lieu === 'montagne.sentier') { souvenirs.retenir(H, D.etat, etat); return signalerFin({ vers: 'sentier' }) }   // le jour de la fête : la montée a sa page (sentier-jeu.html)
     if (!PAGES[etat.lieu]) return finir()
     sacoche(false)
     if (etat.lieu === 'riviere.rive-est' && !etat.enCours && (await proposerAnnexe())) continue
     if (etat.lieu === 'riviere.rive-est' || etat.lieu === 'foret.lisiere') { if (await aLaHalte()) continue }
-    if (!etat.enCours && (await proposerAnnexe())) continue
-    const passage = etat.enCours ? null : passageAPresenter(ouEnEstOn())
+    if (propose('poeme-de-pepin')) { await choixDePepin(); continue }
+    if (!etat.enCours && !pepinAttend() && (await proposerAnnexe())) { if (enEnquete()) await redire(); continue }
+    const passage = etat.enCours || enEnquete() ? null : passageAPresenter(ouEnEstOn())
     if (passage) { await jouerAnnexe(passage); await redire(); continue }
     if (!etat.enCours) await remarquerIci(ouEnEstOn(), direAnnexe)
     sacoche()
@@ -575,7 +631,8 @@ async function journee(): Promise<void> {
     souffle()
     if (t === 'chevrette') { choisie = 'pomme'; pommeADire = true; continue }
     sacoche(false)
-    if (t.startsWith('annexe:')) { await jouerAnnexe(t.slice(7)); if (PASSAGES_FORET.includes(t.slice(7))) await redire(); continue }
+    if (t.startsWith('annexe:')) { await jouerAnnexe(t.slice(7)); if (enEnquete() || PASSAGES_FORET.includes(t.slice(7))) await redire(); continue }
+    if (enEnquete() && t === 'foret.lisiere') return auVillage()
     if (['montagne.alpage', 'montagne.observatoire'].includes(t) && propose(crete())) { await parLaCrete(); continue }
     if (['montagne.alpage', 'balancoire'].includes(t) && propose('monter-a-l-alpage')) { await monterALAlpage(); continue }
     const avant = { lieu: etat.lieu, moment: etat.moment }
@@ -624,7 +681,10 @@ async function finir(): Promise<void> {
   finDeJournee()
   await recompenser({ jour: 'la-haut', etat, dire: (q, t) => voix.dire(q, t), vite: VITE, muet: params.has('muet') })
   noter('Fin de la journée là-haut : ' + JSON.stringify({ chevrette: etat.faits.chevrette, lumiere: etat.faits['fete.lumiere'] }))
-  if (ENCHAINE) return signalerFin({ chevrette: String(etat.faits.chevrette), lumiere: String(etat.faits['fete.lumiere']) })
+  if (ENCHAINE) {
+    souvenirs.retenir(H, D.etat, etat)
+    return signalerFin({ chevrette: String(etat.faits.chevrette), lumiere: String(etat.faits['fete.lumiere']) })
+  }
   noir(A_SUIVRE, imageSuite)
   $('#fin').hidden = false
 }
@@ -635,6 +695,7 @@ $('#recit-noir').textContent = 'Le lendemain de la tempête. Deux lettres attend
 $('#aller').hidden = false
 $('#aller').textContent = '▶ Monter à la halte'
 // `#ravin`, `#piste` : le passage de Caramel, celui de Roussette, tout de suite (comme `#brasero` et `#horloge`).
+if (PEPIN) { noir('Dans la forêt des Murmures'); $('#recit-noir').textContent = 'Une petite flûte joue dans la forêt.'; $('#aller').hidden = false; $('#aller').textContent = '▶ Suivre la flûte' }
 for (const id of PASSAGES_FORET) if (params.has(id)) params.set('annexe', id)
 const ESSAI = params.get('annexe') && ESSAIS[params.get('annexe')!] ? params.get('annexe')! : null
 if (ESSAI) { noir('Là-haut, un petit jeu'); $('#recit-noir').textContent = ''; $('#aller').hidden = false; $('#aller').textContent = '▶ Y aller' }
@@ -649,6 +710,9 @@ async function commencer(reprise: Point | null = null): Promise<void> {
     etat = repris
     noter(`partie reprise (${etat.lieu}, ${etat.moment})`)
     await montrerLieu(etat.lieu, null)
+    // Venue par le passage de Mamie : elle arrive tout juste, et la flûte joue (le moment commence avec la partie transmise).
+    if (etat.enCours) await derouler()
+    else if (enEnquete()) void relance()
     return journee()
   }
   const depuis = etat.lieu

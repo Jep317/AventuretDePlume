@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Qui écrit en violet ? L'enquête à la poste</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, chapitre « Qui écrit en violet ? », lot JE1, branché sur le moteur : la poste de l'enquête, jouable. Barnabé pose trois questions ; Plume épingle ses indices, pousse le vieux meuble en trois fois, compare les écritures à la loupe, choisit de guetter, puis devine qui écrit en violet : un portrait et deux indices.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="nuage" hidden></div>
+    <div id="titres" hidden></div>
+    <div id="noms" hidden></div>
+    <div id="fondu"></div>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <button id="reentendre" hidden aria-label="Réentendre">🔊</button>
+    </div>
+    <button id="reculer" type="button" hidden>◀ Reculer</button>
+    <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="j-ai-lu" class="vert">J'ai lu</button></div></div>
+    <div id="cartes-indices" hidden></div>
+    <div id="carton" hidden><p id="carton-texte"></p><button id="encore" hidden>Recommencer</button></div>
+    <div id="barre">
+      <button id="recommencer">Le premier matin</button><button id="matin-du-nom">Le matin du nom</button>
+      <button id="journal-btn">Moteur</button>
+    </div>
+    <div id="journal" hidden></div>
+    <script type="module" src="/src/poste-mystere.ts"></script>
+  </body>
+</html>

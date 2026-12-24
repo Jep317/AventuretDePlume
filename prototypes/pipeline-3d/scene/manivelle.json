@@ -1,0 +1,35 @@
+{
+ "nom": "Plume tourne la manivelle de l'horloge",
+ "unite": "mètre (x vers la droite de l'image, y vers le haut, z vers le spectateur) ; lacet : 0 = tourné vers le spectateur",
+ "meubles": [
+  {
+   "id": "manivelle",
+   "objet": "horloge_manivelle",
+   "en": [
+    0,
+    0
+   ],
+   "y": 0.44
+  }
+ ],
+ "objets": [],
+ "personnages": [
+  {
+   "id": "plume",
+   "modele": "plume",
+   "en": [
+    -0.25,
+    0.42
+   ],
+   "lacet": 3.1416
+  }
+ ],
+ "geste": {
+  "qui": "plume",
+  "fait": "tourner",
+  "objet": "manivelle",
+  "main": "R",
+  "tours": 3
+ },
+ "jeu": 0.002
+}

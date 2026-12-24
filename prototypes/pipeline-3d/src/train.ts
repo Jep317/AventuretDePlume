@@ -24,14 +24,17 @@ import { octets, rendu } from './rendu'
 import { hauteur, NUS, REPLATS } from './riviere-relief'
 import { monterRiviere } from './riviere-monde'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
-import { accrocheMonde, Fumee, Roues } from './train-vif'
+import { Fumee } from './fumee'
+import { accrocheMonde, Roues } from './train-vif'
 import { Voix } from './voix'
+import { GrandeHorloge } from './gare-monde'
+import { etatDeLHorloge, heureDuMoment } from './horloge-partout'
 import './page.css'
 import './train.css'
 
-const GLB = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.glb', '../modele/objets/{train_*,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.png', '../modele/objets/{train_*,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.json', '../modele/objets/{train_*,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.glb', '../modele/objets/{train_*,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.png', '../modele/objets/{train_*,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.json', '../modele/objets/{train_*,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const police = new FontFace('Andika', octets(andika))
@@ -76,6 +79,8 @@ await R.habiller(T, (c) => PNG['../modele/' + c])
 const poses = placer(T, DECOR)
 const M = (id: string) => T.meubles.get(id)!
 const monde = monterRiviere(R, M)
+// (Le petit train de Mirabou est celui de 4 heures.)
+new GrandeHorloge(M).regler(etatDeLHorloge(), heureDuMoment('apres-midi'))
 monde.repare = PONT === 'repare'
 monde.pietons = PONT === 'pietons'
 M('train').racine.visible = false

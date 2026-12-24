@@ -90,6 +90,7 @@ def maison(id='boulangerie', nom='La boulangerie', nuit=False):
     toit_deux_pans(o, '', V(0, y1, -PROF / 2), LX, PROF / 2, d, tuile=toit, dessous=K['tuile'], pignon=facade, deborde=0.12)
     o.forme(Bo('cheminee', None, V(1.0, y1 + 0.7, -1.1), V(0.12, 0.35, 0.12), couleur=K['soubassement']))
     o.forme(Bo('cheminee_haut', None, V(1.0, y1 + 1.06, -1.1), V(0.15, 0.025, 0.15), couleur=K['fer']))
+    o.accroche('cheminee', (1.0, y1 + 1.09, -1.1), normale=(0, 1, 0), haut=(0, 0, -1))       # la fumée : src/fumee.ts
     # Murs de côté, mur du fond, sol de la boutique, plafond.
     def dedans(P):
         col = np.tile(K['interieur'], (len(P), 1))

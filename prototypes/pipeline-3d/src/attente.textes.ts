@@ -11,6 +11,8 @@ export const PHRASES_ATTENTE: Record<string, { qui: string; texte: string }> = {
   'pont.html#apres-tempete': plume('Le vent est parti. On va voir la rivière ?'),
   'montagne.html': plume('On monte, on monte… Ouf, ça grimpe !'),
   'grottes-jeu.html': plume('Un pas, puis un autre… Reste près de moi.'),
+  // Lot RH, acceptée par Jérémie le 24/12 ; pas encore de voix.
+  'horloge.html': plume('La grande horloge ne sonne plus… On va voir à la gare ?'),
   'bateau.html': plume('Ça balance un peu… J’aime bien !'),
 }
 /** Si l'attente dure. */
@@ -18,5 +20,6 @@ export const PHRASE_LONGUE = plume('Encore un tout petit instant…')
 /** La phrase de la page `page` (son adresse, avec ce qui suit le dièse). */
 export function phraseVers(page: string): { qui: string; texte: string } | null {
   const [fichier, reste = ''] = page.split('#')
+  if (reste === 'enquete' || reste === 'pepin') return null   // l'enquête va et vient entre ses pages : rien à redire à chaque fois
   return (reste.split('&')[0].split('=')[0] === 'apres-tempete' ? PHRASES_ATTENTE[`${fichier}#apres-tempete`] : null) ?? PHRASES_ATTENTE[fichier] ?? null
 }

@@ -10,14 +10,16 @@
 //     s'éclaire un peu (règle de Jérémie, 21/12).
 // Rien ne décide ici quelle case est la bonne : ce sera le moteur (lot MM, le tableau d'enquête en données) ; la page dit
 // seulement où chaque papier est épinglé.
+import { ECRITURE_DE_BERENICE, ENCRE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
-import { AdditiveBlending, Box3, BoxGeometry, Color, Mesh, MeshBasicMaterial, MeshStandardMaterial, Matrix4, PointLight, Quaternion, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { Color, Mesh, MeshStandardMaterial, PointLight, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { Camera } from './camera'
-import { ajouter, animer, lire, montrer, orienter, placer } from './decor'
+import { ajouter, animer, lire, montrer, placer } from './decor'
 import { ecrire, Lecture, type Style } from './lire'
+import { CASES, Papiers, PLACES, TABLETTE, type Case, type Papier, type Zone } from './papiers-enquete'
 import { octets, rendu } from './rendu'
-import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
+import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
 import { aLEcran, PILOTEE, piloter } from './pilote'
 import TRI from '../scene/tri.json'
@@ -87,118 +89,46 @@ for (const [k, t] of Object.entries(TEXTES.cases)) ecrire(R.renderer, tableau, `
 const lecture = new Lecture(cam, { boite: $('#lecture-pres'), texte: $('#ecrit') })
 
 // ─── Les papiers ─────────────────────────────────────────────────────────────────────────────────────────────────────
-type Case = keyof typeof TEXTES.cases
-const CASES = Object.keys(TEXTES.cases) as Case[]
-const PLACES = 3, TABLETTE = 4
-interface Papier { id: string; o: Objet; demi: number; style: Style; texte: string; ou: string; de: { p: Vector3; q: Quaternion }; t: number }
-const accroche = (nom: string) => tableau.fiche.accroches!.find((a) => a.nom === nom)!
-/** La demi-hauteur d'un papier couché (son étendue en z, dans son propre repère, sans sa taille). */
-function demiHauteur(o: Objet): number {
-  o.racine.updateMatrixWorld(true)
-  const inv = o.racine.matrixWorld.clone().invert(), b = new Box3()
-  o.racine.traverse((m) => {
-    const g = (m as Mesh).geometry
-    if (!(m as Mesh).isMesh || !g) return
-    g.computeBoundingBox()
-    b.union(g.boundingBox!.clone().applyMatrix4(new Matrix4().multiplyMatrices(inv, m.matrixWorld)))
-  })
-  return (b.max.z - b.min.z) / 2
-}
-const papiers: Papier[] = TEXTES.papiers.map((x) => {
-  const o = M(x.id)
-  const style: Style = { matiere: 'papier', ecriture: x.ecriture as Style['ecriture'] }
-  ecrire(R.renderer, o, 'texte', x.texte, style, 3)
-  const d = poses.find((p) => p.d.id === x.id)!.d
-  const demi = demiHauteur(o)
-  return { id: x.id, o, demi, style, texte: x.texte, ou: d.accroche ?? 'sol', de: { p: o.position.clone(), q: o.tour.clone() }, t: 1 }
-})
-let tenu: Papier | null = null
+const P = new Papiers(R.renderer, tableau)
+const papiers = P.liste
+for (const x of TEXTES.papiers) P.ajouter(x.id, M(x.id), x.texte, { matiere: 'papier', ecriture: x.ecriture as Style['ecriture'] }, poses.find((p) => p.d.id === x.id)!.d.accroche ?? 'sol')
+const libre = (prefixe: string, n: number) => P.libre(prefixe, n)
+const envoyer = (p: Papier, ou: string) => P.envoyer(p, ou)
 /** Piloté (nuit.html) : le geste que le moteur attend de l'enfant ; hors de lui, rien ne se touche. */
 let attendu: { sur: string; ok: (issue: string) => void } | null = null
 /** Le soir : le papier que le moteur attend encore (une case ratée) ; les autres ne se prennent pas. */
 let seul: string | null = null
-const libre = (prefixe: string, n: number) => {
-  for (let k = 1; k <= n; k++) if (!papiers.some((p) => p.ou === `${prefixe}.${k}`)) return `${prefixe}.${k}`
-  return null
-}
-/** Envoie un papier à une accroche du tableau (en arc) ; il quitte le sol pour le tableau en gardant sa place à l'écran. */
-function envoyer(p: Papier, ou: string): void {
-  if (p.o.racine.parent !== tableau.racine) tableau.racine.attach(p.o.racine)
-  p.de = { p: p.o.position.clone(), q: p.o.tour.clone() }
-  p.ou = ou
-  p.t = 0
-}
-/** Où va un papier : son accroche ; sur la tablette, l'accroche est le bas du papier (il s'y appuie), on le monte de
- *  sa demi-hauteur le long de « haut ». */
-const cible = (p: Papier) => {
-  const a = accroche(p.ou)
-  const c = new Vector3(...a.centre)
-  if (p.ou.startsWith('tablette.')) c.addScaledVector(new Vector3(...a.haut).normalize(), p.demi + 0.002)
-  return { p: c, q: orienter(new Quaternion(), a) }
-}
-const balance = new Quaternion(), axeY = new Vector3(0, 1, 0)
 function bouger(p: Papier, dt: number, t: number): void {
   if (p.ou === 'sol') {
     // Par terre : il ne bouge que tenu (il se soulève un peu au-dessus du plancher).
     const d = poses.find((x) => x.d.id === p.id)!.d
-    p.o.position.set(d.en[0], tenu === p ? 0.03 : 0, d.en[1])
-    p.o.racine.rotation.set(0, (d.lacet ?? 0) + (tenu === p ? Math.sin(t * 6) * 0.12 : 0), 0)
+    p.o.position.set(d.en[0], P.tenu === p ? 0.03 : 0, d.en[1])
+    p.o.racine.rotation.set(0, (d.lacet ?? 0) + (P.tenu === p ? Math.sin(t * 6) * 0.12 : 0), 0)
     return
   }
-  const c = cible(p)
-  if (p.t < 1) {
-    p.t = Math.min(1, p.t + dt / 0.8)
-    const u = p.t * p.t * (3 - 2 * p.t)
-    p.o.position.lerpVectors(p.de.p, c.p, u)
-    p.o.position.z += Math.sin(Math.PI * u) * 0.1                // il quitte le mur (ou le sol) en arc
-    p.o.tour.slerpQuaternions(p.de.q, c.q, u)
-    return
-  }
-  // Tenu : il se décolle un peu de sa place et se balance autour de sa normale.
-  const n = new Vector3(0, 1, 0).applyQuaternion(c.q)
-  p.o.position.copy(c.p).addScaledVector(n, tenu === p ? 0.02 : 0)
-  p.o.tour.copy(c.q)
-  if (tenu === p) p.o.tour.multiply(balance.setFromAxisAngle(axeY, Math.sin(t * 6) * 0.12))
+  P.bouger(p, dt, t)
 }
 
 // ─── Ce qui se touche : les papiers, les cases, la tablette ──────────────────────────────────────────────────────────
-interface Zone { nom: string; zone: Mesh; lueur: Mesh }
-const zones: Zone[] = Object.entries(tableau.fiche.zones!).map(([nom, z]) => {
-  const g = new BoxGeometry(2 * z.demi[0], 2 * z.demi[1], 2 * z.demi[2])
-  const zone = new Mesh(g, new MeshBasicMaterial({ visible: false }))
-  const lueur = new Mesh(g, new MeshBasicMaterial({ color: '#FFD36B', transparent: true, opacity: 0.14, blending: AdditiveBlending, depthWrite: false }))
-  zone.position.set(...z.centre)
-  lueur.position.copy(zone.position)
-  lueur.visible = false
-  tableau.racine.add(zone, lueur)
-  return { nom, zone, lueur }
-})
+const zones = P.zones
 const rayon = new Raycaster()
 const canvas = $<HTMLCanvasElement>('#vue')
 function versRayon(x: number, y: number): void {
   const r = canvas.getBoundingClientRect()
   rayon.setFromCamera(new Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), R.camera)
 }
-function papierTouche(): Papier | undefined {
-  // (le rayon touche aussi ce qui est caché : seulement les papiers qu'on voit)
-  const h = rayon.intersectObjects(papiers.filter((p) => p.o.racine.visible).map((p) => p.o.racine), true)[0]
-  if (!h) return undefined
-  let o: Object3D | null = h.object
-  while (o && !papiers.some((p) => p.o.racine === o)) o = o.parent
-  return papiers.find((p) => p.o.racine === o)
-}
 function sous(): { papier?: Papier; zone?: Zone } | null {
   if (!$('#lecture-pres').hidden) return null
-  const p = papierTouche()
+  const p = P.sous(rayon)
   if (p) return { papier: p }
-  const z = tableau.racine.visible ? rayon.intersectObjects(zones.map((x) => x.zone), false)[0] : undefined
-  return z ? { zone: zones.find((x) => x.zone === z.object)! } : null
+  const z = P.zone(rayon)
+  return z ? { zone: z } : null
 }
 let survole: Object3D | null = null
 function survoler(): void {
   const s = sous()
   // Une case ne s'éclaire que si l'on tient un papier (sinon, la toucher ne fait rien).
-  for (const z of zones) z.lueur.visible = !!tenu && s?.zone === z
+  for (const z of zones) z.lueur.visible = !!P.tenu && s?.zone === z
   const o = s?.papier?.o.racine ?? null
   if (o !== survole) {
     for (const p of papiers) p.o.racine.traverse((m) => { const mat = (m as Mesh).material as MeshStandardMaterial | undefined; if (mat?.emissive) mat.emissive.set(p.o.racine === o ? '#3A2A10' : '#000000') })
@@ -211,28 +141,28 @@ async function toucher(): Promise<string> {
   if (PILOTEE && !attendu) return 'rien'
   const s = sous()
   if (!s && PILOTEE) return 'rien'          // un toucher à côté coupe une réplique (src/passer.ts) : le papier tenu reste en main
-  if (!s) { const lache = tenu; tenu = null; return lache ? `lâché ${lache.id}` : 'rien' }
+  if (!s) { const lache = P.tenu; P.tenu = null; return lache ? `lâché ${lache.id}` : 'rien' }
   // Un papier tenu, touché sur un papier déjà épinglé (ou posé sur la tablette) : c'est cette case (ou la tablette)
   // qu'on vise ; les papiers couvrent leur case.
-  if (s.papier && tenu && tenu !== s.papier) {
+  if (s.papier && P.tenu && P.tenu !== s.papier) {
     const ou = s.papier.ou
     if (ou !== 'sol') return poserTenu(ou.startsWith('tablette.') ? 'tablette' : `case.${ou.split('.')[0]}`)
   }
   if (s.papier) {
-    if (tenu === s.papier) { tenu = null; return `lâché ${s.papier.id}` }
+    if (P.tenu === s.papier) { P.tenu = null; return `lâché ${s.papier.id}` }
     if (seul && s.papier.id !== seul) return 'rien'
-    tenu = null
+    P.tenu = null
     await lecture.approcher(s.papier.o, 'texte', s.papier.texte, s.papier.style)
     lu = s.papier
     return `lu ${s.papier.id}`
   }
-  if (!tenu) return 'rien'
+  if (!P.tenu) return 'rien'
   return poserTenu(s.zone!.nom)
 }
 /** Le papier tenu va dans la case `n` (« case.qui »…) ou sur la « tablette ». */
 function poserTenu(n: string): string {
-  const p = tenu!
-  tenu = null
+  const p = P.tenu!
+  P.tenu = null
   if (n === 'tablette') {
     if (p.ou.startsWith('tablette.')) return `lâché ${p.id}`
     const ou = libre('tablette', TABLETTE)
@@ -269,16 +199,16 @@ canvas.addEventListener('pointerup', async (e) => {
 $('#j-ai-lu').onclick = async () => {
   await lecture.revenir()
   // Le soir, un papier déjà au tableau se relit, sans se reprendre.
-  tenu = attendu?.sur === 'papiers' && lu && !lu.ou.startsWith('tablette.') ? null : lu
+  P.tenu = attendu?.sur === 'papiers' && lu && !lu.ou.startsWith('tablette.') ? null : lu
   lu = null
   // Piloté : la lettre par terre, lue, est ramassée (Plume la tient).
-  if (PILOTEE && attendu?.sur === 'lettre-par-terre' && tenu?.id === 'lettre_violette_2') { const a = attendu; attendu = null; a.ok('lue') }
-  journal.push(tenu ? `tenu ${tenu.id}` : 'revenu')
-  if (tenu) $('#quoi').textContent = 'Dans quelle case ?'
+  if (PILOTEE && attendu?.sur === 'lettre-par-terre' && P.tenu?.id === 'lettre_violette_2') { const a = attendu; attendu = null; a.ok('lue') }
+  journal.push(P.tenu ? `tenu ${P.tenu.id}` : 'revenu')
+  if (P.tenu) $('#quoi').textContent = 'Dans quelle case ?'
   for (const z of zones) z.lueur.visible = false
 }
 $('#rendre').onclick = () => {
-  tenu = null
+  P.tenu = null
   // Les papiers épinglés retournent sur la tablette ; la lettre violette, une fois ramassée, aussi.
   for (const p of papiers) if (!p.ou.startsWith('tablette.') && p.ou !== 'sol') envoyer(p, libre('tablette', TABLETTE)!)
 }
@@ -288,7 +218,7 @@ let apparait = 1
 const viePlume = new Vivant(plume, { graine: 3 }), vieBarnabe = new Vivant(barnabe, { graine: 5, repertoire: [], calme: 99 })
 const centreTableau = () => tableau.racine.localToWorld(new Vector3(0, 0.95, 0.05))
 function poser(t: number, dt: number): void {
-  const regard = tenu ? tenu.o.racine.getWorldPosition(new Vector3()) : centreTableau()
+  const regard = P.tenu ? P.tenu.o.racine.getWorldPosition(new Vector3()) : centreTableau()
   viePlume.image(dt)
   vivre(plume, viePlume, { t, regard, humeur: {} })
   vieBarnabe.image(dt)
@@ -331,8 +261,7 @@ R.renderer.setAnimationLoop(() => {
 // ─── Pour le robot (outils/jouer-enquete.cjs) et les captures (outils/vues.cjs) ──────────────────────────────────────
 /** Où est, à l'écran (pixels de la page), une chose : « papier.<id> », une zone du tableau (« case.qui », « tablette »). */
 function ecran(nom: string): [number, number] | null {
-  const p = nom.startsWith('papier.') ? papiers.find((x) => x.id === nom.slice(7))?.o.racine.localToWorld(new Vector3(0, 0.002, 0))
-    : zones.find((z) => z.nom === nom)?.zone.getWorldPosition(new Vector3())
+  const p = P.ou(nom)
   if (!p) return null
   const s = p.project(R.camera)
   const r = canvas.getBoundingClientRect()
@@ -346,7 +275,7 @@ window.essai = {
   regler() {},
   cadrer,
   ecran,
-  etat: () => ({ tenu: tenu?.id ?? null, papiers: Object.fromEntries(papiers.map((p) => [p.id, p.ou])), immobiles: papiers.every((p) => p.t >= 1), lecture: !$('#lecture-pres').hidden, lueurs: zones.filter((z) => z.lueur.visible).length, journal }),
+  etat: () => ({ tenu: P.tenu?.id ?? null, papiers: Object.fromEntries(papiers.map((p) => [p.id, p.ou])), immobiles: papiers.every((p) => p.t >= 1), lecture: !$('#lecture-pres').hidden, lueurs: zones.filter((z) => z.lueur.visible).length, journal }),
   visibles: () => poses.filter((p) => p.o.racine.visible).map((p) => p.d.id ?? p.d.objet),
 }
 
@@ -405,23 +334,23 @@ if (PILOTEE) {
       if (!p.o.racine.visible || p === L) {
         p.o.racine.visible = true
         p.texte = x.texte
-        p.style = { matiere: 'papier', ecriture: x.ecriture }
-        ecrire(R.renderer, p.o, 'texte', p.texte, p.style, 3)
+        p.style = { matiere: 'papier', ecriture: x.ecriture, ...(p === L && { encre: ENCRE_DE_BERENICE }) }
+        ecrire(R.renderer, p.o, 'texte', p.texte, p.style, p === L ? 6 : 3)
       }
       if (x.epingle && !p.ou.startsWith(`${x.epingle}.`)) envoyer(p, libre(x.epingle, PLACES)!)
       else if (!x.epingle && !p.ou.startsWith('tablette.')) envoyer(p, libre('tablette', TABLETTE)!)
     }
     if (nouveau) for (const p of papiers) p.t = 1                     // déjà en place quand on arrive
     seul = (e.rendre as string | undefined) ?? null
-    tenu = papiers.find((p) => p.id === seul) ?? null
+    P.tenu = papiers.find((p) => p.id === seul) ?? null
   }
   piloter({
     regler(e) {
       if (e.papiers) return reglerLeSoir(e)
       if (typeof e.texte === 'string') {
         L.texte = e.texte
-        L.style = { matiere: 'papier', ecriture: (e.ecriture as Style['ecriture']) ?? 'attachee' }
-        ecrire(R.renderer, L.o, 'texte', L.texte, L.style, 3)
+        L.style = { matiere: 'papier', ecriture: (e.ecriture as Style['ecriture']) ?? ECRITURE_DE_BERENICE, encre: ENCRE_DE_BERENICE }
+        ecrire(R.renderer, L.o, 'texte', L.texte, L.style, 6)      // six lignes, comme la première lettre : de grosses lettres
       }
       if (e.tableau && !tableau.racine.visible) tableau.racine.visible = true
       const c = e.epinglee as Case | null | undefined
@@ -429,7 +358,7 @@ if (PILOTEE) {
       else if (!c && e.lettre !== 'par-terre' && tableau.racine.visible && !L.ou.startsWith('tablette.')) {
         // Pas la bonne case (ou ramassée avant que le tableau soit là) : elle revient sur la tablette, Plume la tient encore.
         versLaTablette()
-        if (e.rendre) tenu = L
+        if (e.rendre) P.tenu = L
       }
       if (typeof e.vue === 'string') cadrer(e.vue)
     },

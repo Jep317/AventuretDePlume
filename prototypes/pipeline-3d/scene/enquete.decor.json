@@ -1,9 +1,8 @@
 {
  "nom": "Le tableau d'enquête de la poste, le matin qui suit la tempête (lot MQ, chapitre « Là-haut ») : posé PAR-DESSUS le décor de la poste (poste.decor.json) et celui du quartier général (qg.decor.json, état « matin »)",
- "regle": "Décor jamais jugé par le contrôle. Repère de la poste (poste.py). Le tableau est au mur de gauche, à côté du grand plan (vers l'avant de la pièce) ; le vieux meuble juste après, la deuxième lettre violette par terre devant lui (pas de terre fraîche : c'est pour le chapitre du mystère). Les papiers pas encore épinglés reposent sur la tablette du tableau (accroches tablette.k) ; la page les épingle dans les cases (accroches <case>.k). Le vieux meuble n'a pas d'état : il est là depuis toujours (à reporter dans poste.decor.json quand le mystère le fera pousser).",
+ "regle": "Décor jamais jugé par le contrôle. Repère de la poste (poste.py). Le tableau est au mur de gauche, à côté du grand plan (vers l'avant de la pièce) ; le vieux meuble juste après, la deuxième lettre violette par terre devant lui (pas de terre fraîche : c'est pour le chapitre du mystère). Les papiers pas encore épinglés reposent sur la tablette du tableau (accroches tablette.k) ; la page les épingle dans les cases (accroches <case>.k). Le vieux meuble, lui, est là depuis toujours : il est dans poste.decor.json (lot ED1).",
  "decor": [
-  { "id": "enquete", "objet": "qg_enquete", "en": [-1.6, 1.97], "lacet": 1.5708, "etats": ["matin"] },
-  { "id": "vieux_meuble", "objet": "qg_vieux_meuble", "en": [-1.42, 2.68], "lacet": 1.5708 },
+  { "id": "enquete", "objet": "qg_enquete", "en": [-1.6, 1.97], "lacet": 1.5708, "etats": ["matin", "guet"] },
   { "id": "lettre_violette_2", "objet": "lettre_violette", "en": [-1.05, 2.32], "lacet": 0.55, "etats": ["matin"] },
   { "id": "poeme", "objet": "qg_poeme_bleu", "en": [0, 0], "sur": "enquete", "accroche": "tablette.1", "etats": ["matin"] },
   { "id": "mot", "objet": "qg_mot_attache", "en": [0, 0], "sur": "enquete", "accroche": "tablette.2", "etats": ["matin"] },
