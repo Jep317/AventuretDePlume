@@ -29,6 +29,10 @@ const CHAPITRES = [
 const noms = CHAPITRES.map((c) => c[0]), depuis = noms.indexOf(val('--depuis', noms[0])), jusque = noms.indexOf(val('--jusque', noms.at(-1)))
 if (depuis < 0 || jusque < 0) throw new Error(`chapitres : ${noms.join(', ')}`)
 
+// Le robot du sommet mène lui-même l'horloge de la page : elle va à son allure, sans `vite`. Une page lit l'adresse de jouer.html en
+// se chargeant : on la règle pendant le chapitre d'avant.
+const allure = (nom) => (nom === 'sommet' ? 'muet&sans-annexes' : 'vite=6&muet&sans-annexes')
+
 // Un seul serveur pour tous : la partie gardée appartient à une adresse.
 const serveurs = require('./serveur.cjs'), servi = serveurs.servir(lien)
 const garde = { ...servi, serveur: { address: () => servi.serveur.address(), close() {}, on() {} }, fermer() {} }
@@ -47,7 +51,7 @@ const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms))
   const fautes = []
   vraie.on('pageerror', (e) => fautes.push(String(e)))
   const cadre0 = () => vraie.evaluate(() => window.prologue?.etat() ?? null).catch(() => null)
-  if (depuis) await vraie.goto(`${servi.base}jouer.html#vite=6&muet&sans-annexes`)
+  if (depuis) await vraie.goto(`${servi.base}jouer.html#${allure(noms[depuis])}`)
 
   /** La page que reçoit un robot : jouer.html elle-même, ou (`page`) le cadre de ce tableau. */
   const preter = (page, enVie) => {
@@ -95,11 +99,13 @@ const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms))
       let r = null
       while (r === null || !enVie.fini) {
         const e = await cadre0()
-        if (r === null && e?.page.startsWith(page)) r = e.rang
-        else if (r !== null && e && (e.fin || e.rang !== r)) { enVie.fini = true; rendre(null) }
+        if (r === null && e?.page.startsWith(page) && !e.carte) r = e.rang
+        else if (r !== null && e && ((e.fin && e.carte) || e.rang !== r)) { enVie.fini = true; rendre(null) }
         await attendre(300)
       }
     })()
+    const apres = noms[noms.indexOf(nom) + 1]
+    if (apres && enVie.sansAller) await vraie.evaluate((h) => history.replaceState(history.state, '', '#' + h), allure(apres))
     delete require.cache[require.resolve('./' + robot)]
     require('./' + robot)
     const mal = await Promise.race([bout, attendre(Number(val('--max', 1500)) * 1000).then(() => 'trop long')])

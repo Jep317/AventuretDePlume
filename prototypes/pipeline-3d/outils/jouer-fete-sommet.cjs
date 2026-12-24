@@ -34,9 +34,10 @@ const fs = require('fs')
   await p.evaluate(() => window.feteSommet.figer())
   await p.evaluate(() => document.querySelector('#aller').click())          // (le bouton respire : jamais « stable »)
   if (!secret) {
+    // Ce qui a été vu (`vues`), pas ce qui se voit : dans l'histoire, la page est partie avant que le robot ne la fige.
     await passer(0.9); await image('arrivee')
-    await passer(3); await image('leve'); await attendre(() => window.feteSommet.etat().vue === 'ile', 'la vue de l’île'); await passer(3); await image('ile'); await attendre(() => window.feteSommet.etat().vue === 'large', 'le retour'); await passer(3); await image('arrivent')
-    await attendre(() => window.feteSommet.etat().vue === 'barnabe', 'Barnabé parle'); await passer(0.9); await image('barnabe')
+    await passer(3); await image('leve'); await attendre(() => window.feteSommet.etat().vues.includes('ile'), 'la vue de l’île'); await passer(3); await image('ile'); await attendre(() => { const v = window.feteSommet.etat().vues; return v.includes('large', v.indexOf('ile')) }, 'le retour'); await passer(3); await image('arrivent')
+    await attendre(() => window.feteSommet.etat().vues.includes('barnabe'), 'Barnabé parle'); await passer(0.9); await image('barnabe')
     await attendre(() => window.feteSommet.etat().attente === 'plateau', 'le plateau de décorations'); await passer(1.5)
     let e = await etat()
     const attendus = e.fete.invites.filter((i) => i.qui !== 'barnabe' && (i.qui !== 'pepin' || i.place === 'estrade')).length

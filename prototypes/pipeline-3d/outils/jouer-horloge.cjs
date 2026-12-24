@@ -6,7 +6,7 @@
 //   Avec --facon augustin|ecureuils|commande|boulon (lot JH2, l'heure vraie déjà trouvée ; bâtir aussi horloge-riviere) : il va jusqu'à la fin du chapitre
 //   (la lettre d'Anatole), par ce chemin-là (--roue : il s'arrête avec la roue dans la tour) ; avec --erreur, d'abord les mauvaises roues, les mauvais colis, le mauvais compte. Pour
 //   Boulon : HEROS=boulon, et public/trois/mascottes copié dans le dossier servi.
-//   [dossier] [--erreur] [--taille 915x412] [--doigt] [--moment apres-midi] [--captures /tmp/horloge] [--max 60]
+//   [dossier] [--erreur] [--taille 915x412] [--doigt] [--moment apres-midi] [--captures /tmp/horloge] [--max 400]
 const { chromium } = require('playwright')
 const { passerLaFin } = require('./fin-journee-robot.cjs')
 const path = require('path')
@@ -44,7 +44,7 @@ const fs = require('fs')
     let erreur = args.includes('--erreur') ? 3 : 0, bulle = '', fige = null, recit = '', attendu = 0, recompense = args.includes('--roue') || !facon   // (arrêté avant la fin : pas de récompense)
     const t0 = Date.now(), vus = new Set(), essais = {}
     for (;;) {
-      if (Date.now() - t0 > Number(opt('--max', 100)) * 1000) throw new Error('trop long')
+      if (Date.now() - t0 > Number(opt('--max', 400)) * 1000) throw new Error('trop long')
       const e = await etat()
       if (e.erreurs.length || erreurs.length) throw new Error([...e.erreurs, ...erreurs].join(' ; '))
       if (e.fin) { await p.screenshot({ path: '/tmp/horloge-fin.jpg', type: 'jpeg' }); const f = await etat(); console.log(f.journal.join('\n')); return fin(0, `VERT en ${Math.round((Date.now() - t0) / 1000)} s : roue ${f.roue}, heure vraie ${f.vraie}, jour ${f.jour}, erreurs montrées ${args.includes('--erreur')}`) }
