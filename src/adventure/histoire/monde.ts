@@ -173,10 +173,10 @@ export const ELEMENTS: Element[] = [
     etats: [
       { id: 'a-l-eau', si: radeau },
       { id: 'attache', si: { fait: 'radeau.attache' } },
-      ...[4, 3, 2, 1].map((n) => ({ id: `troncs-${n}`, si: { fait: 'radeau.troncs', min: n } })),
+      ...[5, 4, 3, 2, 1].map((n) => ({ id: `troncs-${n}`, si: { fait: 'radeau.troncs', min: n } })),
       { id: 'vide' },
     ],
-    emplacements: '4 emplacements de tronc, 2 de corde',
+    emplacements: '5 emplacements de tronc, 2 de corde',
     gestes: 'glisser un tronc, glisser la corde, maintenir pour pousser',
   },
   {

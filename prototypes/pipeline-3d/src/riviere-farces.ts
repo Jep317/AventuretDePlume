@@ -79,6 +79,7 @@ export function farcesAvecFlotte(M: (id: string) => Objet | undefined, ou: Objec
     jouees: () => deux.flatMap((f) => f.jouees()),
     // la plus petite chose sous le doigt gagne, dans chaque jeu ; le lieu d'abord (rien ne s'y chevauche)
     toucher: (rayon) => deux[0].toucher(rayon) ?? deux[1].toucher(rayon),
+    vise: (rayon) => deux.some((f) => f.vise(rayon)),
     survoler: (rayon) => { const a = deux[0].survoler(rayon); return deux[1].survoler(a ? null : rayon) || a },
     jouer: (nom) => de(nom)?.jouer(nom) ?? false,
     tropPres: (utiles, ecart) => deux.flatMap((f) => f.tropPres(utiles, ecart)),

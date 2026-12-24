@@ -57,7 +57,7 @@ import { Lecture, ecrire, POLICES, type Style } from './lire'
 import { Maintenir } from './maintenir'
 import { Masque } from './masque'
 import { Corde, Nouer, type Etape, type Poteau } from './corde'
-import { placeDuRang, Radeau, type EtatRadeau, PLACES_CHANTIER } from './radeau'
+import { placeDuRang, Radeau, type EtatRadeau, TRONCS_DU_RADEAU } from './radeau'
 import { ecarter, PLACE } from './ecart'
 import { Liane } from './liane'
 import { DosDeFirmin, DUREE as DUREE_DOS, PLONGEON, type Bord } from './dos-firmin'
@@ -242,7 +242,7 @@ for (const o of [...R.monde.children]) if (!lumieres.has(o)) ouest.add(o)
 R.monde.add(ouest)
 // Le radeau (lot RS) : ses états suivent le moteur (radeau.troncs, radeau.attache, radeau) ; monté après le groupe de la
 // rive pour vivre dedans. Les troncs sont aussi des « objets » du tableau (le geste porter-poser les prend).
-const TRONCS = [1, 2, 3, 4, 5]          // au tas ; le plan en demande trois, le chantier a quatre places
+const TRONCS = [1, 2, 3, 4, 5, 6]          // au tas ; le plan en demande quatre, le chantier a cinq places
 const radeau = new Radeau(M('chantier'), M('debarcadere'), TRONCS.map((k) => M(`tronc.${k}`)), { corde: M('attache.corde'), lianes: M('attache.lianes') }, niveau)
 for (const k of TRONCS) T.objets.set(`tronc.${k}`, M(`tronc.${k}`))
 
@@ -1956,7 +1956,7 @@ let noeud: { corde: Corde; nouer: Nouer } | null = null
 function poteauDuRadeau(): Poteau {
   radeau.groupe.updateMatrixWorld(true)
   const M4 = radeau.groupe.matrixWorld
-  const p1 = radeau.place(PLACES_CHANTIER + 1 - Number(etat.faits['radeau.troncs']))
+  const p1 = radeau.place(placeDuRang(Number(etat.faits['radeau.troncs'])))
   // le dernier tronc (côté berge), à 0,42 m de son milieu vers la grève (+z local : vers l'aval, du côté d'où l'on regarde)
   const centre = new Vector3(p1.x, p1.y + 0.085, p1.z + 0.42).applyMatrix4(M4)
   return { centre, axe: new Vector3(0, 0, 1).transformDirection(M4).normalize(), rayon: 0.085, bas: -0.06, haut: 0.08 }
@@ -2013,12 +2013,10 @@ async function tronc(k: number): Promise<void> {
   T.def.geste = { qui: 'plume', fait: 'porter-poser', objet: `tronc.${k}`, main: 'L', dans: 'chantier', par: PORTER_TRONC, fente: `place.${placeDuRang(n)}` } as typeof T.def.geste
   const g = new PorterPoser(T)
   noter(`Plume porte le tronc ${k} jusqu'à la place ${n} (${g.choix.sauts} sauts)`)
-  await jouerAnim(g)
+  // celui du haut descend à la place libre, une fois le tronc en l'air
+  const descendre = radeau.prendre(o, n), LEVE = 2.2
+  await jouerAnim({ duree: g.duree, jouer: (t) => { g.jouer(t); descendre(Math.min(1, Math.max(0, (t - LEVE) / 0.35))) } })
   lacets.set(plume, plume.racine.rotation.y)
-  // le radeau pose ses troncs dans l'ordre de sa liste : celui-ci prend le rang n
-  const liste = radeau.troncs as Objet[]
-  liste.splice(liste.indexOf(o), 1)
-  liste.splice(n - 1, 0, o)
   jouer('poser-un-tronc')
   etat = step(H, etat, ctx, 'pose')
   noter(`le moteur : ${etat.faits['radeau.troncs']} tronc(s) au chantier`)
@@ -2039,11 +2037,11 @@ async function reprendreUnTronc(): Promise<void> {
 }
 /** Le radeau d'après le moteur. */
 function etatDuRadeau(): EtatRadeau {
-  radeau.nombre = Number(etat.faits['radeau.troncs'] ?? 0) || PLACES_CHANTIER
+  radeau.nombre = Number(etat.faits['radeau.troncs'] ?? 0) || TRONCS_DU_RADEAU
   if (etat.faits.radeau === 'au-ponton') return 'au-ponton'
   if (etat.faits['radeau.attache']) return 'attache'
   const n = Number(etat.faits['radeau.troncs'] ?? 0)
-  return n ? (`troncs-${Math.min(4, n)}` as EtatRadeau) : 'vide'
+  return n ? (`troncs-${Math.min(5, n)}` as EtatRadeau) : 'vide'
 }
 /** Un grand saut droit jusqu'à un point (monter sur la balançoire). */
 const bondir = (b: Personnage, a: Vector3) => new Promise<void>((tenir) => trajets.set(b, { s: new Sautiller([b.racine.position.clone(), a], GRAND, 0, [...gens.values()].find((g) => g.b === b)?.vie), t: 0, tenir }))
@@ -3040,8 +3038,8 @@ canvas.addEventListener('pointerup', (e) => {
   if (t) return touche!(t)
   const f = farcesOuvertes() ? FARCES[ici].toucher(rayon) : null
   if (f) return noter(`farce (${ici}) : ${f}`)
-  // Le doigt juste à côté de ce que l'histoire attend.
-  const u = pret && touche ? nav.aCote(rayon) : null
+  // Le doigt juste à côté de ce que l'histoire attend (mais pas s'il visait une farce que la réplique en cours fait attendre).
+  const u = pret && touche && !FARCES[ici]?.vise(rayon) ? nav.aCote(rayon) : null
   if (u) return touche!(u)
   // Un personnage touché pour rire (src/drole.ts), en dernier : partout, même sans farces dans le lieu.
   const r = drolesOuverts() ? droles.toucher(rayon) : null
@@ -3196,6 +3194,14 @@ window.pont = {
     mains: [...etat.mains], lecture: !$('#lecture-pres').hidden, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, noir, journal: [...journal],
   }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
+  /** Au point (x, y) de l'image : ce que la page prendrait, et le tronc du tas que l'on voit vraiment là (outils/viser-troncs.cjs). */
+  viser: (x: number, y: number) => {
+    const r = canvas.getBoundingClientRect()
+    rayon.setFromCamera(new Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), R.camera)
+    const h = rayon.intersectObjects(TRONCS.map((k) => M(`tronc.${k}`).racine), true)[0]
+    const k = h && TRONCS.find((k) => { let o: Object3D | null = h.object; while (o && o !== M(`tronc.${k}`).racine) o = o.parent; return !!o })
+    return { pris: nav.toucher(rayon)?.vers ?? null, vu: k ? `tronc:${k}` : null }
+  },
   ordre: () => [...ORDRE],
   /** Le passage de Gribouille (outils/jouer-passages.cjs). */
   passage: () => ({ coin: !!coin, lire: !!aLu && !$('#lecture-pres').hidden, panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
