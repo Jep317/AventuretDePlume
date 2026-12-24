@@ -63,7 +63,7 @@ export const JEUX: readonly JeuAnnexe[] = [
   { id: 'blagues', numero: 11, titre: 'La blague', page: 'poste', ou: 'Lino veut me faire rire. Hmpf.', pret: true },
   { id: 'objets-trouves', numero: 12, titre: 'Les objets', page: 'poste', ou: 'Milo range les objets perdus.', pret: true },
   { id: 'carte-postale', numero: 18, titre: 'La carte', page: 'poste', ou: 'Écris à tes amis, ici.', pret: true },
-  { id: 'bouteilles', numero: 10, titre: 'La bouteille', page: 'port', ou: 'Va au bout du quai.' },
+  { id: 'bouteilles', numero: 10, titre: 'La bouteille', page: 'port', ou: 'Va au bout du quai.', pret: true },
   { id: 'album-capitaine', numero: 17, titre: 'Les photos', page: 'port', ou: 'Assieds-toi près du Capitaine.', pret: true, apres: PAGE_DES_GARDIENS_LUE },
   { id: 'heure-du-bain', numero: 26, titre: 'Le bain', page: 'port', ou: 'Perle attend la mer, à la crique.', pret: true },
   { id: 'lino-lit', numero: 8, titre: 'Lino lit', page: 'riviere', ou: 'Écoute Lino, au moulin.', pret: true },

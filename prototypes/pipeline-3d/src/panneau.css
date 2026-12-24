@@ -337,3 +337,8 @@ body:has(.chanson-paroles) #bulle, body:has(.chanson-paroles) #outils, body:has(
 /* « Que dit Copeau ? » (jeu 22) : les phrases à droite, Copeau reste en vue à gauche ; téléphone debout : en bas. */
 @media (min-aspect-ratio: 1/1) { .annexe.a-cote-de-lui { margin-right: 0; min-width: 0; width: min(62vw, 640px); } }
 @media (max-aspect-ratio: 1/1) { .annexe.a-cote-de-lui { margin-bottom: 0; } }
+
+/* Les lettres du vieil ami, à relire (jeu 10). */
+.lettre-lue { margin: 0; padding: clamp(10px, 4vh, 26px) clamp(16px, 4vw, 40px); background: #FDF6DF; border: 1px solid #D8B565; border-radius: 6px; font-size: clamp(28px, 7.4vh, 36px); line-height: 1.4; white-space: pre-line; }
+.annexe.lettres .annexe-boutons { align-items: center; }
+.annexe.phrase.grande .etiquette { font-size: clamp(28px, 7.2vh, 34px); }

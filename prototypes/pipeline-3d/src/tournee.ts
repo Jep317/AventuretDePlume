@@ -100,6 +100,8 @@ import journalQuai from './attente/journal-quai.webp'
 import journalBoulangerie from './attente/journal-boulangerie.webp'
 import journalRue from './attente/journal-rue.webp'
 import { jouerPhotos, JEU as PHOTOS_CAPITAINE } from './photos-capitaine'
+import { JEU as BOUTEILLES, EN_MER, jouerBouteilles, LesBouteilles, lues as lettresLues, relireLesLettres, resteUneLettre } from './bouteilles'
+import { ENCORE_UNE, RELIRE } from './bouteilles.textes'
 import { AlbumDuCapitaine, pageDesGardiens } from './album-du-capitaine'
 import { GARDIENS } from '../../../src/adventure/histoire/gardiens'
 import photoVictor from './attente/photo-victor.webp'
@@ -457,7 +459,9 @@ async function monterDecor(cle: string): Promise<Decor> {
     const nom = parNom(T, poses)
     albumPhotos = new AlbumDuCapitaine(R.renderer, T.meubles.get('album')!, T.meubles.get('album.ferme')!)
     albumPhotos.ecrire(pageDesGardiens(GARDIENS.map((x) => x.nom)).P3)
-    return { groupe: g, interieur: false, objet: (n) => (n === 'machine' ? machine!.objet : nom(n)), poses, gens: gensDe(T), T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor('quai')) }
+    bouteilles = new LesBouteilles({ eau: new Vector3(-5.75, -0.32, 1.7), pose: new Vector3(-4.95, 0, 0.12), rang: new Vector3(-6.2, 0, 0.62), pas: new Vector3(0.12, 0, 0.02) })
+    g.add(bouteilles.groupe)
+    return { groupe: g, interieur: false, objet: (n) => (n === 'machine' ? machine!.objet : n === 'bouteille' ? { racine: bouteilles!.flotte } : n === 'bouteilles' ? { racine: bouteilles!.rangee } : nom(n)), poses, gens: gensDe(T), T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor('quai')) }
   }
   // Un lieu dehors décrit par son fichier de décor (la place, la rue : lot H) ; la boulangerie a aussi son tableau (lot I).
   const base = cle === 'boulangerie' ? ((await import('../scene/boulangerie.json')).default as unknown as DefTableau) : { nom: cle, meubles: [], objets: [], personnages: [], jeu: 0.002 }
@@ -547,6 +551,7 @@ function majEnseignes(): void {
   for (const [lieu, id] of [['place', 'facade.boulangerie'], ['boulangerie', 'boulangerie']]) renommer(R.renderer, 'facade.boulangerie', decors.get(lieu)?.T.meubles.get(id), ENSEIGNES.rosalie.ecrit)
 }
 let albumPhotos: AlbumDuCapitaine | null = null      // sur le banc du Capitaine (jeu 17)
+let bouteilles: LesBouteilles | null = null          // celle qui flotte au bout du quai, et celles qu'on a lues (jeu 10)
 let coinSouhaits: COIN.CoinDesSouhaits | null = null
 /** L'invention préférée de la machine de Noisette et Moka (jeu 3), qui vit sur la place. */
 let invention: InventionDeLaPlace | null = null
@@ -1013,6 +1018,8 @@ function annexesATrouver(o: { vers: Set<string>; plus: Touchable[] }): { vers: S
   if (marelleOuverte()) { plus(`annexe:${MARELLE}`, 'perso:lulu'); o.plus.at(-1)!.objets!.push('marelle#ciel') }
   if (souhaitsOuverts()) { plus(`annexe:${SOUHAITS}`, 'souhaits'); o.plus.at(-1)!.objets!.push('perso:lucie') }
   if (gazetteOuverte()) plus(`annexe:${GAZETTE}`, 'perso:margot')
+  if (bouteilleLa()) plus(`annexe:${BOUTEILLES}`, 'bouteille')
+  if (etat.lieu === 'port.bout-du-quai' && !etat.enCours && lettresLues()) plus('annexe:lettres', 'bouteilles')
   if (photosOuvertes()) plus(`annexe:${PHOTOS_CAPITAINE}`, 'album.ferme')
   // Hector est devant la porte de l'auberge (dormir) : `devant`.
   if (ardoiseOuverte() && aTable.size) {
@@ -1046,6 +1053,12 @@ async function jouerAnnexe(n: number, quoi: string): Promise<void> {
   if (quoi === MARELLE) return jouerLaMarelle(n)
   if (quoi === GAZETTE) return jouerLaGazette(n)
   if (quoi === PHOTOS_CAPITAINE) return jouerLesPhotos(n)
+  if (quoi === BOUTEILLES) return repecherLaBouteille(n)
+  if (quoi === 'lettres') {
+    await direAnnexe(n, RELIRE.qui, RELIRE.texte)
+    await suspendre(relireLesLettres({ dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }), lireEnsemble: (texte) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) } }))
+    return encore(n)
+  }
   if (quoi === TROUVES) return jouerLesTrouves(n)
   if (quoi === CARTE || quoi === 'reponse' || quoi === 'mes-cartes') return jouerLesCartes(n, quoi)
   if (quoi === GOUTER) return jouerLeGouter(n)
@@ -2262,6 +2275,49 @@ async function jouerLesPhotos(n: number): Promise<void> {
   noter(fait ? 'une page de l’album a ses légendes' : 'l’album du Capitaine : une autre fois')
   await revenirEnVue(n)
 }
+// ─── Les bouteilles à la mer (jeu 10) ───
+const bouteillesOuvertes = () => !COURRIER && !APRES && etat.lieu === 'port.bout-du-quai' && !etat.enCours && !auMatin && !auDodo() && !!etat.joues['remettre.l8'] && disponible(BOUTEILLES)
+const bouteilleLa = () => !!bouteilles?.aLEau && bouteillesOuvertes()
+/** Le Capitaine a vu la bouteille de cette visite. */
+let bouteilleVue = true
+/** À chaque visite, une bouteille de plus flotte près du quai, jusqu'à la dernière lettre. */
+function installerBouteille(): void {
+  if (etat.lieu !== 'port.bout-du-quai') return
+  bouteilles?.montrer(lettresLues(), !SANS_ANNEXES && !COURRIER && !APRES && resteUneLettre() && disponible(BOUTEILLES))
+  bouteilleVue = !lettresLues()
+}
+async function repecherLaBouteille(n: number): Promise<void> {
+  const b = bouteilles!, { eau, pose } = b.o
+  const fait = await suspendre(jouerBouteilles({
+    dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }),
+    taire: () => voix.couper(),
+    lireEnsemble: (texte) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) },
+    approcher: () => suspendre(versLeCapitaine(n)),
+    repecher: () => suspendre((async () => {
+      b.aLEau = false
+      lacet = Math.atan2(eau.x - plume.racine.position.x, eau.z - plume.racine.position.z)
+      if (!params.has('muet')) jouerSon('plouf')
+      void volants.animer(0.8, (u) => b.flotte.rotation.set(0, u * 6.28, 1.05 * (1 - u)))
+      await volants.voler(b.flotte, pose, 1.1, 0.7, 1.35)
+      encore(n)
+      noter('la bouteille est repêchée')
+      void feter('joie', 0.6)
+      const v = tete(decor!.gens.get('capitaine')!.b)
+      lacet = Math.atan2(v.x - plume.racine.position.x, v.z - plume.racine.position.z)
+    })()),
+    ranger: (lue) => suspendre((async () => {
+      await volants.voler(b.flotte, lue ? b.placeDe(lettresLues() - 1) : eau, 0.9, 0.35, lue ? 1 : EN_MER)
+      encore(n)
+      if (!lue && !params.has('muet')) jouerSon('ploc')
+      b.montrer(lettresLues(), !lue)
+      noter(lue ? `bouteilles au pied du banc : ${lettresLues()}` : 'la bouteille attend dans l’eau')
+    })()),
+  }))
+  bouteilleVue = true
+  encore(n)
+  noter(fait ? 'une lettre du vieil ami est lue' : 'la bouteille : une autre fois')
+  await revenirEnVue(n)
+}
 async function jouerLesSouhaits(n: number): Promise<void> {
   const pas = new Vector3(COIN.PLUME[0], 0, COIN.PLUME[1])
   const fait = await suspendre(jouerSouhaits({
@@ -2558,6 +2614,7 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   await rosalieLeSoir()
   await installerAnnexes(lieu)
   await installerMargot()
+  installerBouteille()
   await installerMilo()
   if (COURRIER) {
     petitsMots.neuf ??= await chargerObjets(R, res, (c) => PNG['../modele/' + c], GATEAUX)
@@ -3455,11 +3512,13 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     }
     // Un jeu annexe proposé de lui-même, une seule fois : Barnabé présente l'album, Mila a une idée.
     const voulu = params.get('annexe') ?? ''          // celui qu'on est venu essayer passe devant
-    const propose = ([[FACADES, facadesOuvert], [MOT_DOUX, motDouxOuvert], [GOUTER, gouterOuvert], [THEATRE, theatreOuvert], [ARDOISE, ardoiseOuverte], [JEU_JARDIN, grainesOuvertes], [REVES, revesOuverts], [SOUHAITS, souhaitsOuverts], [BLAGUES, blaguesOuvertes], [MARELLE, marelleOuverte], [GAZETTE, gazetteOuverte], [PHOTOS_CAPITAINE, photosOuvertes]] as const).filter(([jeu, ouvert]) => ouvert() && peutProposer(jeu)).map(([jeu]) => jeu)
+    const propose = ([[FACADES, facadesOuvert], [MOT_DOUX, motDouxOuvert], [GOUTER, gouterOuvert], [THEATRE, theatreOuvert], [ARDOISE, ardoiseOuverte], [JEU_JARDIN, grainesOuvertes], [REVES, revesOuverts], [SOUHAITS, souhaitsOuverts], [BLAGUES, blaguesOuvertes], [MARELLE, marelleOuverte], [GAZETTE, gazetteOuverte], [PHOTOS_CAPITAINE, photosOuvertes], [BOUTEILLES, bouteilleLa]] as const).filter(([jeu, ouvert]) => ouvert() && peutProposer(jeu)).map(([jeu]) => jeu)
     // (`#annexe=bateau-papier` : tout de suite au bord du ruisseau.)
     if (voulu === BATEAU_PAPIER && !essaye) { essaye = true; await jouerAnnexe(n, `${JEU_JARDIN}:bateau`); respirer(); continue }
     const annexe = SANS_ANNEXES || COURRIER || auDodo() ? null : albumAPresenter() ? 'album' : propose.find((jeu) => jeu === voulu) ?? propose[0]
     if (annexe) { await jouerAnnexe(n, annexe); if (annexe !== 'album') respirer(); continue }
+    // Une autre bouteille est arrivée depuis la dernière visite : le Capitaine le dit, une fois.
+    if (!bouteilleVue && bouteilleLa()) { bouteilleVue = true; await dire(n, ENCORE_UNE.qui, ENCORE_UNE.texte, true) }
     // La question de Barnabé attend de près : le plan large revient, pour que Milo et le mur de cartes restent à portée de doigt.
     if (etat.enCours && jeuxDeLaPoste()) void cam.aller(planLarge(), 0.9)
     if (aDire) { const quoi = aDire as 'arrivee' | 'geste'; aDire = null; await direArrivee(n, quoi === 'geste') }
@@ -4231,10 +4290,10 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
     while (waiting(H, etat, seance.ctx)?.pas.t === 'dit') etat = step(H, etat, seance.ctx)
     etat = step(H, etat, seance.ctx, 'pas-encore')
     const ou = params.get('annexe')
-    for (const vers of ['village.place', ...(ou === ARDOISE || ou === THEATRE || ou === SOUHAITS || ou === MARELLE || ou === GAZETTE ? [] : ou === JEU_JARDIN || ou === BATEAU_PAPIER || ou === PHOTOS_CAPITAINE ? ['port.quai', 'port.bout-du-quai'] : [ou === GOUTER ? 'village.boulangerie' : ou === TROUVES || ou === CARTE || ou === BLAGUES ? 'village.poste' : 'village.rue-de-mirabou'])]) if (etat.lieu !== vers) etat = play(H, etat, seance.ctx, { type: 'aller', vers })
+    for (const vers of ['village.place', ...(ou === ARDOISE || ou === THEATRE || ou === SOUHAITS || ou === MARELLE || ou === GAZETTE ? [] : ou === JEU_JARDIN || ou === BATEAU_PAPIER || ou === PHOTOS_CAPITAINE || ou === BOUTEILLES ? ['port.quai', 'port.bout-du-quai'] : [ou === GOUTER ? 'village.boulangerie' : ou === TROUVES || ou === CARTE || ou === BLAGUES ? 'village.poste' : 'village.rue-de-mirabou'])]) if (etat.lieu !== vers) etat = play(H, etat, seance.ctx, { type: 'aller', vers })
     // Chez Rosalie, sa recette lui est rendue.
     // Au bout du quai, le Capitaine a eu sa lettre.
-    for (const moment of ou === GOUTER ? ['lettre-de-la-fenetre', 'remettre.recette'] : ou === JEU_JARDIN || ou === BATEAU_PAPIER || ou === PHOTOS_CAPITAINE ? ['lettre-du-filet', 'remettre.l8'] : []) {
+    for (const moment of ou === GOUTER ? ['lettre-de-la-fenetre', 'remettre.recette'] : ou === JEU_JARDIN || ou === BATEAU_PAPIER || ou === PHOTOS_CAPITAINE || ou === BOUTEILLES ? ['lettre-du-filet', 'remettre.l8'] : []) {
       const x = listActions(H, etat, seance.ctx).find((y) => y.type === 'jouer' && y.moment === moment)
       if (x) etat = play(H, etat, seance.ctx, x)
     }
@@ -4503,6 +4562,7 @@ function image(dt: number): void {
     const bas = marcher(id, g.b, dt)
     vivre(g.b, g.vie, { t: horloge, plus: bas > 0.001 ? [{ nom: 'accroupir', u: bas }] : [], regard: (id === 'barnabe' ? surElle : null) ?? theatre?.regard(id) ?? tete(plume), ecoute: !!voix.parle || sceneCasquette, humeur: theatre?.humeur(id) ?? humeurs.get(id) ?? { content: 0.4 }, bouche: voix.bouche(id) })
   }
+  bouteilles?.image(horloge)
   // L'album ouvert à côté de lui : sa main passe sur son genou, pas devant la page (geste du lot ED3).
   if (albumPhotos?.ouvert && decor === decors.get('quai')) {
     const c = decor!.gens.get('capitaine')?.b

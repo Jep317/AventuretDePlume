@@ -68,6 +68,8 @@ export interface OptionsPhrase {
   bonnes?: string[][]
   /** Le nombre de places d'une phrase libre (défaut : toutes les étiquettes). */
   places?: number
+  /** Peu d'étiquettes : écrites en grand. */
+  grand?: boolean
   dire: Dire
 }
 /** Fait composer la phrase ; rend les textes dans l'ordre, ou null si l'enfant a arrêté. */
@@ -76,7 +78,7 @@ export function composerPhrase(o: OptionsPhrase): Promise<string[] | null> {
   let fini = false
   return new Promise((rendre) => {
     const finir = (r: string[] | null) => { p.fermer(); rendre(r) }
-    const p = ouvrirPanneau({ titre: o.titre, classe: 'phrase', dire: o.dire, arreter: () => finir(null) })
+    const p = ouvrirPanneau({ titre: o.titre, classe: o.grand ? 'phrase grande' : 'phrase', dire: o.dire, arreter: () => finir(null) })
     const ligne = element('div', 'phrase-ligne'), tas = element('div', 'phrase-tas'), boutons = element('div', 'annexe-boutons')
     const valider = bouton('Valider', () => {
       if (fini) return finir(f.textes())
