@@ -83,7 +83,7 @@ const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('chef-de-halte', 'Le chef de halte', 'Lire les billets, trouver les wagons, et régler l’heure du départ.', 'j-halte', 'rive-est'),
   J('vide-grenier', 'Le vide-grenier d’Augustin', 'Écrire les étiquettes et rendre la monnaie.', 'j-grenier', 'pont'),
   J('heure-du-bain', 'L’heure du bain de Perle', 'Lire l’heure de la mer et régler la pancarte.', 'j-bain', 'bateau'),
-  J('echo', 'L’écho farceur', 'Lire la phrase de l’écho et trouver le mot qu’il a changé.', 'j-echo', 'grottes'),
+  J('echo', 'L’écho farceur', 'Lire la phrase de l’écho et trouver le mot qu’il a changé.', 'j-echo', 'grottes-jeu'),
   J('copeau', 'Que dit Copeau ?', 'Lire trois phrases et choisir ce que veut dire son « Hm ».', 'j-copeau', 'pont'),
   J('bouteilles', 'Les bouteilles à la mer', 'Remettre en ordre les morceaux d’une vieille lettre.', 'j-bouteilles'),
   J('siestes', 'Les siestes du chat', 'Lire le carnet du chat et trouver où il dort, dans toute l’île.', 'j-siestes'),
