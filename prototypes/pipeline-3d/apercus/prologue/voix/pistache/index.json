@@ -6692,5 +6692,103 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "c90e7f2d": {
+  "qui": "pistache",
+  "texte": "Touche la corde pour tirer !",
+  "fichier": "c90e7f2d.mp3",
+  "sim": 1.0,
+  "entendu": "touche la corde pour tirer",
+  "duree": 1.27,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "8e7b2a0c": {
+  "qui": "pistache",
+  "texte": "Lis bien la pierre, puis tire sur la corde !",
+  "fichier": "8e7b2a0c.mp3",
+  "sim": 0.89,
+  "entendu": "Li bien la pierre, puis tire sur la corde.",
+  "duree": 2.1,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "248d5ac2": {
+  "qui": "pistache",
+  "texte": "Hmm, seul l’écho répond. On relit la pierre, et on recommence depuis le début !",
+  "fichier": "248d5ac2.mp3",
+  "sim": 1.0,
+  "entendu": "Hmm... Seul, l'écho répond.  On relit la pierre et on recommence depuis le début.",
+  "duree": 4.48,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "cfe6e333": {
+  "qui": "pistache",
+  "texte": "Oh, une cloche ! Il y a un mot écrit sur la pierre. Lis-le, il dit quoi faire !",
+  "fichier": "cfe6e333.mp3",
+  "sim": 0.93,
+  "entendu": "Oh une cloche ! Il y a un mot écrit sur la pierre. Lille-le ! Il dit quoi faire ?",
+  "duree": 3.9,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "1c1ebfa0": {
+  "qui": "pistache",
+  "texte": "Je lis le mot : combien de pelotes, et de quelle couleur ?",
+  "fichier": "1c1ebfa0.mp3",
+  "sim": 0.91,
+  "entendu": "Je lis le mot « Combien de pelote et de quelle couleur ? »",
+  "duree": 2.85,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4158ed57": {
+  "qui": "pistache",
+  "texte": "Il y a une erreur de couleur. Relis la commande !",
+  "fichier": "4158ed57.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une erreur de couleur. Relis la commande.",
+  "duree": 4.45,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "7e3b158b": {
+  "qui": "pistache",
+  "texte": "Je range les pelotes qui ne vont pas. Relis bien la couleur !",
+  "fichier": "7e3b158b.mp3",
+  "sim": 0.92,
+  "entendu": "Je range les pelottes qui ne vont pas. Relis bien la couleur.",
+  "duree": 2.81,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

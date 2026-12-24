@@ -6618,5 +6618,103 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "91142182": {
+  "qui": "paillette",
+  "texte": "Touche la corde pour tirer !",
+  "fichier": "91142182.mp3",
+  "sim": 1.0,
+  "entendu": "touche la corde pour tirer",
+  "duree": 1.87,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "291583fa": {
+  "qui": "paillette",
+  "texte": "Oh, une cloche ! Il y a un mot écrit sur la pierre. Lis-le, il dit quoi faire !",
+  "fichier": "291583fa.mp3",
+  "sim": 0.91,
+  "entendu": "Oh, une cloche ! Il y a un mot écrit sur la pierre !  Lileux ! Il dit quoi faire ?",
+  "duree": 4.63,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "9feaeedf": {
+  "qui": "paillette",
+  "texte": "Lis bien la pierre, puis tire sur la corde !",
+  "fichier": "9feaeedf.mp3",
+  "sim": 1.0,
+  "entendu": "Lis bien la pierre, puis tire sur la corde.",
+  "duree": 2.65,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "b32f49bb": {
+  "qui": "paillette",
+  "texte": "Hmm, seul l’écho répond. On relit la pierre, et on recommence depuis le début !",
+  "fichier": "b32f49bb.mp3",
+  "sim": 0.69,
+  "entendu": "Hum, ça les coréponds, on relit la pierre et on recommence depuis le début.",
+  "duree": 5.16,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "5a2e6d42": {
+  "qui": "paillette",
+  "texte": "Je range les pelotes qui ne vont pas. Relis bien la couleur !",
+  "fichier": "5a2e6d42.mp3",
+  "sim": 0.92,
+  "entendu": "Je range les pelottes qui ne vont pas.  Relis bien la couleur.",
+  "duree": 3.31,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "9cc09943": {
+  "qui": "paillette",
+  "texte": "Je lis le mot : combien de pelotes, et de quelle couleur ?",
+  "fichier": "9cc09943.mp3",
+  "sim": 0.91,
+  "entendu": "Je lis le mot « Combien de pelote et de quelle couleur ? »",
+  "duree": 3.39,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "03e99142": {
+  "qui": "paillette",
+  "texte": "Il y a une erreur de couleur. Relis la commande !",
+  "fichier": "03e99142.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une erreur de couleur. Relis la commande.",
+  "duree": 2.62,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

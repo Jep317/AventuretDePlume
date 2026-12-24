@@ -6730,5 +6730,103 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "c84565b7": {
+  "qui": "rubis",
+  "texte": "Oh, une cloche ! Il y a un mot écrit sur la pierre. Lis-le, il dit quoi faire !",
+  "fichier": "c84565b7.mp3",
+  "sim": 0.89,
+  "entendu": "Oh, une cloche ! Il y a un mot écrit sur la pierre.  L'ilut, il dit quoi faire ?",
+  "duree": 5.44,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "be02c370": {
+  "qui": "rubis",
+  "texte": "Lis bien la pierre, puis tire sur la corde !",
+  "fichier": "be02c370.mp3",
+  "sim": 0.82,
+  "entendu": "Lébiens la pierre, puis tire sur la corde.",
+  "duree": 2.82,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "45d11b56": {
+  "qui": "rubis",
+  "texte": "Hmm, seul l’écho répond. On relit la pierre, et on recommence depuis le début !",
+  "fichier": "45d11b56.mp3",
+  "sim": 0.8,
+  "entendu": "Hmm... Seul les cours répondent.  On relit la pierre et on recommence depuis le début.",
+  "duree": 4.82,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "0f735629": {
+  "qui": "rubis",
+  "texte": "Touche la corde pour tirer !",
+  "fichier": "0f735629.mp3",
+  "sim": 1.0,
+  "entendu": "touche la corde pour tirer",
+  "duree": 1.29,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "45bf3f0b": {
+  "qui": "rubis",
+  "texte": "Il y a une erreur de couleur. Relis la commande !",
+  "fichier": "45bf3f0b.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une erreur de couleur. Relis la commande.",
+  "duree": 2.74,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "d8fb691c": {
+  "qui": "rubis",
+  "texte": "Je lis le mot : combien de pelotes, et de quelle couleur ?",
+  "fichier": "d8fb691c.mp3",
+  "sim": 0.91,
+  "entendu": "Je lis le mot, combien de pelottes et de quelle couleur.",
+  "duree": 4.48,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6ff7f997": {
+  "qui": "rubis",
+  "texte": "Je range les pelotes qui ne vont pas. Relis bien la couleur !",
+  "fichier": "6ff7f997.mp3",
+  "sim": 0.83,
+  "entendu": "Je range les pelottes qui ne vont pas. Roulie bien la couleur !",
+  "duree": 2.86,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

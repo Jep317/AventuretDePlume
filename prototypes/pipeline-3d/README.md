@@ -3209,6 +3209,9 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   pendant la fabrication, `large-v3-turbo` à la fin (4 s par son) : il entend le « z » en trop de « lise-le », que l'autre
   manque. Champ `dit` : « Li le », « Li les », « Li la nouvelle » ; mais « Lis bien » et « Li, ma liste » (sinon « l'hymne à
   liste »). Scripts : `aventure/voix/outils/oreille/` du dossier partagé.
+- *« Lis-le, il dit… »* (24/12) : s'entend « l'île, il dit ». `dit` avec un point d'exclamation (« Lis-le ! Il dit… ») sépare les
+  mots, chez cinq voix sur cinq. La transcription écrit alors « Lille-le » ou « Lileux » : c'est juste. De même « Libyen, la
+  pierre » pour « Lis bien la pierre », et « les cours répond » pour « l'écho répond ».
 - *Un mot seul, une dictée* (Barnabé, les colis, 23/12) : demandé seul, un mot de deux syllabes sort mal. Faire dire
   « Écris : mot. Je répète. mot ! » d'une traite, puis couper aux blancs : on a la demande et le mot redit (ralenti × 0,85).
   Une transcription se trompe sur un son de 0,4 s : réécouter les mots mélangés, une dizaine à la suite séparés par un blanc,
