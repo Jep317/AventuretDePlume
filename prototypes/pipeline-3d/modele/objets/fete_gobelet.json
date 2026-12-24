@@ -1,0 +1,1 @@
+{"id":"fete_gobelet","nom":"Un gobelet","genre":"objet","images":{"":"fete_gobelet.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":60,"triangles":112,"os":0,"image":[256,256],"formes":2,"blender":"5.3.1","glb":6128,"png":1331,"secondes":0.4},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.529}}

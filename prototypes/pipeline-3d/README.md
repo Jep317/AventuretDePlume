@@ -159,6 +159,9 @@ bassin est multiplié par `k`, la longueur des jambes), refabriquer, puis
 pièces portées, et doit sortir « propre ». Les réglages qui dépendent du corps (un bras court ne se
 lève pas comme un bras long) vont dans `p.aisance`, pas dans le mouvement.
 
+Un geste qui n'a besoin d'aucun réglage par personnage peut aussi s'apprendre dans la page, sans rien refabriquer :
+`Personnage.apprendre` (voir « Les gestes de la fête »).
+
 Dans le jeu, `personnage.mouvoir(t, couches)` pose le repos puis ajoute des couches
 (`{nom, t}` pour un geste, `{nom, u}` pour une pose dosée). Les mains qui TOUCHENT quelque chose ne
 sont jamais dans un mouvement : elles sont posées ensuite par cinématique inverse
@@ -5068,11 +5071,12 @@ L'album du Capitaine, la tarte et le carnet de Rosalie, et six gestes. Rien n'es
 ## La foule (24/12, essai de charge de la fête, lot FT)
 
 La fête réunit une vingtaine d'habitants dans un décor ouvert ; aucun tableau n'en montrait plus de onze à la fois. Banc :
-`FOULE_BRUTE=1 PAGES=foule npx vite build` puis `node outils/foule.cjs regle|tout-leger|legers|brute [20,29] [--image dossier]`
+`FOULE_BRUTE=1 PAGES=foule npx vite build` puis `node outils/foule.cjs regle|tout-leger|figee|fete|legers|brute [20,29] [--image dossier]`
 (873 × 393, finesse 1 ; décor de l'observatoire). Chiffres : `POIDS.md`, « La foule ».
 
 - **La règle commune (`src/foule.ts`, `Foule`)** :
   - quatre modèles entiers au plus à la fois (`PREMIERS`) : ceux qu'on voit de près ou qui parlent, avec leur ombre portée ;
+    aucun dans une vue large (voir la mesure au téléphone, plus bas) ;
   - tous les autres en **modèle léger** : 8 000 triangles au lieu de 31 000 à 54 000 (13 400 pour Pépin, ses piquants ne se simplifient pas
     plus), image 1024 × 512. Même fiche, même squelette, mêmes mouvements, même visage. La page le demande en lisant le même fichier
     avec `?leger` au lieu de `?inline` dans son `import.meta.glob` ; il est fabriqué à la construction (`outils/alleger.ts`,
@@ -5081,14 +5085,30 @@ La fête réunit une vingtaine d'habitants dans un décor ouvert ; aucun tableau
   - un geste partagé (`ensemble('joie')`) part avec un petit retard propre à chacun : jamais tous d'un bloc.
 - **Ce que la mesure écarte** : figer les personnages lointains, ou les animer une image sur trois. Les poses de vingt-neuf
   personnages coûtent 1,3 ms par image sur le banc ; tout le coût est dans le dessin. L'arrivée par groupes n'est donc pas une obligation
-  technique : elle reste un choix de mise en scène, et le premier recours si le téléphone peine.
+  technique : elle reste un choix de mise en scène.
 - **Limite du modèle léger** : passé un tiers de la hauteur de l'image, la bouche se déforme (Barnabé montre les dents, Pépin
   aussi). Un gros plan demande le modèle entier. Dans une vue large où personne n'est de près, tout le monde peut être léger.
 - **Le décor compte autant que la foule** : celui de l'observatoire prend à lui seul la moitié du dessin (576 000 triangles vus,
   289 000 de plus pour les ombres). Un décor qui reçoit la foule vise la moitié : ce qui est loin ne porte pas d'ombre, moins d'arbres au loin.
-- *Propre à l'essai* : `foule.html` et `src/foule-essai.ts` (les places, les quatre mesures au téléphone).
-- **Pas prouvé** : la cadence sur un vrai téléphone. Le banc n'a pas de carte graphique ; il dit seulement que vingt-neuf habitants
-  selon la règle coûtent un peu moins que le tableau du pont d'aujourd'hui. L'essai au téléphone donne les images par seconde.
+- *Propre à l'essai* : `foule.html` et `src/foule-essai.ts` (les places, les mesures au téléphone).
+- **Mesuré sur le vrai téléphone (24/12, 9 h 12, Redmi Note 11, finesse 1)** : le décor seul 30 images par seconde ; dix habitants
+  18, vingt 17, vingt-neuf 15 (règle ci-dessus). Trop lent, mais **réduire la foule n'y change presque rien** : de dix à vingt, on perd
+  une image. Ce qui coûte, ce sont les quatre modèles entiers et le décor avec ses ombres refaites à chaque image. Le téléphone suit à
+  peu près le nombre total de triangles dessinés, ombres comprises. Les poses y coûtent environ 0,6 ms par habitant (le banc en
+  voyait dix fois moins) : pas le frein ici, mais à compter.
+- **D'où, pour une vue large** : tout le monde léger (`premier: false`), et `foule.figerOmbres(R.renderer)` : les ombres du décor sont
+  dessinées une seule fois, chaque personnage n'a que sa tache. Si un meuble ou le soleil bouge : `renderer.shadowMap.needsUpdate = true`.
+  Avec un décor à moitié moins semé, vingt habitants passent de 1 331 000 à 551 000 triangles (banc : 305 → 188 ms).
+- **Seconde mesure au téléphone (24/12, 9 h 34), vingt habitants** : 17 images par seconde avec quatre entiers, 22 tous légers, 22 avec
+  les ombres figées (mais 20 au pire au lieu de 17), 23 avec un décor à moitié semé ; toujours 23 avec deux entiers, et avec vingt-neuf
+  habitants. **La règle retenue pour une vue large** : ombres figées, deux entiers au plus, et jusqu'à vingt-neuf habitants.
+- **Ce qui retient la suite n'est plus la carte graphique mais le processeur** : 27 ms de calcul par image, dont environ 16 pour envoyer
+  le décor (appels de dessin, objets de la scène) et 11 pour les vingt poses. Alléger encore les triangles n'apporte plus rien. Pistes, par ordre :
+  moins d'objets et de matières différentes dans le décor ; les poses, où plus d'un tiers du temps part à recalculer les mêmes matrices
+  plusieurs fois par image (`updateMatrixWorld` dans `personnage.ts`, `vivre`), un gain pour toute l'aventure ; en dernier,
+  n'animer la foule qu'une image sur deux (à cette cadence, cela se verrait).
+- **Pas encore prouvé** : la cadence dans le vrai décor du sommet, à mesurer au téléphone quand la fête sera jouable. Au banc, il
+  s'envoie en 1,7 ms contre 2,4 pour celui de cet essai.
 
 ## Les objets de la fête (lot FD3, 24/12)
 
@@ -5110,6 +5130,35 @@ Vingt-trois objets `fete_*` (`atelier/objets/_fete.py`), et ce qui les fait bril
 - *Lampes* : `new Flamme(objet, 0)` luit sans lampe. Une seule vraie lampe par lieu : elles coûtent cher au téléphone.
 - *Ce qui a coûté le plus* : régler ensemble le siège, le plâtre, le repose-pied et le castor de devant (sa gourde touchait le pied).
 - *Pas fait* : la charrette et la chaise n'avancent pas encore avec leurs porteurs (lots de jeu JF) ; pas essayé sur un vrai téléphone.
+
+## Les gestes de la fête (lot FP, 24/12)
+
+Six gestes que tout le monde sait faire, sur le modèle entier comme sur le léger, dans `src/gestes-fete.ts`. Banc : `fete-gestes.html`
+(`PAGES=fete-gestes npx vite build`, puis `node outils/vues-gestes-fete.cjs <dossier>`), vingt habitants selon la règle de la foule : dans la
+vue large du banc tout le monde est en modèle léger (la règle en permet deux entiers), les quatre entiers ne servent que de près.
+
+- **S'en servir** : `apprendreFete(b)` une fois au montage, puis :
+  - `danser`, `chanter`, `parler-a-tous` (Mamie au sommet), `flute-scene` (Pépin sur l'estrade) sont des boucles : `vie.tenir(nom, 1)`,
+    puis 0 ; toute la foule : `foule.tenir(nom, 1, { sauf })`. Elles suivent l'heure de la page, donc la même mesure pour tous
+    (`TEMPS` : un temps, 0,5 s) ; `vie.mesure.allure` les cale sur une musique, `vie.mesure.decalage = 0.5` met un voisin à l'inverse de l'autre ;
+  - `applaudir` est un geste : `foule.ensemble('applaudir')`, à relancer toutes les trois secondes ;
+  - `verre` est une pose : 0,5 le verre devant soi, 1 le verre levé. `new Gobelet(b, objet)` met `fete_gobelet` dans la main ; son `image()`
+    s'appelle après `foule.image()`. Le montrer seulement quand la pose est à 0,5 ou plus (avant, il est couché) ;
+  - la bouche du chœur, sans voix enregistrée : `boucheChant` ; le regard de celui qui parle à tous : `regardATous`.
+- **Commun** : `Personnage.apprendre` ajoute un mouvement à un personnage dans la page. Les images clés sont posées une fois sur son corps, avec ses
+  propres outils (`emprunter` une pose déjà réglée par l'atelier, `poserMain`, `fermer`), puis il se joue comme les autres ; il peut aussi lever
+  les pieds. Rien à refabriquer : refaire une quarantaine de modèles aurait pris une heure et changé tous les fichiers. `b.sait(nom)` dit s'il l'a.
+  `Vivant.tenir` accepte désormais une boucle.
+- **Applaudir** ne se règle pas à la main : `frappe` cherche, pour chaque corps, où les mains se rapprochent le plus sans que les bras entrent
+  dans le ventre. Un oiseau tout rond ne peut pas joindre les ailes : Plume et les mascottes les rapprochent seulement. Qui avait déjà le geste
+  de l'atelier (Gisèle, Moka, les enfants) garde le sien. Pépin, sa flûte en main, n'applaudit pas.
+- **Essai** : `npx tsx --import ./outils/sans-css.mjs outils/gestes-fete.ts <noms>` : chaque geste image par image sur la peau, plus le verre qui
+  penche. Trente-neuf personnages, aucune traversée.
+- *Piège* : la paume vers nous et les doigts vers le milieu du corps mettent le pouce EN BAS : le verre était à l'envers. L'image ne le
+  montrait pas de loin, la mesure du penché l'a dit.
+- *Propre au banc* : le pré, l'estrade en caisses. Le vrai sommet est le lot FD1.
+- *Pas fait* : danser à deux, boire, caler la danse sur l'air de Pépin (lot JF4) ; assis, on danse du buste et des bras seulement ; pas
+  essayé sur un vrai téléphone.
 
 ## Les petits objets de l'horloge : une montre dans la main, une manivelle, une clé (lot HD2, 24/12)
 Objets `horloge_*` (tous dans `atelier/objets/_horloge.py`) : `roue_huit`, `roue_dix`, `roue_douze` (écureuils), `roue_neuve`,
