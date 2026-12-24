@@ -22,6 +22,7 @@ let rater          // ce que la page montrait quand ça a raté
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  await require('./autres-jeux.cjs').refuser(p, ['gazette', 'album-capitaine'])
   await require('./heros.cjs').choisir(p)
   p.setDefaultTimeout(90000)   // la rue met plus de 40 s à venir quand trois robots jouent
   await require('./sonde.cjs')(p, 'gazette-' + partie)
