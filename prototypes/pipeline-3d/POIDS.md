@@ -127,7 +127,19 @@ meilleur de sept essais) ; triangles et mémoire des images de peau sont exacts.
 | **29, selon la règle** | **333 ms** | 949 000 | 454 000 | 137 Mo |
 | 20, tous légers | 242 ms | 752 000 | 329 000 | 79 Mo |
 | 29, tous légers | 266 ms | 824 000 | 329 000 | 104 Mo |
+| 20, tous légers, ombres du décor figées | 212 ms | 752 000 | 0 | 79 Mo |
+| **20, et la moitié du décor semé** | **188 ms** | 551 000 | 0 | 79 Mo |
+| 29, pareil | 215 ms | 623 000 | 0 | 104 Mo |
 | pour comparer : le pont d'aujourd'hui, à l'arrivée (11 personnages) | 368 ms | 984 000 | 635 000 | 182 Mo |
 
 Calcul des poses (tout le monde fait le même grand geste) : 0,9 ms pour 20, 1,3 ms pour 29. Sur le fil, un personnage léger pèse
 environ 0,27 Mo (modèle 0,18, image 0,09) au lieu de 0,7. Page d'essai : 12 Mo de fichiers.
+
+Sur le vrai téléphone (Redmi Note 11, 24/12, selon la règle à quatre entiers) :
+
+| ce qu'on montre | images par seconde | au pire | calcul |
+|---|---|---|---|
+| 29 habitants | 15 | 13 | 34 ms |
+| 20 habitants | 17 | 14 | 29 ms |
+| 10 habitants | 18 | 16 | 23 ms |
+| le décor seul | 30 | 27 | 16 ms |
