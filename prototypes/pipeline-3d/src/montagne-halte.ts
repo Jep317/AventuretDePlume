@@ -34,7 +34,10 @@ const W = await monterHalte(R, res, (c) => PNG['../modele/' + c])
 W.M('train').racine.visible = false
 W.barometre('beau', true)
 const plume = W.T.persos.get('plume')!
-const LIEUX: Record<string, DeclLieu> = { 'riviere.rive-est': LIEU_HALTE as unknown as DeclLieu, 'foret.lisiere': LIEU_LISIERE as unknown as DeclLieu }
+// Ici les boutons disent déjà « Vers l'alpage » et « Vers l'observatoire » : les étiquettes des deux flèches disent pareil.
+const NOMS_ICI: Record<string, string> = { 'foret.lisiere': 'L’alpage', 'montagne.observatoire': 'L’observatoire' }
+const HALTE = LIEU_HALTE as unknown as DeclLieu
+const LIEUX: Record<string, DeclLieu> = { 'riviere.rive-est': { ...HALTE, touchables: HALTE.touchables.map((t) => ({ ...t, nom: NOMS_ICI[t.vers] })) }, 'foret.lisiere': LIEU_LISIERE as unknown as DeclLieu }
 const VUES: Record<string, number[]> = {
   large: (LIEU_HALTE as unknown as DeclLieu).vue,
   carrefour: [-2.5, 6.2, 13.5, -2.5, 0.2, -1.6],

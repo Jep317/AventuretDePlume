@@ -16,6 +16,7 @@
 import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type PerspectiveCamera, type Object3D, type Raycaster } from 'three'
 import { designees, direSurvol } from './liens-boutons'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
+import { nomDuChemin } from './chemins-noms'
 import { Reperes, type RondAuSol } from './reperes'
 import type { Morceau } from './solides'
 
@@ -38,6 +39,8 @@ export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; ch
   repere?: boolean
   /** Son rond doré se tient au-dessus de la chose et la montre du haut (la pierre où poser la pomme). */
   dessus?: boolean
+  /** Ce que dit l'étiquette de son rond, quand la page le sait mieux que src/chemins-noms.ts. */
+  nom?: string
   /** Où poser son rond doré [x, y, z], quand sa porte est derrière autre chose (un panneau à lire) ; sinon : sur elle. */
   rond?: [number, number, number]
   /** À la place du rond debout, le même couché à plat sur le sol (devant une porte qu'un panneau cache). */
@@ -313,6 +316,30 @@ export function arrivee(lieu: DeclLieu, depuis: string | null, long = 2.2, pas?:
   return jalonner(fin([...retour.chemin!.map(sol).reverse(), attente], long), pas)
 }
 
+/**
+ * Le sens d'un chemin à la hauteur d'un point (le rond doré) : du point du chemin le plus proche vers celui qui est
+ * `avant` m plus loin. Pas sa toute fin : un sentier de montagne tourne, et sa fin peut partir à l'opposé de ce qu'on voit
+ * (24/12, la forêt : la flèche de l'alpage montrait la gauche, le sentier partait à droite). Tout au bout : son dernier pas.
+ */
+export function sensDuChemin(chemin: [number, number][], ici: Vector3, avant = 2.5): Vector3 | null {
+  const pts = chemin.map(sol), but = ici.clone().setY(0)
+  let mieux = { d: Infinity, i: 1, p: pts[0] }
+  for (let i = 1; i < pts.length; i++) {
+    const ab = pts[i].clone().sub(pts[i - 1]), u = Math.min(1, Math.max(0, but.clone().sub(pts[i - 1]).dot(ab) / (ab.lengthSq() || 1)))
+    const p = pts[i - 1].clone().addScaledVector(ab, u), d = p.distanceTo(but)
+    if (d < mieux.d) mieux = { d, i, p }
+  }
+  let reste = avant, bout = mieux.p.clone()
+  for (let i = mieux.i; i < pts.length && reste > 0; i++) {
+    const d = bout.distanceTo(pts[i])
+    bout = d > reste ? bout.lerp(pts[i], reste / d) : pts[i].clone()
+    reste -= d
+  }
+  const s = bout.sub(mieux.p)
+  if (s.length() < 0.3) s.copy(pts[pts.length - 1]).sub(pts[pts.length - 2])
+  return s.length() ? s : null
+}
+
 /** Un picto (un caractère, emoji compris) dans une bulle ronde, toujours face à la caméra. */
 function bulle(picto: string): Sprite {
   const c = document.createElement('canvas')
@@ -342,6 +369,7 @@ export const auDoigt = () => dernierPointeur !== 'mouse'
 const PETITE = 0.05
 if (typeof addEventListener === 'function') addEventListener('pointerdown', (e) => { dernierPointeur = (e as PointerEvent).pointerType }, true)
 
+declare global { interface Window { /** Pour les robots : le lieu, ses ronds et leurs étiquettes, à l'écran en ce moment. */ chemins?: () => { lieu: string; ronds: { vers: string; x: number; y: number }[]; etiquettes: { vers: string; x: number; y: number; large: number; haut: number }[] } } }
 /** Ce qui se touche dans le lieu montré : le survol, le toucher. */
 export class Navigation {
   /** Les zones et les lueurs (à mettre dans la scène, dans le repère du lieu). */
@@ -367,6 +395,7 @@ export class Navigation {
    */
   montrer(lieu: DeclLieu, ouverts: Set<string>, objet: (nom: string) => ObjetLieu | undefined): void {
     this.ranger()
+    if (typeof window !== 'undefined') window.chemins = () => ({ lieu: lieu.lieu, ronds: this.reperes.vus, etiquettes: this.reperes.etiquettes })
     for (const t of lieu.touchables) {
       if (!ouverts.has(t.vers)) continue
       const c: Cible = { t, formes: [], boites: [], justes: [], zones: [], lueurs: [], mats: [], bulles: [], plats: [] }
@@ -449,11 +478,13 @@ export class Navigation {
         const p = this.centre(z)
         if (p && t.dessus) this.reperes.poser(t.vers, () => this.centre(z)!.add(new Vector3(0, 0.35, 0)), p.clone())
         else if (p) {
-          // La flèche suit la fin du chemin ; sans chemin déclaré, elle s'éloigne de la place de Plume.
-          const f = ch?.length ? sol(ch[ch.length - 1]) : null, a = ch && ch.length > 1 ? sol(ch[ch.length - 2]) : null
-          const sens = f && a ? f.clone().sub(a) : p.clone().sub(new Vector3(lieu.plume[0], 0, lieu.plume[1])).setY(0)
+          // La flèche suit le chemin là où est le rond ; sans chemin déclaré, elle s'éloigne de la place de Plume.
+          const ici = this.groupe.worldToLocal(p.clone()), rondIci = t.rond ? new Vector3(...t.rond) : ici
+          const sens = (ch && ch.length > 1 ? sensDuChemin(ch, rondIci) : null) ?? ici.sub(new Vector3(lieu.plume[0], 0, lieu.plume[1])).setY(0)
           const rond = t.rond && this.groupe.localToWorld(new Vector3(...t.rond))
-          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, sens.length() ? (rond ?? p).clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null, !!rond, t.auSol)
+          // Une porte : la flèche se dessine comme si elle était à son seuil (à hauteur d'œil, « tout droit » ne se voit pas).
+          const seuil = rond || c.plats[0] ? 0 : (new Box3().setFromObject(z).min.y - p.y)
+          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, sens.length() ? (rond ?? p).clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))).add(new Vector3(0, seuil, 0)) : null, !!rond, t.auSol, t.nom ?? nomDuChemin(lieu.lieu, t.vers))
         }
       }
     }
@@ -535,6 +566,12 @@ export class Navigation {
     const vers = this.reperes.sous(((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight, auDoigt())
     return vers === null ? null : this.cibles.find((c) => c.t.vers === vers)?.t ?? null
   }
+  /** Le chemin dont l'étiquette est sous le doigt : après les farces (elle en couvre parfois une), d'où `aCote` et pas `toucher`. */
+  private surLEtiquette(rayon: Raycaster): Touchable | null {
+    if (!rayon.camera) return null
+    const p = rayon.ray.at(1, new Vector3()).project(rayon.camera), vers = this.reperes.sousLEtiquette(((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight)
+    return vers === null ? null : this.cibles.find((c) => c.t.vers === vers)?.t ?? null
+  }
   /** Plume parle de ce chemin : son rond sautille (null : elle a fini). Rien si le chemin n'est pas ouvert. */
   parler(vers: string | null): void { this.reperes.parler(vers) }
 
@@ -544,6 +581,8 @@ export class Navigation {
    * dernier, quand ni l'utile ni une farce n'est juste sous le doigt. Rien à la souris, qui voit ce qu'elle survole.
    */
   aCote(rayon: Raycaster, marge = 24): Touchable | null {
+    const nomme = this.surLEtiquette(rayon)
+    if (nomme) return nomme
     if (dernierPointeur === 'mouse' || !rayon.camera) return null
     const p = rayon.ray.at(1, new Vector3()).project(rayon.camera), ici = { x: (p.x * innerWidth) / 2, y: (p.y * innerHeight) / 2 }
     let mieux: { d: number; t: Touchable } | null = null
@@ -599,7 +638,7 @@ export class Navigation {
    * page mette le curseur main. Jamais appelé au doigt sur un écran tactile.
    */
   survoler(rayon: Raycaster | null): Touchable | null {
-    const t = rayon ? this.toucher(rayon) : null
+    const t = rayon ? this.toucher(rayon) ?? this.surLEtiquette(rayon) : null
     this.survolee = t ? this.cibles.find((c) => c.t === t) ?? null : null
     return t
   }

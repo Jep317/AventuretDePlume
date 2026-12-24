@@ -42,3 +42,21 @@ test('une clôture ne se passe que par son portillon, dans les deux sens ; un tr
   const libre = jalonner([v(-4, 0), v(3, 0)])
   expect(parLesPortillons(libre, clotures)).toBe(libre)
 })
+
+test('chaque chemin des fichiers de lieu dit où il mène, sauf là où le décor l’écrit ou l’enfant doit le lire', async () => {
+  const { nomDuChemin } = await import('./chemins-noms')
+  const { CHEMINS } = await import('./chemins-dits.textes')
+  const lieux = Object.values(import.meta.glob('../scene/*.lieu.json', { eager: true, import: 'default' })) as import('./navigation').DeclLieu[]
+  const tous = [...lieux.flatMap((l) => l.touchables.filter((t) => t.vers && estChemin(t)).map((t) => [l.lieu, t.vers])), ...Object.entries(CHEMINS).flatMap(([l, c]) => Object.keys(c).map((v) => [l, v]))]
+  const sans = [...new Set(tous.filter(([l, v]) => !nomDuChemin(l, v)).map((x) => x.join(' > ')))]
+  expect(sans.sort()).toEqual(['riviere.rive-est > montagne.observatoire', 'village.place > riviere.rive-ouest', 'village.place > village.poste'])
+  for (const [l, v] of tous) if (l === 'riviere.rive-est') expect(nomDuChemin(l, v) ?? '').not.toMatch(/for[êe]t|alpage|montagne|observatoire/i)
+})
+
+test('la flèche suit le chemin là où est le rond, pas sa fin lointaine', async () => {
+  const { sensDuChemin } = await import('./navigation')
+  const { Vector3 } = await import('three')
+  const { default: foret } = await import('../scene/murmures.lieu.json')
+  const t = foret.touchables.find((x) => x.vers === 'montagne.alpage')!
+  expect(sensDuChemin(t.chemin as [number, number][], new Vector3(...(t.zones![0].centre as [number, number, number])))!.x).toBeGreaterThan(0)
+})
