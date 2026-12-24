@@ -4,14 +4,15 @@
 import { Quaternion, Vector3 } from 'three'
 import type { Cote, Personnage } from './personnage'
 
-/** Une main vers un point du monde : `paume` et `doigts` sont des directions dans le repère du personnage. */
-export function mainVers(b: Personnage, cote: Cote, point: Vector3, paume: Vector3, doigts: Vector3, k: number): void {
+/** Une main vers un point du monde : `paume` et `doigts` sont des directions dans le repère du personnage. `hautCoude` : de combien
+ *  le coude monte (négatif : il descend) ; à lever pour passer par-dessus un bord (un tiroir). */
+export function mainVers(b: Personnage, cote: Cote, point: Vector3, paume: Vector3, doigts: Vector3, k: number, hautCoude = -0.65): void {
   if (k <= 0.001) return
   const libre = b.mainLibre(cote), s = k * k * (3 - 2 * k)
   const la = b.duMonde(point.clone()).addScaledVector(paume, -b.fiche.mains[cote].demiEpaisseur)
   const repere = new Quaternion().slerpQuaternions(libre.repere, b.repereMain(doigts, paume), s)
   // Le coude s'ouvre un peu sur le côté et vers le bas : l'avant-bras ne rentre pas dans le ventre.
-  const pole = libre.coude.clone().lerp(new Vector3(cote === 'L' ? 0.75 : -0.75, -0.65, -0.1), s).normalize()
+  const pole = libre.coude.clone().lerp(new Vector3(cote === 'L' ? 0.75 : -0.75, hautCoude, -0.1), s).normalize()
   b.poserMain(cote, libre.centre.clone().lerp(la, s), repere, pole)
   b.racine.updateMatrixWorld(true)
 }
