@@ -4944,6 +4944,11 @@ animations au toucher ; « Modifier » ouvre un fil. RÈGLE : elle est toujours 
   - MASCOTTES : le contrôle se fait avec Plume. Les autres attendent l'accord de Jérémie, une par une, et on n'y regarde que les
     collisions déjà repérées (`MASCOTTE=<id>` devant `collisions.sh`).
   - Une main dans l'objet qu'elle porte ou pousse n'est pas une collision (`porte`). Le nom d'une chose : table `CHOSES`.
+  - L'onglet range par taille (10 cm et plus, 5 à 10, moins de 5) et met Plume à part ; « Tolérer les N montrées ici » a son « Annuler ».
+    Ce qui dure 0,3 s au plus et reste sous 5 cm n'est pas listé (`FUGACE`). Les films sont groupés par huit : 358 petits fichiers
+    dépassaient ce qu'une mise à jour peut envoyer.
+  - Un robot arrêté sur « Je t'aide ! / Une autre fois » : un autre petit jeu s'est proposé en chemin. `outils/autres-jeux.cjs`
+    (`refuser(p, sauf)`) répond « Une autre fois » ; au pas fin, les attentes sont multipliées (`COLLISIONS_PATIENCE`, 10).
   - Un film coûte dix secondes de calcul : la page s'arrête pendant ce temps, donc les délais des robots sont allongés.
 
 Ce que ce travail apprend :

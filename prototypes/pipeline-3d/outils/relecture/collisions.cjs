@@ -7,6 +7,8 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const Module = require('node:module')
+/** Combien de fois plus patients que d'habitude sont les robots : le pas fin et les films prennent leur temps. */
+const PATIENCE = Number(process.env.COLLISIONS_PATIENCE) || 10
 const dossier = process.env.COLLISIONS, voie = process.env.RELECTURE_VOIE || 'essai'
 
 function pasFin(pas) {
@@ -42,7 +44,7 @@ async function brancher(page) {
   page.setDefaultTimeout(0)
   for (const m of ['waitForFunction', 'waitForSelector', 'click', 'goto']) {
     const f = page[m].bind(page)
-    page[m] = (...a) => f(...a.map((x) => (x && typeof x === 'object' && x.timeout ? { ...x, timeout: x.timeout * 4 } : x)))
+    page[m] = (...a) => f(...a.map((x) => (x && typeof x === 'object' && x.timeout ? { ...x, timeout: x.timeout * PATIENCE } : x)))
   }
   await page.exposeFunction('__sondeEcrire', (json) => { const r = JSON.parse(json); fs.mkdirSync(la, { recursive: true }); fs.writeFileSync(path.join(la, `${r.page.replace(/\.html$/, '')}-${r.id}.json`), JSON.stringify({ voie, ...r })) })
   await page.exposeFunction('__sondeVoir', (nom, image) => {
@@ -57,9 +59,9 @@ async function brancher(page) {
 }
 
 if (dossier) {
-  // Les robots qui comptent eux-mêmes leur patience (Date.now) : leur montre va quatre fois moins vite.
+  // Les robots qui comptent eux-mêmes leur patience (Date.now) : leur montre va PATIENCE fois moins vite.
   const vraie = Date.now, depart = vraie()
-  Date.now = () => Math.round(depart + (vraie() - depart) / 4)
+  Date.now = () => Math.round(depart + (vraie() - depart) / PATIENCE)
   const charger = Module._load, faits = new WeakSet()
   const autour = (o) => {
     const neuve = o.newPage.bind(o)
