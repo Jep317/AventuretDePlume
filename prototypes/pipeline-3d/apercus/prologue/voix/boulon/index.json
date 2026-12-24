@@ -6125,5 +6125,75 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "dda9a108": {
+  "qui": "boulon",
+  "texte": "Ils ont écrit chacun un mot. Lis-les : quel barrage leur plaira à tous les deux ?",
+  "fichier": "dda9a108.mp3",
+  "sim": 1.0,
+  "entendu": "Ils ont écrit chacun un mot, l'îlet, quel barrage leur plaira à tous les deux.",
+  "duree": 5.59,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0614a947": {
+  "qui": "boulon",
+  "texte": "Le professeur a laissé un mot. Lis-le !",
+  "fichier": "0614a947.mp3",
+  "sim": 1.0,
+  "entendu": "Le professeur a laissé un mot, « li-le ».",
+  "duree": 2.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "44f090c6": {
+  "qui": "boulon",
+  "texte": "Oh, un papier bleu ! Lis-le avec moi.",
+  "fichier": "44f090c6.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, un papier bleu, lis-le avec moi.",
+  "duree": 2.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "46aa2510": {
+  "qui": "boulon",
+  "texte": "Il y a un mot sur la porte. Lis-le : à quelle heure faut-il le réveiller ?",
+  "fichier": "46aa2510.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un mot sur la porte.  Lis-le, à quelle heure faut-il le réveiller ?",
+  "duree": 3.95,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ed0b6b63": {
+  "qui": "boulon",
+  "texte": "Le journal de Margot ! Lis la nouvelle avec moi.",
+  "fichier": "ed0b6b63.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal de Margot, Lila Nouvelle avec moi.",
+  "duree": 3.02,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
  }
 }

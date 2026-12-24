@@ -6070,5 +6070,75 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "14016824": {
+  "qui": "pistache",
+  "texte": "Ils ont écrit chacun un mot. Lis-les : quel barrage leur plaira à tous les deux ?",
+  "fichier": "14016824.mp3",
+  "sim": 1.0,
+  "entendu": "Ils ont écrit chacun un mot, l'îler.  Quel barrage leur plaira à tous les deux ?",
+  "duree": 4.17,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "33a7801b": {
+  "qui": "pistache",
+  "texte": "Le professeur a laissé un mot. Lis-le !",
+  "fichier": "33a7801b.mp3",
+  "sim": 1.0,
+  "entendu": "Le professeur a laissé un mot.  LIS LE !",
+  "duree": 2.31,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e5de3342": {
+  "qui": "pistache",
+  "texte": "Oh, un papier bleu ! Lis-le avec moi.",
+  "fichier": "e5de3342.mp3",
+  "sim": 1.0,
+  "entendu": "Oh un papier bleu, lis-le avec moi !",
+  "duree": 1.99,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "1a4505d4": {
+  "qui": "pistache",
+  "texte": "Il y a un mot sur la porte. Lis-le : à quelle heure faut-il le réveiller ?",
+  "fichier": "1a4505d4.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un mot sur la porte.  Lis-le, à quelle heure faut-il le réveiller ?",
+  "duree": 3.84,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "14527387": {
+  "qui": "pistache",
+  "texte": "Le journal de Margot ! Lis la nouvelle avec moi.",
+  "fichier": "14527387.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal de Margot, l'île à Nouvelle avec moi.",
+  "duree": 2.52,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
  }
 }
