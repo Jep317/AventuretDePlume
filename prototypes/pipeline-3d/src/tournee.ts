@@ -76,6 +76,8 @@ import { bateauDePapier, JEU as BATEAU_PAPIER, jouerBateau, tanguer } from './ba
 import { gagnerSouvenir } from './passages'
 import { HORLOGE, MUR_HORLOGE } from './passages.textes'
 import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
+import { GrandeHorloge } from './gare-monde'
+import { etatDeLHorloge, heureDuMoment, horlogeReparee } from './horloge-partout'
 import { BONNE_CLE, monterChambre, type ChambreHorloge } from './horloge-chambre'
 import { finDeJournee } from './fin-journee'
 import { choisirImage, lireGazette } from './gazette'
@@ -353,6 +355,17 @@ function gensDe(T: Tableau): Map<string, Gens> {
 let machine: Machine | null = null
 /** Le petit train qui attend à la gare, au bout de la rue : il fume un peu. */
 let trainDeLaGare: TrainVivant | null = null
+/** La grande horloge de la gare, au bout de la rue (src/horloge-partout.ts) ; réparée, elle sonne une fois par demi-journée. */
+let horlogeDeLaGare: GrandeHorloge | null = null
+let aSonne = ''
+function mettreLaGareALHeure(lieu: string): void {
+  horlogeDeLaGare?.regler(etatDeLHorloge(APRES), heureDuMoment(etat.moment))
+  const quand = `${etat.jour}|${etat.moment}`
+  if (!horlogeReparee() || aSonne === quand || !['village.rue-de-mirabou', 'village.place'].includes(lieu)) return
+  aSonne = quand
+  noter('l’horloge de la gare sonne')
+  if (!params.has('muet')) for (let i = 0; i < 2; i++) setTimeout(() => jouerSon('cloche'), 700 + i * 1300)
+}
 /** Le vrai ponton des loutres (journées de courrier). */
 let ponton: PontonDuCourrier | null = null
 async function monterDecor(cle: string): Promise<Decor> {
@@ -446,7 +459,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   const sol = detailsDuSol(cle)            // touffes, fleurettes, cailloux (charte des matières, lot V)
   if (sol) g.add(sol)
   separerArbres(g)          // aucun arbre dans un autre
-  if (cle === 'rue') trainDeLaGare = new TrainVivant(T.meubles.get('petit_train')!)
+  if (cle === 'rue') { trainDeLaGare = new TrainVivant(T.meubles.get('petit_train')!); horlogeDeLaGare = new GrandeHorloge((id) => T.meubles.get(id)!) }
   // La lettre du rebord se voit mieux (retour de Jérémie le 21/12 : introuvable de la place) : plus grande, et son coin
   // se soulève au vent de temps en temps (rien ne la désigne : ni lueur, ni doigt).
   // Vue de la place, c'est la façade de la place qui la porte (scene/place.decor.json, déjà agrandie).
@@ -2345,6 +2358,7 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   largeVoulu = false
   $('#longer-g').hidden = $('#longer-d').hidden = $('#large').hidden = true
   ambiance(d, decl)
+  mettreLaGareALHeure(lieu)
   cam.libre = false
   cam.poser(innerWidth < innerHeight && decl.vueEtroite ? decl.vueEtroite : decl.vue)
   $('#quoi').textContent = decl.titre

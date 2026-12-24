@@ -8,7 +8,9 @@ import { DEJA_LUES, peutSeDire } from './permis'
 /** Écrits dans le décor, à lire par l'enfant : la voix a raison de les refuser. */
 const A_LIRE = ['Ton pain est doux comme la lune. Je pense à toi.', 'Je dors le jour. Réveille-moi à 7 heures du soir.',
   // Le brouillon de Mamie Bérénice, au mur de son terrier : l'enfant le lit.
-  'Viens à Mirabou. On a besoin de toi.']
+  'Viens à Mirabou. On a besoin de toi.',
+  // Le catalogue du guichet de la gare : le nombre de dents, le prix et l'heure se lisent.
+  'Roue d’horloge, douze dents : 12 gemmes. Le colis arrive par le train de 4 heures.']
 
 describe('ce que la voix peut dire', () => {
   it('aucune phrase écrite dans une page n’est muette sans qu’on l’ait voulu', () => {

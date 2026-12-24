@@ -17,11 +17,12 @@ import { tourner, VIF, type Vivant } from './vie'
 export class Habitant {
   lacet = 0
   private trajet: { s: Trajet; t: number; fin: () => void } | null = null
-  constructor(readonly b: Personnage, readonly vie: () => Vivant) { this.lacet = b.racine.rotation.y }
-  poser(x: number, z: number, lacet: number): void { this.trajet?.fin(); this.trajet = null; this.b.racine.position.set(x, 0, z); this.b.racine.rotation.y = this.lacet = lacet }
+  /** `sol` : la hauteur où il pose les pieds (l'escalier de la tour). */
+  constructor(readonly b: Personnage, readonly vie: () => Vivant, private readonly sol: (x: number, z: number) => number = () => 0) { this.lacet = b.racine.rotation.y }
+  poser(x: number, z: number, lacet: number): void { this.trajet?.fin(); this.trajet = null; this.b.racine.position.set(x, this.sol(x, z), z); this.b.racine.rotation.y = this.lacet = lacet }
   aller(points: [number, number][], lacet?: number): Promise<void> {
     this.trajet?.fin()
-    const p0 = this.b.racine.position.clone(), pts = [p0, ...points.map(([x, z]) => p0.clone().set(x, 0, z))]
+    const p0 = this.b.racine.position.clone().setY(0), pts = [p0, ...points.map(([x, z]) => p0.clone().set(x, 0, z))]
     return new Promise((fin) => (this.trajet = { s: aPied(pts, this.b, this.vie(), VIF), t: 0, fin: () => { if (lacet !== undefined) this.lacet = lacet; fin() } }))
   }
   vers(p: Vector3): void { const q = this.b.racine.position; this.lacet = Math.atan2(p.x - q.x, p.z - q.z) }
@@ -31,11 +32,25 @@ export class Habitant {
       t.t += dt
       const a = t.s.a(t.t)
       r.position.copy(a.pos)
+      r.position.y += this.sol(a.pos.x, a.pos.z)
       r.rotation.y = this.lacet = a.lacet
       if (a.fini) { this.trajet = null; t.fin() }
     } else r.rotation.y = tourner(r.rotation.y, this.lacet, dt)
   }
 }
+
+/** De petits mouvements menés à chaque image : `bouger(durée, k => …)`, k de 0 à 1 ; tenu à la fin. */
+export class Mouvements {
+  private l: { t: number; d: number; a(k: number): void; fin(): void }[] = []
+  readonly bouger = (d: number, a: (k: number) => void) => new Promise<void>((fin) => this.l.push({ t: 0, d, a, fin }))
+  image(dt: number): void {
+    for (const a of this.l) { a.t += dt; a.a(Math.min(1, a.t / a.d)) }
+    const finies = this.l.filter((a) => a.t >= a.d)
+    this.l = this.l.filter((a) => a.t < a.d)
+    for (const a of finies) a.fin()
+  }
+}
+export const doux = (k: number) => k * k * (3 - 2 * k)
 
 /** L'état du moteur, tel que horloge.ts le donne à `regler`. */
 export interface EtatDuMoteur {
@@ -58,15 +73,22 @@ export interface MondeHorloge {
   dedans(id: string): Objet
   /** Le tableau de la place (pour src/montres.ts). */
   T: Tableau
+  /** Celui de l'intérieur de la tour. */
+  T_tour: Tableau
   gare: MondeGare
   tour: MondeTour
   hector: Habitant
   rosalie: Habitant
+  margot: Personnage
   /** Hector lève la montre qu'il a dans la main. */
   brandir: Brandir
   /** Un objet seul (OBJETS_DE_LA_ROUE, horloge-roue.ts), hors du monde. */
   objet(nom: string): Object3D
   dire: Dire
+  /** La manivelle du mécanisme (posée sur son axe). */
+  manivelle: Objet
+  /** Montrer un instant un autre décor que celui du lieu où l'on est (la tour vue du village, pendant qu'on est dedans). */
+  montrerDecor(lieu: string): void
   /** De près, Plume est derrière la caméra : on la cache. */
   pres(oui: boolean): void
   /** La vue large du lieu où l'on est. */
@@ -87,6 +109,8 @@ export interface Tableaux {
   touche?: Record<string, () => Promise<void>>
   /** Le moteur a changé : ce que le décor montre. `net` : sans animation (on arrive dans le lieu). */
   regler?(e: EtatDuMoteur, net: boolean): void
+  /** Plume est arrivée à sa place dans le lieu. */
+  arrive?(): Promise<void> | void
   image?(t: number, dt: number): void
   /** Après les corps (un objet dans les mains). */
   apres?(t: number, dt: number): void

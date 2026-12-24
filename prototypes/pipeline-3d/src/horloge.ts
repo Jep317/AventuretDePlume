@@ -8,7 +8,7 @@
 // guidée par `butDeLHorloge` : la relance dit la phrase du but, et le chemin va vers son lieu.
 // Dans l'adresse : #de=owl|robot|dino|fox|dragon (la partie-type), #moment=apres-midi|soir (arriver trop tard), #depuis=roue
 // (l'heure vraie est trouvée), #muet, #vite
-// (robot), #jusque=heure (s'arrêter en entrant dans la tour), #jusque-tour=0 (ne pas s'arrêter avec la roue).
+// (robot), #jusque=heure (s'arrêter en entrant dans la tour), #jusque=roue (quand la roue y est rapportée).
 import { MOMENTS_HORLOGE, REPERES_HORLOGE, butDeLHorloge } from '../../../src/adventure/histoire/horloge'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
@@ -20,7 +20,7 @@ import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from
 import { A_SUIVRE } from './fin-journee.textes'
 import { ctx, mener, partieDeLHorloge } from './horloge-partie'
 import { etatDeLaRiviere } from './horloge-riviere-etat'
-import { AIDE_CADRAN, BOUTONS } from './horloge.textes'
+import { AIDE_CADRAN, BOUTONS, GESTES_FAITS } from './horloge.textes'
 import { mainApres } from './la-main'
 import { H } from './nuit-partie'
 import { $, PageMoteur, params, type Bouton, type PageDeLieu } from './page-moteur'
@@ -85,8 +85,8 @@ function juger(g: Geste, rendu: string): string {
   if (!g.issues.some((o) => o.id === rendu)) throw new Error(`« ${g.sur} » a rendu « ${rendu} »`)
   return rendu
 }
-/** Les gestes qui demandent ce que dit la notice, loin de la tour : un bouton relit celle que Plume a recopiée. */
-const NOTICE_UTILE = ['roues-en-bois', 'colis-du-train']
+/** Les gestes qui demandent ce que dit la notice : un bouton relit celle que Plume a recopiée. */
+const NOTICE_UTILE = ['roues-en-bois', 'colis-du-train', 'mecanisme']
 function relireLaNotice(oui: boolean): void {
   const s = $('#sacoche')
   s.replaceChildren()
@@ -119,7 +119,12 @@ async function geste(g: Geste): Promise<void> {
     noter(`${g.sur} : ${rendu} → « ${id} »`)
     const avant = etat.lieu
     etat = step(H, etat, ctx, id)
-    if (o.montre) await temps(o.montre)
+    if (o.montre) {
+      // Un geste de la notice dit ce qu'il fait ; tourner la manivelle demande de garder le doigt : on le redit s'il le faut.
+      const joue = temps((!o.aide && GESTES_FAITS[rendu]) || o.montre)
+      if (GESTES_FAITS[rendu]) P.relancer(joue, [redire, redire])
+      await joue
+    }
     if (o.dit) await dire(o.dit.qui, o.dit.texte, !!o.aide)
     if (heure && o.aide && essai >= 2) await dire(AIDE_CADRAN.qui, AIDE_CADRAN.texte)
     await apres(avant)
@@ -208,8 +213,8 @@ async function toucher(ids: string[]): Promise<string> {
   return id
 }
 
-/** Le chapitre s'arrête là pour l'instant, la roue rapportée dans la tour : remonter et sonner sont au lot JH3. */
-const fini = () => (params.get('jusque-tour') !== '0' && joue('la-roue-dans-la-tour')) || (params.get('jusque') === 'heure' && joue('dans-la-tour')) || joue('la-reponse-d-anatole') || (joue('mirabou-a-l-heure') && !!etat.faits['fete.faite'])
+/** La fin du chapitre : la réponse d'Anatole (le pain doré, si la fête est passée). */
+const fini = () => (params.get('jusque') === 'roue' && joue('la-roue-dans-la-tour')) || (params.get('jusque') === 'heure' && joue('dans-la-tour')) || joue('la-reponse-d-anatole') || (joue('mirabou-a-l-heure') && !!etat.faits['fete.faite'])
 /** Le même tableau continue : la montre choisie, on passe au cadran d'à côté sans revenir sur la place. */
 const ENCHAINER: Record<string, string> = { 'les-deux-montres': 'l-heure-vraie' }
 async function journee(): Promise<void> {
@@ -217,9 +222,11 @@ async function journee(): Promise<void> {
     await derouler()
     const suite = Object.keys(ENCHAINER).find((m) => joue(m) && !joue(ENCHAINER[m]))
     if (suite && Object.values(moments()).includes(ENCHAINER[suite])) { etat = jouer(ENCHAINER[suite]); continue }
+    const ici = moments(), faits = Number(etat.faits['horloge.remontage'] ?? 0)
+    // Un geste de la notice est fait : on reste devant le mécanisme pour le suivant.
+    if (faits > 0 && ici.mecanisme) { garder(etat); etat = jouer(ici.mecanisme); continue }
     garder(etat)
     if (fini()) return finir()
-    const ici = moments()
     // Le train de 4 heures entre en gare tout seul, sous les yeux de l'enfant.
     if (ici['colis-du-train']) { etat = jouer(ici['colis-du-train']); continue }
     const id = await toucher([...Object.keys(ici), ...sorties()])
@@ -228,6 +235,7 @@ async function journee(): Promise<void> {
       const jour = etat.jour
       etat = begin(H, etat, ctx, passerLeTemps()!.action)
       if (etat.jour !== jour) await nouveauMatin()
+      else if (etat.lieu === TOUR) { P.noir('L’après-midi'); await P.attendre(1.4); P.lever() }       // Dans la tour, on ne voit pas le jour passer.
       await apres(avant)
     } else if (ici[id]) etat = jouer(ici[id])
     else if (id === RUE) { const l = aLaRiviere(); await aller(l.length > 1 ? await P.choisir(l) : l[0].id) }

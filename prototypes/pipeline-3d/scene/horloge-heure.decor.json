@@ -10,6 +10,7 @@
   {"id": "montre.capitaine.heures", "objet": "ponton_aiguille_heures", "en": [0, 0], "sur": "montre.capitaine", "accroche": "heures", "echelle": 0.235},
   {"id": "montre.capitaine.minutes", "objet": "ponton_aiguille_minutes", "en": [0, 0], "sur": "montre.capitaine", "accroche": "minutes", "echelle": 0.235},
   {"id": "montre.capitaine.mot", "objet": "horloge_etiquette", "en": [0, 0], "sur": "montre.capitaine", "accroche": "etiquette", "echelle": 0.62},
-  {"id": "pain.brule", "objet": "horloge_pain_brule", "en": [10, 1]}
+  {"id": "pain.brule", "objet": "horloge_pain_brule", "en": [10, 1]},
+  {"id": "pain.dore", "objet": "horloge_pain_dore", "en": [10, 1]}
  ]
 }

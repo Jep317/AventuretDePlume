@@ -60,7 +60,7 @@ export interface EtatPage { parle?: boolean; defi?: boolean; geste?: boolean; no
 export const farcesOuvertes = (e: EtatPage): boolean => !e.parle && !e.defi && !e.geste && !e.ailleurs && (e.noir ?? 0) < 0.5
 
 // ─── Les petits bruits (synthétisés : aucun fichier) ───────────────────────────────────────────────────────────
-export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'tonnerre' | 'trois-coups' | 'rideau' | 'bravos' | 'air' | 'sifflet' | 'tchou' | 'bele' | 'chanson' | 'hihan' | 'hennit' | 'ouaf'
+export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'tonnerre' | 'trois-coups' | 'rideau' | 'bravos' | 'air' | 'sifflet' | 'tchou' | 'bele' | 'chanson' | 'hihan' | 'hennit' | 'ouaf' | 'cloche'
 let ctx: AudioContext | null = null
 let sonsOuverts = true
 /** Couper ou rouvrir les bruits des farces (la page, une option des parents). */
@@ -119,6 +119,8 @@ const SONS: Record<Son, (c: AudioContext) => void> = {
   hihan: (c) => [0, 0.72].forEach((d) => { note(c, 480, 700, d, 0.26, 'sawtooth', 0.035); note(c, 330, 240, d + 0.3, 0.34, 'sawtooth', 0.045) }),
   hennit: (c) => Array.from({ length: 11 }, (_, i) => note(c, 1050 - i * 55, 900 - i * 50, i * 0.075, 0.08, 'triangle', 0.09 - i * 0.005)),
   ouaf: (c) => [0, 0.24].forEach((d) => { note(c, 520, 230, d, 0.13, 'sawtooth', 0.05); souffle(c, d, 0.1, 0.08, 1400) }),
+  // La cloche de la tour (horloge détraquée) : un bourdon, sa tierce mineure et ses aigus qui s'éteignent d'abord.
+  cloche: (c) => { for (const [f, fort, duree] of [[131, 0.1, 3.4], [262, 0.13, 2.8], [314, 0.07, 2], [393, 0.05, 1.5], [524, 0.06, 1.2], [786, 0.03, 0.6]]) note(c, f, f * 0.998, 0, duree, 'sine', fort); souffle(c, 0, 0.05, 0.12, 2400) },
   scintille: (c) => [0, 0.09, 0.18, 0.27].forEach((d, i) => note(c, 1760 + i * 220, 1760 + i * 220, d, 0.25, 'sine', 0.035)),
 }
 /** Joue un petit bruit (sans bruit si le navigateur n'a pas de son, ou si les bruits sont coupés). */

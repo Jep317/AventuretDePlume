@@ -27,6 +27,8 @@ import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Fumee } from './fumee'
 import { accrocheMonde, Roues } from './train-vif'
 import { Voix } from './voix'
+import { GrandeHorloge } from './gare-monde'
+import { etatDeLHorloge, heureDuMoment } from './horloge-partout'
 import './page.css'
 import './train.css'
 
@@ -77,6 +79,8 @@ await R.habiller(T, (c) => PNG['../modele/' + c])
 const poses = placer(T, DECOR)
 const M = (id: string) => T.meubles.get(id)!
 const monde = monterRiviere(R, M)
+// (Le petit train de Mirabou est celui de 4 heures.)
+new GrandeHorloge(M).regler(etatDeLHorloge(), heureDuMoment('apres-midi'))
 monde.repare = PONT === 'repare'
 monde.pietons = PONT === 'pietons'
 M('train').racine.visible = false
