@@ -5,7 +5,7 @@ import { souvenirsDeLaFete } from './fete-souvenirs'
 
 describe('la fête relit la partie et les jeux annexes', () => {
   it('sans rien : une fête quand même', () => {
-    expect(souvenirsDeLaFete()).toEqual({ faits: {}, jeux: { gourmandise: null, piece: false, constellations: [], facades: 0 } })
+    expect(souvenirsDeLaFete()).toEqual({ faits: {}, jeux: { gourmandise: null, piece: false, constellations: [], facades: 0, chanson: null, invention: false } })
     expect(composerFete(souvenirsDeLaFete()).lumieres).toEqual(['lentille'])
   })
   it('avec les traces des jeux, chacune par son lecteur ; une trace illisible est laissée de côté', () => {
