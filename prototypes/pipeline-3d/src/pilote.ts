@@ -149,7 +149,8 @@ export function surObjets(canvas: HTMLElement, camera: Camera, objets: () => Obj
  *  elle ne dessine plus) quand on en montre une autre ; y revenir est immédiat. */
 export class Cadres {
   private readonly cadres = new Map<string, { c: HTMLIFrameElement; s: Scene }>()
-  constructor(readonly boite: HTMLElement, readonly suffixe = '') {}
+  /** `surToucher` : l'enfant a touché l'un des lieux (la page du moteur ne reçoit pas ce qui se touche dans un cadre). */
+  constructor(readonly boite: HTMLElement, readonly suffixe = '', readonly surToucher?: () => void) {}
   private eveiller(c: HTMLIFrameElement): void {
     for (const { c: x } of this.cadres.values()) {
       x.classList.toggle('dort', x !== c)
@@ -173,6 +174,7 @@ export class Cadres {
         c.className = ''
         this.cadres.set(page, { c, s: c.contentWindow!.scene! })
         this.eveiller(c)
+        if (this.surToucher) c.contentWindow!.addEventListener('pointerdown', this.surToucher, true)
         ok(c.contentWindow!.scene!)
       }
       addEventListener('message', ecoute)
