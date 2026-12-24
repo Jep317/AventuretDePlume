@@ -4802,3 +4802,8 @@ Jérémie : « Le volet n'est pas en haut. Pas cohérent. […] Le héron doit �
 - **Sur la vraie place** (24/12) : `src/autour-place.ts` remet le décor de la place (le même fichier que la tournée) dans
   le repère de la façade ; rien n'est recopié. L'ancienne rue peinte (`boulangerie_rue`) ne sert plus au jeu. La pluie, la nuit et les
   éclairs viennent de `meteo.ts`, comme au port et au barrage. Le théâtre touche la boulangerie à gauche (x < -1,9) : personne là.
+## Marcher pendant que l'autre parle (24/12)
+Jérémie : « Le temps est long » entre Lola, à la lucarne, et Lili. Lili ne partait qu'après la dernière phrase, hors de l'image : 9 s de
+silence. Dès que la caméra est à la lucarne, elle est en bas du passage et finit son chemin (`liliArrive`, `src/pont.ts`) : 0,9 s.
+- Un trajet que la caméra ne montre pas se fait pendant la réplique d'avant ; l'étape suivante attend seulement qu'il soit fini.
+- Si l'enfant coupe les répliques, la caméra va aussitôt à celui qui arrive : on le voit finir son chemin, jamais un plan vide.
