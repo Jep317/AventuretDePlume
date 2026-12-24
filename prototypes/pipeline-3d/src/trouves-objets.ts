@@ -153,14 +153,14 @@ export function etagereObjet(ecriteau: Mesh): Etagere {
 const NOM = 'trouvaille-annexe'
 type Ancre = { os: string } & Record<string, unknown>
 /** Accroche `o` à l'os, `en` un point du repère du personnage au repos (ses os y sont droits). */
-function accrocher(p: Personnage, os: string, o: Object3D, en: readonly number[]): void {
+export function accrocher(p: Personnage, os: string, o: Object3D, en: readonly number[]): void {
   const t = p.fiche.os[os].tete
   o.name = NOM
   o.position.set(en[0] - t[0], en[1] - t[1], en[2] - t[2])
   p.os[os].add(o)
 }
 /** Le dessus de la peau (le chapeau compris) à l'aplomb du milieu de la tête. */
-function dessusDeTete(p: Personnage, x: number, z: number): number {
+export function dessusDeTete(p: Personnage, x: number, z: number): number {
   const q = p.peau.geometry.getAttribute('position'), v = new Vector3(), m = p.peauAuRepos
   let haut = -Infinity
   for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i).applyMatrix4(m); if (Math.hypot(v.x - x, v.z - z) < 0.03) haut = Math.max(haut, v.y) }

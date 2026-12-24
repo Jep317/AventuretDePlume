@@ -176,7 +176,7 @@ const FAUTE = 'zz'
   verif(chez === '-1.7,0,-1', `Hector n'est pas chez lui (${chez})`)
 
   // (L'ardoise de l'auberge et la boîte à souhaits, sur la même place, se proposeraient : on les a déjà entendues.)
-  await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.ardoise', 'propose.souhaits'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
+  await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.ardoise', 'propose.souhaits', 'propose.gazette'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
   await p.goto('about:blank'); await p.goto(`${page}#${reste}`)
   await p.waitForFunction(() => window.tournee?.etat().pret, null, { timeout: 120000 })
   e = await pret()
