@@ -291,6 +291,9 @@ export class Personnage {
     this.reposLocal[nom] = b.quaternion.clone()
     this.reposParent[nom] = parent ?? b.parent!.getWorldQuaternion(new Quaternion())
     this.reposPos[nom] = b.position.clone()
+    // À chaque tour, three.js recalcule aussi les trois angles de l'os (`rotation`) : personne ne les lit, et cela coûtait
+    // un dixième des poses de la danse (24/12). Un os se tourne par son `quaternion`.
+    b.quaternion._onChange(() => {})
   }
 
   private ajouterVolumes(liste: FicheVolume[], repos: (os: string) => Matrix4, piece?: string): void {
@@ -564,7 +567,8 @@ export class Personnage {
    * posées par-dessus. Une pose se dose par u (0 à 1), un geste se lit à son instant t.
    * À appeler avant tout le reste (mains, pieds, visage).
    */
-  mouvoir(t: number, couches: Couche[] = [], fond = 'repos'): void {
+  /** `entier` faux : ce qui suit ne lira que des os (position, tour), et remettra tout le corps à jour à la fin (vivre). */
+  mouvoir(t: number, couches: Couche[] = [], fond = 'repos', entier = true): void {
     const f = this.clips.get(fond)
     if (!f) throw new Error(`${this.fiche.nom} n'a pas le mouvement « ${fond} ».`)
     this.piedsLibres = f.libres
@@ -622,7 +626,8 @@ export class Personnage {
       if (this.os.tail) this.ajouter('tail', _v.set(1, 0, 0), -0.7)
     }
     for (const e of this.pieces.values()) for (const x of e.fiche.plie ?? []) this.ajouter(x.os, _v.set(x.axe[0], x.axe[1], x.axe[2]), x.angle)
-    this.racine.updateMatrixWorld(true)
+    if (entier) this.racine.updateMatrixWorld(true)
+    else this.racine.updateWorldMatrix(true, false)
   }
 
   /**

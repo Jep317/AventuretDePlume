@@ -251,7 +251,7 @@ const L = new LieuPilote({
       if (!m.b.racine.visible) continue
       const e = Math.atan2(Math.sin(m.lacet - m.b.racine.rotation.y), Math.cos(m.lacet - m.b.racine.rotation.y))
       if (m !== barnabe && !marcheurs.some((x) => x.m === m)) m.b.racine.rotation.y += e * Math.min(1, dt * 5)
-      m.b.racine.updateMatrixWorld(true)
+      m.b.racine.updateWorldMatrix(true, false)          // le reste du corps : vivre() le pose juste après
       if (!occupes.has(m)) m.regard = parle === m.qui || marcheurs.some((x) => x.m === m) ? m.b.versMonde(new Vector3(0, m.b.fiche.taille * 0.8, 5)) : ecoute.clone()
       m.bouche = parle === m.qui ? boucheEnCours() : 0
     }

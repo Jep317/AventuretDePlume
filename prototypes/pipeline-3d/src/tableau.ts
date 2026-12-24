@@ -5,6 +5,7 @@
 // Tout vient de l'atelier : chaque modèle arrive avec sa fiche (volumes de contrôle, prises,
 // appuis), et c'est la fiche que lisent les gestes et le contrôle. Ce fichier ne dépend pas d'un
 // écran : le contrôle sans navigateur monte le même tableau.
+import { relireEnsemble, versionMonde } from './matrices'
 import './heros-textes'   // toute page qui montre un tableau parle de la mascotte qui joue
 import { solidesSous } from './solides'
 import { Group, Matrix3, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
@@ -155,11 +156,29 @@ export class Objet {
  *  un tableau, et pour un habitant invité dans un autre décor que le sien (tournee.ts, `inviter`). */
 export function obstaclesDes(meubles: () => Group[]): (p: Personnage) => ReturnType<typeof solidesSous> {
   let solides: ReturnType<typeof solidesSous> | undefined
-  const pres = new Vector3(), centre = new Vector3()
+  // Où est chacun, gardé tant qu'il ne bouge pas (24/12) : au pont, dix personnages le demandaient à 90 solides à chaque image.
+  let relire = () => {}, places: { v: number; centre: Vector3; r: number }[] = []
+  const pres = new Vector3()
   return (p) => {
-    solides ??= solidesSous(meubles())
+    if (!solides) {
+      solides = solidesSous(meubles())
+      relire = relireEnsemble(solides.map((s) => s.mesh))
+      places = solides.map(() => ({ v: -1, centre: new Vector3(), r: 0 }))
+    }
+    relire()
     p.racine.getWorldPosition(pres)
-    return solides.filter((s) => s.mesh.visible && (s.mesh.geometry.boundingSphere ?? (s.mesh.geometry.computeBoundingSphere(), s.mesh.geometry.boundingSphere!)) && s.mesh.localToWorld(centre.copy(s.mesh.geometry.boundingSphere!.center)).distanceTo(pres) < 2 + s.mesh.geometry.boundingSphere!.radius * s.mesh.matrixWorld.getMaxScaleOnAxis())
+    return solides.filter((s, i) => {
+      if (!s.mesh.visible) return false
+      const x = places[i], v = versionMonde(s.mesh)
+      if (x.v !== v) {
+        const g = s.mesh.geometry
+        if (!g.boundingSphere) g.computeBoundingSphere()
+        x.centre.copy(g.boundingSphere!.center).applyMatrix4(s.mesh.matrixWorld)
+        x.r = 2 + g.boundingSphere!.radius * s.mesh.matrixWorld.getMaxScaleOnAxis()
+        x.v = v
+      }
+      return x.centre.distanceTo(pres) < x.r
+    })
   }
 }
 

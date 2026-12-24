@@ -78,5 +78,25 @@ export function installerMatrices(): void {
   }
 }
 
+/** Relit d'un coup la place de plusieurs objets dans le monde, comme `updateWorldMatrix(true, false)` sur chacun : un parent
+ *  commun n'est regardé qu'une fois. */
+export function relireEnsemble(l: Object3D[]): () => void {
+  const ordre: Suivi[] = [], parents: (Object3D | null)[] = []
+  const ranger = (): void => {
+    const vus = new Set<Object3D>()
+    ordre.length = parents.length = 0
+    const monter = (o: Object3D): void => { if (vus.has(o)) return; if (o.parent) monter(o.parent); vus.add(o); ordre.push(o); parents.push(o.parent) }
+    l.forEach(monter)
+  }
+  ranger()
+  return () => {
+    for (let i = 0; i < ordre.length; i++) if (ordre[i].parent !== parents[i]) { ranger(); break }
+    for (let i = 0; i < ordre.length; i++) monde(ordre[i])
+  }
+}
+
+/** Un nombre qui change chaque fois que l'objet change de place dans le monde (après relecture). */
+export const versionMonde = (o: Object3D): number => (o as Suivi)._place?.monde ?? 0
+
 /** Combien de fois un objet a changé de place dans son parent : le même nombre, il n'y a pas bougé. */
 export const versionLocale = (o: Object3D): number => (o as Suivi)._place?.locale ?? 0

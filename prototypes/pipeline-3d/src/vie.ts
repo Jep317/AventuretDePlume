@@ -332,7 +332,8 @@ export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[
   else if (vie.ailes > 0.001) { vie.ailes = Math.max(0, vie.ailes - vie.pas / 0.55); plus.push({ nom: 'battre', t: 0.333, poids: vie.ailes * vie.ailes * (3 - 2 * vie.ailes) / 0.65 * 0.6 }) }
   // Un petit saut : les ailes s'écartent un instant pour l'équilibre (celui qui en a).
   if (saut && saut.air > 0.001 && b.fiche.mouvements.some((m) => m.nom === 'battre')) plus.push({ nom: 'battre', t: 0.333, poids: 0.2 * (vie.retenue.get('battre') ?? 1) * saut.air * Math.sin(Math.PI * saut.u) })
-  b.mouvoir(o.t, vie.couches(plus, o.t), o.fond)
+  // Dans une foule (personne n'y cherche les meubles), le corps n'est remis à jour en entier qu'une fois, à la fin.
+  b.mouvoir(o.t, vie.couches(plus, o.t), o.fond, !!b.obstacles || !!vol || !!vie.equipement)
   if (o.fond) { /* dans l'eau : les jambes jouent le mouvement */ }
   else if (marche && marche.k > 0.001) marcher(b, marche)
   else if (saut && saut.air > 0.001) bondir(b, saut)
