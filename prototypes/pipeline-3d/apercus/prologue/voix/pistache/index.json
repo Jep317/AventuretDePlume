@@ -6294,5 +6294,49 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "2398f9bb": {
+  "qui": "ondine",
+  "texte": "Accroche-toi, Pistache ! On file vers le large !",
+  "fichier": "2398f9bb.mp3",
+  "sim": 1.0,
+  "entendu": "Accroche-toi ! Pistache ! On file vers le large !",
+  "duree": 3.86,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "5bd3b040": {
+  "qui": "perle",
+  "texte": "Avec Pistache, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !",
+  "fichier": "5bd3b040.mp3",
+  "sim": 1.0,
+  "entendu": "Avec Pistache on a vu un dauphin parce qu'on allait tout doucement, je l'ai raconté à tout le village.",
+  "duree": 5.4,
+  "exag": 0.58,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3
+  }
+ },
+ "401b9913": {
+  "qui": "pistache",
+  "texte": "Oh ! Un dauphin !",
+  "fichier": "401b9913.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, un dauphin !",
+  "duree": 1.3,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
  }
 }

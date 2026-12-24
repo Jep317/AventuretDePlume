@@ -6332,5 +6332,49 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "175af7bc": {
+  "qui": "ondine",
+  "texte": "Accroche-toi, Roussette ! On file vers le large !",
+  "fichier": "175af7bc.mp3",
+  "sim": 1.0,
+  "entendu": "Accroche-toi, roussette, on file vers le large.",
+  "duree": 3.58,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "d1481a90": {
+  "qui": "roussette",
+  "texte": "Oh ! Un dauphin !",
+  "fichier": "d1481a90.mp3",
+  "sim": 0.67,
+  "entendu": "Ah, un dauphin.",
+  "duree": 1.64,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "4241a865": {
+  "qui": "perle",
+  "texte": "Avec Roussette, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !",
+  "fichier": "4241a865.mp3",
+  "sim": 1.0,
+  "entendu": "Avec Roussette, on a vu un dauphin parce qu'on allait tout doucement, je l'ai raconté à tout le village.",
+  "duree": 5.72,
+  "exag": 0.68,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3
+  }
  }
 }

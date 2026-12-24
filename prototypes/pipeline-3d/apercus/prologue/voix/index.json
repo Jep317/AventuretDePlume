@@ -16806,5 +16806,181 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "2612b6b7": {
+  "qui": "plume",
+  "texte": "Oh ! Un dauphin !",
+  "fichier": "2612b6b7.mp3",
+  "sim": 1.0,
+  "entendu": "Oh ! Un dauphin !",
+  "duree": 2.6,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "0f6d917a": {
+  "qui": "perle",
+  "texte": "Va doucement, Ondine ! Tu verras peut-être un dauphin.",
+  "fichier": "0f6d917a.mp3",
+  "sim": 1.0,
+  "entendu": "Va doucement, Ondine. Tu verras peut-être un dauphin.",
+  "duree": 3.64,
+  "exag": 0.65,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "2492e66e": {
+  "qui": "perle",
+  "texte": "Avec Plume, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !",
+  "fichier": "2492e66e.mp3",
+  "sim": 1.0,
+  "entendu": "Avec Plume on a vu un dauphin, parce qu'on allait tout doucement, je l'ai raconté à tout le village.",
+  "duree": 5.76,
+  "exag": 0.68,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3
+  }
+ },
+ "2ab741e9": {
+  "qui": "perle",
+  "texte": "Doucement… Quand on va doucement, on voit plus de choses.",
+  "fichier": "2ab741e9.mp3",
+  "sim": 1.0,
+  "entendu": "Doucement, quand on va doucement, on voit plus de choses.",
+  "duree": 3.7,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "à voix basse"
+  }
+ },
+ "30983feb": {
+  "qui": "ondine",
+  "texte": "Vogue, vogue, mon bateau, tout là-bas, au bout de l’eau !",
+  "fichier": "30983feb.mp3",
+  "sim": 1.0,
+  "entendu": "Vogue, vogue mon bateau tout là-bas au bout de l'eau.",
+  "duree": 3.6,
+  "exag": 0.95,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "chantonne"
+  }
+ },
+ "593af5c3": {
+  "qui": "ondine",
+  "texte": "Accroche-toi, Plume ! On file vers le large !",
+  "fichier": "593af5c3.mp3",
+  "sim": 1.0,
+  "entendu": "Accroche-toi, plume, on file vers le large.",
+  "duree": 3.34,
+  "exag": 0.95,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "5d9d5002": {
+  "qui": "ondine",
+  "texte": "Un dauphin ? Moi, je vais trop vite, je n’en vois jamais ! La prochaine fois, j’irai doucement.",
+  "fichier": "5d9d5002.mp3",
+  "sim": 1.0,
+  "entendu": "Un dauphin ? Moi je vais trop vite, je n'en vois jamais.  La prochaine fois, j'irai doucement.",
+  "duree": 5.66,
+  "exag": 0.85,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "rit d’elle-même"
+  }
+ },
+ "6e5d0df3": {
+  "qui": "ondine",
+  "texte": "Toute seule ? Oh, merci, Perle ! J’irai loin, très loin… et je reviendrai à l’heure !",
+  "fichier": "6e5d0df3.mp3",
+  "sim": 0.94,
+  "entendu": "Toute seule ?  Oh, merci Pearl, j'irai loin, très loin et je reviendrai à l'heure.",
+  "duree": 5.3,
+  "exag": 0.95,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "9d1599f8": {
+  "qui": "perle",
+  "texte": "Il vient me dire bonjour quand je ne fais pas de bruit.",
+  "fichier": "9d1599f8.mp3",
+  "sim": 1.0,
+  "entendu": "Il vient me dire bonjour quand je ne fais pas de bruit.",
+  "duree": 2.95,
+  "exag": 0.58,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1,
+   "nuance": "sourit en coin"
+  }
+ },
+ "f51c2c2d": {
+  "qui": "perle",
+  "texte": "Vas-y toute seule, Ondine. Je te fais confiance !",
+  "fichier": "f51c2c2d.mp3",
+  "sim": 1.0,
+  "entendu": "Vas-y toute seule, on dine, je te fais confiance.",
+  "duree": 3.32,
+  "exag": 0.63,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "fc57923c": {
+  "qui": "perle",
+  "texte": "Oh ! Elle file tout droit. Elle sait vraiment naviguer !",
+  "fichier": "fc57923c.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, elle file tout droit. Elle s'est vraiment naviguée.",
+  "duree": 3.84,
+  "exag": 0.77,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "impressionnée"
+  }
+ },
+ "d73acb52": {
+  "qui": "perle",
+  "texte": "Ondine, la prochaine fois, tu conduiras toute seule, parce que tu as filé tout droit jusqu’à la crique !",
+  "fichier": "d73acb52.mp3",
+  "sim": 0.95,
+  "entendu": "Ondine, la prochaine fois, tu conduiras toute seule, parce que tu as filé tout droit jusqu'à la cric.",
+  "duree": 7.32,
+  "exag": 0.63,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "solennelle, puis un sourire"
+  }
  }
 }

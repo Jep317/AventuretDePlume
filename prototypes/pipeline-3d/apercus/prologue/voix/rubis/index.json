@@ -6332,5 +6332,49 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "ab7b14e7": {
+  "qui": "ondine",
+  "texte": "Accroche-toi, Rubis ! On file vers le large !",
+  "fichier": "ab7b14e7.mp3",
+  "sim": 0.88,
+  "entendu": "Accroche-toi, Ruby. On file vers le large.",
+  "duree": 3.3,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "21c58f57": {
+  "qui": "rubis",
+  "texte": "Oh ! Un dauphin !",
+  "fichier": "21c58f57.mp3",
+  "sim": 0.25,
+  "entendu": "Oh, on est au fun!",
+  "duree": 1.25,
+  "exag": 0.95,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "f7ffdd3e": {
+  "qui": "perle",
+  "texte": "Avec Rubis, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !",
+  "fichier": "f7ffdd3e.mp3",
+  "sim": 1.0,
+  "entendu": "Avec Ruby, on a vu un dauphin, parce qu'on allait tout doucement, je l'ai raconté à tout le village.",
+  "duree": 6.56,
+  "exag": 0.68,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3
+  }
  }
 }

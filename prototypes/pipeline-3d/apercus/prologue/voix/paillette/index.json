@@ -6220,5 +6220,49 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "d7c4699b": {
+  "qui": "perle",
+  "texte": "Avec Paillette, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !",
+  "fichier": "d7c4699b.mp3",
+  "sim": 0.95,
+  "entendu": "Avec paillettes, on a vu un dauphin parce qu'on allait tout doucement, je l'ai raconté à tout le village.",
+  "duree": 5.8,
+  "exag": 0.58,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3
+  }
+ },
+ "263f379e": {
+  "qui": "ondine",
+  "texte": "Accroche-toi, Paillette ! On file vers le large !",
+  "fichier": "263f379e.mp3",
+  "sim": 0.88,
+  "entendu": "Accroche-toi, paillettes, on file vers le large.",
+  "duree": 3.74,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "a13fafa6": {
+  "qui": "paillette",
+  "texte": "Oh ! Un dauphin !",
+  "fichier": "a13fafa6.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, un dauphin !",
+  "duree": 2.92,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
  }
 }

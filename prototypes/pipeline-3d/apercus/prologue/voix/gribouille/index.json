@@ -6413,5 +6413,49 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "8fba4304": {
+  "qui": "ondine",
+  "texte": "Accroche-toi, Gribouille ! On file vers le large !",
+  "fichier": "8fba4304.mp3",
+  "sim": 0.88,
+  "entendu": "Accroche-toi, grébouille, on file vers le large.",
+  "duree": 3.1,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "1deb77a3": {
+  "qui": "perle",
+  "texte": "Avec Gribouille, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !",
+  "fichier": "1deb77a3.mp3",
+  "sim": 0.95,
+  "entendu": "Avec Grébouille, on a vu un dauphin, parce qu'on allait tout doucement, je l'ai raconté à tout le village.",
+  "duree": 5.64,
+  "exag": 0.58,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3
+  }
+ },
+ "dde117b4": {
+  "qui": "gribouille",
+  "texte": "Oh ! Un dauphin !",
+  "fichier": "dde117b4.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, un dauphin !",
+  "duree": 1.55,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
  }
 }

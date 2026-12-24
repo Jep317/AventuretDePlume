@@ -6382,5 +6382,49 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "357e95e2": {
+  "qui": "perle",
+  "texte": "Avec Caramel, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !",
+  "fichier": "357e95e2.mp3",
+  "sim": 0.95,
+  "entendu": "Avec Caramelle, on a vu un dauphin, parce qu'on allait tout doucement, je l'ai raconté à tout le village.",
+  "duree": 6.36,
+  "exag": 0.58,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3
+  }
+ },
+ "b286e9bf": {
+  "qui": "ondine",
+  "texte": "Accroche-toi, Caramel ! On file vers le large !",
+  "fichier": "b286e9bf.mp3",
+  "sim": 0.88,
+  "entendu": "Accroche-toi. Caramelle, on file vers le large.",
+  "duree": 3.9,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "74446f23": {
+  "qui": "caramel",
+  "texte": "Oh ! Un dauphin !",
+  "fichier": "74446f23.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, un dauphin !",
+  "duree": 1.1,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
  }
 }
