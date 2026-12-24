@@ -1,7 +1,8 @@
 // Banc de la foule (lot FT) : ce que coûte une image avec 0, 10, 20 ou 29 habitants, selon la façon de montrer la foule
 // (src/foule.ts). Même méthode que fluidite.cjs : sans carte graphique (SwiftShader), les millisecondes de rendu ne valent
 // que comparées entre elles (le meilleur de sept essais) ; les comptes (appels, triangles, mémoire d'images) sont exacts.
-// Usage : FOULE_BRUTE=1 PAGES=foule npx vite build ; node outils/foule.cjs regle|legers|brute|tout-leger [20,29] [--image dossier]
+// Usage : FOULE_BRUTE=1 PAGES=foule npx vite build ; node outils/foule.cjs regle|legers|brute|tout-leger|figee|fete [20,29] [--image dossier]
+//   (tout-leger : personne en entier ; figee : et les ombres du décor dessinées une fois ; fete : et la moitié du décor semé)
 //   node outils/foule.cjs page <dossier> <page.html> [secondes] : les mêmes comptes sur une page du lien, pour comparer.
 const { chromium } = require('playwright')
 const { servir } = require('./serveur.cjs')
@@ -39,9 +40,10 @@ const compter = (fois) => {
   const p = await nav.newPage({ viewport: { width: 873, height: 393 }, deviceScaleFactor: image ? 2 : 1 })
   p.on('pageerror', (e) => console.error('ERREUR', e.message))
   const autre = quoi === 'page'
+  const reglage = { 'tout-leger': { entiers: 0 }, figee: { entiers: 0, figees: true }, fete: { entiers: 0, figees: true, moitie: true } }[quoi]
   const s = servir(autre ? a : 'dist-lien')
   const t0 = Date.now()
-  await p.goto(`${s.base}${autre ? b : 'foule.html'}#muet&qualite=max&foule=${quoi}`)
+  await p.goto(`${s.base}${autre ? b : 'foule.html'}#muet&qualite=max&foule=${reglage ? 'regle' : quoi}`)
   await p.waitForFunction((autre) => window.rendu && (autre || window.foule), autre, { timeout: 90000 })
   if (autre) {
     await p.waitForTimeout(Number(c ?? 6) * 1000)
@@ -50,7 +52,7 @@ const compter = (fois) => {
     await p.evaluate(() => { window.foule.figer(); window.foule.boite(false) })
     const pretMs = Date.now() - t0
     for (const n of (a ?? '0,10,20,29').split(',').map(Number)) {
-      await p.evaluate((n) => { window.foule.large(); window.foule.combien(n); for (let i = 0; i < 40; i++) window.foule.image(1 / 30) }, n)
+      await p.evaluate((r) => { window.foule.large(); window.foule.regler(r); for (let i = 0; i < 40; i++) window.foule.image(1 / 30) }, { n, ...reglage })
       const comptes = await p.evaluate(compter, 7)
       // Le calcul des poses, tout le monde faisant le même grand geste (le pire moment) : le meilleur de dix essais, le
       // moins gêné par le reste de la machine. Un téléphone d'entrée de gamme met environ six fois plus de temps.
