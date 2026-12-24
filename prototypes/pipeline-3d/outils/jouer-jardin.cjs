@@ -36,6 +36,15 @@ let laPage
   const etat = () => p.evaluate((x) => window[x].etat(), page)
   const dit = (morceau) => attendre(([x, m]) => window[x].etat().journal.some((l) => l.includes(m)), [page, morceau])
   const pret = async () => { await attendre((x) => window[x]?.etat().pret, page); verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | ')); return etat() }
+  /** Le même lieu propose parfois un autre jeu annexe (le mot doux dans la rue, la bouteille au port) : une autre fois. */
+  const passerLesAutres = async () => {
+    for (let k = 0; k < 6; k++) {
+      await attendre(() => window.tournee.etat().pret || window.tournee.etat().boutons.includes('annexe-non'))
+      if ((await etat()).pret) break
+      await clic('[data-choix="annexe-non"]'); await p.waitForTimeout(500)
+    }
+    return pret()
+  }
   const taper = (x, y) => (mobile ? p.touchscreen.tap(x, y) : p.mouse.click(x, y))
   const clic = (sel) => (mobile ? p.tap(sel) : p.click(sel))
   const ecrire = async (mot) => {
@@ -93,12 +102,7 @@ let laPage
     await dit('Il en rêve'); await p.waitForTimeout(300); await capture('bulle')
     await dit('baignoire'); await p.waitForTimeout(200); await capture('raconte')
     await timbre()
-    for (let k = 0; k < 6; k++) {                                   // la rue propose aussi le mot doux : une autre fois
-      await attendre(() => window.tournee.etat().pret || window.tournee.etat().boutons.includes('annexe-non'))
-      if ((await etat()).pret) break
-      await clic('[data-choix="annexe-non"]'); await p.waitForTimeout(500)
-    }
-    const e = await pret(); await p.waitForTimeout(800); await capture('rue-apres')
+    const e = await passerLesAutres(); await p.waitForTimeout(800); await capture('rue-apres')
     verif(e.annexes.traces.reves?.mot === 'bateau' && e.annexes.timbres.join() === 'reves', 'registre : ' + JSON.stringify(e.annexes))
     verif(e.joues.join() === joues, 'le jeu annexe a fait avancer l’histoire')
     verif(e.ouverts.includes('annexe:reves'), 'Lucie ne se touche plus')
@@ -107,7 +111,7 @@ let laPage
     await ouvrir(`annexe=jardin&${commun}&annexes=neuf`)
     await p.waitForSelector('[data-choix="annexe-non"]', { state: 'visible' }); await capture('proposition')
     await clic('[data-choix="annexe-non"]'); await dit('Les graines savent attendre')
-    let e = await pret()
+    let e = await passerLesAutres()
     const joues = e.joues.join()
     verif(e.lieu === 'port.bout-du-quai' && !e.annexes.timbres.length, 'refuser a changé quelque chose')
     await toucher('annexe:jardin'); await clic('[data-choix="annexe-oui"]')
