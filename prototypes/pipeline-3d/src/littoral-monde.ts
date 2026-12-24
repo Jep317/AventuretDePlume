@@ -3,6 +3,7 @@
 // la page du décor (ponton.ts) les montre l'un ou l'autre ; la page jouable (lot JE) les reprendra telle quelle.
 // Ce qui est commun aux deux : le relief (littoral-relief.ts), la mer qui monte et descend (eau.ts : Maree, flotter),
 // le bateau des loutres et ce qui flotte (posés sur le sable à marée basse), ce qui est posé sur le terrain, les arbres.
+import { annexes } from './annexes'
 import { separerArbres, varier } from './arbres'
 import { Group, Vector3, type Object3D } from 'three'
 import { Aiguilles } from './aiguilles'
@@ -120,6 +121,22 @@ function semerSol(groupe: Group, h: Hauteur, pres: [number, number, number, numb
     amas: T(semer(160, -150, 150, -150, 150, (x, z) => loin(x, z) && raide(x, z) > 0.3 && raide(x, z) < 0.7, graine + 12), (i) => 1.4 + (i % 4) * 0.4),
     arbrisseaux: T(semer(160, -150, 150, -150, 150, (x, z) => loin(x, z) && raide(x, z) < 0.45, graine + 13), (i) => 1.3 + (i % 5) * 0.2),
   }, dessine))
+}
+
+/** Les coquillages ramassés avec Perle (jeu annexe 26, src/heure-du-bain.ts) restent alignés sur le débarcadère de la crique. */
+export const TRACE_BAIN = 'coquillages'
+function coquillagesDuBain(groupe: Group, M: (id: string) => Objet | undefined): void {
+  const modele = M('coquillage')
+  if (!modele || !annexes.trace(TRACE_BAIN, (t): t is true => t === true)) return
+  const deb = M('debarcadere')!, a = deb.fiche.appuis![0]
+  deb.racine.updateMatrixWorld(true)
+  for (let i = 0; i < 5; i++) {
+    const c = modele.racine.clone()
+    c.position.copy(new Vector3(a.centre![0] + (i - 2) * 0.17, a.hauteur + 0.005, a.centre![1] - a.profondeur / 2 + 0.09).applyMatrix4(deb.racine.matrixWorld))
+    c.rotation.y = i * 1.4
+    c.scale.setScalar(1.6)
+    groupe.add(c)
+  }
 }
 
 /** Les flotteurs du décor (`flotte` : barque, bouées, voiliers) et le bateau des loutres suivent la marée. */
@@ -246,6 +263,7 @@ export async function monterPlage(R: Rendu, res: Ressources, png: (c: string) =>
     ressac.poser(pts)
   }
 
+  coquillagesDuBain(groupe, (id) => T.meubles.get(id))
   const bateau = M('bateau')
   const suitBateau = bateauSuit(bateau, h)
   const amarre = { pos: bateau.racine.position.clone(), lacet: bateau.racine.rotation.y }

@@ -100,6 +100,7 @@ import { affichesDehors, type AffichesDehors } from './theatre-objets'
 import { DETOUR, ENTRER, PLACE_PLUME, PRES_PORTE, Theatre, VUE_PORTE_THEATRE, VUE_SCENE } from './theatre-scene'
 import type { Piece as Histoire } from './theatre.textes'
 import { peutProposer, respirer } from './proposer'
+import { poserObjetGarde } from './objet-garde'
 import { monterMachine, type Machine } from './atelier-phare'
 import type { Coin } from './passage-coin'
 import { laVieilleMachine, type PageMachine } from './passage-machine'
@@ -515,8 +516,11 @@ const CHEZ: Record<string, Habitant> = { 'maison.mila': 'mila', 'maison.lucien':
 /** Les enseignes écrites par l'enfant. « Chez Rosalie » prend la place de BOULANGERIE, mais pas pendant la tournée de
  *  l'histoire : là, on la cherche. La planche de l'auberge attend ses mots dès que la tempête est passée. */
 let planchePosee: Group | null = null
+let objetGarde: Mesh | null = null
 function majEnseignes(): void {
   const faites = couleurs().enseignes as Enseigne[], place = decors.get('place')?.T.meubles.get('facade.auberge')
+  // La fenêtre de Plume, à l'étage : ce qu'elle a gardé du vide-grenier d'Augustin (jeu annexe 16).
+  if (place) objetGarde = poserObjetGarde(place.racine, objetGarde)
   if (place && (APRES || faites.includes('auberge'))) {
     planchePosee?.removeFromParent()
     place.racine.add((planchePosee = planche(R.renderer, faites.includes('auberge') ? ENSEIGNES.auberge.ecrit : 'Au …… ………')))
