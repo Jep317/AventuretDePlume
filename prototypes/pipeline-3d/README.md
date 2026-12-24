@@ -4601,8 +4601,8 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - **Une étiquette dit où mène chaque flèche** (Jérémie, 24/12, à l'alpage : « Je ne sais pas où vont ces flèches »). Un mot court est
   collé au rond (`src/chemins-noms.ts`, dessin et placement dans `reperes.ts`), visible quand le rond l'est, au doigt comme à la souris ; il
   se touche aussi. Il se met dessous, sinon dessus, à droite ou à gauche, pour ne couvrir ni un rond, ni un autre mot, ni un bouton.
-  Un lieu nouveau = son nom dans `NOMS` (essai : `src/chemins.test.ts`). Rien d'écrit pour la poste et le moulin sur la place (l'enseigne et
-  le poteau le disent juste au-dessus), ni, à la halte de la rive est, les mots des bras du poteau : c'est ce que l'enfant doit lire.
+  Un lieu nouveau = son nom dans `NOMS` (essai : `src/chemins.test.ts`). Rien d'écrit sur la place (le poteau et les
+  enseignes suffisent : choix de Jérémie, 24/12), ni, à la halte de la rive est, les mots des bras du poteau : c'est ce que l'enfant doit lire.
 - *La flèche suit le chemin là où est le rond* (`sensDuChemin`, navigation.ts), pas sa dernière étape : un sentier de montagne tourne, et
   dans la forêt la flèche de l'alpage montrait la gauche alors que le sentier part à droite.
   Sur une porte, elle se dessine à son seuil et relevée : à hauteur d'œil, « tout droit » se voyait comme « à droite » (l'entrée des grottes).
@@ -4953,3 +4953,28 @@ Deux jeux annexes de la forêt des Murmures. *La machine* (`machine*.ts`, `inven
 - *Leçon, panneau de bois* : une pancarte près du sentier remplit l'écran au téléphone, où l'œil avance vers Plume. La poser au-delà de ce que Plume approche, puis regarder à 640x360.
 - *Ce qui a coûté* : les mots écrits sur un cylindre (sens de la matière), la place de l'atelier dans une forêt déjà pleine.
 - Robots : `jouer-annexes-montagne.cjs --jeu machine` et `--jeu chanson`, environ 2 min chacun.
+
+## Comparer deux choses côte à côte (lot EG du mystère, 24/12)
+
+Geste commun `src/comparer.ts` ; banc `comparer.html` (`src/comparer-banc.ts`, textes proposés dans `scene/comparer.textes.json`).
+Robot : `PAGE=comparer npx vite build`, puis `node outils/jouer-comparer.cjs [dossier] [--pixel7]`. Il ne sait rien des lettres : le
+banc compare aussi des réveils, comme le fera l'horloge détraquée.
+
+- **S'en servir** : `new Comparer(cam, emplacementsDe(meuble))` (étiquettes vierges `comparer.gauche` et `comparer.droite`, sur le même
+  mur) ; `poser(aComparer(objet, 'texte'))` deux fois ; `demander({ boutons, juger, aides, relances })` ; `ranger()`. La page appelle
+  `image(dt)` AVANT `cam.image(dt)`, et `toucher(rayon)` à chaque toucher. Elle cesse de placer elle-même ce qui est posé.
+- **Le même facteur pour les deux**, côte à côte comme à la loupe : sinon « grosses lettres » et « petites lettres » se ressemblent.
+  Une chose épaisse se mesure à son devant, plus près de l'œil (un réveil débordait de sa place).
+- **La loupe grossit la chose, pas la caméra** : la caméra ne bouge plus une fois en face. Elle est réglée sur la plus petite des
+  deux écritures (28 points au moins), et la plus grande peut dépasser l'image.
+- **Qui écrit comment** : `Style` (src/lire.ts) reçoit `encre` et `haut` (la taille des lettres, en mètres). Sans `haut`, un mot court
+  remplit sa feuille : le poème de Pépin sortait aussi gros que la lettre violette. Une écriture « toute petite » fait environ la
+  moitié d'une grosse (7,5 mm contre 16 au plus) ; plus petite, la loupe coupe la grosse au téléphone.
+- **Les aides** viennent une par une après une réponse qui ne va pas, et disent quoi regarder ; la dernière se répète. `juger` est
+  à la page (le moteur) : le geste ne connaît pas la bonne réponse, donc ne peut pas la montrer.
+- *Pièges* : la caméra commune reste toujours un peu au-dessus de l'horizontale (`maxPolarAngle`), ce qui penche une image prise à
+  30 cm : le geste la libère, puis la rend. Un mur que la fenêtre rase laisse les papiers gris : une lampe à la place de l'œil, la
+  même pour les deux.
+- *Pas fait* : la voix (la page dit les phrases) ; les personnages ne s'effacent pas s'ils sont entre l'œil et le mur (`ChoixDePres` le
+  fait : à mettre en commun si un tableau en a besoin).
+
