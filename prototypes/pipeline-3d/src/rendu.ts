@@ -199,6 +199,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
       soleil.shadow.mapSize.set(1024, 1024)
       soleil.shadow.map?.dispose()
       soleil.shadow.map = null
+      renderer.shadowMap.needsUpdate = true          // la refaire même si la page a figé ses ombres (src/foule.ts)
       monde.traverse((o) => { const m = (o as Mesh).material; if (m) for (const x of [m].flat()) x.needsUpdate = true })
       return true
     }

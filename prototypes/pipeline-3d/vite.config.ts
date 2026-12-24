@@ -26,7 +26,7 @@ function modelesAlleges(): Plugin {
     enforce: 'pre',
     async load(id) {
       // Le banc de la foule (outils/foule.cjs) : les modèles de comparaison n'entrent dans la page que si on le demande.
-      if (id.endsWith('/src/foule-brute.ts') && !process.env.FOULE_BRUTE) return 'export const GLB = {}, PNG = {}, LEGERS = { GLB, PNG }'
+      if (id.endsWith('/src/foule-brute.ts') && !process.env.FOULE_BRUTE) return 'export const GLB = {}, PNG = {}'
       const glb = /\.glb\?(inline|leger)$/.test(id)
       // `?leger` : un personnage de foule (src/foule.ts), moins de triangles et une image deux fois plus petite.
       const leger = id.endsWith('?leger')

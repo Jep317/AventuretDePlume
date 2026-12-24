@@ -5,6 +5,8 @@ export const NOMS: Record<string, string> = {
   'village.poste': 'La poste',
   'village.boulangerie': 'La boulangerie',
   'village.rue-de-mirabou': 'La rue de Mirabou',
+  'village.gare': 'La gare',
+  'village.tour-de-l-horloge': 'L’horloge',
   'port.quai': 'Le quai',
   'port.bout-du-quai': 'Le bout du quai',
   'port.ponton': 'Le bateau',
@@ -24,6 +26,8 @@ export const NOMS: Record<string, string> = {
   'foret.murmures': 'La forêt',
   'montagne.alpage': 'L’alpage',
   'montagne.observatoire': 'L’observatoire',
+  'montagne.sommet': 'Le sommet',
+  'montagne.sentier': 'Le sentier',
   train: 'Le petit train',
 }
 /** Dans ce lieu-ci, un autre nom ; null : rien d'écrit. */

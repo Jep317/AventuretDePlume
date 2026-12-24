@@ -15,7 +15,7 @@ import { DECORS, EN_PLUS, montreEnVrai, type EntreeDecor } from '../src/survol-l
 /** Les objets et le nombre de triangles à garder. */
 const OBJETS: Record<string, number> = {
   place_poste: 900, place_auberge: 700, place_maison: 550, boulangerie: 800, place_fontaine: 250,
-  rue_maison_a: 550, rue_maison_b: 550, rue_maison_c: 600, train_gare: 900,
+  rue_maison_a: 550, rue_maison_b: 550, rue_maison_c: 600, train_gare: 700, gare_tour: 350,
   quai: 500, quai_rive: 600, quai_cabane: 116, quai_barque: 180, quai_phare: 450, ponton_jetee: 350,
   moulin: 800, moulin_roue: 350, pont: 600, pont_casse: 250, hutte: 450, hutte_barrage: 450,
   halte_quai: 200, halte_abri: 144, halte_lanterne: 700, halte_observatoire: 600, alpage_ferme: 800,
@@ -127,6 +127,7 @@ function objetsDesDecors(): Record<string, number> {
   for (const e of Object.values(EN_PLUS).flat()) o[e.objet] = 0
   for (const nom of Object.keys(o)) {
     if (PLAT.test(nom)) { o[nom] = 2500; continue }
+    if (nom === 'sommet_lanterne') { o[nom] = 4000; continue }          // une cage à barreaux sous un dôme : à 1 100, le toit fond
     const m = (JSON.parse(readFileSync(`modele/objets/${nom}.json`, 'utf8')) as { mesures: { triangles: number } }).mesures.triangles
     o[nom] = Math.round(Math.min(m, 160 + 0.22 * m, 1100))
   }

@@ -1,11 +1,10 @@
 // L'essai de charge de la fête (lot FT, 24/12) : jusqu'à vingt-neuf habitants animés sur la terrasse de l'observatoire,
 // le décor ouvert le plus proche du futur sommet (montagne, forêt, toute l'île au loin). Hors de l'histoire.
-// Au téléphone, un bouton lance quatre mesures de quelques secondes et montre un tableau (à construire avec PAGES=foule : en un seul fichier, la page
-// pèse 33 Mo). Pour le banc (outils/foule.cjs),
-// `#foule=` choisit comment la foule est faite : `regle` (src/foule.ts), `legers` (modèles légers, mais ombres et poses
-// du premier rang pour tous), `brute` (tout le monde en modèle entier) ou `tout-leger` (la règle, premier rang léger
-// aussi) ; les deux dernières seulement si la page est construite avec FOULE_BRUTE=1 : leurs modèles pèsent.
-import { Vector3, type PerspectiveCamera, type Sprite } from 'three'
+// Au téléphone, un bouton lance quelques mesures de quatre secondes (ESSAIS) et montre un tableau (à construire avec
+// PAGES=foule : en un seul fichier, la page pèse 33 Mo). Pour le banc (outils/foule.cjs), `window.foule.regler` prend les
+// mêmes réglages ; `#foule=brute` met toute la foule en modèles entiers, seulement si la page est construite avec
+// FOULE_BRUTE=1 (leurs modèles pèsent), et `#foule=legers` lui laisse ses modèles légers mais avec des ombres portées.
+import { Vector3, type InstancedMesh, type PerspectiveCamera, type Sprite } from 'three'
 import { Foule, PREMIERS, type Membre } from './foule'
 import { monterObservatoire } from './observatoire-monde'
 import { hauteur } from './observatoire-relief'
@@ -17,16 +16,16 @@ type Fichiers = Record<string, string>
 const GLB = import.meta.glob(['../modele/{plume,barnabe,berenice,pepin}/{plume,barnabe,berenice,pepin}.glb', '../modele/barnabe/{pyjama_relief,bonnet_nuit}.glb', '../modele/objets/{observatoire_*,ponton_aiguille_*,place_banc,place_papillon,quai_reverbere,halte_lanterne,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche}.glb'], { query: '?inline', import: 'default', eager: true }) as Fichiers
 const PNG = import.meta.glob(['../modele/{plume,barnabe,berenice,pepin}/{plume,barnabe,berenice,pepin}.png', '../modele/objets/{observatoire_*,ponton_aiguille_*,place_banc,place_papillon,quai_reverbere,halte_lanterne,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche}.png'], { query: '?inline', import: 'default', eager: true }) as Fichiers
 // La foule : les mêmes chemins, avec `?leger`.
-const FOULE_GLB = import.meta.glob('../modele/{anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,moka,chevrette,perle,brindille,copeau,leo,lola,lili,lino,lulu}/{anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,moka,chevrette,perle,brindille,copeau,leo,lola,lili,lino,lulu}.glb', { query: '?leger', import: 'default', eager: true }) as Fichiers
-const FOULE_PNG = import.meta.glob('../modele/{anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,moka,chevrette,perle,brindille,copeau,leo,lola,lili,lino,lulu}/{anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,moka,chevrette,perle,brindille,copeau,leo,lola,lili,lino,lulu}.png', { query: '?leger', import: 'default', eager: true }) as Fichiers
+const FOULE_GLB = import.meta.glob('../modele/{plume,barnabe,berenice,pepin,anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,moka,chevrette,perle,brindille,copeau,leo,lola,lili,lino,lulu}/{plume,barnabe,berenice,pepin,anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,moka,chevrette,perle,brindille,copeau,leo,lola,lili,lino,lulu}.glb', { query: '?leger', import: 'default', eager: true }) as Fichiers
+const FOULE_PNG = import.meta.glob('../modele/{plume,barnabe,berenice,pepin,anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,moka,chevrette,perle,brindille,copeau,leo,lola,lili,lino,lulu}/{plume,barnabe,berenice,pepin,anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,moka,chevrette,perle,brindille,copeau,leo,lola,lili,lino,lulu}.png', { query: '?leger', import: 'default', eager: true }) as Fichiers
 const FICHES = import.meta.glob(['../modele/{plume,barnabe,berenice,pepin,anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,moka,chevrette,perle,brindille,copeau,leo,lola,lili,lino,lulu}/*.json', '!../modele/**/*.essai.json', '../modele/objets/{observatoire_*,ponton_aiguille_*,place_banc,place_papillon,quai_reverbere,halte_lanterne,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 
 const boite = document.querySelector<HTMLElement>('#boite')!
 const params = new URLSearchParams(location.hash.slice(1))
-const facon = (params.get('foule') ?? 'regle') as 'regle' | 'legers' | 'brute' | 'tout-leger'
+const facon = (params.get('foule') ?? 'regle') as 'regle' | 'legers' | 'brute'
 let glb: Fichiers = { ...FOULE_GLB, ...GLB }, png: Fichiers = { ...FOULE_PNG, ...PNG }
-if (facon === 'brute' || facon === 'tout-leger') {
-  const F = await import('./foule-brute'), b = facon === 'brute' ? F : F.LEGERS
+if (facon === 'brute') {
+  const b = await import('./foule-brute')
   glb = { ...glb, ...b.GLB }
   png = { ...png, ...b.PNG }
 }
@@ -54,18 +53,34 @@ for (const o of W.poses) if (/^(lunette|tube|miroir|banc|lit|edredon|reveil|reve
 W.ciel.mettre(0.75)
 { const p = W.M('reverbere').position; R.monde.traverse((o) => { if ((o as Sprite).isSprite && Math.hypot(o.position.x - p.x, o.position.z - p.z) < 0.3) o.visible = false }) }          // et sa lueur
 
+const semes: { m: InstancedMesh; n: number }[] = []
+R.monde.traverse((o) => { const m = o as InstancedMesh; if (m.isInstancedMesh && m.count > 1) semes.push({ m, n: m.count }) })
+
 const T = await Tableau.monter({ nom: 'foule', meubles: [], objets: [], jeu: 0.002, personnages: QUI.map((id, i) => ({ id, modele: id, en: place(i), lacet: 0 })) }, res)
 await R.habiller(T, (c) => png['../modele/' + c])
+// Le premier rang une seconde fois, en modèles légers, aux mêmes places : l'un ou l'autre se montre (`regler`).
+const L = await Tableau.monter({ nom: 'foule-legers', meubles: [], objets: [], jeu: 0.002, personnages: QUI.slice(0, PREMIERS).map((id, i) => ({ id, modele: id, en: place(i), lacet: 0 })) }, { ...res, glb: async (c) => octets(FOULE_GLB['../modele/' + c]) })
+await R.habiller(L, (c) => FOULE_PNG['../modele/' + c])
 const vise = new Vector3(0, 1.1, 9)
-const membres: Membre[] = QUI.map((id, i) => {
-  const b = T.persos.get(id)!, p = b.racine.position
+const membres: Membre[] = [...QUI.map((id) => T.persos.get(id)!), ...L.persos.values()].map((b, i) => {
+  const p = b.racine.position
   p.y = hauteur(p.x, p.z)
   b.racine.rotation.y = Math.atan2(vise.x - p.x, vise.z - p.z) * 0.6
-  return { b, vie: new Vivant(b, { graine: 3 + 7 * i, calme: 5, repertoire: [{ nom: 'joie' }, { nom: 'balancer', poids: 1 }, { nom: 'saluer' }, { nom: 'oui' }] }), premier: facon === 'legers' || facon === 'brute' || i < PREMIERS, regard: vise, humeur: { content: 0.9 } }
+  return { b, vie: new Vivant(b, { graine: 3 + 7 * i, calme: 5, repertoire: [{ nom: 'joie' }, { nom: 'balancer', poids: 1 }, { nom: 'saluer' }, { nom: 'oui' }] }), premier: i < PREMIERS || (facon !== 'regle' && i < QUI.length), regard: vise, humeur: { content: 0.9 } }
 })
 const foule = new Foule(R.monde, membres, hauteur)
 
-function combien(n: number): void { membres.forEach((m, i) => { m.b.racine.visible = i < n }) }
+/** Ce que l'on montre : `n` habitants, dont `entiers` en modèle entier ; les ombres refaites à chaque image ou une fois ;
+ *  tout le décor, ou la moitié de ses arbres, fleurs et rochers semés. */
+interface Reglage { n: number; entiers?: number; figees?: boolean; moitie?: boolean }
+function regler({ n, entiers = PREMIERS, figees = false, moitie = false }: Reglage): void {
+  membres.forEach((m, i) => {
+    const leger = i - QUI.length                 // la doublure légère du premier rang
+    m.b.racine.visible = leger >= 0 ? leger < n && leger >= entiers : i < n && (i >= PREMIERS || i < entiers)
+  })
+  for (const s of semes) s.m.count = moitie ? Math.ceil(s.n / 2) : s.n
+  foule.figerOmbres(R.renderer, figees)
+}
 function cadrer(): void {
   const large = Math.max(1, 1.9 / cam.aspect)
   cam.fov = 34
@@ -90,15 +105,15 @@ function boucle(): void {
   R.renderer.render(R.monde, cam)
   js.push(performance.now() - n)
 }
-combien(QUI.length)
+regler({ n: 20 })
 R.renderer.setAnimationLoop(boucle)
 
 // ─── Les mesures, au téléphone ─────────────────────────────────────────────────────────────────────
 interface Mesure { quoi: string; ips: number; pire: number; calcul: number; finesse: number }
 const attendre = (s: number) => new Promise<void>((r) => setTimeout(r, s * 1000))
 const median = (l: number[], q = 0.5) => [...l].sort((a, b) => a - b)[Math.floor((l.length - 1) * q)] ?? 0
-async function mesurer(quoi: string, n: number, secondes = 5): Promise<Mesure> {
-  combien(n)
+async function mesurer(quoi: string, r: Reglage, secondes = 4): Promise<Mesure> {
+  regler(r)
   await attendre(1.2)
   const ecarts: number[] = []
   js = []
@@ -110,22 +125,31 @@ async function mesurer(quoi: string, n: number, secondes = 5): Promise<Mesure> {
   })
   return { quoi, ips: Math.round(1000 / median(ecarts)), pire: Math.round(1000 / median(ecarts, 0.95)), calcul: Math.round(median(js)), finesse: R.renderer.getPixelRatio() }
 }
+/** Chaque ligne ajoute un allègement à la précédente. La première est la règle du 24/12 au matin (17 images par seconde). */
+const ESSAIS: [string, Reglage][] = [
+  ['Vingt, comme ce matin', { n: 20 }],
+  ['Vingt, tous légers', { n: 20, entiers: 0 }],
+  ['… ombres figées', { n: 20, entiers: 0, figees: true }],
+  ['… décor à moitié', { n: 20, entiers: 0, figees: true, moitie: true }],
+  ['… dont deux entiers', { n: 20, entiers: 2, figees: true, moitie: true }],
+  ['Vingt-neuf, pareil', { n: 29, entiers: 0, figees: true, moitie: true }],
+]
 async function essai(): Promise<Mesure[]> {
   const l: Mesure[] = []
-  // D'abord tout le monde, sans mesurer : la page règle sa finesse (rendu.ts) avant les quatre mesures.
+  // D'abord tout le monde, sans mesurer : la page règle sa finesse (rendu.ts) avant les mesures.
   boite.innerHTML = '<p>Mise en route… Garde l\'écran allumé et couché.</p>'
-  combien(QUI.length)
+  regler({ n: 20 })
   await attendre(7)
-  for (const [quoi, n] of [['Tout le monde (29)', 29], ['Vingt habitants', 20], ['Dix habitants', 10], ['Le décor seul', 0]] as const) {
-    boite.innerHTML = `<p>Mesure ${l.length + 1} sur 4 : ${quoi.toLowerCase()}…</p>`
-    l.push(await mesurer(quoi, n))
+  for (const [quoi, r] of ESSAIS) {
+    boite.innerHTML = `<p>Mesure ${l.length + 1} sur ${ESSAIS.length}…</p>`
+    l.push(await mesurer(quoi, r))
     if (perdue) break
   }
-  combien(20)
+  regler({ n: 20 })
   return l
 }
 function accueil(): void {
-  boite.innerHTML = '<p id="tourner">Tourne d\'abord le téléphone en largeur.</p><p>Essai de la foule de la fête : une demi-minute, rien à toucher.</p><button>Lancer l\'essai</button>'
+  boite.innerHTML = '<p id="tourner">Tourne d\'abord le téléphone en largeur.</p><p>Essai de la foule de la fête : quarante secondes, rien à toucher.</p><button>Lancer l\'essai</button>'
   boite.querySelector('button')!.onclick = async () => {
     const l = await essai()
     boite.innerHTML = `${perdue ? '<p><b>La carte graphique a lâché pendant l\'essai.</b></p>' : ''}<table><tr><th></th><th>Images par seconde</th><th>Au pire</th><th>Calcul</th></tr>${l.map((m) => `<tr><td>${m.quoi}</td><td>${m.ips}</td><td>${m.pire}</td><td>${m.calcul} ms</td></tr>`).join('')}</table><p>Finesse ${l.map((m) => m.finesse).join(' / ')} · écran ${innerWidth} × ${innerHeight}. Fais une capture de cet écran.</p><button>Recommencer</button>`
@@ -137,7 +161,7 @@ accueil()
 declare global { interface Window { foule: unknown } }
 window.foule = {
   figer: () => R.renderer.setAnimationLoop(null),
-  image, combien, essai, membres, large: cadrer,
+  image, regler, essai, membres, large: cadrer,
   cadrer: (v: number[], fov = 34) => { cam.fov = fov; cam.updateProjectionMatrix(); R.cadrer(v) },
   boite: (oui: boolean) => { boite.hidden = !oui },
   ensemble: (g: string) => foule.ensemble(g),
