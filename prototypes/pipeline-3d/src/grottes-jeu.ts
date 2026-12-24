@@ -22,6 +22,7 @@
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Sans Mamie, Plume n'entre pas (le moteur ne propose pas la
 // galerie) : la bouche ne mène qu'à la cloche.
 import { direLesChemins } from './chemins-dits'
+import { annexes, SANS_ANNEXES } from './annexes'
 import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, CircleGeometry, Color, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Raycaster, SphereGeometry, TorusGeometry, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -45,6 +46,9 @@ import { Lecture, ecrire, type Style } from './lire'
 import { farcesOuvertes, jouerSon, pourLeRobot } from './farces'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage } from './personnage'
+import { ECHO_NOM, PROPOSER as SON_ECHO } from './echo-farceur.textes'
+import { jeuDemande, jouerAPart } from './jeux-a-part'
+import { peutProposer, proposer } from './proposer'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { DELAIS, relancer } from './relance'
 import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
@@ -121,7 +125,7 @@ let etat: Etat = partieAuxGrottes()
 const DEPART = etat
 const journal: string[] = []
 function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
-const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
+const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id === 'echo' ? 'L’écho' : id)
 const propose = (m: string) => listActions(H, etat, ctx).some((a) => a.type === 'jouer' && a.moment === m)
 const peutAller = (v: string) => listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === v)
 
@@ -220,7 +224,7 @@ function leLong(ch: keyof typeof CHEMINS, u0: number, u1: number, d = 0, n = 24)
   return Array.from({ length: n + 1 }, (_, k) => { const a = le_long(CHEMINS[ch], u0 + ((u1 - u0) * k) / n); return a.p.clone().addScaledVector(a.droite, d) })
 }
 
-const REGLAGES: Record<string, { pitch: number; rate: number }> = { plume: { pitch: 1.1, rate: 1 }, [MAMIE]: { pitch: 0.8, rate: 0.85 } }
+const REGLAGES: Record<string, { pitch: number; rate: number }> = { plume: { pitch: 1.1, rate: 1 }, [MAMIE]: { pitch: 0.8, rate: 0.85 }, echo: { pitch: 1.25, rate: 0.8 } }
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => peutSeDire(H, t, ens), rythme: (qui) => gens.get(qui)?.b.fiche.parole?.rythme ?? 1 })
 function bulle(qui: string | null, texte = ''): void {
   $('#bulle').hidden = !qui
@@ -881,6 +885,8 @@ async function laGalerie(): Promise<void> {
   suivre = true
   cadrerSuivi(1)
   await fondu(0)
+  // L'écho apprivoisé (jeu annexe 9) dit le nom de Plume à chaque passage.
+  if (annexes.trace('echo', (t): t is true => t === true) && !SANS_ANNEXES) await dire('echo', ECHO_NOM.texte)
   if (propose('la-galerie')) jouer('la-galerie')
   await derouler()
   // Le carrefour : on touche une plaque ; le moteur juge.
@@ -906,6 +912,8 @@ async function laGalerie(): Promise<void> {
   // Mamie dit au revoir et retourne dans le noir ; Plume sort à la lisière.
   tourner(mamie, plume.racine.position)
   tourner(plume, mamie.racine.position)
+  // Avant de se quitter, l'écho farceur (jeu annexe 9) : si l'on veut.
+  if (peutProposer('echo') && await proposer({ jeu: 'echo', qui: MAMIE, repliques: SON_ECHO.map((r) => r.texte), dire: (qui, texte) => dire(qui, texte), taire: () => voix.couper() })) await jouerAPart('echo', dire)
   await dire(MAMIE, PROPOSE.revoir, 'saluer')
   const retour = sautiller(mamie, leLong('sortie', 0.88, 0.7, -0.2, 6), 0.3)
   await sautiller(plume, leLong('sortie', 0.86, 1, 0, 6), 0.3)
@@ -945,6 +953,7 @@ async function directALEcho(): Promise<void> {
 const chemins = (relance = false) => direLesChemins({ lieu: ici, ouverts: () => (pret ? nav.ouverts.map((t) => t.vers) : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(qui, texte) }, relance)
 async function partie(): Promise<void> {
   ambiance('grottes.entree')
+  if (jeuDemande('echo')) await jouerAPart('echo', dire)
   if (params.has('echo') || params.has('brasero') || params.has('carrefour') || CRISTAUX_DIRECT) return directALEcho()
   plume.racine.position.copy(auSol(4.6, 8.4))
   cam.poser(VUES.arrivee)

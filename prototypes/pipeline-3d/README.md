@@ -5312,6 +5312,26 @@ Trois jeux tenus par les enfants d'Augustin. Règles et panneaux : `src/lino-lit
 - **Robots.** `outils/jouer-ja10.cjs <jeu> [--taille 412x915] [--fois n]` ; le jouer aussi DEBOUT, c'est là que le défaut était.
 - **Ce qui a coûté le plus.** Le cadrage debout, puis trouver un endroit visible pour la trace.
 
+## L'écho, Copeau, les bouteilles, les siestes du chat (24/12, lot JA11, jeux 9, 22, 10 et 21)
+
+- **Où.** L'écho (`echo-farceur.html`) s'ouvre des grottes, puis de la lisière ; Copeau (`copeau.html`) du pont ; les bouteilles se
+  repêchent au bout du quai (`src/bouteilles.ts`, dans la tournée) ; les siestes (`src/siestes.ts`) passent par trois pages.
+- **Un jeu dans plusieurs pages.** Il ne tient que par le registre des annexes (`siestes` : les jours trouvés). Le module apporte tout,
+  son chat compris (son propre `import.meta.glob`) ; une page n'a que trois choses à faire : `installer` à l'arrivée, ouvrir
+  `TOUCHER`, et le bouton du carnet. Une page nouvelle = une ligne dans `COINS`.
+- **Un indice vaut pour tous les lieux.** « Près du petit train » était vrai aussi au moulin, où le train s'arrête : relire chaque
+  phrase FAUSSE dans chaque lieu, pas seulement la bonne.
+- **Lire en regardant.** Quand la réponse est dans le décor, le panneau se range en bas (`.annexe.en-bas`) et l'image vise plus bas :
+  ce qu'il faut voir reste au-dessus. Toujours `cam.aller(…, { brute: true })`, sinon la vue recule toute seule.
+- **Un touchable ajouté** (`annexesATrouver`) va dans `plus` ET dans `vers` : sans le second, il ne se touche pas et rien ne le dit.
+  Une bête de la place prend le doigt avant le jeu : la page la laisse passer quand un jeu l'emploie.
+- **Rendu commun.** `src/plaques.ts` (mots sur des plaques de bois, à toucher), `dire(…, ecrit)` dans `annexe-page.ts` (la bulle
+  écrit autre chose que la voix), l'option `grand` des étiquettes de phrase.
+- **Resté propre à la scène.** La voix de l'écho, les mimes de Copeau, la bouteille qui flotte.
+- **Robots.** `jouer-ja10.cjs echo-farceur|copeau`, `jouer-bouteilles.cjs premiere|derniere`,
+  `jouer-siestes.cjs premiere|pain|poste|rue|port|pont|halte|retour`.
+- **Ce qui a coûté le plus.** Placer le chat pour qu'on le voie dans chaque vue sans le montrer.
+
 ## Le moteur de la fête (24/12, lot FM)
 
 Pour les tableaux jouables de la fête (JF1 à JF4). Fiches : `src/adventure/histoire/fete.ts` ; elles disent tout ce qui se joue, une page n'invente ni réplique ni règle.
@@ -5545,3 +5565,4 @@ Même construction et même robot que la roue (dans l'adresse, `#depuis=tour` : 
 - **Images** : `src/attente/gare.webp` (l'attente) et `fin-horloge.webp`. Une image de fin de journée se cadre avec son sujet à droite : le coffre cache le milieu.
 - **Voies de relecture** : `horlogeMoulin`, `Berge`, `Train`, `Boulon` s'arrêtent avec la roue (`--roue`) ; `horlogeSonne` et `horlogeSonneBois` jouent la fin.
 - **Bilan du chapitre**. Généralisé : `page-moteur.ts`, `comparer.ts`, `Mouvements`, les buts dits par le moteur. Propre à la scène : montres, roues, manivelle. Le plus coûteux : les cadrages au téléphone. Méthode : à la réunion, jouer la page AVEC les choix d'une autre partie que celle de l'essai ; c'est là que la faute d'Augustin s'est vue.
+

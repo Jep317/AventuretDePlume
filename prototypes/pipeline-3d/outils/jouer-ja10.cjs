@@ -1,6 +1,7 @@
 // Robot des trois jeux annexes du lot JA10 (24/12) : chef de halte (14), vide-grenier (16), heure du bain (26). Il joue la page
 // construite (dist-<jeu>/<jeu>.html) comme un enfant, au doigt : il se trompe une fois à chaque sorte de geste, puis joue juste.
 // Pages construites : dist-chef-de-halte, dist-vide-grenier, dist-heure-du-bain.
+// Et ceux du lot JA11 qui ont leur page : echo-farceur (9), copeau (22).
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-ja10.cjs <jeu> [--taille 915x412] [--fois 0] [--page x.html] [--captures /tmp/ja10] [--arreter] [--lent] [--net (images nettes, plus lent)]
 const { chromium } = require('playwright')
 const path = require('node:path'), fs = require('node:fs')
@@ -87,7 +88,7 @@ let n = 0
       await fini()
     },
   }
-  Object.assign(JEUX, { 'vide-grenier': require('./jouer-ja10-grenier.cjs'), 'heure-du-bain': require('./jouer-ja10-bain.cjs') })
+  Object.assign(JEUX, { 'vide-grenier': require('./jouer-ja10-grenier.cjs'), 'heure-du-bain': require('./jouer-ja10-bain.cjs'), 'echo-farceur': require('./jouer-ja11-echo.cjs'), copeau: require('./jouer-ja11-copeau.cjs') })
   try {
     await p.goto(adresse(jeu, page) + `#annexes=neuf&muet&fois=${val('--fois', 0)}${args.includes('--lent') ? '' : '&vite'}`)
     await p.waitForFunction(() => window.annexePage, null, { timeout: 60000 })
