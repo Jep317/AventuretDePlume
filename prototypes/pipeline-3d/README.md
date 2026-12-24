@@ -1126,6 +1126,17 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
 - **Triangles par image, avant → après** (écran du téléphone) : pont 1 340 000 → 450 000, forêt 1 040 000 → 720 000, danse 637 000 → environ 420 000. `fluidite-exacte.cjs`
   compare avec `#niveaux=non` (le reste doit être exact) ; les niveaux se jugent à l'œil, agrandis.
 
+- **Troisième lot** (24/12, après 26 images par seconde au pont, 28 à 30 à la danse, 26 à 27 en forêt au téléphone). Ce qui reste : un tiers pour peindre les
+  points, la moitié en calcul et en envoi. Fait, à image égale :
+  - `lumiere-legere.ts` : le texte des ombres et de la lumière de three.js, sans ce qui donne zéro ou se répète (17 lectures d'ombre → 9).
+    `#lumiere=non` l'éteint. **Leçon** : la version publiée de three.js n'a pas les lignes vides de ses sources ; la retouche ne se
+    reconnaissait pas, ne faisait rien, et la comparaison d'images était donc parfaite. C'est le test (`lumiere-legere.test.ts`) qui l'a dit : une
+    retouche de texte a toujours un test qui prouve qu'elle s'applique ;
+  - `regrouper.ts` : des pièces de couleurs unies différentes se fondent (la couleur passe sur les points), et ce qui bouge d'un bloc porte son
+    ombre d'un bloc. Forêt : 415 → 212 commandes par image.
+  - Écarté, mesuré : peindre d'abord ce qui est devant. Les points recouverts coûtent peu dans nos tableaux.
+  - La page de mesure arrête l'histoire pendant les essais : au pont, la caméra changeait entre deux lignes du tableau (26 puis 18).
+
 ### Une page d'essai privée, quand githack ne s'ouvre pas (24/12)
 
 Le lien githack est resté sur son titre blanc chez Jérémie, au téléphone et à l'ordinateur, sur la version du jour comme sur celle d'avant ; servies d'ici,
