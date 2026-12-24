@@ -8,6 +8,7 @@
 import { SOMMET } from './riviere-relief'
 import { TRACE } from './ruisseau'
 import { ALPAGE } from './alpage-place'
+import { ARRIVEE } from './sommet-place'
 
 export type P2 = [number, number]
 export const PONT_Y = 5
@@ -63,8 +64,8 @@ export const CHEMINS: Record<string, P2[]> = {
   jardin: [[-22.6, 20.6], [-19.5, 21.4], [-16, 21.4], [-11.3, 21.2]],
   // de la halte à la terrasse (scene/halte.lieu.json, puis CHEMIN d'observatoire-relief.ts)
   observatoire: [[30.3, 0.8], [30.7, -1.8], [31.1, -3.6], [30.7, -5.2], [30.5, -7.17], [30.2, -9.2], [29.2, -11.6], [27.8, -14.4], [27.4, -18], [26.4, -22], [26.6, -25.6], [25, -28.6], [25.2, -31.6], [23.9, -34.4], [25, -37], [23.8, -39.4], [23.4, -41.4]],
-  // le sentier de l'alpage (SENTIER, alpage-relief.ts), puis les derniers lacets jusqu'à la Lanterne
-  sommet: [[80, -49], [82.2, -51.5], [81.6, -55.8], [79, -61], [75.7, -66.9], [72, -73.8], [68.1, -81.1], [65.2, -84.6], [58, -88], [61, -96], [51, -102], [47, -111]],
+  // le sentier de l'alpage (SENTIER, alpage-relief.ts), puis les derniers lacets jusqu'au plateau de la Lanterne (sommet-place.ts)
+  sommet: [[80, -49], [82.2, -51.5], [81.6, -55.8], [79, -61], [75.7, -66.9], [72, -73.8], [68.1, -81.1], [65.2, -84.6], [58, -88], [61, -96], [52.5, -101.5], [57.5, -108], ARRIVEE, [48.6, -116.6]],
 }
 /** Les petits sentiers, plus étroits que les chemins : leur demi-largeur (m). */
 export const SENTIERS: Record<string, number> = { saules: 0.6, grottes: 0.6, hutte: 0.6, berge: 0.6, debarcadere: 0.65, observatoire: 0.65, jardin: 0.42 }
@@ -127,7 +128,7 @@ export const LIEUX: Record<string, Lieu> = {
   foret: { nom: 'Forêt des Murmures, cabane', en: [46.3, -26.7], genre: 'jeu', nomEn: [140, 14] },
   observatoire: { nom: 'Observatoire', en: [22, -46], genre: 'jeu', nomEn: [84, -30] },
   alpage: { nom: 'Alpage de Gisèle', en: [80, -49], genre: 'jeu', nomEn: [96, -34] },
-  lanterne: { nom: 'Grande Lanterne', en: [SOMMET.x, SOMMET.z], genre: 'plus-tard', nomEn: [126, 4] },
+  lanterne: { nom: 'Sommet, Grande Lanterne', en: [SOMMET.x, SOMMET.z], genre: 'plus-tard', nomEn: [126, 4] },
 }
 
 /** Les passages de l'histoire qui ne sont pas des chemins au sol. `genre` : par la mer, sur l'eau de la rivière, sous

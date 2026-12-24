@@ -130,7 +130,7 @@ const entre = (a: P2, b: P2) => vent([b[0] - a[0], b[1] - a[1]])
 const NOM_VERS: Record<string, string> = {
   'village.place': 'la place', 'village.rue-de-mirabou': 'la rue', 'port.quai': 'le quai', 'port.ponton': 'le ponton', 'riviere.rive-ouest': 'le moulin', 'riviere.rive-est': 'la halte',
   'riviere.berge-aux-saules': 'la berge aux saules', 'riviere.hutte': 'la hutte', 'grottes.entree': 'les grottes', 'foret.lisiere': 'la lisière', 'foret.plage-est': 'la plage',
-  'foret.murmures': 'la forêt', 'montagne.observatoire': "l'observatoire", 'montagne.alpage': "l'alpage",
+  'foret.murmures': 'la forêt', 'montagne.observatoire': "l'observatoire", 'montagne.alpage': "l'alpage", 'montagne.sommet': 'le sommet',
 }
 const NOM_OBJET: Record<string, string> = { murmures_cabane: 'la cabane des écureuils', hutte: 'la hutte des castors', gare_de_la_rue: 'la gare vue du bout de la rue', train_gare: 'la gare', halte_quai: 'le quai de la halte', halte_abri: "l'abri de la halte" }
 const maj = (s: string) => s[0].toUpperCase() + s.slice(1)
