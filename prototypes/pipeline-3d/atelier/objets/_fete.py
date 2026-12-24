@@ -82,8 +82,11 @@ def charrette():
         # Les ridelles : une lisse posée sur quatre montants ; on voit le chargement entre eux.
         for k, x in enumerate((-L + 0.03, -0.3, 0.3, L - 0.03)):
             o.forme(Bo(f'montant{i}{k}', None, V(x, H + 0.085, s * (P - 0.02)), V(0.02, 0.085, 0.018), paint=bois()))
-        o.forme(Bo(f'lisse{i}', None, V(0, H + 0.17, s * (P - 0.02)), V(L, 0.02, 0.022), couleur=K['rouge'], proxy='meuble', partie='meuble'))
-        fanions(o, K, f'fanion{i}', V(-L + 0.05, H + 0.15, s * (P + 0.012)), V(L - 0.05, H + 0.15, s * (P + 0.012)), 11, creux=0.03, sens=V(0, 0, s))
+        # À gauche (z+), entre les deux roues, la ridelle s'ouvre : c'est par là qu'un petit oiseau pose une caisse (prise « charger »).
+        bouts = [(-L, L, 11)] if s < 0 else [(-L, -0.28, 4), (0.28, L, 4)]
+        for j, (x0, x1, n) in enumerate(bouts):
+            o.forme(Bo(f'lisse{i}{j}', None, V((x0 + x1) / 2, H + 0.17, s * (P - 0.02)), V((x1 - x0) / 2, 0.02, 0.022), couleur=K['rouge'], proxy='meuble', partie='meuble'))
+            fanions(o, K, f'fanion{i}{j}', V(x0 + 0.05, H + 0.15, s * (P + 0.012)), V(x1 - 0.05, H + 0.15, s * (P + 0.012)), n, creux=0.03, sens=V(0, 0, s))
     for i, x in enumerate(ESSIEUX):
         o.forme(Cy(f'essieu{i}', None, V(x, ROUE_R, -P - 0.12), V(x, ROUE_R, P + 0.12), 0.022, couleur=K['fer'], cotes=8))
         o.forme(Bo(f'sellette{i}', None, V(x, ROUE_R + 0.04, 0), V(0.035, 0.035, 0.32), paint=bois((0, 0, 1))))
@@ -107,6 +110,7 @@ def charrette():
         o.prise(f'place.{k}', 'place', centre=[x, H, z], long=[0, 0, 1], largeur=CZ)
         o.accroche(f'caisse.{k}', [x, H, z], normale=(0, 1, 0), haut=(-1, 0, 0))
         o.zone(f'place.{k}', [x, H + CY / 2, z], [CZ / 2, CY / 2, CX / 2])
+    o.prise('charger', 'place', centre=[0.12, H, 0.27], long=[1, 0, 0], largeur=CZ)       # par l'ouverture ; puis on la pousse à sa place
     o.accroche('gateau', [0.48, H + CY + 0.004, 0], normale=(0, 1, 0), haut=(0, 0, -1))
     o.appui('plateau', hauteur=H, largeur=0.72, profondeur=2 * P - 0.1, centre=(0.52, 0))
     o.zone('charrette', [0, H + 0.1, 0], [L, 0.3, P])
@@ -159,6 +163,30 @@ def chaise_porteurs():
     o.place('barnabe', (0.0, 0.0), 0.0, assise=ASSISE, y=base)
     for z, nom in zip(PORTEURS, ('avant', 'arriere')):
         o.place(f'porteur.{nom}', (0.0, z), 0.0, y=0.0)
+    return o
+
+
+def brancard():
+    """Le brancard des castors (sans pont, ils portent aussi les caisses) : une civière de planches entre deux bras, sur
+    quatre pieds courts. Elle avance vers +x ; trois caisses côte à côte (« place.0-2 »), posées depuis z+."""
+    o, K = objet('brancard', 'Le brancard des castors', 512)
+    H, L, P = 0.2, 0.64, 0.17
+    for k in range(7):
+        o.forme(Bo(f'planche{k}', None, V(-0.54 + 0.18 * k, H - 0.012, 0), V(0.082, 0.012, P + 0.03), paint=planche((0, 0, 1)), proxy='meuble', partie='meuble'))
+    for i, s in enumerate((-1, 1)):
+        z = s * P
+        o.forme(C(f'bras{i}', None, V(-L - 0.42, H - 0.046, z), V(L + 0.42, H - 0.046, z), 0.022, paint=bois((1, 0, 0)), maille=0.6, proxy='meuble', partie='meuble'))
+        for j, t in enumerate((-1, 1)):
+            o.forme(E(f'bout{i}{j}', None, V(t * (L + 0.42), H - 0.046, z), V(0.034, 0.034, 0.034), couleur=K['rouge'], maille=0.4))
+            o.forme(Bo(f'pied{i}{j}', None, V(t * (L - 0.1), (H - 0.05) / 2, z), V(0.022, (H - 0.05) / 2, 0.022), paint=bois()))
+            o.forme(T(f'corde{i}{j}', None, V(t * (L - 0.02), H - 0.046, z), 0.026, 0.009, R=Rz(math.pi / 2), couleur=K['corde'], maille=0.35))
+            o.prise(('arriere.', 'avant.')[j] + 'RL'[i], 'porter', centre=[t * (L + 0.3), H - 0.066, z], normale=[0, 1, 0])
+    for k in range(3):
+        x = (k - 1) * (CX + 0.03)
+        o.prise(f'place.{k}', 'place', centre=[x, H, 0], long=[1, 0, 0], largeur=CZ)
+        o.accroche(f'caisse.{k}', [x, H, 0], normale=(0, 1, 0), haut=(0, 0, -1))
+    o.appui('plateau', hauteur=H, largeur=2 * L, profondeur=2 * P, centre=(0, 0))
+    o.zone('brancard', [0, 0.25, 0], [L + 0.1, 0.27, P + 0.1])
     return o
 
 
@@ -623,4 +651,44 @@ def cadre_etoiles():
     x, y = CARTE_L / 2 + 0.014, CARTE_H / 2 + 0.014
     for k, p in enumerate([V(-0.07, y, 0.028), V(0.0, y, 0.028), V(0.07, y, 0.028), V(-0.07, -y, 0.028), V(0.0, -y, 0.028), V(0.07, -y, 0.028), V(-x, 0, 0.028), V(x, 0, 0.028)]):
         etoile(f'petite{k}', p, 0.012 if k % 3 != 1 else 0.017)
+    return o
+
+
+def carnet():
+    """Le carnet de la fête de Barnabé, ouvert : quatre cases dessinées (une lumière, un gâteau, de la musique, des
+    invités), jamais un mot (la page montre les vraies cases en grand). Couché : la face regarde +y, le haut vers -z."""
+    o, K = objet('carnet', 'Le carnet de la fête', 512)
+    lx, lz = 0.16, 0.125
+    cx, cz, rx, rz = 0.082, (-0.058, 0.056), 0.056, 0.042           # une page : son milieu, deux cases l'une sous l'autre
+    for s in (-1, 1):
+        def page(P, s=s):
+            col = np.tile(K['creme'], (len(P), 1))
+            x, z = P[:, 0], P[:, 2]
+            for i, c in enumerate(cz):
+                u, v = x - s * cx, z - c
+                dans = (np.abs(u) < rx) & (np.abs(v) < rz)
+                col[dans] = K['mie'] * 0.35 + K['creme'] * 0.65
+                col[(np.abs(u) < rx + 0.004) & (np.abs(v) < rz + 0.004) & ~dans] = K['or_']
+                q = (0 if s < 0 else 1) + 2 * i
+                if q == 0:                                      # une lumière : un rond et ses rayons
+                    d, a = np.hypot(u, v), np.arctan2(v, u)
+                    col[(d < 0.015) | ((d > 0.02) & (d < 0.032) & (np.abs(np.sin(4 * a)) < 0.35))] = K['or_']
+                elif q == 1:                                    # un gâteau : deux étages, une cerise
+                    col[(np.abs(u) < 0.032) & (v > 0.006) & (v < 0.028)] = K['dore']
+                    col[(np.abs(u) < 0.022) & (v > -0.014) & (v <= 0.006)] = K['rose']
+                    col[np.hypot(u, v + 0.021) < 0.008] = K['fraise']
+                elif q == 2:                                    # de la musique : deux notes liées
+                    for t in (-1, 1):
+                        col[np.hypot((u - t * 0.017 + 0.006) * 0.8, v - 0.018) < 0.0085] = K['bleu']
+                        col[(np.abs(u - t * 0.017) < 0.0028) & (v > -0.024) & (v < 0.018)] = K['bleu']
+                    col[(np.abs(u) < 0.0195) & (v > -0.026) & (v < -0.017)] = K['bleu']
+                else:                                           # des invités : trois têtes
+                    for t, k in ((-0.027, 'vert'), (0.0, 'rouge'), (0.027, 'bleu')):
+                        col[np.hypot(u - t, v + 0.008) < 0.011] = K[k]
+                        col[(np.hypot(u - t, v - 0.024) < 0.016) & (v < 0.024)] = K[k]
+            return col
+        o.forme(Bo(f'couverture{s}', None, V(s * (lx / 2 + 0.003), 0.003, 0), V(lx / 2 + 0.005, 0.003, lz + 0.007), couleur=K['rouge']))
+        o.forme(Bo(f'page{s}', None, V(s * (lx / 2 + 0.003), 0.011, 0), V(lx / 2, 0.005, lz), paint=page, proxy='objet', partie='objet'))
+    o.forme(Bo('signet', None, V(0.0, 0.0165, 0.02), V(0.006, 0.0008, lz + 0.02), couleur=K['bleu']))
+    o.zone('carnet', (0, 0.03, 0), (lx + 0.02, 0.05, lz + 0.03))
     return o
