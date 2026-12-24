@@ -6528,5 +6528,75 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "6475a2e2": {
+  "qui": "gribouille",
+  "texte": "Je tiens la corde ! Touche le poteau pour faire un tour, et la corde pour tirer.",
+  "fichier": "6475a2e2.mp3",
+  "sim": 1.0,
+  "entendu": "Je tiens la corde, touche le poteau pour faire un tour, et la corde pour tirer !",
+  "duree": 4.1,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "285f803f": {
+  "qui": "gribouille",
+  "texte": "Oh là là, quel sac de nœuds ! Relis le mot d’Ondine, puis on recommence depuis le début !",
+  "fichier": "285f803f.mp3",
+  "sim": 0.94,
+  "entendu": "Oh là là ! Quel sac de noeud !  Relis le mot d'ondine, puis on recommence depuis le début.",
+  "duree": 4.82,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "69742c73": {
+  "qui": "gribouille",
+  "texte": "Ondine a écrit comment faire le nœud. Lis bien, dans l’ordre !",
+  "fichier": "69742c73.mp3",
+  "sim": 1.0,
+  "entendu": "Ondine a écrit comment faire le nœud.  Lis bien dans l'ordre.",
+  "duree": 3.78,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "734d7d31": {
+  "qui": "gribouille",
+  "texte": "Oups, le nœud a glissé ! On relit le mot d’Ondine, et on recommence depuis le début.",
+  "fichier": "734d7d31.mp3",
+  "sim": 1.0,
+  "entendu": "Oups, le nœud a glissé.  On relit le mot d'ondine et on recommence depuis le début.",
+  "duree": 5.32,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "daf8d5e5": {
+  "qui": "gribouille",
+  "texte": "Relis bien le mot d’Ondine : il dit comment faire le nœud !",
+  "fichier": "daf8d5e5.mp3",
+  "sim": 1.0,
+  "entendu": "Relis bien le mot d'ondine. Il dit « Comment faire le nœud ? »",
+  "duree": 3.49,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }
