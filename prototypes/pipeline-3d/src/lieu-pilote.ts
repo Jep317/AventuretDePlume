@@ -57,6 +57,12 @@ export interface OptionsLieu {
   image(t: number, dt: number): void
   /** Les autres personnages du lieu (ils vivent, regardent qui parle). */
   autres?: Record<string, Personnage>
+  /** Ce que Plume regarde quand la page anime elle-même les autres (une foule : src/foule.ts) ; null : la caméra. */
+  regard?(): Vector3 | null
+  /** Une fois tous les corps posés (des mains à mettre sur un objet qui passe de l'un à l'autre). */
+  apres?(dt: number): void
+  /** La tête de qui parle, quand la page mène elle-même ses personnages (un cortège) : Plume le regarde. */
+  tete?(id: string): Vector3 | null
 }
 
 /** Les écrans d'un lieu piloté : lire de près (posés dans la page, pour tous les lieux pareils). */
@@ -286,8 +292,10 @@ export class LieuPilote {
     else {
       plume.racine.rotation.y = this.lacet
       plume.racine.updateMatrixWorld(true)
+      const vu = this.o.regard?.() ?? null
       const parleur = this.parle && this.parle !== 'plume' ? this.o.autres?.[this.parle] : undefined
-      vivre(plume, this.vies.get(plume)!, { t: this.horloge, regard: parleur && parleur.racine.visible ? tete(parleur) : this.o.R.camera.position, ecoute: !!parleur, humeur: { content: 0.7 }, bouche: this.parle === 'plume' ? boucheEnCours() : 0, plus: this.trajet ? [{ nom: 'accroupir', u: this.trajet.s.a(this.trajet.t).accroupi }] : [] })
+      const ailleurs = this.parle && this.parle !== 'plume' ? this.o.tete?.(this.parle) : null
+      vivre(plume, this.vies.get(plume)!, { t: this.horloge, regard: ailleurs ?? (parleur && parleur.racine.visible ? tete(parleur) : vu ?? this.o.R.camera.position), ecoute: !!parleur || !!ailleurs || !!vu, humeur: { content: 0.7 }, bouche: this.parle === 'plume' ? boucheEnCours() : 0, plus: this.trajet ? [{ nom: 'accroupir', u: this.trajet.s.a(this.trajet.t).accroupi }] : [] })
       this.vies.get(plume)!.image(dt)
     }
     for (const [id, p] of Object.entries(this.o.autres ?? {})) {
@@ -297,6 +305,7 @@ export class LieuPilote {
       vivre(p, v, { t: this.horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: this.parle === id ? boucheEnCours() : 0 })
       v.image(dt)
     }
+    this.o.apres?.(dt)
     this.nav.image(this.horloge, this.o.R.camera)
   }
   /** Lance la boucle (arrêtée par le robot : `figer`, puis `avancer`). */

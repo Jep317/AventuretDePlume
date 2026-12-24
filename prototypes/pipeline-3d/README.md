@@ -5383,3 +5383,44 @@ lien : `#tableau=preparatifs&voie=B`. La page finit quand le moteur envoie Plume
   large sur ordinateur ET sur téléphone : 16:9 voit un tiers de moins en largeur, la vue y recule. (3) Une chose tenue en ailes cache mal une
   zone lumineuse : pour un gros objet, on désigne l'objet, pas une boîte autour.
 - Ce qui a coûté le plus : la place des onze habitants pour que rien n'en cache un autre.
+
+## La montée au sommet, jouée (24/12, lot JF2 de la fête)
+`sentier-jeu.html` (src/sentier-jeu.ts) : le tableau 4, de l'arrivée au pied du sentier jusqu'à la mer de nuages. Elle finit par
+`signalerFin({ vers: 'sommet' })`, sans jouer `au-sommet` (page suivante). On y vient par `{ vers: 'sentier' }` (jouer.ts) ; à
+l'alpage, la sortie `montagne.sentier` ne s'ouvre que quand le moteur le dit, le jour de la fête.
+- **Essai** : `#voie=A|B|passe|aucune&chevrette=echappee&carrefour=2&devant=gisele|margot|mascotte`. La partie est fabriquée par le
+  moteur (src/sentier-partie.ts) ; les vrais choix de l'enfant passent par-dessus (`souvenirs.reposer`). Robot :
+  `outils/jouer-montee.cjs` (`--erreur --aide --doigt --captures`).
+- **Généralisé** : `Cortege` (src/cortege.ts), des personnages qui marchent en file avec une charrette tirée ou une chaise à
+  porteurs, Barnabé assis dessus, les mains aux barres. `LieuPilote` accepte `tete(id)` : la mascotte regarde qui parle, même
+  si elle n'est pas du décor.
+- **Resté propre** : les trois cadrages de passage, la mer de nuages, le brouillard qui se lève sur la bonne chose.
+- **Leçon, une chose portée à deux en pente** : on la pose ENTRE les deux porteurs et on lui donne LEUR pente ; la distance
+  entre eux est celle de la chose penchée (× le cosinus), sinon les barres s'éloignent des mains quand la pente change. Une
+  chose tirée prend 0,7 de la pente vers celui qui la tire.
+- **Leçon, une sortie se regarde dans le cadrage du jeu** : posée sur son vrai chemin, celle du sentier était derrière une
+  pancarte. Le rond va là où il se VOIT ; le chemin, lui, reste le vrai.
+- **Ce qui a coûté** : les cadrages (le cortège fait six mètres, il cache le panneau) et l'accord des mains et des barres.
+
+## Le sommet joué et le secret de Mamie (24/12, lot JF3 de la fête)
+
+`PAGE=fete-sommet npx vite build` ; robot : `node outils/jouer-fete-sommet.cjs [--taille 915x412] [--images dossier] [--adresse "voie=B&devine"]`
+(20 s). Tableaux 5 et 6 : `src/fete-sommet.ts` (la page), `src/sommet-fete.ts` (ce qu'on accroche et ce qu'on sert), `src/sommet-partie.ts`
+(la partie d'essai : `#voie`, `#devine`, `#barnabe`, `#tarte`, `#pepin`, `#eclats` ; `#secret` commence au tableau 6).
+
+- **Pour JF4** : tout part de `laSuite()`. Le moteur est au premier pas de `le-ciel-s-assombrit`, Plume tient la lampe et la clochette
+  (`don`), le soir est là, les invités sont à leur place. Enlever l'arrêt `LA_SUITE`, puis `W.ciel.sansEtoiles` quand la première étoile
+  doit paraître (avant, le ciel reste vide exprès : personne ne doit la voir trop tôt).
+- **L'enchaînement** : la montée finit par `signalerFin({ vers: 'sommet' })`, et `jouer.ts` ouvre cette page. La reprise garde les
+  décorations et les plats (`plus.accroches`, `plus.servis`).
+- *Rendu commun* : le plateau d'objets à poser, au toucher ou en glissant (`src/plateau.ts` : jetons dessinés au chargement, ronds dorés
+  sur les places LIBRES, jamais pour désigner une réponse) ; `Foule(…, aPart)` (des modèles entiers animés ailleurs, dont elle ne tient
+  que l'ombre) ; `regard` et `apres` dans `lieu-pilote.ts` ; `Crepuscule.sansEtoiles`.
+- *Propre au lieu* : les places des invités et les cadrages, réglés à la main ; les lampions, faits dans le code (`fete_lampe` se lit de loin
+  comme un bol).
+- **Méthode** : un robot qui ARRÊTE la boucle d'images (`figer`, `avancer(dt)`, `rendre`) et ne dessine que ce qu'il regarde. Vingt-six
+  personnages joués d'un bout à l'autre en 20 s, sans carte graphique ; en temps réel, il fallait des minutes. À reprendre pour tout
+  tableau chargé. Un délai de jeu passe alors par `L.attendre`, jamais par `setTimeout`.
+- *Ce qui a coûté* : les plans rapprochés dans une foule. Un invité léger au premier plan dépasse vite le tiers de l'image : placer la
+  caméra ENTRE les invités et ceux qui parlent, pas derrière les invités.
+- *Reste* : la cadence sur un vrai téléphone (`#fps`), les voix des deux répliques de `fete-sommet.textes.ts` et celles de la fiche.

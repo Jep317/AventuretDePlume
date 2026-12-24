@@ -63,6 +63,7 @@ const HISTOIRE: Groupe[] = [
   ] },
   { titre: 'La fête de la Grande Lanterne', l: [
     E('tableau=preparatifs&voie=A', 'Préparer la fête', 'Écrire les cartons d’invitation, charger les caisses et choisir une lumière.', 'fete-poste'),
+    E('tableau=sentier-jeu', 'La montée au sommet', 'Lire la lettre de Mamie Bérénice et trouver le bon panneau, à trois carrefours.', 'montee'),
   ] },
 ]
 const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [

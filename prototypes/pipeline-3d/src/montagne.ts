@@ -562,6 +562,7 @@ async function journee(): Promise<void> {
   for (;;) {
     garder(etat)
     if (etat.lieu === 'village.poste') return auSoir()
+    if (etat.lieu === 'montagne.sentier') { souvenirs.retenir(H, D.etat, etat); return signalerFin({ vers: 'sentier' }) }   // le jour de la fête : la montée a sa page (sentier-jeu.html)
     if (!PAGES[etat.lieu]) return finir()
     sacoche(false)
     if (etat.lieu === 'riviere.rive-est' && !etat.enCours && (await proposerAnnexe())) continue

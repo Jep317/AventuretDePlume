@@ -47,8 +47,10 @@ export class Foule {
   private readonly retards: { dans: number; m: Membre; pose?: string; faire: () => void }[] = []
 
   /** À créer une fois les personnages habillés (R.habiller) et placés ; `sol` : la hauteur du sol sous un point. */
-  constructor(monde: Object3D, readonly membres: Membre[], readonly sol: (x: number, z: number) => number = () => 0) {
-    this.taches = new InstancedMesh(new CircleGeometry(1, 20).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: tache(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), Math.max(1, membres.length))
+  constructor(monde: Object3D, readonly membres: Membre[], readonly sol: (x: number, z: number) => number = () => 0,
+    /** Des personnages entiers animés ailleurs (Plume, menée par src/lieu-pilote.ts) : la foule ne dessine que leur ombre. */
+    readonly aPart: Personnage[] = []) {
+    this.taches = new InstancedMesh(new CircleGeometry(1, 20).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: tache(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), Math.max(1, membres.length + aPart.length))
     this.taches.frustumCulled = false
     this.taches.renderOrder = 1
     monde.add(this.taches)
@@ -65,7 +67,7 @@ export class Foule {
     this.figees = oui
     renderer.shadowMap.autoUpdate = !oui
     renderer.shadowMap.needsUpdate = true
-    for (const m of this.membres) if (m.premier) m.b.racine.traverse((o) => { o.castShadow = !oui })
+    for (const b of [...this.membres.filter((m) => m.premier).map((m) => m.b), ...this.aPart]) b.racine.traverse((o) => { o.castShadow = !oui })
   }
 
   /** Un geste que tout le monde fait (applaudir, saluer, la joie), chacun avec son petit retard : jamais tous d'un bloc.
@@ -94,12 +96,14 @@ export class Foule {
     for (let i = this.retards.length - 1; i >= 0; i--) if (this.retards[i].dans <= 0) this.retards.splice(i, 1)
     const M = new Matrix4()
     let k = 0
+    const ombre = (b: Personnage, tache: boolean) => {
+      const p = b.racine.position, r = b.racine.visible && tache ? 0.3 * b.fiche.taille : 0
+      this.taches.setMatrixAt(k++, M.makeScale(r, 1, r).setPosition(p.x, this.sol(p.x, p.z) + 0.012, p.z))
+    }
+    for (const b of this.aPart) ombre(b, this.figees)
     for (const m of this.membres) {
-      const vu = m.b.racine.visible
-      const p = m.b.racine.position, r = vu && (this.figees || !m.premier) ? 0.3 * m.b.fiche.taille : 0
-      M.makeScale(r, 1, r).setPosition(p.x, this.sol(p.x, p.z) + 0.012, p.z)
-      this.taches.setMatrixAt(k++, M)
-      if (!vu) continue
+      ombre(m.b, this.figees || !m.premier)
+      if (!m.b.racine.visible) continue
       m.vie.image(dt)
       vivre(m.b, m.vie, { t, regard: m.regard, humeur: m.humeur, plus: m.plus, bouche: m.bouche })
     }
