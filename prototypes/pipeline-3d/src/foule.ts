@@ -41,7 +41,7 @@ function tache(): CanvasTexture {
 
 export class Foule {
   private readonly taches: InstancedMesh
-  private readonly retards: { m: Membre; dans: number; geste: string; poids: number }[] = []
+  private readonly retards: { dans: number; m: Membre; pose?: string; faire: () => void }[] = []
 
   /** À créer une fois les personnages habillés (R.habiller) et placés ; `sol` : la hauteur du sol sous un point. */
   constructor(monde: Object3D, readonly membres: Membre[], readonly sol: (x: number, z: number) => number = () => 0) {
@@ -60,13 +60,25 @@ export class Foule {
    *  Celui qui n'a pas ce geste dans sa bibliothèque ne fait rien. */
   ensemble(geste: string, o: { retard?: number; poids?: number; sauf?: Membre[] } = {}): void {
     this.membres.forEach((m, i) => {
-      if (o.sauf?.includes(m) || !m.b.fiche.mouvements.some((x) => x.nom === geste)) return
-      this.retards.push({ m, geste, poids: o.poids ?? 1, dans: ((i * 0.618) % 1) * (o.retard ?? 0.7) })
+      if (o.sauf?.includes(m) || !m.b.sait(geste)) return
+      this.retards.push({ m, dans: ((i * 0.618) % 1) * (o.retard ?? 0.7), faire: () => { if (m.b.racine.visible) void m.vie.jouer(geste, o.poids ?? 1) } })
+    })
+  }
+
+  /** Une pose ou une boucle que tout le monde tient (danser, chanter, le verre levé), jusqu'à ce qu'on la retire (u = 0).
+   *  Chacun s'y met avec son petit retard, mais une boucle suit la même mesure pour tous. */
+  tenir(nom: string, u: number, o: { retard?: number; montee?: number; sauf?: Membre[] } = {}): void {
+    this.membres.forEach((m, i) => {
+      if (o.sauf?.includes(m) || !m.b.sait(nom)) return
+      // Le dernier ordre compte : une danse retirée avant d'avoir commencé ne commence pas après coup.
+      const attend = this.retards.findIndex((r) => r.m === m && r.pose === nom)
+      if (attend >= 0) this.retards.splice(attend, 1)
+      this.retards.push({ m, pose: nom, dans: ((i * 0.618) % 1) * (o.retard ?? 0.7), faire: () => m.vie.tenir(nom, u, o.montee ?? 0.6) })
     })
   }
 
   image(t: number, dt: number): void {
-    for (const r of this.retards) if ((r.dans -= dt) <= 0 && r.m.b.racine.visible) void r.m.vie.jouer(r.geste, r.poids)
+    for (const r of this.retards) if ((r.dans -= dt) <= 0) r.faire()
     for (let i = this.retards.length - 1; i >= 0; i--) if (this.retards[i].dans <= 0) this.retards.splice(i, 1)
     const M = new Matrix4()
     let k = 0

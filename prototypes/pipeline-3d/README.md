@@ -159,6 +159,9 @@ bassin est multiplié par `k`, la longueur des jambes), refabriquer, puis
 pièces portées, et doit sortir « propre ». Les réglages qui dépendent du corps (un bras court ne se
 lève pas comme un bras long) vont dans `p.aisance`, pas dans le mouvement.
 
+Un geste qui n'a besoin d'aucun réglage par personnage peut aussi s'apprendre dans la page, sans rien refabriquer :
+`Personnage.apprendre` (voir « Les gestes de la fête »).
+
 Dans le jeu, `personnage.mouvoir(t, couches)` pose le repos puis ajoute des couches
 (`{nom, t}` pour un geste, `{nom, u}` pour une pose dosée). Les mains qui TOUCHENT quelque chose ne
 sont jamais dans un mouvement : elles sont posées ensuite par cinématique inverse
@@ -5007,3 +5010,31 @@ Vingt-trois objets `fete_*` (`atelier/objets/_fete.py`), et ce qui les fait bril
 - *Lampes* : `new Flamme(objet, 0)` luit sans lampe. Une seule vraie lampe par lieu : elles coûtent cher au téléphone.
 - *Ce qui a coûté le plus* : régler ensemble le siège, le plâtre, le repose-pied et le castor de devant (sa gourde touchait le pied).
 - *Pas fait* : la charrette et la chaise n'avancent pas encore avec leurs porteurs (lots de jeu JF) ; pas essayé sur un vrai téléphone.
+
+## Les gestes de la fête (lot FP, 24/12)
+
+Six gestes que tout le monde sait faire, sur le modèle entier comme sur le léger, dans `src/gestes-fete.ts`. Banc : `fete-gestes.html`
+(`PAGES=fete-gestes npx vite build`, puis `node outils/vues-gestes-fete.cjs <dossier>`), vingt habitants selon la règle de la foule.
+
+- **S'en servir** : `apprendreFete(b)` une fois au montage, puis :
+  - `danser`, `chanter`, `parler-a-tous` (Mamie au sommet), `flute-scene` (Pépin sur l'estrade) sont des boucles : `vie.tenir(nom, 1)`,
+    puis 0 ; toute la foule : `foule.tenir(nom, 1, { sauf })`. Elles suivent l'heure de la page, donc la même mesure pour tous
+    (`TEMPS` : un temps, 0,5 s) ; `vie.mesure.allure` les cale sur une musique, `vie.mesure.decalage = 0.5` met un voisin à l'inverse de l'autre ;
+  - `applaudir` est un geste : `foule.ensemble('applaudir')`, à relancer toutes les trois secondes ;
+  - `verre` est une pose : 0,5 le verre devant soi, 1 le verre levé. `new Gobelet(b, objet)` met `fete_gobelet` dans la main ; son `image()`
+    s'appelle après `foule.image()`. Le montrer seulement quand la pose est à 0,5 ou plus (avant, il est couché) ;
+  - la bouche du chœur, sans voix enregistrée : `boucheChant` ; le regard de celui qui parle à tous : `regardATous`.
+- **Commun** : `Personnage.apprendre` ajoute un mouvement à un personnage dans la page. Les images clés sont posées une fois sur son corps, avec ses
+  propres outils (`emprunter` une pose déjà réglée par l'atelier, `poserMain`, `fermer`), puis il se joue comme les autres ; il peut aussi lever
+  les pieds. Rien à refabriquer : refaire une quarantaine de modèles aurait pris une heure et changé tous les fichiers. `b.sait(nom)` dit s'il l'a.
+  `Vivant.tenir` accepte désormais une boucle.
+- **Applaudir** ne se règle pas à la main : `frappe` cherche, pour chaque corps, où les mains se rapprochent le plus sans que les bras entrent
+  dans le ventre. Un oiseau tout rond ne peut pas joindre les ailes : Plume et les mascottes les rapprochent seulement. Qui avait déjà le geste
+  de l'atelier (Gisèle, Moka, les enfants) garde le sien. Pépin, sa flûte en main, n'applaudit pas.
+- **Essai** : `npx tsx --import ./outils/sans-css.mjs outils/gestes-fete.ts <noms>` : chaque geste image par image sur la peau, plus le verre qui
+  penche. Trente-six personnages, aucune traversée.
+- *Piège* : la paume vers nous et les doigts vers le milieu du corps mettent le pouce EN BAS : le verre était à l'envers. L'image ne le
+  montrait pas de loin, la mesure du penché l'a dit.
+- *Propre au banc* : le pré, l'estrade en caisses. Le vrai sommet est le lot FD1.
+- *Pas fait* : danser à deux, boire, caler la danse sur l'air de Pépin (lot JF4) ; assis, on danse du buste et des bras seulement ; pas
+  essayé sur un vrai téléphone.
