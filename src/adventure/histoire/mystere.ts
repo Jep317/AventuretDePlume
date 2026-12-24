@@ -102,7 +102,7 @@ export const FAITS_MYSTERE: FaitDef[] = [
   garde('secret.barnabe'),
   garde('secret.garde'),
   garde('passage.terrier'),
-  // L'album du Capitaine (jeu 17) : l'enfant y a lu la clochette d'Olga. Écrit par la page (src/tournee.ts, lot JE2). Un bonus.
+  // L'album du Capitaine (jeu 17) : l'enfant y a lu la clochette d'Olga. Un bonus.
   garde('album.clochette-lue'),
   ...Object.keys(SUSPECTS).map((s) => garde(`enquete.propose.${s}`)),
   // Partie à l'horloge sans avoir deviné ; redevient faux quand Bérénice est nommée.
@@ -357,6 +357,18 @@ export const MOMENTS_MYSTERE: Moment[] = [
       dit('MY14', 'capitaine', 'Un gardien doit savoir lire et avoir bon cœur. C’est la règle, depuis toujours.', { nom: 'fierte', force: 2, nuance: 'lent, digne' }), // FIXE
       dit('MY14a', 'plume', 'Merci, Capitaine ! J’épingle tout ça au tableau de la poste.', { nom: 'joie', force: 2 }, { consigne: true }),
     ],
+  },
+
+  {
+    // Un bonus, jamais nécessaire : l'enfant a lu, dans l'album (jeu annexe 17), qu'Olga sonnait la clochette des gardiens. La page
+    // joue ce moment quand le jeu le lui dit (`clochetteLue`) ; il ne se montre pas.
+    id: 'la-clochette-de-l-album',
+    tranche: A,
+    lieu: ALBUM,
+    fois: 'une',
+    ancre: 'album',
+    si: { joue: 'la-page-des-gardiens' },
+    pas: [{ t: 'effets', effets: [{ mettre: 'album.clochette-lue', a: true }] }],
   },
 
   // ─── 6. La nuit de guet ───
@@ -765,7 +777,6 @@ const but = (cle: string, lieux: string[], si: Condition, texte: string, vers?: 
   lieux.map((lieu) => ({ lieu, si: tous(BUTS_DU_POEME.includes(cle.split('.')[0]) ? COMMENCE : EN_ENQUETE, si), ...(vers ?? VERS[lieu] ? { vers: vers ?? VERS[lieu] } : {}), etape: cle, dit: { qui: 'plume', texte, emotion: { nom: 'determination', force: 1 }, consigne: true, cle: lieux.length > 1 ? `${cle}.${lieu}` : cle } }))
 /** Pépin a choisi : son poème attend Rosalie dans la sacoche. */
 const POEME_A_PORTER: Condition = tous(non({ fait: 'pepin.poeme', vaut: 'aucun' }), { un: [{ possede: 'poeme-bleu' }, { possede: 'poeme-signe' }] })
-const PISTES_FINIES: Condition = tous(sait('rosalie-ecartee'), POURQUOI)
 /** Un seul but à la fois : le premier dont la condition est vraie, dans le lieu où l'on est. PROPOSÉS. */
 export const BUTS_MYSTERE: But[] = [
   // Le poème de Pépin passe devant : il est court, et Rosalie est tout près.

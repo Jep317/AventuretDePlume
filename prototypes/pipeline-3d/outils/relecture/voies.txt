@@ -58,6 +58,8 @@ gazetteMargot|jouer-gazette.cjs margot --pixel7
 gazetteFaux|jouer-gazette.cjs faux --pixel7
 album|jouer-gazette.cjs album --pixel7
 albumSuite|jouer-gazette.cjs suite --pixel7
+visiteRosalie|jouer-visites.cjs rosalie --pixel7
+visiteCapitaine|jouer-visites.cjs capitaine --pixel7
 horloge|jouer-passages.cjs horloge|rubis
 ravin|jouer-passages.cjs ravin|caramel
 cristaux|jouer-passages.cjs cristaux|paillette

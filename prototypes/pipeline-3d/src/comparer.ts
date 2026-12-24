@@ -148,7 +148,9 @@ export class Comparer {
   private readonly retour: HTMLButtonElement
   private readonly recadrer = () => { if (this.avant) { this.viser(); this.cam.poser(this.face!.vue, true); this.lampe.position.fromArray(this.face!.vue) } }
 
-  constructor(private readonly cam: Camera, private readonly places: [Rectangle, Rectangle], private readonly bords: () => Bords = bordsDePage, private readonly duree = 0.8) {
+  constructor(private readonly cam: Camera, private readonly places: [Rectangle, Rectangle], private readonly bords: () => Bords = bordsDePage, private readonly duree = 0.8,
+    /** La lumière sur les deux choses : 0 dehors, où le soleil suffit (les feuilles sortaient toutes blanches). */
+    private readonly eclat = ECLAT) {
     const b = (this.retour = document.createElement('button'))
     b.id = 'comparer-les-deux'
     b.type = 'button'
@@ -244,7 +246,7 @@ export class Comparer {
   }
 
   image(dt: number): void {
-    this.lampe.intensity = MathUtils.clamp(this.lampe.intensity + (this.avant ? dt : -dt) * ECLAT, 0, ECLAT)
+    this.lampe.intensity = MathUtils.clamp(this.lampe.intensity + (this.avant ? dt : -dt) * this.eclat, 0, this.eclat)
     for (const p of this.posees) {
       if (p.t >= 1) continue
       p.t = Math.min(1, p.t + dt / this.duree)
