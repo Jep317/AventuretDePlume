@@ -43,6 +43,7 @@ import * as BATEAU_PAPIER from '../../src/bateau-papier.textes'
 import * as CHEMINS_DITS from '../../src/chemins-dits.textes'
 import * as MONTEE_BALANCOIRE from '../../src/balancoire-monte.textes'
 import * as MATIN from '../../src/matin-place.textes'
+import * as HORLOGE from '../../src/horloge.textes'
 import * as SOMMET from '../../src/fete-sommet.textes'
 import * as MACHINE from '../../src/machine.textes'
 import * as CHANSON from '../../src/chanson.textes'
@@ -65,7 +66,7 @@ import { reglageVoix, type Emotion } from '../../../../src/adventure/noyau/emoti
   // Les répliques dites hors des moments (arrivées dans un lieu, indices) : tout ce que les fiches exportent.
   for (const m of [PROLOGUE, PONT, CHANTIER, RIVE, TEMPETE]) fouiller(Object.values(m))
   // Les jeux annexes (hors du moteur) : le socle, puis un fichier de textes par jeu.
-  for (const m of [SOCLE_ANNEXES, FIN_JOURNEE, MOT_DOUX, ETOILES, PANNEAUX, PELOTES, THEATRE, ATTENTE, GOUTER, ARDOISE, TROUVES, CARTE, FACADES, SOUHAITS, REPORTER, PHOTOS, LINO_LIT, BLAGUES, MARELLE, POTEAU, POMME, DROLE, PASSAGES, COURRIER, COLIS, JARDIN, PREPARATIFS, REVES, BATEAU, BATEAU_PAPIER, CHEF_DE_HALTE, VIDE_GRENIER, BAIN, REGLER_HEURE, CHEMINS_DITS, MONTEE_BALANCOIRE, MATIN, SOMMET, MACHINE, CHANSON]) fouiller(Object.values(m))
+  for (const m of [SOCLE_ANNEXES, FIN_JOURNEE, MOT_DOUX, ETOILES, PANNEAUX, PELOTES, THEATRE, ATTENTE, GOUTER, ARDOISE, TROUVES, CARTE, FACADES, SOUHAITS, REPORTER, PHOTOS, LINO_LIT, BLAGUES, MARELLE, POTEAU, POMME, DROLE, PASSAGES, COURRIER, COLIS, JARDIN, PREPARATIFS, REVES, BATEAU, BATEAU_PAPIER, CHEF_DE_HALTE, VIDE_GRENIER, BAIN, REGLER_HEURE, CHEMINS_DITS, MONTEE_BALANCOIRE, MATIN, HORLOGE, SOMMET, MACHINE, CHANSON]) fouiller(Object.values(m))
   const lignes = [...vu.values()].map((l) => ({ ...l, reglage: reglageVoix(car.get(l.qui), l.emotion), timbre: car.get(l.qui)?.voix.timbre }))
   writeFileSync(sortie, JSON.stringify({ lignes, caracteres: CARACTERES.map((c) => ({ id: c.id, nom: (c as { nom?: string }).nom, voix: c.voix })) }, null, 1))
 }

@@ -3,6 +3,7 @@
 // des fiches de l'histoire. Né au deuxième besoin (les noms du casier de tri, puis la lettre violette).
 import { CanvasTexture, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, Vector3, type WebGLRenderer } from 'three'
 import type { FicheObjet } from './tableau'
+import type { MotEcrit } from './toucher-mot'
 
 type Etiquette = NonNullable<FicheObjet['etiquettes']>[number]
 
@@ -48,6 +49,8 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
   const bas = police === 'Andika' ? 0.54 : 0.5
   // La hauteur d'un mot (du haut d'un « l » au bas d'un « p »), pour savoir s'il se lit à l'écran (src/lisible.ts).
   let hautMot = 0
+  // Où est chaque mot d'un texte à plusieurs lignes, pour le toucher (src/toucher-mot.ts).
+  const places: MotEcrit[] = []
   const mesurer = () => { const m = g.measureText('lp'); hautMot = ((m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) * h) / py }
   // La plus grande police (px) permise par `haut`.
   const auPlus = () => {
@@ -121,7 +124,14 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
     const y0 = (py - (monte + (rangs.length - 1) * pas + descend)) / 2 + monte   // l'encre au milieu de la plaque
     const numero = (x: string) => /^\d+\. /.test(x)
     const large = Math.max(0, ...rangs.filter(numero).map((x) => g.measureText(x).width))
-    rangs.forEach((x, i) => ecrire(x, px / 2 - (numero(x) ? (large - g.measureText(x).width) / 2 : 0), y0 + i * pas))
+    rangs.forEach((x, i) => {
+      const cx = px / 2 - (numero(x) ? (large - g.measureText(x).width) / 2 : 0), debut = cx - g.measureText(x).width / 2
+      ecrire(x, cx, y0 + i * pas)
+      for (const m of x.matchAll(/\S+/g)) {
+        const a = debut + g.measureText(x.slice(0, m.index)).width, b = debut + g.measureText(x.slice(0, m.index + m[0].length)).width
+        places.push({ mot: m[0], x: (((a + b) / 2 - px / 2) * l) / px, y: ((py / 2 - y0 - i * pas) * h) / py, l: ((b - a) * l) / px, h: hautMot })
+      }
+    })
   }
   const t = new CanvasTexture(c)
   t.colorSpace = SRGBColorSpace
@@ -129,6 +139,7 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
   // emissiveMap : quand l'écriteau brille ou s'éclaire au survol, le papier s'éclaire, l'encre reste noire.
   const m = new Mesh(new PlaneGeometry(l, h), new MeshStandardMaterial({ map: t, emissiveMap: fond ? t : null, transparent: !fond, roughness: 0.9 }))
   m.userData.ecrit = { texte, haut: hautMot, clair: effet === 'craie' }
+  m.userData.mots = places
   return m
 }
 

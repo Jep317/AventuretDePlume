@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Les aventures de Plume : la gare et la tour de l'horloge (jouable)</title>
+    <script>(()=>{const A=window,o={now:performance.now.bind(performance),image:requestAnimationFrame.bind(window),sansImage:cancelAnimationFrame.bind(window),delai:setTimeout.bind(window),sansDelai:clearTimeout.bind(window),tic:setInterval.bind(window),sansTic:clearInterval.bind(window),jouer:HTMLMediaElement.prototype.play,taire:HTMLMediaElement.prototype.pause};let r=!1,h=0,T=0;const w=()=>r?h:o.now()-T;performance.now=w;const c=new Map,I=(e,t)=>{const n=o.image(u=>{r||(c.delete(i),t(Math.max(h,u-T)))}),i=e??n;return c.set(i,{f:t,vrai:n}),i};window.requestAnimationFrame=e=>I(null,e);window.cancelAnimationFrame=e=>{const t=c.get(e);c.delete(e),o.sansImage(t?.vrai??e)};const B=()=>{if(!r)return;const e=[...c.values()];c.clear();for(const t of e){o.sansImage(t.vrai);try{t.f(h)}catch(n){reportError(n)}}};addEventListener("resize",()=>{r&&o.delai(B,60)});const d=new Map,C=(e,t)=>{const n=e.repete?o.tic(e.f,e.ms):o.delai(()=>{d.delete(i),e.f()},Math.max(0,e.fin-w())),i=t??n;return e.vrai=n,d.set(i,e),i},F=e=>(t,n=0,...i)=>{const u={f:()=>{typeof t=="function"&&t(...i)},ms:n,fin:w()+n,vrai:0,repete:e};if(!r)return C(u);const k=o.delai(()=>{});return d.set(k,u),k},R=e=>{const t=d.get(e);d.delete(e),o.sansDelai(t?.vrai??e)};window.setTimeout=F(!1);window.setInterval=F(!0);window.clearTimeout=window.clearInterval=R;const b=new Set,v=new Map,q=e=>{let t=v.get(e);return t||v.set(e,t={el:e,suites:[]}),t},S=e=>new Promise((t,n)=>q(e).suites.push({ok:t,ko:n}));HTMLMediaElement.prototype.play=function(){if(r)return S(this);for(const e of b)(e.paused||e.ended)&&b.delete(e);return b.add(this),o.jouer.call(this).catch(e=>{if(v.has(this))return S(this);throw e})};HTMLMediaElement.prototype.pause=function(){v.delete(this),o.taire.call(this)};const D=new Set;let M=[];window.AudioContext&&(window.AudioContext=class extends window.AudioContext{constructor(e){super(e),D.add(this)}});const a="speechSynthesis"in window?speechSynthesis:null;let p=null,m=null;if(a){const e=a.speak.bind(a),t=a.cancel.bind(a);a.speak=n=>{if(r){m=n;return}const i=p={u:n,ou:0};n.addEventListener("boundary",u=>{i.ou=u.charIndex}),n.addEventListener("end",()=>{p===i&&(p=null)}),e(n)},a.cancel=()=>{p=null,m=null,t()}}const U=()=>{if(!a||!p)return;const{u:e,ou:t}=p,n=new SpeechSynthesisUtterance(e.text.slice(t));n.lang=e.lang,n.pitch=e.pitch,n.rate=e.rate,n.volume=e.volume,n.voice=e.voice,n.onend=e.onend,n.onerror=e.onerror,e.onend=e.onerror=null,a.cancel(),m=n};let E=[];function z(){if(!r){h=w(),r=!0;for(const e of d.values())o.sansDelai(e.vrai);for(const e of b)!e.paused&&!e.ended&&(q(e),o.taire.call(e));M=[...D].filter(e=>e.state==="running");for(const e of M)e.suspend();U(),E=document.getAnimations().filter(e=>e.playState==="running"&&!s?.contains(e.effect?.target??null));for(const e of E)e.pause()}}function K(){if(!r)return;T=o.now()-h,r=!1;for(const[t,n]of[...d])C(n,t);for(const[t,n]of[...c])o.sansImage(n.vrai),I(t,n.f);const e=[...v.values()];v.clear();for(const{el:t,suites:n}of e){if(t.duration&&t.currentTime>=t.duration-.03){t.dispatchEvent(new Event("ended"));for(const i of n)i.ok();continue}t.play().then(()=>{for(const i of n)i.ok()},i=>{for(const u of n)u.ko(i)})}for(const t of M)t.resume();if(m){const t=m;m=null,a.speak(t)}for(const t of E)t.play()}const H=e=>{for(let t=0;t<frames.length;t++)try{const n=frames[t].plumePause;n&&e(n)}catch{}};let s=null,f,g,y,x=0,P=null;function N(){s=document.createElement("div"),s.id="pause",s.innerHTML=`<style>
+    #pause button { position: fixed; padding: 0; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; background: rgba(255, 250, 240, 0.78); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.25); }
+    #pause svg { display: block; margin: auto; fill: #4a3210; }
+    #pause-ii { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 48px; height: 48px; border-radius: 24px; z-index: 2147483000; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s; }
+    #pause-ii.vu { opacity: 1; visibility: visible; }
+    #pause-voile { position: fixed; inset: 0; z-index: 2147483001; background: rgba(20, 24, 40, 0.38); touch-action: none; }
+    #pause #pause-reprise { left: 50%; top: 50%; width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 58px; background: #f2c443; box-shadow: 0 4px 0 #c99a1e, 0 8px 18px rgba(0, 0, 0, 0.3); }
+    /* La maison et le plein \xE9cran servent aussi en pause : ils passent au-dessus du voile ; les autres boutons du jeu attendent. */
+    .en-pause #outils { z-index: 2147483002 !important; }
+    .en-pause #outils > :not(#maison, #plein) { visibility: hidden; }
+  </style>
+  <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
+  <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`,(document.querySelector("#tout")??document.body).append(s),f=s.querySelector("#pause-ii"),g=s.querySelector("#pause-voile"),y=s.querySelector("#pause-reprise");for(const e of["pointerdown","pointerup","pointermove","mousedown","click"])s.addEventListener(e,t=>{t.stopPropagation(),e==="mousedown"&&t.preventDefault()});f.onclick=()=>{P=document.activeElement,L.figer(),f.classList.remove("vu"),g.hidden=!1,document.documentElement.classList.add("en-pause"),y.focus({preventScroll:!0})},y.onclick=()=>{g.hidden=!0,document.documentElement.classList.remove("en-pause"),P?.focus({preventScroll:!0}),L.repartir()}}const O=e=>e.getClientRects().length>0,W=()=>Array.from(document.querySelectorAll("#carte button, #barre")).some(O),L={get fige(){return r},figer(){z(),H(e=>e.figer())},repartir(){K(),H(e=>e.repartir())},montrer(){if(r||W())return;s||N(),f.classList.add("vu"),o.sansDelai(x);const e=()=>{f.matches(":hover")&&matchMedia("(hover: hover)").matches?x=o.delai(e,1e3):f.classList.remove("vu")};x=o.delai(e,2800)}};A.plumePause=L;let l=A;try{for(;l.parent!==l&&l.parent.plumePause;)l=l.parent}catch{}l.plumePause.fige&&z();const j=e=>{(e.type==="pointerdown"||e.pointerType==="mouse")&&l.plumePause.montrer()};addEventListener("pointerdown",j,!0);addEventListener("pointermove",j,!0);for(const e of["keydown","keyup"])addEventListener(e,t=>{r&&!s?.contains(t.target)&&!t.target.closest?.("#maison, #plein")&&(t.stopImmediatePropagation(),t.preventDefault())},!0);})();
+</script>
+    <script type="module" crossorigin src="./assets/horloge-gare-RTPbmIm_.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="modulepreload" crossorigin href="./assets/hector-CBwrkRut.js">
+    <link rel="modulepreload" crossorigin href="./assets/train_quai-DJ8aGfm4.js">
+    <link rel="modulepreload" crossorigin href="./assets/horloge_roue_huit-OX1bfoMl.js">
+    <link rel="modulepreload" crossorigin href="./assets/ile_reliefs-BmB0BQSI.js">
+    <link rel="modulepreload" crossorigin href="./assets/lettre-BilMOb9G.js">
+    <link rel="modulepreload" crossorigin href="./assets/heros-textes-CBxP3BZV.js">
+    <link rel="modulepreload" crossorigin href="./assets/fumee-D5ygK8H5.js">
+    <link rel="modulepreload" crossorigin href="./assets/place_banc-ChA4MJ-d.js">
+    <link rel="modulepreload" crossorigin href="./assets/panneau-BxUWBFPe.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-PPVm8Dsz.js">
+    <link rel="modulepreload" crossorigin href="./assets/rendu-UY7QgMvS.js">
+    <link rel="modulepreload" crossorigin href="./assets/relance-v1yrlYJt.js">
+    <link rel="modulepreload" crossorigin href="./assets/proposer-DoPaVyYo.js">
+    <link rel="modulepreload" crossorigin href="./assets/tableau-nyDL_5oS.js">
+    <link rel="modulepreload" crossorigin href="./assets/details-BvCSOQ-I.js">
+    <link rel="modulepreload" crossorigin href="./assets/relief-us3JmJ-m.js">
+    <link rel="modulepreload" crossorigin href="./assets/monde-rP_IFwM-.js">
+    <link rel="modulepreload" crossorigin href="./assets/etiquette-C24lH9D6.js">
+    <link rel="modulepreload" crossorigin href="./assets/ecriteaux-DuGPuxDo.js">
+    <link rel="modulepreload" crossorigin href="./assets/rue_tilleul-BnEQB4kM.js">
+    <link rel="modulepreload" crossorigin href="./assets/place_papillon-C-Kzv8f0.js">
+    <link rel="modulepreload" crossorigin href="./assets/ponton_aiguille_minutes-D7U7P5tQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/quai_pot_fleurs-BtUr14Ud.js">
+    <link rel="modulepreload" crossorigin href="./assets/quai_reverbere-DiQ2ckfV.js">
+    <link rel="modulepreload" crossorigin href="./assets/rue_maison_c-YqO3wJs6.js">
+    <link rel="modulepreload" crossorigin href="./assets/rue_maison_b-CmzNv4Am.js">
+    <link rel="modulepreload" crossorigin href="./assets/village_arbre-BrTEI-zk.js">
+    <link rel="modulepreload" crossorigin href="./assets/marche-zH7Rni8D.js">
+    <link rel="modulepreload" crossorigin href="./assets/rosalie-DlIn0NE0.js">
+    <link rel="modulepreload" crossorigin href="./assets/hector-CCWUlkl8.js">
+    <link rel="modulepreload" crossorigin href="./assets/rosalie-BWdfRpY9.js">
+    <link rel="modulepreload" crossorigin href="./assets/andika-latin-400-normal-IK954c-2.js">
+    <link rel="modulepreload" crossorigin href="./assets/playwrite-fr-trad-latin-400-normal-DTT_pn7t.js">
+    <link rel="modulepreload" crossorigin href="./assets/camera-C6JpmIkL.js">
+    <link rel="modulepreload" crossorigin href="./assets/decor-CpbPE33a.js">
+    <link rel="modulepreload" crossorigin href="./assets/aiguilles-hv1Hm1DL.js">
+    <link rel="modulepreload" crossorigin href="./assets/lire-3oeSUXNm.js">
+    <link rel="modulepreload" crossorigin href="./assets/penombre-CM5vymFn.js">
+    <link rel="modulepreload" crossorigin href="./assets/horloge-DtDyt8JK.js">
+    <link rel="modulepreload" crossorigin href="./assets/tour.lieu-CxL56AG5.js">
+    <link rel="modulepreload" crossorigin href="./assets/deux-mains-CC0kptTO.js">
+    <link rel="modulepreload" crossorigin href="./assets/horloge.textes-xEIL_pFg.js">
+    <link rel="modulepreload" crossorigin href="./assets/bouche-CTxGBdZo.js">
+    <link rel="modulepreload" crossorigin href="./assets/pilote-Ce8GLl0p.js">
+    <link rel="modulepreload" crossorigin href="./assets/envolee-DcJQM8Mz.js">
+    <link rel="modulepreload" crossorigin href="./assets/lieu-pilote-Dxh0cpsd.js">
+    <link rel="modulepreload" crossorigin href="./assets/ambiance-BSjpntHu.js">
+    <link rel="modulepreload" crossorigin href="./assets/reprise-BK-RqcVC.js">
+    <link rel="modulepreload" crossorigin href="./assets/enchaine-DugvezfG.js">
+    <link rel="modulepreload" crossorigin href="./assets/choix-de-pres-DObJvfkT.js">
+    <link rel="modulepreload" crossorigin href="./assets/maintenir-DHev6jry.js">
+    <link rel="modulepreload" crossorigin href="./assets/payer-Bvz8IUWu.js">
+    <link rel="stylesheet" crossorigin href="./assets/panneau-DVT94fWR.css">
+    <link rel="stylesheet" crossorigin href="./assets/page-CwUHV8yl.css">
+    <link rel="stylesheet" crossorigin href="./assets/halte-4cxGy3JW.css">
+    <link rel="stylesheet" crossorigin href="./assets/gestes-pont-BafMLj0S.css">
+    <script>(function(){var c={"plume":"owl","pistache":"dragon","boulon":"robot","gribouille":"dino","roussette":"fox","rubis":"robin","caramel":"rabbit","paillette":"unicorn"},h,s;try{h=(/[#&]heros=(\w+)/.exec(top.location.hash+'&'+location.hash)||[])[1]}catch(e){}if(!h)try{s=JSON.parse(localStorage.getItem('plume.save')).companion;for(var m in c)if(c[m]===s)h=m}catch(e){}(h&&h!=='plume'&&c[h]?['./mascottes/'+h+'.glb','./mascottes/'+h+'.webp']:["./assets/plume-D6irlQJ6.glbz","./assets/plume-DUjZOhtU.webp"]).forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as=/webp$/.test(f)?'image':'fetch';l.crossOrigin='anonymous';l.href=f;document.head.append(l)})})()</script>
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gare_chambre-CS9di43D.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gare_colis_velo-Cdm-ofzS.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gare_mecanisme-BOqp_Mnv.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gare_notice-ebpYm5JJ.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gare_roue_grande-CdcL67bs.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gare_table-DYxZSknw.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/horloge_bourse-D4D9gH0x.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/horloge_cle-BRZlIXkA.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/horloge_manivelle-Ifdv3Z8c.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/horloge_montre_capitaine-DJ1qW50h.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/horloge_montre_couvercle-Ds8PnqAW.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/horloge_montre_hector-Bmrm5HF5.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/horloge_pain_brule-CRlUx8h_.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/horloge_roue_neuve-CdfBH0rt.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gare_chambre-CRIrnfD9.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gare_mecanisme-Oj5V46h8.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gare_notice-3gRC6J_l.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gare_table-CpGlT8S5.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/horloge_montre_couvercle-D3vfRIpW.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/horloge_montre_hector-BPcGRC02.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/horloge_roue_neuve-CL3Z50Jc.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hector-DBatX6ky.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/hector-CVh8tHHk.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gare_guichet-DHv83iRY.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gare_tour-AYds5K11.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/train_gare-DboaRbno.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/train_quai-0WmlV0Sb.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gare_guichet-yfteTt6y.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gare_quai_colis-C_47uvjP.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/train_gare-D6_38o_7.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/horloge_roue_de_rechange-BhaHTATN.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/horloge_roue_douze-CLU9JIjH.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/horloge_roue_de_rechange-ov6N6kfX.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/horloge_roue_dix-4Ae1JcRN.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/horloge_roue_douze-YlAb9gSS.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/horloge_roue_huit-CFT7l8tW.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/ile_reliefs-Btl6jJVk.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/ile_reliefs-C4ZalOZL.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/petit_train-D5vOId2-.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/petit_train-DI4x59pG.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_maison-CwTQuvtM.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/village_fond-BRZoV3M_.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/place_maison-EU8E8KF1.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_moineau-fPh5ruxd.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_arrosoir-CLhtgAlf.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_boite-Ckw-6SdE.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_balancoire-CeDGr7Z-.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_ballon-DPs-JFpK.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_escargot-D_MOBAgc.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_ourson-Ck56sX_Z.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_sable-DWgbxKXd.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_siege-Brm7nvzj.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_toboggan-CD8DHfZn.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_linge-Dpa4690p.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_maison_fond-L-fxT5N6.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_pots_peinture-a3A5gm3f.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_tilleul-CFBNwNeB.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_gare_pre-DJ-m1BVX.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_gare_sol-Duma82CH.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_maison_fond-CPmSPkLe.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_pots_peinture-seIlbK27.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_sol-dKu0PYcO.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_pot_fleurs-Blz_kjUN.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_maison_a-DogRYFA3.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_maison_c-IGXKXjVy.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_maison_a-Bd82HdhJ.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_maison_c-B9QrXBNn.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_maison_b-dPMgmoko.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_maison_b-DKosIZTT.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/village_arbre-CuKWgw6O.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rosalie-D_XdmTTg.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rosalie-QBOS9Lpg.webp">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+  </body>
+</html>
