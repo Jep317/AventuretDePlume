@@ -71,3 +71,5 @@ brasero|jouer-grottes.cjs --voie D --pixel7|pistache
 courrierM|jouer-courrier.cjs --matin
 courrierD|jouer-courrier.cjs --demain
 courrierE|jouer-courrier.cjs --mots colis-d1,colis-d6,colis-d10,d1-1,d9-3
+preparatifsA|jouer-preparatifs.cjs apercus/prologue --voie A --taille 915x412 --doigt
+preparatifsB|jouer-preparatifs.cjs apercus/prologue --voie B --plus etape=place --taille 915x412 --doigt

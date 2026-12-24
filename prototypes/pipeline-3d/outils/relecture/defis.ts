@@ -61,6 +61,9 @@ const HISTOIRE: Groupe[] = [
     D('luge', 'Regarder au télescope, puis descendre en évitant les bosses.', 'retour'),
     D('indices', 'Ranger tous les indices : qui, comment, pourquoi.', 'enquete'),
   ] },
+  { titre: 'La fête de la Grande Lanterne', l: [
+    E('tableau=preparatifs&voie=A', 'Préparer la fête', 'Écrire les cartons d’invitation, charger les caisses et choisir une lumière.', 'fete-poste'),
+  ] },
 ]
 const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('mot-doux', 'Le mot doux', 'Choisir un mot gentil et à qui le donner.', 'j-mila'),
