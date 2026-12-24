@@ -219,7 +219,14 @@ L.piloter({
   async arriver(depuis) {
     atterrir()
     void L.voir('large', 0.1)
-    await L.arriver(depuis)
+    // Venue par la balançoire des écureuils : la moitié du chemin est déjà faite.
+    const [lieu, facon] = (depuis ?? '').split(':'), ch = facon ? L.chemin(lieu).reverse() : []
+    if (ch.length > 3) {
+      const reste = ch.slice(-3)
+      L.poser([reste[0].x, reste[0].z, 0])
+      await L.sautiller(reste.slice(1))
+      L.lacet = L.o.lieu.plume[2]
+    } else await L.arriver(lieu || null)
   },
   async temps(montre) {
     const s = (p: string) => montre.startsWith(p)

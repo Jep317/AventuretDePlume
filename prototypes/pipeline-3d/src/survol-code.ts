@@ -5,8 +5,9 @@ import { Group, Vector3 } from 'three'
 import { monterMachine } from './atelier-phare'
 import { monterRocher } from './cascade'
 import { monterJardin as monterVieuxJardin } from './jardin-cache'
+import { BalancoireMonte } from './balancoire-monte'
 import { batiDuJardin } from './jardin-monde'
-import { JARDIN, PISTE } from './murmures-relief'
+import { BALANCOIRE, JARDIN, PISTE } from './murmures-relief'
 import type { Hauteur } from './relief'
 import { ROCHER } from './riviere-relief'
 import { parId, surIle, type P2 } from './survol-lieux'
@@ -19,6 +20,7 @@ export const FAITS: Fait[] = [
   { decor: 'quai', nom: 'la vieille machine', en: [-3.12, -0.02], r: 1, monter: (g) => { monterMachine(g, { en: [-3.12, -0.02], lacet: 0.2, trappe: [-3.31, 0.5] }); g.position.y = parId('quai').quai! } },
   { decor: 'rive-ouest', nom: 'le gros rocher', en: [ROCHER.x, ROCHER.z], r: 2.6, monter: (g, sol) => { monterRocher(g, sol) } },
   { decor: 'murmures', nom: 'la piste et le terrier', en: [PISTE.x, PISTE.z], r: 2, monter: (g, sol) => { monterPiste(g, sol) } },
+  { decor: 'murmures', nom: 'la balançoire des écureuils', en: [(BALANCOIRE.bas[0] + BALANCOIRE.haut[0]) / 2, (BALANCOIRE.bas[1] + BALANCOIRE.haut[1]) / 2], r: 4, monter: (g, sol) => { g.add(new BalancoireMonte(sol).groupe) } },
   { decor: 'murmures', nom: 'le vieux jardin', en: [JARDIN.x, JARDIN.z], r: 5, monter: (g, sol) => { monterVieuxJardin(g, sol, new Vector3(-10.75, 0, -4.5)) } },
 ]
 /** Rien ne pousse là où l'un d'eux est posé (repère de l'île). */

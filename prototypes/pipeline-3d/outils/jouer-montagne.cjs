@@ -9,6 +9,7 @@
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-montagne.cjs [dossier] --ordre alpage|observatoire
 //         [--voie A|B|passe|aucune] [--alpage protege|abime] [--observatoire protege|abime] [--pomme 0]
 //         [--annexes] (sinon aucun habitant ne propose de petit jeu ; avec, il refuse chaque proposition, faite une seule fois)
+//         [--montee balancoire|sentier] [--crete planer|sentier]
 //         [--erreur] [--taille 915x412] [--doigt] [--captures /tmp/montagne]
 const { mettreAuTableau, passerLaFin } = require('./fin-journee-robot.cjs')
 const { chromium } = require('playwright')
@@ -19,12 +20,14 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
 ;(async () => {
   const args = process.argv.slice(2)
   const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
-  const AVEC = ['--max', '--ordre', '--voie', '--alpage', '--observatoire', '--pomme', '--taille', '--captures', '--crete']
+  const AVEC = ['--max', '--ordre', '--voie', '--alpage', '--observatoire', '--pomme', '--taille', '--captures', '--crete', '--montee']
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'apercus/montagne')
   const ordre = opt('--ordre', 'alpage'), voie = opt('--voie', 'A'), alpage = opt('--alpage', 'protege'), obs = opt('--observatoire', 'protege'), pomme = opt('--pomme', '1')
   const annexes = args.includes('--annexes')
   // --crete planer (défaut) | sentier : comment on passe de l'alpage à l'observatoire (et retour)
   const crete = opt('--crete', 'planer')
+  // --montee balancoire (défaut) | sentier : comment on monte de la forêt à l'alpage
+  const montee = opt('--montee', 'balancoire')
   const erreur = args.includes('--erreur')
   const taille = opt('--taille', '1280x720').split('x').map(Number)
   const doigt = args.includes('--doigt')
@@ -111,6 +114,29 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
       await p.waitForTimeout(60)
       continue
     }
+    // La balançoire des écureuils : un toucher pendant la montée la fait tourner comme une toupie.
+    if (e.attente === 'balancoire') {
+      const m = (await c.evaluate(() => window.scene.etat())).monte
+      if (m && m.enRoute && m.u > 0.12 && m.u < 0.6 && !vus.has('toupie')) {
+        await toucher([taille[0] / 2, taille[1] / 2])
+        await p.waitForTimeout(80)
+        const m2 = (await c.evaluate(() => window.scene.etat())).monte
+        verifier(m2.toupies >= 1, 'un toucher pendant la montée la fait tourner', m2)
+        vus.add('toupie')
+        await photo('balancoire-montee')
+      }
+      await p.waitForTimeout(60)
+      continue
+    }
+    if (e.attente === 'choix' && (e.choix.includes('balancoire') || e.choix.includes('balancoire-du-sac'))) {
+      const b0 = vus.has('montee') ? 'balancoire-du-sac' : 'balancoire'
+      verifier(e.choix.join() === `${b0},sentier`, 'les deux boutons Monter en balançoire / Prendre le sentier', e)
+      await photo(`${b0}-boutons`)
+      if (montee !== 'sentier') vus.add('montee')
+      await p.click(`#choix button[data-id="${montee === 'sentier' ? 'sentier' : b0}"]`)
+      await p.waitForTimeout(400)
+      continue
+    }
     if (e.attente === 'choix' && e.choix.includes('planer')) {
       verifier(e.choix.join() === 'planer,sentier', 'les deux boutons Planer / Prendre le sentier', e)
       await photo('crete-boutons')
@@ -159,6 +185,7 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
     if (e.lieu === 'foret.murmures') {
       if (a('papier-bleu')) cible = 'papier-bleu'
       else if (a('tronc-creux') && !vus.has('tronc')) { vus.add('tronc'); cible = 'tronc-creux' }
+      else if (!possede('lettre.gisele') && montee !== 'sentier' && a('balancoire')) cible = 'balancoire'
       else cible = possede('lettre.gisele') && a('montagne.alpage') ? 'montagne.alpage' : a('foret.lisiere') ? 'foret.lisiere' : 'montagne.alpage'
     } else if (e.lieu === 'montagne.alpage') {
       if (e.sacoche.includes('lettre.gisele')) { donner = 'lettre.gisele'; cible = 'gisele' }
@@ -211,6 +238,7 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   verifier(proposes === (annexes ? 'etoiles,panneaux,pelotes' : ''), `les petits jeux proposés (${proposes})`, e)
   for (const j of annexes ? ['etoiles', 'panneaux', 'pelotes'] : []) verifier(e.journal.filter((l) => l === `jeu annexe : ${j}`).length <= 1, `${j} proposé deux fois`, e)
   verifier(!vus.has('crete') || vus.has('vol') === (crete === 'planer'), 'par la crête : en planant si on l’a choisi, à pied sinon', e)
+  verifier(ordre !== 'alpage' || vus.has('toupie') === (montee !== 'sentier'), 'vers l’alpage : en balançoire si on l’a choisi, à pied sinon', e)
   if (erreur) verifier(e.journal.some((l) => l.includes('autre-heure')), 'une mauvaise heure : le réveil reste muet', e)
   console.log(`OK ${ordre} voie ${voie}, alpage ${alpage}, observatoire ${obs}, pomme ${pomme} (${taille.join('x')}${doigt ? ', doigt' : ''}) : lieux ${e.vues.join(' → ')} ; Chevrette ${e.chevrette}, lumière ${e.lumiere} ; ${Math.round((Date.now() - t0) / 1000)} s`)
   await b.close()
