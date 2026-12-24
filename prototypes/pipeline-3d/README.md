@@ -3583,6 +3583,10 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&mach
   carte et la compilation des matières, pas la lecture.
 - **À vérifier sur le vrai lien** : githack n'est pas joignable d'ici ; la première lecture d'un tableau y fait une
   centaine de requêtes au lieu d'une.
+- **Le lien ★ bloqué sur le titre** (24/12, vu par Jérémie) : githack renvoie chaque image, modèle et voix vers GitHub, qui
+  limite les lectures sans compte ; un tableau en demande de 100 à 400. Sur githack, `outils/hebergeur.cjs` (appelé par `lien.cjs`)
+  fait maintenant venir tous les fichiers de cdn.jsdelivr.net, au même commit ; seules les pages .html restent sur githack.
+  Une adresse de fichier s'écrit donc toujours relative (`voix/…`, `assets/…`), lue par `fetch`, `<img>`, `<audio>` ou `<link>`.
 - **Personnages et île tout noirs sur le vrai lien** (22/12, vu par Jérémie) : githack ne sert lui-même que les textes ; il
   RENVOIE (302) images, modèles et voix vers raw.githubusercontent.com. Une image lue par `<img>` sans `crossOrigin` est
   alors « d'une autre origine » : le navigateur l'affiche mais refuse de la donner à la carte graphique, three.js
