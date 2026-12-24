@@ -5141,6 +5141,22 @@ Tableaux 4 et 5 du mystère, joués par la page du village : `tournee.html#enque
 - Robot : `node outils/jouer-visites.cjs rosalie|capitaine|poste --pixel7 [--version P1|P3|P5]`, une minute chacun.
 - *Limites* : le soir (Rosalie sur la place) et le poème de Pépin sont à JE5 ; aucun but de l'horloge ici.
 
+## La rencontre avec Pépin, et son poème porté à Rosalie (lot JE5, 24/12)
+
+Pages : `montagne.html#pepin` (la forêt ; dans `jouer.html#tableau=montagne&pepin`, la suite va au village), puis
+`tournee.html#enquete&poeme=signer|sans-nom[&soir]`. Robots : `outils/jouer-pepin.cjs`, `outils/jouer-poeme.cjs`
+(`--voie signer|sans-nom`, `--taille 915x412`) ; le deuxième demande `PAGE=tournee npx vite build`.
+
+- **Commun** : `regarde` dans une vue du lieu (`src/lieu-pilote.ts`), l'endroit que Plume regarde ; les objets de la
+  sacoche qui ne sont pas des lettres (`src/sacoche.ts`) ; `.ecran.noir.attente`, l'image d'attente qui couvre tout.
+- **Propre à la scène** : la feuille bleue dans les pattes de Rosalie (`src/poeme-rosalie.ts`), Pépin et sa souche
+  (`src/montagne-foret.ts`).
+- **Un moment proposé n'a pas toujours sa personne à l'image.** Le moteur doit le savoir : la condition
+  `{ present: 'rosalie' }` est dans la fiche du moment, pas dans la page.
+- **Rosalie a deux raisons d'être touchée** (le poème, son carnet). Le poème passe devant ; le carnet reste sur la table.
+- **Une feuille lue se tient sous le museau**, pas devant : à hauteur des yeux, elle cache le visage. Et l'image se prend
+  de côté quand deux personnages se font face.
+
 ## La foule (24/12, essai de charge de la fête, lot FT)
 
 La fête réunit une vingtaine d'habitants dans un décor ouvert ; aucun tableau n'en montrait plus de onze à la fois. Banc :
