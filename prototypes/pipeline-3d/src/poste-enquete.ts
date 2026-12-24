@@ -34,6 +34,9 @@ export const place = (nom: keyof typeof SCENE.places): { en: number[]; yeux?: nu
 
 const ANGLES: Record<EtatPlanche, number> = { fermee: 0, soulevee: 0.42, ouverte: 1.72 }
 const CARTON: Style = { matiere: 'papier', ecriture: 'imprimerie' }
+/** Le comptoir de la poste (atelier/objets/poste.py) est plein et presque contre le mur : personne ne tient derrière. La nuit
+ *  de guet, il est avancé d'autant, avec la plante posée à côté (Jérémie, 24/12 : Plume était DANS le meuble). */
+const COMPTOIR = { min: [0.58, -0.01, -1.1], max: [1.52, 0.77, -0.56], avance: 0.4, avec: ['plante', 'coccinelle'] }
 const doux = (u: number) => u * u * (3 - 2 * u)
 
 /** Une valeur qui va vers sa cible en `duree` secondes, en douceur. */
@@ -71,6 +74,7 @@ export class PosteEnquete {
   private readonly zones: { nom: string; zone: Mesh }[] = []
   private readonly depart: Vector3
   private nuit = false
+  private avance = 0
   etat = { pousse: 0, planche: 'fermee' as EtatPlanche, lampe: true }
 
   constructor(private readonly R: Rendu, private readonly T: Tableau, private readonly poses: Pose[]) {
@@ -146,8 +150,35 @@ export class PosteEnquete {
     montrer(this.poses, oui ? 'guet' : 'matin')
     for (const [id, v] of avant) this.M(id).racine.visible = v
     this.nuit = oui
+    this.avancerLeComptoir(oui ? COMPTOIR.avance : 0)
     this.penombre.mettre(oui)
     if (oui) this.lampe(true, true)
+  }
+  /** Le comptoir n'est pas un objet à part : ce sont ses deux boîtes, dans le maillage de la pièce, qu'on déplace. */
+  private avancerLeComptoir(z: number): void {
+    const dz = z - this.avance, p = new Vector3()
+    if (!dz) return
+    const { min, max } = COMPTOIR, piece = this.M('decor').racine
+    let points = 0
+    piece.updateWorldMatrix(true, true)
+    piece.traverse((o) => {
+      const m = o as Mesh
+      if (!m.geometry?.attributes.position) return
+      m.geometry = m.geometry.clone()          // une géométrie neuve : ses solides (src/solides.ts) sont relus
+      const pos = m.geometry.attributes.position
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld)
+        if ([p.x, p.y, p.z - this.avance].some((v, k) => v < min[k] || v > max[k])) continue
+        p.z += dz
+        p.applyMatrix4(m.matrixWorld.clone().invert())
+        pos.setXYZ(i, p.x, p.y, p.z)
+        points++
+      }
+      pos.needsUpdate = true
+    })
+    if (!points) throw new Error('Le comptoir de la poste a changé de place (atelier/objets/poste.py) : revoir COMPTOIR')
+    for (const id of COMPTOIR.avec) this.M(id).position.z += dz
+    this.avance = z
   }
   /** La lampe de la nuit (la suspension verte). Éteinte : il reste la lune, assez pour voir la planche. */
   lampe(oui: boolean, vite = false): void {
