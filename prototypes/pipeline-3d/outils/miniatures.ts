@@ -127,6 +127,7 @@ function objetsDesDecors(): Record<string, number> {
   for (const e of Object.values(EN_PLUS).flat()) o[e.objet] = 0
   for (const nom of Object.keys(o)) {
     if (PLAT.test(nom)) { o[nom] = 2500; continue }
+    if (nom === 'sommet_lanterne') { o[nom] = 4000; continue }          // une cage à barreaux sous un dôme : à 1 100, le toit fond
     const m = (JSON.parse(readFileSync(`modele/objets/${nom}.json`, 'utf8')) as { mesures: { triangles: number } }).mesures.triangles
     o[nom] = Math.round(Math.min(m, 160 + 0.22 * m, 1100))
   }

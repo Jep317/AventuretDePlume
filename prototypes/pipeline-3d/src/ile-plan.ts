@@ -128,7 +128,7 @@ export const LIEUX: Record<string, Lieu> = {
   foret: { nom: 'Forêt des Murmures, cabane', en: [46.3, -26.7], genre: 'jeu', nomEn: [140, 14] },
   observatoire: { nom: 'Observatoire', en: [22, -46], genre: 'jeu', nomEn: [84, -30] },
   alpage: { nom: 'Alpage de Gisèle', en: [80, -49], genre: 'jeu', nomEn: [96, -34] },
-  lanterne: { nom: 'Sommet, Grande Lanterne', en: [SOMMET.x, SOMMET.z], genre: 'plus-tard', nomEn: [126, 4] },
+  lanterne: { nom: 'Sommet, Grande Lanterne', en: [SOMMET.x, SOMMET.z], genre: 'jeu', nomEn: [126, 4] },
 }
 
 /** Les passages de l'histoire qui ne sont pas des chemins au sol. `genre` : par la mer, sur l'eau de la rivière, sous

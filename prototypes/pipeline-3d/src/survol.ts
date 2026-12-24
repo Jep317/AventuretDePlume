@@ -100,7 +100,7 @@ ile.groupe.traverse((o) => {
   if (!b || !(BATIMENTS.includes(b) || /^(moulin_roue|hutte_barrage)$/.test(b.o))) return
   const auVillage = Math.abs(b.en[0] - rue.en[0]) < 19 && b.en[1] > 3 && b.en[1] < 38
   if (/maison/.test(b.o) && !auVillage) restes.push(o)
-  if (/maison/.test(b.o) ? auVillage : nomsPoses.has(b.o) || b.o === 'pont_casse') remplaces.push(o)
+  if (/maison/.test(b.o) ? auVillage : nomsPoses.has(b.o) || b.o === 'pont_casse' || (b.o === 'halte_lanterne' && nomsPoses.has('sommet_lanterne'))) remplaces.push(o)
 })
 
 // ─── Les traits : les passages, et l'écart qu'on regarde ─────────────────────────────────────────────────────────
@@ -162,7 +162,7 @@ const graves = ecarts.filter((e) => e.grave)
 const DANS_DECOR: Record<string, [string, P2]> = {
   quai: ['quai', [0, 0]], ponton: ['ponton', [0, 0]], place: ['place', [0, 0.5]], poste: ['place', [-3.6, -4.2]], boulangerie: ['place', [6.2, -2]], auberge: ['place', [2.2, -4.2]], rue: ['rue', [0, 0]],
   gare: ['train', [-42, 5.2]], moulin: ['rive-ouest', [-3, -1]], jardin: ['jardin', [0, 0]], saules: ['berge', [-4, 11.8]], hutte: ['hutte', [2.9, -5.7]], grottes: ['grottes', [0, -2.2]], debarcadere: ['berge', [7.9, 12.9]],
-  halte: ['halte', [-1, 0]], lisiere: ['halte', [14.5, -4]], plage: ['plage', [0, -2]], foret: ['murmures', [-4.6, -3.9]], observatoire: ['observatoire', [0, -3.4]], alpage: ['alpage', [-2, -2]],
+  halte: ['halte', [-1, 0]], lisiere: ['halte', [14.5, -4]], plage: ['plage', [0, -2]], foret: ['murmures', [-4.6, -3.9]], observatoire: ['observatoire', [0, -3.4]], alpage: ['alpage', [-2, -2]], lanterne: ['sommet', [0, -3.4]],
 }
 interface Nom { b: HTMLButtonElement; plan: P2; vrai: P2; decor?: string; rang: number }
 const zoneNoms = $('#noms')
