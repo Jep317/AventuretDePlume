@@ -302,7 +302,7 @@ R.monde.add(papiers.groupe)
 
 interface EtatPerso {
   /** un déplacement en cours (sauts) et son instant */
-  trajet: { s: Trajet | null; saut?: { de: Vector3; a: Vector3; f: FormeSaut }; t: number; tenir?: () => void } | null
+  trajet: { s: Trajet | null; saut?: { de: Vector3; a: Vector3; f: FormeSaut }; t: number; tenir?: () => void; /** jusqu'à cet instant, il ne se tourne pas vers où il va */ droit?: number } | null
   lacet: number
   lacetVise: number
   regard: () => Vector3
@@ -402,7 +402,7 @@ function jouerMargot(dt: number): void {
     const a = tr.s.a(tr.t)
     margot.racine.position.copy(a.pos)
     accroupi = a.accroupi
-    M.lacetVise = a.lacet
+    if (tr.t >= (tr.droit ?? 0)) M.lacetVise = a.lacet
     if (a.fini) { M.trajet = null; tr.tenir?.() }
   }
   M.lacet += (M.lacetVise - M.lacet) * Math.min(1, dt * 5)
@@ -610,9 +610,11 @@ async function arriveeAuPort(n: number): Promise<void> {
   encore(n)
   P.regard = () => tete(margot)
   // Margot descend de sa caisse en sautillant vers Plume.
-  const mi = surCaisse.clone().lerp(placeMargot, 0.55)
+  const mi = surCaisse.clone().lerp(placeMargot, 0.85)
   mi.y = 0
-  await deplacer(M, { s: new Sautiller([surCaisse.clone(), mi, placeMargot.clone()], { ...PETIT, hauteur: 0.1 }, 0.08, vieMargot), t: 0 })
+  // Un grand bond loin des caisses, et elle ne se tourne qu'à mi-chemin : pivoter encore sur la caisse passait son aile dans
+  // la haute caisse voisine (Jérémie, 24/12).
+  await deplacer(M, { s: new Sautiller([surCaisse.clone(), mi, placeMargot.clone()], { ...PETIT, hauteur: 0.16, vol: 0.4 }, 0.08, vieMargot), t: 0, droit: PETIT.elan + 0.2 })
   encore(n)
   tourner(M, lacetMargot)
   await attendre(0.3)

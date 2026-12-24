@@ -733,7 +733,13 @@ const obstacles = () => [...decors.values()].filter((x) => x.groupe.visible).fla
 /** Ceux qui sont là, sauf Plume : aucun trajet ne finit contre eux (src/ecart.ts), sauf dans la scène de la casquette,
  *  de la main à la main, où ses places sont réglées tout près de Barnabé. */
 const autour = () => [...(decor?.gens.values() ?? [])].map((g) => g.b).filter((b) => b !== plume && b.racine.visible)
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(sceneCasquette ? points : ecarter(parLesPortillons(points, ici.clotures ?? []), plume, autour()), obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
+/** La trappe du quai (src/atelier-phare.ts) dépasse des planches de 2 cm : on pose le pied dessus, pas dedans (Jérémie, 24/12). */
+const surLaTrappe = (points: Vector3[]) => {
+  if (!machine || machine.ouverture > 0.05 || decor !== decors.get('quai')) return points
+  const { x, z } = machine.trappe
+  return points.map((p) => (Math.abs(p.x - x) < 0.48 && Math.abs(p.z - z) < 0.43 ? p.clone().setY(Math.max(p.y, 0.03)) : p))
+}
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(surLaTrappe(contourner(sceneCasquette ? points : ecarter(parLesPortillons(points, ici.clotures ?? []), plume, autour()), obstacles())), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l
@@ -2081,13 +2087,16 @@ async function devantLaMaison(n: number, h: Habitant): Promise<void> {
   const p = facades.ou(h)!
   const k = cotePots()
   if (h === 'rosalie') return cam.aller([1.7 * k.x, 1.6, 4.6, 1.7 * k.x, 1.5 + k.y, -0.2], 1.2)          // devant la fontaine, pas derrière
-  const z = p.z + 1.62
+  // Devant les boîtes aux lettres et le coin de la poste, qui avancent sur le trottoir ; et l'on change de maison par la
+  // rue, Lili côté maisons, Plume côté rue : au ras des façades, elles traversaient les boîtes (Jérémie, 24/12).
+  const Z = -0.75, RUE_LILI = -0.3, RUE_PLUME = 0.3
   presX = null
   void cam.aller([p.x + 2 * k.x, 1.75, 2.0, p.x + 2 * k.x, 1.7 + k.y, p.z], 1.6)
-  const de = plume.racine.position.clone().setY(0)
+  const de = plume.racine.position.clone().setY(0), lili = decor!.gens.get('lili')!.b, dl = lili.racine.position.clone().setY(0)
+  const parLaRue = (d: Vector3, rue: number, x: number) => [d, new Vector3(d.x, 0, rue), new Vector3(x, 0, rue), new Vector3(x, 0, Z)]
   await Promise.all([
-    sautiller(jalonner([de, new Vector3(de.x, 0, Math.max(de.z, z)), new Vector3(p.x - 0.95, 0, z)], 0.45)),
-    faireMarcher('lili', [new Vector3(decor!.gens.get('lili')!.b.racine.position.x, 0, z), new Vector3(p.x + 0.95, 0, z)], Math.PI - 0.5),
+    sautiller(jalonner(parLaRue(de, RUE_PLUME, p.x - 0.95), 0.45)),
+    faireMarcher('lili', ecarter(parLaRue(dl, RUE_LILI, p.x + 0.95), lili, autour().filter((b) => b !== lili)).slice(1), Math.PI - 0.5),
   ])
   encore(n)
   lacet = Math.PI + 0.5
@@ -3539,13 +3548,15 @@ async function revenirEnVue(n: number, ...par: [number, number][]): Promise<void
   if (presX !== null) { presX = null; $('#longer-g').hidden = $('#longer-d').hidden = true }
   const recul = cam.aller(planLarge(), 0.9)
   // Sa place d'arrivée est au bord du plan large : un peu plus vers le milieu de l'image, pour qu'on la voie bien.
-  const ou = new Vector3(ici.plume[0], 0, ici.plume[1]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
   const depart0 = plume.racine.position.clone().setY(0)
+  let ou = new Vector3(ici.plume[0], 0, ici.plume[1]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
+  // Dans la rue, elle se pose les ailes ouvertes à côté d'Hector : de la place pour elles.
+  if (ici.pres) ou = ecarter([depart0, ou], plume, autour(), 0.45)[1]
   if (depart0.distanceTo(ou) > 0.2) {
     const pts = [depart0]
     // Depuis une boîte : d'abord s'en écarter (dans la rue), sans la traverser.
     pts.push(...par.map(([x, z]) => new Vector3(x, 0, z)))
-    if (ici.pres) pts.push(new Vector3(depart0.x, 0, Math.max(depart0.z, ou.z)))
+    if (ici.pres) for (const x of [depart0.x, ou.x]) pts.push(new Vector3(x, 0, Math.max(depart0.z, ou.z, 0.3)))
     await sautiller(jalonner([...pts, ou], 0.45))
     encore(n)
   }

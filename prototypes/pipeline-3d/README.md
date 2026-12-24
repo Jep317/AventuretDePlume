@@ -301,6 +301,12 @@ chaque collision vue. Le résultat se trie dans l'onglet « Collisions » (« La
 - Une chose de moins de 3 cm (planche, panneau) ne peut pas cacher 1,5 cm de peau : on mesure alors de combien le membre
   ressort des deux côtés (`transpercer`, `src/solides.ts`).
 - Deux traversées à plus de 60 cm l'une de l'autre dans le même décor sont deux lignes, plus une seule.
+- Un personnage réduit à un bras (`brasSeul`) n'est jugé que sur les points qui se voient ; une cachette modelée pleine se
+  déclare creuse (`racine.userData.creux`) : on y entre par le haut, de côté elle reste solide.
+- `collisions.sh` joue les pages d'`apercus/prologue`, pas `dist-*` : pour contrôler un changement avant `lien.cjs`, servir
+  les pages neuves et donner leur adresse (`SERVEUR=http://localhost:8123/`).
+- Leçons du 24/12 : pour changer de maison dans la rue, passer par la chaussée, jamais au ras des boîtes ; sauter dans un
+  contenant, c'est monter plus haut que son bord, puis descendre tout droit ; ne pas pivoter sur une caisse à côté d'une autre.
 
 Un robot ne mesure un écran qu'une fois ses animations finies (`getAnimations`, outils/fin-journee-robot.cjs) : un dessin
 agrandi un instant pendant qu'il se colle faisait dire, de temps en temps, que le carnet débordait.

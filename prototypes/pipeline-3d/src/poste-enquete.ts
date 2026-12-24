@@ -9,7 +9,7 @@
 //   - `suspect(...)` : un portrait à sa place ou dans la rangée des écartés ; `visage(...)` change son image et son nom ;
 //   - `toucher(r)`   : ce qu'on touche, par son nom ; la page décide ce que cela fait. Rien ne brille jamais ici.
 // Rien ne connaît l'histoire : ni qui écrit, ni quel suspect est le bon.
-import { BoxGeometry, CircleGeometry, DirectionalLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, SphereGeometry, Vector3, type Object3D, type Raycaster, type Texture } from 'three'
+import { BoxGeometry, BufferAttribute, CircleGeometry, DirectionalLight, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, SphereGeometry, Vector3, type Object3D, type Raycaster, type Texture } from 'three'
 import { lire, montrer, type Pose } from './decor'
 import { poser as poserEtiquette } from './etiquette'
 import { ecrire, type Style } from './lire'
@@ -105,9 +105,32 @@ export class PosteEnquete {
     }
     // Le sol commun (rendu.ts), juste sous le plancher, boucherait le trou.
     for (const m of R.monde.children) if ((m as Mesh).geometry?.type === 'CircleGeometry') m.visible = false
+    this.passageDeLaPatte()
     this.montrer({ empreinte: false, lettre: false })
     this.guet(false)
     this.image(0)
+  }
+
+  /** Là où la patte violette sort et rentre chaque nuit, la terre est écartée : le bras passait dans les mottes (Jérémie, 24/12). */
+  private passageDeLaPatte(): void {
+    const { en } = place('patte'), terre = this.M('terre').racine, p = new Vector3(), vers = new Matrix4()
+    terre.updateWorldMatrix(true, true)
+    terre.traverse((o) => {
+      const m = o as Mesh
+      if (!m.isMesh) return
+      m.geometry = m.geometry.clone()
+      const pos = m.geometry.attributes.position, l = new Float32Array(pos.count * 3)
+      vers.copy(m.matrixWorld).invert()
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld)
+        // elle s'enfonce sous le plancher, en pente douce de chaque côté du passage
+        if (p.x > en[0] - 0.03) p.y -= 0.08 * (1 - MathUtils.smoothstep(Math.abs(p.z - en[1]), 0.07, 0.11))
+        p.applyMatrix4(vers).toArray(l, 3 * i)
+      }
+      m.geometry.setAttribute('position', new BufferAttribute(l, 3))
+      m.geometry.computeBoundingSphere()
+      m.geometry.boundingBox = null
+    })
   }
 
   private M(id: string): Objet {
