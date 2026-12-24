@@ -57,6 +57,8 @@ export interface OptionsLieu {
   image(t: number, dt: number): void
   /** Les autres personnages du lieu (ils vivent, regardent qui parle). */
   autres?: Record<string, Personnage>
+  /** La tête de qui parle, quand la page mène elle-même ses personnages (un cortège) : Plume le regarde. */
+  tete?(id: string): Vector3 | null
 }
 
 /** Les écrans d'un lieu piloté : lire de près (posés dans la page, pour tous les lieux pareils). */
@@ -272,7 +274,8 @@ export class LieuPilote {
       plume.racine.rotation.y = this.lacet
       plume.racine.updateMatrixWorld(true)
       const parleur = this.parle && this.parle !== 'plume' ? this.o.autres?.[this.parle] : undefined
-      vivre(plume, this.vies.get(plume)!, { t: this.horloge, regard: parleur && parleur.racine.visible ? tete(parleur) : this.o.R.camera.position, ecoute: !!parleur, humeur: { content: 0.7 }, bouche: this.parle === 'plume' ? boucheEnCours() : 0, plus: this.trajet ? [{ nom: 'accroupir', u: this.trajet.s.a(this.trajet.t).accroupi }] : [] })
+      const ailleurs = this.parle && this.parle !== 'plume' ? this.o.tete?.(this.parle) : null
+      vivre(plume, this.vies.get(plume)!, { t: this.horloge, regard: ailleurs ?? (parleur && parleur.racine.visible ? tete(parleur) : this.o.R.camera.position), ecoute: !!parleur || !!ailleurs, humeur: { content: 0.7 }, bouche: this.parle === 'plume' ? boucheEnCours() : 0, plus: this.trajet ? [{ nom: 'accroupir', u: this.trajet.s.a(this.trajet.t).accroupi }] : [] })
       this.vies.get(plume)!.image(dt)
     }
     for (const [id, p] of Object.entries(this.o.autres ?? {})) {

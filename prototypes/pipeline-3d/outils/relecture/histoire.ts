@@ -39,6 +39,7 @@ export const CHAPITRES: { id: string; titre: string; aCote?: true }[] = [
   { id: 'rive', titre: '3. La rive est' },
   { id: 'nuit', titre: '4. La nuit de tempête' },
   { id: 'lahaut', titre: '5. Là-haut' },
+  { id: 'fete', titre: '8. La fête de la Grande Lanterne' },
   { id: 'courrier', titre: 'Le courrier du jour', aCote: true },
   { id: 'passages', titre: 'Le passage de chaque mascotte', aCote: true },
   { id: 'jeux', titre: 'Les jeux à côté', aCote: true },
@@ -99,6 +100,9 @@ export const CASES: Case[] = [
   { id: 'crete', chapitre: 'lahaut', titre: 'La crête : voler, glisser ou marcher', resume: 'Entre l’alpage et l’observatoire : vol plané, luge ou sentier.', moments: /^par-la-crete\./, vu: [{ page: /^montagne(-luge)?$/, lieu: /luge/ }], sons: ['montagne.haut-de-la-luge', 'montagne.luge'], musiques: ['musique-luge', 'musique-vol'], essai: 'tableau=montagne', suites: [{ vers: 'alpage', si: 'vers l’alpage' }, { vers: 'observatoire', si: 'vers l’observatoire' }] },
   { id: 'observatoire', chapitre: 'lahaut', titre: 'L’observatoire d’Anatole', resume: 'Réveiller le professeur, lui donner sa lettre, regarder la Lanterne.', moments: /^(a-l-observatoire|reveiller-anatole|anatole-se-reveille|livrer\.anatole|au-telescope)$/, vu: [{ page: /^montagne(-observatoire)?$/, lieu: /observatoire/ }], sons: ['montagne.observatoire'], farces: ['observatoire'], essai: 'tableau=montagne', suites: [{ vers: 'crete', si: 'par la crête' }, { vers: 'retour', si: 'les deux lettres sont données' }] },
   { id: 'retour', chapitre: 'lahaut', titre: 'Le retour à la poste', resume: 'Les nouveaux indices, puis un bruit sous le plancher. À suivre.', moments: /^(retour-de-la-montagne|de-retour-a-la-poste|bruit-sous-le-plancher|mot-pour-rosalie)$/, vu: [{ page: /^montagne$/ }], sons: ['village.poste'], musiques: ['musique-soir'], essai: 'tableau=montagne' },
+
+  // ─── 8. La fête (les autres tableaux arrivent avec leurs lots) ───
+  { id: 'montee', chapitre: 'fete', titre: 'La montée au sommet', resume: 'Trois carrefours dans les nuages. La lettre de Mamie Bérénice dit le bon chemin ; Margot, Gisèle ou la mascotte marche devant.', moments: /^(au-pied-du-sentier|qui-marche-devant|carrefour\.|demander-de-l-aide\.|chevrette-sur-le-panneau|au-dessus-des-nuages)/, vu: [{ page: /^sentier-jeu$/ }], sons: ['montagne.sentier'], essai: 'tableau=sentier-jeu' },
 
   // ─── À côté ───
   { id: 'courrier', chapitre: 'courrier', titre: 'Le courrier du jour', resume: '38 lettres et petits mots, 11 colis. Trois courriers par jour, dans le village.', vu: [{ page: T, voie: /^courrier/ }], sons: ['village.poste', 'port.ponton'], essai: 'courrier' },
