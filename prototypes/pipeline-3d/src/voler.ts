@@ -11,8 +11,8 @@
 import { BoxGeometry, CatmullRomCurve3, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three'
 import type { Personnage } from './personnage'
 import type { Vivant } from './vie'
+import { lisseBrut } from './courbes'
 
-const lisse = (u: number) => u * u * (3 - 2 * u)
 
 /** Un chemin dans l'air, parcouru en `duree` secondes (vitesse moyenne en m/s). */
 export class Voler {
@@ -24,7 +24,7 @@ export class Voler {
   }
   /** À l'instant t : la position, le lacet (vers où l'on va), la pente du corps (radians, en avant) et si c'est fini. */
   a(t: number): { pos: Vector3; lacet: number; pente: number; fini: boolean } {
-    const u = lisse(Math.min(1, Math.max(0, t / this.duree)))
+    const u = lisseBrut(Math.min(1, Math.max(0, t / this.duree)))
     const pos = this.c.getPointAt(u)
     const tan = this.c.getTangentAt(Math.min(0.999, Math.max(0.001, u)))
     // Le corps penche en avant quand il file (au milieu du chemin), se redresse au départ et à l'arrivée.
@@ -76,7 +76,7 @@ export class EnVol {
       const d = this.b.racine.position.distanceTo(p.centre)
       const kp = Math.min(1, Math.max(0, (d - p.rayon) / 0.35))
       k = Math.min(k, kp)
-      if (p.couche && this.enLair) couche = Math.max(couche, p.couche * lisse(1 - kp))
+      if (p.couche && this.enLair) couche = Math.max(couche, p.couche * lisseBrut(1 - kp))
     }
     this.vie.porte = this.enLair ? k : 0
     if (k < 1) this.vie.retenue.set('battre', k)

@@ -7,6 +7,7 @@
 // Même façon de faire que les farces du grenier : « depuis quand on l'a touché » → une pose.
 import { Box3, MeshBasicMaterial, MeshStandardMaterial, Vector3, type Mesh, type Raycaster } from 'three'
 import type { Pose } from './decor'
+import { lisse } from './courbes'
 
 export interface VieDuVillage {
   /** Ce que le doigt touche (la plus petite chose gagne) : la bête ou la farce part, et on rend son nom ; sinon null.
@@ -29,7 +30,6 @@ export interface VieDuVillage {
 /** Ce qui se touche pour le plaisir (les morceaux d'une chose portent son nom, suivi d'un point). */
 const TOUCHABLE = /^(moineau\.\d+|chat|girouette)$/
 const TOILETTE = 7          // secondes : se redresser, faire sa toilette, se recoucher
-const lisse = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u) }
 
 /** Le temps qu'il fait (src/meteo.ts), si la page en a un : la girouette se met dans le vent,
  *  les papillons s'abritent la nuit et sous la pluie. */

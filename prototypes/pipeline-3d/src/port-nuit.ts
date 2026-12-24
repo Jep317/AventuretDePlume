@@ -12,6 +12,7 @@ import { Vector3, type Object3D } from 'three'
 import { Corde, Nouer, poteauDe, type Etape } from './corde'
 import { EAU_HAUTE } from './littoral-relief'
 import type { MondePonton } from './littoral-monde'
+import { lisse } from './courbes'
 
 export type Porte = 'ouverte' | 'claque' | 'fermee'
 export type Toit = 'pose' | 'envole' | 'tombe'
@@ -22,7 +23,6 @@ export interface EtatsPort { porte: Porte; toit: Toit; bache: Bache; bateau: Bat
 /** Les étapes du nœud d'amarrage, comme Ondine les dessine : deux tours autour de la bitte, le bout croisé par-dessus, on tire. */
 export const ETAPES_NOEUD: Etape[] = [{ genre: 'tour' }, { genre: 'tour' }, { genre: 'croiser' }, { genre: 'tirer' }]
 
-const lisse = (k: number) => { const x = Math.min(1, Math.max(0, k)); return x * x * (3 - 2 * x) }
 
 export class PortNuit {
   readonly corde: Corde

@@ -8,6 +8,7 @@ import { hexton } from './matieres'
 import { JARDIN } from './murmures-relief'
 import type { ObjetLieu } from './navigation'
 import type { Objet } from './tableau'
+import { lisse } from './courbes'
 
 const CAROTTES = [{ id: 'panier', z: 1.0 }, { id: 'seau', z: 0 }, { id: 'citrouille', z: -1.0 }] as const
 export const BONNE_CAROTTE = 'seau'
@@ -27,7 +28,6 @@ interface JardinCache {
 }
 
 const mat = (couleur: string, rugueux = 0.9) => new MeshStandardMaterial({ color: couleur, roughness: rugueux })
-const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 
 export function monterJardin(monde: Object3D, sol: (x: number, z: number) => number, bord: Vector3): JardinCache {
   const g = new Group()

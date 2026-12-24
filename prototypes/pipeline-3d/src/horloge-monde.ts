@@ -12,6 +12,7 @@ import type { Personnage } from './personnage'
 import type { Rendu } from './rendu'
 import type { Objet, Tableau } from './tableau'
 import { tourner, VIF, type Vivant } from './vie'
+export { lisseBrut as doux } from './courbes'
 
 /** Un habitant que la page mène : il marche, il se tourne ; le reste du temps il vit (lieu-pilote.ts). */
 export class Habitant {
@@ -50,7 +51,6 @@ export class Mouvements {
     for (const a of finies) a.fin()
   }
 }
-export const doux = (k: number) => k * k * (3 - 2 * k)
 
 /** L'état du moteur, tel que horloge.ts le donne à `regler`. */
 export interface EtatDuMoteur {

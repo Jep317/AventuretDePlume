@@ -20,6 +20,7 @@ import type { Rendu } from './rendu'
 import type { Habitant } from './facades.textes'
 import { Facades } from './peindre'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
+import { hasardEn } from './courbes'
 
 /** Les maisons du village, autour de sa place : [modèle, x, z (depuis la place), tournée de]. */
 /** Celles qu'on reconnaît d'en haut : repeintes par l'enfant (jeu annexe 4), elles le sont ici aussi (src/peindre.ts). */
@@ -49,7 +50,6 @@ interface MondeLuge {
   image(t: number, dt: number, ou: Vector3): void
 }
 
-const h2 = (i: number, k: number) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s) }
 function teinter(g: BufferGeometry, c: Color): BufferGeometry {
   const p = g.index ? g.toNonIndexed() : g, n = p.attributes.position.count, col = new Float32Array(n * 3)
   p.deleteAttribute('uv')
@@ -61,10 +61,10 @@ function teinter(g: BufferGeometry, c: Color): BufferGeometry {
 function sapinNeige(k: number): BufferGeometry {
   const p: BufferGeometry[] = [teinter(new CylinderGeometry(0.07, 0.1, 0.5, 5).translate(0, 0.25, 0), ton('bois', 1))]
   for (let i = 0; i < 4; i++) {
-    const r = 0.85 - i * 0.18, y = 0.35 + i * 0.52, dx = (h2(i, k) - 0.5) * 0.08, tour = h2(i, k + 3) * 6
+    const r = 0.85 - i * 0.18, y = 0.35 + i * 0.52, dx = (hasardEn(i, k) - 0.5) * 0.08, tour = hasardEn(i, k + 3) * 6
     p.push(teinter(new ConeGeometry(r, 0.85, 8).rotateY(tour).translate(dx, y + 0.42, 0), ton('sapin', 0.8 + i * 0.4)))
     // la neige couvre l'étage presque jusqu'au bord, plus bas d'un côté que de l'autre
-    p.push(teinter(new ConeGeometry(r * 0.93, 0.8, 7).rotateX((h2(i, k + 11) - 0.5) * 0.22).rotateZ((h2(i, k + 13) - 0.5) * 0.22).rotateY(tour + 0.4).translate(dx, y + 0.53, 0), ton('neige', 2.1 + i * 0.3)))
+    p.push(teinter(new ConeGeometry(r * 0.93, 0.8, 7).rotateX((hasardEn(i, k + 11) - 0.5) * 0.22).rotateZ((hasardEn(i, k + 13) - 0.5) * 0.22).rotateY(tour + 0.4).translate(dx, y + 0.53, 0), ton('neige', 2.1 + i * 0.3)))
   }
   const g = mergeGeometries(p)
   g.computeVertexNormals()
@@ -124,7 +124,7 @@ export async function monterLuge(R: Rendu, res: Ressources, png: (c: string) => 
       const p = piste(u + 0.3, c * COULOIR), deNeige = u < NEIGE
       for (let j = 0; j < 3; j++) {
         const [dx, dz, r] = [[0, 0, 0.62], [0.34, 0.14, 0.34], [-0.36, 0.05, 0.3]][j]
-        q.setFromAxisAngle(Y, h2(i, j) * 6.28)
+        q.setFromAxisAngle(Y, hasardEn(i, j) * 6.28)
         X.compose(new Vector3(p.x + dx, p.y - 0.04, p.z + dz), q, new Vector3(r, r * 0.78, r * 0.9))
         m.setMatrixAt(i * 3 + j, X)
         m.setColorAt(i * 3 + j, deNeige ? ton('neige', 3 - j * 0.4) : ton('herbe', 0.5 + j * 0.5))
@@ -138,7 +138,7 @@ export async function monterLuge(R: Rendu, res: Ressources, png: (c: string) => 
     vertes.forEach(({ u, c }, i) => {
       const p = piste(u + 0.3, c * COULOIR)
       for (let j = 0; j < 9; j++) {
-        const a = h2(i, j + 20) * 6.28, r = 0.15 + h2(i, j + 40) * 0.36
+        const a = hasardEn(i, j + 20) * 6.28, r = 0.15 + hasardEn(i, j + 40) * 0.36
         X.compose(new Vector3(p.x + Math.cos(a) * r, p.y - 0.04 + 0.49 * Math.sqrt(1 - (r / 0.64) ** 2), p.z + Math.sin(a) * r), q.identity(), new Vector3(1, 0.7, 1))
         f.setMatrixAt(i * 9 + j, X)
         f.setColorAt(i * 9 + j, ton('fleur', j % 4))
@@ -161,9 +161,9 @@ export async function monterLuge(R: Rendu, res: Ressources, png: (c: string) => 
     for (let k = 0; k < 3; k++) {
       const l = liste.filter((_, i) => i % 3 === k), m = new InstancedMesh(sapinNeige(k), new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 }), l.length)
       l.forEach(([x, z], i) => {
-        const e = 1.1 + h2(i, k + 9) * 1.2
-        q.setFromAxisAngle(Y, h2(i, k) * 6.28)
-        m.setMatrixAt(i, X.compose(new Vector3(x, dessine(x, z) - 0.12, z), q, new Vector3(e, e * (0.95 + h2(i, k + 5) * 0.35), e)))
+        const e = 1.1 + hasardEn(i, k + 9) * 1.2
+        q.setFromAxisAngle(Y, hasardEn(i, k) * 6.28)
+        m.setMatrixAt(i, X.compose(new Vector3(x, dessine(x, z) - 0.12, z), q, new Vector3(e, e * (0.95 + hasardEn(i, k + 5) * 0.35), e)))
       })
       m.userData.arbre = 'neige'
       m.castShadow = true
@@ -173,7 +173,7 @@ export async function monterLuge(R: Rendu, res: Ressources, png: (c: string) => 
   }
   const pre = (x: number, z: number) => neige(x, z) < 0.5 && -z < LONGUEUR + 56
   groupe.add(foret(STYLE, [
-    ...semer(46, -40, 42, -LONGUEUR - 30, -NEIGE, (x, z) => pre(x, z) && libre(x, z, 6 + 16 * (-z > LONGUEUR - 14 ? 1 : 0)), 7).map(([x, z], i) => [i % 3 ? 'sapin' : 'feuillu', x, z, 2.4 + h2(i, 1) * 1.6] as ['sapin' | 'feuillu', number, number, number]),
+    ...semer(46, -40, 42, -LONGUEUR - 30, -NEIGE, (x, z) => pre(x, z) && libre(x, z, 6 + 16 * (-z > LONGUEUR - 14 ? 1 : 0)), 7).map(([x, z], i) => [i % 3 ? 'sapin' : 'feuillu', x, z, 2.4 + hasardEn(i, 1) * 1.6] as ['sapin' | 'feuillu', number, number, number]),
     ...([[-13, 9], [11, 8], [19, 11], [-25, 6]] as const).map(([x, z], i) => ['feuillu', VILLAGE.x + x, VILLAGE.z + z, 2.6 + i * 0.2] as ['feuillu', number, number, number]),
   ], dessine))
   const boisee = (x: number, z: number) => { const y = hauteur(x, z); return y > MER_Y + 3 && y < 74 && Math.abs(ecartDe(x, z)) > 24 && !village(x, z) && bruit(x, z, 34) > 0.42 }
@@ -217,7 +217,7 @@ export async function monterLuge(R: Rendu, res: Ressources, png: (c: string) => 
   dome.geometry.setAttribute('color', new BufferAttribute(new Float32Array(pos.count * 3), 3))
   const etoiles = (() => {
     const n = 420, p = new Float32Array(n * 3)
-    for (let i = 0; i < n; i++) { const a = h2(i, 1) * 6.283, y = 0.22 + 0.76 * h2(i, 2), r = Math.sqrt(1 - y * y); p.set([Math.cos(a) * r * 1100, y * 1100, Math.sin(a) * r * 1100], i * 3) }
+    for (let i = 0; i < n; i++) { const a = hasardEn(i, 1) * 6.283, y = 0.22 + 0.76 * hasardEn(i, 2), r = Math.sqrt(1 - y * y); p.set([Math.cos(a) * r * 1100, y * 1100, Math.sin(a) * r * 1100], i * 3) }
     const g = new BufferGeometry()
     g.setAttribute('position', new BufferAttribute(p, 3))
     return new Points(g, new PointsMaterial({ color: '#FFF6DC', size: 2.6, sizeAttenuation: false, fog: false, transparent: true, depthWrite: false }))
@@ -359,9 +359,9 @@ export async function monterLuge(R: Rendu, res: Ressources, png: (c: string) => 
       flocons.visible = -ou.z < NEIGE + 4
       if (flocons.visible) {
         for (let i = 0; i < F; i++) {
-          coin[i * 3] = ou.x - 11 + boucle(h2(i, 1) * 22 + Math.sin(t * 0.6 + i) * 0.5 - ou.x, 22)
-          coin[i * 3 + 1] = ou.y - 2 + boucle(h2(i, 2) * 10 - t * (0.35 + h2(i, 4) * 0.3) - ou.y, 10)
-          coin[i * 3 + 2] = ou.z - 17 + boucle(h2(i, 3) * 24 - ou.z, 24)
+          coin[i * 3] = ou.x - 11 + boucle(hasardEn(i, 1) * 22 + Math.sin(t * 0.6 + i) * 0.5 - ou.x, 22)
+          coin[i * 3 + 1] = ou.y - 2 + boucle(hasardEn(i, 2) * 10 - t * (0.35 + hasardEn(i, 4) * 0.3) - ou.y, 10)
+          coin[i * 3 + 2] = ou.z - 17 + boucle(hasardEn(i, 3) * 24 - ou.z, 24)
         }
         gFlocons.attributes.position.needsUpdate = true
       }

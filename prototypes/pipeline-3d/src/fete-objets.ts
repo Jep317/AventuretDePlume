@@ -14,6 +14,7 @@ import { orienter } from './decor'
 import { poser } from './etiquette'
 import { halo, Lueur } from './lueur'
 import type { Objet } from './tableau'
+import { hasardDe } from './courbes'
 
 // ─── Des points de lumière ───────────────────────────────────────────────────────────────────────────────────────
 const SOMMET = /* glsl */ `
@@ -63,7 +64,6 @@ class Etincelles {
   }
 }
 
-const hasard = (k: number): number => { const s = Math.sin(k * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s) }
 
 /** Les éclats de toutes les guirlandes (fete_guirlande_eclats) scintillent, chacun à son tour. À ajouter au même parent
  *  que la scène (`o`) une fois les guirlandes en place ; `avancer(t)` à chaque image ; `force` : 1 la nuit, moins le jour. */
@@ -77,7 +77,7 @@ export function eclats(guirlandes: readonly Objet[], parent: Object3D): { o: Poi
     o: e.o, force: 1,
     avancer(t: number) {
       // Une lueur légère toujours, et de temps en temps un éclair bref : un miroir qui tourne au bout de son fil.
-      places.forEach((p, k) => e.poser(k, p.x, p.y, p.z, s.force * (0.12 + 0.95 * Math.max(0, Math.sin(t * (0.9 + 0.8 * hasard(k)) + 6.28 * hasard(k + 50))) ** 10)))
+      places.forEach((p, k) => e.poser(k, p.x, p.y, p.z, s.force * (0.12 + 0.95 * Math.max(0, Math.sin(t * (0.9 + 0.8 * hasardDe(k)) + 6.28 * hasardDe(k + 50))) ** 10)))
     },
   }
   s.avancer(0)
@@ -119,8 +119,8 @@ export class Bocal {
 
   avancer(t: number): void {
     for (let k = 0; k < this.e.n; k++) {
-      const v = 0.35 + 0.4 * hasard(k), p = 6.28 * hasard(k + 20), r = 0.045 + 0.045 * Math.sin(t * v * 0.7 + p)
-      this.e.poser(k, r * Math.cos(t * v + p), 0.13 * Math.sin(t * v * 0.8 + 2 * p), r * Math.sin(t * v * 1.1 + p), this.force * (0.35 + 0.65 * Math.max(0, Math.sin(t * (1.1 + hasard(k + 7)) + p))))
+      const v = 0.35 + 0.4 * hasardDe(k), p = 6.28 * hasardDe(k + 20), r = 0.045 + 0.045 * Math.sin(t * v * 0.7 + p)
+      this.e.poser(k, r * Math.cos(t * v + p), 0.13 * Math.sin(t * v * 0.8 + 2 * p), r * Math.sin(t * v * 1.1 + p), this.force * (0.35 + 0.65 * Math.max(0, Math.sin(t * (1.1 + hasardDe(k + 7)) + p))))
     }
   }
 }

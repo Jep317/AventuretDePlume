@@ -12,6 +12,7 @@ import { hexton } from './matieres'
 import type { ObjetLieu } from './navigation'
 import { bruitDe, CHARBON, CRAIE, JAUNE, OCRE, peindre, ROUGE, tache, trait, type Dessin } from './peinture-roche'
 import type { Objet } from './tableau'
+import { lisse } from './courbes'
 
 const FOND = 4.7
 /** Les cinq grands cristaux, dans l'ordre où ils chantent : une gamme douce (do, ré, mi, sol, la). */
@@ -51,7 +52,6 @@ export interface SalleCristaux {
 const TOURS = 72
 /** Un demi-cercle debout, de gauche à droite. */
 const demiCercle = (r: number) => new CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => new Vector3(-r * Math.cos((i * Math.PI) / 24), r * Math.sin((i * Math.PI) / 24), 0)))
-const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 
 /** Le mur du fond (1024 × 512) : une licorne sous un arc-en-ciel touche un cristal de sa corne ; des étoiles. */
 const LICORNE: Dessin = (g) => {

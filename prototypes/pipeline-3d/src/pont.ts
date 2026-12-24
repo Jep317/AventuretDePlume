@@ -107,6 +107,7 @@ import './page.css'
 import './tri.css'
 import './arrivee.css'
 import './gestes-pont.css'
+import { lisseBrut } from './courbes'
 
 const ENFANTS = ['leo', 'lola', 'lili', 'lino', 'lulu']
 const GLB = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu,noisette,moka}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu,noisette,moka}.glb', '../modele/plume/sacoche.glb', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,pont_pietons_poutre,pont_pietons_rondins,pont_pietons_gros_rondins,pont_pietons_main,pont_corde_chantier,pont_corde_courte,moulin_lucarne_battant,hutte,vieux_plan,place_papillon,boulangerie,lettre,chaise,quai_corde,alpage_panneau}.glb', '../modele/objets/{hutte,boulangerie,ile,barrage,berge}_*.glb', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.glb', '../modele/objets/grenier*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -479,7 +480,7 @@ const page: PagePont = {
   get jouerAnim() { return jouerAnim },
   get auRatelier() { return auRatelier },
   get pendant() { return pendant },
-  get lisse() { return lisse },
+  get lisse() { return lisseBrut },
   get posees() { return posees },
   get attendre() { return attendre },
   get humeurs() { return humeurs },
@@ -616,7 +617,6 @@ const attentes = new Attentes(() => horloge)
 const { attendre } = attentes
 let anim: { g: Anim; t: number; jusqua: number; puis: () => void } | null = null
 const jouerAnim = (g: Anim) => new Promise<void>((puis) => { anim = { g, t: 0, jusqua: g.duree, puis } })
-const lisse = (u: number) => u * u * (3 - 2 * u)
 /** Joue f(u), u de 0 à 1, en d secondes de l'horloge de la page. */
 const taches = new Durees()
 const { pendant } = taches
@@ -1710,13 +1710,13 @@ function image(dt: number): void {
   if (!gel) taches.image(dt)
   for (const [b, n] of nages) {
     n.t += dt
-    const u = lisse(Math.min(1, n.t / n.d))
+    const u = lisseBrut(Math.min(1, n.t / n.d))
     b.racine.position.lerpVectors(n.de, n.a, u)
     if (n.t >= n.d) { nages.delete(b); n.tenir() }
   }
   for (const [o, g] of glisses) {
     g.t += dt
-    const u = lisse(Math.min(1, g.t / g.d))
+    const u = lisseBrut(Math.min(1, g.t / g.d))
     o.position.lerpVectors(g.de, g.a, u)
     o.position.y += Math.sin(u * Math.PI) * 0.06
     if (g.t >= g.d) { glisses.delete(o); g.tenir?.() }
@@ -1756,7 +1756,7 @@ function image(dt: number): void {
     if (caps) { lacets.set(firmin, caps.firmin); lacets.set(plume, caps.plume) }
     if (suivi) {
       suivi.t += dt
-      const k = lisse(Math.min(1, suivi.t / 2.4)), v = cam.ajuster(dosFirmin.vue())
+      const k = lisseBrut(Math.min(1, suivi.t / 2.4)), v = cam.ajuster(dosFirmin.vue())
       cam.poser(v.map((x, i) => suivi!.depuis[i] + (x - suivi!.depuis[i]) * k), true)
     }
   }

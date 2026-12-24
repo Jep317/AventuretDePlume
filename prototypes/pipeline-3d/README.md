@@ -87,7 +87,7 @@ outils/                les contrôles en ligne de commande et les captures
   Un nouveau jeu du village commence donc par un nouveau fichier, et deux lignes dans la page.
 - **Ce que les pages partagent est déjà écrit**, ne pas le recopier :
   `page.ts` (`$`, paramètres de l'adresse, erreurs, journal, bulle, plein écran), `polices.ts`, `temps-page.ts` (attendre, animer),
-  `parole.ts` (dire une réplique), `chapitre.ts` (rideau, intertitre, barre, départ), `page-moteur.ts` (la page entière d'un chapitre).
+  `parole.ts` (dire une réplique), `courbes.ts` (`lisse`, le faux hasard : ne plus les réécrire dans chaque fichier), `chapitre.ts` (rideau, intertitre, barre, départ), `page-moteur.ts` (la page entière d'un chapitre).
 - **Un robot** commence par `outils/robot.cjs` (options, navigateur, `verif`) ; un jeu annexe, par `outils/robot-annexe.cjs` (il ouvre
   la page, touche, choisit, attend, photographie, et dit ce que l'on voyait quand ça rate).
 - **À la deuxième copie, on met en commun** ; à la première, non.

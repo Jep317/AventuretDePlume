@@ -20,6 +20,7 @@ import type { Style } from './lire'
 import type { Personnage } from './personnage'
 import { Emplacements, IssueDouce } from './poser'
 import type { Objet } from './tableau'
+import { lisseBrut } from './courbes'
 
 /** Les éléments du plan, par leur nom dans le moteur (`barrage.<élément>`). */
 export const ELEMENTS = ['poutre', 'fagots', 'boue', 'pierres'] as const
@@ -54,7 +55,6 @@ interface OutilsChantier {
   firmin: Personnage
 }
 
-const lisse = (u: number) => u * u * (3 - 2 * u)
 const lacetQ = (a: number) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), a)
 /** Où l'élément apporté attend, dans l'eau devant les piquets. */
 const ATTENTE = new Vector3(0.2, 0, -0.45)
@@ -138,11 +138,11 @@ export class ChantierDuBarrage {
     o.position.copy(d0)
     o.tour.copy(long)
     for (const b of [brindille, copeau]) { this.o.fond(b, 'pousser'); this.o.lacet(b, Math.PI) }
-    await this.o.pendant(d, (u) => { o.position.lerpVectors(d0, m, lisse(u)); o.position.x = d0.x + (m.x - d0.x) * lisse(Math.min(1, u * 2)); this.pousseurs(o, demi, true) })
+    await this.o.pendant(d, (u) => { o.position.lerpVectors(d0, m, lisseBrut(u)); o.position.x = d0.x + (m.x - d0.x) * lisseBrut(Math.min(1, u * 2)); this.pousseurs(o, demi, true) })
     // En tournant, chacun nage vers son bout.
     const q = lacetQ(lacet), pb = brindille.racine.position.clone(), pc = copeau.racine.position.clone()
     await this.o.pendant(1.8, (u) => {
-      const k = lisse(u)
+      const k = lisseBrut(u)
       o.position.lerpVectors(m, a, k)
       o.tour.slerpQuaternions(long, q, k)
       this.pousseurs(o, demi, false)
@@ -175,9 +175,9 @@ export class ChantierDuBarrage {
       for (let c = 0; c < 3; c++) {
         void this.o.geste('firmin', 'diriger')
         await this.o.pendant(k ? 0.6 : 0.75, (u) => {
-          const v = lisse(Math.min(1, u * 1.6)), t = (c + v) / 3
+          const v = lisseBrut(Math.min(1, u * 1.6)), t = (c + v) / 3
           // d'abord en l'air, puis au-dessus du barrage : elle passe par-dessus la tête des pieux
-          o.position.set(x, de0.y + (a.y + 0.1 - de0.y) * Math.min(1, t * 1.5), de0.z + (a.z - de0.z) * lisse(Math.max(0, (t - 0.4) / 0.6)))
+          o.position.set(x, de0.y + (a.y + 0.1 - de0.y) * Math.min(1, t * 1.5), de0.z + (a.z - de0.z) * lisseBrut(Math.max(0, (t - 0.4) / 0.6)))
           if (t > 0.85) o.position.y = a.y + 0.1 * (1 - (t - 0.85) / 0.15)
           for (const [b, s] of [[brindille, -1], [copeau, 1]] as const) b.racine.position.set(x + s * 0.85, this.eau + 0.16 * Math.sin(Math.PI * Math.min(1, u * 1.2)), Math.max(o.position.z + 0.5, BZ + 0.95))
         })
@@ -208,10 +208,10 @@ export class ChantierDuBarrage {
     const devant = () => brindille.racine.position.clone().add(vers).setY(this.eau + (e === 'boue' ? FEUILLE : -0.06))
     this.o.lacet(brindille, Math.atan2(vers.x, vers.z))
     const de = os.map((x) => x.position.clone())
-    await this.o.pendant(0.9, (u) => os.forEach((x, k) => { x.position.lerpVectors(de[k], devant().add(ecarts[k]), lisse(u)); x.position.y += Math.sin(lisse(u) * Math.PI) * 0.6 }))
+    await this.o.pendant(0.9, (u) => os.forEach((x, k) => { x.position.lerpVectors(de[k], devant().add(ecarts[k]), lisseBrut(u)); x.position.y += Math.sin(lisseBrut(u) * Math.PI) * 0.6 }))
     this.o.fond(brindille, 'pousser')
     await this.o.pendant(2.4, (u) => {
-      brindille.racine.position.lerpVectors(b0, b1, lisse(u))
+      brindille.racine.position.lerpVectors(b0, b1, lisseBrut(u))
       os.forEach((x, k) => x.position.copy(devant().add(ecarts[k])))
       if (e === 'boue') this.trainee(os[0].position)
     })
@@ -240,10 +240,10 @@ export class ChantierDuBarrage {
     const c0 = copeau.racine.position.clone(), droit = lacetQ(0)
     if (e === 'poutre') { this.o.lacet(copeau, Math.PI); this.o.fond(copeau, 'pousser') }
     await this.o.pendant(2.2, (u) => {
-      brindille.racine.position.lerpVectors(b0, b1, lisse(u))
+      brindille.racine.position.lerpVectors(b0, b1, lisseBrut(u))
       if (e === 'poutre') {
         // À deux, un à chaque bout : elle se met en travers en avançant.
-        const x = os[0], k = lisse(u)
+        const x = os[0], k = lisseBrut(u)
         x.position.lerpVectors(de[0], new Vector3(0, y, a.z), k)
         x.tour.slerpQuaternions(q0[0], droit, k)
         this.pousseurs(x, POUTRE.demi, false)
@@ -252,7 +252,7 @@ export class ChantierDuBarrage {
         return
       }
       if (e === 'boue') this.trainee(os[0].position)
-      os.forEach((x, k) => { x.position.lerpVectors(de[k], a.clone().setY(y).add(decal[k]), lisse(u)); x.tour.copy(q0[k]) })
+      os.forEach((x, k) => { x.position.lerpVectors(de[k], a.clone().setY(y).add(decal[k]), lisseBrut(u)); x.tour.copy(q0[k]) })
     })
     this.o.fond(brindille, 'nager')
     this.o.fond(copeau, 'nager')
@@ -260,7 +260,7 @@ export class ChantierDuBarrage {
     if (e === 'poutre') void this.o.geste('copeau', 'caler')
     const de2 = os.map((x) => x.position.clone())
     const cible = e === 'poutre' ? new Vector3(0, SEUIL, BZ) : new Vector3(a.x * 0.5, SEUIL + 0.12, BZ + (place === 'devant' ? 0.34 : 0.1))
-    await this.o.pendant(1.4, (u) => os.forEach((x, k) => x.position.lerpVectors(de2[k], cible.clone().add(e === 'poutre' ? new Vector3() : decal[k].clone().multiplyScalar(0.5)), lisse(u))))
+    await this.o.pendant(1.4, (u) => os.forEach((x, k) => x.position.lerpVectors(de2[k], cible.clone().add(e === 'poutre' ? new Vector3() : decal[k].clone().multiplyScalar(0.5)), lisseBrut(u))))
     if (bon) {
       for (const x of os) x.racine.visible = false
       this.posees.add(place)
@@ -290,6 +290,6 @@ export class ChantierDuBarrage {
     const de = b.racine.position.clone(), a = new Vector3(x, this.eau, z)
     this.o.lacet(b, Math.atan2(a.x - de.x, a.z - de.z))
     this.o.fond(b, 'nager')
-    await this.o.pendant(d, (u) => b.racine.position.lerpVectors(de, a, lisse(u)))
+    await this.o.pendant(d, (u) => b.racine.position.lerpVectors(de, a, lisseBrut(u)))
   }
 }

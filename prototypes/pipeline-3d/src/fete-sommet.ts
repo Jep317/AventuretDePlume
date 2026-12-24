@@ -63,6 +63,7 @@ import './jouer.css'
 import './nuit.css'
 import './gestes-pont.css'
 import './fete-sommet.css'
+import { lisseBrut } from './courbes'
 
 type Fichiers = Record<string, string>
 const GLB = import.meta.glob(['../modele/{plume,barnabe,berenice}/{plume,barnabe,berenice}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{sommet_*,place_banc,hutte_buisson,hutte_fleurs,boulangerie_tarte_mures,gourmandise_*}.glb', '../modele/objets/{fete_guirlande_*,fete_lampe,fete_flamme,fete_bouquet,fete_banderole,fete_couvert,fete_gateau,fete_corbeille,fete_charrette,fete_roue,fete_caisse_*,fete_chaise_porteurs,fete_carton,fete_cadre_*,fete_gobelet,fete_lentille,fete_miroir,fete_lucioles,gare_tour,horloge_montre_hector,ponton_aiguille_*}.glb'], { query: '?inline', import: 'default', eager: true }) as Fichiers
@@ -168,7 +169,6 @@ don.visible = false
 const passage = { u: 0, uVoulu: 0, k: 0, kVoulu: 0 }
 const devantLui = (b: Personnage) => b.versMonde(new Vector3(0, 0.5 * b.fiche.taille, 0.3 * b.fiche.taille))
 const glisser = (x: number, vers: number, pas: number) => x + Math.sign(vers - x) * Math.min(Math.abs(vers - x), pas)
-const lisse = (u: number) => u * u * (3 - 2 * u)
 
 // ─── La marche des invités, et où chacun regarde ──────────────────────────────────────────────────────────
 interface Marcheur { m: Convive; dans: number; pts: Vector3[]; trajet: Trajet | null; t: number; tenir: () => void }
@@ -266,14 +266,14 @@ const L = new LieuPilote({
     if (!don.visible) return
     passage.u = glisser(passage.u, passage.uVoulu, dt / 1.5)
     passage.k = glisser(passage.k, passage.kVoulu, dt / 0.7)
-    const a = devantLui(mamieEntiere.b), b = devantLui(plume), u = lisse(passage.u)
+    const a = devantLui(mamieEntiere.b), b = devantLui(plume), u = lisseBrut(passage.u)
     don.position.copy(a).lerp(b, u)
     don.position.y += 0.1 * Math.sin(Math.PI * u)
     don.rotation.y = plume.racine.rotation.y
     don.updateMatrixWorld(true)
     for (const c of ['L', 'R'] as const) {
-      mainAuCote(mamieEntiere.b, c, don.position, 0.1, passage.k * lisse(Math.max(0, Math.min(1, 1 - (passage.u - 0.55) / 0.35))))
-      mainAuCote(plume, c, don.position, 0.1, passage.k * lisse(Math.max(0, Math.min(1, (passage.u - 0.25) / 0.4))))
+      mainAuCote(mamieEntiere.b, c, don.position, 0.1, passage.k * lisseBrut(Math.max(0, Math.min(1, 1 - (passage.u - 0.55) / 0.35))))
+      mainAuCote(plume, c, don.position, 0.1, passage.k * lisseBrut(Math.max(0, Math.min(1, (passage.u - 0.25) / 0.4))))
     }
   },
 })

@@ -17,9 +17,8 @@ import type { Personnage } from './personnage'
 import { RAYON, Vol, type Courant, type Evenement, type Grains, type Trajet } from './planer-vol'
 import type { Rendu } from './rendu'
 import { vivre, type Vivant } from './vie'
+import { hasardEn, lisse } from './courbes'
 
-const lisse = (k: number) => { const x = Math.min(1, Math.max(0, k)); return x * x * (3 - 2 * x) }
-const hasard = (i: number, k: number) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s) }
 
 // ─── Un courant d'air ────────────────────────────────────────────────────────────────────────────────
 /** Ce que porte un courant, et la teinte de ses rubans (assez franche pour se lire sur un nuage comme sur un pré). */
@@ -93,11 +92,11 @@ class Tourbillon {
     for (const r of this.rubans) { r.map.offset.x = -t * r.v; r.m.rotation.y = -t * 1.1; r.mat.opacity = this.dose * (0.82 + 0.18 * this.vif) }
     const m = new Matrix4(), q = new Quaternion(), p = new Vector3(), e = new Vector3(), axe = new Vector3(), G = GRAINS[this.c.grains]
     for (let i = 0; i < N; i++) {
-      const s = (hasard(i, 1) + t * (0.09 + 0.06 * hasard(i, 2))) % 1, a = hasard(i, 3) * 6.28 + t * (1.5 + hasard(i, 4)), r = RAYON * (0.35 + 0.8 * hasard(i, 5)) * (0.8 + 0.35 * s)
+      const s = (hasardEn(i, 1) + t * (0.09 + 0.06 * hasardEn(i, 2))) % 1, a = hasardEn(i, 3) * 6.28 + t * (1.5 + hasardEn(i, 4)), r = RAYON * (0.35 + 0.8 * hasardEn(i, 5)) * (0.8 + 0.35 * s)
       p.set(Math.cos(a) * r, s * this.h, Math.sin(a) * r)
-      q.setFromAxisAngle(axe.set(hasard(i, 6) - 0.5, hasard(i, 7) - 0.5, hasard(i, 8) - 0.5).normalize(), t * (2 + 3 * hasard(i, 9)) + i)
+      q.setFromAxisAngle(axe.set(hasardEn(i, 6) - 0.5, hasardEn(i, 7) - 0.5, hasardEn(i, 8) - 0.5).normalize(), t * (2 + 3 * hasardEn(i, 9)) + i)
       const pres = Math.min(1, Math.max(0, (Math.hypot(p.x + this.groupe.position.x - oeil.x, p.y + this.groupe.position.y - oeil.y, p.z + this.groupe.position.z - oeil.z) - 2.5) / 4))
-      const k = G.taille * (0.7 + 0.6 * hasard(i, 10)) * this.dose * pres * Math.min(1, 8 * s, 8 * (1 - s))
+      const k = G.taille * (0.7 + 0.6 * hasardEn(i, 10)) * this.dose * pres * Math.min(1, 8 * s, 8 * (1 - s))
       m.compose(p, q, e.set(k, k * G.long, k))
       this.grains.setMatrixAt(i, m)
     }

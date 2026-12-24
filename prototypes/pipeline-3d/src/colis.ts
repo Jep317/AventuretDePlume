@@ -7,6 +7,7 @@ import { plaque, poser } from './etiquette'
 import { jouerSon } from './farces'
 import type { ObjetLieu } from './navigation'
 import type { Vue } from './camera'
+import { lisse } from './courbes'
 
 // Repère de la poste : où il attend (à 14 cm de l'aile de Plume ; `A_COTE` : le gros colis de d9-3 est déjà par terre), où il va.
 const ICI = { x: 0.88, z: 0.36, lacet: -0.12 }, A_COTE = { x: 0.4, z: 0.48, lacet: -0.05 }, RANGE = { x: 1.2, z: -0.38, lacet: -0.3 }
@@ -15,7 +16,6 @@ const TAILLE = 1.35, HAUT = 0.2 * TAILLE
 const GROS = { x: 0.98, haut: 0.2 * 1.7 }
 export type GrosColis = 'par-terre' | 'range' | null
 const ETIQUETTE = { nom: 'mot', centre: [0, 0.1, 0.11] as [number, number, number], largeur: 0.26, hauteur: 0.13, normale: [0, 0, 1] as [number, number, number] }
-const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 
 interface Fait { id: string; mot: string }
 

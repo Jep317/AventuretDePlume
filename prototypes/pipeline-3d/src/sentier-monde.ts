@@ -21,6 +21,7 @@ import { SOMMET } from './riviere-relief'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import FICHIER from '../scene/sentier.decor.json'
 import LIEU from '../scene/sentier.lieu.json'
+import { hasardEn } from './courbes'
 
 const DECOR = lire(FICHIER)
 /** Jusqu'où l'on voit dans le brouillard (m) : le carrefour et le départ des chemins, pas ce qui vient après. */
@@ -47,7 +48,6 @@ interface MondeSentier {
   image(t: number, dt: number): void
 }
 
-const h2 = (i: number, k: number) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s) }
 /** Une nappe de brume : une tache blanche aux bords fondus. */
 function voile(): CanvasTexture {
   const c = document.createElement('canvas')
@@ -141,7 +141,7 @@ export async function monterSentier(R: Rendu, res: Ressources, png: (c: string) 
   }, hauteur))
   R.monde.add(touffes(T3(semer(650, -15, 19, -22, 27, (x, z) => libre(x, z, 0.05) && raide(x, z) < 1.4, 25), (i) => 0.6 + (i % 5) * 0.13), hauteur, [hexton('herbe', 1.5), hexton('herbe', 1.9), hexton('herbe', 1.2)]))
   // au loin (brouillard levé) : les bois de l'île, en bas
-  R.monde.add(bosquet(semer(700, -220, 105, -60, 210, (x, z) => { const y = hauteur(x, z); return y < -16 && y > ILE.mer + 3 && bois(...ILE.versIle(x, z)) > 0.25 + 0.7 * h2(x, z) }, 31).map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.2]), (x, z) => (x > -58 && x < 62 && z < 72 ? hMoyen(x, z) : hLarge(x, z)), hexton('sapin', 1.6)))
+  R.monde.add(bosquet(semer(700, -220, 105, -60, 210, (x, z) => { const y = hauteur(x, z); return y < -16 && y > ILE.mer + 3 && bois(...ILE.versIle(x, z)) > 0.25 + 0.7 * hasardEn(x, z) }, 31).map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.2]), (x, z) => (x > -58 && x < 62 && z < 72 ? hMoyen(x, z) : hLarge(x, z)), hexton('sapin', 1.6)))
   separerArbres(arbres)
 
   // ─── La Grande Lanterne, tout en haut (on ne la voit que brouillard levé) ───────────────────────
@@ -155,11 +155,11 @@ export async function monterSentier(R: Rendu, res: Ressources, png: (c: string) 
   const tache = voile(), nappes: { s: Sprite; x: number; z: number; v: number }[] = []
   for (const [x, z] of semer(30, -14, 18, -26, 26, (x, z) => sentier(x, z)[0] > 1.2 && !devant(x, z), 41)) {
     const s = new Sprite(new SpriteMaterial({ map: tache, transparent: true, depthWrite: false, opacity: 0, fog: false }))
-    const l = 5 + h2(x, z) * 4
+    const l = 5 + hasardEn(x, z) * 4
     s.scale.set(l, l * 0.3, 1)
-    s.position.set(x, hauteur(x, z) + 0.7 + h2(z, x) * 0.6, z)
+    s.position.set(x, hauteur(x, z) + 0.7 + hasardEn(z, x) * 0.6, z)
     R.monde.add(s)
-    nappes.push({ s, x, z, v: 0.5 + h2(x, 3) })
+    nappes.push({ s, x, z, v: 0.5 + hasardEn(x, 3) })
   }
 
   // Vus de dessus : les mêmes nappes, serrées, à plat autour de la montagne, sous les derniers lacets.
@@ -168,9 +168,9 @@ export async function monterSentier(R: Rendu, res: Ressources, png: (c: string) 
   R.monde.add(mousse)
   for (const [x, z] of semer(150, -60, 95, -75, 95, (x, z) => hauteur(x, z) < 15, 43)) {
     const s = new Sprite(new SpriteMaterial({ map: tache, transparent: true, depthWrite: false, opacity: 0.85, fog: false, color: '#FFFFFF' }))
-    const l = 22 + h2(x, z) * 16
+    const l = 22 + hasardEn(x, z) * 16
     s.scale.set(l, l * 0.32, 1)
-    s.position.set(x, 13 + h2(z, x) * 3, z)
+    s.position.set(x, 13 + hasardEn(z, x) * 3, z)
     mousse.add(s)
   }
 

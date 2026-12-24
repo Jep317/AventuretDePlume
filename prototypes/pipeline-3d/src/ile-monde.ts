@@ -20,6 +20,7 @@ import { PONT } from './sentier-place'
 import { auPort, bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, ruisseau, RUISSEAU_JARDIN, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
 import { largeurEau } from './ruisseau'
 import { RAPIDES } from './riviere-relief'
+import { hasardEn } from './courbes'
 
 export const ECHELLE = 0.2
 type T3 = [number, number, number]
@@ -377,16 +378,15 @@ export function monterMer(): { groupe: Group; image(t: number, avance?: number):
   const cretes = new InstancedMesh(new CircleGeometry(1, 6).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: '#A9D6E8', roughness: 0.8, transparent: true, opacity: 0.5, depthWrite: false }), N)
   cretes.frustumCulled = false
   const m = new Matrix4(), q = new Quaternion(), ou = new Vector3(), k = new Vector3()
-  const hasard = (i: number, g: number) => { const v = Math.sin(i * 127.1 + g * 311.7) * 43758.5453; return v - Math.floor(v) }
   groupe.add(cretes)
   return {
     groupe,
     image(t: number, avance = 0) {
       for (let i = 0; i < N; i++) {
-        const z = -((((hasard(i, 1) * PROFOND - avance) % PROFOND) + PROFOND) % PROFOND) + 20
-        const vie = Math.sin(t * (0.5 + 0.4 * hasard(i, 2)) + hasard(i, 3) * 6.28), g = Math.max(0, 0.45 + 0.55 * vie)
-        ou.set((hasard(i, 4) - 0.5) * 110, 0.012, z)
-        k.set((0.35 + 0.5 * hasard(i, 5)) * g, 1, (0.07 + 0.07 * hasard(i, 6)) * g)
+        const z = -((((hasardEn(i, 1) * PROFOND - avance) % PROFOND) + PROFOND) % PROFOND) + 20
+        const vie = Math.sin(t * (0.5 + 0.4 * hasardEn(i, 2)) + hasardEn(i, 3) * 6.28), g = Math.max(0, 0.45 + 0.55 * vie)
+        ou.set((hasardEn(i, 4) - 0.5) * 110, 0.012, z)
+        k.set((0.35 + 0.5 * hasardEn(i, 5)) * g, 1, (0.07 + 0.07 * hasardEn(i, 6)) * g)
         cretes.setMatrixAt(i, m.compose(ou, q, k))
       }
       cretes.instanceMatrix.needsUpdate = true

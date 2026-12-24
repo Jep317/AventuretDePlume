@@ -19,6 +19,7 @@ import { ABREUVOIR, CHEMIN, depuisIle, FIL_BAS, FIL_HAUT, GUE, MER_Y, RETENUE, R
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import FICHIER from '../scene/alpage.decor.json'
+import { hasardEn } from './courbes'
 
 export const DECOR = lire(FICHIER)
 export const ETATS = ['matin-protege', 'matin-abime'] as const
@@ -34,7 +35,6 @@ interface MondeAlpage {
   image(t: number, dt: number): void
 }
 
-const h2 = (i: number, k: number) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s) }
 
 /** Monte l'alpage. `personnages` : ceux que la page ajoute à Plume. */
 export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) => string, personnages: unknown[] = []): Promise<MondeAlpage> {
@@ -160,7 +160,7 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
   planter(M('modele.arbre').racine, semer(14, -32, 30, 0, 34, (x, z) => libre(x, z, 1.2) && murmures(x, z), 6), 0.8, 1.1)
   planter(M('modele.bouleau').racine, semer(6, -16, 18, -2, 16, (x, z) => libre(x, z, 1.0) && !devant(x, z) && Math.hypot(x, z) > 7 && !(x > 4 && z < 2), 32), 0.9, 1.2)
   // au loin, les bois de l'île, là où elle les a (`bois`, ile-relief.ts) ; quelques sapins dans les prés
-  const foret = semer(1500, -230, 100, -170, 120, (x, z) => { const y = hauteur(x, z); return y > MER_Y + 3 && y < 14 && Math.hypot(x, z) > 40 && raide(x, z) < 1 && bois(...versIle(x, z)) > 0.25 + 0.7 * h2(x, z) }, 13)
+  const foret = semer(1500, -230, 100, -170, 120, (x, z) => { const y = hauteur(x, z); return y > MER_Y + 3 && y < 14 && Math.hypot(x, z) > 40 && raide(x, z) < 1 && bois(...versIle(x, z)) > 0.25 + 0.7 * hasardEn(x, z) }, 13)
   groupe.add(bosquet(foret.map(([x, z], i) => [x, z, 1.5 + (i % 7) * 0.2]), dessine, hexton('sapin', 1.6)))
   // au plus près de la ferme : des buissons, des fougères au pied des murs, des fleurs, une souche
   planter(M('modele.buisson').racine, [[-9.4, -2.6], [-9.0, 0.4], [0.2, -5.6], [-0.4, 3.2], [10.6, -1.1]], 0.7, 1.0)
@@ -214,9 +214,9 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
     const y = dessine(x, z) + dy + e * 0.4
     c.position.set(x, y, z)
     c.scale.set(e * 1.3, e * 0.8, e)
-    c.rotation.y = h2(x, z) * 0.6 - 0.3
+    c.rotation.y = hasardEn(x, z) * 0.6 - 0.3
     groupe.add(c)
-    nuages.push({ o: c, x, z, v: 0.15 + h2(z, x) * 0.2 })
+    nuages.push({ o: c, x, z, v: 0.15 + hasardEn(z, x) * 0.2 })
   }
   // le brouillard léger où entre le sentier (une nappe blanche, douce, au ras des derniers lacets)
   const voile = (() => {

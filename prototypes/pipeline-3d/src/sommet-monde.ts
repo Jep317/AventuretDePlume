@@ -23,6 +23,7 @@ import { PLATEAU } from './sommet-place'
 import { auBord, BORD, hauteur, ILE, LANTERNE, LARGEUR_MARCHES, MARCHES, PAS, PALIER, pres, teinte, trouDansLIle } from './sommet-relief'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import FICHIER from '../scene/sommet.decor.json'
+import { hasardEn } from './courbes'
 
 export const DECOR = lire(FICHIER)
 /** Un endroit où accrocher une décoration : le meuble qui la porte, l'accroche, et où elle est dans le monde. */
@@ -44,7 +45,6 @@ export interface MondeSommet {
   image(t: number, dt: number): void
 }
 
-const h2 = (i: number, k: number) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s) }
 const Y = new Vector3(0, 1, 0)
 
 /** Le sol du sommet, les marches de la butte comprises. */
@@ -87,9 +87,9 @@ export async function monterSommet(R: Rendu, res: Ressources, png: (c: string) =
   MARCHES.forEach(([nez, h], i) => {
     // trois dalles par marche, un peu inégales : la dernière va jusqu'au socle de la Lanterne
     for (let k = 0; k < 3; k++) {
-      const l = LARGEUR_MARCHES / 3, m = new Mesh(new BoxGeometry(l - 0.03, 0.24, i === MARCHES.length - 1 ? 0.75 : 0.42), new MeshStandardMaterial({ color: ton('pierre', 2.1 + 0.4 * h2(i, k)), flatShading: true, roughness: 0.9 }))
-      m.position.set(LANTERNE.x + (k - 1) * l, h - 0.12 + 0.012 * h2(k, i), nez - (i === MARCHES.length - 1 ? 0.375 : 0.21) + 0.05 * h2(i + 5, k))
-      m.rotation.y = (h2(i, k + 9) - 0.5) * 0.05
+      const l = LARGEUR_MARCHES / 3, m = new Mesh(new BoxGeometry(l - 0.03, 0.24, i === MARCHES.length - 1 ? 0.75 : 0.42), new MeshStandardMaterial({ color: ton('pierre', 2.1 + 0.4 * hasardEn(i, k)), flatShading: true, roughness: 0.9 }))
+      m.position.set(LANTERNE.x + (k - 1) * l, h - 0.12 + 0.012 * hasardEn(k, i), nez - (i === MARCHES.length - 1 ? 0.375 : 0.21) + 0.05 * hasardEn(i + 5, k))
+      m.rotation.y = (hasardEn(i, k + 9) - 0.5) * 0.05
       m.castShadow = m.receiveShadow = true
       groupe.add(m)
     }
@@ -129,12 +129,12 @@ export async function monterSommet(R: Rendu, res: Ressources, png: (c: string) =
   // ─── La mer de nuages : serrée au nord et au large, trouée au-dessus du village ───────────────────────────
   const puffs: { x: number; y: number; z: number; r: number; ry: number; n: number }[] = []
   for (let n = 0, essai = 0; n < 78 && essai < 4000; essai++) {
-    const a = h2(essai, 1) * Math.PI * 2, d = 34 + 520 * h2(essai, 2) ** 1.7, x = Math.sin(a) * d, z = Math.cos(a) * d
+    const a = hasardEn(essai, 1) * Math.PI * 2, d = 34 + 520 * hasardEn(essai, 2) ** 1.7, x = Math.sin(a) * d, z = Math.cos(a) * d
     const [X, Z] = ILE.versIle(x, z)
     if (X > -110 && X < 100 && Z > -100 && Z < 90) continue                         // le village, le moulin et la forêt se voient
-    const y = -27 - 7 * h2(essai, 4) - 9 * Math.min(1, d / 300), e = 6 + 9 * h2(essai, 5) + d * 0.035
+    const y = -27 - 7 * hasardEn(essai, 4) - 9 * Math.min(1, d / 300), e = 6 + 9 * hasardEn(essai, 5) + d * 0.035
     if (hauteurIle(X, Z) - PLATEAU.y > y - 2) continue                                    // pas dans la montagne
-    for (let k = 0, m = 4 + Math.floor(h2(essai, 6) * 3); k < m; k++) puffs.push({ x: x + (h2(essai, 10 + k) - 0.5) * e * 2.6, y: y + (h2(essai, 20 + k) - 0.6) * e * 0.18, z: z + (h2(essai, 30 + k) - 0.5) * e * 1.5, r: e * (0.55 + 0.5 * h2(essai, 40 + k)), ry: 0.36 + 0.14 * h2(essai, 50 + k), n })
+    for (let k = 0, m = 4 + Math.floor(hasardEn(essai, 6) * 3); k < m; k++) puffs.push({ x: x + (hasardEn(essai, 10 + k) - 0.5) * e * 2.6, y: y + (hasardEn(essai, 20 + k) - 0.6) * e * 0.18, z: z + (hasardEn(essai, 30 + k) - 0.5) * e * 1.5, r: e * (0.55 + 0.5 * hasardEn(essai, 40 + k)), ry: 0.36 + 0.14 * hasardEn(essai, 50 + k), n })
     n++
   }
   const blanc = new MeshStandardMaterial({ color: hexton('neige', 3), emissive: '#FFFFFF', emissiveIntensity: 0.28, roughness: 1, flatShading: true })

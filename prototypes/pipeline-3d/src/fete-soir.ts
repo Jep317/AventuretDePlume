@@ -35,6 +35,7 @@ import type { FeteAuSommet } from './sommet-fete'
 import type { MondeSommet } from './sommet-monde'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { C_EST_L_HEURE, FAIRE_LA_PHOTO, NOMS_DES_CADRES, NOMS_DES_LUMIERES, PAS_ENCORE } from './fete-sommet.textes'
+import { lisseBrut } from './courbes'
 
 export interface Convive extends Membre { qui: string; lacet: number }
 type Scene = () => Promise<void> | void
@@ -71,7 +72,6 @@ export interface PageDuSommet {
 const GEMMES_DE_LA_FETE = 100, COFFRE_RECU = 'fin:fete'
 /** Ceux qui lèvent leur verre ; les autres dansent. */
 const TRINQUENT = ['capitaine', 'hector', 'gisele', 'anatole', 'ondine']
-const lisse = (u: number) => u * u * (3 - 2 * u)
 
 export async function monterLaSoiree(p: PageDuSommet) {
   const { R, L, W, D, F, foule, plume, vues } = p
@@ -242,7 +242,7 @@ export async function monterLaSoiree(p: PageDuSommet) {
       tenir = new Maintenir(L.canvas, {
         duree: 4 / VITE, retour: 6,
         touche(x, y) { const r = L.canvas.getBoundingClientRect(), m = milieu(); return Math.hypot(x + r.left - m.x, y + r.top - m.y) < Math.max(110, innerHeight * 0.3) },
-        avance: (k) => { tremble = 0.12 + 0.88 * lisse(k) },
+        avance: (k) => { tremble = 0.12 + 0.88 * lisseBrut(k) },
         aide: { ou: milieu, dire: () => {} },
         fini: ok,
       })
@@ -564,14 +564,14 @@ export async function monterLaSoiree(p: PageDuSommet) {
       etoile.scale.setScalar(Math.min(1.6, brille) * (0.95 + 0.12 * Math.min(4, rates)) * (1 + 0.28 * Math.sin(t * 3.1) + 0.1 * Math.sin(t * 7.7)))
       for (const v of vols) {
         v.t = Math.min(1, v.t + dt / 1.3)
-        const u = lisse(v.t)
+        const u = lisseBrut(v.t)
         v.o.position.lerpVectors(v.de, v.a, u).y += 0.9 * Math.sin(Math.PI * u)
         v.o.scale.setScalar(0.5 + (GROSSEUR - 0.5) * u)
         if (v.t >= 1) v.tenir()
       }
       vols = vols.filter((v) => v.t < 1)
       if (tremble > 0) rallumer(tremble >= 1 ? 1 : tremble * (1 + 0.18 * Math.sin(t * 9) * (1 - tremble)))
-      if (grossir) { grossir.t = Math.min(1, grossir.t + dt / 0.9); const u = lisse(grossir.t); grossir.o.position.x *= 1 - u; grossir.o.scale.setScalar(2.25 + 2.1 * u) }
+      if (grossir) { grossir.t = Math.min(1, grossir.t + dt / 0.9); const u = lisseBrut(grossir.t); grossir.o.position.x *= 1 - u; grossir.o.scale.setScalar(2.25 + 2.1 * u) }
       if (enFete && F.musique.flute === 'estrade' && F.musique.chanson) {
         const avant = Math.floor(vers / 4.5)
         vers += dt

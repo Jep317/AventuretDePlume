@@ -29,6 +29,8 @@
 //   - jamais sur un personnage de l'histoire ni un objet utile (UTILES) ; on AJOUTE des objets au décor, on n'en déplace pas.
 import { AdditiveBlending, Box3, CanvasTexture, Matrix4, Sprite, SpriteMaterial, Mesh, MeshBasicMaterial, Quaternion, Ray, RingGeometry, SphereGeometry, Vector3, type Camera, type MeshStandardMaterial, type Object3D, type Raycaster } from 'three'
 import type { Objet } from './tableau'
+import { lisse } from './courbes'
+export { lisse } from './courbes'
 
 /** L'écart minimal entre une farce et une cible utile (m) : sinon la farce « vole » le toucher (piège du grenier, 21/12). */
 export const ECART_UTILE = 0.3
@@ -138,7 +140,6 @@ export function jouerSon(s: Son): void {
 }
 
 // ─── Les animations ─────────────────────────────────────────────────────────────────────────────────────────────
-export const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 export const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 1)
 export const q = (axe: Vector3, a: number) => new Quaternion().setFromAxisAngle(axe, a)
 

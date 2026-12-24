@@ -15,6 +15,7 @@ import { aPied, Marche } from './marche'
 import { NATUREL, type Personnage } from './personnage'
 import { solidesSous } from './solides'
 import { tourner, VIF, type FormeSaut, type ImageSaut, type Vivant } from './vie'
+import { lisse } from './courbes'
 
 /** Ce qu'une page fait avancer : des petits sauts ou une envolée. `temps` : le temps du trajet (un coup d'ailes le presse). */
 export interface Trajet {
@@ -33,7 +34,6 @@ const FORMES: Record<Maniere, Forme> = {
   vrille: { vitesse: 2.4, haut: 0.65, elan: 0.28, recue: 0.24, accroupi: 0.55, pente: 0.35 },
 }
 
-const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 
 // ─── Le coup d'ailes : toucher l'image pendant un vol ───
 const enVol = new Set<Envolee>()
