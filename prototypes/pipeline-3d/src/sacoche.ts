@@ -7,6 +7,10 @@
 // bulle s'écartent d'elle, quels que soient le nombre et la longueur des lettres.
 import './sacoche.css'
 
+/** Ce qui n'est pas une lettre : son image dans un rond, son nom dessous ; jamais une enveloppe (Jérémie, 24/12 : la
+ *  pomme de Lucie, sur un papier crème, passait pour une lettre). */
+const OBJETS: Record<string, { image: string; nom: string }> = { pomme: { image: '🍎', nom: 'la pomme' } }
+
 const suivies = new WeakSet<HTMLElement>()
 function suivre(el: HTMLElement): void {
   if (suivies.has(el)) return
@@ -23,6 +27,13 @@ export function remplirSacoche(el: HTMLElement, lettres: string[], choisie: stri
     const b = document.createElement('button')
     b.className = 'enveloppe' + (l === choisie ? ' choisie' : '')
     b.dataset.lettre = l
+    const objet = OBJETS[l]
+    if (objet) {
+      b.classList.add('objet')
+      b.innerHTML = `<span class="image">${objet.image}</span><small class="nom">${objet.nom}</small>`
+      b.onclick = () => choisir(l)
+      return b
+    }
     const t = ecrit(l), ou = t && adresse?.(l)
     b.innerHTML = t ? `<span class="attachee">${t.replace(/</g, '&lt;')}</span>` : '<span>✉️</span>'
     // Une lettre qui descend (p, g) ou un accent sur une capitale : plus de place, pour ne pas toucher l'adresse.

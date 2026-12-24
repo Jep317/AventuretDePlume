@@ -36,6 +36,10 @@ export interface Chose {
   place?: Place
   /** Par où l'on y va depuis l'attente, quand tout droit on traverserait quelque chose (un enclos) ; on en revient de même. */
   par?: [number, number][]
+  /** Son rond doré, comme un chemin (seulement pour guider, jamais sur une réponse à trouver). */
+  repere?: boolean
+  /** Au-dessus d'elle, la flèche vers le bas. */
+  dessus?: boolean
 }
 
 export interface OptionsLieu {
@@ -162,7 +166,7 @@ export class LieuPilote {
       const s = this.o.lieu.touchables.find((t) => t.vers === id)
       if (s) return [s]
       const c = this.o.choses[id]
-      return c ? [{ vers: id, objets: c.objets, zones: c.zones }] : []
+      return c ? [{ vers: id, objets: c.objets, zones: c.zones, repere: c.repere, dessus: c.dessus }] : []
     })
   }
   /** L'enfant touche l'un des `ids` ouverts ; Plume y va, sauf si `aller` dit non (la place de la chose, ou le chemin de la sortie), puis rend l'id. */

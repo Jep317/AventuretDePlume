@@ -57,6 +57,7 @@ import { respirer } from './proposer'
 import { Cadres, quand, type Scene } from './pilote'
 import { DELAIS, relancer } from './relance'
 import { direSurvol, relier } from './liens-boutons'
+import { D_OU_VIENT_LA_POMME, OU_LA_POSER } from './pomme.textes'
 import { DEJA_DONNEE, PLUS_HAUT } from './poteau.textes'
 import { octets } from './rendu'
 import { remplirSacoche } from './sacoche'
@@ -195,6 +196,7 @@ async function dire(qui: string, texte: string, consigne = false): Promise<void>
   $('#qui').textContent = nomDe(qui) + ' : '
   $('#dit').textContent = texte
   noter(`${nomDe(qui)} : ${texte}`)
+  if (consigne && !DE_LA_POMME({ qui, texte })) butAvantLaPomme = { qui, texte }
   if (voix.saute(qui, texte, consigne)) { $('#bulle').hidden = true; return }      // l'enfant est passé à la suite
   scene?.parle?.(qui)
   await voix.dire(qui, texte, { consigne })
@@ -282,12 +284,30 @@ function sacoche(montrer = true): void {
   if (!montrer) { $('#sacoche').hidden = true; return }
   const ici = Object.keys(POUR).filter((o) => etat.sacoche.includes(o) && propose(POUR[o]))
   if (choisie && !ici.includes(choisie)) choisie = null
-  remplirSacoche($('#sacoche'), ici, choisie, (o) => (o === 'pomme' ? '🍎' : texteDe('poteau-de-l-est', o)), (o) => {
+  remplirSacoche($('#sacoche'), ici, choisie, (o) => texteDe('poteau-de-l-est', o), (o) => {
     choisie = choisie === o ? null : o
+    if (choisie === 'pomme') pommeADire = true
     noter(choisie ? `dans la sacoche : ${choisie}` : 'rangé dans la sacoche')
     sacoche()
     relancerToucher?.()
   })
+}
+
+/** La pomme de Lucie vient d'être choisie : Plume dit d'où elle vient (une fois), puis où la poser, pendant que l'image
+ *  montre Chevrette et la pierre plate (Jérémie, 24/12). La pomme donnée, le but d'avant est redit. */
+let pommeADire = false, origineDite = false
+let butAvantLaPomme: Voix['consigne'] = null
+const DE_LA_POMME = (c: Voix['consigne']) => !!c && /pomme/.test(c.texte)
+async function direLaPomme(): Promise<void> {
+  pommeADire = false
+  if (!origineDite && !joue('la-pomme-de-lucie')) {
+    origineDite = true
+    // Deux répliques libres, l'une après l'autre : dans une seule, la seconde attendrait la fin d'elle-même (Voix.place).
+    const origine = dire(D_OU_VIENT_LA_POMME.qui, D_OU_VIENT_LA_POMME.texte)
+    voix.libre(origine)
+    await origine
+  }
+  if (choisie === 'pomme' && attente === 'toucher') voix.libre(dire(OU_LA_POSER.qui, OU_LA_POSER.texte, true))
 }
 
 // ─── Le moteur pas à pas ─────────────────────────────────────────────────────────────────────────────
@@ -405,6 +425,10 @@ function ouverts(): { ids: string[]; moments: Record<string, string> } {
     const d = DONNER[a.moment]
     if (d && choisie === d[0]) moments[d[1]] = a.moment
   }
+  // La pomme encore dans la sacoche : toucher Chevrette, c'est comme toucher la pomme.
+  if (choisie !== 'pomme' && etat.sacoche.includes('pomme') && propose('la-pomme-de-chevrette')) moments.chevrette = 'la-pomme-de-chevrette'
+  // La pomme en main : l'image ne montre plus que la pierre où la poser (la ranger, dans la sacoche, rouvre le reste).
+  if (moments['pierre-plate']) return { ids: ['pierre-plate'], moments }
   const ids = [...allers(), ...Object.keys(moments), ...annexesIci(ouEnEstOn()).map((j) => `annexe:${j}`)]
   if (etat.lieu === 'montagne.observatoire' && !soirVenu() && actions().some((a) => a.type === 'attendre')) ids.push('attendre:soir')
   return { ids, moments }
@@ -514,10 +538,14 @@ async function journee(): Promise<void> {
     if (!etat.enCours) await remarquerIci(ouEnEstOn(), direAnnexe)
     sacoche()
     const { ids, moments } = ouverts()
-    const t = await attendreToucher(ids)
+    const aDire = pommeADire && choisie === 'pomme'
+    const touche = attendreToucher(ids)
+    if (aDire) void direLaPomme()
+    const t = await touche
     if (t === null) continue
     noter(`touché : ${t}`)
     souffle()
+    if (t === 'chevrette') { choisie = 'pomme'; pommeADire = true; continue }
     sacoche(false)
     if (t.startsWith('annexe:')) { await jouerAnnexe(t.slice(7)); if (PASSAGES_FORET.includes(t.slice(7))) await redire(); continue }
     if (['montagne.alpage', 'montagne.observatoire'].includes(t) && propose(crete())) { await parLaCrete(); continue }
@@ -535,6 +563,7 @@ async function journee(): Promise<void> {
       await apres(avant)
     }
     await derouler()
+    if (t === 'pierre-plate' && etat.lieu === 'montagne.alpage' && DE_LA_POMME(voix.consigne)) { voix.consigne = butAvantLaPomme; await redire() }
   }
 }
 /** Le soir, à la poste : l'enfant met au tableau ce que Plume rapporte (le moteur juge la case ; une autre que la bonne :
