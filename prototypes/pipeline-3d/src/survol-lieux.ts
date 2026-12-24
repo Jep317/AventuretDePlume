@@ -4,6 +4,7 @@
 // seulement le passage du repère d'un lieu à celui de l'île, et D'OÙ il vient (`sur`) : c'est ce qui dit si l'on peut y croire.
 // Lu aussi par outils/miniatures.ts (dans Node) : pas de three ici.
 import { ALPAGE } from './alpage-place'
+import { SENTIER } from './sentier-place'
 import { PLATEAU } from './sommet-place'
 
 export type P2 = [number, number]
@@ -58,6 +59,7 @@ export const DECORS: DecorPose[] = [
   { id: 'murmures', nom: 'Forêt des Murmures', fichiers: ['murmures.decor'], en: [50, -22], lacet: -0.2, sur: 'cale', pourquoi: 'la cabane et les lacets du plan', etat: 'habitee' },
   { id: 'observatoire', nom: 'Observatoire', fichiers: ['observatoire.decor'], en: [22, -46], lacet: S, sur: 'exact', pourquoi: "src/observatoire-relief.ts : posé où la halte le voit" },
   { id: 'alpage', nom: 'Alpage de Gisèle', fichiers: ['alpage.decor'], en: ALPAGE.en, lacet: ALPAGE.lacet, sur: 'exact', pourquoi: "src/alpage-relief.ts : son lointain est le relief de l'île, vu de cette place", etat: 'matin-protege' },
+  { id: 'sentier', nom: 'Sentier du sommet', fichiers: ['sentier.decor'], en: SENTIER.en, lacet: SENTIER.lacet, sur: 'exact', pourquoi: "src/sentier-place.ts : la montée est taillée dans le relief de l'île" },
   { id: 'sommet', nom: 'Sommet de la fête', fichiers: ['sommet.decor'], en: PLATEAU.en, lacet: PLATEAU.lacet, sur: 'exact', pourquoi: "src/sommet-relief.ts : son lointain est le relief de l'île, vu de cette place" },
 ]
 export const parId = (id: string): DecorPose => DECORS.find((d) => d.id === id)!

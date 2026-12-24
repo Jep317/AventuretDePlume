@@ -8,7 +8,7 @@
 import { SOMMET } from './riviere-relief'
 import { TRACE } from './ruisseau'
 import { ALPAGE } from './alpage-place'
-import { ARRIVEE } from './sommet-place'
+import { MONTEE, SOURCE } from './sentier-place'
 
 export type P2 = [number, number]
 export const PONT_Y = 5
@@ -64,8 +64,8 @@ export const CHEMINS: Record<string, P2[]> = {
   jardin: [[-22.6, 20.6], [-19.5, 21.4], [-16, 21.4], [-11.3, 21.2]],
   // de la halte à la terrasse (scene/halte.lieu.json, puis CHEMIN d'observatoire-relief.ts)
   observatoire: [[30.3, 0.8], [30.7, -1.8], [31.1, -3.6], [30.7, -5.2], [30.5, -7.17], [30.2, -9.2], [29.2, -11.6], [27.8, -14.4], [27.4, -18], [26.4, -22], [26.6, -25.6], [25, -28.6], [25.2, -31.6], [23.9, -34.4], [25, -37], [23.8, -39.4], [23.4, -41.4]],
-  // le sentier de l'alpage (SENTIER, alpage-relief.ts), puis les derniers lacets jusqu'au plateau de la Lanterne (sommet-place.ts)
-  sommet: [[80, -49], [82.2, -51.5], [81.6, -55.8], [79, -61], [75.7, -66.9], [72, -73.8], [68.1, -81.1], [65.2, -84.6], [58, -88], [61, -96], [52.5, -101.5], [57.5, -108], ARRIVEE, [48.6, -116.6]],
+  // le sentier de l'alpage (SENTIER, alpage-relief.ts), puis la montée de la fête (sentier-place.ts), jusqu'au plateau de la Lanterne (sommet-place.ts)
+  sommet: [[80, -49], [82.2, -51.5], [81.6, -55.8], [79, -61], [75.7, -66.9], [72, -73.8], ...MONTEE.map(([x, z]): P2 => [x, z]), [48.6, -116.6]],
 }
 /** Les petits sentiers, plus étroits que les chemins : leur demi-largeur (m). */
 export const SENTIERS: Record<string, number> = { saules: 0.6, grottes: 0.6, hutte: 0.6, berge: 0.6, debarcadere: 0.65, observatoire: 0.65, jardin: 0.42 }
@@ -81,8 +81,8 @@ export const PAVES_CHEMINS = new Set(['port', 'rue'])
 export const RUISSEAUX: Record<string, P2[]> = {
   jardin: TRACE.map(([x, z]): P2 => [x, z]),
   foret: [[67.8, -52.4], [66.2, -48.9], [64.8, -43.5], [63.4, -37.7], [61.8, -31.9], [60.4, -26.0], [58.8, -20.2], [57.0, -14.5], [47.5, -11.5], [44, -9.6], [39, -8.6], [34, -7.4], [28, -7.0], [22, -6.4], [17.5, -4.8], [16, -2.4], [16, -0.45], [15.8, 1.6], [14, 4.4], [10.5, 7.5], [6, 10.5], [3.2, 13]],
-  // celui de l'alpage (RUISSEAU_HAUT, RUISSEAU_BAS, alpage-relief.ts) : du flanc de la montagne à la mer, à l'est
-  alpage: [[68.9, -98.3], [68.1, -91.9], [72.7, -87.9], [71.8, -81.5], [76.4, -78.1], [77.7, -73.7], [76.7, -69.4], [79.5, -66.2], [82.5, -64], [82, -60.7], [82.4, -58.3], [84.3, -55.3], [85.3, -52], [87, -48.8], [90.2, -46.5], [94.7, -43], [101.6, -37.9], [111.1, -29.5], [119, -25.5], [128, -26], [136, -23.5], [148, -21]],
+  // celui de l'alpage (RUISSEAU_HAUT, RUISSEAU_BAS, alpage-relief.ts) : du flanc de la montagne à la mer, à l'est ; plus haut, le torrent du sentier du sommet (sentier-place.ts)
+  alpage: [...SOURCE, [68.1, -91.9], [72.7, -87.9], [71.8, -81.5], [76.4, -78.1], [77.7, -73.7], [76.7, -69.4], [79.5, -66.2], [82.5, -64], [82, -60.7], [82.4, -58.3], [84.3, -55.3], [85.3, -52], [87, -48.8], [90.2, -46.5], [94.7, -43], [101.6, -37.9], [111.1, -29.5], [119, -25.5], [128, -26], [136, -23.5], [148, -21]],
 }
 /** Les sols pavés : la place, la place de la gare, le port ; [x, z, rayon]. */
 export const PAVES: [number, number, number][] = [[-42.5, 33, 6], [-39.5, 9.6, 5], [-101, 7.5, 4]]
@@ -128,6 +128,7 @@ export const LIEUX: Record<string, Lieu> = {
   foret: { nom: 'Forêt des Murmures, cabane', en: [46.3, -26.7], genre: 'jeu', nomEn: [140, 14] },
   observatoire: { nom: 'Observatoire', en: [22, -46], genre: 'jeu', nomEn: [84, -30] },
   alpage: { nom: 'Alpage de Gisèle', en: [80, -49], genre: 'jeu', nomEn: [96, -34] },
+  sentier: { nom: 'Sentier du sommet', en: [62, -100.5], genre: 'jeu', nomEn: [118, -14] },
   lanterne: { nom: 'Sommet, Grande Lanterne', en: [SOMMET.x, SOMMET.z], genre: 'jeu', nomEn: [126, 4] },
 }
 

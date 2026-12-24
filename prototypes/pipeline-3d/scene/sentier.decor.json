@@ -1,0 +1,95 @@
+{
+ "lieu": "montagne.sentier",
+ "note": "Le sentier du sommet (lot FD2, la montée de la fête), décor seul. Repère : src/sentier-place.ts (posé sur l'île, non tourné : -z est le nord ; y = 0 à 56 m au-dessus de la mer). Trois carrefours, dans l'ordre du mot de Mamie : le gros rocher, le pont de pierre, la cloche ; à chacun un panneau à trois planches vierges (gauche, milieu, droite), une par chemin. « terrain » : posé sur le relief (src/sentier-relief.ts) ; le pont est posé par la page sur son passage. « modele.* » : ce que la page répète.",
+ "decor": [
+  {
+   "id": "rocher",
+   "objet": "sentier_rocher",
+   "en": [
+    1.9,
+    7.9
+   ],
+   "lacet": 0.1,
+   "terrain": true,
+   "y": -0.15,
+   "echelle": 1
+  },
+  {
+   "id": "panneau.rocher",
+   "objet": "sentier_panneau",
+   "en": [
+    -3.35,
+    9.0
+   ],
+   "lacet": 0.2,
+   "terrain": true
+  },
+  {
+   "id": "panneau.pont",
+   "objet": "sentier_panneau",
+   "en": [
+    0.15,
+    -0.55
+   ],
+   "lacet": -0.6,
+   "terrain": true
+  },
+  {
+   "id": "panneau.cloche",
+   "objet": "sentier_panneau",
+   "en": [
+    1.2,
+    -12.1
+   ],
+   "lacet": 1.35,
+   "terrain": true
+  },
+  {
+   "id": "pont",
+   "objet": "sentier_pont",
+   "en": [
+    4.75,
+    5.0
+   ],
+   "lacet": 0
+  },
+  {
+   "id": "portique",
+   "objet": "sentier_portique",
+   "en": [
+    -1.36,
+    -19.74
+   ],
+   "lacet": 0.28,
+   "terrain": true
+  },
+  {
+   "id": "cloche",
+   "objet": "grottes_cloche_bronze",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "portique",
+   "accroche": "cloche"
+  },
+  {
+   "id": "lanterne",
+   "objet": "halte_lanterne",
+   "en": [
+    -19,
+    -13
+   ],
+   "lacet": 0
+  },
+  {
+   "id": "modele.sapin",
+   "objet": "arbre_sapin",
+   "en": [
+    0,
+    0
+   ],
+   "lacet": 0
+  }
+ ]
+}

@@ -5006,3 +5006,25 @@ Les gardiens (noms PROPOSÉS) ne sont écrits qu'à un endroit : `src/adventure/
 - *Propre au lieu* : les marches, la mer de nuages (trouée au-dessus du village), les fenêtres. *Ce qui a coûté* : la vue. Depuis
   la cour, le bord cache l'île ; il faut une vue à part au bord sud (« L'île en bas »).
 - *Mesures* : 3,4 Mo (1,6 gzip). *Reste* : le sentier (`montagne.sentier`, lot FD2), un vrai téléphone.
+
+## Le sentier du sommet (24/12, lot FD2 de la fête)
+
+`PAGE=sentier npx vite build` ; robot : `node outils/jouer-sentier.cjs [--taille 915x412] [--vues rocher:1,pont:0.5]` (vue :
+brouillard). Lieu `montagne.sentier`, décor seul : `src/sentier-monde.ts` (`monterSentier`), `src/sentier-relief.ts`,
+`src/sentier-place.ts` (la montée, sur l'île), objets `sentier_*`, places et caméras dans `scene/sentier.lieu.json`.
+
+- **Pour la page de la montée (lot JF2)** : `mots(carrefour, { gauche, milieu, droite })` écrit les trois planches à la même
+  taille (null : vierges), `perchoir(carrefour)` dit où se pose Chevrette, `ciel.brouiller(k, duree)`, `sonner()`, `sol(x, z)`
+  (le pont compris). Dans le lieu, `bon` est la planche du chemin des gardiens : elle est FIXE (sapins à gauche, pont à droite,
+  cloche tout droit), parce que le décor montre ensuite les sapins, le pont, la cloche. L'alpage n'a pas encore de sortie vers ici.
+- **Un chemin décrit une fois** : `MONTEE` (x, z, hauteur) sert au relief du décor, au plan de l'île et à la carte. Un essai
+  vérifie que le pont est là où le sentier croise le torrent et que les carrefours du lieu sont ceux du plan.
+- **Le décor peut donner la réponse** : du premier carrefour on voyait les sapins, du deuxième le pont, du troisième la cloche. Le
+  brouillard ne suffit pas (il se lève) : la caméra tourne le dos à ce qu'il faut lire, le gros rocher cache le pont, et aucun
+  sapin n'est planté à moins de 14,5 m de la caméra du premier carrefour. À regarder brouillard LEVÉ (`rocher:0`).
+- **Des lacets serrés sur une montagne raide** : une pente prise au plus proche du chemin fait des murs entre deux lacets ; c'est
+  bien ici (un ravin), à condition de ne pas peindre la terre battue sur le mur et d'enfoncer les arbres selon la pente.
+- *Réutilisé* : `surIle` (l'alpage s'en sert maintenant aussi), `_pont_voute.py`, la cloche des grottes, `Crepuscule`, `ecrire`.
+  *Propre au lieu* : le rocher à chapeau, le portique, le panneau à trois planches. *Ce qui a coûté* : les cadrages.
+- *Mesures* : 4,7 Mo (2,3 gzip), 205 000 triangles au plus sans la troupe ; mots à 20 points de haut au moins à 915x412.
+  *Reste* : un vrai téléphone, la charrette et la foule en vrai, le geste (JF2).
