@@ -94,6 +94,10 @@ export const TERRIER: P2 = [-14.4, -35.1]
 export const PORTE_GROTTES: P2 = [-18, -35.1]
 export const TUNNEL: P2[] = [[-48, 27.2], [-45.6, 20], [-37.5, 9], [-30, -4], [-22, -14], [-14.6, -22], [-10.6, -29], [-10.4, -33.4], [-12.2, -35.6], TERRIER, PORTE_GROTTES]
 
+/** La tour de l'horloge, à côté de la gare (chapitre de l'horloge détraquée) : la changer de place, c'est ici, dans
+ *  scene/rue.decor.json et dans scene/train.decor.json (src/survol.test.ts vérifie qu'ils sont d'accord). */
+export const TOUR_HORLOGE: P2 = [-37.95, 3.9]
+
 /** Un lieu de l'histoire : son nom sur la carte (outils/carte-ile.cjs). `genre` : déjà joué dans le jeu, ou prévu plus
  *  tard. `nomEn` : où écrire le nom, en pixels de la carte depuis le lieu (un trait les relie s'il est loin). */
 export interface Lieu { nom: string; en: P2; genre: 'jeu' | 'plus-tard'; nomEn?: P2 }
@@ -108,6 +112,7 @@ export const LIEUX: Record<string, Lieu> = {
   auberge: { nom: 'Auberge', en: [-41.5, 25], genre: 'plus-tard', nomEn: [-104, -22] },
   rue: { nom: 'Rue de la Gare', en: [-43.9, 16], genre: 'jeu', nomEn: [-128, -8] },
   gare: { nom: 'Gare', en: [-42, 4], genre: 'jeu', nomEn: [-64, -20] },
+  tour: { nom: "Tour de l'horloge", en: TOUR_HORLOGE, genre: 'plus-tard', nomEn: [44, -34] },
   cote: { nom: 'Village de la côte', en: [-102, 6], genre: 'plus-tard', nomEn: [0, 50] },
   jardin: { nom: 'Jardin des mots', en: [-14, 20], genre: 'jeu', nomEn: [96, 34] },
   moulin: { nom: 'Moulin et pont', en: [-7, -3], genre: 'jeu', nomEn: [96, 24] },
@@ -160,7 +165,7 @@ export const BATIMENTS: Pose3[] = [
   { o: 'rue_maison_b', en: [-40.4, 20.8], lacet: O }, { o: 'rue_maison_c', en: [-40.4, 17.3], lacet: O }, { o: 'place_maison', en: [-36.4, 16.2] },
   { o: 'rue_maison_a', en: [-32.4, 12.4], lacet: O }, { o: 'rue_maison_b', en: [-32.4, 8.6], lacet: O },
   { o: 'rue_maison_c', en: [-52.4, 18.6], lacet: 0.1 }, { o: 'rue_maison_a', en: [-52.2, 12.2], lacet: 0.2 }, { o: 'rue_maison_b', en: [-29, 19.6], lacet: -0.3 },
-  { o: 'train_gare', en: [-42, 5.2] },
+  { o: 'train_gare', en: [-42, 5.2] }, { o: 'gare_tour', en: TOUR_HORLOGE },
   // le village de la côte (plus tard)
   { o: 'rue_maison_c', en: [-108, 3], lacet: 0.3 }, { o: 'rue_maison_a', en: [-102, 5.4], lacet: 0.1 }, { o: 'place_maison', en: [-96, 3.4], lacet: -0.1 }, { o: 'rue_maison_b', en: [-104.6, 11.4], lacet: 0.2 }, { o: 'rue_maison_c', en: [-97.6, 11], lacet: -0.15 },
   // la rivière : le moulin, le pont (emporté au milieu, comme au chapitre du pont), la hutte et le barrage

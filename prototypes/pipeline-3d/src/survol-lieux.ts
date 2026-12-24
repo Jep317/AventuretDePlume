@@ -43,7 +43,7 @@ export const RUE_DANS_PLACE = { en: [-1.1, -14.4] as P2, lacet: Q }
 
 export const DECORS: DecorPose[] = [
   { id: 'place', nom: 'Place de Mirabou', fichiers: ['place.decor'], en: PLACE, lacet: S, sur: 'cale', pourquoi: 'poste, auberge, boulangerie et fontaine du plan (moyenne des quatre)', plat: { en: [0, -1.5], r: 9 } },
-  { id: 'rue', nom: 'Rue de la Gare', fichiers: ['rue.decor'], en: [PLACE[0] + RUE_DANS_PLACE.en[0], PLACE[1] + RUE_DANS_PLACE.en[1]], lacet: RUE_DANS_PLACE.lacet, sur: 'exact', pourquoi: 'scene/village.json la place par rapport à la place du village', plat: { en: [4.5, 3], r: 14 }, sauf: (e) => /^(train_|voie_ferree|petit_train)/.test(e.objet) },
+  { id: 'rue', nom: 'Rue de la Gare', fichiers: ['rue.decor'], en: [PLACE[0] + RUE_DANS_PLACE.en[0], PLACE[1] + RUE_DANS_PLACE.en[1]], lacet: RUE_DANS_PLACE.lacet, sur: 'exact', pourquoi: 'scene/village.json la place par rapport à la place du village', plat: { en: [4.5, 3], r: 14 }, sauf: (e) => /^(train_|gare_tour|voie_ferree|petit_train)/.test(e.objet) },
   { id: 'quai', nom: 'Quai', fichiers: ['quai', 'quai.decor'], en: [-52, 52], lacet: N, sur: 'cale', pourquoi: 'le quai du plan ; dans le jeu la mer est du côté -z', quai: 1.1 },
   { id: 'ponton', nom: 'Ponton', fichiers: ['ponton', 'ponton.decor'], en: [-41, 54.2], lacet: -Q, sur: 'cale', pourquoi: 'la jetée du plan ; son quai de pierre commence au bout du quai de bois, au même bord', quai: 1.1 },
   { id: 'jardin', nom: 'Jardin des mots', fichiers: ['jardin.decor'], en: [-14, 20], lacet: S, sur: 'cale', pourquoi: 'le jardin du plan, au bord du chemin du moulin ; son ruisseau rejoint la rivière', plat: { en: [0, 0], r: 4 } },
