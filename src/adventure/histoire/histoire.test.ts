@@ -262,7 +262,8 @@ describe('prêt pour l’écran : les fiches du prologue et du pont', () => {
     expect([s.lieu, s.personnages]).toEqual(['village.poste', ['barnabe']])
     // Lot MM : le tableau d'enquête (absent jusqu'au matin d'après la tempête), le vieux meuble, la 2e lettre violette.
     // Lot TM : le grand plan de l'île (rangé jusqu'à la nuit de tempête) et la porte, d'où l'on part pendant les veilles.
-    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['tiroir-du-casier', 'ferme', 0], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 3], ['porte-de-la-poste', 'porte', 0], ['fenetre-de-la-poste', 'fenetre', 0], ['tableau-d-enquete', 'absent', 3], ['vieux-meuble', 'vieux-meuble', 0], ['lettre-par-terre', 'absente', 0]])
+    // Lot FM : le carnet de la fête, les cartons et la carte postale, rangés ou absents jusqu'au jour de la fête.
+    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['tiroir-du-casier', 'ferme', 0], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 3], ['porte-de-la-poste', 'porte', 0], ['fenetre-de-la-poste', 'fenetre', 0], ['tableau-d-enquete', 'absent', 3], ['vieux-meuble', 'vieux-meuble', 0], ['lettre-par-terre', 'absente', 0], ['carnet-ouvert', 'range', 0], ['cartons-d-invitation', 'absents', 0], ['carte-affichee', 'absente', 0]])
     expect(s.moments).toEqual([{ id: 'trier.l1', ancre: 'casier-de-tri' }, { id: 'colis-de-milo', ancre: 'barnabe' }])
     expect(s.sorties).toEqual([{ vers: 'village.place' }])
   })
