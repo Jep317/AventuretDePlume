@@ -4,8 +4,8 @@
 //   - à droite, la TERRASSE de l'enclos, taillée dans la pente (y = ENCLOS_Y), tenue par un muret de pierres sèches ;
 //   - derrière, les prés montent vers le nord et l'est, de plus en plus raides ; les rochers de Chevrette au-dessus de
 //     l'enclos ; le sentier du sommet monte en lacets et se perd dans les nuages ;
-//   - le RUISSEAU descend de la montagne entre la cour et l'enclos, tombe dans l'abreuvoir, puis dévale la pente vers
-//     le sud-est par petites chutes ;
+//   - le RUISSEAU descend de la montagne entre la cour et l'enclos, passe à droite de l'abreuvoir (une rigole y
+//     puise, le trop-plein y retourne), puis dévale la pente vers le sud-est par petites chutes ;
 //   - au sud, la pente descend vers la forêt des Murmures (le chemin part au sud-ouest) ;
 //   - à plus de 25 m de la ferme, TOUT est l'île elle-même (ile-relief.ts, à la place ALPAGE du plan) : la montagne du
 //     Grand Sapin et sa neige, la forêt, l'observatoire, la rivière, la côte et la mer. Ne rien y inventer (24/12).
@@ -18,7 +18,7 @@ import { adoucir, bruit, doux } from './relief'
 export const FERME = { x: -4.0, z: -3.4 }
 export const ENCLOS = { x: 6.4, z: -6.2, y: 0.85, lx: 7.0, lz: 5.0 }
 export const ROCHERS = { x: 8.6, z: -12.6 }
-export const ABREUVOIR = { x: 1.65, z: -1.6 }
+export const ABREUVOIR = { x: 0.35, z: -1.6 }
 // ─── La place sur l'île ──────────────────────────────────────────────────────────────────────────
 const COS = Math.cos(ALPAGE.lacet), SIN = Math.sin(ALPAGE.lacet)
 /** Un point de l'alpage, dans le repère de l'île (le même calcul que surIle, survol-lieux.ts), et l'inverse. */
@@ -32,10 +32,13 @@ const auLoin = (x: number, z: number): number => doux(24, 44, Math.hypot(x - 1, 
 /** Les bords de la terrasse de l'enclos (le muret est sur le devant et le côté gauche). */
 export const TERRASSE = { x0: ENCLOS.x - ENCLOS.lx / 2 - 0.5, x1: ENCLOS.x + ENCLOS.lx / 2 + 0.6, z0: ENCLOS.z - ENCLOS.lz / 2 - 0.6, z1: ENCLOS.z + ENCLOS.lz / 2 + 0.5 }
 
-/** Le ruisseau au-dessus de l'abreuvoir : de la montagne jusqu'au bec, [x, z]. */
-export const RUISSEAU_HAUT: [number, number][] = [[5.5, -52], [2.2, -46.5], [4.8, -41], [1.4, -35.5], [4.2, -30.5], [3.6, -26], [0.9, -22.4], [2.2, -18.4], [4.0, -15.2], [2.2, -12.4], [1.6, -10], [2.1, -6.5], [1.9, -4.4], [ABREUVOIR.x, -3.1]]
-/** Le ruisseau sous l'abreuvoir : du trop-plein vers le sud-est, en bas de la pente. */
-export const RUISSEAU_BAS: [number, number][] = [[ABREUVOIR.x, -0.55], [1.9, 0.6], [2.7, 2.2], [3.9, 4.0], [5.0, 6.3], [6.6, 9.0], [8.4, 12.4], [10.8, 16.5], [13.5, 21.5], [16, 28], [19, 36]]
+/** La retenue où la rigole de l'abreuvoir prend l'eau : z du début et de la fin, hauteur de l'eau (atelier/objets/
+ *  alpage_abreuvoir.py : PRISE et « retenue »). */
+export const RETENUE = { z0: -7.15, z1: -6.72, y: 1.1 }
+/** Le ruisseau, de la montagne jusqu'à côté de l'abreuvoir, [x, z]. RUISSEAU_BAS le continue : une seule eau. */
+export const RUISSEAU_HAUT: [number, number][] = [[5.5, -52], [2.2, -46.5], [4.8, -41], [1.4, -35.5], [4.2, -30.5], [3.6, -26], [0.9, -22.4], [2.2, -18.4], [4.0, -15.2], [2.2, -12.4], [1.6, -10], [1.8, -8.2], [1.83, -7.5], [1.85, RETENUE.z0], [1.88, RETENUE.z1], [1.92, -6.4], [1.95, -5.4], [1.95, -4.4], [1.95, -3.1]]
+/** Le ruisseau à côté de l'abreuvoir (il reçoit le trop-plein), puis vers le sud-est, en bas de la pente. */
+export const RUISSEAU_BAS: [number, number][] = [[1.95, -3.1], [1.95, -1.6], [1.95, -0.4], [2.05, 0.7], [2.7, 2.2], [3.9, 4.0], [5.0, 6.3], [6.6, 9.0], [8.4, 12.4], [10.8, 16.5], [13.5, 21.5], [16, 28], [19, 36]]
 /** Le sentier du sommet : de la cour, en lacets, jusque dans les nuages. */
 export const SENTIER: [number, number][] = [[-1.4, -3.9], [-1.2, -6.2], [-0.2, -8.0], [-3.2, -10.6], [-0.4, -13.8], [-4.0, -17.0], [-1.0, -20.6], [-4.6, -24.4], [-1.6, -28.4], [-4.4, -32.4], [-2.2, -36.6], [-3.4, -41]]
 /** Le chemin de la forêt des Murmures : de la cour vers le sud-ouest, il descend dans les arbres. */
@@ -68,8 +71,11 @@ function sol(x: number, z: number): number {
   const k = auLoin(x, z)
   return k > 0 ? y * (1 - k) + ile(x, z) * k : y
 }
-/** Le fil des deux ruisseaux, arrondi : leur lit, leurs galets et l'eau suivent le même. */
-export const FIL_HAUT = adoucir(RUISSEAU_HAUT, 0.7), FIL_BAS = adoucir(RUISSEAU_BAS, 0.7)
+/** Le fil des deux ruisseaux : leur lit, leurs galets et l'eau suivent le même. Arrondi loin de l'abreuvoir ; à côté, les
+ *  points exacts de la retenue. */
+const [RH, RB] = [RUISSEAU_HAUT.findIndex(([, z]) => z >= -10), RUISSEAU_BAS.findIndex(([, z]) => z > 2)]
+export const FIL_HAUT = [...adoucir(RUISSEAU_HAUT.slice(0, RH + 1), 0.7), ...RUISSEAU_HAUT.slice(RH + 1)]
+export const FIL_BAS = [...RUISSEAU_BAS.slice(0, RB), ...adoucir(RUISSEAU_BAS.slice(RB), 0.7)]
 /** La hauteur du terrain partout : la cour, la terrasse de l'enclos, le lit du ruisseau. */
 export function hauteur(x: number, z: number): number {
   let y = sol(x, z)
@@ -82,9 +88,9 @@ export function hauteur(x: number, z: number): number {
   const pied = boite(x, z, T.x0 - 0.2, T.x1 + 0.4, T.z1 + 0.05, T.z1 + 1.6, 0.8) * (1 - t)
   y = y * (1 - pied) + Math.min(y, 0.05) * pied
   // le lit du ruisseau, au-dessus et au-dessous de l'abreuvoir
-  if (Math.hypot(x, z) < 62) for (const lig of [FIL_HAUT, FIL_BAS]) {
-    const [d] = pres(lig, x, z)
-    if (d < 1.1 && !(t > 0.5)) y -= 0.3 * (1 - doux(0.25, 1.1, d))
+  if (Math.hypot(x, z) < 62) {
+    const d = Math.min(pres(FIL_HAUT, x, z)[0], pres(FIL_BAS, x, z)[0]), large = Math.max(doux(-9.5, -12, z), doux(2, 4, z))      // plus large loin de l'abreuvoir
+    if (d < 1.1 && !(t > 0.5)) y -= 0.22 * Math.max(0, 1 - (d / 0.7) ** 2) * (1 - large) + 0.3 * (1 - doux(0.25, 1.1, d)) * large
   }
   return y
 }

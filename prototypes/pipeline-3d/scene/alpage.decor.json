@@ -56,10 +56,22 @@
    "id": "abreuvoir",
    "objet": "alpage_abreuvoir",
    "en": [
-    1.65,
+    0.35,
     -1.6
    ],
    "terrain": true
+  },
+  {
+   "id": "brebis.boit",
+   "objet": "alpage_brebis",
+   "en": [
+    -0.1,
+    -2.52
+   ],
+   "terrain": true,
+   "etats": [
+    "matin-protege"
+   ]
   },
   {
    "id": "enclos",

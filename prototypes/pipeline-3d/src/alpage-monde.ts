@@ -1,7 +1,7 @@
 // Le monde de l'alpage de Gisèle (lot MA du chapitre « Là-haut », 22/12), ce que la page d'essai (alpage.ts) et plus
 // tard la page jouable (lot JLM) posent autour des meubles du décor (scene/alpage.decor.json) : ciel, terrain, mer au
-// loin, le ruisseau qui descend de la montagne, entre dans le chéneau, tombe dans l'abreuvoir et repart en petites
-// chutes ; les prés, les sapins, la forêt des Murmures en bas, les petits détails (src/details.ts) ; les nuages qui
+// loin, le ruisseau qui descend de la montagne, la rigole qui y puise et remplit l'abreuvoir, le trop-plein qui y
+// retourne ; les prés, les sapins, la forêt des Murmures en bas, les petits détails (src/details.ts) ; les nuages qui
 // barrent le sentier du sommet et s'accrochent à la montagne ; la Grande Lanterne au-dessus, qui vacille faiblement.
 // Deux états du matin (`etat`) : « matin-protege » et « matin-abime » (scene/alpage.decor.json, champ « etats »).
 // Rien ici ne connaît l'histoire ni les boutons d'une page. Les bêtes de Gisèle ne sont pas là (question en attente).
@@ -12,9 +12,9 @@ import { Eau, coulerTout } from './eau'
 import { hexton, nappe } from './matieres'
 import { separerArbres, varier } from './arbres'
 import { bande, bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { bois, centre, largeur, niveau } from './ile-relief'
+import { bois, centre, largeur, niveau as niveauRiviere } from './ile-relief'
 import { ALPAGE } from './alpage-place'
-import { ABREUVOIR, CHEMIN, depuisIle, FIL_BAS, FIL_HAUT, MER_Y, ROCHERS, RUISSEAU_BAS, RUISSEAU_HAUT, SENTIER, TERRASSE, hauteur, pres, teinte, versIle } from './alpage-relief'
+import { ABREUVOIR, CHEMIN, depuisIle, FIL_BAS, FIL_HAUT, MER_Y, RETENUE, ROCHERS, RUISSEAU_BAS, RUISSEAU_HAUT, SENTIER, TERRASSE, hauteur, pres, teinte, versIle } from './alpage-relief'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import FICHIER from '../scene/alpage.decor.json'
@@ -75,31 +75,42 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
   mer.position.y = MER_Y
   groupe.add(mer)
 
-  // ─── L'eau : le ruisseau du haut, le chéneau, la chute dans l'auge, le ruisseau du bas ──────────────────
+  // ─── L'eau : le ruisseau d'un seul tenant ; la rigole qui y puise, le bac plein, le trop-plein qui y retourne ───
   const eaux: Eau[] = []
   const abr = M('abreuvoir')
   abr.racine.updateMatrixWorld(true)
-  const acc = (nom: string) => new Vector3(...abr.fiche.accroches!.find((a) => a.nom === nom)!.centre).applyMatrix4(abr.racine.matrixWorld)
-  const prise = acc('prise'), bec = acc('bec'), trop = acc('trop-plein')
-  const haut = FIL_HAUT.map(([x, z]) => new Vector3(x, dessine(x, z) + 0.12, z))
-  haut[haut.length - 1] = prise.clone().add(new Vector3(0, 0.02, -0.25))
-  eaux.push(new Eau(haut, { largeur: haut.map((_, i) => 0.52 + 0.12 * Math.sin(i * 0.9)), vitesse: 0.9, motif: 0.7, couleur: hexton('eau', 2) }))
-  eaux.push(new Eau([prise.clone().add(new Vector3(0, 0.02, 0)), bec.clone().add(new Vector3(0, 0.07, -0.05))], { largeur: 0.07, vitesse: 0.8, motif: 0.4, couleur: hexton('eau', 2) }))
-  eaux.push(new Eau([bec.clone().add(new Vector3(0, 0.06, 0)), bec.clone().add(new Vector3(0, 0.0, 0.06)), bec.clone().setY(abr.position.y + 0.5).add(new Vector3(0, 0, 0.08))], { genre: 'chute', largeur: 0.07, travers: new Vector3(1, 0, 0), vitesse: 1.3, motif: 0.35 }))
-  eaux.push(new Eau([bec.clone().setY(abr.position.y + 0.505).add(new Vector3(0, 0, 0.05)), bec.clone().setY(abr.position.y + 0.505).add(new Vector3(0, 0, 0.4))], { genre: 'ecume', largeur: 0.26, vitesse: 0.4, motif: 0.25 }))
-  // le trop-plein : un filet qui tombe du bout de l'auge, puis le ruisseau du bas
-  const bas = FIL_BAS.map(([x, z]) => new Vector3(x, dessine(x, z) + 0.12, z))
-  eaux.push(new Eau([trop, trop.clone().add(new Vector3(0, -0.05, 0.08)), bas[0].clone().add(new Vector3(0, 0, 0.1))], { genre: 'chute', largeur: 0.1, travers: new Vector3(1, 0, 0), vitesse: 1.2, motif: 0.35 }))
-  eaux.push(new Eau(bas, { largeur: bas.map((_, i) => 0.5 + i * 0.008), vitesse: 1.0, motif: 0.7, couleur: hexton('eau', 2) }))
+  const acc = (nom: string, dx = 0, dy = 0, dz = 0) => new Vector3(...abr.fiche.accroches!.find((a) => a.nom === nom)!.centre).applyMatrix4(abr.racine.matrixWorld).add(new Vector3(dx, dy, dz))
+  const eau = hexton('eau', 2)
+  // l'eau ne remonte jamais ; derrière la retenue elle est à plat, à la hauteur de la rigole
+  let niveau = Infinity
+  const surface = ([x, z]: [number, number]) => {
+    niveau = Math.min(niveau, z >= RETENUE.z0 && z <= RETENUE.z1 ? RETENUE.y : dessine(x, z) + (z > -10 && z < 2 ? 0.09 : 0.12))
+    return new Vector3(x, niveau, z)
+  }
+  const haut = FIL_HAUT.map(surface), bas = FIL_BAS.map(surface)
+  eaux.push(new Eau(haut, { largeur: FIL_HAUT.map(([, z], i) => (z === RETENUE.z1 ? 0.34 : z >= RETENUE.z0 && z < RETENUE.z1 ? 0.85 : z > -10 ? 0.45 : 0.52 + 0.1 * Math.sin(i * 0.9))), vitesse: 0.9, motif: 0.7, couleur: eau }))
+  eaux.push(new Eau(bas, { largeur: bas.map((_, i) => 0.45 + i * 0.012), vitesse: 1.0, motif: 0.7, couleur: eau }))
+  // la rigole : de la retenue (même hauteur d'eau) jusqu'au bec, puis la chute dans le bac
+  const prise = acc('prise', 0, 0.06), bec = acc('bec', 0, 0.05), bac = acc('bac'), trop = acc('trop-plein', 0, 0.03), rejet = acc('rejet', 0, 0.03)
+  eaux.push(new Eau([new Vector3(prise.x + 0.12, RETENUE.y + 0.004, prise.z - 0.12), prise, bec], { largeur: 0.19, vitesse: 0.9, motif: 0.4, couleur: eau }))
+  eaux.push(new Eau([bec, bec.clone().add(new Vector3(0, -0.03, 0.07)), new Vector3(bec.x, bac.y, bec.z + 0.1)], { genre: 'chute', largeur: 0.18, travers: new Vector3(1, 0, 0), vitesse: 1.3, motif: 0.35 }))
+  // le bac, plein presque à ras bord ; l'eau y va doucement vers le trop-plein
+  eaux.push(new Eau([bac.clone().add(new Vector3(-0.87, 0, 0)), bac.clone().add(new Vector3(0.87, 0, 0))], { largeur: 0.56, vitesse: 0.1, motif: 0.5, couleur: eau }))
+  eaux.push(new Eau([new Vector3(bec.x, bac.y + 0.008, bec.z + 0.03), new Vector3(bec.x, bac.y + 0.008, bec.z + 0.36)], { genre: 'ecume', largeur: 0.32, vitesse: 0.4, motif: 0.25 }))
+  // le trop-plein : la goulotte, puis un filet qui tombe dans le ruisseau
+  const lit = bas[0].clone().lerp(bas[1], 1).y
+  eaux.push(new Eau([trop, rejet], { largeur: 0.13, vitesse: 0.8, motif: 0.35, couleur: eau }))
+  eaux.push(new Eau([rejet, rejet.clone().add(new Vector3(0.06, -0.04, 0)), new Vector3(rejet.x + 0.1, lit, rejet.z)], { genre: 'chute', largeur: 0.16, travers: new Vector3(0.75, 0, 0.66), vitesse: 1.2, motif: 0.35 }))
+  eaux.push(new Eau([new Vector3(1.9, lit + 0.012, rejet.z - 0.1), new Vector3(1.9, lit + 0.012, rejet.z + 0.4)], { genre: 'ecume', largeur: 0.3, vitesse: 0.6, motif: 0.25 }))
   // les petites chutes, là où la pente se raidit (au-dessus comme au-dessous)
-  for (const pts of [haut.slice(0, -1), bas.slice(2)]) for (let i = 1; i < pts.length - 1; i++) {
+  for (const pts of [haut, bas.slice(2)]) for (let i = 1; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1]
     if (Math.abs(a.y - b.y) < 0.42 || i % 3 === 0) continue
     eaux.push(new Eau([a.clone().add(new Vector3(0, 0.01, 0)), a.clone().lerp(b, 0.5).setY((a.y + b.y) / 2 + 0.02), b.clone().add(new Vector3(0, 0.01, 0))], { genre: 'ecume', largeur: 0.42, vitesse: 1.1, motif: 0.45 }))
   }
   // la rivière du moulin, au fond de sa vallée à l'ouest (on la voit du ciel)
   const riv = Array.from({ length: 38 }, (_, i) => 62 - i * 4)
-  eaux.push(new Eau(riv.map((Z) => { const [x, z] = depuisIle(centre(Z), Z); return new Vector3(x, niveau(Z) - ALPAGE.y, z) }).reverse(), { largeur: riv.map((Z) => largeur(Z)).reverse(), vitesse: 0.8, motif: 3, couleur: hexton('eau', 1.8) }))
+  eaux.push(new Eau(riv.map((Z) => { const [x, z] = depuisIle(centre(Z), Z); return new Vector3(x, niveauRiviere(Z) - ALPAGE.y, z) }).reverse(), { largeur: riv.map((Z) => largeur(Z)).reverse(), vitesse: 0.8, motif: 3, couleur: hexton('eau', 1.8) }))
   for (const e of eaux) groupe.add(e.mesh)
 
   // ─── Où rien ne pousse : la cour, la terrasse, le sentier, le chemin, le ruisseau, les meubles ─────────────
@@ -108,7 +119,7 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
   const rocs = (x: number, z: number) => Math.hypot(x - ROCHERS.x, (z - ROCHERS.z + 2) * 0.8) < 4.2
   const surRuisseau = (x: number, z: number, m: number) => pres(FIL_HAUT, x, z)[0] < m || pres(FIL_BAS, x, z)[0] < m
   const surChemin = (x: number, z: number, m: number) => pres(SENTIER, x, z)[0] < m || pres(CHEMIN, x, z)[0] < m
-  const cheneau = (x: number, z: number) => Math.abs(x - ABREUVOIR.x) < 0.6 && z < ABREUVOIR.z + 1.2 && z > -7.4
+  const cheneau = (x: number, z: number) => pres([[ABREUVOIR.x + 0.4, ABREUVOIR.z], [1.72, -7.2]], x, z)[0] < 0.6 || (Math.abs(x - ABREUVOIR.x) < 1.4 && z > -3.4 && z < -0.6)
   const devant = (x: number, z: number) => x > -6 && x < 9 && z > 0.5 && z < 14 && Math.abs(x - 1.5 + (z - 6) * 0.1) < 3.4   // l'axe de la caméra
   const libre = (x: number, z: number, m = 0.6) => !cour(x, z) && !terrasse(x, z) && !rocs(x, z) && !surRuisseau(x, z, m) && !surChemin(x, z, m) && !cheneau(x, z)
   const raide = (x: number, z: number) => Math.hypot(hauteur(x + 1, z) - hauteur(x - 1, z), hauteur(x, z + 1) - hauteur(x, z - 1)) / 2
@@ -120,7 +131,7 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
     ...semer(30, -8.6, 1.1, -4.2, 2.6, (x, z) => (Math.abs(x + 4) > 2.4 || z > -1) && Math.hypot(x + 0.4, z - 0.4) > 1.2, 37).map(([x, z], i) => [x, z, 0.03 + (i % 4) * 0.012] as [number, number, number]),
   ], hauteur, hexton('pierre', 2.1)))
   // le gué : trois pierres plates dans le ruisseau du bas, là où passe le chemin vers les rochers (par l'est de l'enclos)
-  groupe.add(rochers([[1.7, 0.75, 0.24], [2.05, 0.95, 0.22], [2.4, 1.1, 0.24]], (x, z) => hauteur(x, z) + 0.05, hexton('pierre', 2.4)))
+  groupe.add(rochers([[1.75, 0.75, 0.24], [2.1, 0.95, 0.22], [2.45, 1.1, 0.24]], (x, z) => hauteur(x, z) + 0.05, hexton('pierre', 2.4)))
   // la forêt : les Murmures en bas au sud-ouest (épaisse), des sapins épars sur les pentes ; au loin, des forêts simples
   const arbres = new Group()
   groupe.add(arbres)
@@ -144,7 +155,7 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
   const foret = semer(1500, -230, 100, -170, 120, (x, z) => { const y = hauteur(x, z); return y > MER_Y + 3 && y < 14 && Math.hypot(x, z) > 40 && raide(x, z) < 1 && bois(...versIle(x, z)) > 0.25 + 0.7 * h2(x, z) }, 13)
   groupe.add(bosquet(foret.map(([x, z], i) => [x, z, 1.5 + (i % 7) * 0.2]), dessine, hexton('sapin', 1.6)))
   // au plus près de la ferme : des buissons, des fougères au pied des murs, des fleurs, une souche
-  planter(M('modele.buisson').racine, [[-9.4, -2.6], [-9.0, 0.4], [1.0, -4.8], [-0.4, 3.2], [10.6, -2.6]], 0.7, 1.0)
+  planter(M('modele.buisson').racine, [[-9.4, -2.6], [-9.0, 0.4], [0.2, -5.6], [-0.4, 3.2], [10.6, -2.6]], 0.7, 1.0)
   planter(M('modele.fougere').racine, [[-6.6, -3.0], [-9.3, -1.4], [2.6, -2.6], [11.0, -4.2], [-1.2, -4.6]], 0.8, 1.1)
   planter(M('modele.fleurs').racine, semer(28, -12, 16, -16, 12, (x, z) => libre(x, z) && !devant(x, z) && hauteur(x, z) < 4, 31), 0.8, 1.2)
   planter(M('modele.fleurs').racine, [[-8.0, 1.8], [0.4, -3.8], [3.0, 2.4]], 0.7, 0.9)
@@ -159,7 +170,7 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
     amas: [
       ...T3(semer(70, -24, 28, -30, 20, (x, z) => libre(x, z) && hauteur(x, z) < 14, 42), (i) => 0.4 + (i % 5) * 0.15),
       ...RUISSEAU_BAS.slice(1, 9).map(([x, z], i) => [x + (i % 2 ? 0.6 : -0.6), z - 0.1, 0.42] as [number, number, number]),
-      ...RUISSEAU_HAUT.slice(2, 7).map(([x, z], i) => [x + (i % 2 ? 0.65 : -0.65), z, 0.5] as [number, number, number]),
+      ...RUISSEAU_HAUT.slice(2, 7).map(([x, z], i) => [x + (i % 2 ? 0.65 : -0.65), z, 0.5] as [number, number, number]).filter(([x, z]) => !cheneau(x, z)),
     ],
     arbrisseaux: T3(semer(30, -26, 30, -34, 22, (x, z) => libre(x, z, 1) && !devant(x, z) && hauteur(x, z) < 14 && !(x > 1 && x < 15 && z > -17 && z < 3), 43), (i) => 0.8 + (i % 5) * 0.15),
     bois: T3(semer(12, -14, 16, -10, 14, (x, z) => libre(x, z) && raide(x, z) < 0.2 && !devant(x, z), 44), (i) => 0.8 + (i % 3) * 0.2),
