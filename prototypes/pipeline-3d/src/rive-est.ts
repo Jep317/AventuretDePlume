@@ -39,6 +39,7 @@ import { attendreAuBanc, Crepuscule } from './attendre'
 import { Camera } from './camera'
 import { ChoixDePres } from './choix-de-pres'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import { farcesOuvertes, jouerSon, pourLeRobot } from './farces'
 import { hauteur, QUAI, solDeLaHalte as sol } from './halte-relief'
@@ -48,7 +49,7 @@ import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } f
 import { Personnage } from './personnage'
 import { LongueVue, viser } from './regarder'
 import { octets, rendu } from './rendu'
-import { ARRIVEES, depart, type Arrivee } from './rive-est-depart'
+import { arrivee, ARRIVEES, depart, type Arrivee } from './rive-est-depart'
 import { remplirSacoche } from './sacoche'
 import { Tableau, type Ressources } from './tableau'
 import { avance, enRoute, type Trajet } from './envolee'
@@ -88,6 +89,8 @@ const ix = indexOf(H)
 const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
 const D = depart(H, ctx, ARRIVEE)
 let etat: Etat = D.etat
+/** La partie telle que la page la fabrique, dernier pas compris (qui a conduit le bateau y est supposé) : src/souvenirs.ts. */
+const DEPART = arrivee(H, ctx, D)
 const journal: string[] = []
 function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
@@ -758,7 +761,10 @@ async function carrefour(): Promise<void> {
 async function finir(texte: string): Promise<void> {
   noter(`(fin) ${texte}`)
   await fondu(1)
-  if (ENCHAINE) return signalerFin(annoncee() ? { vers: 'nuit', mot: String(etat.faits['tempete.mot'] ?? 'aucun') } : undefined)
+  if (ENCHAINE) {
+    souvenirs.retenir(H, DEPART, etat)
+    return signalerFin(annoncee() ? { vers: 'nuit', mot: String(etat.faits['tempete.mot'] ?? 'aucun') } : undefined)
+  }
   $('#fin p').textContent = texte
   $('#fin').hidden = false
 }
