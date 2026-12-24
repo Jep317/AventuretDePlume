@@ -4,13 +4,15 @@ import RUE from '../scene/rue.decor.json'
 import VILLAGE from '../scene/village.json'
 import { DECORS, EN_PLUS, parId, RUE_DANS_PLACE, surIle } from './survol-lieux'
 import { memesObjets, sortiesVues, vent, vus } from './survol-raccords'
-import { BATIMENTS, CHEMINS, LIEUX, PAVES, PORTE_GROTTES, TERRIER, TOUR_HORLOGE, TUNNEL } from './ile-plan'
+import { BATIMENTS, CHEMINS, LIEUX, PAVES, PORTE_GROTTES, RUISSEAUX, TERRIER, TOUR_HORLOGE, TUNNEL } from './ile-plan'
 import { auPort, distLigne } from './ile-relief'
 import { BOITE } from './souhaits-place'
 import { entrees } from './survol-raccords'
 import { litRuisseau, NICHE, RUISSEAU } from './grottes-relief'
 import { RUISSEAU_JARDIN } from './ile-relief'
 import { TRACE } from './ruisseau'
+import { CARREFOURS, MONTEE, PONT, SENTIER } from './sentier-place'
+import SENTIER_LIEU from '../scene/sentier.lieu.json'
 
 describe('la carte à survoler', () => {
   it('pose la rue là où scene/village.json la met', () => {
@@ -50,6 +52,16 @@ describe('la carte à survoler', () => {
       const ecart = Math.min(...poses('quai', e.objet).map(([a, b, c]) => Math.hypot(a - x, b - z) + Math.abs(Math.sin((c - l) / 2))))
       expect(ecart, e.objet).toBeLessThan(0.05)
     }
+  })
+  it('la montée du sommet : le pont de pierre est là où le sentier croise le torrent, les carrefours là où le lieu les met', () => {
+    const e = entrees(parId('sentier').fichiers).find((x) => x.objet === 'sentier_pont')!
+    const [x, z] = surIle(parId('sentier'), e.en!)
+    expect([x, z]).toEqual(PONT.en)
+    expect(distLigne(x, z, CHEMINS.sommet)).toBeLessThan(0.1)
+    expect(distLigne(x, z, RUISSEAUX.alpage)).toBeLessThan(0.3)
+    for (const [k, i] of Object.entries(CARREFOURS)) expect(SENTIER_LIEU.carrefours[k as keyof typeof CARREFOURS].en, k).toEqual([MONTEE[i][0] - SENTIER.en[0], MONTEE[i][1] - SENTIER.en[1]])
+    const [l] = vus().filter((v) => v.decor === 'sentier')
+    expect(Math.hypot(l.montre[0] - l.vrai[0], l.montre[1] - l.vrai[1])).toBeLessThan(0.1)
   })
   it('la boîte à souhaits est là où le jeu la pose', () => {
     const [b] = EN_PLUS.place

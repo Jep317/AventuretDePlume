@@ -5,6 +5,7 @@ import { Color } from 'three'
 import { nappe, pente, ton } from './matieres'
 import { bruit, doux } from './relief'
 import { lit, TRACE } from './ruisseau'
+import { horsDuPlateau } from './sommet-place'
 import { CHEMINS, COLLINES, COTE, PAVES, PHARE, PORT, PONT_Y, REPLATS, RUISSEAUX, VOIE, type P2 } from './ile-plan'
 import { centre, largeur as largeurVraie, montagnes, niveau as niveauVrai, SOURCE_Z, SOMMET } from './riviere-relief'
 
@@ -74,11 +75,13 @@ export function voie(x: number, z: number): [number, number] {
 }
 
 /** Les montagnes de la rive ouest ; celle du Grand Sapin comme on la voit de l'alpage (alpage-relief.ts) : un seul grand
- *  sommet net, avec un petit replat de rochers où tient la Grande Lanterne. */
+ *  sommet net, avec le plateau de rochers où tient la Grande Lanterne et où se fait la fête (sommet-place.ts). */
 function monts(x: number, z: number): number {
   const d = Math.hypot(x - SOMMET.x, z - SOMMET.z), k = doux(40, 75, d)
   const a = Math.atan2(z - SOMMET.z, x - SOMMET.x), aretes = Math.sin(a * 5 + 0.6) * 4 * doux(6, 30, d)
-  const grand = SOMMET_Y - 1.32 * Math.max(0, Math.min(d, 26) - 3.5) - 0.72 * Math.max(0, d - 26) + aretes + (bruit(x + 53, z - 31, 14) - 0.5) * 16 * doux(5, 26, d)
+  // (près du sommet, la pente part du bord du plateau ; au large, la montagne garde sa forme)
+  const h = horsDuPlateau(x, z), bord = Math.min(1.32 * Math.max(0, Math.min(d, 26) - 3.5), 1.7 * h)
+  const grand = SOMMET_Y - bord - 0.72 * Math.max(0, d - 26) + aretes * doux(0, 9, h) + (bruit(x + 53, z - 31, 14) - 0.5) * 16 * doux(0, 20, h)
   return Math.max(0, grand, montagnes(x, z) * k)
 }
 function sol(x: number, z: number): number {
