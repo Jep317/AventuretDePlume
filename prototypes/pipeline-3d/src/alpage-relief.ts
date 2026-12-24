@@ -42,6 +42,13 @@ export const RUISSEAU_BAS: [number, number][] = [[1.95, -3.1], [1.95, -1.6], [1.
 /** Le sentier du sommet : de la cour, en lacets, jusque dans les nuages. */
 export const SENTIER: [number, number][] = [[-1.4, -3.9], [-1.2, -6.2], [-0.2, -8.0], [-3.2, -10.6], [-0.4, -13.8], [-4.0, -17.0], [-1.0, -20.6], [-4.6, -24.4], [-1.6, -28.4], [-4.4, -32.4], [-2.2, -36.6], [-3.4, -41]]
 /** Le chemin de la forêt des Murmures : de la cour vers le sud-ouest, il descend dans les arbres. */
+/** Le gué du ruisseau du bas : des pierres plates d'une berge à l'autre [x, z, rayon] ; on marche sur leur dessus. */
+export const GUE: { y: number; pierres: [number, number, number][] } = { y: 0.05, pierres: [[1.5, 0.66, 0.27], [2.02, 0.91, 0.25], [2.52, 1.12, 0.27]] }
+/** Le sol où l'on pose les pieds : le dessus du gué quand on le passe, sinon le terrain. */
+export function solDeLAlpage(x: number, z: number): number {
+  const y = hauteur(x, z), [a, , b] = GUE.pierres
+  return pres([[a[0], a[1]], [b[0], b[1]]], x, z)[0] < 0.3 ? Math.max(y, GUE.y) : y
+}
 export const CHEMIN: [number, number][] = [[-1.6, 1.4], [-3.0, 3.6], [-4.8, 5.8], [-6.6, 8.4], [-8.0, 11.6], [-9.8, 15.5], [-12.5, 20]]
 /** Les nuages qui barrent le sentier : leur hauteur. */
 export const NUAGES_Y = 12

@@ -12,7 +12,7 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { CanvasTexture, Mesh, MeshStandardMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector3 } from 'three'
 import { Camera } from './camera'
-import { hauteur } from './alpage-relief'
+import { hauteur, solDeLAlpage } from './alpage-relief'
 import { monterAlpage } from './alpage-monde'
 import { LieuPilote, placeDe, type Place } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
@@ -53,6 +53,8 @@ const poserA = (p: Personnage, pl: Place & { y?: number }) => { p.racine.positio
   poserA(gisele, Object.assign([g[0] - 0.06, g[1] + 0.16, g[2]] as Place, { y: g.y }))
 }
 const PLACES = { ferme: placeDe(ferme, 'plume'), rochers: placeDe(rochers, 'plume') }
+/** Vers les rochers : le gué, puis le tour de l'enclos par l'est (scene/alpage.lieu.json). */
+const VERS_LES_ROCHERS = (LIEU as unknown as DeclLieu).touchables.find((t) => t.objets?.includes('rochers#pomme'))!.chemin!.slice(1, -1) as [number, number][]
 const CHEVRETTE = { haut: placeDe(rochers, 'chevrette.haut'), bas: placeDe(rochers, 'chevrette.bas'), cache: placeDe(rochers, 'chevrette.cache') }
 /** Le deuxième rocher (le dessus « marche1 » de la fiche) : assez haut pour narguer, assez près pour qu'on la voie avec la
  *  pierre plate (lot CR7 : tout en haut, elle sortait de l'image quand Plume posait la pomme). */
@@ -110,13 +112,13 @@ const VUES: Record<string, number[]> = {
   crete: [3.0, 3.0, 6.0, -14, 1.0, -1.0],
 }
 const L = new LieuPilote({
-  R, cam, plume, lieu: LIEU as unknown as DeclLieu, sol: hauteur, M: (id) => W.T.meubles.get(id) ?? W.T.objets.get(id) ?? pancartes.objet(id),
+  R, cam, plume, lieu: LIEU as unknown as DeclLieu, sol: solDeLAlpage, M: (id) => W.T.meubles.get(id) ?? W.T.objets.get(id) ?? pancartes.objet(id),
   vues: VUES,
   autres: { gisele, chevrette },
   choses: {
     gisele: { objets: ['perso:gisele', 'ferme#porte'], place: PLACES.ferme },
     'annexe:panneaux': { objets: ['perso:gisele', 'ferme#porte', ...pancartes.noms], place: PLACES.ferme },
-    'pierre-plate': { objets: ['rochers#pomme'], place: PLACES.rochers },
+    'pierre-plate': { objets: ['rochers#pomme'], place: PLACES.rochers, par: VERS_LES_ROCHERS },
   },
   image(t, dt) {
     W.image(t, dt)

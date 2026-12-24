@@ -114,8 +114,12 @@ export function hauteurVraie(x: number, z: number): number {
   }
   y -= 0.75 * (1 - doux(0.5, 2.6, ruisseau(x, z)))
   y = RUISSEAU_JARDIN.creuser(x, z, y)
-  const [dv, hv] = voie(x, z)
-  if (dv < 7 && Math.abs(x) > 5.6) { const k = 1 - doux(1.8, 7, dv); y = y * (1 - k) + (hv - 0.05) * k }
+  const [dv, hv] = voie(x, z), naturel = y
+  if (dv < 7 && Math.abs(x) > 5.6) { const k = 1 - doux(1.8, 7, dv); y = y * (1 - k) + (hv - 0.05) * k
+    // là où un ruisseau passe la voie, le remblai s'ouvre : il coule dessous, sous un petit pont de pierre (voie_pont, halte_pont)
+    const dr = ruisseau(x, z)
+    if (dr < 5) y = Math.min(y, Math.min(naturel, hv - 1.3) + Math.max(0, dr - 1.1) * 1.3)
+  }
   return y
 }
 

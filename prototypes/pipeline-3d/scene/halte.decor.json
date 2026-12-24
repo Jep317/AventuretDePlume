@@ -103,10 +103,17 @@
    ]
   },
   {
-   "id": "ponceau",
-   "objet": "halte_ponceau",
+   "id": "pont",
+   "objet": "halte_pont",
    "en": [
     -12,
+    0
+   ]
+  },
+  {
+   "objet": "voie_passage",
+   "en": [
+    -15.6,
     0
    ]
   },
@@ -126,6 +133,24 @@
     3.3,
     -1.75
    ]
+  },
+  {
+   "id": "rondins.foret",
+   "objet": "murmures_rondins",
+   "en": [
+    9.5,
+    -8.24
+   ],
+   "lacet": 1.81
+  },
+  {
+   "id": "rondins.observatoire",
+   "objet": "murmures_rondins",
+   "en": [
+    2.5,
+    -7.17
+   ],
+   "lacet": 1.64
   },
   {
    "id": "lanterne",

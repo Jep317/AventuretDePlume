@@ -5,7 +5,7 @@
 // barrent le sentier du sommet et s'accrochent à la montagne ; la Grande Lanterne au-dessus, qui vacille faiblement.
 // Deux états du matin (`etat`) : « matin-protege » et « matin-abime » (scene/alpage.decor.json, champ « etats »).
 // Rien ici ne connaît l'histoire ni les boutons d'une page. Les bêtes de Gisèle ne sont pas là (question en attente).
-import { AdditiveBlending, CanvasTexture, Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
+import { AdditiveBlending, CanvasTexture, Color, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
 import { ajouter, lire, montrer, placer, type Pose } from './decor'
 import { nature as details } from './details'
 import { Eau, coulerTout } from './eau'
@@ -14,7 +14,7 @@ import { separerArbres, varier } from './arbres'
 import { bande, bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import { bois, centre, largeur, niveau as niveauRiviere } from './ile-relief'
 import { ALPAGE } from './alpage-place'
-import { ABREUVOIR, CHEMIN, depuisIle, FIL_BAS, FIL_HAUT, MER_Y, RETENUE, ROCHERS, RUISSEAU_BAS, RUISSEAU_HAUT, SENTIER, TERRASSE, hauteur, pres, teinte, versIle } from './alpage-relief'
+import { ABREUVOIR, CHEMIN, depuisIle, FIL_BAS, FIL_HAUT, GUE, MER_Y, RETENUE, ROCHERS, RUISSEAU_BAS, RUISSEAU_HAUT, SENTIER, TERRASSE, hauteur, pres, teinte, versIle } from './alpage-relief'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import FICHIER from '../scene/alpage.decor.json'
@@ -131,7 +131,14 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
     ...semer(30, -8.6, 1.1, -4.2, 2.6, (x, z) => (Math.abs(x + 4) > 2.4 || z > -1) && Math.hypot(x + 0.4, z - 0.4) > 1.2, 37).map(([x, z], i) => [x, z, 0.03 + (i % 4) * 0.012] as [number, number, number]),
   ], hauteur, hexton('pierre', 2.1)))
   // le gué : trois pierres plates dans le ruisseau du bas, là où passe le chemin vers les rochers (par l'est de l'enclos)
-  groupe.add(rochers([[1.75, 0.75, 0.24], [2.1, 0.95, 0.22], [2.45, 1.1, 0.24]], (x, z) => hauteur(x, z) + 0.05, hexton('pierre', 2.4)))
+  GUE.pierres.forEach(([x, z, r], i) => {
+    const p = new Mesh(new CylinderGeometry(r, r * 1.15, 0.36, 8), new MeshStandardMaterial({ color: hexton('pierre', 2.3 + 0.15 * (i % 2)), flatShading: true, roughness: 0.9 }))
+    p.position.set(x, GUE.y - 0.18, z)
+    p.rotation.y = i * 1.3
+    p.scale.z = 0.88
+    p.castShadow = p.receiveShadow = true
+    groupe.add(p)
+  })
   // la forêt : les Murmures en bas au sud-ouest (épaisse), des sapins épars sur les pentes ; au loin, des forêts simples
   const arbres = new Group()
   groupe.add(arbres)
@@ -155,7 +162,7 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
   const foret = semer(1500, -230, 100, -170, 120, (x, z) => { const y = hauteur(x, z); return y > MER_Y + 3 && y < 14 && Math.hypot(x, z) > 40 && raide(x, z) < 1 && bois(...versIle(x, z)) > 0.25 + 0.7 * h2(x, z) }, 13)
   groupe.add(bosquet(foret.map(([x, z], i) => [x, z, 1.5 + (i % 7) * 0.2]), dessine, hexton('sapin', 1.6)))
   // au plus près de la ferme : des buissons, des fougères au pied des murs, des fleurs, une souche
-  planter(M('modele.buisson').racine, [[-9.4, -2.6], [-9.0, 0.4], [0.2, -5.6], [-0.4, 3.2], [10.6, -2.6]], 0.7, 1.0)
+  planter(M('modele.buisson').racine, [[-9.4, -2.6], [-9.0, 0.4], [0.2, -5.6], [-0.4, 3.2], [10.6, -1.1]], 0.7, 1.0)
   planter(M('modele.fougere').racine, [[-6.6, -3.0], [-9.3, -1.4], [2.6, -2.6], [11.0, -4.2], [-1.2, -4.6]], 0.8, 1.1)
   planter(M('modele.fleurs').racine, semer(28, -12, 16, -16, 12, (x, z) => libre(x, z) && !devant(x, z) && hauteur(x, z) < 4, 31), 0.8, 1.2)
   planter(M('modele.fleurs').racine, [[-8.0, 1.8], [0.4, -3.8], [3.0, 2.4]], 0.7, 0.9)

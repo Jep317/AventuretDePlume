@@ -9,8 +9,9 @@ import { nature } from './details'
 import { Eau, coulerTout } from './eau'
 import { lueurGrandeLanterne } from './grande-lanterne'
 import { hexton, ton } from './matieres'
-import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, PASSERELLE, POINTS_RUISSEAU, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surPiste, terreBattue, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
+import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, POINTS_RUISSEAU, RONDINS, solDesMurmures, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surPiste, terreBattue, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
 import { separerArbres, varier } from './arbres'
+import { genePlanches } from './rondins'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -60,8 +61,9 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   for (const p of poses) {
     if (p.d.sur) continue
     const [x, z] = p.d.en
-    const base = p.d.id === 'passerelle' ? hautChemin(distLigne(PASSERELLE.x, PASSERELLE.z, CHEMIN)[1]) : p.d.id === 'ile' ? LAC.y : hauteur(x, z)
+    const base = p.d.id === 'passerelle' ? RONDINS.y : p.d.id === 'ile' ? LAC.y : hauteur(x, z)
     p.o.position.y += base
+    if (p.d.id === 'passerelle') p.o.racine.rotation.set(0, RONDINS.lacet, RONDINS.pente, 'YXZ')
     p.y = p.o.position.y
   }
   await R.habiller(T, png)
@@ -184,7 +186,7 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   })
   pierres.push(...T3(semer(34, -30, 28, -56, 20, (x, z) => libre(x, z, 0.8) && !devant(x, z), 71), (i) => 0.35 + (i % 5) * 0.16))
   pierres.push([-12.6, -6.5, 0.9], [-14.2, -13.8, 1.1], [-12.8, -17.4, 0.7], [7.4, -18.5, 0.6], [12.9, -22.2, 0.8])
-  R.monde.add(rochers(pierres, hauteur, hexton('pierre', 2.0)))
+  R.monde.add(rochers(pierres.filter(([x, z, r]) => !genePlanches(RONDINS, x, z, r)), hauteur, hexton('pierre', 2.0)))
   R.monde.add(rochers(T3(semer(70, -10, 14, -44, 14, (x, z) => { const d = distLigne(x, z, CHEMIN)[0]; return d > 0.55 && d < 1.1 }, 72), (i) => 0.035 + (i % 4) * 0.015), hauteur, hexton('pierre', 2.3)))
   R.monde.add(rochers(T3(semer(120, -2, 18, -56, 20, (x, z) => surRuisseau(x, z, -0.05), 73), (i) => 0.05 + (i % 3) * 0.03), hauteur, hexton('pierre', 2.2)))
   const sol = (x: number, z: number) => libre(x, z, 0.5)
@@ -220,7 +222,7 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
     T, poses, M,
     habitee(oui) { vie.visible = oui },
     voieB(oui) { ile.visible = oui },
-    sol: hauteur,
+    sol: solDesMurmures,
     image(t) {
       animer(poses.filter((p) => !papillons.includes(p)), t)
       papillons.forEach((p, i) => {

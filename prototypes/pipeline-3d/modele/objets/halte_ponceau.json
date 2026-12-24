@@ -1,1 +1,0 @@
-{"id":"halte_ponceau","nom":"Le ponceau sous la voie","genre":"objet","images":{"":"halte_ponceau.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":40,"triangles":60,"os":0,"image":[256,256],"formes":5,"blender":"5.3.1","glb":5416,"png":1645,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.655}}
