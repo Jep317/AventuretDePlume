@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { indexOf, newGame } from '../../../src/adventure/noyau/etat'
@@ -115,7 +115,9 @@ describe('ce qui est gardé pour la fête', () => {
   })
   it('chaque tableau de l’histoire l’écrit avant de dire qu’il est fini', () => {
     for (const p of ['arrivee', 'tri', 'tournee', 'pont', 'rive-est', 'nuit', 'montagne', 'grottes-jeu', 'bateau', 'poste-mystere', 'descente', 'horloge']) {
-      const code = readFileSync(new URL(`./${p}.ts`, import.meta.url), 'utf8')
+      // Un tableau découpé (tournee-matin.ts, pont-village.ts…) : tous ses fichiers.
+      const code = readdirSync(new URL('.', import.meta.url)).filter((f) => f === `${p}.ts` || (f.startsWith(`${p}-`) && /^[\w-]+\.ts$/.test(f)))
+        .map((f) => readFileSync(new URL(`./${f}`, import.meta.url), 'utf8')).join('\n')
       const fins = [...code.matchAll(/signalerFin\((?!\{ courrier)/g)].map((m) => code.slice(Math.max(0, m.index - 160), m.index))
       expect(fins.length, p).toBeGreaterThan(0)
       for (const avant of fins) expect(avant, p).toContain('souvenirs.retenir(')
