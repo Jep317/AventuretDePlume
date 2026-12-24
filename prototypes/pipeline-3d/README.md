@@ -3208,6 +3208,8 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   Une transcription se trompe sur un son de 0,4 s : réécouter les mots mélangés, une dizaine à la suite séparés par un blanc,
   avec le grand modèle (`large-v3-turbo`), et comparer les phonèmes (espeak), pas les lettres. 134 sons sur 134 après deux
   à cinq prises. Scripts : `aventure/voix/outils/mots-dictes/` du dossier partagé.
+- *Un mot rare jugé faux à tort* (« lianes », Moka, 24/12) : le petit Whisper entend « liens » ou « yannes » dans une bonne prise. Avant de
+  refaire, réécouter avec le grand modèle (`large-v3-turbo`, 5 s par son) : il tranche aussi pour « le plan » / « le plomb ».
 - *Ajouter des répliques* : `npx tsx prototypes/pipeline-3d/outils/voix/repliques.ts /tmp/l.json` (racine), réunir avec
   `lignes.json`, relancer `fabriquer.py` ; un personnage neuf demande sa référence (`references.py`) et une ligne de
   `reglages.json`. Une réplique écrite autrement que dans les fiches (texte calculé) garde la synthèse.
