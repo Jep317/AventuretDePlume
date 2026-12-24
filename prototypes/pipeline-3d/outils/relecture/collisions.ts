@@ -104,6 +104,7 @@ export function collisions(dossier: string, voies: string[][], o: Outils): Recor
 
   const fichier = path.join(dossier, 'registre.json'), registre: Connue[] = existsSync(fichier) ? JSON.parse(readFileSync(fichier, 'utf8')) : []
   let fugaces = 0
+  const films = new Map<string, number>()
   const pris = new Set<string>(), rang = new Map(CASES.map((c, i) => [c.id, i])), liste: Record<string, unknown>[] = []
   for (const { cle, l } of groupes) {
     const pire = l[0], [lieu] = cle.split('|')
@@ -118,12 +119,16 @@ export function collisions(dossier: string, voies: string[][], o: Outils): Recor
     Object.assign(k, { vue: new Date(Math.max(...l.map((b) => b.quand))).toISOString(), titre, case: cases[0] })
     pris.add(k.id)
     const f = l.find((b) => b.film)
+    // Huit films par fichier, ceux qui se montrent ensemble (page.html : Plume ou les autres ; les plus grosses d'abord).
+    const mien = pire.qui === 'plume' || pire.dans === 'plume', tas = `${cases[0]}-${mien ? 'plume' : 'autres'}`
+    const n = f ? (films.get(tas) ?? 0) : 0, fichierFilm = `films/${tas}-${Math.floor(n / 8) + 1}.webp`
+    if (f) films.set(tas, n + 1)
     liste.push({
-      id: k.id, c: cases[0], ...(cases.length > 1 ? { aussi: cases.slice(1) } : {}), n: titre, cm: Math.round(pire.max * 1000) / 10, s: Math.round(Math.max(...l.map((b) => b.duree)) * 10) / 10, p: piste(pire), ...(pire.qui === 'plume' || pire.dans === 'plume' ? { m: 1 } : {}),
+      id: k.id, c: cases[0], ...(cases.length > 1 ? { aussi: cases.slice(1) } : {}), n: titre, cm: Math.round(pire.max * 1000) / 10, s: Math.round(Math.max(...l.map((b) => b.duree)) * 10) / 10, p: piste(pire), ...(mien ? { m: 1 } : {}),
       // Vue seulement avec une autre mascotte : c'est avec elle qu'il faut la rejouer.
       ...(l.some((b) => b.heros === 'plume') ? {} : { h: pire.heros }),
       r: `${pire.qui} (${pire.os}) dans ${pire.dans}, ${pire.etat.page} ${pire.etat.lieu} ${pire.etat.moment || pire.etat.etape}, en [${pire.ou.join(' ; ')}], voie ${pire.voie}`,
-      ...(f ? { v: o.poser(`films/${k.id}.webp`, f.film + '-v.webp'), d: o.poser(`films/${k.id}.webp`, f.film + '-d.webp') } : {}),
+      ...(f ? { v: o.poser(fichierFilm, f.film + '-v.webp'), d: o.poser(fichierFilm, f.film + '-d.webp') } : {}),
     })
   }
   writeFileSync(fichier, JSON.stringify(registre, null, 1))
