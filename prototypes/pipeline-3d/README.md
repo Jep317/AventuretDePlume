@@ -2477,7 +2477,7 @@ servent de **`src/poste-enquete.ts`** (`PosteEnquete`) par-dessus poste.decor.js
 - **Corrigé à la source** : le plancher de la poste était à la même hauteur que le sol commun (`rendu.ts`, -1 mm) ; les deux se
   battaient et les joints des planches s'effaçaient par plaques. Il est à 0. Les murs de côté vont jusqu'à z = 4,3 (3,0 avant : on
   voyait le vide au bout du mur de gauche).
-- *Leçon, se cacher* : un sac ou un comptoir plein suffit, le corps le traverse sans se voir ; on règle la hauteur des YEUX
+- *Leçon, se cacher* : un sac plein suffit, le corps le traverse sans se voir (un comptoir, non : voir « Derrière, pas dedans ») ; on règle la hauteur des YEUX
   (`yeux` dans la place), pas celle des pieds, pour que ça marche avec toutes les mascottes ; les bras, qui dépasseraient,
   sont repliés à rien tant qu'on y est (`placer` les rend). À essayer avec chaque mascotte au lot jouable JE3.
 - *Leçon, trou dans un sol* : cacher le sol commun (`CircleGeometry`), sinon il bouche le trou.
@@ -5593,6 +5593,7 @@ Dans l'adresse : `#version=P3`, `clochette=0` (l'enfant n'a pas fait les grottes
 - **Ce qu'elle joue** : `se-cacher`, `eteindre-la-lampe`, `la-patte-violette`, `lire-la-troisieme-lettre`, `apres-le-guet`, puis elle signale sa fin. Le matin (`le-matin-du-nom`) est à la page de la poste (JE1).
 - **Trois cachettes, un choix libre** : bouton écrit et rond doré du même nom, toutes justes. Les trois se règlent par `PosteEnquete.cacher` (hauteur prise sur les yeux) ; la page n'ajoute que le bond pour y entrer et en sortir.
 - **Cachée veut dire cachée** (Jérémie, 24/12 : « bien cachée, sans rien qui dépasse ») : dans le sac et derrière le comptoir, toute la mascotte passe sous le bord, casquette et oreilles comprises (`enfonce`, mesuré sur elle). Les yeux ne sortent que quand ça gratte. Ce qui se touche au fond d'une cachette n'est pas une collision (`CACHETTE`, outils/relecture/collisions.ts).
+- **Derrière, pas dedans** (Jérémie, 24/12 : « c'est normal dans le meuble ? ») : le comptoir de la poste est une boîte pleine, presque contre le mur, et la tête sortait à travers son plateau. La nuit, `PosteEnquete.guet` l'avance de 40 cm avec la plante (`COMPTOIR`) et Plume est vraiment derrière ; pour y aller, elle monte, passe au-dessus du plateau et descend tout droit. Seul un sac, dont on voit l'ouverture, peut contenir quelqu'un.
 - **La nuit s'éclaire** : la pénombre commune suffit pour le décor, pas pour l'histoire. Un pinceau de lune sur la planche montre la patte ; une lueur froide au milieu de la pièce rend les visages. Les deux montent quand la lampe s'éteint.
 - **La lettre se lit au téléphone** : `gestes-pont.css` cache le texte d'écran sous 500 px de haut, et la feuille au sol reste trop petite. La page remet le texte, à 30 points, encre violette. `surLaFeuille` (`src/lire.ts`) : l'encre seule sur une feuille déjà teintée, sans rectangle crème.
 - **Filmer une action au sol** : la caméra devant, basse, dans l'axe de la pièce ; on voit d'un coup le trou, la patte et Barnabé qui ronfle. De côté, la planche ouverte se présentait par la tranche et semblait disparaître.
