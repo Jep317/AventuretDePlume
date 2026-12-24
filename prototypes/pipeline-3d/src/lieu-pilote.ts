@@ -55,6 +55,8 @@ export interface OptionsLieu {
   vues: Record<string, number[]>
   /** Le monde à l'instant t (l'eau, le ciel…). */
   image(t: number, dt: number): void
+  /** Après les corps, posés pour cette image : ce qu'on y ajoute (un objet tenu dans les mains). */
+  apres?(t: number, dt: number): void
   /** Les autres personnages du lieu (ils vivent, regardent qui parle). */
   autres?: Record<string, Personnage>
 }
@@ -282,6 +284,7 @@ export class LieuPilote {
       vivre(p, v, { t: this.horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: this.parle === id ? boucheEnCours() : 0 })
       v.image(dt)
     }
+    this.o.apres?.(this.horloge, dt)
     this.nav.image(this.horloge, this.o.R.camera)
   }
   /** Lance la boucle (arrêtée par le robot : `figer`, puis `avancer`). */
