@@ -5,13 +5,14 @@ import { newGame } from '../../../src/adventure/noyau/etat'
 import { search } from '../../../src/adventure/noyau/explorer'
 import { issueAt, issueInOrder, type Geste } from '../../../src/adventure/noyau/gestes'
 import { upToTranche } from '../../../src/adventure/noyau/tranche'
+import { finishMoment } from '../../../src/adventure/noyau/robot'
 import type { Contexte, Etat, Histoire } from '../../../src/adventure/noyau/types'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
 import { apresLaTempete, reconcilier } from '../src/apres-tempete'
 import { partieDeLHorloge } from '../src/horloge-partie'
 import { partieDeLaHaut } from '../src/montagne-partie'
-import { aller as allerE, partieDePepin, partieDuMystere, partieDuPoeme } from '../src/mystere-partie'
+import { aller as allerE, chezPepin, partieDePepin, partieDuMystere, partieDuPoeme } from '../src/mystere-partie'
 import { auDernierGeste, cheminVers, filer, H as HN, ctx as cn, jouerMoment, partieDeNuit } from '../src/nuit-partie'
 import { depart } from '../src/rive-est-depart'
 
@@ -152,6 +153,9 @@ garder('mystere-village', 'tournee.html#enquete', allerE(partieDuMystere(NUIT, '
 garder('mystere-nom', POSTE, partieDuMystere(NUIT, 'nom'), { lieu: 'village.poste', main: true })
 garder('mystere-nom-sans-poeme', POSTE, partieDuMystere({ ...NUIT, poeme: false }, 'nom'), { lieu: 'village.poste', main: true })
 garder('mystere-trou', POSTE, partieDuMystere(NUIT, 'descente'), { lieu: 'village.poste', main: true, vue: 'large' })
+// L'enquête finie d'un bout à l'autre (secret gardé, poème porté), l'horloge toujours arrêtée : la page donne la récompense, puis la fête.
+const finie = ['le-dire-a-barnabe', 'margot-veut-savoir', 'c-est-un-secret', 'et-celui-la'].reduce((e, m) => (listActions(HN, e, cn).some((a) => a.type === 'jouer' && a.moment === m) ? finishMoment(HN, jouerMoment(e, m), cn) : e), allerE(partieDuMystere(NUIT, 'secret'), 'village.poste'))
+garder('mystere-fini', POSTE, chezPepin(finie), { lieu: 'village.poste' })
 garder('mystere-terrier', 'descente.html', partieDuMystere(NUIT, 'secret'), { lieu: 'grottes.terrier', attente: 'toucher' })
 garder('mystere-pepin', 'montagne.html#pepin', partieDePepin(NUIT), { montre: 'foret.murmures', attente: 'toucher' })
 garder('mystere-poeme', 'tournee.html#enquete', partieDuPoeme(NUIT, 'signer'), { lieu: 'village.place', pret: true })

@@ -5673,4 +5673,16 @@ La poste (`poste-mystere.html`) est le centre : on en part et on y revient. La t
 - **Impasses trouvées en jouant la chaîne**, invisibles page par page : le trou caché par la vue du tableau, le tunnel à contresens au deuxième passage, la forêt sans le poème.
 - **Propre à la scène** : les vues du trou, de l'oreille et de la fenêtre.
 - **Ce qui a coûté le plus** : les états de passage. *Méthode* : le robot de la chaîne s'écrit AVANT de retoucher les pages, avec des parties de départ fabriquées par le moteur (`outils/reprise-parties.ts`), pour jouer chaque morceau à part.
-- **Pour la fête (RF)** : « Préparer la fête » ne se propose à la poste qu'une fois l'enquête finie, pas encore dès le lendemain du guet.
+- **Vers la fête** : voir « Toute l'histoire d'une seule traite ».
+
+## Toute l'histoire d'une seule traite (lot RF, 24/12) : bilan de la fin de l'histoire
+
+- **La fête s'ouvre dès le lendemain du guet**, à la poste (`feteOuverte`). Barnabé demande une seule fois « On y va quand même ? » s'il reste l'enquête ou l'horloge. « Pas encore » ramène à l'enquête, là où elle en était : `preparatifs.html#retour`, `vers: 'poste'`, et `enqueteQuittee` dans `src/jouer.ts`.
+- **L'horloge arrêtée reste réparable après l'enquête** : la poste la propose à côté de la fête. Avant, Barnabé en parlait devant le carnet et rien n'y menait plus.
+- **Robots** : `node outils/jouer-histoire.cjs <lien>` joue tout avec UNE partie, du bateau d'Ondine à « L'île est à toi ! ». `--depuis <chapitre>` reprend d'une partie rangée par le passage d'avant. `jouer-mystere.cjs --seulement tot,remise` : la fête trop tôt, et l'horloge après l'enquête.
+- **Généralisé** : un robot écrit pour une page seule joue aussi dans l'histoire. `jouer-histoire.cjs` lui prête le cadre du tableau en cours ; aucun robot n'est récrit. Un tableau nouveau s'ajoute par une ligne de `CHAPITRES`.
+- **Propre à la scène** : ce que la poste dit après « Pas encore ».
+- **Règle** : un moment qui rappelle une chose à faire doit laisser y aller. Chercher les répliques « il reste… » et vérifier la sortie.
+- **Une caméra qui suit** quelqu'un dans une galerie qui tourne passe à travers la roche si elle est en retard : la ramener devant la paroi APRÈS l'adoucissement (`devantLaParoi`, src/grottes-jeu.ts). Aucun robot ne le voit ; il faut regarder les images pendant la marche.
+- **Page de relecture** : deux cases ne portent jamais le même nom, `caseDe` les confondrait (« secret » était dans l'enquête et dans la fête).
+- **Ce qui a coûté le plus** : le temps des robots. Trois à la fois sur quatre cœurs ; au-delà, les attentes de 90 s échouent sans que le jeu soit en cause.
