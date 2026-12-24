@@ -34,6 +34,9 @@ import { hexton } from './matieres'
 import { LieuPilote, VITE, type Chose } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
 import { ctx, H, voieDeLaNuit } from './nuit-partie'
+import { $, params, surErreur, tenirJournal, VERSION } from './page'
+import { preparerDire } from './parole'
+import { chargerPolices } from './polices'
 import { DELAIS, relancer } from './relance'
 import { rochers } from './relief'
 import { octets, rendu } from './rendu'
@@ -58,18 +61,10 @@ const PNG_LEGERS = import.meta.glob('../modele/{augustin,firmin,brindille,copeau
 const FICHES = import.meta.glob(['../modele/{plume,barnabe,margot,gisele,augustin,firmin,brindille,copeau,chevrette}/{plume,barnabe,margot,gisele,augustin,firmin,brindille,copeau,chevrette}.json', '../modele/barnabe/platre.json', '../modele/objets/{sentier_*,grottes_cloche_bronze,halte_lanterne,arbre_sapin,lettre_violette,fete_charrette,fete_roue,fete_chaise_porteurs,fete_caisse_*}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c] ?? GLB_LEGERS['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 const erreurs: string[] = []
 const signaler = (m: string) => { erreurs.push(m); const q = $('#vois'); q.hidden = false; q.textContent = 'Erreur : ' + m }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
-for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const ff = new FontFace(nom, octets(f))
-  await ff.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
-}
+surErreur(signaler)
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Le moteur : la partie au pied du sentier ─────────────────────────────────────────────────────────────
 /** L'adresse d'abord, puis le souvenir de la partie (src/souvenirs.ts). */
@@ -82,8 +77,7 @@ let etat: Etat = partieDuSentier(MONTEE, ENCHAINE ? (e) => souvenirs.reposer(H, 
 /** La partie telle que la page la fabrique : ce qui change ensuite, c'est l'enfant (src/souvenirs.ts). */
 const DEPART = etat
 const ix = indexOf(H)
-const journal: string[] = []
-const noter = (s: string) => { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
+const { journal, noter } = tenirJournal(18)
 const FETE = composerFete(ENCHAINE ? { ...souvenirsDeLaFete(), faits: etat.faits } : { faits: etat.faits })
 const { provisions } = FETE.decor
 const rang = () => Number(etat.faits['montee.carrefour'] ?? 0)
@@ -169,22 +163,11 @@ let voile = 1, voileVise = 1
 let voileTenir: (() => void) | null = null
 const fondu = (v: number) => new Promise<void>((ok) => { voileTenir?.(); voileVise = v; voileTenir = ok })
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? NOM_HEROS : id)
-let bulles = 0
-async function dire(qui: string, texte: string, consigne = false): Promise<void> {
-  if (voix.occupee && !(await voix.place())) return
-  const moi = ++bulles
-  $('#bulle').hidden = false
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-  noter(`${nomDe(qui)} : ${texte}`)
-  if (voix.saute(qui, texte, consigne)) { $('#bulle').hidden = true; return }      // l'enfant est passé à la suite
-  L.parle = qui
-  await voix.dire(qui, texte, { consigne })
-  await L.attendre(0.3)
-  if (moi !== bulles) return           // coupée par une réplique suivante : la bulle est à elle
-  L.parle = null
-  $('#bulle').hidden = true
-}
+const dire = preparerDire({
+  voix, nomDe, noter, attendre: L.attendre, silence: 0.3,
+  commence: (qui) => { L.parle = qui },
+  finit: () => { L.parle = null },
+})
 const phrase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/\s*;\s*/g, '. ').replace(/[.!…]?$/, (m) => m || '.')
 async function recit(montre: string, mise: () => Promise<unknown>): Promise<void> {
   noter(`(${montre})`)

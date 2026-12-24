@@ -2,9 +2,11 @@
 // va dans les écartés, il en revient) ; la nuit, la lampe et les trois cachettes. Les boutons règlent la planche. Tout ce qui
 // servira aux pages jouables est dans src/poste-enquete.ts.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
-import { Raycaster, Vector2, Vector3 } from 'three'
+import { Raycaster, Vector3 } from 'three'
 import { Camera } from './camera'
 import { ajouter, animer, lire, placer } from './decor'
+import { $, params, viserDuDoigt } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { aLEcran } from './pilote'
 import { CACHETTES, DECOR_ENQUETE, PosteEnquete, POUSSEES, SUSPECTS, type Cachette, type EtatPlanche, type Suspect } from './poste-enquete'
@@ -21,12 +23,8 @@ const PNG = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.png', '
 const FICHES = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste,qg_plan,qg_enquete,qg_vieux_meuble,qg_suspects,qg_pion,qg_loupe,qg_trou,qg_terre_fraiche,qg_empreinte_violette,qg_grand_sac,qg_battant,qg_dehors_guet,qg_dehors_guet_porte,lettre_violette}.json', '../modele/objets/poste_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const PORTRAITS = import.meta.glob('../modele/portraits/{gisele,flute,berenice,rosalie}.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 // La poste du tri, le grand plan (sans les portraits des aides), le tableau d'enquête (sans ses papiers), et ce chapitre.
 const DECOR = [...lire(POSTE), ...lire(QG).filter((d) => d.id === 'plan').map((d) => ({ ...d, etats: undefined })), ...lire(ENQUETE).filter((d) => d.id === 'enquete'), ...DECOR_ENQUETE]
@@ -92,8 +90,7 @@ $('#recommencer').onclick = recommencer
 const rayon = new Raycaster()
 const journal: string[] = []
 function viser(e: PointerEvent): void {
-  const r = canvas.getBoundingClientRect()
-  rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
+  viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
 }
 function agir(n: string): void {
   if (n === 'meuble' && !nuit) { poste.pousser(poste.etat.pousse + 1); ranger() }

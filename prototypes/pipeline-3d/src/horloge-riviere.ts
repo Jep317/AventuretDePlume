@@ -17,6 +17,7 @@ import { LieuPilote, placeDe, type Place } from './lieu-pilote'
 import { ecrire } from './lire'
 import { aPied } from './marche'
 import { jalonner, type DeclLieu } from './navigation'
+import { chargerPolices } from './polices'
 import { Radeau } from './radeau'
 import { semer } from './relief'
 import { octets, rendu } from './rendu'
@@ -36,9 +37,7 @@ const GLB = import.meta.glob(['../modele/{plume,augustin,noisette,moka}/{plume,a
 const PNG = import.meta.glob(['../modele/{plume,augustin,noisette,moka}/{plume,augustin,noisette,moka}.png', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_*,poteau_notice,alpage_panneau,voie_*,petit_train,moulin,moulin_*,village_arbre,quai_corde,place_papillon,berge_*,hutte_saule,hutte_roseaux,hutte_fleurs,hutte_fougere,hutte_buisson,hutte_libellule,gare_pignon,horloge_roue_huit,horloge_roue_dix,horloge_roue_douze,horloge_roue_de_rechange,horloge_etiquette}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume,augustin,noisette,moka}/{plume,augustin,noisette,moka}.json', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_*,poteau_notice,alpage_panneau,voie_*,petit_train,moulin,moulin_*,village_arbre,quai_corde,place_papillon,berge_*,hutte_saule,hutte_roseaux,hutte_fleurs,hutte_fougere,hutte_buisson,hutte_libellule,gare_pignon,horloge_roue_huit,horloge_roue_dix,horloge_roue_douze,horloge_roue_de_rechange,horloge_etiquette}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 // ─── Dehors ───
 const R = rendu(document.querySelector<HTMLCanvasElement>('#vue')!, true)

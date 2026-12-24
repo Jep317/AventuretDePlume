@@ -3,6 +3,7 @@
 import './vestiaire-page.css'
 import { HEROS } from './heros'
 import './heros-textes'
+import { $ } from './page'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { mettreTenue, rayon, tenueDe } from './vestiaire'
@@ -13,7 +14,6 @@ const GLB = import.meta.glob('../modele/plume/plume.glb', { query: '?inline', im
 const PNG = import.meta.glob('../modele/plume/plume.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob('../modele/plume/plume.json', { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 
 const R = rendu($<HTMLCanvasElement>('#vue'))
 const T = await Tableau.monter({ nom: 'vestiaire', meubles: [], objets: [], personnages: [{ id: 'plume', modele: 'plume', en: [0, 0], lacet: 0 }], jeu: 0.002 } as unknown as DefTableau, res)

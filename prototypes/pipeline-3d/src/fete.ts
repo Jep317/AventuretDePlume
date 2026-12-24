@@ -11,7 +11,9 @@ import { clochette } from './echo'
 import { Bocal, eclats, encadrer, Flamme, rouler } from './fete-objets'
 import { ecrire } from './lire'
 import { pente } from './matieres'
+import { $, params } from './page'
 import type { Cote, Personnage } from './personnage'
+import { chargerPolices } from './polices'
 import { bruit, doux, semer, terrain, touffes } from './relief'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type FicheObjet, type Ressources } from './tableau'
@@ -23,11 +25,7 @@ const GLB = import.meta.glob(['../modele/{barnabe,plume,firmin,copeau}/{barnabe,
 const PNG = import.meta.glob(['../modele/{barnabe,plume,firmin,copeau}/{barnabe,plume,firmin,copeau}.png', '../modele/barnabe/platre.png', '../modele/objets/{fete_*,gourmandise_brioche,gourmandise_croissant,boulangerie_tarte_mures,caisses}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{barnabe,plume,firmin,copeau}/{barnabe,plume,firmin,copeau}.json', '../modele/barnabe/platre.json', '../modele/objets/{fete_*,gourmandise_brioche,gourmandise_croissant,boulangerie_tarte_mures,caisses}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 // ─── Où est chaque coin ───
 const X = { charrette: 0, chaise: 6, table: 13, lumieres: 20, cartes: 25 }

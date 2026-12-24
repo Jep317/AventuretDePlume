@@ -9,6 +9,7 @@
 import { Color, Fog } from 'three'
 import { Camera } from './camera'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
+import { $, params } from './page'
 import { monterRiviere } from './riviere-monde'
 import { hauteur, niveau } from './riviere-relief'
 import { garderAuDessus } from './relief'
@@ -22,8 +23,6 @@ const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets
 const FICHIER = (await import('../scene/riviere-ouest.decor.json')).default
 const DECOR = lire(FICHIER)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
 // ─── Dehors ──────────────────────────────────────────────────────────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)

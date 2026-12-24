@@ -8,9 +8,9 @@ import type { Etat, Histoire } from '../../../src/adventure/noyau/types'
 import { sanitizeGame } from '../../../src/adventure/sauvegarde'
 import { eteindreIci } from './ambiance'
 import { suivreLeCoin } from './coin'
+import { params } from './page'
 import { estPoint, type Point } from './reprise'
 
-const params = new URLSearchParams(location.hash.slice(1))
 export const ENCHAINE = params.has('partie')
 if (ENCHAINE) { document.documentElement.classList.add('enchaine'); suivreLeCoin() }
 

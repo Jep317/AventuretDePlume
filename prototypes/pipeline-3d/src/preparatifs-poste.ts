@@ -12,6 +12,7 @@ import { ecrire } from './lire'
 import { LieuPilote, VITE, type Place } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
 import { CADRES, type CartePostale } from './photo-fete'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
@@ -26,9 +27,7 @@ const GLB = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,m
 const PNG = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,margot}.png', '../modele/barnabe/platre.png', '../modele/objets/{casier_tri,poste,qg_vieux_meuble,table_basse,fete_carnet,fete_carton,fete_cadre_*,nature_hirondelle,nature_hirondelle_aile}.png', '../modele/objets/poste_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,margot}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste,qg_vieux_meuble,table_basse,fete_carnet,fete_carton,fete_cadre_*,nature_hirondelle,nature_hirondelle_aile}.json', '../modele/objets/poste_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 // ─── La poste, et la table des préparatifs devant Barnabé ───
 const TABLE = { x: 0.2, z: 1.08, taille: 1.75 }, HAUT = 0.34 * TABLE.taille

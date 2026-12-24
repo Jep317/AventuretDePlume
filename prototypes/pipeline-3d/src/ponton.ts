@@ -13,7 +13,9 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import { Camera } from './camera'
 import { ecrire, vueDePres } from './lire'
 import { Meteo, TEMPS } from './meteo'
+import { $, params } from './page'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
+import { chargerPolices } from './polices'
 import { ETAPES_NOEUD, PortNuit, type EtatsPort } from './port-nuit'
 import { aLEcran, aideDuGeste, legende, legendeSousLaBulle, PILOTEE, piloter } from './pilote'
 import { equipeDeNuit } from './equipe-nuit'
@@ -28,12 +30,8 @@ const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{ba
 const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.json', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 // ─── Dehors : le ciel, le lointain dans la brume, un soleil qui couvre le lieu ─────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)

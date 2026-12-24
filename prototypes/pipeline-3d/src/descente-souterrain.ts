@@ -14,6 +14,7 @@ import { aZ, CHEMINS, le_long } from './grottes-relief'
 import { monterGalerie } from './grottes-monde'
 import { LieuPilote, placeDe, VITE, type Chose } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { monterTerrier, monterTunnel } from './souterrain-monde'
 import { cordeTunnel, TROU, TUNNEL_JEU } from './souterrain-relief'
@@ -33,9 +34,7 @@ const GLB = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.glb',
 const PNG = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.png', '../modele/objets/terrier_*.png', '../modele/objets/grottes_{porte_cadre,porte_battant,carrefour,crochet}.png', '../modele/objets/{grenier_lanterne,poste_boule_papier,nature_champignon_luisant}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.json', '../modele/objets/terrier_*.json', '../modele/objets/grottes_{porte_cadre,porte_battant,carrefour,crochet}.json', '../modele/objets/{grenier_lanterne,poste_boule_papier,nature_champignon_luisant}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 const R = rendu(document.querySelector<HTMLCanvasElement>('#vue')!, true)
 R.orbit.maxDistance = 12

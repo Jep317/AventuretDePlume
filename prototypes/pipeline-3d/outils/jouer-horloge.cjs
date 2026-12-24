@@ -7,19 +7,18 @@
 //   (la lettre d'Anatole), par ce chemin-là (--roue : il s'arrête avec la roue dans la tour) ; avec --erreur, d'abord les mauvaises roues, les mauvais colis, le mauvais compte. Pour
 //   Boulon : HEROS=boulon, et public/trois/mascottes copié dans le dossier servi.
 //   [dossier] [--erreur] [--taille 915x412] [--doigt] [--moment apres-midi] [--captures /tmp/horloge] [--max 400]
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const { passerLaFin } = require('./fin-journee-robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
-  const args = process.argv.slice(2), opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
-  const AVEC = ['--taille', '--captures', '--max', '--moment', '--jusque', '--ratio', '--facon', '--de', '--heros', '--depuis'], facon = opt('--facon', null)
+  const AVEC = ['--taille', '--captures', '--max', '--moment', '--jusque', '--ratio', '--facon', '--de', '--heros', '--depuis'], facon = val('--facon', null)
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'dist-lien')
-  const [w, h] = opt('--taille', '1100x620').split('x').map(Number), doigt = args.includes('--doigt'), captures = opt('--captures', null)
+  const [w, h] = val('--taille', '1100x620').split('x').map(Number), doigt = args.includes('--doigt'), captures = val('--captures', null)
   if (captures) fs.mkdirSync(captures, { recursive: true })
   const serveur = require('./serveur.cjs').servir(dossier).serveur
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-  const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: doigt, deviceScaleFactor: Number(opt('--ratio', 1)) })
+  const b = await lancerNavigateur()
+  const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: doigt, deviceScaleFactor: Number(val('--ratio', 1)) })
   const erreurs = []
   await require('./heros.cjs').choisir(p)
   await require('./sonde.cjs')(p, 'horloge')
@@ -27,7 +26,7 @@ const fs = require('fs')
   let n = 0
   const fin = async (code, dit) => { console.log(dit); await b.close(); serveur.close(); process.exit(code) }
   try {
-    await p.goto(`http://localhost:${serveur.address().port}/horloge.html#muet&vite&sans-relance${facon ? `&depuis=${opt('--depuis', 'roue')}&de=${opt('--de', facon === 'boulon' ? 'robot' : facon === 'augustin' ? 'dino' : 'owl')}` : '&jusque=heure'}&moment=${opt('--moment', 'matin')}${args.includes('--roue') ? '&jusque=roue' : ''}${args.includes('--heros') ? '&heros=' + opt('--heros') : ''}`)
+    await p.goto(`http://localhost:${serveur.address().port}/horloge.html#muet&vite&sans-relance${facon ? `&depuis=${val('--depuis', 'roue')}&de=${val('--de', facon === 'boulon' ? 'robot' : facon === 'augustin' ? 'dino' : 'owl')}` : '&jusque=heure'}&moment=${val('--moment', 'matin')}${args.includes('--roue') ? '&jusque=roue' : ''}${args.includes('--heros') ? '&heros=' + val('--heros') : ''}`)
     await p.waitForFunction(() => window.horloge, null, { timeout: 60000 })
     const etat = () => p.evaluate(() => window.horloge.etat())
     const cadre = async () => { const e = await etat(); return p.frames().find((f) => e.page && f.url().includes(`/${e.page}`)) }
@@ -44,7 +43,7 @@ const fs = require('fs')
     let erreur = args.includes('--erreur') ? 3 : 0, bulle = '', fige = null, recit = '', attendu = 0, recompense = args.includes('--roue') || !facon   // (arrêté avant la fin : pas de récompense)
     const t0 = Date.now(), vus = new Set(), essais = {}
     for (;;) {
-      if (Date.now() - t0 > Number(opt('--max', 400)) * 1000) throw new Error('trop long')
+      if (Date.now() - t0 > Number(val('--max', 400)) * 1000) throw new Error('trop long')
       const e = await etat()
       if (e.erreurs.length || erreurs.length) throw new Error([...e.erreurs, ...erreurs].join(' ; '))
       if (e.fin) { await p.screenshot({ path: '/tmp/horloge-fin.jpg', type: 'jpeg' }); const f = await etat(); console.log(f.journal.join('\n')); return fin(0, `VERT en ${Math.round((Date.now() - t0) / 1000)} s : roue ${f.roue}, heure vraie ${f.vraie}, jour ${f.jour}, erreurs montrées ${args.includes('--erreur')}`) }

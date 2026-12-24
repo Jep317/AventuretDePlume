@@ -6,14 +6,14 @@
 //         node outils/fluidite-exacte.cjs dist-lien pont.html,montagne-foret.html[,fete-sommet.html#danse&pepin] [--allege] [--images dossier]
 //   --allege : après que la cadence a simplifié les ombres (téléphone lent) ; --images : l'image, les pixels différents en blanc.
 // Ce qui est normal : moins de 100 pixels sur 204 800, au bord des petites choses lointaines. Au-delà, regarder l'image.
-const { chromium } = require('playwright')
+const { args, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs')
 const { servir } = require('./serveur.cjs')
-const args = process.argv.slice(2), images = args.includes('--images') ? args[args.indexOf('--images') + 1] : null, allege = args.includes('--allege')
+const images = args.includes('--images') ? args[args.indexOf('--images') + 1] : null, allege = args.includes('--allege')
 const [dossier, liste] = args
 ;(async () => {
   if (images) fs.mkdirSync(images, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const serveur = servir(dossier), reste = liste.split(',')
   let ko = 0
   const un = async (page) => {

@@ -17,36 +17,34 @@ import { dictatedWord, wordToDictate } from '../../../src/adventure/noyau/textes
 import type { Etat } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { SonDesLieux } from './ambiance-lieux'
-import { attendreLieu, plusAttendre, selonLeHeros } from './attente'
+import { selonLeHeros } from './attente'
 import plumePoste from './attente/poste-dehors.webp'
 import sansPoste from './attente/mascottes/poste-dehors.webp'
 import { rouvrirLeCarnet } from './carnet-fete'
+import { animerSons, attendreLeDepart, brancherBarre, noir, rideau } from './chapitre'
 import { ecrireMot, motsPossibles } from './ecrire'
-import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
 import { mainApres } from './la-main'
 import { direSurvol, relier } from './liens-boutons'
+import { $, params, pleinEcran, surErreur, tenirJournal } from './page'
 import { element } from './panneau'
+import { preparerDire } from './parole'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Cadres, type Scene } from './pilote'
 import { carteGardee } from './photo-fete'
 import carteDEssai from './attente/carte-fete.jpg?inline'
+import { chargerPolices } from './polices'
 import { aLaPlace, contexte, depuisLAdresse, H, leLendemain, partieDesPreparatifs, poserLEssai } from './preparatifs-partie'
 import { ALLER_SUR_L_ILE, POSE_LA, RELANCES, REVOIR_LA_CARTE } from './preparatifs.textes'
 import { DELAIS, relancer } from './relance'
-import { octets } from './rendu'
 import type { Point } from './reprise'
 import { souvenirs } from './souvenirs'
 import { Voix } from './voix'
 import './jouer.css'
 import './nuit.css'
 
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 const VITE = params.has('vite')
-const MAISON = params.get('maison') ?? 'index.html'
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 const ix = indexOf(H)
 const image = selonLeHeros(plumePoste, sansPoste)
 
@@ -62,8 +60,7 @@ const dejaRemise = (e: Etat): Etat => (params.has('pas-encore') ? { ...e, faits:
 const MATIN = partieDesPreparatifs(ENCHAINE && !params.has('voie') ? (e) => dejaRemise(souvenirs.reposer(H, e)) : poserLEssai(depuisLAdresse(params)), ctx)
 const DEPART = CARTE ? leLendemain(MATIN, ctx, CARTE.cadre) : MATIN
 let etat: Etat = !ENCHAINE && params.get('etape') === 'place' ? aLaPlace(DEPART, ctx) : DEPART
-const journal: string[] = []
-const noter = (s: string) => { journal.push(s); $('#journal').textContent = journal.slice(-14).join('\n') }
+const { journal, noter } = tenirJournal(14)
 const actions = () => listActions(H, etat, ctx)
 const propose = (m: string) => actions().some((a) => a.type === 'jouer' && a.moment === m)
 const joue = (m: string) => (etat.joues[m] ?? 0) > 0
@@ -121,36 +118,15 @@ async function montrerLieu(depuis: string | null): Promise<void> {
 }
 
 // ─── L'écran noir, les bulles, le récit, les choix (comme montagne.ts) ───
-function noir(titre: string | null, fond: string | null = null): void {
-  rideau(true)
-  if (fond) attendreLieu($('#carte'), fond)
-  else plusAttendre($('#carte'))
-  $('.titre').textContent = titre ?? ''
-  $('.titre').hidden = !titre
-  $('#aller').hidden = true
-  $('#recit-noir').textContent = ''
-}
-function rideau(on: boolean): void { $('#carte').hidden = !on }
 const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, (VITE ? 0.15 : 1) * s * 1000))
 const REGLAGES: Record<string, { pitch: number; rate: number }> = { plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 }, margot: { pitch: 1.35, rate: 1.15 }, capitaine: { pitch: 0.65, rate: 0.8 } }
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens) })
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
-let bulles = 0
-async function dire(qui: string, texte: string, consigne = false): Promise<void> {
-  if (voix.occupee && !(await voix.place())) return
-  const moi = ++bulles
-  $('#bulle').hidden = false
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-  noter(`${nomDe(qui)} : ${texte}`)
-  if (voix.saute(qui, texte, consigne)) { $('#bulle').hidden = true; return }
-  scene?.parle?.(qui)
-  await voix.dire(qui, texte, { consigne })
-  await attendre(0.3)
-  if (moi !== bulles) return
-  scene?.parle?.(null)
-  $('#bulle').hidden = true
-}
+const dire = preparerDire({
+  voix, nomDe, noter, attendre, silence: 0.3,
+  commence: (qui) => scene?.parle?.(qui),
+  finit: () => scene?.parle?.(null),
+})
 /** La voix d'un panneau (écrire, le carnet) : ce qui est dit s'écrit là-bas, pas dans la bulle (elle montrerait le mot). */
 const direPanneau = Object.assign(async (qui: string, texte: string) => { noter(`(${nomDe(qui)} dit)`); scene?.parle?.(qui); await voix.dire(qui, texte); scene?.parle?.(null) }, { couper: () => voix.couper() })
 const enPhrase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/\s*;\s*/g, '. ').replace(/[.!…]?$/, (m) => m || '.')
@@ -414,27 +390,12 @@ async function commencer(reprise: Point | null = null): Promise<void> {
   await derouler()
   await (LENDEMAIN ? leMatinDApres() : journee())
 }
-$('#aller').onclick = () => void commencer()
-if (ENCHAINE) { $('#aller').hidden = true; void departDonne().then(commencer) }
-$('#rejouer').onclick = () => location.reload()
-$('#ile').onclick = $('#maison').onclick = () => location.assign(MAISON)
-const peutPlein = !!document.documentElement.requestFullscreen
-function pleinEcran(): void {
-  if (!peutPlein || document.fullscreenElement) return
-  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
-    .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
-    .catch(() => {})
-}
-$('#plein').hidden = !peutPlein
-$('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
+attendreLeDepart(commencer)
+brancherBarre()
 $('#rejoue-consigne').onclick = () => { const c = voix.consigne; if (c) void voix.dire(c.qui, c.texte) }
 const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => lieuMontre })
-let avantT = performance.now()
-const boucle = () => { const n = performance.now(), dt = Math.min(0.2, (n - avantT) / 1000); son.image(dt); voix.image(dt * (VITE ? 8 : 1)); avantT = n; requestAnimationFrame(boucle) }
-requestAnimationFrame(boucle)
-setInterval(() => { const n = performance.now(); if (n - avantT > 150) { voix.image((n - avantT) / 1000 * (VITE ? 8 : 1)); avantT = n } }, 100)
-addEventListener('error', (e) => noter('Erreur : ' + e.message))
-addEventListener('unhandledrejection', (e) => noter('Erreur : ' + String((e.reason as Error)?.message ?? e.reason)))
+animerSons(son, voix, VITE)
+surErreur((m) => noter('Erreur : ' + m))
 
 // ─── Pour le robot (outils/jouer-preparatifs.cjs) ───
 declare global { interface Window { preparatifs: unknown } }

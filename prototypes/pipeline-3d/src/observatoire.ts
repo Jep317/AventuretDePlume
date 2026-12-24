@@ -13,6 +13,8 @@ import { Camera } from './camera'
 import { ecrire } from './lire'
 import { DECOR, monterObservatoire, type Cible, type EtatMiroirs } from './observatoire-monde'
 import { hauteur } from './observatoire-relief'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { LongueVue, viser } from './regarder'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
@@ -24,14 +26,8 @@ const GLB = import.meta.glob(['../modele/{plume,anatole}/{plume,anatole}.glb', '
 const PNG = import.meta.glob(['../modele/{plume,anatole}/{plume,anatole}.png', '../modele/objets/{observatoire_*,ponton_aiguille_*,place_banc,place_papillon,quai_reverbere,halte_lanterne,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume,anatole}/{plume,anatole}.json', '../modele/objets/{observatoire_*,ponton_aiguille_*,place_banc,place_papillon,quai_reverbere,halte_lanterne,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const f = new FontFace(nom, octets(url))
-  await f.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Le monde (commun avec la montée jouable : observatoire-monde.ts) ──────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)

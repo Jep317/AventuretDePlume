@@ -4,6 +4,7 @@
 // le lieu, pas encore de geste. Le décor reste à 0,5 m au moins des personnages et de leurs gestes.
 import { Camera } from './camera'
 import { ajouter, animer, lire, placer } from './decor'
+import { $, params } from './page'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
@@ -16,8 +17,6 @@ const DECOR = lire((await import('../scene/poste.decor.json')).default)
 const DEF = ajouter({ ...(await import('../scene/tri.json')).default, objets: [] } as unknown as DefTableau, DECOR)
 delete (DEF as { geste?: unknown }).geste
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
 const R = rendu($<HTMLCanvasElement>('#vue'))
 const T = await Tableau.monter(DEF, res)

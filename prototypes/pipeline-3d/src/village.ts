@@ -15,6 +15,8 @@ import { ELEMENTS } from '../../../src/adventure/histoire/monde'
 import { ecrire } from './ecriteaux'
 import { Lanterne } from './lanterne'
 import { Meteo, TEMPS } from './meteo'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { separerArbres } from './arbres'
 import { detailsDuSol } from './sol-village'
@@ -28,12 +30,8 @@ const VILLAGE = (await import('../scene/village.json')).default as unknown as { 
 const FICHIERS = { place: (await import('../scene/place.decor.json')).default, rue: (await import('../scene/rue.decor.json')).default }
 type NomLieu = keyof typeof FICHIERS
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 // ─── Le rendu : dehors, un ciel clair, un soleil qui couvre toute la place ─────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)

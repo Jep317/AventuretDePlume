@@ -6,12 +6,10 @@
 //   - les MASCOTTES (`mascottes`) : chacune a sa partie, et reprend la sienne quand on revient à elle.
 // HEROS=pistache devant : les mêmes essais avec cette mascotte, choisie au vestiaire du jeu.
 // Usage : [CHROMIUM=…] node outils/jouer-reprise.cjs [--lien dossier] [--seulement pont,parcours] [--part 1/3] [--captures dossier]
-const { chromium } = require('playwright')
+const { val, verif, lancerNavigateur } = require('./robot.cjs')
 const { execFileSync } = require('node:child_process')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const lien = path.resolve(val('--lien', path.join(__dirname, '../apercus/prologue')))
 const captures = val('--captures', '/tmp/reprise')
 const seulement = val('--seulement', '').split(',').filter(Boolean)
@@ -28,7 +26,7 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 ;(async () => {
   const parties = JSON.parse(execFileSync('npx', ['tsx', 'outils/reprise-parties.ts'], { cwd: path.join(__dirname, '..'), maxBuffer: 1e8 }))
   const s = require('./serveur.cjs').servir(lien)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const rates = []
   const page = async (stockage = {}) => {
     const c = await b.newContext({ viewport: { width: 915, height: 412 } })
@@ -44,7 +42,6 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     return p
   }
   const pret = (p) => p.waitForFunction(() => window.prologue?.etat().pret, null, { timeout: 120000 })
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   const boutons = (p) => p.$$eval('#carte button', (l) => l.filter((x) => x.getClientRects().length).map((x) => x.textContent))
   const intact = async (p) => verif((await p.evaluate(() => localStorage.getItem('plume.save'))) === VRAI, 'la vraie sauvegarde a changé')
   const essai = async (nom, f) => {

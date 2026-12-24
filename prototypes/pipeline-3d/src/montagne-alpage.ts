@@ -16,11 +16,13 @@ import { hauteur, solDeLAlpage } from './alpage-relief'
 import { monterAlpage } from './alpage-monde'
 import { LieuPilote, placeDe, type Place } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
+import { params } from './page'
 import type { Personnage } from './personnage'
 import { Pancartes } from './pancartes'
 import { legende, PILOTEE } from './pilote'
 import { Planeur } from './planer'
 import { ALLER, RETOUR } from './planer-trajets'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
 import LIEU from '../scene/alpage.lieu.json'
@@ -31,11 +33,7 @@ const GLB = import.meta.glob(['../modele/{plume,gisele,chevrette}/{plume,gisele,
 const PNG = import.meta.glob(['../modele/{plume,gisele,chevrette}/{plume,gisele,chevrette}.png', '../modele/objets/{alpage_*,halte_{lanterne,observatoire},tempete_branche,tempete_debris,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,quai_nuage,place_papillon}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume,gisele,chevrette}/{plume,gisele,chevrette}.json', '../modele/objets/{alpage_*,halte_{lanterne,observatoire},tempete_branche,tempete_debris,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,quai_nuage,place_papillon}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const f = new FontFace(nom, octets(url))
-  await f.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 const R = rendu(document.querySelector<HTMLCanvasElement>('#vue')!, true)
 const cam = new Camera(R)
@@ -279,13 +277,12 @@ L.piloter({
 })
 
 // ─── L'essai seul : #planer (vers l'observatoire), #planer=retour ───
-const essai = new URLSearchParams(location.hash.slice(1))
-if (!PILOTEE && essai.has('planer')) {
+if (!PILOTEE && params.has('planer')) {
   W.etat('matin-protege')
-  if (!essai.has('pause')) void (async () => {
+  if (!params.has('pause')) void (async () => {
     const consigne = 'Touche un courant d’air : il me porte plus haut !'
     relancer = () => legende(consigne)
-    for (let sens = essai.get('planer') === 'retour' ? 'retour' : 'aller'; ; sens = sens === 'aller' ? 'retour' : 'aller') {
+    for (let sens = params.get('planer') === 'retour' ? 'retour' : 'aller'; ; sens = sens === 'aller' ? 'retour' : 'aller') {
       legende(consigne)
       await planer(sens)
       atterrir()

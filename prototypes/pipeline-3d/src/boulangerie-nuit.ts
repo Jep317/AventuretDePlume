@@ -17,6 +17,7 @@ import { Eau } from './eau'
 import { ecrire } from './ecriteaux'
 import { lisse } from './gestes'
 import { Meteo } from './meteo'
+import { $, params } from './page'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { mainVers } from './deux-mains'
@@ -32,8 +33,6 @@ const DECOR = [...lire(BRUT), ...autourDeLaBoulangerie()]
 const TONNEAU = DECOR.find((d) => d.id === 'tonneau')!
 const DEF = ajouter((await import('../scene/boulangerie-nuit.json')).default as unknown as DefTableau, DECOR)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
 type EtatVolet = 'ouvert' | 'ferme' | 'claque' | 'pend' | 'tombe'
 interface Etat { titre: string; volets: Record<string, EtatVolet>; sacs: number; mouilles?: boolean; matin?: boolean; vent?: number; voir?: string[] }

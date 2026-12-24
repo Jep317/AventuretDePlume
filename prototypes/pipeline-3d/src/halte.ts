@@ -12,6 +12,8 @@ import { Camera } from './camera'
 import { ecrire, type Style } from './lire'
 import { CHEMINS, hauteur } from './halte-relief'
 import { DECOR, ETATS, monterHalte, type Cible, type EtatBarometre } from './halte-monde'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { LongueVue, viser } from './regarder'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
@@ -24,14 +26,8 @@ const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets
 import LIEU_HALTE from '../scene/halte.lieu.json'
 import LIEU_LISIERE from '../scene/lisiere.lieu.json'
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const f = new FontFace(nom, octets(url))
-  await f.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Le monde (commun avec la rive est jouable : halte-monde.ts) ───────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)

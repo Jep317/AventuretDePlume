@@ -11,6 +11,8 @@ import { Fumee, FUMEE_NOIRE } from './fumee'
 import type { Geste } from './gestes'
 import { ecrire, vueDePres } from './lire'
 import { Montre, pieces } from './montres'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Tourner } from './tourner'
@@ -24,13 +26,7 @@ const GLB = import.meta.glob(['../modele/{hector,plume,boulon}/{hector,plume,bou
 const PNG = import.meta.glob(['../modele/{hector,plume,boulon}/{hector,plume,boulon}.png', '../modele/objets/{horloge,ponton_aiguille}_*.png', '../modele/objets/boulangerie.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{hector,plume,boulon}/{hector,plume,boulon}.json', '../modele/objets/{horloge,ponton_aiguille}_*.json', '../modele/objets/boulangerie.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
-for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const police = new FontFace(nom, octets(f))
-  await police.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── La table et ce qui est dessus ───
 const H = 0.55                                  // la hauteur de la table d'Hector (lot HD1)

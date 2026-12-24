@@ -1,13 +1,13 @@
 // Images et mesures des objets de la fête (fete.html), la boucle arrêtée.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium [TEL=1] node outils/vues-fete.cjs dist-fete/fete.html <dossier> [vue:heure[:px,py,pz,tx,ty,tz[:metres]]] ...
 //   TEL=1 : le téléphone couché (915x412). Dit aussi les objets qui flottent ou s'enfoncent, et les triangles.
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
   const [page_, dir, ...vues] = process.argv.slice(2)
   fs.mkdirSync(dir, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: process.env.TEL ? { width: 915, height: 412 } : { width: 1100, height: 680 } })
   p.on('pageerror', (e) => console.log('ERR', e.message))
   p.on('console', (m) => m.type() === 'error' && console.log('console', m.text()))

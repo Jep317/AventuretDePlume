@@ -5,12 +5,14 @@
 import { boucheEnCours } from './bouche'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Quaternion, Vector3 } from 'three'
+import { $, params } from './page'
 import { PILOTEE, piloter } from './pilote'
 import { musiqueIci } from './ambiance'
 import { jouerSon } from './farces'
 import { Course, RANGEES, TREMPLIN, type Evenement } from './luge-course'
 import { monterLuge, type Ciel } from './luge-monde'
 import { cap, hauteur, piste } from './luge-relief'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
@@ -22,12 +24,8 @@ const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/rue
 const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{luge,halte_lanterne,rue_maison_a,rue_maison_b,rue_maison_c,place_poste}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 {
-  const f = new FontFace('Andika', octets(andika))
-  await f.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+  await chargerPolices({ Andika: andika })
 }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 const VITE = params.has('vite') ? 6 : 1
 
 const R = rendu($<HTMLCanvasElement>('#vue'), true)

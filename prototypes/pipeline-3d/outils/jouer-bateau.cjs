@@ -5,19 +5,17 @@
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-bateau.cjs [dossier] [--conduit perle|ondine]
 //         [--taille 915x412] [--doigt] [--papier]   (--papier : le bateau de papier du ruisseau, jeu annexe 23, déjà lancé ;
 //         Plume le retrouve au port, posé sur le sable, puis en mer)   (page construite par PAGE=bateau npx vite build)
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 const { toucherLesFarces } = require('./farces-robot.cjs')
 ;(async () => {
-  const args = process.argv.slice(2)
-  const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
   const dir = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--')) ?? '/tmp/bateau'
-  const taille = opt('--taille', '1280x720').split('x').map(Number)
-  const conduit = opt('--conduit', 'perle')
+  const taille = val('--taille', '1280x720').split('x').map(Number)
+  const conduit = val('--conduit', 'perle')
   const doigt = args.includes('--doigt')
   fs.mkdirSync(dir, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: taille[0], height: taille[1] }, hasTouch: doigt })
   await require('./sonde.cjs')(p, 'bateau')
   const erreurs = []
@@ -26,7 +24,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   await require('./heros.cjs').choisir(p)
   const papier = args.includes('--papier') ? require('./bateau-papier.cjs') : null
   await papier?.lancer(p)
-  await p.goto(require('./heros.cjs').adresse('bateau', path.join(__dirname, '../dist-bateau/bateau.html')) + '#vite=' + opt('--vite', '3') + '&muet&sans-annexes', { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
+  await p.goto(require('./heros.cjs').adresse('bateau', path.join(__dirname, '../dist-bateau/bateau.html')) + '#vite=' + val('--vite', '3') + '&muet&sans-annexes', { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   await p.waitForFunction(() => window.bateau, null, { timeout: 180000 })
   const etat = () => p.evaluate(() => window.bateau.etat())
   let n = 0

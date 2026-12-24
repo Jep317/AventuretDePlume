@@ -3,11 +3,11 @@
 // attend sans rien toucher (une relance dit les chemins d'ici), touche le sentier de l'alpage, et Plume monte sans que
 // rien ne soit redit en marchant.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-relances-montagne.cjs [dossier]
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 ;(async () => {
   const serveur = require('./serveur.cjs').servir(path.resolve(process.argv[2] ?? 'apercus/prologue')).serveur
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: 640, height: 360 } })
   const etat = () => p.evaluate(() => window.montagne.etat())
   const attendre = (f, a, ms = 120000) => p.waitForFunction(f, a, { timeout: ms, polling: 200 })

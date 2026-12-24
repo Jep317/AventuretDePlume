@@ -16,12 +16,14 @@ import { tonner } from './ambiance'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, DirectionalLight, LineBasicMaterial, LineSegments,
-  Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Raycaster, Vector2, Vector3, type Object3D,
+  Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Raycaster, Vector3, type Object3D,
 } from 'three'
 import { Camera } from './camera'
 import { ajouter, animer, lire, montrer, placer } from './decor'
 import { poser as poserEtiquette } from './etiquette'
 import { ecrire, Lecture, type Style } from './lire'
+import { $, params, viserDuDoigt } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
@@ -41,12 +43,8 @@ const PNG = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,m
 const FICHES = import.meta.glob(['../modele/{barnabe,plume,margot,berenice}/{barnabe,plume,margot,berenice}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste}.json', '../modele/objets/{poste,qg}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const PORTRAITS = import.meta.glob('../modele/portraits/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 // ─── Le lieu : la poste du tri, son décor, la couche de la nuit ──────────────────────────────────────────────────────
 const DECOR = [...lire(POSTE), ...lire(QG)]
@@ -185,8 +183,7 @@ let choisi: Pion | null = null
 const rayon = new Raycaster()
 const canvas = $<HTMLCanvasElement>('#vue')
 function versRayon(x: number, y: number): void {
-  const r = canvas.getBoundingClientRect()
-  rayon.setFromCamera(new Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), R.camera)
+  viserDuDoigt(rayon, canvas, R.camera, x, y)
 }
 function sous(): { pion?: Pion; cible?: Cible } | null {
   if (!plan.racine.visible || !$('#lecture-pres').hidden) return null

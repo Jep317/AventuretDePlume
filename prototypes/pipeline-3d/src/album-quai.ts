@@ -8,6 +8,8 @@ import { Camera } from './camera'
 import { mainVers } from './deux-mains'
 import { ajouter, animer, lire, placer } from './decor'
 import { Lecture } from './lire'
+import { $ } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
@@ -21,11 +23,8 @@ const GLB = import.meta.glob(['../modele/{plume,capitaine}/{plume,capitaine}.glb
 const PNG = import.meta.glob(['../modele/{plume,capitaine}/{plume,capitaine}.png', '../modele/objets/quai{,_album,_album_ferme,_banc_capitaine,_bitte,_bouee,_bout,_cabane,_casier_homard,_corde,_filet_lettre,_mer,_panier_poissons,_reverbere,_rive,_tonneau}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume,capitaine}/{plume,capitaine}.json', '../modele/objets/quai{,_album,_album_ferme,_banc_capitaine,_bitte,_bouee,_bout,_cabane,_casier_homard,_corde,_filet_lettre,_mer,_panier_poissons,_reverbere,_rive,_tonneau}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 const DECOR = [...lire(QUAI).filter((d) => FICHES[`../modele/objets/${d.objet}.json`] && d.scene !== 'mer'), ...lire(ALBUM)]
 const DEF = ajouter({

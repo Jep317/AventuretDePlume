@@ -39,6 +39,7 @@ import { PHRASE_LONGUE, phraseVers } from './attente.textes'
 import { ambianceVoulue, garderAmbiance } from './ambiance'
 import { lireDAvance, suspendre } from './avance'
 import { pourHeros } from './heros-textes'
+import { $, brancherPleinEcran, params, pleinEcran } from './page'
 import { Voix } from './voix'
 import { souvenirs } from './souvenirs'
 import { CLE_COURRIER, ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
@@ -264,10 +265,8 @@ function neuve(): void {
 }
 
 // La maison : le jeu, à côté de cette page (index.html), ou l'adresse donnée par `#maison=…`.
-const params = new URLSearchParams(location.hash.slice(1))
 const MAISON = params.get('maison') ?? 'index.html'
 const demande = params.get('tableau') ?? params.get('depart')
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 
 let rang = 0
 let cadre: HTMLIFrameElement | null = null
@@ -413,15 +412,7 @@ function accorderAmbiance(): void {
 }
 $('#ambiance').onclick = () => { ambiance = !ambiance; garderAmbiance(ambiance); accorderAmbiance() }
 
-const peutPlein = !!document.documentElement.requestFullscreen
-function pleinEcran(): void {
-  if (!peutPlein || document.fullscreenElement) return
-  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
-    .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
-    .catch(() => {})
-}
-$('#plein').hidden = !peutPlein
-$('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
+brancherPleinEcran()
 $('#maison').onclick = () => location.assign(MAISON)
 
 // `#tableau=pont` : commencer à ce tableau (pour essayer le dernier sans rejouer tout le prologue).

@@ -76,6 +76,27 @@ src/                   le côté jeu : personnage.ts, tableau.ts, prise.ts, cont
 outils/                les contrôles en ligne de commande et les captures
 ```
 
+## Ranger le code (24/12, demande de Jérémie) : à lire avant d'écrire une page ou un robot
+
+- **Un fichier, un but**, dit par sa première ligne. S'il faut « et aussi » pour le dire, il en faut deux. Vers 600 lignes, on
+  se demande ce qui peut sortir.
+- **Une page qui grandit se découpe par morceaux.** `tournee.ts` et `pont.ts` montent leur lieu, gardent l'état et l'image ;
+  chaque jeu, voie ou moment a son fichier (`tournee-theatre.ts`, `pont-radeau.ts`). Le morceau exporte une fonction
+  `monter…(page)` : il reçoit la page (`PageTournee`, `PagePont` : l'interface est dans `tournee-page.ts`, `pont-page.ts`) et rend
+  seulement ce que les autres appellent. L'état se lit au moment où l'on s'en sert (`page.etat`), jamais recopié dans une constante.
+  Un nouveau jeu du village commence donc par un nouveau fichier, et deux lignes dans la page.
+- **Ce que les pages partagent est déjà écrit**, ne pas le recopier :
+  `page.ts` (`$`, paramètres de l'adresse, erreurs, journal, bulle, plein écran), `polices.ts`, `temps-page.ts` (attendre, animer),
+  `parole.ts` (dire une réplique), `chapitre.ts` (rideau, intertitre, barre, départ), `page-moteur.ts` (la page entière d'un chapitre).
+- **Un robot** commence par `outils/robot.cjs` (options, navigateur, `verif`) ; un jeu annexe, par `outils/robot-annexe.cjs` (il ouvre
+  la page, touche, choisit, attend, photographie, et dit ce que l'on voyait quand ça rate).
+- **À la deuxième copie, on met en commun** ; à la première, non.
+- **`export` seulement si un autre fichier s'en sert.** `npx tsc --noEmit` refuse une variable, un paramètre ou un import inutile.
+  Deux exceptions : tout ce qu'exporte un `*.textes.ts` (les voix le lisent sans le nommer), et les fichiers que des outils lisent
+  comme du texte (`farces.ts`, `voix.ts`, `paquets.ts`, `passages.textes.ts`, `pause.ts`) : chercher leur nom dans `outils/` avant d'y toucher.
+- **Prouver qu'un rangement ne change rien** : compilation, tests, puis les robots des tableaux touchés, comparés à ceux d'avant. Un
+  robot rouge après un rangement se rejoue avec la version d'avant : il était peut-être déjà rouge.
+
 ## 1. Décrire un personnage
 
 Un personnage est un fichier `atelier/personnages/<nom>.py` avec une fonction `decrire()` qui rend

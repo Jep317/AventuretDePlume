@@ -24,9 +24,10 @@ import { SonDesLieux } from './ambiance-lieux'
 import { annexes } from './annexes'
 import { boucheEnCours } from './bouche'
 import { Camera } from './camera'
+import { attendreLeDepart, brancherBarre } from './chapitre'
 import { mainAuCote } from './deux-mains'
 import { clochette } from './echo'
-import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import { ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
 import type { Trajet } from './envolee'
 import { jouerSon } from './farces'
 import { A_SUIVRE, COMMENT_DECORER, LA_TABLE_ATTEND, PARTIR, RECIT, TITRE } from './fete-sommet.textes'
@@ -42,8 +43,11 @@ import { ecrire } from './lire'
 import { aPied, Marche, sautille } from './marche'
 import type { DeclLieu } from './navigation'
 import { ctx, H } from './nuit-partie'
+import { $, params, pleinEcran, surErreur, tenirJournal } from './page'
+import { preparerDire } from './parole'
 import type { Personnage } from './personnage'
 import { Plateau, vignettes, type Jeton } from './plateau'
+import { chargerPolices } from './polices'
 import { DELAIS, relancer } from './relance'
 import { octets, rendu } from './rendu'
 import type { Point } from './reprise'
@@ -72,24 +76,17 @@ const lecture = (legers: boolean): { res: Ressources; png: (c: string) => string
   const glb = lire(GLB, FOULE_GLB)
   return { res: { glb: async (c) => octets(glb(c)), fiche: async (c) => FICHES['../modele/' + c] }, png: lire(PNG, FOULE_PNG) }
 }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 const RAPIDE = params.has('vite')
-const MAISON = params.get('maison') ?? 'index.html'
 {
-  const ff = new FontFace('Andika', octets(andika))
-  await ff.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
+  await chargerPolices({ Andika: andika })
 }
 
 // ─── Le moteur : juste avant « au-sommet » ────────────────────────────────────────────────────────────
 const ix = indexOf(H)
 const DEPART = partieAuSommet(params)
 let etat: Etat = DEPART
-const journal: string[] = []
-const noter = (s: string) => { journal.push(s); $('#journal').textContent = journal.slice(-14).join('\n') }
-addEventListener('error', (e) => noter('Erreur : ' + e.message))
-addEventListener('unhandledrejection', (e) => noter('Erreur : ' + String((e.reason as Error)?.message ?? e.reason)))
+const { journal, noter } = tenirJournal(14)
+surErreur((m) => noter('Erreur : ' + m))
 const propose = (m: string) => listActions(H, etat, ctx).some((a) => a.type === 'jouer' && a.moment === m)
 const joue = (m: string) => (etat.joues[m] ?? 0) > 0
 function jouer(m: string): void {
@@ -315,23 +312,11 @@ const REGLAGES: Record<string, { pitch: number; rate: number }> = {
 const DE_LA_PAGE = new Set([COMMENT_DECORER, LA_TABLE_ATTEND, GEMMES_POUR_TOI, ...PARCE_QUE_DES_JEUX].map((r) => r.texte))
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => DE_LA_PAGE.has(t) || mayBeSpoken(H, t, ens) })
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
-let bulles = 0
-async function dire(qui: string, texte: string, consigne = false): Promise<void> {
-  if (voix.occupee && !(await voix.place())) return
-  const moi = ++bulles
-  $('#bulle').hidden = false
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-  noter(`${nomDe(qui)} : ${texte}`)
-  if (voix.saute(qui, texte, consigne)) { $('#bulle').hidden = true; return }
-  parle = L.parle = qui
-  if (qui === 'plume') void L.vies.get(plume)!.jouer('oui', 0.7)
-  await voix.dire(qui, texte, { consigne })
-  await L.attendre(0.3)
-  if (moi !== bulles) return
-  parle = L.parle = null
-  $('#bulle').hidden = true
-}
+const dire = preparerDire({
+  voix, nomDe, noter, attendre: L.attendre, silence: 0.3,
+  commence: (qui) => { parle = L.parle = qui; if (qui === 'plume') void L.vies.get(plume)!.jouer('oui', 0.7) },
+  finit: () => { parle = L.parle = null },
+})
 const redire = async (): Promise<void> => { const c = voix.consigne; if (c) await dire(c.qui, c.texte, true) }
 L.lireAvec = (t) => void voix.dire('plume', t, { lireEnsemble: true })
 
@@ -588,7 +573,7 @@ function leSoirEstLa(): void {
   poserMamie(REMISE)
 }
 async function commencer(reprise: Point | null = null): Promise<void> {
-  pleinEcran()
+  if (!ENCHAINE) pleinEcran()      // enchaînée, c'est jouer.html qui y est déjà
   $('#aller').hidden = true
   attente = 'occupe'
   const repris = relireEtat(H, reprise)
@@ -627,19 +612,8 @@ async function commencer(reprise: Point | null = null): Promise<void> {
   if (!joue('la-regle-des-gardiens')) await lireLaRegle()
   await laSuite()
 }
-$('#aller').onclick = () => void commencer()
-if (ENCHAINE) { $('#aller').hidden = true; void departDonne().then(commencer) }
-$('#rejouer').onclick = () => location.reload()
-$('#ile').onclick = $('#maison').onclick = () => location.assign(MAISON)
-const peutPlein = !!document.documentElement.requestFullscreen
-function pleinEcran(): void {
-  if (!peutPlein || document.fullscreenElement || ENCHAINE) return
-  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
-    .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
-    .catch(() => {})
-}
-$('#plein').hidden = !peutPlein
-$('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
+attendreLeDepart(commencer)
+brancherBarre()
 $('#rejoue-consigne').onclick = () => { const c = voix.consigne; if (c) void voix.dire(c.qui, c.texte) }
 const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, defi: () => attente === 'lire' || attente === 'heure', lieu: () => 'montagne.sommet' + (W.ciel.u > 0.5 ? '@soir' : '') })
 let avantT = performance.now()

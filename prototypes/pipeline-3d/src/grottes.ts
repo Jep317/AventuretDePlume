@@ -13,6 +13,8 @@ import { ajouter, lire, placer } from './decor'
 import { monterEntree, monterGalerie } from './grottes-monde'
 import { CHEMINS, cheminCorde, le_long } from './grottes-relief'
 import { ecrire, type Style } from './lire'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import FICHIER_ENTREE from '../scene/grottes-entree.decor.json'
@@ -24,12 +26,8 @@ const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{ar
 const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.json', '../modele/objets/grottes_*.json', '../modele/objets/nature_{stalagmites,flaque,goutte,champignon_luisant}.json', '../modele/objets/grenier_chauve_souris*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const DECOR = [...lire(FICHIER_ENTREE), ...lire(FICHIER_GALERIE)]
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 R.orbit.maxDistance = 30

@@ -3,17 +3,15 @@
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-guet.cjs [dossier] [--cachette sac|comptoir|porte] [--image]
 //         [--pixel7] [--version P1|P3|P5] [--sans-clochette]   (page construite par PAGE=guet npx vite build)
 //   --image : toucher la cachette dans l'image, pas son bouton. HEROS=boulon : une autre mascotte (page du lien, voir heros.cjs).
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
-  const args = process.argv.slice(2)
-  const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
   const VALEURS = ['--cachette', '--version']
   const dir = args.find((a, i) => !a.startsWith('--') && !VALEURS.includes(args[i - 1])) ?? '/tmp/guet'
-  const pixel7 = args.includes('--pixel7'), cachette = opt('--cachette', 'sac'), version = opt('--version', 'P1'), clochette = !args.includes('--sans-clochette')
+  const pixel7 = args.includes('--pixel7'), cachette = val('--cachette', 'sac'), version = val('--version', 'P1'), clochette = !args.includes('--sans-clochette')
   fs.mkdirSync(dir, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await (await b.newContext(pixel7 ? { viewport: { width: 915, height: 412 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } })).newPage()
   await require('./sonde.cjs')(p, 'guet')
   const erreurs = []

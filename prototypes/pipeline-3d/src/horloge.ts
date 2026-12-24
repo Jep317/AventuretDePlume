@@ -18,8 +18,9 @@ import type { Action, Etat } from '../../../src/adventure/noyau/types'
 import { selonLeHeros } from './attente'
 import plumeGare from './attente/gare.webp'
 import sansGare from './attente/mascottes/gare.webp'
+import { attendreLeDepart } from './chapitre'
 import { direLesChemins } from './chemins-dits'
-import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
 import { finDeJournee } from './fin-journee'
 import { A_SUIVRE } from './fin-journee.textes'
 import { ctx, mener, partieDeLaVoie, partieDeLHorloge } from './horloge-partie'
@@ -27,12 +28,12 @@ import { etatDeLaRiviere } from './horloge-riviere-etat'
 import { AIDE_CADRAN, BOUTONS, GESTES_FAITS } from './horloge.textes'
 import { mainApres } from './la-main'
 import { H, voieDeLaNuit } from './nuit-partie'
-import { $, PageMoteur, params, VITE, type Bouton, type PageDeLieu } from './page-moteur'
+import { $, params, pleinEcran, VERSION } from './page'
+import { PageMoteur, VITE, type Bouton, type PageDeLieu } from './page-moteur'
 import type { Point } from './reprise'
 import { souvenirs } from './souvenirs'
 import './sacoche.css'
 
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
 const [RUE, GARE, TOUR] = ['village.rue-de-mirabou', 'village.gare', 'village.tour-de-l-horloge']
 const GARE_PAGE = 'horloge-gare.html', RIVIERE_PAGE = 'horloge-riviere.html'
 const imageGare = selonLeHeros(plumeGare, sansGare)
@@ -268,7 +269,7 @@ $('#recit-noir').textContent = 'Un matin, à Mirabou. À la gare, on entend crie
 $('#aller').hidden = false
 $('#aller').textContent = '▶ Aller à la gare'
 async function commencer(reprise: Point | null = null): Promise<void> {
-  P.pleinEcran()
+  pleinEcran()
   $('#aller').hidden = true
   attente = 'occupe'
   const repris = relireEtat(H, reprise)
@@ -277,8 +278,7 @@ async function commencer(reprise: Point | null = null): Promise<void> {
   else await aller(GARE)
   await journee()
 }
-$('#aller').onclick = () => void commencer()
-if (ENCHAINE) { $('#aller').hidden = true; void departDonne().then(commencer) }
+attendreLeDepart(commencer)
 $('#rejoue-consigne').onclick = () => { const c = P.voix.consigne ?? but()?.dit; if (c) void P.voix.dire(c.qui, c.texte) }
 
 // ─── Pour le robot (outils/jouer-horloge.cjs) ───

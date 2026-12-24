@@ -2,7 +2,7 @@
 // d'arbres visibles dont les triangles se coupent vraiment (feuillage ou bois), d'après ce qui est dessiné.
 // Juge indépendant de separerArbres (src/arbres.ts), qui travaille sur des silhouettes simplifiées.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/arbres-croises.cjs dist-halte/halte.html … [--liste] ; code 1 s'il en reste.
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 
 /** Dans la page : relève les arbres (userData.arbre) et teste les arêtes de l'un contre les triangles de l'autre. */
@@ -71,7 +71,7 @@ function relever() {
 
 ;(async () => {
   const pages = process.argv.slice(2).filter((a) => a.includes('.html')), liste = process.argv.includes('--liste')
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   let reste = 0
   for (const f of pages) {
     const p = await b.newPage({ viewport: { width: 320, height: 200 } })

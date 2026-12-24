@@ -18,7 +18,10 @@ import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { ecrireMot } from './ecrire'
+import { $, params, signaler, surErreur, tenirJournal, VERSION, viserDuDoigt } from './page'
 import { panneauOuvert } from './panneau'
+import { preparerDire } from './parole'
+import { chargerPolices } from './polices'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
 import { boutonCarnet, JEU as SIESTES, LeChat, LIRE_LE_CARNET, ouvrirLeCarnet, TOUCHER as CHAT_QUI_DORT, trouverLeChat } from './siestes'
 import { boutonDuJeu, jeuDemande, jouerAPart, type JeuAPart } from './jeux-a-part'
@@ -27,7 +30,7 @@ import { SIFFLE } from './chef-de-halte.textes'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { DELAIS, relancer as relancerEnfant } from './relance'
 import { AUTRE_LETTRE, CHERCHER, CHOISIR, CHOIX, ET_MAINTENANT, PAS_CE_SOIR, PAS_LE_MEME, TROUVE } from './poteau.textes'
-import { Box3, Quaternion, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { Box3, Quaternion, Raycaster, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
@@ -57,6 +60,7 @@ import { arrivee, ARRIVEES, depart, type Arrivee } from './rive-est-depart'
 import { remplirSacoche } from './sacoche'
 import { Tableau, type Ressources } from './tableau'
 import { avance, enRoute, type Trajet } from './envolee'
+import { Attentes } from './temps-page'
 import { Vivant, vivre } from './vie'
 import { EnVol, Voler } from './voler'
 import { Voix } from './voix'
@@ -73,19 +77,10 @@ const PNG = import.meta.glob(['../modele/{plume,margot}/{plume,margot}.png', '..
 const FICHES = import.meta.glob(['../modele/{plume,margot}/{plume,margot}.json', '../modele/objets/{halte_*,murmures_rondins,lisiere_*,voie_*,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.json', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const signaler = (m: string) => { const q = $('#vois'); q.hidden = false; q.textContent = 'Erreur : ' + m }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
-const params = new URLSearchParams(location.hash.slice(1))
+surErreur(signaler)
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
 const ARRIVEE: Arrivee = ARRIVEES.find((a) => a === params.get('arrivee')) ?? 'pont'
-for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const ff = new FontFace(nom, octets(f))
-  await ff.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Le moteur : la tranche 3 (radeau, grottes, bateau), une partie menée jusqu'à l'arrivée choisie ─────────────
 const H = upToTranche(AVENTURE, 3)
@@ -95,8 +90,7 @@ const D = depart(H, ctx, ARRIVEE)
 let etat: Etat = D.etat
 /** La partie telle que la page la fabrique, dernier pas compris (qui a conduit le bateau y est supposé) : src/souvenirs.ts. */
 const DEPART = arrivee(H, ctx, D)
-const journal: string[] = []
-function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
+const { journal, noter } = tenirJournal(18)
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
 const joue = (m: string) => (etat.joues[m] ?? 0) > 0
 const actions = () => listActions(H, etat, ctx)
@@ -194,31 +188,16 @@ R.camera.updateProjectionMatrix()
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────────────────────────
 let horloge = 0
-let attentes: { fin: number; tenir: () => void }[] = []
-const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
+const attentes = new Attentes(() => horloge)
+const { attendre } = attentes
 
 // ─── Les voix, les bulles ────────────────────────────────────────────────────────────────────────
 const REGLAGES = { plume: { pitch: 1.1, rate: 1 }, margot: { pitch: 1.35, rate: 1.15 } }
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), rythme: (qui) => (qui === 'margot' ? margotB : plume).fiche.parole?.rythme ?? 1 })
-function bulle(qui: string | null, texte = ''): void {
-  $('#bulle').hidden = !qui
-  if (!qui) return
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-}
-let bulles = 0
-async function dire(qui: string, texte: string, consigne = false, geste?: string): Promise<void> {
-  if (voix.occupee && !(await voix.place())) return
-  const n = ++bulles
-  bulle(qui, texte)
-  noter(`${nomDe(qui)} : ${texte}`)
-  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
-  const v = vies.get(qui === 'margot' ? margotB : plume)!
-  if (qui === 'plume' && !v.occupe()) void v.jouer(geste ?? 'oui', 0.7)
-  await voix.dire(qui, texte, { consigne })
-  await attendre(0.25)
-  if (n === bulles) bulle(null)      // une réplique coupée par un toucher n'efface pas la suivante
-}
+const dire = preparerDire({
+  voix, nomDe, noter, attendre, silence: 0.25,
+  commence: (qui, geste) => { const v = vies.get(plume)!; if (qui === 'plume' && !v.occupe()) void v.jouer(geste ?? 'oui', 0.7) },
+})
 /** Plusieurs phrases pendant que l'enfant a la main : son toucher les coupe (`seTaire`). */
 let suite = 0
 async function direEnsuite(lignes: { texte: string }[]): Promise<void> {
@@ -858,7 +837,7 @@ async function partie(reprise: Point | null): Promise<void> {
 // ─── Toucher ─────────────────────────────────────────────────────────────────────────────────────
 const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
-const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
+const versRayon = (e: PointerEvent) => viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 // Les farces (lot F4, src/farces.ts) : ce que la navigation ne prend pas peut faire une farce, pour le plaisir ; le
 // verrou commun : jamais pendant une réplique, un défi (lecture, poteau), quand Plume marche ou regarde au loin, ni dans le noir.
@@ -896,9 +875,7 @@ function image(dt: number): void {
   son.image(dt)
   horloge += dt
   leChat.image(horloge)
-  const prets = attentes.filter((a) => horloge >= a.fin)
-  attentes = attentes.filter((a) => horloge < a.fin)
-  for (const a of prets) a.tenir()
+  attentes.image()
   voix.image(dt)
   cam.suivre = !!trajet       // au téléphone, un long chemin se suit de plus près
   cam.image(dt)

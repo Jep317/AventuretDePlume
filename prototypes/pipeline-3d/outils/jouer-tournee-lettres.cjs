@@ -4,12 +4,11 @@
 // la boulangerie (rebord, Rosalie), le quai (caisses), le bout du quai (filet, capitaine), la poste (Barnabé), le choix
 // du soir. À chaque pas : ce qui brille est ce que le moteur propose, la sacoche change comme il faut, aucune erreur.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tournee-lettres.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/tournee-lettres')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 fs.mkdirSync(dossier, { recursive: true })
@@ -17,7 +16,7 @@ fs.mkdirSync(dossier, { recursive: true })
 const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector', 'lettre.l4': 'milo', 'lettre.l5': 'lucie' }
 
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
   await require('./autres-jeux.cjs').refuser(p)
@@ -28,7 +27,6 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   const pret = async () => {
     await p.waitForFunction(() => window.tournee && (window.tournee.etat().pret || window.tournee.etat().lecture), null, { timeout: 240000 })
     if (fautes.length) throw new Error('erreur dans la page : ' + fautes.join(' | '))

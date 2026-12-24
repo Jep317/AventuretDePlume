@@ -11,7 +11,7 @@
 // moteur commence « le-matin-du-nom » (JE1 encore). Elle ne décide rien : ce qui se touche est ce que le moteur propose.
 // Dans l'adresse : #version=P1|P3|P5, #clochette=0|1 (Mamie a guidé Plume dans les grottes, ou non), #muet, #vite=3.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
-import { Box3, CanvasTexture, Raycaster, PointLight, SpotLight, Sprite, SpriteMaterial, Vector2, Vector3 } from 'three'
+import { Box3, CanvasTexture, Raycaster, PointLight, SpotLight, Sprite, SpriteMaterial, Vector3 } from 'three'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 
@@ -34,14 +34,18 @@ import { ecrire, Lecture, type Style } from './lire'
 import { partieDuMystere } from './mystere-partie'
 import { Navigation, jalonner, type DeclLieu, type Touchable } from './navigation'
 import { ctx, H, voieDeLaNuit } from './nuit-partie'
+import { $, params, signaler, surErreur, tenirJournal, VERSION, viserDuDoigt } from './page'
+import { preparerDire } from './parole'
 import { DUREE as DUREE_PATTE, MOMENTS as MOMENTS_PATTE, PatteQuiSort } from './patte'
 import type { Personnage } from './personnage'
+import { chargerPolices } from './polices'
 import { CACHETTES, DECOR_ENQUETE, place, PosteEnquete, POUSSEES, SUSPECTS, type Cachette } from './poste-enquete'
 import { DELAIS, relancer } from './relance'
 import { octets, rendu } from './rendu'
 import { SeCacher } from './se-cacher'
 import { souvenirs } from './souvenirs'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
+import { Attentes, Durees } from './temps-page'
 import { Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import TRI from '../scene/tri.json'
@@ -58,18 +62,11 @@ const PNG = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.png', '
 const FICHES = import.meta.glob(['../modele/{barnabe,plume,berenice}/{barnabe,plume,berenice}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste,qg_plan,qg_enquete,qg_vieux_meuble,qg_suspects,qg_pion,qg_loupe,qg_trou,qg_terre_fraiche,qg_empreinte_violette,qg_grand_sac,qg_battant,qg_dehors_guet,qg_dehors_guet_porte,lettre_violette}.json', '../modele/objets/poste_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const PORTRAITS = import.meta.glob('../modele/portraits/{gisele,flute,berenice,rosalie}.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const signaler = (m: string) => { const q = $('#vois'); q.hidden = false; q.textContent = 'Erreur : ' + m }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
-const params = new URLSearchParams(location.hash.slice(1))
+surErreur(signaler)
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
 const MUET = params.has('muet')
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
 {
-  const ff = new FontFace('Andika', octets(andika))
-  await ff.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
+  await chargerPolices({ Andika: andika })
 }
 
 // ─── Le moteur : le soir du guet, avec les vrais choix de l'enfant ─────────────────────────────────────────────────────
@@ -86,8 +83,7 @@ let etat: Etat = partieDuGuet()
 /** La partie telle que la page la fabrique : ce qui change ensuite, c'est l'enfant (src/souvenirs.ts). */
 const DEPART = etat
 const ix = indexOf(H)
-const journal: string[] = []
-function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
+const { journal, noter } = tenirJournal(18)
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
 const joue = (m: string) => (etat.joues[m] ?? 0) > 0
 
@@ -133,11 +129,11 @@ ecrire(R.renderer, lettre, 'texte', texteLettre, BERENICE, 6)
 
 // ─── Le temps de la page ───────────────────────────────────────────────────────────────────────────────────────────────
 let horloge = 0
-let attentes: { fin: number; tenir: () => void }[] = []
-const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
-let taches: { t: number; d: number; f: (u: number) => void; tenir: () => void }[] = []
+const attentes = new Attentes(() => horloge)
+const { attendre } = attentes
+const taches = new Durees()
 /** Une chose menée image par image, `u` de 0 à 1. */
-const pendant = (d: number, f: (u: number) => void) => new Promise<void>((tenir) => taches.push({ t: 0, d, f, tenir }))
+const { pendant } = taches
 let noir = 1, noirVise = 1, noirTenir: (() => void) | null = null
 const fondu = (vers: number) => new Promise<void>((r) => { noirVise = vers; noirTenir = r })
 const bruit = (s: Son) => { if (!MUET) jouerSon(s) }
@@ -147,19 +143,7 @@ const voix = new Voix({
   reglages: { plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 } },
   muet: MUET, permis: (t, ens) => mayBeSpoken(H, t, ens), rythme: (qui) => gens.get(qui)?.b.fiche.parole?.rythme ?? 1,
 })
-let bulles = 0
-async function dire(qui: string, texte: string, consigne = false): Promise<void> {
-  if (voix.occupee && !(await voix.place())) return
-  const moi = ++bulles
-  $('#bulle').hidden = false
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-  noter(`${nomDe(qui)} : ${texte}`)
-  if (voix.saute(qui, texte, consigne)) { $('#bulle').hidden = true; return }          // l'enfant est passé à la suite
-  await voix.dire(qui, texte, { consigne })
-  await attendre(0.25)
-  if (moi === bulles) $('#bulle').hidden = true
-}
+const dire = preparerDire({ voix, nomDe, noter, attendre, silence: 0.25 })
 /** L'enfant ne fait rien : la consigne, puis le but du moment (BUTS_MYSTERE). */
 function guider(attente: Promise<unknown>): void {
   const consigne = voix.consigne
@@ -525,7 +509,7 @@ $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden
 // ─── Toucher ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
-const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
+const versRayon = (e: PointerEvent) => viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { versRayon(e); canvas.style.cursor = nav.survoler(touche ? rayon : null) ? 'pointer' : '' } })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); canvas.style.cursor = '' })
@@ -544,15 +528,10 @@ let caches: Partial<Record<Cachette, SeCacher>> = {}
 function image(dt: number): void {
   son.image(dt)
   horloge += dt
-  const prets = attentes.filter((a) => horloge >= a.fin)
-  attentes = attentes.filter((a) => horloge < a.fin)
-  for (const a of prets) a.tenir()
+  attentes.image()
   voix.image(dt)
   cam.image(dt)
-  for (const k of taches) { k.t += dt; k.f(Math.min(1, k.t / k.d)) }
-  const finies = taches.filter((k) => k.t >= k.d)
-  taches = taches.filter((k) => k.t < k.d)
-  for (const k of finies) k.tenir()
+  taches.image(dt)
   let accroupi = 0
   if (trajet) {
     trajet.t += avance(trajet.s, dt)

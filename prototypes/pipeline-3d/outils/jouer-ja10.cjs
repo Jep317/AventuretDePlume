@@ -3,18 +3,17 @@
 // Pages construites : dist-chef-de-halte, dist-vide-grenier, dist-heure-du-bain.
 // Et ceux du lot JA11 qui ont leur page : echo-farceur (9), copeau (22).
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-ja10.cjs <jeu> [--taille 915x412] [--fois 0] [--page x.html] [--captures /tmp/ja10] [--arreter] [--lent] [--net (images nettes, plus lent)]
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path'), fs = require('node:fs')
 const { adresse, choisir } = require('./heros.cjs')
-const args = process.argv.slice(2), jeu = args[0]
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
+const jeu = args[0]
 const page = path.resolve(val('--page', path.join(__dirname, `../dist-${jeu}/${jeu}.html`)))
 const [width, height] = val('--taille', '915x412').split('x').map(Number)
 const captures = val('--captures', `/tmp/ja10-${jeu}`)
 fs.mkdirSync(captures, { recursive: true })
 let n = 0
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] })
+  const b = await lancerNavigateur({ plus: ['--allow-file-access-from-files'] })
   const p = await b.newPage({ viewport: { width, height }, hasTouch: true, deviceScaleFactor: args.includes('--net') ? 1 : 0.6 })
   await choisir(p)
   await require('./sonde.cjs')(p, 'ja10')

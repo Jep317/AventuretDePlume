@@ -1,11 +1,11 @@
 // Les vieilles photos de l'album du Capitaine (src/photos-studio.ts) : PAGE=photos-capitaine npx vite build, puis
 //   node outils/photos-capitaine.cjs [victor olga …]   → src/attente/photo-<id>.webp
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
   const ids = process.argv.slice(2)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: 640, height: 590 } })
   p.on('pageerror', (e) => console.log('ERR', e.message))
   await p.goto('file://' + path.resolve(__dirname, '../dist-photos-capitaine/photos-capitaine.html'))

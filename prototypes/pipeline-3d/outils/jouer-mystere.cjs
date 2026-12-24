@@ -9,17 +9,15 @@
 //   remise   l'enquête finie, l'horloge arrêtée → « Pas encore » → la poste : l'horloge ou la fête, au choix
 //   horloge  la poste → l'horloge → la poste, reprise où elle était ; l'horloge réparée ne se propose plus
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-mystere.cjs [dossier du lien] [--seulement nuit,secret] [--captures dossier]
-const { chromium } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const { execFileSync } = require('node:child_process')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2), val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !(args[i - 1] ?? '').startsWith('--')) ?? path.join(__dirname, '../apercus/prologue'))
 const captures = val('--captures', '/tmp/mystere'), seulement = val('--seulement', '').split(',').filter(Boolean)
 fs.mkdirSync(captures, { recursive: true })
 const { choisir, cle } = require('./heros.cjs')
 const REPRISE = cle('plume.aventure.reprise.essai'), SOUVENIRS = cle('plume.aventure.souvenirs.essai')
-const verif = (c, m) => { if (!c) throw new Error(m) }
 
 const PARCOURS = {
   debut: { async jouer(o) {
@@ -186,7 +184,7 @@ const PARCOURS = {
 ;(async () => {
   const parties = JSON.parse(execFileSync('npx', ['tsx', 'outils/reprise-parties.ts'], { cwd: path.join(__dirname, '..'), maxBuffer: 1e8 }))
   const s = require('./serveur.cjs').servir(dossier)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   let rates = 0
   const un = async ([nom, P]) => {
     const debut = Date.now(), fautes = [], chemin = []

@@ -3,7 +3,7 @@
 // Il pose un papier et le reprend ; il compare une lettre violette au poème (se trompe trois fois : une aide de plus à chaque
 // fois, jamais la réponse ; les loupes ; puis répond), les deux lettres violettes, le mot de Gisèle, deux réveils. Même
 // agrandissement des deux côtés, tout tient dans l'image, chaque écriture se lit à la loupe, tout revient à sa place.
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 const { servir } = require('./serveur.cjs')
@@ -13,7 +13,7 @@ const SEUIL = 28
   const dir = process.argv.slice(2).find((a) => !a.startsWith('--')) || '/tmp/jouer-comparer'
   const suf = pixel7 ? '-pixel7' : ''
   fs.mkdirSync(dir, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(pixel7 ? { viewport: { width: 915, height: 412 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } })
   const p = await ctx.newPage()
   const erreurs = []

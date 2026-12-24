@@ -2,7 +2,7 @@
 //   PAGE=poste-enquete npx vite build ; CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-poste-enquete.cjs [dossier] [--pixel7]
 // Le meuble en trois fois (la planche refuse avant), la terre et le trou qui se découvrent, un portrait écarté puis rendu,
 // la lampe éteinte d'un toucher, les trois cachettes (les yeux à la même hauteur), le retour au jour ; aucune erreur.
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
@@ -10,7 +10,7 @@ const fs = require('fs')
   const dir = process.argv.slice(2).find((a) => !a.startsWith('--')) || '/tmp/jouer-poste-enquete'
   const suf = pixel7 ? '-pixel7' : ''
   fs.mkdirSync(dir, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(pixel7 ? { viewport: { width: 915, height: 412 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } })
   const p = await ctx.newPage()
   const erreurs = []

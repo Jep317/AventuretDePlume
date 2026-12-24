@@ -8,6 +8,7 @@ import { Color, Mesh, MeshStandardMaterial, PerspectiveCamera, CircleGeometry, S
 import { avance, enRoute, type Trajet } from './envolee'
 import { jalonner } from './navigation'
 import { NOM_HEROS } from './heros'
+import { params } from './page'
 import { NATUREL, type Cote, type Personnage } from './personnage'
 import { rochers, semer, touffes } from './relief'
 import { octets, rendu } from './rendu'
@@ -77,7 +78,7 @@ function partir(id: string, e: Etat): void {
   const s = apres || !VIEUX_SAUTS || (id === 'plume' && vole) ? enRoute(pts, b, vies.get(b)!, { vole: id === 'plume' && vole }) : new Sautiller(pts, VIF, 0.03)
   e.tr = { s, t: 0, neuf: apres }
 }
-const VIEUX_SAUTS = new URLSearchParams(location.hash.slice(1)).get('avant') === 'sauts'
+const VIEUX_SAUTS = params.get('avant') === 'sauts'
 
 // ─── Prendre la pomme : la main va la chercher (devant en bas, de côté, loin devant), la rapporte, et recommence ───
 const POMMES = new Map<string, Mesh>(Object.keys(QUI).map((id) => {

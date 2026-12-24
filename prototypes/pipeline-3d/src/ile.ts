@@ -4,6 +4,7 @@ import { Color, Fog, Vector3 } from 'three'
 import { monterIle, monterMer, ECHELLE } from './ile-monde'
 import { hauteur } from './ile-relief'
 import * as PLAN from './ile-plan'
+import { params } from './page'
 import { octets, rendu } from './rendu'
 import './page.css'
 import MINIATURES from '../modele/ile/miniatures.glb?inline'
@@ -29,7 +30,7 @@ const VUES: Record<string, number[]> = {
 }
 const voir = (v: string) => { R.cadrer(VUES[v] ?? VUES.bateau); document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => b.classList.toggle('actif', b.dataset.vue === v)) }
 document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => voir(b.dataset.vue!)))
-voir(new URLSearchParams(location.hash.slice(1)).get('vue') ?? 'bateau')
+voir(params.get('vue') ?? 'bateau')
 R.renderer.setAnimationLoop((t) => { ile.image(t / 1000); mer.image(t / 1000); R.renderer.render(R.monde, R.camera) })
 
 declare global { interface Window { ile: unknown } }

@@ -5,10 +5,11 @@
 // issue (`geste`), anime celui qui parle (`parle`). Les deux pages sont de la même origine : la page du moteur appelle
 // directement `window.scene` du cadre (pas de messages à traduire), et les promesses passent telles quelles.
 // Première scène pilotée : la poste quartier général, le ponton, la boulangerie de nuit, le barrage de nuit.
+import { params } from './page'
 import { ecouterTouchers } from './passer'
 import { Raycaster, Vector2, Vector3, type Camera, type Object3D } from 'three'
 
-export const PILOTEE = new URLSearchParams(location.hash.slice(1)).has('pilote')
+export const PILOTEE = params.has('pilote')
 if (PILOTEE) {
   // Rien que l'image : la barre d'essai, le journal, les mesures et la légende du haut sont à la page du moteur.
   document.documentElement.classList.add('enchaine', 'pilote')

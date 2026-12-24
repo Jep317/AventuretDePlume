@@ -3,6 +3,7 @@
 // contrôle de scene/poste.controle.json. Seuls les fichiers de ce tableau sont rangés dans la page.
 import { BoxGeometry, CapsuleGeometry, Group, Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three'
 import { DonnerGlisser } from './donner'
+import { $, params } from './page'
 import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
 import { octets, rendu } from './rendu'
 import './page.css'
@@ -14,8 +15,6 @@ const DEF = (await import('../scene/poste.json')).default as unknown as DefTable
 const CONTROLE = import.meta.glob('../scene/poste.controle.json', { import: 'default', eager: true }) as Record<string, ControleRendu>
 interface ControleRendu { images: number; points: number; traversees: number; endroits: { quoi: string; max: number }[]; prise: number; poignet: number; secondes: number; propre: boolean; volumes: { figes: number; stricts: number } }
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
 // ─── Le rendu (src/rendu.ts : la lumière et la caméra sont au jeu ; tout ce qui a une forme vient de l'atelier) ───
 const canvas = $<HTMLCanvasElement>('#vue')

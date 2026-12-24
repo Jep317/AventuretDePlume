@@ -13,11 +13,13 @@
 import { ECRITURE_DE_BERENICE, ENCRE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
-import { Color, Mesh, MeshStandardMaterial, PointLight, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { Color, Mesh, MeshStandardMaterial, PointLight, Raycaster, Vector3, type Object3D } from 'three'
 import { Camera } from './camera'
 import { ajouter, animer, lire, montrer, placer } from './decor'
 import { ecrire, Lecture, type Style } from './lire'
+import { $, params, viserDuDoigt } from './page'
 import { Papiers, PLACES, TABLETTE, type Case, type Papier, type Zone } from './papiers-enquete'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
@@ -34,14 +36,8 @@ const GLB = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.glb', '
 const PNG = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.png', '../modele/barnabe/platre.png', '../modele/objets/{casier_tri,poste,qg_plan,lettre_violette}.png', '../modele/objets/poste_*.png', '../modele/objets/qg_{enquete,vieux_meuble,poeme_bleu,mot_attache,carte_indice}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste,qg_plan,lettre_violette}.json', '../modele/objets/poste_*.json', '../modele/objets/qg_{enquete,vieux_meuble,poeme_bleu,mot_attache,carte_indice}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const police = new FontFace(nom, octets(f))
-  await police.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Le lieu : la poste du tri, son décor, le quartier général au matin, l'enquête ───────────────────────────────────
 // Du quartier général, seul le grand plan (les portraits sont rentrés avec les aides ; la porte et la nuit sont de la nuit).
@@ -114,8 +110,7 @@ const zones = P.zones
 const rayon = new Raycaster()
 const canvas = $<HTMLCanvasElement>('#vue')
 function versRayon(x: number, y: number): void {
-  const r = canvas.getBoundingClientRect()
-  rayon.setFromCamera(new Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), R.camera)
+  viserDuDoigt(rayon, canvas, R.camera, x, y)
 }
 function sous(): { papier?: Papier; zone?: Zone } | null {
   if (!$('#lecture-pres').hidden) return null

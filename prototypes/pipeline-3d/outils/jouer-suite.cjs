@@ -4,7 +4,7 @@
 // pont → grottes → pont (ou rive est) et pont → bateau (lot CR7) ; grottes-jeu → rive-est#arrivee=grottes ; bateau → rive-est#arrivee=crique ;
 // montagne → l'enquête (poste, village, guet, tunnel, forêt, horloge) → la fête (lot RE). Les tableaux doivent charger sans erreur.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-suite.cjs [dossier, défaut apercus/prologue] [--fete : la fin de l'histoire seulement]
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 const http = require('node:http')
@@ -12,7 +12,7 @@ const racine = path.resolve(process.argv[2] ?? path.join(__dirname, '../apercus/
 ;(async () => {
   const serveur = require('./serveur.cjs').servir(racine).serveur   // comme un hébergeur : bons types, textes compressés
   const base = `http://127.0.0.1:${serveur.address().port}/`
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const fautes = []
   const essai = async (depart, etapes) => {
     const p = await b.newPage({ viewport: { width: 1280, height: 720 } })

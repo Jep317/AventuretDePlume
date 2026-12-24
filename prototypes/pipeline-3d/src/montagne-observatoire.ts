@@ -16,6 +16,7 @@ import { ecrire } from './lire'
 import type { DeclLieu } from './navigation'
 import { monterObservatoire } from './observatoire-monde'
 import { hauteur } from './observatoire-relief'
+import { chargerPolices } from './polices'
 import { LongueVue, viser } from './regarder'
 import { habillerEcharpe } from './echarpe'
 import { Pancartes } from './pancartes'
@@ -31,11 +32,7 @@ const PNG = import.meta.glob(['../modele/{plume,anatole}/{plume,anatole}.png', '
 const FICHES = import.meta.glob(['../modele/{plume,anatole}/{plume,anatole}.json', '../modele/objets/{observatoire_*,ponton_aiguille_*,place_banc,place_papillon,quai_reverbere,halte_lanterne,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const f = new FontFace(nom, octets(url))
-  await f.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 // Le voile rond de la lunette (regarder.ts) : posé dans la page.
 const voile = document.createElement('div')
 voile.id = 'voile'; voile.className = 'longue-vue'; voile.hidden = true
