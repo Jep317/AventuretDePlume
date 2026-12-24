@@ -21,7 +21,20 @@ export const CHEMINS: Record<string, Record<string, { qui: string; texte: string
     'port.quai': plume('Par ici, je descends au port.'),
     'riviere.rive-ouest': plume('Par là, je vais au moulin.'),
   },
-  'village.poste': { 'village.place': plume('Par la porte, je sors sur la place.') },
+  'village.poste': {
+    'village.place': plume('Par la porte, je sors sur la place.'),
+    'village.sous-la-poste': plume('Par ce trou, je descends sous la poste.'),
+  },
+  // Le passage de Mamie (chapitre « Qui écrit en violet ? », lot JE4) : où mène la corde, on le découvre.
+  'village.sous-la-poste': {
+    'grottes.terrier': plume('La corde continue par là.'),
+    'village.poste': plume('Par ces marches, je remonte à la poste.'),
+  },
+  'grottes.terrier': {
+    'village.sous-la-poste': plume('Par le tunnel, je remonte à la poste.'),
+    'grottes.galerie': plume('Derrière la vieille porte, ce sont les grottes.'),
+  },
+  'grottes.galerie': { 'grottes.terrier': plume('Par la vieille porte, je retourne au terrier.') },
   'village.rue-de-mirabou': { 'village.place': PLACE },
   'village.boulangerie': { 'village.place': PLACE },
   'port.quai': {
