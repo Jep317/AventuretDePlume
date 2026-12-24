@@ -13,8 +13,9 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import { Camera } from './camera'
 import { ecrire, vueDePres } from './lire'
 import { Meteo, TEMPS } from './meteo'
-import { PortNuit, type EtatsPort } from './port-nuit'
-import { aLEcran, aideDuGeste, legende, PILOTEE, piloter } from './pilote'
+import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
+import { ETAPES_NOEUD, PortNuit, type EtatsPort } from './port-nuit'
+import { aLEcran, aideDuGeste, legende, legendeSousLaBulle, PILOTEE, piloter } from './pilote'
 import { equipeDeNuit } from './equipe-nuit'
 import { maree, monterPlage, monterPonton, type MondeLittoral } from './littoral-monde'
 import { octets, rendu } from './rendu'
@@ -177,9 +178,9 @@ function marquer(): void {
   for (const k of ['porte', 'toit', 'bache', 'bateau'] as const)
     document.querySelectorAll<HTMLButtonElement>(`[data-${k}p]`).forEach((b) => b.classList.toggle('actif', b.getAttribute(`data-${k}p`) === port.etats[k]))
 }
-// Le nœud d'Ondine en deux touchers (23/12, comme au radeau des écureuils) : la corde, que Plume prend, puis la bitte ;
-// Plume fait ensuite les étapes toute seule. Au début, la corde et la bitte s'éclairent pareil, ensemble : on voit ce qui
-// se touche, le dessin d'Ondine dit quoi en faire. Une aide écrite vient si l'enfant attend, ou commence par la bitte.
+// Le nœud d'Ondine se LIT (23/12, Jérémie : « Il faut le lire ? ») : on touche la corde, Plume la prend ; chaque toucher sur
+// le poteau fait un tour ; toucher la corde passe le bout et tire. Le nombre de tours n'est dit que par l'écrit d'Ondine :
+// ni lueur, ni aide, ni réplique ne dit quand s'arrêter. Mauvais compte : le nœud glisse, tout repart du début.
 let lacherNoeud: (() => void) | null = null
 let cordeTenue = false
 const AIDES_NOEUD = { corde: 'Touche la corde.', bitte: 'Touche le poteau.' }
@@ -193,8 +194,13 @@ const LUEURS = { corde: matieres(port.corde.mesh), bitte: matieres(ponton.T.meub
 const hautBitte = () => { const P = port.corde.poteau; return P.centre.clone().addScaledVector(P.axe, P.haut * 0.6) }
 const pointCorde = () => port.corde.tenue?.clone() ?? port.corde.pied
 const ecranDe = (p: Vector3) => aLEcran(p, R.camera, R.renderer.domElement)
-/** Attend les deux touchers, puis fait le nœud ; `dire` : l'étape qui se fait (-1 : pas encore). Rend faux si l'on arrête. */
-async function faireNoeud(dire: (etape: number) => void = direEtape): Promise<boolean> {
+const TOURS = (indexOf(AVENTURE).defis.get('noeud-d-ondine')!.attendu as { valeur: number }).valeur
+/** Au bout de la corde : un tour de plus n'est plus possible, le nœud glisse tout seul. */
+const TOURS_MAX = 4
+const REBOND = 220                // millisecondes : un double toucher involontaire
+export type IssueNoeud = 'fait' | 'trop' | 'trop-peu'
+/** L'enfant fait le nœud ; `dire` : l'étape qui se fait (-1 : pas encore). Rend l'issue, ou null si l'on arrête. */
+async function faireNoeud(dire: (etape: number) => void = direEtape): Promise<IssueNoeud | null> {
   if (lieu !== 'ponton') aller('ponton')
   arreterTourner()
   etat({ bateau: 'amarre' })
@@ -202,51 +208,89 @@ async function faireNoeud(dire: (etape: number) => void = direEtape): Promise<bo
   port.corde.tenue = null
   cordeTenue = false
   placerPlume(true)
-  cadrer('noeud')
+  if (vue !== 'noeud') cadrer('noeud')
   $('#noeud').classList.add('actif')
   dire(-1)
   const toile = $('#vue')
-  const fait = await new Promise<boolean>((ok) => {
-    let depuis = performance.now()
+  let tours = 0
+  // Les tours demandés se font l'un après l'autre : un enfant qui touche vite n'en perd aucun.
+  let suite: Promise<void> = Promise.resolve()
+  const fini = await new Promise<boolean>((ok) => {
+    let depuis = performance.now(), dernier = -Infinity
     const touche = (e: PointerEvent) => {
-      // le plus près du doigt, corde ou bitte, avec une large marge
-      const loin = (p: Vector3) => { const [x, y] = ecranDe(p); return Math.hypot(x - e.clientX, y - e.clientY) }
-      const c = cordeTenue ? Infinity : loin(pointCorde()), b = Math.min(loin(hautBitte()), loin(port.corde.poteau.centre))
-      if (Math.min(c, b) > Math.max(60, innerHeight * 0.17)) return
+      const quoi = viserNoeud(e.clientX, e.clientY)
+      if (!quoi) return
       e.stopPropagation()
-      depuis = performance.now()
-      if (c < b) {
+      const t = performance.now()
+      if (t - dernier < REBOND) return
+      dernier = depuis = t
+      signalerAgi()
+      aideDuGeste(null)
+      if (!cordeTenue) {
+        if (quoi === 'bitte') { aideDuGeste(AIDES_NOEUD.corde); return }
         cordeTenue = true
         port.corde.tenue = devantPlume()
-        aideDuGeste(null)
-      } else if (!cordeTenue) aideDuGeste(AIDES_NOEUD.corde)
+        dire(0)
+      } else if (quoi === 'bitte') {
+        tours++
+        suite = suite.then(() => port.nouer.ajouter({ genre: 'tour' }, 0.7))
+        if (tours >= TOURS_MAX) finir(true)
+      } else if (!tours) { aideDuGeste(AIDES_NOEUD.bitte); return }
       else finir(true)
+      window.scene?.surGeste?.(quoi)
     }
     const tic = setInterval(() => {
       const s = (performance.now() - depuis) / 1000
-      // éclairées trois secondes, puis de temps en temps ; la corde prise ne s'éclaire plus
+      // La corde et le poteau s'éclairent toujours ensemble, pareil : ce qui se touche, jamais lequel ni quand.
       const k = s % 8 < 3 ? 0.13 + 0.09 * Math.sin(performance.now() / 160) : 0
-      eclairer(cordeTenue ? 0 : k, k)
-      if (s > (cordeTenue ? 6 : 12)) aideDuGeste(cordeTenue ? AIDES_NOEUD.bitte : AIDES_NOEUD.corde)
+      eclairer(k)
+      legendeSousLaBulle()
+      if (s > 12 && !cordeTenue) aideDuGeste(AIDES_NOEUD.corde)
     }, 50)
-    const eclairer = (c: number, b: number) => { for (const [l, k] of [[LUEURS.corde, c], [LUEURS.bitte, b]] as const) for (const m of l) m.emissive.setRGB(k, k * 0.8, k * 0.2) }
+    const eclairer = (k: number) => { for (const m of [...LUEURS.corde, ...LUEURS.bitte]) m.emissive.setRGB(k, k * 0.8, k * 0.2) }
     const finir = (bien: boolean) => {
       clearInterval(tic)
       toile.removeEventListener('pointerdown', touche, true)
-      eclairer(0, 0)
+      eclairer(0)
       aideDuGeste(null)
       lacherNoeud = null
-      cordeTenue = false
-      port.corde.tenue = null
       $('#noeud').classList.remove('actif')
       ok(bien)
     }
     toile.addEventListener('pointerdown', touche, true)
     lacherNoeud = () => finir(false)
+    donnerLaMain()
   })
-  if (fait) await nouerSeul(dire)
-  return fait
+  if (!fini) { cordeTenue = false; port.corde.tenue = null; return null }
+  await suite
+  const issue: IssueNoeud = tours === TOURS ? 'fait' : tours > TOURS ? 'trop' : 'trop-peu'
+  dire(2)
+  await port.nouer.ajouter({ genre: 'croiser' }, 0.9)
+  dire(3)
+  await port.nouer.ajouter({ genre: 'tirer' }, 0.9)
+  cordeTenue = false
+  port.corde.tenue = null
+  if (issue !== 'fait') { dire(-1); await port.nouer.glisser() } else dire(4)
+  return issue
 }
+preterOuverture(() => !!lacherNoeud)
+/** Ce que vise le doigt, avec une large marge : le poteau, la corde (où qu'elle passe hors du poteau), ou rien. */
+function viserNoeud(x: number, y: number): 'corde' | 'bitte' | null {
+  const loin = (p: Vector3) => { const [a, b] = ecranDe(p); return Math.hypot(a - x, b - y) }
+  const P = port.corde.poteau
+  const bitte = Math.min(...[-0.2, 0.6, 1.1].map((k) => loin(P.centre.clone().addScaledVector(P.axe, P.haut * k))))
+  // largeur du poteau à l'écran : tout ce qui est dessus est le poteau, même là où la corde s'enroule
+  const droite = new Vector3().setFromMatrixColumn(R.camera.matrixWorld, 0)
+  const [a] = ecranDe(P.centre), [b] = ecranDe(P.centre.clone().addScaledVector(droite, P.rayon * 1.6))
+  if (bitte < Math.abs(b - a)) return 'bitte'
+  const corde = port.nouer.etape || tours0() ? Math.min(loin(pointCorde()), loin(brinLibre())) : loin(pointCorde())
+  if (Math.min(corde, bitte) > Math.max(60, innerHeight * 0.17)) return null
+  return corde < bitte ? 'corde' : 'bitte'
+}
+let issueNoeud: IssueNoeud | null = null      // le dernier essai, pour le robot
+const tours0 = () => port.corde.noeud.tours > 0.05
+/** Le milieu du brin que Plume tient, entre le poteau et elle. */
+const brinLibre = () => port.corde.poteau.centre.clone().lerp(pointCorde(), 0.6)
 /** Devant Plume, à hauteur d'ailes : là où elle tient la corde. */
 function devantPlume(): Vector3 {
   const p = plume[0].racine, a = p.rotation.y
@@ -263,7 +307,7 @@ function direEtape(etape: number): void {
 async function montrerNoeud(): Promise<void> {
   if (lieu !== 'ponton') aller('ponton')
   etat({ bateau: 'amarre' })
-  port.nouer.defaire()
+  port.nouer.defaire(ETAPES_NOEUD)
   placerPlume(true)
   cadrer('noeud')
   await nouerSeul(direEtape)
@@ -361,10 +405,10 @@ window.essai = {
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
   option(o: string, on: boolean) { if (o === 'places') places.visible = on; if (o === 'plume') plume.forEach((p) => (p.racine.visible = on)) },
   heure: mettreHeure,
-  temps, foudre: () => meteo.foudre(), port: etat, matin, montrerNoeud, faireNoeud: () => void faireNoeud(), nouer: port.nouer,
+  temps, foudre: () => meteo.foudre(), port: etat, matin, montrerNoeud, faireNoeud: () => { issueNoeud = null; void faireNoeud().then((i) => (issueNoeud = i)) }, nouer: port.nouer,
   /** La corde et la bitte à l'écran (px) : pour que le robot les touche. */
-  ecranNoeud: () => ({ corde: ecranDe(pointCorde()), bitte: ecranDe(hautBitte()) }),
-  etatPort: () => ({ ...port.etats, noeud: port.corde.noeud, etape: port.nouer.etape, cordeTenue, vent: port.vent, nuit: meteo.actuel.nuit > 0.5, bateauVisible: ponton.T.meubles.get('bateau')!.racine.visible, toitVisible: ponton.T.meubles.get('remise.toit')!.racine.visible, barre: ponton.T.meubles.get('remise.barre')!.racine.visible }),
+  ecranNoeud: () => ({ corde: ecranDe(tours0() ? brinLibre() : pointCorde()), bitte: ecranDe(hautBitte()) }),
+  etatPort: () => ({ ...port.etats, noeud: port.corde.noeud, etape: port.nouer.etape, issue: issueNoeud, cordeTenue, vent: port.vent, nuit: meteo.actuel.nuit > 0.5, bateauVisible: ponton.T.meubles.get('bateau')!.racine.visible, toitVisible: ponton.T.meubles.get('remise.toit')!.racine.visible, barre: ponton.T.meubles.get('remise.barre')!.racine.visible }),
   bateau(e: 'la' | 'vide' | 'accoste' | 'echoue') { plage.bateau.etat = e; plage.bateau.depuis = horloge; marquerBateau() },
   tourner,
   aiguilles: A,
@@ -384,7 +428,7 @@ window.essai = {
 
 // ─── La nuit jouée (lot TJ) : la page pilotée par nuit.html, qui tient le moteur ───────────────────────────────────────
 // La nuit : 16 h, la tempête, la porte de la remise qui claque, le bateau mal amarré qui tire sur sa corde ; le geste du
-// moteur (`bitte-d-amarrage`) est le nœud d'Ondine, fait en deux touchers. Le matin, d'après les bilans : le bateau au ponton ou
+// moteur (`bitte-d-amarrage`) est le nœud d'Ondine, dont l'enfant lit le nombre de tours. Le matin, d'après les bilans : le bateau au ponton ou
 // parti (il est dans la crique : on ne le montre pas d'ici), la remise fermée sous son toit ou le toit tombé sur les pavés
 // et la lentille découverte. `port.quai` (la remise) et `port.ponton` sont tous deux sur cette page.
 const pauseP = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * (params.has('vite') ? 0.15 : 1)))
@@ -419,15 +463,18 @@ if (PILOTEE) {
       // Le dessin d'Ondine se LIT (texte relu, n° 9), en grand ; la phrase qui se fait est en couleur, pour relire en
       // regardant. Sans texte : les étapes.
       const phrase = [0, 0, 1, 2]
-      await faireNoeud((etape) => (texte ? legende(texte, true, phrase[etape] ?? -1)
+      const issue = await faireNoeud((etape) => (texte ? legende(texte, true, phrase[etape] ?? -1)
         : legende(etape < 0 ? 'Le nœud d\'Ondine : la corde, puis la bitte' : etape >= 4 ? 'Le nœud est fait : le bateau tient.' : `Le nœud d'Ondine, étape ${etape + 1} sur 4 : ${NOMS_ETAPES[etape]}`)))
+      legendeSousLaBulle()
+      // Raté : l'écrit reste là, l'enfant va le relire ; la page du moteur parle, puis redemande le geste.
+      if (issue && issue !== 'fait') { etat({ bateau: 'lache' }); return issue }
       etat({ bateau: 'amarre' })
       legende(null)
       cadrer('equipe')
       await pauseP(1.6)
       return 'fait'
     },
-    etat: () => ({ ...port.etats, etape: port.nouer.etape, fini: port.nouer.fini, cordeTenue, vue, lieu, equipe: equipe.presents }),
+    etat: () => ({ ...port.etats, etape: port.nouer.etape, tours: port.corde.noeud.tours, cordeTenue, vue, lieu, equipe: equipe.presents }),
     ecran: () => ecranDe(cordeTenue ? hautBitte() : pointCorde()),
   })
 }

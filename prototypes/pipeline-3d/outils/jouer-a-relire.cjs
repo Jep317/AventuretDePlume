@@ -50,8 +50,6 @@ fs.mkdirSync(dossier, { recursive: true })
         }
         verif(o, `la boîte de ${c} n'est pas dans l'image`)
         await p.touchscreen.tap(o.x, o.y)
-        await f.waitForFunction((x) => window.tournee.etat().boite?.lue === x, c, { timeout: 15000 })
-        await f.tap('#boite-glisser', { force: true })
         await f.waitForFunction((x) => !window.tournee.etat().sacoche.includes(x), l, { timeout: 40000 })
       }
     } else {

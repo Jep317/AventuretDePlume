@@ -29,6 +29,8 @@ export interface Scene {
   /** L'enfant fait le geste demandé sur `sur` (l'ancre du moteur) ; rend l'issue. `texte` : l'écrit à lire pendant le
    *  geste, s'il y en a un (le nœud d'Ondine) : la page l'écrit en grand. */
   geste?(sur: string, texte?: string): Promise<string>
+  /** Pendant un geste en plusieurs touchers (le nœud) : la page dit à chaque toucher utile ce que l'enfant a touché. */
+  surGeste?: (quoi: string) => void
   /** Qui parle (null : personne) : la page anime sa bouche ou un petit geste. */
   parle?(qui: string | null): void
   /** L'enfant a-t-il la main (la poste, entre deux veilles) ? Les farces du lieu ne s'ouvrent qu'alors (lot F5 des farces :
@@ -104,6 +106,13 @@ export function legende(texte: string | null, aLire = false, phrase = -1): void 
   Object.assign(boite.style, aLire
     ? { font: '600 clamp(20px, 6.8vh, 34px)/1.2 Andika, system-ui, sans-serif', maxWidth: 'min(880px, calc(100% - 24px))', top: 'max(8px, env(safe-area-inset-top))', bottom: 'auto', textWrap: 'balance' }
     : { font: '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif', maxWidth: 'min(620px, calc(100% - 380px))', top: 'auto', bottom: 'max(16px, env(safe-area-inset-bottom))', textWrap: 'wrap' })
+}
+/** L'écrit à lire se range sous ce que la page du moteur écrit en haut (la bulle, la consigne gardée) : à appeler
+ *  régulièrement quand on peut parler pendant qu'il est là. */
+export function legendeSousLaBulle(): void {
+  if (!boite || parent === window) return
+  const bas = Math.max(0, ...Array.from(parent.document.querySelectorAll('#tri-haut > *')).map((e) => e.getBoundingClientRect().bottom))
+  boite.style.top = bas ? `${Math.round(bas + 6)}px` : 'max(8px, env(safe-area-inset-top))'
 }
 let aide: HTMLDivElement | null = null
 /** Une aide courte pour le GESTE, en bas de l'image, sous un écrit à lire (« Touche la corde. ») ; null : l'enlever. */

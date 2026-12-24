@@ -13,10 +13,11 @@
 // Le temps qu'il fait vient de la météo commune (src/meteo.ts, lot TA : « tempete » la nuit, « matin » le lendemain), la
 // lanterne de Plume de src/lanterne.ts. Ce qui décide (voie, issue, où va Plume) est au moteur (TM) et à la page jouable (TJ).
 import './andika'
-import { Box3, BoxGeometry, Color, Fog, Mesh, MeshBasicMaterial, Quaternion, Raycaster, Vector2, Vector3, type DirectionalLight } from 'three'
+import { Box3, BoxGeometry, Color, Fog, Mesh, MeshBasicMaterial, PointLight, Quaternion, Raycaster, Vector2, Vector3, type DirectionalLight } from 'three'
 import { CHANTIER, CRUE, HUTTE } from './barrage'
 import { Camera } from './camera'
 import { monterHutte } from './hutte-monde'
+import { lueur } from './grande-lanterne'
 import { Lanterne } from './lanterne'
 import { equipeDeNuit } from './equipe-nuit'
 import { Meteo } from './meteo'
@@ -25,8 +26,8 @@ import type { Personnage } from './personnage'
 import { octets, rendu } from './rendu'
 import type { Objet, Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
-import { Maintenir } from './maintenir'
-import { aLEcran, legende, PILOTEE, piloter, quand, surObjets } from './pilote'
+import { signalerAgi } from './passer'
+import { aideDuGeste, aLEcran, PILOTEE, piloter, surObjets } from './pilote'
 import './page.css'
 
 const GLB = import.meta.glob(['../modele/{plume,firmin,copeau}/{plume,firmin,copeau}.glb', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,grenier_lanterne}.glb', '../modele/objets/{hutte,barrage,tempete}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -238,10 +239,30 @@ async function caler(place: string): Promise<void> {
 const meteo = new Meteo(R, { cap: 0.4, lueur: 0.14 })
 meteo.plierDecor(HU.poses)
 meteo.agiter(HU.barrage.eaux)
-const lanterne = new Lanterne(M('lanterne'), { force: 3 })
+const lanterne = new Lanterne(M('lanterne'), { force: 3, taille: 0.32 })
 R.monde.add(lanterne.lumiere.lumiere)
 lanterne.porter(plume, 'R')
 let tLanterne = 0
+/** Lanterne levée, on voit la branche et les castors : la lumière qui arrive jusqu'à eux. */
+const surLaBranche = new PointLight('#FFD08A', 0, 7, 1.2)
+R.monde.add(surLaBranche)
+/** L'enfant peut toucher la lanterne : un halo doux bat autour d'elle (c'est quoi faire, pas une réponse à trouver). */
+let appel = false
+const halo = lueur('#FFD27A')
+halo.visible = false
+halo.material.depthTest = false
+halo.material.fog = false
+R.monde.add(halo)
+function eclairer(t: number): void {
+  const br = M('branche').position
+  surLaBranche.position.set(br.x - 0.4, br.y + 1.7, br.z + 0.5)
+  surLaBranche.intensity = etat.moment === 'nuit' ? 6 * lanterne.leve : 0
+  halo.visible = appel
+  if (!appel) return
+  halo.position.copy(lanterne.lumiere.lumiere.position)
+  halo.scale.setScalar(0.8 + 0.2 * Math.sin(t * 3.6))
+  halo.material.opacity = 0.5 + 0.2 * Math.sin(t * 3.6)
+}
 
 /** Les branches que la crue emporte : dans le lac vers le barrage, puis en aval, plus vite que l'eau. */
 function emporter(t: number): void {
@@ -261,6 +282,8 @@ const VUES: Record<string, [number[], string]> = {
   calage: [[-1.7, 1.9, 1.3, -3.3, -0.1, -2.1], 'Le bout du barrage : la berge rongée, trois creux, les pierres'],
   // (visée assez à gauche et assez bas : au téléphone, Plume et sa lanterne se touchent au-dessus des boutons du bas)
   branche: [[-3.2, 1.9, 2.2, -0.7, -1.1, -3.94], 'La grosse branche, Firmin et Copeau, Plume et sa lanterne'],
+  // (la lanterne levée : assez haut pour voir la branche et les castors par-dessus le barrage de la voie B)
+  tirage: [[-3.35, 2.6, 1.9, -1.15, -0.8, -2.9], 'La lanterne levée : Firmin et Copeau tirent la branche'],
   hutte: [[0.6, 1.4, -1.6, 3.4, 0.1, -6.9], 'La hutte des castors au milieu du lac'],
   aval: [[-4.2, 1.6, 7.6, 0.2, -0.3, 3.2], 'En aval : ce que la rivière a emporté'],
   equipe: [[-0.9, 1.7, 3.3, -3.6, 0.45, 0.2], 'La nuit de tempête : Plume et son équipe sur la berge'],
@@ -299,6 +322,7 @@ function image(dt: number): void {
   meteo.avancer(horloge)
   lanterne.avancer(horloge, Math.min(0.1, Math.max(0, horloge - tLanterne)), meteo)
   tLanterne = horloge
+  eclairer(horloge)
   HU.image(horloge)
 }
 
@@ -381,9 +405,9 @@ window.essai = {
 }
 
 // ─── La nuit jouée (lot TJ) : la page pilotée par nuit.html, qui tient le moteur ───────────────────────────────────────
-// La nuit, selon la voie du pont ; le geste du moteur (`grosse-branche`) : Plume garde la lanterne levée (maintenir : le
-// doigt sur Plume ou sa lanterne) pendant que Firmin et Copeau tirent la branche ; si l'on lâche, ils s'arrêtent dans le
-// noir et la branche recule un peu. Le matin : tient ou cède, d'après le bilan de la rivière.
+// La nuit, selon la voie du pont ; le geste du moteur (`grosse-branche`) : on ne voit rien, l'enfant touche Plume ou sa
+// lanterne, le bras se lève, la lumière s'étend, et Firmin et Copeau tirent la branche. Le matin : tient ou cède, d'après
+// le bilan de la rivière.
 /** Ce qui se touche pour lever la lanterne : Plume et sa lanterne (une boîte fixe autour d'elles : elles bougent un peu). */
 let zoneP: Mesh | null = null
 function zonePlume(): Mesh {
@@ -397,12 +421,33 @@ function zonePlume(): Mesh {
   zoneP.updateMatrixWorld(true)
   return zoneP
 }
+/** Tenu quand l'enfant touche Plume ou sa lanterne (dès l'appui : court, long ou glissé, c'est pareil). */
+const toucherLanterne = () => new Promise<void>((ok) => {
+  const canvas = R.renderer.domElement, dessus = surObjets(canvas, R.camera, () => [zonePlume()])
+  const sur = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+    const [lx, ly] = aLEcran(lanterne.lumiere.lumiere.position, R.camera, canvas)
+    return Math.hypot(e.clientX - lx, e.clientY - ly) < 44 || dessus(x, y)
+  }
+  const bouge = (e: PointerEvent) => { canvas.style.cursor = sur(e) ? 'pointer' : '' }
+  const bas = (e: PointerEvent) => {
+    if (!sur(e)) return
+    canvas.removeEventListener('pointerdown', bas)
+    canvas.removeEventListener('pointermove', bouge)
+    canvas.style.cursor = ''
+    signalerAgi()
+    ok()
+  }
+  canvas.addEventListener('pointerdown', bas)
+  canvas.addEventListener('pointermove', bouge)
+})
 const pauseH = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * (params.has('vite') ? 0.15 : 1)))
 if (PILOTEE) {
   piloter({
     async regler(e) {
       Object.assign(etat, { voie: e.voie as Voie, moment: e.moment as Moment, issue: e.bilan === 'protege' ? 'tient' : 'cede' })
       tiree = 0
+      lanterne.leve = 0
       appliquer()
       cadrer('large')
       // L'équipe posée à la rivière (lot CR3) : sur la berge, près de Plume. Firmin, lui, est déjà de la scène (dans l'eau,
@@ -416,29 +461,29 @@ if (PILOTEE) {
       if (montre.startsWith('dans la nuit')) { cadrer('large'); await pauseH(2.2); cadrer('equipe'); await pauseH(1.2) } else await pauseH(1.4)
     },
     async geste() {
-      // Proposé (à relire) : la consigne du geste.
+      // Plume a dit pourquoi et quoi toucher (tempete.ts, LANTERNE) ; ici, un seul toucher suffit (Jérémie, 23/12 :
+      // « si j'appuie, ça ne fait rien » : il fallait rester appuyé, et le bras ne bougeait pas).
       cadrer('branche')
-      legende('Lève la lanterne bien haut !')
-      const canvas = R.renderer.domElement
+      lanterne.leve = 0
+      appel = true
+      aideDuGeste('Touche la lanterne !')
       for (const c of [firmin, copeau]) nageurs.set(c, 'pousser')
-      const m = new Maintenir(canvas, {
-        duree: 4, retour: 3, orbite: R.orbit,
-        touche: surObjets(canvas, R.camera, () => [zonePlume()]),
-        avance: (p) => { tiree = lisse(p); placerBranche(tiree) },
-      })
-      m.armer(true)
-      ;(window as unknown as { maintenir: Maintenir }).maintenir = m
-      await quand(() => m.p >= 1)
-      m.defaire()
+      await toucherLanterne()
+      appel = false
+      aideDuGeste(null)
+      await pendant(0.9, (u) => { lanterne.leve = lisse(u) })
+      await pendant(1.2, (u) => R.cadrer(VUES.branche[0].map((x, i) => x + (VUES.tirage[0][i] - x) * lisse(u))))   // on voit enfin la branche, avant qu'elle bouge
+      await pendant(4, (u) => { tiree = lisse(u); placerBranche(tiree) })
       for (const c of [firmin, copeau]) nageurs.set(c, 'nager')
       void gens.get('firmin')!.vie.jouer('queue')
-      legende(null)
+      void gens.get('copeau')!.vie.jouer('queue')
+      await pauseH(1.2)
       cadrer('equipe')
       await pauseH(1.4)
       return 'fait'
     },
     parle(qui) { if (!equipe.parle(qui) && qui && gens.has(qui) && qui !== 'plume') void gens.get(qui)!.vie.jouer('queue', 0.6) },
-    etat: () => ({ ...etat, tiree, equipe: [...equipe.presents, ...(firmin.racine.visible ? ['firmin'] : [])] }),
-    ecran: () => aLEcran(zonePlume().position, R.camera, R.renderer.domElement),
+    etat: () => ({ ...etat, tiree, leve: lanterne.leve, appel, equipe: [...equipe.presents, ...(firmin.racine.visible ? ['firmin'] : [])] }),
+    ecran: () => aLEcran(lanterne.lumiere.lumiere.position, R.camera, R.renderer.domElement),
   })
 }
