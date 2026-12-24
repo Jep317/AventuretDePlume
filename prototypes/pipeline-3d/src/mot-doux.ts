@@ -12,15 +12,15 @@ import { bouton, element, type Dire } from './panneau'
 import { A_QUI, CHEZ_MILA, LIRE, MERCI, MOTS, PLUS_TARD, PROPOSER, REACTIONS, REPROPOSER } from './mot-doux.textes'
 
 export const JEU = 'mot-doux'
-export type MotDoux = { a: string; mot: string; jour: number }
-export const estMotDoux = (t: Trace): t is MotDoux => {
+type MotDoux = { a: string; mot: string; jour: number }
+const estMotDoux = (t: Trace): t is MotDoux => {
   const x = t as Partial<MotDoux> | null
   return !!x && typeof x === 'object' && typeof x.a === 'string' && x.a in REACTIONS && typeof x.mot === 'string' && typeof x.jour === 'number'
 }
 /** Le dernier mot donné, s'il y en a un. */
 export const dernierMot = (): MotDoux | null => annexes.trace(JEU, estMotDoux)
 
-export interface Hote {
+interface Hote {
   dire: Dire
   taire(): void
   /** Plume rejoint Mila, l'image les montre toutes les deux. */
@@ -38,7 +38,7 @@ export interface Hote {
 }
 
 /** Trois mots parmi quatre ; la fois d'après, on tourne. */
-export const troisMots = (fois: number) => [0, 1, 2].map((i) => MOTS[(fois + i) % MOTS.length])
+const troisMots = (fois: number) => [0, 1, 2].map((i) => MOTS[(fois + i) % MOTS.length])
 
 const choisirMot = (h: Hote, mots: typeof MOTS) => choisirCarte({
   titre: 'Lis les mots doux, et choisis-en un.', cartes: mots, prendre: '💌 Je prends celui-là', classe: 'mots', classeCarte: 'mot-doux', lireEnsemble: h.lireEnsemble,

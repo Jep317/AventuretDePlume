@@ -94,7 +94,7 @@ function sortesArbustes(): BufferGeometry[] {
   return [a, b, c, d, g]
 }
 /** Cinq sortes de petits buissons ; taille ≈ 1 pour un buisson à hauteur de genou de Plume. */
-export function arbustes(liste: Liste, h: Hauteur): Group {
+function arbustes(liste: Liste, h: Hauteur): Group {
   const g = new Group(), sortes = sortesArbustes(), parts = trier(liste, sortes.length)
   sortes.forEach((s, k) => g.add(semis(s, parts[k], h, ([x, z, t]) => { const v = 0.8 + hasard(x, z, 3) * 0.5; return [0.04 * t, t * v, t * (0.8 + hasard(x, z, 4) * 0.5), t * v] })))
   return g
@@ -119,7 +119,7 @@ function sortesAmas(): BufferGeometry[] {
   return [tas(3, 1, false), tas(5, 2, true), tas(8, 3, false), tas(4, 4, true), eboulis]
 }
 /** Des tas de cailloux variés ; taille ≈ 1 pour un tas dont la plus grosse pierre arrive au genou de Plume. */
-export function amas(liste: Liste, h: Hauteur): Group {
+function amas(liste: Liste, h: Hauteur): Group {
   const g = new Group(), sortes = sortesAmas(), parts = trier(liste, sortes.length, 11)
   sortes.forEach((s, k) => g.add(semis(s, parts[k], h, ([x, z, t]) => [0.05 * t, t * (0.85 + hasard(x, z, 5) * 0.3), t, t * (0.85 + hasard(x, z, 6) * 0.3)])))
   return g
@@ -127,7 +127,7 @@ export function amas(liste: Liste, h: Hauteur): Group {
 
 // ─── Jeunes arbres ───────────────────────────────────────────────────────────────────────────────
 /** De jeunes arbres noueux (≈ 2 m pour une taille 1), du même style que les grands (src/arbres.ts). */
-export function arbrisseaux(liste: Liste, h: Hauteur): Group { return jeunesArbres(liste, h) }
+function arbrisseaux(liste: Liste, h: Hauteur): Group { return jeunesArbres(liste, h) }
 
 // ─── Bois mort ───────────────────────────────────────────────────────────────────────────────────
 function sortesBois(): BufferGeometry[] {
@@ -142,7 +142,7 @@ function sortesBois(): BufferGeometry[] {
   return [tronc, branche, fagot]
 }
 /** Des branches tombées, des bûches couchées (moussues), de petits tas de brindilles. */
-export function boisMort(liste: Liste, h: Hauteur): Group {
+function boisMort(liste: Liste, h: Hauteur): Group {
   const g = new Group(), sortes = sortesBois(), parts = trier(liste, sortes.length, 17)
   sortes.forEach((s, k) => g.add(semis(s, parts[k], h, ([, , t]) => [0.04 * t, t, t, t])))
   return g
@@ -150,7 +150,7 @@ export function boisMort(liste: Liste, h: Hauteur): Group {
 
 // ─── Fleurettes ──────────────────────────────────────────────────────────────────────────────────
 /** De petites taches de fleurs sauvages (une dizaine de points sur des tiges courtes) ; trois couleurs de la palette. */
-export function fleurettes(liste: Liste, h: Hauteur, couleurs: number[] = [2, 1, 3]): Group {
+function fleurettes(liste: Liste, h: Hauteur, couleurs: number[] = [2, 1, 3]): Group {
   const g = new Group(), parts = trier(liste, couleurs.length, 19)
   couleurs.forEach((k, j) => {
     const pts = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((i) => {

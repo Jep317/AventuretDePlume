@@ -147,7 +147,7 @@ function repere(charniere: Vector3, le_long: Vector3, out: Quaternion): Quaterni
 }
 
 /** Assis (Personnage.asseoir) : le bassin descend de `bassin`, les chevilles vont en `pieds` (repère du personnage). */
-export interface Assise { bassin: Vector3; pieds: Record<'L' | 'R', Vector3>; suivre: ('L' | 'R')[]; dos: number }
+interface Assise { bassin: Vector3; pieds: Record<'L' | 'R', Vector3>; suivre: ('L' | 'R')[]; dos: number }
 
 /** Deux os bout à bout (bras et avant-bras, cuisse et jambe), tels qu'ils sont au repos. */
 interface Chaine {
@@ -168,7 +168,7 @@ export type Pas = Record<Cote, { ou: Vector3; pointe: number }>
  *  place à partir de la pose debout (ajouter, poserMain, fermer, decalerBassin, emprunter…) et rend ses pieds s'ils bougent.
  *  Une boucle finit sur la même pose que son début ; un geste et une pose partent de la pose debout. */
 export interface Appris { nom: string; genre: 'boucle' | 'pose' | 'geste'; duree: number; images: [number, (b: Personnage) => Partial<Pas> | void][] }
-export interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; f?: Vector3; piece?: string }
+interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; f?: Vector3; piece?: string }
 
 interface PiecePortee { peau: SkinnedMesh; fiche: FichePiece; os: Bone[]; parents: Bone[]; reposSource: Map<string, Matrix4>; dehors?: Float32Array }
 

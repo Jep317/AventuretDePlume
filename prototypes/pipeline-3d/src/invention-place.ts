@@ -8,7 +8,7 @@ import { Invention } from './invention'
 import { preferee } from './machine'
 
 /** À gauche, entre le banc et le chemin du port (repère de la place) : personne n'y passe, aucun rond doré n'est derrière. */
-export const EN = [-3.55, 0.4] as const
+const EN = [-3.55, 0.4] as const
 const TAILLE = 0.72
 
 export class InventionDeLaPlace {

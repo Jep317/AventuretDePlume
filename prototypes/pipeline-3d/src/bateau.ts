@@ -100,7 +100,6 @@ const DEPART = etat
 const journal: string[] = []
 function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
-const propose = (m: string) => listActions(H, etat, ctx).some((a) => a.type === 'jouer' && a.moment === m)
 
 // ─── Les deux lieux du lot RP ; Ondine et Perle sur le ponton ────────────────────────────────────────────
 const canvas = $<HTMLCanvasElement>('#vue')
@@ -121,7 +120,6 @@ const plage = await monterPlage(R, res, png)
 const cam = new Camera(R)
 cam.ouvrir(null)
 type Cle = 'port.ponton' | 'foret.plage-est'
-const MONDES = { 'port.ponton': ponton, 'foret.plage-est': plage } as const
 const PM = (id: string) => ponton.T.meubles.get(id)!
 const bateau = PM('bateau')
 // Le bateau de la crique (celui du lot RP) ne se montre pas : il calcule l'accostage, le bateau du ponton (avec ceux qui
@@ -264,13 +262,6 @@ const inter = document.createElement('p')
 inter.hidden = true
 Object.assign(inter.style, { position: 'fixed', left: '0', right: '0', top: '42%', margin: '0', textAlign: 'center', color: '#FFF6E5', fontSize: 'clamp(24px, 5vh, 40px)', fontFamily: 'Andika, sans-serif', zIndex: '6', pointerEvents: 'none' })
 document.body.append(inter)
-async function intertitre(texte: string): Promise<void> {
-  inter.textContent = texte
-  inter.hidden = false
-  noter(`(${texte})`)
-  await attendre(2.2)
-  inter.hidden = true
-}
 /** Une tâche menée image par image (la mer qui monte, le bateau qui part), u de 0 à 1. */
 let taches: { t: number; d: number; f: (u: number) => void; tenir: () => void }[] = []
 const pendant = (d: number, f: (u: number) => void) => new Promise<void>((tenir) => taches.push({ t: 0, d, f, tenir }))
@@ -377,7 +368,7 @@ async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
 }
 
 // ─── Les moments des fiches, pas à pas ───────────────────────────────────────────────────────────────────
-async function temps(m: Moment, montre: string): Promise<void> {
+async function temps(montre: string): Promise<void> {
   noter(`(temps) ${montre}`)
   if (montre.startsWith('Ondine veut partir')) {
     // Ondine court au bord du ponton, devant le bateau posé sur le sable, et trépigne ; Perle la retient.
@@ -433,7 +424,7 @@ async function derouler(): Promise<void> {
       if (laMain() || waiting(H, step(H, etat, ctx), ctx)?.pas.t === 'defi') voix.libre(d)
       else await d
     }
-    else if (p.t === 'temps') await temps(w.moment, p.montre)
+    else if (p.t === 'temps') await temps(p.montre)
     else if (p.t === 'defi') { await toucherLePanneau(); await lirePanneau() }
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
     etat = step(H, etat, ctx)

@@ -14,12 +14,12 @@ import { DELAIS, relancer } from './relance'
 
 export const JEU = 'objets-trouves'
 // ─── La trace ────────────────────────────────────────────────────────────────────────────────────────────────────
-export type TraceTrouves = { rendus: string[]; tour: number }
+type TraceTrouves = { rendus: string[]; tour: number }
 export const estTrouves = (t: Trace): t is TraceTrouves => {
   const x = t as Partial<TraceTrouves> | null
   return !!x && typeof x === 'object' && !Array.isArray(x) && Array.isArray(x.rendus) && x.rendus.every((q) => typeof q === 'string' && q in PERDUS) && typeof x.tour === 'number'
 }
-export const traceTrouves = (): TraceTrouves => annexes.trace(JEU, estTrouves) ?? { rendus: [], tour: 0 }
+const traceTrouves = (): TraceTrouves => annexes.trace(JEU, estTrouves) ?? { rendus: [], tour: 0 }
 /** Ce que `qui` a retrouvé et porte, ou null. */
 export const porteDe = (qui: string): Trouve | null => (traceTrouves().rendus.includes(qui) ? PERDUS[qui].objet : null)
 /** Ce qui est encore sur l'étagère. */
@@ -28,7 +28,7 @@ export const surLEtagere = (): Trouve[] => { const r = traceTrouves().rendus.map
 export const aRendre = (rendus: readonly string[]): string[] => TOURS.map((t) => t.filter((q) => !rendus.includes(q))).find((t) => t.length) ?? []
 
 // ─── Une annonce (sans écran : essayée dans annexes-ja4.test.ts) ─────────────────────────────────────────────────
-export type Verdict = 'juste' | 'relire' | 'tout' | 'ecarte'
+type Verdict = 'juste' | 'relire' | 'tout' | 'ecarte'
 export class Recherche {
   readonly essayes: Trouve[] = []
   constructor(readonly bon: Trouve) {}
@@ -42,7 +42,7 @@ export class Recherche {
 }
 
 // ─── Ce que la page prête ────────────────────────────────────────────────────────────────────────────────────────
-export interface HoteTrouves {
+interface HoteTrouves {
   dire: Dire
   taire(): void
   lireEnsemble(texte: string): void

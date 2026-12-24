@@ -87,7 +87,7 @@ export function sonDe(cle: string): SonDuLieu {
   return { fond: { ...s.fond, grillon: 0.35 }, semis: s.semis?.filter((x) => !x.noms[0].startsWith('merle')) }
 }
 
-export interface OptionsSon {
+interface OptionsSon {
   muet: boolean
   parle: () => boolean
   /** Où l'on est (`lieu` ou `lieu@moment`) ; '' : nulle part (un écran entre deux lieux). */

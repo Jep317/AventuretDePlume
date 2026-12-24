@@ -91,7 +91,7 @@ export function horsDeVue(o: SkinnedMesh, p: Portee, plans: Plane[]): boolean {
 }
 
 /** Combien de points de l'image fait, au plus, un écart de 1 dans la peau (là où elle est le plus près). */
-export function pointsParUnite(o: SkinnedMesh, p: Portee, camera: Camera, hauteur: number): number {
+function pointsParUnite(o: SkinnedMesh, p: Portee, camera: Camera, hauteur: number): number {
   const v = camera.matrixWorldInverse.elements, q = camera.projectionMatrix.elements, os = o.skeleton.bones
   const parMetre = q[5] * hauteur / 2          // les points sont carrés : autant en largeur
   let max = 0

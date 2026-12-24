@@ -56,9 +56,7 @@ const train = monde.train
 const ETATS = ['emporte', 'planches-1', 'planches-2', 'planches-3', 'planches-4', 'planches-5', 'repare', 'pietons'] as const
 type Etat = (typeof ETATS)[number]
 const NOMS_ETATS: Record<Etat, string> = { emporte: 'Emporté', 'planches-1': '1', 'planches-2': '2', 'planches-3': '3', 'planches-4': '4', 'planches-5': '5', repare: 'Réparé', pietons: 'Piétons' }
-let etat: Etat = 'emporte'
 function mettre(e: Etat): void {
-  etat = e
   const n = e === 'emporte' || e === 'pietons' ? 0 : e === 'repare' ? 5 : Number(e.slice(9))
   monde.pietons = e === 'pietons'
   for (let i = 1; i <= 5; i++) M(`planche.${i}`).racine.visible = i <= n

@@ -68,7 +68,7 @@ export function brasDansLeCorps(b: Personnage, cote: Cote): number {
   return pire
 }
 
-export interface EssaiTenue { poignet: number; cache: number; fond: number; corps: number; manque: number }
+interface EssaiTenue { poignet: number; cache: number; fond: number; corps: number; manque: number }
 /** Ce que coûte une façon de tenir un écrit : le poignet plié (radians), et bien plus si la main cache l'écrit, entre dans
  *  le corps ou le frôle (la peau est plus grosse que les formes), n'atteint pas ou pince trop peu. Une main qui laisse tout lire passe donc avant un poignet plus droit. */
 export const coutTenue = (e: EssaiTenue): number =>

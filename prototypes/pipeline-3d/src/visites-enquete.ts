@@ -61,7 +61,7 @@ const VIOLETTE: Style = { matiere: 'papier', ecriture: 'imprimerie', haut: 0.016
 const defi = (id: string): Defi => DEFIS_MYSTERE.find((d) => d.id === id)!
 const texteDe = (d: Defi, v: Version): string => (d.versions[v] ?? d.versions.P1)!.texte!
 /** Quelle issue du geste vaut un mot touché ; null : un mot que la question ne regarde pas. */
-export function issueDuMot(d: Defi, mot: string): string | null {
+function issueDuMot(d: Defi, mot: string): string | null {
   const k = (d.mots ?? []).findIndex((m) => nu(m) === nu(mot))
   return k < 0 || d.attendu.type !== 'un' ? null : d.attendu.parmi[k]
 }

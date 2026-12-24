@@ -14,12 +14,12 @@ import { proposer } from './proposer'
 import { DELAIS, relancer } from './relance'
 
 export const JEU = 'album-capitaine'
-export type TracePhotos = { collees: PhotoId[]; tour: number }
+type TracePhotos = { collees: PhotoId[]; tour: number }
 export const estPhotos = (t: Trace): t is TracePhotos => {
   const x = t as Partial<TracePhotos> | null
   return !!x && typeof x === 'object' && !Array.isArray(x) && Array.isArray(x.collees) && x.collees.every((p) => (PHOTOS as readonly Trace[]).includes(p)) && typeof x.tour === 'number'
 }
-export const tracePhotos = (): TracePhotos => annexes.trace(JEU, estPhotos) ?? { collees: [], tour: 0 }
+const tracePhotos = (): TracePhotos => annexes.trace(JEU, estPhotos) ?? { collees: [], tour: 0 }
 /** Pour le mystère (`indice.clochette`, un plus, jamais nécessaire) : l'enfant a lu la légende de la clochette. */
 export const clochetteLue = (): boolean => tracePhotos().collees.includes('olga')
 /** Les photos à faire : ce qui reste du tour ; quand tout a été recollé, un tour entier. */
@@ -30,7 +30,7 @@ export const melees = (id: PhotoId, tour: number): { id: string; texte: string }
   return l.map((_, i) => l[(i + k) % 3])
 }
 
-export interface HotePhotos {
+interface HotePhotos {
   dire: Dire
   taire(): void
   lireEnsemble(texte: string): void

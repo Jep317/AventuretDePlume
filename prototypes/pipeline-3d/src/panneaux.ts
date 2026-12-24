@@ -13,7 +13,7 @@ import { proposer } from './proposer'
 export const JEU = 'panneaux'
 export const ALPAGE = 'montagne.alpage', OBSERVATOIRE = 'montagne.observatoire'
 const estLieux = (t: Trace): t is string[] => Array.isArray(t) && t.every((x) => typeof x === 'string' && x in LIEUX)
-export const ranges = (): string[] => annexes.trace(JEU, estLieux) ?? []
+const ranges = (): string[] => annexes.trace(JEU, estLieux) ?? []
 /** Les pancartes de ce lieu sont-elles mélangées ? À l'observatoire, seulement après l'alpage. */
 export const melange = (lieu: string): boolean => lieu in LIEUX && !ranges().includes(lieu) && (lieu === ALPAGE || ranges().includes(ALPAGE))
 
@@ -48,7 +48,7 @@ export class Rangement {
 
 /** Où sont les pancartes du décor à l'écran (pixels de la page), par endroit. */
 export type Ancres = Record<string, [number, number]>
-export interface Hote {
+interface Hote {
   dire: Dire
   taire(): void
   /** Plume rejoint l'habitante (alpage) ou reste où elle est. */
@@ -66,7 +66,7 @@ export interface Hote {
 export const textesDe = (lieu: string, ordre: number[]): Record<string, string> => Object.fromEntries(LIEUX[lieu].map((p, i) => [p.id, LIEUX[lieu][ordre[i]].texte]))
 
 /** Range les pancartes ; vrai quand tout est à sa place, faux si l'enfant a arrêté. */
-export function ranger(pancartes: Pancarte[], h: Pick<Hote, 'dire' | 'ancres'>): Promise<boolean> {
+function ranger(pancartes: Pancarte[], h: Pick<Hote, 'dire' | 'ancres'>): Promise<boolean> {
   const r = new Rangement(pancartes.length)
   let tenue: number | null = null, fini = false
   return new Promise((rendre) => {

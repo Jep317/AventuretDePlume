@@ -5,7 +5,7 @@ import { COFFRE } from './fin-journee.dessins'
 import { bouton, element } from './panneau'
 import { GEMME } from './payer'
 
-export interface PourLeCoffre {
+interface PourLeCoffre {
   ecran: HTMLElement
   scene: HTMLElement
   bourse: HTMLElement

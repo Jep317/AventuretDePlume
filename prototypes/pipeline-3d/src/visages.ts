@@ -100,7 +100,6 @@ async function choisir(): Promise<void> {
   }
   const cv = (etat.pres ? 'p' : 'l') + s.id + v
   if (vueFaite[0] !== cv[0] || !vueFaite) { R.cadrer(etat.pres ? m.pres : m.vue); vueFaite = cv }
-  const b = m.b
   const P = s.assis ? (POSE_ASSIS[etat.emotion] ?? {}) : POSE[etat.emotion]
   const E = EMOTIONS[etat.emotion]
   cibles = { humeur: v === 'vrai' ? E.m : E.auj ?? E.m, pose: etat.corps && !s.assis ? (P as { pose?: string }).pose ?? '' : '', u: etat.corps ? (P as { u?: number }).u ?? 0 : 0, tete: etat.corps ? P.tete ?? [0, 0] : [0, 0] }

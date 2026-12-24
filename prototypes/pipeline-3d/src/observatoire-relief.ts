@@ -14,7 +14,7 @@ import { bruit, doux } from './relief'
 /** Le décalage : un point (x, z) du lieu est en (x + OX, z + OZ) dans le repère de la halte. */
 export const OX = OBSERVATOIRE.x, OZ = OBSERVATOIRE.z
 /** La hauteur de la halte sous l'observatoire : le 0 du lieu. */
-export const Y0 = hauteurHalte(OX, OZ)
+const Y0 = hauteurHalte(OX, OZ)
 const loin = (x: number, z: number) => hauteurHalte(x + OX, z + OZ) - Y0
 export const MER = MER_HALTE - Y0
 /** La halte (le butoir), en bas au sud. */

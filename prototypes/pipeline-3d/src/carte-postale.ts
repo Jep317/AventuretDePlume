@@ -27,7 +27,7 @@ export const URL_IMAGE: Record<Image, string> = { phare, village: moi ? village 
 
 // ─── La trace ────────────────────────────────────────────────────────────────────────────────────────────────────
 export type Carte = { a: Ami; image: Image; recu: boolean }
-export type TraceCartes = { cartes: Carte[] }
+type TraceCartes = { cartes: Carte[] }
 export const estCartes = (t: Trace): t is TraceCartes => {
   const x = t as Partial<TraceCartes> | null
   return !!x && typeof x === 'object' && !Array.isArray(x) && Array.isArray(x.cartes) &&

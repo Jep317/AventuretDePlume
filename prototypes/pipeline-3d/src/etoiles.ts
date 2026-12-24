@@ -18,7 +18,7 @@ export const JEU = 'etoiles'
 /** Les constellations déjà trouvées, dans l'ordre. */
 export const ciel = (): string[] => annexes.trace(TRACE_CIEL, estCiel) ?? []
 
-export interface Hote {
+interface Hote {
   dire: Dire
   taire(): void
   /** Plume rejoint Anatole, l'image les montre. */

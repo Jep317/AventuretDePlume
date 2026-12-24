@@ -278,7 +278,7 @@ for (const c of CASES) {
 {
   const b = blocs.get('train')!, F = fiches.train
   const l = repliques(F.REPLIQUES, 'train')
-  for (const [k, v] of Object.entries(F.REPLIQUES)) if (typeof v === 'string') l.push({ k: 'v', id: voixDe('plume', v as string, undefined, 'train') })
+  for (const [, v] of Object.entries(F.REPLIQUES)) if (typeof v === 'string') l.push({ k: 'v', id: voixDe('plume', v as string, undefined, 'train') })
   if (l.length) b.push({ titre: 'Ce qui se dit', l })
   b.push({ titre: 'Les wagons', l: [doc('train.wagons', 'Le mot écrit sur chaque wagon, par gare', 'imprimerie', Object.entries(F.WAGONS as O).map(([g, w]) => [lisible(g), (w as O[]).map((y) => y.mot).join(' · ')]))] })
 }

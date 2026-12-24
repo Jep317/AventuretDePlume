@@ -37,7 +37,7 @@ export interface Gag {
   etapes: EtapeGag[]
 }
 
-export const GAGS: Gag[] = [
+const GAGS: Gag[] = [
   // « Hmpf ! » : le nez en l'air, la tête détournée, les paupières mi-closes ; un coup d'œil en coin, puis rien.
   {
     nom: 'hmpf', faut: 'hmpf', duree: 3.5,

@@ -24,7 +24,7 @@ export const DECOR = lire(FICHIER)
 export const ETATS = ['matin-protege', 'matin-abime'] as const
 export type EtatAlpage = (typeof ETATS)[number]
 
-export interface MondeAlpage {
+interface MondeAlpage {
   T: Tableau
   poses: Pose[]
   M: (id: string) => Objet

@@ -139,9 +139,7 @@ function porter(b: Personnage, nom: string): void {
     b.fermer(c, { doigts: b.fiche.mains[c].chaine.map(() => 0.75), pouce: 0.5 })
   }
 }
-let vue: Vue = 'charrette'
 function voir(v: Vue, net = false): void {
-  vue = v
   // Un seul Barnabé : il est où l'on regarde.
   const d = T.def.personnages.find((p) => p.id === 'barnabe')!, siege = v === 'chaise' ? 'chaise' : 'charrette'
   d.sur = siege

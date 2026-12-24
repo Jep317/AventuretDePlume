@@ -5,8 +5,8 @@
 import type { Gare } from '../../../src/adventure/histoire/train'
 import { ouvrirPage } from './ouvrir-page'
 
-export type PontVu = 'emporte' | 'repare' | 'pietons' | 'au-barrage' | 'sans'
-export interface Voyage { depuis: Gare; ouvertes: Gare[]; descendre: Gare[]; pont: PontVu; vite?: boolean; muet?: boolean }
+type PontVu = 'emporte' | 'repare' | 'pietons' | 'au-barrage' | 'sans'
+interface Voyage { depuis: Gare; ouvertes: Gare[]; descendre: Gare[]; pont: PontVu; vite?: boolean; muet?: boolean }
 
 export const BOUTON_TRAIN = '🚂 Prendre le petit train'
 

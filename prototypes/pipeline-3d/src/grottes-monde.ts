@@ -25,7 +25,7 @@ import FICHIER_ENTREE from '../scene/grottes-entree.decor.json'
 
 const doucement = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
-export interface MondeEntree {
+interface MondeEntree {
   groupe: Group
   /** Les farces au toucher de l'entrée (lot F4 ; déclarées dans scene/grottes-entree.decor.json) ; aucune dans la galerie (le noir). */
   farces: Farces
@@ -221,7 +221,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   }
 }
 
-export interface MondeGalerie {
+interface MondeGalerie {
   groupe: Group
   entrer(oui: boolean): void
   /** La lumière qui accompagne : qui elle suit (Plume, ou la patte de Mamie), et si elle est allumée. */

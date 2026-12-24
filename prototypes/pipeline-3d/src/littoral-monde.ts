@@ -46,7 +46,7 @@ export interface MondeLittoral {
 }
 
 export interface MondePonton extends MondeLittoral { panneau: Objet; horloge: Objet; aiguilles: Aiguilles }
-export interface MondePlage extends MondeLittoral {
+interface MondePlage extends MondeLittoral {
   /** Le bateau à la crique : `la` (amarré), `vide` (pas de bateau), `accoste` (il arrive du large, depuis `depuis`),
    *  `echoue` (le matin après la tempête, s'il a dérivé du port : couché sur le sable en haut de la plage, lot TQ). */
   bateau: { etat: 'la' | 'vide' | 'accoste' | 'echoue'; depuis: number }

@@ -17,7 +17,7 @@ const rampe = (f: Famille): Color[] => {
   if (!r) { r = P[f].map((h) => new Color(h)); RAMPES.set(f, r) }
   return r
 }
-export const BRUME = new Color(P.brume)
+const BRUME = new Color(P.brume)
 
 /** Un ton d'une famille : k de 0 (ombre) à 3 (clair) ; entre deux, un mélange. Rend une couleur neuve. */
 export function ton(f: Famille, k: number): Color {

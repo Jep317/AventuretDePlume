@@ -21,7 +21,7 @@ import type { Eau } from './eau'
 import type { Pose } from './decor'
 import type { Rendu } from './rendu'
 
-export interface Temps {
+interface Temps {
   /** 0 le jour, 1 la nuit noire (une lune derrière les nuages). */
   nuit: number
   /** Le ciel couvert (nuages qui défilent, plus de soleil franc). */
@@ -46,7 +46,7 @@ export const TEMPS: Record<string, Temps> = {
 const CLES = Object.keys(ZERO) as (keyof Temps)[]
 
 /** Ce qui plie au vent, par objet de l'atelier : sa souplesse (1 un arbre feuillu), et s'il pend (le bas bouge). */
-export const SOUPLE: Record<string, { s: number; pend?: boolean }> = {
+const SOUPLE: Record<string, { s: number; pend?: boolean }> = {
   village_arbre: { s: 1 }, rue_tilleul: { s: 0.8 }, arbre_sapin: { s: 0.55 }, hutte_saule: { s: 1.2 }, hutte_bouleau: { s: 1 },
   hutte_sapin: { s: 0.55 }, hutte_roseaux: { s: 2.2 }, hutte_fougere: { s: 1.6 }, hutte_buisson: { s: 0.8 }, hutte_fleurs: { s: 2 },
   quai_filet: { s: 1, pend: true }, quai_filet_lettre: { s: 0.6, pend: true }, poste_plante: { s: 0.6 },

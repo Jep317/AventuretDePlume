@@ -12,7 +12,7 @@ import type { Hote } from './visites-enquete'
 
 /** Le moment, et l'objet de la sacoche qu'il demande. */
 export const POEMES: Record<string, string> = { 'porter-le-poeme.sans-nom': 'poeme-bleu', 'porter-le-poeme.signe': 'poeme-signe' }
-export interface Ici {
+interface Ici {
   papier: Group
   volants: Volants
   /** D'où l'on regarde, et où Plume se tient. */

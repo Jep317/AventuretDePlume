@@ -13,7 +13,7 @@ const CAROTTES = [{ id: 'panier', z: 1.0 }, { id: 'seau', z: 0 }, { id: 'citroui
 export const BONNE_CAROTTE = 'seau'
 const RANG = -0.9
 
-export interface JardinCache {
+interface JardinCache {
   /** Ce qui se touche : le pont cassé (`ravin`), les trois carottes (`carotte.seau`…). */
   objets: Record<string, ObjetLieu>
   carottes: readonly string[]

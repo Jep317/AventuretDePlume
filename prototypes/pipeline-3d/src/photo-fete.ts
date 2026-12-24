@@ -3,12 +3,12 @@
 import { HEROS, ROLE } from './heros'
 import { rangement } from './souvenirs'
 
-export const CLE_CARTE = 'plume.aventure.carte-postale.essai' + (HEROS === ROLE ? '' : '.' + HEROS)
+const CLE_CARTE = 'plume.aventure.carte-postale.essai' + (HEROS === ROLE ? '' : '.' + HEROS)
 export const CADRES = ['bois', 'fleurs', 'etoiles'] as const
 export type Cadre = (typeof CADRES)[number]
 export interface CartePostale { cadre: Cadre; /** Une petite image JPEG (adresse `data:`). */ image: string }
 /** Les proportions de l'image d'un cadre (fete_cadre_* : 0,25 x 0,175 m). */
-export const PHOTO = { l: 640, h: 448 }
+const PHOTO = { l: 640, h: 448 }
 
 export function lireCarte(texte: string | null): CartePostale | null {
   try {

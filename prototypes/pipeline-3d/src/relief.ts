@@ -13,7 +13,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 export type Hauteur = (x: number, z: number) => number
 /** La couleur d'un point : sa position, sa pente (0 plat, 1 à 45°, plus raide au-delà) et un bruit (0 à 1). */
-export type Teinte = (x: number, y: number, z: number, pente: number, n: number) => string | Color
+type Teinte = (x: number, y: number, z: number, pente: number, n: number) => string | Color
 export interface Zone { x0: number; x1: number; z0: number; z1: number; pas: number; /** sous ce cadre, le terrain s'enfonce (un terrain plus fin le couvre) */ trou?: [number, number, number, number] }
 
 // ─── Le bruit ────────────────────────────────────────────────────────────────────────────────────

@@ -27,7 +27,7 @@ interface Morceau {
 }
 const { BZ, SEUIL, PASSE } = HUTTE
 /** L'ordre et les places ne disent rien : le bon n'est ni toujours devant, ni toujours du même côté. */
-export const MORCEAUX: Record<string, Morceau[]> = {
+const MORCEAUX: Record<string, Morceau[]> = {
   'riviere.hutte': [
     { id: 'petite-poutre', objet: 'hutte_poutre_basse', attend: [1.1, -0.95, 0.06], echelle: [0.5, 0.5, 0.5] },
     { id: 'grosse-poutre', objet: 'hutte_poutre_basse', attend: [0.8, 0.1, -0.04], place: [0, SEUIL, BZ] },
@@ -46,7 +46,7 @@ export const MORCEAUX: Record<string, Morceau[]> = {
 /** Les meubles qu'un lieu ajoute pour son chantier. */
 export const meublesDuChantier = (lieu: string) => MORCEAUX[lieu].map((m) => ({ id: `piece.${m.id}`, objet: m.objet, en: [0, 0] as [number, number] }))
 
-export interface OutilsChantierATrois {
+interface OutilsChantierATrois {
   meuble(id: string): Objet
   sol(x: number, z: number): number
   /** Le niveau de l'eau où les morceaux flottent. */

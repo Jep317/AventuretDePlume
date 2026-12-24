@@ -99,9 +99,8 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
 
 // ─── La galerie ──────────────────────────────────────────────────────────────────────────────────
 // Repère de la galerie (scene/galerie.decor.json) : on entre en z = 2 (le jour de la bouche derrière), on avance vers -z.
-// Le carrefour est en CARREFOUR ; la galerie de gauche monte vers la sortie du haut, celle de droite descend.
-export const ENTREE_G = new Vector3(0, 0, 2.5)
-export const CARREFOUR = new Vector3(0.3, 0.35, -11)
+// Le carrefour est en (0.3, -11) ; la galerie de gauche monte vers la sortie du haut, celle de droite descend.
+const ENTREE_G = new Vector3(0, 0, 2.5)
 /** Le chemin du milieu (sol) de chaque galerie. */
 export const CHEMINS = {
   entree: [ENTREE_G, new Vector3(0, 0, 0), new Vector3(-0.7, 0.05, -3), new Vector3(-0.2, 0.15, -6), new Vector3(0.5, 0.25, -8.5), new Vector3(0.3, 0.35, -10.4), new Vector3(0.3, 0.35, -11.7)],
