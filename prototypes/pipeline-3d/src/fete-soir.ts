@@ -68,7 +68,7 @@ export interface PageDuSommet {
   muet: boolean
 }
 
-const GEMMES_DE_LA_FETE = 50, COFFRE_RECU = 'fin:fete'
+const GEMMES_DE_LA_FETE = 100, COFFRE_RECU = 'fin:fete'
 /** Ceux qui lèvent leur verre ; les autres dansent. */
 const TRINQUENT = ['capitaine', 'hector', 'gisele', 'anatole', 'ondine']
 const lisse = (u: number) => u * u * (3 - 2 * u)
