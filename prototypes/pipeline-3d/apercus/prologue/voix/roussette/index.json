@@ -6688,5 +6688,47 @@
   "exag": 0.8,
   "cfg": 0.3,
   "emotion": null
+ },
+ "af509909": {
+  "qui": "roussette",
+  "texte": "Touche une boîte pour lire son nom.",
+  "fichier": "af509909.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une boîte pour lire son nom.",
+  "duree": 2.05,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "437bb459": {
+  "qui": "roussette",
+  "texte": "Maintenant, touche la bonne boîte.",
+  "fichier": "437bb459.mp3",
+  "sim": 1.0,
+  "entendu": "Maintenant, touche la bonne boîte.",
+  "duree": 2.2,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "b107f92e": {
+  "qui": "roussette",
+  "texte": "Tu as une lettre pour ce nom ? Touche la lettre, puis touche la boîte.",
+  "fichier": "b107f92e.mp3",
+  "sim": 1.0,
+  "entendu": "Tu as une lettre pour ce nom, touche la lettre puis touche la boîte.",
+  "duree": 3.53,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  }
 }

@@ -6705,5 +6705,47 @@
   "exag": 0.85,
   "cfg": 0.3,
   "emotion": null
+ },
+ "d8792882": {
+  "qui": "boulon",
+  "texte": "Touche une boîte pour lire son nom.",
+  "fichier": "d8792882.mp3",
+  "sim": 1.0,
+  "entendu": "touche une boîte pour lire son nom.",
+  "duree": 1.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a8b290c0": {
+  "qui": "boulon",
+  "texte": "Maintenant, touche la bonne boîte.",
+  "fichier": "a8b290c0.mp3",
+  "sim": 1.0,
+  "entendu": "Maintenant, touche la bonne boîte.",
+  "duree": 1.98,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "e388e867": {
+  "qui": "boulon",
+  "texte": "Tu as une lettre pour ce nom ? Touche la lettre, puis touche la boîte.",
+  "fichier": "e388e867.mp3",
+  "sim": 1.0,
+  "entendu": "Tu as une lettre pour ce nom, touche la lettre, puis touche la boîte.",
+  "duree": 3.84,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  }
 }

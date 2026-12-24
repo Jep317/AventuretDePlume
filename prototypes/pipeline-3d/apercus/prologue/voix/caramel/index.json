@@ -6686,5 +6686,76 @@
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": null
+ },
+ "67408aac": {
+  "qui": "caramel",
+  "texte": "Maintenant, touche la bonne boîte.",
+  "fichier": "67408aac.mp3",
+  "sim": 1.0,
+  "entendu": "Maintenant, touche la bonne boîte.",
+  "duree": 2.21,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "6543f46e": {
+  "qui": "caramel",
+  "texte": "Touche une boîte pour lire son nom.",
+  "fichier": "6543f46e.mp3",
+  "sim": 1.0,
+  "entendu": "touche une boîte pour lire son nom",
+  "duree": 2.57,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a51677db": {
+  "qui": "caramel",
+  "texte": "Tu as une lettre pour ce nom ? Touche la lettre, puis touche la boîte.",
+  "fichier": "a51677db.mp3",
+  "sim": 1.0,
+  "entendu": "Tu as une lettre pour ce nom, touche la lettre, puis touche la boîte.",
+  "duree": 4.07,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "1b0e1290": {
+  "qui": "caramel",
+  "texte": "Un volet claque ! Touche-le, je vais essayer de l’attraper.",
+  "fichier": "1b0e1290.mp3",
+  "sim": 1.0,
+  "entendu": "Un volet claque. Touche-le, je vais essayer de l'attraper.",
+  "duree": 4.49,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "99aaf6ef": {
+  "qui": "caramel",
+  "texte": "C’est trop haut pour moi ! Il faut quelqu’un qui attrape tout, même en haut.",
+  "fichier": "99aaf6ef.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop haut pour moi. Il faut quelqu'un qui attrape tout, même en haut.",
+  "duree": 3.97,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, cherche une idée"
+  }
  }
 }

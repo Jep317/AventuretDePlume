@@ -6576,5 +6576,47 @@
   "exag": 0.59,
   "cfg": 0.45,
   "emotion": null
+ },
+ "8c740807": {
+  "qui": "paillette",
+  "texte": "Touche une boîte pour lire son nom.",
+  "fichier": "8c740807.mp3",
+  "sim": 1.0,
+  "entendu": "touche une boîte pour lire son nom",
+  "duree": 2.31,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "e5810d60": {
+  "qui": "paillette",
+  "texte": "Tu as une lettre pour ce nom ? Touche la lettre, puis touche la boîte.",
+  "fichier": "e5810d60.mp3",
+  "sim": 1.0,
+  "entendu": "Tu as une lettre pour ce nom, touche la lettre puis touche la boîte.",
+  "duree": 4.75,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "18b56073": {
+  "qui": "paillette",
+  "texte": "Maintenant, touche la bonne boîte.",
+  "fichier": "18b56073.mp3",
+  "sim": 1.0,
+  "entendu": "Maintenant, touche la bonne boîte.",
+  "duree": 1.91,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  }
 }
