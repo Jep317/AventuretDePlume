@@ -1,7 +1,7 @@
 // Les grottes (lot RG de la tranche 3, solution D du pont), page d'essai du décor : on regarde les deux lieux, sans
 // geste. L'entrée (scene/grottes-entree.decor.json) et la galerie (scene/galerie.decor.json), montées par
-// src/grottes-monde.ts (que la page de jeu du lot JD reprend). Plume est là pour l'échelle ; Mamie Bérénice viendra du
-// fil des personnages (places « mamie » de la bouche et du carrefour). Aucun texte n'est peint : l'inscription de la
+// src/grottes-monde.ts (que la page de jeu du lot JD reprend). Plume est là pour l'échelle ; Mamie Bérénice est
+// dans la page jouée (places « mamie » de la bouche et du carrefour). Aucun texte n'est peint : l'inscription de la
 // cloche et les plaques du carrefour sont gravées depuis les fiches (pont.ts : inscription-de-la-cloche,
 // plaques-du-carrefour), versions P1, P3, P5.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'

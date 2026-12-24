@@ -3,8 +3,8 @@
 // Le décor : scene/halte.decor.json (objets halte_* et lisiere_*), le relief : src/halte-relief.ts, l'eau :
 // src/eau.ts (la rivière en bas, le ruisseau de la clairière), le geste commun « regarder au loin » :
 // src/regarder.ts (la longue-vue). Plume est là pour l'échelle. Aucun texte n'est peint : les étiquettes sont
-// vierges ; « Écrits d'essai » y pose les mots PROPOSÉS par la préparation (plume-rive-est-prepa), pas encore
-// dans les fiches ni relus (ils viendront du moteur, lot RM).
+// vierges ; « Écrits d'essai » y pose des mots pour voir. Page d'atelier : la halte jouée est dans rive-est.ts, avec les
+// mots des fiches.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { BoxGeometry, BufferGeometry, Group, Line, LineBasicMaterial, Mesh, MeshBasicMaterial, Vector3 } from 'three'

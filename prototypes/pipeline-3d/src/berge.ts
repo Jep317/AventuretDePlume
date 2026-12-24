@@ -5,7 +5,7 @@
 // en face, le débarcadère de la rive est. Le radeau (src/radeau.ts) : ses états, la poussée, la dérive.
 // Geste commun « maintenir appuyé » (src/maintenir.ts) : pousser le radeau, tenir les lianes (puis la cloche des grottes).
 // Aucun texte n'est peint : le plan des écureuils porte le texte du défi plan-du-radeau (fiches, P1/P3/P5).
-// Noisette et Moka viendront du fil des personnages (« Places » montre où).
+// Page d'atelier : le jeu est dans pont-radeau.ts, avec Noisette et Moka ; ici, « Places » montre où ils se tiennent.
 import { BoxGeometry, CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { AVENTURE } from '../../../src/adventure/histoire'

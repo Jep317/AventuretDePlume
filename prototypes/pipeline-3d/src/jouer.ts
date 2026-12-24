@@ -1,6 +1,8 @@
-// Le prologue d'un bout à l'autre (jouer.html) : la traversée et l'arrivée au quai, la poste (sacoche, tri), puis la
-// tournée du village jusqu'au choix du soir ; puis, le lendemain matin, le pont du moulin (lot PF1 : découverte et pont réparé). Chaque tableau garde sa page (arrivee, tri, tournee) : il est chargé ici
-// dans un cadre plein écran, en mode enchaîné (src/enchaine.ts : rien que l'image, il prévient quand il a fini).
+// L'histoire d'un bout à l'autre (jouer.html) : le prologue (la traversée, la poste, la tournée du village, la soirée), puis
+// le pont du moulin et les chapitres qui suivent, jusqu'à la fête au sommet. La page
+// suivante est dans `TABLEAUX`, ou celle que le tableau annonce en finissant (`signalerFin`). Chaque tableau garde sa page
+// (arrivee, tri, tournee…) : il est chargé ici dans un cadre plein écran, en mode enchaîné (src/enchaine.ts :
+// rien que l'image, il prévient quand il a fini).
 // Le tableau suivant se charge pendant que l'écran est noir ; il ne part qu'au toucher de l'enfant sur cette page :
 // ce toucher rend la voix permise dans le cadre (même origine) et garde le plein écran.
 // Sans plein écran possible (iPhone), la page s'ajoute à l'écran d'accueil pour être jouée sans barre.

@@ -1,6 +1,6 @@
 // Le sommet de la fête (lot FD1, 24/12), page d'essai du décor, sans moteur : le lieu montagne.sommet dans ses états (brouillard,
 // jour, soir, nuit, nuit allumée), les couleurs de la lumière, la porte, les emplacements de décoration. Le monde :
-// src/sommet-monde.ts, que la page de la fête (lots JF) reprendra. La règle gravée est le texte PROPOSÉ du chapitre 3.
+// src/sommet-monde.ts, commun avec la page jouée, fete-sommet.ts. La règle gravée est le texte PROPOSÉ du chapitre 3.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Mesh, MeshBasicMaterial, SphereGeometry } from 'three'
 import { Camera } from './camera'

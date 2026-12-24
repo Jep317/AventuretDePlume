@@ -1,4 +1,4 @@
-// Le prologue joué d'un bout à l'autre (jouer.html) : chaque tableau jouable (arrivee, tri, tournee) est chargé
+// L'histoire jouée d'un bout à l'autre (jouer.html) : chaque tableau jouable (arrivee, tri, tournee, pont…) est chargé
 // dans un cadre par la page qui les enchaîne. `#partie` dans l'adresse d'un tableau : pas de barre ni de bouton
 // d'essai ni de journal, rien que l'image ; à la fin, le tableau prévient la page qui l'enchaîne au lieu d'afficher
 // sa fenêtre de fin. `#attendre` : la scène se pose, puis le tableau attend « go » (le toucher de l'enfant dans la

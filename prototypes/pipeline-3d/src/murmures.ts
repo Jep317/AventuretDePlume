@@ -1,9 +1,9 @@
 // La forêt des Murmures (lot MF du chapitre « Là-haut », 22/12), en décor seulement : le lieu foret.murmures, la montée
 // de la lisière vers l'alpage. Le décor : scene/murmures.decor.json (objets murmures_*), le relief :
 // src/murmures-relief.ts, le monde (commun avec la page jouable de la montée, lot JLM) : src/murmures-monde.ts. Plume
-// est là pour l'échelle ; Pépin viendra du fil des personnages (place « pepin.cache » au bout creux du tronc). Aucun
-// texte n'est peint : l'étiquette du papier bleu est vierge ; « Écrit d'essai » y pose le poème PROPOSÉ par la
-// préparation (montagne/preparation.md § 7), pas encore relu.
+// est là pour l'échelle ; la place de Pépin est « pepin.cache », au bout creux du tronc (il
+// y est dans la page jouée, montagne-foret.ts). Aucun texte n'est peint : l'étiquette du papier bleu est vierge ; « Écrit
+// d'essai » y pose le poème de la préparation (montagne/preparation.md § 7) ; le jeu prend celui des fiches.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { BoxGeometry, Mesh, MeshBasicMaterial } from 'three'
 import LIEU from '../scene/murmures.lieu.json'
