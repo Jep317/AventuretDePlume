@@ -3028,8 +3028,8 @@ canvas.addEventListener('pointerup', (e) => {
   if (t) return touche!(t)
   const f = farcesOuvertes() ? FARCES[ici].toucher(rayon) : null
   if (f) return noter(`farce (${ici}) : ${f}`)
-  // Le doigt juste à côté de ce que l'histoire attend.
-  const u = pret && touche ? nav.aCote(rayon) : null
+  // Le doigt juste à côté de ce que l'histoire attend (mais pas s'il visait une farce que la réplique en cours fait attendre).
+  const u = pret && touche && !FARCES[ici]?.vise(rayon) ? nav.aCote(rayon) : null
   if (u) return touche!(u)
   // Un personnage touché pour rire (src/drole.ts), en dernier : partout, même sans farces dans le lieu.
   const r = drolesOuverts() ? droles.toucher(rayon) : null

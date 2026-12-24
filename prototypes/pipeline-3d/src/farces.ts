@@ -643,6 +643,8 @@ export const ANIMS: Record<string, Anim> = {
 export interface Farces {
   /** Ce que le doigt touche (la plus petite chose gagne) : la farce part, et on rend son nom ; sinon null. */
   toucher(rayon: Raycaster): string | null
+  /** Une farce est-elle sous le doigt ? (sans la jouer : pendant une réplique, elle attend, et le doigt ne part pas ailleurs) */
+  vise(rayon: Raycaster): boolean
   /** À la souris : ce qu'on survole s'éclaire légèrement (rend vrai si quelque chose est sous le curseur). */
   survoler(rayon: Raycaster | null): boolean
   /** Fait partir une farce par son nom (pour le robot et la page d'essai) ; rend faux si elle ne peut pas repartir. */
@@ -761,6 +763,7 @@ export function monterFarces(M: (id: string) => Objet | undefined, ou: Object3D,
     milieu: (nom) => ou.localToWorld(farces.get(nom)!.boite.getCenter(new Vector3())),
     jouees: () => [...depuis.keys()],
     toucher(rayon) { const n = sous(rayon); if (n) jouer(n); return n },
+    vise: (rayon) => !!sous(rayon),
     survoler(rayon) { survolee = rayon ? sous(rayon) : null; return !!survolee },
     jouer,
     tropPres(utiles, ecart = ECART_UTILE) {
