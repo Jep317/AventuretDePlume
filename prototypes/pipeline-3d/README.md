@@ -4595,6 +4595,9 @@ Jérémie : « Pas d'indication pour dire de lire la consigne », puis « Pas é
 
 - *Un écrit du décor s'annonce* : la mascotte dit qu'il y a un mot, où il est et qu'il dit quoi faire ; jamais ce qu'il dit.
   L'objet qui porte l'écrit s'éclaire pendant la phrase (une vraie lumière : un halo posé devant cachait les mots).
+- *Étendu le 24/12 à sept autres écrits* (notice, liste des fagots, deux mots, baromètre, poème bleu, porte de l'observatoire,
+  deuxième gazette) : un pas `dit` juste avant le pas `defi`, dans les fiches ; la caméra montre déjà l'objet. `consigne: true`,
+  sauf si la page redirait la phrase une fois le papier rangé (le poème). Un écrit nouveau suit la même règle.
 - *Le geste suit le verbe écrit* : « tire » = toucher la corde ou la tirer vers le bas, un coup par geste (sur `pointerup`, dès
   26 points de tirage, ou après 0,45 s si l'on tient). Le geste s'explique une fois, après la lecture (« Touche la corde pour
   tirer ! ») ; le nombre, jamais. `maintenir.ts` reste pour ce qui dure (lianes, radeau).
