@@ -36,7 +36,7 @@ import { Ecarts, type Proximite } from './ecart'
 import { Films } from './sonde-film'
 export { FROLEMENT, GROSSE, morceaux, profondeur }
 
-interface Solide { mesh: Mesh; nom: string; genre: string; morceaux: Morceau[]; creux: Object3D | null }
+interface Solide { mesh: Mesh; nom: string; genre: string; morceaux: Morceau[] }
 export interface Traversee {
   qui: string; dans: string; genre: string; os: string
   /** Profondeur la plus grande (m), quand (s de jeu depuis le début de la page), où (monde), dans quel moment de la page. */
@@ -59,9 +59,6 @@ const nomDe = (o: Object3D | null): { nom: string; genre: string } | null => {
   for (; o; o = o.parent) if (o.userData?.sonde) return o.userData.sonde as { nom: string; genre: string }
   return null
 }
-/** Une cachette (`userData.creux`, en mètres : le grand sac du guet) : modelée pleine, elle est creuse pour qui y est entré
- *  par le haut, c'est-à-dire dont l'axe du corps est à moins de `creux` du sien. De côté, elle reste solide. */
-const creuxDe = (o: Object3D | null): Object3D | null => { for (; o; o = o.parent) if (o.userData?.creux) return o; return null }
 const visible = (o: Object3D | null): boolean => { for (; o; o = o.parent) if (!o.visible) return false; return true }
 /** Une forme fabriquée par la page n'a pas de fiche : le nom du groupe où elle est rangée, sinon « forme de la page ». */
 const nomDePage = (o: Object3D | null): string => { for (; o; o = o.parent) if (o.name) return o.name; return 'forme de la page' }
@@ -79,7 +76,7 @@ function relire(monde: Scene, peauxSeules = false): { peaux: { mesh: SkinnedMesh
     if ([m.material].flat().every((x) => x.side === BackSide)) return          // la voûte du ciel, vue du dedans : on y est, on ne la traverse pas
     if ((m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return
     const mc = morceaux(m.geometry)
-    if (mc.length) solides.push({ mesh: m, nom: n?.nom ?? nomDePage(m), genre: n?.genre ?? 'page', morceaux: mc, creux: creuxDe(m) })
+    if (mc.length) solides.push({ mesh: m, nom: n?.nom ?? nomDePage(m), genre: n?.genre ?? 'page', morceaux: mc })
   })
   return { peaux, solides }
 }
@@ -254,9 +251,8 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Pe
         boite.expandByPoint(p)
       }
       points += pos.count
-      const sert = servis(mesh.geometry), axe = new Vector3().setFromMatrixPosition((mesh.parent ?? mesh).matrixWorld), la = new Vector3()
+      const sert = servis(mesh.geometry)
       for (const so of solides) {
-        if (so.creux && Math.hypot(la.setFromMatrixPosition(so.creux.matrixWorld).x - axe.x, la.z - axe.z) < so.creux.userData.creux) continue
         mb.setFromObject(so.mesh)
         if (!mb.intersectsBox(boite)) continue
         inv.copy(so.mesh.matrixWorld).invert()

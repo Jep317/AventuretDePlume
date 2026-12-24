@@ -103,7 +103,6 @@ const poses = placer(T, DECOR)
 await R.habiller(T, (c) => PNG['../modele/' + (c === 'patte/berenice.png' ? 'berenice/berenice_patte.png' : c)])
 const cam = new Camera(R)
 const poste = new PosteEnquete(R, T, poses)
-T.meubles.get('grand_sac')!.racine.userData.creux = 0.06          // elle s'y cache : la sonde (src/sonde.ts) le tient pour creux
 for (const s of SUSPECTS) poste.visage(s, await R.image(PORTRAITS[`../modele/portraits/${s}.png`]))
 for (const [s, i] of [['gisele', 'gisele-ecartee'], ['flute', 'poeme-ecarte'], ['rosalie', 'rosalie-ecartee']] as const) if (etat.sait.includes(`indice.${i}`)) poste.ecarter(s, true, true)
 poste.pousser(POUSSEES, true)
@@ -195,12 +194,11 @@ function aller(points: (readonly [number, number])[]): Promise<void> {
 }
 /** Devant chaque cachette, d'où l'on y saute ; et par où passer pour revenir vers la planche. */
 const DEVANT: Record<Cachette, { par: [number, number][]; saut: number }> = {
-  sac: { par: [[0.12, 1.67]], saut: 0 },
+  sac: { par: [[0.35, 1.45]], saut: 0.5 },
   comptoir: { par: [[0.75, 0.25]], saut: 0.75 },
   porte: { par: [[0.85, 0.6]], saut: 0 },
 }
 const ATTEND: [number, number] = [-0.3, 1.4]
-const HAUT_DU_SAC = 0.76
 let cachette: Cachette | null = null
 /** Où elle est cachée, une fois posée par PosteEnquete ; `guette` : la tête sort pour regarder. */
 let base0 = new Vector3(), guette = 0, guetteVers = 0
@@ -211,19 +209,12 @@ const SOUS_LE_BORD = 0.12, OEIL = 0.06
 /** La part du chemin entre « tout au fond » (0) et « elle guette » (1) où les yeux sont juste au bord. */
 const auBord = () => enfonce / (enfonce + OEIL)
 const bras = (k: number) => { for (const c of ['L', 'R'] as const) plume.os[plume.fiche.bras[c].os[0]].scale.setScalar(k) }
-/** Le bond entre le sol (0) et la cachette (1) : par-dessus le bord, puis dedans. Le sac est haut et étroit : elle monte
- *  d'abord plus haut que lui (`HAUT_DU_SAC`), passe au-dessus du col, puis descend tout droit ; en biais, ses pattes traversaient
- *  la toile (Jérémie, 24/12). */
+/** Le bond entre le sol (0) et la cachette (1) : par-dessus le bord, puis dedans. */
 function bondir(c: Cachette, depuis: Vector3, l0: number, u: number): void {
   poste.cacher(plume, c)
   const but = plume.racine.position.clone(), l1 = plume.racine.rotation.y
-  if (c === 'sac') {
-    plume.racine.position.lerpVectors(depuis, but, entre(u, 0.2, 0.62))
-    plume.racine.position.y = u < 0.6 ? HAUT_DU_SAC * entre(u, 0, 0.36) : HAUT_DU_SAC + (but.y - HAUT_DU_SAC) * entre(u, 0.6, 1)
-  } else {
-    plume.racine.position.lerpVectors(depuis, but, u)
-    plume.racine.position.y += DEVANT[c].saut * Math.sin(Math.PI * u)
-  }
+  plume.racine.position.lerpVectors(depuis, but, u)
+  plume.racine.position.y += DEVANT[c].saut * Math.sin(Math.PI * u)
   lacet = l0 + Math.atan2(Math.sin(l1 - l0), Math.cos(l1 - l0)) * u
   if (c !== 'porte') bras(Math.max(0.001, 1 - entre(u, 0.55, 0.9)))
 }
@@ -241,7 +232,7 @@ async function seCacher(c: Cachette): Promise<void> {
   else {
     const d = plume.racine.position.clone(), l0 = plume.racine.rotation.y
     bruit('fiou')
-    await pendant(c === 'sac' ? 1 : 0.75, (u) => bondir(c, d, l0, u))
+    await pendant(0.75, (u) => bondir(c, d, l0, u))
     bruit('pouf')
   }
   dejaCachee(c)
@@ -254,7 +245,7 @@ async function sortir(): Promise<void> {
   guette = guetteVers = 0
   if (c !== 'porte') {
     const d = auSol(DEVANT[c].par[0]), l0 = Math.atan2(-1, 0.4)
-    await pendant(c === 'sac' ? 0.9 : 0.65, (u) => bondir(c, d, l0, 1 - u))
+    await pendant(0.65, (u) => bondir(c, d, l0, 1 - u))
   }
   bras(1)
   lacet = null

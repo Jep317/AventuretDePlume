@@ -2089,14 +2089,15 @@ async function devantLaMaison(n: number, h: Habitant): Promise<void> {
   if (h === 'rosalie') return cam.aller([1.7 * k.x, 1.6, 4.6, 1.7 * k.x, 1.5 + k.y, -0.2], 1.2)          // devant la fontaine, pas derrière
   // Devant les boîtes aux lettres et le coin de la poste, qui avancent sur le trottoir ; et l'on change de maison par la
   // rue, Lili côté maisons, Plume côté rue : au ras des façades, elles traversaient les boîtes (Jérémie, 24/12).
-  const Z = -0.75, RUE_LILI = -0.3, RUE_PLUME = 0.3
+  const Z = -1.0, RUE_LILI = -0.3, RUE_PLUME = 0.55
+  const X = h === 'mila' ? p.x : p.x - 0.95          // chez Mila, à gauche, c'est le mur de la poste
   presX = null
-  void cam.aller([p.x + 2 * k.x, 1.75, 2.0, p.x + 2 * k.x, 1.7 + k.y, p.z], 1.6)
+  void cam.aller([p.x + 2 * k.x, 1.75, 2.0, p.x + 2 * k.x, 1.5 + k.y, p.z], 1.6)
   const de = plume.racine.position.clone().setY(0), lili = decor!.gens.get('lili')!.b, dl = lili.racine.position.clone().setY(0)
   const parLaRue = (d: Vector3, rue: number, x: number) => [d, new Vector3(d.x, 0, rue), new Vector3(x, 0, rue), new Vector3(x, 0, Z)]
   await Promise.all([
-    sautiller(jalonner(parLaRue(de, RUE_PLUME, p.x - 0.95), 0.45)),
-    faireMarcher('lili', ecarter(parLaRue(dl, RUE_LILI, p.x + 0.95), lili, autour().filter((b) => b !== lili)).slice(1), Math.PI - 0.5),
+    sautiller(jalonner(parLaRue(de, RUE_PLUME, X), 0.45)),
+    faireMarcher('lili', ecarter(parLaRue(dl, RUE_LILI, p.x + 0.95), lili, autour().filter((b) => b !== lili), 0.35).slice(1), Math.PI - 0.5),
   ])
   encore(n)
   lacet = Math.PI + 0.5
@@ -3551,7 +3552,7 @@ async function revenirEnVue(n: number, ...par: [number, number][]): Promise<void
   const depart0 = plume.racine.position.clone().setY(0)
   let ou = new Vector3(ici.plume[0], 0, ici.plume[1]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
   // Dans la rue, elle se pose les ailes ouvertes à côté d'Hector : de la place pour elles.
-  if (ici.pres) ou = ecarter([depart0, ou], plume, autour(), 0.45)[1]
+  if (ici.pres) ou = ecarter([depart0, ou], plume, autour(), 0.7)[1]
   if (depart0.distanceTo(ou) > 0.2) {
     const pts = [depart0]
     // Depuis une boîte : d'abord s'en écarter (dans la rue), sans la traverser.
