@@ -6905,5 +6905,19 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "fd06bd4d": {
+  "qui": "paillette",
+  "texte": "Je vais remettre les morceaux dans l’ordre !",
+  "fichier": "fd06bd4d.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.17,
+  "exag": 0.63,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

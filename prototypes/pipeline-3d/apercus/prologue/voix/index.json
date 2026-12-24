@@ -20558,5 +20558,531 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "249cb89e": {
+  "qui": "anatole",
+  "texte": "Cherche le mot : lunettes.",
+  "fichier": "249cb89e.mp3",
+  "sim": 1.0,
+  "entendu": "Cherche le mot « lunette ».",
+  "duree": 2.17,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "552cbf39": {
+  "qui": "anatole",
+  "texte": "fleur.",
+  "fichier": "552cbf39.mp3",
+  "sim": 1.0,
+  "entendu": "Fleur",
+  "duree": 0.72,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "611c86a5": {
+  "qui": "anatole",
+  "texte": "bateau.",
+  "fichier": "611c86a5.mp3",
+  "sim": 1.0,
+  "entendu": "bateau, bateau, bateau.",
+  "duree": 0.55,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "fb854d6e": {
+  "qui": "anatole",
+  "texte": "cheval.",
+  "fichier": "fb854d6e.mp3",
+  "sim": 1.0,
+  "entendu": "Cheval",
+  "duree": 0.83,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "9e907705": {
+  "qui": "anatole",
+  "texte": "ballon.",
+  "fichier": "9e907705.mp3",
+  "sim": 1.0,
+  "entendu": "Ballon",
+  "duree": 0.71,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "2bde5300": {
+  "qui": "anatole",
+  "texte": "chien.",
+  "fichier": "2bde5300.mp3",
+  "sim": 1.0,
+  "entendu": "Chien.",
+  "duree": 0.62,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "2c4ba27e": {
+  "qui": "anatole",
+  "texte": "cadeau.",
+  "fichier": "2c4ba27e.mp3",
+  "sim": 1.0,
+  "entendu": "cadeau.",
+  "duree": 0.57,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "554fe70c": {
+  "qui": "anatole",
+  "texte": "auto.",
+  "fichier": "554fe70c.mp3",
+  "sim": 0.6,
+  "entendu": "AUTO",
+  "duree": 0.52,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "07142493": {
+  "qui": "anatole",
+  "texte": "lunettes.",
+  "fichier": "07142493.mp3",
+  "sim": 1.0,
+  "entendu": "lunettes.",
+  "duree": 0.77,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "5e646b26": {
+  "qui": "plume",
+  "texte": "Je vais remettre les morceaux dans l’ordre !",
+  "fichier": "5e646b26.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 1.74,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "073f68a6": {
+  "qui": "capitaine",
+  "texte": "Regarde, dans l’eau ! Encore une bouteille !",
+  "fichier": "073f68a6.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 4.04,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "224a66ed": {
+  "qui": "capitaine",
+  "texte": "Il me cherche… Et moi qui croyais qu’il m’avait oublié !",
+  "fichier": "224a66ed.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 4.13,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "b6324cba": {
+  "qui": "capitaine",
+  "texte": "Ha ! Il l’aimait tant, ce chapeau. Il dormait avec.",
+  "fichier": "b6324cba.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 4.22,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "72af4e75": {
+  "qui": "capitaine",
+  "texte": "Une chèvre qui porte mon nom ! Elle doit être très belle.",
+  "fichier": "72af4e75.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 3.93,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "c22adaf2": {
+  "qui": "capitaine",
+  "texte": "Planter un arbre pour faire un mât… Il est patient. Plus que moi !",
+  "fichier": "c22adaf2.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 4.71,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f570b350": {
+  "qui": "capitaine",
+  "texte": "Une chèvre qui rame ! J’ai tout vu sur la mer. Mais ça, jamais.",
+  "fichier": "f570b350.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 5.92,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "43583041": {
+  "qui": "capitaine",
+  "texte": "Une place sur mon banc ? Regarde. Elle est déjà prête.",
+  "fichier": "43583041.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 4.04,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "a1862fc6": {
+  "qui": "capitaine",
+  "texte": "Je te cherche sur toutes les mers.",
+  "fichier": "a1862fc6.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.19,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "8a8d0c80": {
+  "qui": "capitaine",
+  "texte": "Mon bateau est arrivé sur une île toute ronde.",
+  "fichier": "8a8d0c80.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.72,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "5799435c": {
+  "qui": "capitaine",
+  "texte": "Une chèvre habite sur cette île.",
+  "fichier": "5799435c.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.58,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "8397ee71": {
+  "qui": "capitaine",
+  "texte": "Elle a mangé mon chapeau de marin.",
+  "fichier": "8397ee71.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 1.77,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "b77b690a": {
+  "qui": "capitaine",
+  "texte": "La chèvre me suit du matin au soir.",
+  "fichier": "b77b690a.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.4,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "896f74b7": {
+  "qui": "capitaine",
+  "texte": "Je l’appelle Capitaine, comme toi.",
+  "fichier": "896f74b7.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.78,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "570fcc4a": {
+  "qui": "capitaine",
+  "texte": "Hier, le vent a cassé mon grand mât.",
+  "fichier": "570fcc4a.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 3.28,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "5144baeb": {
+  "qui": "capitaine",
+  "texte": "J’ai planté un arbre pour faire un nouveau mât.",
+  "fichier": "5144baeb.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 4.32,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "2a08dc3f": {
+  "qui": "capitaine",
+  "texte": "La chèvre a mangé mon petit arbre.",
+  "fichier": "2a08dc3f.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.46,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "a265f067": {
+  "qui": "capitaine",
+  "texte": "Alors je lui apprends à ramer.",
+  "fichier": "a265f067.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.6,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "045b64f2": {
+  "qui": "capitaine",
+  "texte": "Nous partons demain tous les deux.",
+  "fichier": "045b64f2.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 1.93,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "5e933da4": {
+  "qui": "capitaine",
+  "texte": "Garde-moi une place sur ton banc.",
+  "fichier": "5e933da4.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 1.96,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "3477325f": {
+  "qui": "capitaine",
+  "texte": "C’est son écriture… Mon vieil ami !",
+  "fichier": "3477325f.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.27,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "6bcbee1d": {
+  "qui": "capitaine",
+  "texte": "L’eau a déchiré la lettre. Les morceaux sont tout mélangés.",
+  "fichier": "6bcbee1d.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 4.15,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1
+  }
+ },
+ "e039d375": {
+  "qui": "capitaine",
+  "texte": "On la garde pour plus tard. Elle a bien attendu des années.",
+  "fichier": "e039d375.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 3.77,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c1c0be9a": {
+  "qui": "capitaine",
+  "texte": "Elle ne partira pas. La mer est calme.",
+  "fichier": "c1c0be9a.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.92,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "678afeba": {
+  "qui": "capitaine",
+  "texte": "Tiens… Là, dans l’eau. Une bouteille !",
+  "fichier": "678afeba.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 3.28,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "7096ba49": {
+  "qui": "capitaine",
+  "texte": "Il y a un papier dedans. Tu m’aides à la repêcher ?",
+  "fichier": "7096ba49.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.87,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "14c945d6": {
+  "qui": "capitaine",
+  "texte": "On les relit ? Je ne m’en lasse pas.",
+  "fichier": "14c945d6.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 1.94,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fb6f554d": {
+  "qui": "capitaine",
+  "texte": "La mer en apportera peut-être une autre. Reviens voir !",
+  "fichier": "fb6f554d.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 3.85,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

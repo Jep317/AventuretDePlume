@@ -7034,5 +7034,19 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "196dc88e": {
+  "qui": "boulon",
+  "texte": "Je vais remettre les morceaux dans l’ordre !",
+  "fichier": "196dc88e.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 1.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
