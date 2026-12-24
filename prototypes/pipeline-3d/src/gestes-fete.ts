@@ -12,16 +12,16 @@ import type { Appris, Cote, Pas, Personnage } from './personnage'
 import type { Objet } from './tableau'
 
 /** Un temps de la musique, tel que les boucles sont écrites (s) ; `Vivant.mesure.allure` les accélère ou les ralentit. */
-export const TEMPS = 0.5
+const TEMPS = 0.5
 const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 1)
 const COTES = ['L', 'R'] as const
 const signe = (c: Cote) => (c === 'L' ? 1 : -1)
 const autre = (c: Cote): Cote => (c === 'L' ? 'R' : 'L')
 
 /** La main qui tient déjà quelque chose dans tous ses mouvements (Pépin et sa flûte), ou null. */
-export const mainPrise = (b: Personnage): Cote | null => (b.sait('flute') ? 'L' : null)
+const mainPrise = (b: Personnage): Cote | null => (b.sait('flute') ? 'L' : null)
 /** La main qui lève le verre. */
-export const mainDuVerre = (b: Personnage): Cote => (mainPrise(b) === 'R' ? 'L' : 'R')
+const mainDuVerre = (b: Personnage): Cote => (mainPrise(b) === 'R' ? 'L' : 'R')
 
 const longueurJambe = (b: Personnage): number => {
   const p = b.fiche.pieds.L, d = (a: number[], c: number[]) => Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2])
@@ -187,7 +187,7 @@ function applaudir(b: Personnage): Appris {
 // ─── Lever son verre ────────────────────────────────────────────────────────────────────────────────────────────────
 const RAYON = 0.03, HAUT = 0.075
 /** La taille du gobelet dans sa main : ses doigts en font à peu près le tour. */
-export const tailleGobelet = (b: Personnage): number => {
+const tailleGobelet = (b: Personnage): number => {
   const d = b.fiche.mains[mainDuVerre(b)].chaine[1] ?? b.fiche.mains[mainDuVerre(b)].chaine[0]
   return Math.min(1.5, Math.max(0.5, (0.75 * (d.len[0] + d.len[1])) / RAYON))
 }
@@ -297,7 +297,7 @@ function fluteScene(): Appris {
 
 /** Tous les gestes de la fête, par leur nom. */
 export const GESTES_FETE = ['danser', 'chanter', 'applaudir', 'verre', 'parler-a-tous', 'flute-scene'] as const
-export type GesteFete = (typeof GESTES_FETE)[number]
+type GesteFete = (typeof GESTES_FETE)[number]
 const FAIRE: Record<GesteFete, (b: Personnage) => Appris> = { danser, chanter, applaudir, verre, 'parler-a-tous': parlerATous, 'flute-scene': fluteScene }
 /** Un personnage apprend les gestes de la fête (tous, ou ceux qu'on nomme) ; à faire une fois, au montage. Celui qui a une flûte
  *  en main n'applaudit pas ; celui qui n'en a pas ne joue pas de la flûte. */

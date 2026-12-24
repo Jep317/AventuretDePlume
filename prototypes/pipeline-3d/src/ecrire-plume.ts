@@ -8,7 +8,7 @@ import type { Cote, Personnage } from './personnage'
 import type { Objet } from './tableau'
 
 /** Où l'on écrit, dans le monde : le milieu des lignes, le sens de la lecture, le haut de la page, et leur taille. */
-export interface Feuille { centre: Vector3; droite: Vector3; haut: Vector3; largeur: number; hauteur: number; lignes: number }
+interface Feuille { centre: Vector3; droite: Vector3; haut: Vector3; largeur: number; hauteur: number; lignes: number }
 
 /** La feuille d'une étiquette vierge de l'objet. */
 export function feuille(o: Objet, nom: string, lignes: number): Feuille {

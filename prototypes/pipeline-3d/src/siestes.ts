@@ -22,14 +22,14 @@ export const JEU = 'siestes'
 export const TOUCHER: Touchable = { vers: `annexe:${JEU}`, objets: ['chat.sieste'], devant: true }
 const estSiestes = (t: Trace): t is Jour[] => Array.isArray(t) && t.every((x) => (JOURS as readonly unknown[]).includes(x))
 /** Les jours trouvés (null : le carnet n'est pas encore lu). */
-export const trouvees = (): Jour[] | null => annexes.trace(JEU, estSiestes)
+const trouvees = (): Jour[] | null => annexes.trace(JEU, estSiestes)
 export const enCours = (): boolean => { const t = trouvees(); return !SANS_ANNEXES && !!t && t.length < JOURS.length }
 /** Le jour qu'il reste à trouver dans ce lieu. */
-export const jourIci = (lieu: string): Jour | null => (enCours() ? JOURS.find((j) => CARNET[j].lieu === lieu && !trouvees()!.includes(j)) ?? null : null)
+const jourIci = (lieu: string): Jour | null => (enCours() ? JOURS.find((j) => CARNET[j].lieu === lieu && !trouvees()!.includes(j)) ?? null : null)
 /** Pendant le jeu, le banc de la place est vide : il dort ailleurs. */
 export const bancVide = (): boolean => enCours() && !jourIci('village.place')
 /** Trois phrases, dans l'ordre de la semaine : la bonne, et deux autres (d'abord celles qui restent à trouver). */
-export function propositions(bon: Jour): Jour[] {
+function propositions(bon: Jour): Jour[] {
   const autres = JOURS.filter((j) => j !== bon), t = trouvees() ?? [], k = JOURS.indexOf(bon)
   const tour = [...autres.slice(k), ...autres.slice(0, k)]
   const choisies = [...tour.filter((j) => !t.includes(j)), ...tour.filter((j) => t.includes(j))].slice(0, 2)
@@ -42,7 +42,7 @@ const PNG = import.meta.glob('../modele/objets/place_chat{,_tete,_pattes,_queue}
 const FICHES = import.meta.glob('../modele/objets/place_chat{,_tete,_pattes,_queue}.json', { import: 'default', eager: true }) as Record<string, unknown>
 const MORCEAUX = ['tete', 'pattes', 'queue'] as const
 /** Où il dort dans chaque lieu : [x, y, z], le lacet, la taille. */
-export const COINS: Record<string, { en: [number, number, number]; lacet: number; echelle?: number; vue?: number[] }> = {
+const COINS: Record<string, { en: [number, number, number]; lacet: number; echelle?: number; vue?: number[] }> = {
   'village.boulangerie': { en: [-0.1, 0, 0.42], lacet: 0.15, vue: [-0.35, 2.5, 3.9, -0.05, -0.72, 0.4] },
   'village.poste': { en: [-1.4, 0.4, 0.78], lacet: 0.2 },
   'village.rue-de-mirabou': { en: [-2.8, 0, -1.35], lacet: 0.3, echelle: 1.2, vue: [-3.7, 1.6, 1.5, -2.65, -0.95, -1.4] },
@@ -112,7 +112,7 @@ export function petitCarnet(): Group {
 }
 
 // ─── Le jeu ─────────────────────────────────────────────────────────────────────────────────────────
-export interface HoteSiestes {
+interface HoteSiestes {
   dire: Dire
   taire(): void
   lireEnsemble(texte: string): void

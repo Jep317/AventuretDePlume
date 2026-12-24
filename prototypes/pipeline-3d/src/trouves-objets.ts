@@ -124,7 +124,7 @@ export const objetTrouve = (id: Trouve): Group => { const g = FAIRE[id](); g.nam
 // ─── L'étagère ───────────────────────────────────────────────────────────────────────────────────────────────────
 /** Quatre places par planche ; repère : le mur est en z = 0, l'étagère vers +z. */
 const PAS = 0.235, PLANCHES = [1.17, 0.85], DEMI = 0.5
-export const placeSur = (o: Trouve): Vector3 => { const i = SUR_L_ETAGERE.indexOf(o); return new Vector3(((i % 4) - 1.5) * PAS, PLANCHES[Math.floor(i / 4)] + 0.012, 0.1) }
+const placeSur = (o: Trouve): Vector3 => { const i = SUR_L_ETAGERE.indexOf(o); return new Vector3(((i % 4) - 1.5) * PAS, PLANCHES[Math.floor(i / 4)] + 0.012, 0.1) }
 export interface Etagere {
   groupe: Group
   /** Ce qui se touche : une case par objet (src/navigation.ts, ObjetLieu). */

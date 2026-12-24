@@ -10,7 +10,7 @@ import { couleurs } from './peindre'
 import { souvenirs } from './souvenirs'
 import { cahier } from './theatre'
 
-export function tracesDesJeux(): TracesDesJeux {
+function tracesDesJeux(): TracesDesJeux {
   const mots = paroles()
   return {
     gourmandise: plusOfferte(),

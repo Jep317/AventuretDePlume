@@ -50,10 +50,9 @@ import { annexes, disponible, PAGE_DES_GARDIENS_LUE, SANS_ANNEXES } from './anne
 import { ouvrirAlbum, VU_ALBUM } from './album'
 import { PRESENTATION } from './annexes.textes'
 import { albumObjet } from './album-objet'
-import { cartes, courrierPourMoi, JEU as CARTE, jouerCartePostale, lireLaReponse, relireLeMur, type Carte, type HoteCarte } from './carte-postale'
+import { cartes, courrierPourMoi, JEU as CARTE, jouerCartePostale, lireLaReponse, relireLeMur, type HoteCarte } from './carte-postale'
 import { carteObjet, murDeCartes, presentoir, reponseObjet } from './cartes-murales'
 import { JEU as TROUVES, jouerObjetsTrouves, surLEtagere } from './objets-trouves'
-import type { Trouve } from './objets-trouves.textes'
 import { etagereObjet, habillerTrouvailles, objetTrouve, type Etagere } from './trouves-objets'
 import { ecrit, JEU as ARDOISE, jouerArdoise, menuDuJour, type Menu } from './ardoise'
 import { BASES, GARNIS } from './ardoise.textes'
@@ -69,7 +68,7 @@ import { DELAIS, relancer } from './relance'
 import { dernierMot, JEU as MOT_DOUX, jouerMotDoux, tenirMot } from './mot-doux'
 import { fermerPanneau, panneauOuvert } from './panneau'
 import { auSol, DEPART, monterJardin, pancarteJardin, PERDU, PLACES, RIVE, ruisseau, type JardinMonde } from './jardin-monde'
-import { JEU as JEU_JARDIN, jouerJardin, lesPlantes, taille as taillePlante, type Lieu as LieuJardin, type Plante } from './jardin'
+import { JEU as JEU_JARDIN, jouerJardin, taille as taillePlante, type Lieu as LieuJardin, type Plante } from './jardin'
 import { dernierReve, JEU as REVES, jouerReves } from './reves'
 import { BulleReve } from './reves-bulle'
 import { bateauDePapier, JEU as BATEAU_PAPIER, jouerBateau, tanguer } from './bateau-papier'
@@ -166,7 +165,7 @@ import { detailsDuSol } from './sol-village'
 import { obstaclesDes, Tableau, type DefTableau, type FicheObjet, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
 import { avance, enRoute, sEnvole, type Trajet } from './envolee'
-import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
+import { tourner, Vivant, vivre } from './vie'
 import { aPied } from './marche'
 import { monterVie, type VieDuVillage } from './place-vie'
 import { basDeMaison } from './bas'
@@ -1690,7 +1689,7 @@ async function auJardin(n: number, venue: 'invite' | 'seul' | 'bateau'): Promise
   if (venue === 'seul') { void allerVers(n, { vers: '', objets: ['pancarte'] }, 0.5).catch(() => {}); await attendre(1.4); encore(n) }
   const fait = await suspendre(jouerJardin({
     dire: parole(n), taire: () => voix.couper(), jour: etat.jour,
-    approcher: () => suspendre(versLeCapitaine(n)),
+    approcher: () => suspendre(versLeCapitaine()),
     entrer: (plantes, jour) => suspendre(entrerJardin(n, plantes, jour)),
   }, venue))
   encore(n)
@@ -1699,7 +1698,7 @@ async function auJardin(n: number, venue: 'invite' | 'seul' | 'bateau'): Promise
   else await revenirEnVue(n)
 }
 /** Au bout du quai, on se rapproche du banc : Plume est déjà à côté. */
-async function versLeCapitaine(n: number): Promise<void> {
+async function versLeCapitaine(): Promise<void> {
   const v = tete(decor!.gens.get('capitaine')!.b)
   lacet = Math.atan2(v.x - plume.racine.position.x, v.z - plume.racine.position.z)
   await cam.aller([v.x + 0.95, v.y + 0.45, v.z + 2.95, v.x + 0.5, v.y - 0.12, v.z + 0.1], 1.4)
@@ -2325,11 +2324,11 @@ async function jouerLesPhotos(n: number): Promise<void> {
     dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }),
     taire: () => voix.couper(),
     lireEnsemble: (texte) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) },
-    approcher: () => suspendre(versLeCapitaine(n)),
+    approcher: () => suspendre(versLeCapitaine()),
     images,
     montrer: (p) => suspendre((async () => { await a.montrerPhoto(images[p]); a.ouvrir(true); await versPage(); encore(n) })()),
     coller: (l) => suspendre((async () => { a.ecrire(l, 'legende'); noter(`légende : ${l}`); if (!params.has('muet')) jouerSon('scintille'); await attendre(0.9); encore(n) })()),
-    reculer: () => suspendre(versLeCapitaine(n)),
+    reculer: () => suspendre(versLeCapitaine()),
   }))
   encore(n)
   a.ouvrir(false)
@@ -2394,7 +2393,7 @@ async function repecherLaBouteille(n: number): Promise<void> {
     dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }),
     taire: () => voix.couper(),
     lireEnsemble: (texte) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) },
-    approcher: () => suspendre(versLeCapitaine(n)),
+    approcher: () => suspendre(versLeCapitaine()),
     repecher: () => suspendre((async () => {
       b.aLEau = false
       lacet = Math.atan2(eau.x - plume.racine.position.x, eau.z - plume.racine.position.z)
@@ -3857,7 +3856,7 @@ async function visiter(n: number, moment: string): Promise<void> {
   if (POEMES[moment]) sacoche()
   noter(`le moment « ${moment} » commence`)
   const garde = <X>(p: Promise<X>): Promise<X> => p.then((x) => { encore(n); return x })
-  visites.voirLeCapitaine = () => garde(versLeCapitaine(n))
+  visites.voirLeCapitaine = () => garde(versLeCapitaine())
   let dernier = false
   const hote: Hote = {
     cam, version: VERSION, plume,

@@ -21,7 +21,7 @@ function pics(x: number, z: number, liste: [number, number, number, number][]): 
 
 /** La teinte commune (charte des matières, README § 9 : nappes douces prises dans la palette, comme aux grottes) :
  * sable mouillé (sous la laisse de haute mer), sable sec, herbe, terre puis pierre selon la pente, roche, neige. */
-export function teinteLittoral(x: number, y: number, z: number, p: number, b: number, chemin = false): Color {
+function teinteLittoral(x: number, y: number, z: number, p: number, b: number, chemin = false): Color {
   const large = bruit(x + 40, z - 13, 7)                                                   // de grandes taches (7 m)
   const loin = (k: Color) => lointain(k, Math.hypot(x, z))
   if (y < EAU_HAUTE - 0.02) return loin(p > 0.9 ? nappe('pierre', b, 0.4, 1.1) : nappe('sable', b * 0.6 + large * 0.4, 0, 1).lerp(ton('terre', 1.6), 0.3))   // l'estran, mouillé

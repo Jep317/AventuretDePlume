@@ -30,7 +30,7 @@ import { indexOf, newGame } from '../../../src/adventure/noyau/etat'
 import { search } from '../../../src/adventure/noyau/explorer'
 import { issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
-import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
+import type { Contexte, Etat } from '../../../src/adventure/noyau/types'
 import { peutSeDire } from './permis'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { PAROLES_CLOCHE, PAROLES_ECHO } from '../../../src/adventure/histoire/pont'
@@ -59,7 +59,7 @@ import { octets, rendu } from './rendu'
 import { BON_CRISTAL } from './salle-cristaux'
 import { BONNE_PIERRE } from './salle-peinte'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
-import { Sautiller, VIF, Vivant, vivre, type FormeSaut } from './vie'
+import { VIF, Vivant, vivre, type FormeSaut } from './vie'
 import { aPied } from './marche'
 import type { Trajet } from './envolee'
 import { Voix } from './voix'
@@ -414,7 +414,7 @@ function sonner(): Promise<number> {
 // ─── Les moments des fiches, pas à pas ───────────────────────────────────────────────────────────
 /** La part de corde déroulée suit Mamie : le point de la corde le plus près d'elle (sans jamais revenir en arrière). */
 let deroule = 0, derouleSuit = false
-async function temps(m: Moment, montre: string): Promise<void> {
+async function temps(montre: string): Promise<void> {
   noter(`(temps) ${montre}`)
   if (montre.startsWith('Plume s’approche de l’ouverture noire')) {
     const pl = place('bouche', 'plume')
@@ -808,7 +808,7 @@ async function derouler(): Promise<void> {
     const p = w.pas
     if (p.t === 'dit' && w.moment.id === 'entree-des-grottes' && p.texte.includes('sur la pierre')) await enParlantDeLaPierre(dire(p.qui, p.texte, 'pencher'))
     else if (p.t === 'dit') await dire(p.qui, p.texte, p.qui === 'plume' ? 'triste' : undefined, !!p.consigne)
-    else if (p.t === 'temps') await temps(w.moment, p.montre)
+    else if (p.t === 'temps') await temps(p.montre)
     else if (p.t === 'defi' && p.defi === 'inscription-de-la-cloche') await lireInscription()
     else if (p.t === 'defi') { await voir('plaques', 1.4); await attendre(0.4) }
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)

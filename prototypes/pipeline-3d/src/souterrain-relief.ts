@@ -11,7 +11,7 @@ import { nappe } from './matieres'
 const TERRE = { sombre: new Color('#4A3122'), milieu: new Color('#7A5438'), clair: new Color('#94694A') }
 export const RACINE = '#B08A60'
 /** La terre creusée : une nappe douce, plus claire en bas des parois, plus sombre à la voûte ; le sol tassé. */
-export function terre(c: Color, P: Vector3, y: number, nb: number, fin: number): void {
+export function terre(c: Color, _p: Vector3, y: number, nb: number, fin: number): void {
   const b = nb * 0.7 + fin * 0.3
   c.copy(TERRE.milieu).lerp(TERRE.clair, b * b * (3 - 2 * b))
   if (y < 0.12) c.lerp(nappe('terre', nb, 1, 1.8), 0.6)

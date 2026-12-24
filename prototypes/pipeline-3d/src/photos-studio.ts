@@ -3,7 +3,7 @@
 // src/attente/photo-<id>.webp : le jeu ne charge que les images. Victor et Olga ne vivent plus sur l'île : ce sont ici
 // des silhouettes simples, aux couleurs et aux habits de leurs portraits du terrier (atelier/objets/_terrier.py).
 // L'album ne montre ni encre violette ni tunnel (fin/lots-mystere.md, « Pour JA9 »).
-import { Color, CylinderGeometry, DoubleSide, Fog, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, TorusGeometry, Vector3, type BufferGeometry, type Object3D, type PerspectiveCamera } from 'three'
+import { Color, CylinderGeometry, DoubleSide, Fog, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, TorusGeometry, Vector3, type BufferGeometry, type Object3D, type PerspectiveCamera } from 'three'
 import { lueur } from './grande-lanterne'
 import type { PhotoId } from './photos-capitaine.textes'
 import type { Personnage } from './personnage'

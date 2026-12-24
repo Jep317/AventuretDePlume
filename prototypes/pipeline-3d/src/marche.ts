@@ -22,7 +22,7 @@ export interface PoseMarche { phase: number; k: number; pas: number; vire: numbe
 export interface PoseSaut { air: number; u: number }
 
 /** Les petits oiseaux sautillent ; tous les autres marchent. */
-export const SAUTILLENT = new Set(['plume', 'margot', 'rubis'])
+const SAUTILLENT = new Set(['plume', 'margot', 'rubis'])
 export const sautille = (b: Personnage): boolean => SAUTILLENT.has(b.fiche.id.replace(/_jeu$|vrai$|bas$|avant$/, ''))
 
 const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
@@ -199,7 +199,7 @@ export function bondir(b: Personnage, s: PoseSaut): void {
 }
 
 /** Ce que vivre() retient d'une image à l'autre pour se tourner sur place (dans Vivant). */
-export interface Pivot { lacet: number | null; x: number; z: number; k: number; phase: number }
+interface Pivot { lacet: number | null; x: number; z: number; k: number; phase: number }
 export const pivotNeuf = (): Pivot => ({ lacet: null, x: 0, z: 0, k: 0, phase: 0 })
 /**
  * Se tourner sur place : quand une page fait pivoter un personnage debout (vers celui qui parle, vers nous), ses pieds
@@ -221,7 +221,7 @@ export function pivoter(b: Personnage, p: Pivot, dt: number): PoseMarche | null 
 }
 
 /** Ce que vivre() retient du battement des ailes (dans Vivant) : la hauteur moyenne des ailes, et deux suivis en retard. */
-export interface Battement { moy: number | null; vif: number; lent: number }
+interface Battement { moy: number | null; vif: number; lent: number }
 export const battementNeuf = (): Battement => ({ moy: null, vif: 0, lent: 0 })
 /**
  * Le corps en vol, lié au battement : quand les ailes s'abaissent, elles portent le corps (il monte, le buste se

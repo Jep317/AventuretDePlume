@@ -55,7 +55,7 @@ export interface PageCoin extends PageJeu {
   direPanneau: Dire
 }
 type Replique = { qui: string; texte: string }
-export interface TextesCoin { oh: Replique; mots: Replique; consigne: Replique; relis: Replique; relanceObjets: Replique; trouve: Replique }
+interface TextesCoin { oh: Replique; mots: Replique; consigne: Replique; relis: Replique; relanceObjets: Replique; trouve: Replique }
 
 /** Tout ce qui se passe dans le coin, de l'entrée à la sortie : on en revient avec le souvenir. */
 export async function visiterLeCoin(p: PageCoin, c: Coin, o: { textes: TextesCoin; texte: string; objets: readonly string[]; bon: string; bouton: string }): Promise<void> {

@@ -8,7 +8,7 @@ import { vueDePres } from './lire'
 import { COMMENT, FAIT, GRANDE_POSEE, METHODE } from './regler-heure.textes'
 import { DELAIS, relancer } from './relance'
 
-export interface OptionsHeure {
+interface OptionsHeure {
   A: Aiguilles
   /** L'heure à annoncer, en minutes sur 12 h. */
   cible: number

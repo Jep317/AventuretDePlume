@@ -24,7 +24,7 @@ export type EtatBarometre = keyof typeof ETATS
 /** Ce qu'on regarde à la longue-vue : où viser, combien de mètres voir dans le rond. */
 export type Cible = 'lanterne' | 'alpage' | 'observatoire'
 
-export interface MondeHalte {
+interface MondeHalte {
   T: Tableau
   poses: Pose[]
   M: (id: string) => Objet

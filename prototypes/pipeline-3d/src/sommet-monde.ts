@@ -48,7 +48,7 @@ const h2 = (i: number, k: number) => { const s = Math.sin(i * 127.1 + k * 311.7)
 const Y = new Vector3(0, 1, 0)
 
 /** Le sol du sommet, les marches de la butte comprises. */
-export function solDuSommet(x: number, z: number): number {
+function solDuSommet(x: number, z: number): number {
   let y = hauteur(x, z)
   if (Math.abs(x - LANTERNE.x) < LARGEUR_MARCHES / 2) for (const [nez, h] of MARCHES) if (z < nez && z > LANTERNE.z) y = Math.max(y, h)
   return y

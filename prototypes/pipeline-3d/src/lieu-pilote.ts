@@ -12,7 +12,7 @@
 //   - la boucle d'image, et ce que le robot demande (où est une chose à l'écran, ce que la page sait).
 // La page du lieu garde sa mise en scène (ses `temps`), ses états (`regler`) et ses gestes propres.
 import { boucheEnCours } from './bouche'
-import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { Raycaster, Vector2, Vector3 } from 'three'
 import type { Camera } from './camera'
 import { Lecture, type Style } from './lire'
 import { designer, surSurvol } from './liens-boutons'
@@ -359,9 +359,6 @@ export class LieuPilote {
   }
 }
 
-/** La racine d'un objet, pour viser (le robot, une caméra). */
-export const centre = (o: Object3D) => { o.updateMatrixWorld(true); return new Vector3().setFromMatrixPosition(o.matrixWorld) }
-
 /** Une place déclarée par l'atelier sur un objet (`places` de sa fiche), dans le repère du monde : [x, z, lacet, y?]. */
 export function placeDe(o: Objet, nom: string): Place & { y?: number } {
   const p = (o.fiche as { places?: Record<string, { en: [number, number]; lacet: number; y?: number }> }).places?.[nom]
@@ -370,10 +367,4 @@ export function placeDe(o: Objet, nom: string): Place & { y?: number } {
   const w = new Vector3(p.en[0], p.y ?? 0, p.en[1]).applyMatrix4(o.racine.matrixWorld)
   const r = Object.assign([w.x, w.z, p.lacet + o.racine.rotation.y] as Place, { y: w.y })
   return r
-}
-/** Devant un objet : à `d` mètres sur son avant (son +z), tourné vers lui. */
-export function devant(o: Objet, d: number, dx = 0): Place {
-  o.racine.updateMatrixWorld(true)
-  const w = new Vector3(dx, 0, d).applyMatrix4(o.racine.matrixWorld)
-  return [w.x, w.z, o.racine.rotation.y + Math.PI]
 }

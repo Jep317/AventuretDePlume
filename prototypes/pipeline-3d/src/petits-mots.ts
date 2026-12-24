@@ -21,7 +21,7 @@ import { jouerSon, type Son } from './farces'
 import type { ObjetLieu } from './navigation'
 
 /** Ce que la page prête d'un décor monté. */
-export interface DecorPrete { groupe: Group; objet(nom: string): ObjetLieu | undefined }
+interface DecorPrete { groupe: Group; objet(nom: string): ObjetLieu | undefined }
 
 const CHANT = 'courrier.d2-1', BALLON = 'courrier.d3-1', LETTRES = 'courrier.d7-3', DENT = 'courrier.d8-3'
 const EAU = new Vector3(0.28, 0.2, 0.4)              // où flotte le ballon (repère de la fontaine)

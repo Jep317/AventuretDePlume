@@ -6,8 +6,8 @@ import { plaque } from './etiquette'
 import { CIEL, TERRE } from './marelle.textes'
 
 /** Où elle est tracée (repère de la place) : le milieu du dessin. La partie libre du dallage, devant à droite. */
-export const EN: [number, number] = [1.35, 2.5]
-export const CASE = { l: 0.7, h: 0.46 }
+const EN: [number, number] = [1.35, 2.5]
+const CASE = { l: 0.7, h: 0.46 }
 const BOUT = { l: 0.92, h: 0.34 }, Y = 0.02
 const CRAIES = ['#FFFDF4', '#FFE9A6', '#FFD3DC', '#CFEBFF', '#D9F5CF', '#FFDDB8']
 /** Le milieu de chaque case (repère du dessin) ; le premier rang est le plus loin de nous. */

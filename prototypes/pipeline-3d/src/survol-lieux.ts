@@ -39,7 +39,7 @@ export interface DecorPose {
 }
 
 const S = 0, Q = Math.PI / 2, N = Math.PI
-export const PLACE: P2 = [-42.8, 32.6]
+const PLACE: P2 = [-42.8, 32.6]
 /** scene/village.json : la rue dans le repère de la place (vérifié par src/survol.test.ts). */
 export const RUE_DANS_PLACE = { en: [-1.1, -14.4] as P2, lacet: Q }
 

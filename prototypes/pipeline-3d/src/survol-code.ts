@@ -15,7 +15,7 @@ import { parId, surIle, type P2 } from './survol-lieux'
 import { monterPiste } from './terrier'
 
 interface Fait { decor: string; nom: string; en: P2; r: number; monter(g: Group, sol: Hauteur): void }
-export const FAITS: Fait[] = [
+const FAITS: Fait[] = [
   { decor: 'jardin', nom: 'la remise et les parcelles', en: [-0.6, -0.9], r: 5, monter: (g, sol) => { g.add(batiDuJardin(sol)) } },
   // (mêmes nombres que src/tournee.ts et src/montagne-foret.ts)
   { decor: 'quai', nom: 'la vieille machine', en: [-3.12, -0.02], r: 1, monter: (g) => { monterMachine(g, { en: [-3.12, -0.02], lacet: 0.2, trappe: [-3.31, 0.5] }); g.position.y = parId('quai').quai! } },

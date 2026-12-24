@@ -331,7 +331,7 @@ export class Tableau {
 // ─── Le relevé : tout ce qui est en scène, résumé en volumes simples ───────────────────────────
 // Format commun du banc d'essai (prototypes/banc-essai/README.md) : dix nombres par volume et par
 // image. Le contrôle commun (banc-essai/outils/controle.cjs) le lit tel quel.
-export interface VolDesc {
+interface VolDesc {
   id: string
   /** Pour un boudin aplati : son vrai rayon (le relevé porte un rayon moyen). */
   plein?: number

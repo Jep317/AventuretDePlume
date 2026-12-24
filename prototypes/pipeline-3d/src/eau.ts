@@ -9,8 +9,8 @@
 // L'horloge de la page fait couler l'eau : `couler(t)`, ou `coulerTout(liste, t)`.
 import { CanvasTexture, BufferAttribute, BufferGeometry, Color, DoubleSide, Mesh, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, Vector3 } from 'three'
 
-export type GenreEau = 'nappe' | 'chute' | 'ecume'
-export interface OptionsEau {
+type GenreEau = 'nappe' | 'chute' | 'ecume'
+interface OptionsEau {
   /** Largeur du ruban (m), une pour tout le chemin ou une par point. */
   largeur: number | number[]
   genre?: GenreEau
@@ -97,7 +97,6 @@ function motif(genre: GenreEau, couleur: string, clair: string): HTMLCanvasEleme
 export class Eau {
   readonly mesh: Mesh
   readonly o: OptionsEau & typeof DEFAUT.nappe
-  private longueur = 1
   /** Le vent agite l'eau (src/meteo.ts) : 0 calme, 1 tempête (elle file plus vite, ondule plus). */
   agite = 0
   private fil = 0
@@ -161,7 +160,6 @@ export class Eau {
       for (let i = 0; i < nor.count; i++) if (nor.getY(i) < 0) nor.setXYZ(i, -nor.getX(i), -nor.getY(i), -nor.getZ(i))
     }
     geo.computeBoundingSphere()
-    this.longueur = Math.max(v, 1e-3)
   }
 
   /** Monte ou descend toute la nappe d'un bloc (la marée) : `dy` par rapport aux points posés. */
@@ -186,7 +184,7 @@ export const coulerTout = (liste: Eau[], t: number): void => liste.forEach((e) =
 // qu'il y a assez d'eau, puis se pose sur le fond et penche un peu (`flotter`).
 
 /** Les heures et les niveaux de la marée : `basse` et `haute` en heures décimales (10,5 = 10 h 30), niveaux en m. */
-export interface OptionsMaree { basse: number; haute: number; niveauBas: number; niveauHaut: number }
+interface OptionsMaree { basse: number; haute: number; niveauBas: number; niveauHaut: number }
 
 export class Maree {
   constructor(readonly o: OptionsMaree) {}

@@ -12,13 +12,13 @@ import { proposer } from './proposer'
 import { DELAIS, relancer } from './relance'
 
 export const JEU = 'lino-lit'
-export type TraceLino = { histoires: number }
+type TraceLino = { histoires: number }
 export const estLino = (t: Trace): t is TraceLino => { const x = t as Partial<TraceLino> | null; return !!x && typeof x === 'object' && !Array.isArray(x) && Number.isInteger(x.histoires) && x.histoires! >= 0 }
-export const histoiresLues = (): number => annexes.trace(JEU, estLino)?.histoires ?? 0
+const histoiresLues = (): number => annexes.trace(JEU, estLino)?.histoires ?? 0
 
 // ─── Une phrase à écouter (sans écran : essayée dans annexes-ja7.test.ts) ─────────────────────────────────────
 export const BIEN = -1
-export type Verdict = 'juste' | keyof typeof T.NOTES
+type Verdict = 'juste' | keyof typeof T.NOTES
 export class Ecoute {
   readonly essayes: number[] = []
   constructor(readonly phrase: Phrase) {}
@@ -31,7 +31,7 @@ export class Ecoute {
   get ecartes(): number[] { return this.essayes.length > 2 ? [...this.essayes] : [] }
 }
 
-export interface HoteLino {
+interface HoteLino {
   dire: Dire
   taire(): void
   /** Plume rejoint Lino. */

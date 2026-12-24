@@ -15,7 +15,7 @@ import { CielEtoile } from './constellations'
 import type { Personnage } from './personnage'
 import type { Rendu } from './rendu'
 
-export interface OptionsCrepuscule {
+interface OptionsCrepuscule {
   /** La couleur du ciel et de la brume au soir (défaut : le soir de la halte). */
   soir?: string
   /** La couleur de la nuit claire (u = 2), pour un lieu où l'on regarde les étoiles. */
@@ -108,7 +108,7 @@ export class Crepuscule {
   }
 }
 
-export interface OptionsBanc {
+interface OptionsBanc {
   plume: Personnage
   ciel: Crepuscule
   /** Amène Plume devant le banc, dos à l'assise (la page sait où il est et par où passer). */

@@ -33,7 +33,7 @@ const lisse = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u *
 
 /** Le temps qu'il fait (src/meteo.ts), si la page en a un : la girouette se met dans le vent,
  *  les papillons s'abritent la nuit et sous la pluie. */
-export interface TempsVie { souffle: number; cap: number; actuel: { vent: number; nuit: number; pluie: number } }
+interface TempsVie { souffle: number; cap: number; actuel: { vent: number; nuit: number; pluie: number } }
 
 export function monterVie(poses: Pose[], meteo?: TempsVie): VieDuVillage {
   const depuis = new Map<string, number>()

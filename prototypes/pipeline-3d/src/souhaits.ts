@@ -19,7 +19,7 @@ export const construit = (): Construction | null => annexes.trace(JEU, estConstr
 /** Les images, dans un ordre qui change d'une fois à l'autre (jamais celui des cartes). */
 export const ordre = (fois: number): Construction[] => [1, 2, 3].map((i) => CONSTRUCTIONS[(i + (fois % 2)) % 3])
 
-export interface HoteSouhaits {
+interface HoteSouhaits {
   dire: Dire
   taire(): void
   approcher(): Promise<void>

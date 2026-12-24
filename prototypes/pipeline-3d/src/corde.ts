@@ -28,10 +28,10 @@ export function poteauDe(o: Objet, nom = 'poteau'): Poteau {
 }
 
 /** Où en est le nœud : tours faits (peut être fractionnaire pendant le geste), clé croisée (0 à 1), corde serrée (0 à 1). */
-export interface Noeud { tours: number; croise: number; serre: number }
+interface Noeud { tours: number; croise: number; serre: number }
 export type Etape = { genre: 'tour' } | { genre: 'croiser' } | { genre: 'tirer' }
 
-export interface OptionsCorde {
+interface OptionsCorde {
   /** Le rayon de la corde (m). */
   rayon?: number
   couleur?: string

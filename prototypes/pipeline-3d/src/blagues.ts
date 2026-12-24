@@ -12,15 +12,15 @@ import { proposer } from './proposer'
 import { DELAIS, relancer } from './relance'
 
 export const JEU = 'blagues'
-export type TraceBlagues = { series: number }
+type TraceBlagues = { series: number }
 export const estBlagues = (t: Trace): t is TraceBlagues => { const x = t as Partial<TraceBlagues> | null; return !!x && typeof x === 'object' && !Array.isArray(x) && Number.isInteger(x.series) && x.series! >= 0 }
-export const seriesFinies = (): number => annexes.trace(JEU, estBlagues)?.series ?? 0
+const seriesFinies = (): number => annexes.trace(JEU, estBlagues)?.series ?? 0
 
-export type Fin = 'drole' | 'serieuse' | 'rien'
+type Fin = 'drole' | 'serieuse' | 'rien'
 /** L'ordre des trois fins à l'écran : il change d'une blague à l'autre, la drôle n'est pas toujours à la même place. */
 export const ordreDesFins = (serie: number, i: number): Fin[] => { const l: Fin[] = ['serieuse', 'drole', 'rien'], k = (i * 2 + serie) % 3; return [...l.slice(k), ...l.slice(0, k)] }
 
-export interface HoteBlagues {
+interface HoteBlagues {
   dire: Dire
   taire(): void
   lireEnsemble(texte: string): void

@@ -5,7 +5,7 @@
 // être faux : `ecartees` met de côté ceux déjà essayés, `note` écrit l'aide de Plume. Le jeu juge, pas ce panneau.
 import { bouton, element, ouvrirPanneau, type Dire } from './panneau'
 
-export interface OptionsCartes<T extends { id: string; texte: string }> {
+interface OptionsCartes<T extends { id: string; texte: string }> {
   titre: string
   cartes: readonly T[]
   /** Le bouton vert. */

@@ -55,16 +55,13 @@ export const lireFarces = (json: unknown): DeclFarce[] => (Array.isArray(json) ?
 /** Ce que la page sait d'elle-même. `parle` : une réplique en cours ; `defi` : un défi à l'écran (lecture, épreuve) ;
  *  `geste` : un geste guidé (une chose tenue, un radeau poussé) ; `noir` : le fondu (0 à 1) ; `ailleurs` : le lieu des
  *  farces n'est pas celui qu'on voit. */
-export interface EtatPage { parle?: boolean; defi?: boolean; geste?: boolean; noir?: number; ailleurs?: boolean }
+interface EtatPage { parle?: boolean; defi?: boolean; geste?: boolean; noir?: number; ailleurs?: boolean }
 /** Les farces sont-elles ouvertes ? (la même règle pour toutes les pages) */
 export const farcesOuvertes = (e: EtatPage): boolean => !e.parle && !e.defi && !e.geste && !e.ailleurs && (e.noir ?? 0) < 0.5
 
 // ─── Les petits bruits (synthétisés : aucun fichier) ───────────────────────────────────────────────────────────
 export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'ronfle' | 'tonnerre' | 'trois-coups' | 'rideau' | 'bravos' | 'air' | 'sifflet' | 'tchou' | 'bele' | 'chanson' | 'hihan' | 'hennit' | 'ouaf' | 'grince-flute' | 'gratte' | 'cloche'
 let ctx: AudioContext | null = null
-let sonsOuverts = true
-/** Couper ou rouvrir les bruits des farces (la page, une option des parents). */
-export function sonsDesFarces(on: boolean): void { sonsOuverts = on }
 function note(c: AudioContext, de: number, a: number, debut: number, duree: number, type: OscillatorType, fort: number): void {
   const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + debut
   o.type = type
@@ -131,7 +128,6 @@ const SONS: Record<Son, (c: AudioContext) => void> = {
 }
 /** Joue un petit bruit (sans bruit si le navigateur n'a pas de son, ou si les bruits sont coupés). */
 export function jouerSon(s: Son): void {
-  if (!sonsOuverts) return
   try {
     const C = globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!C) return
@@ -667,7 +663,7 @@ export interface Farces {
   image(t: number, dt: number): void
 }
 
-export interface Options {
+interface Options {
   /** Les animations propres au lieu (en plus des communes, ou à la place d'une commune du même nom). */
   anims?: Record<string, Anim>
   /** Le vent (0 à 1) : ce qui se balance au repos se balance plus. */
@@ -805,18 +801,11 @@ export function monterFarces(M: (id: string) => Objet | undefined, ou: Object3D,
 }
 
 /** La distance entre deux boîtes (0 si elles se touchent). */
-export function boiteDistance(a: Box3, b: Box3): number {
+function boiteDistance(a: Box3, b: Box3): number {
   const dx = Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x)
   const dy = Math.max(0, a.min.y - b.max.y, b.min.y - a.max.y)
   const dz = Math.max(0, a.min.z - b.max.z, b.min.z - a.max.z)
   return Math.hypot(dx, dy, dz)
-}
-
-/** Le toucher d'une page : l'utile d'abord (`utile` rend vrai s'il a pris le toucher), la farce ensuite, si le verrou
- *  est ouvert. Rend le nom de la farce partie, ou null. */
-export function toucherOuFarce(rayon: Raycaster, utile: () => boolean, farces: Farces | null | undefined, ouvert: boolean): string | null {
-  if (utile()) return null
-  return ouvert && farces ? farces.toucher(rayon) : null
 }
 
 /** Ce qu'une page offre au robot des farces (outils/farces-robot.cjs), écrit une fois pour toutes (tournee.ts l'a en

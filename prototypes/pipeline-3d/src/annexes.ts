@@ -87,12 +87,12 @@ export const jeuDe = (id: string): JeuAnnexe => {
 // ─── Le registre ─────────────────────────────────────────────────────────────────────────────────────────────────
 /** Un registre par mascotte, comme sa partie (src/reprise.ts). */
 export const CLE_ANNEXES = 'plume.aventure.annexes.essai' + (HEROS === ROLE ? '' : '.' + HEROS)
-export const VERSION_ANNEXES = 1
+const VERSION_ANNEXES = 1
 /** Les gemmes de la bourse d'essai au départ (assez pour essayer la boulangerie sans avoir rien gagné). */
 export const GEMMES_DE_DEPART = 30
 /** Une trace : une valeur simple, une liste ou une fiche, toujours du JSON. */
 export type Trace = string | number | boolean | Trace[] | { [cle: string]: Trace }
-export interface Registre {
+interface Registre {
   version: number
   /** Combien de fois chaque jeu a été réussi (la première fois donne le timbre). */
   reussis: Record<string, number>

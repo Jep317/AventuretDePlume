@@ -20,7 +20,7 @@ export interface Montee {
 }
 export const SENTIER = 'montagne.sentier'
 
-export const faitsDe = (m: Montee): Record<string, Valeur> => ({
+const faitsDe = (m: Montee): Record<string, Valeur> => ({
   'riviere.voie': VOIES[m.voie],
   chevrette: m.chevrette === 'echappee' ? 'au-sommet' : 'clochette',
   'tempete.bilan.alpage': m.chevrette === 'echappee' ? 'abime' : 'protege',
