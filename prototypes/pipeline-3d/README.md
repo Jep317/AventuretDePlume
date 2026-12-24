@@ -2008,7 +2008,7 @@ Repère et peinture de roche communs : `atelier/objets/_grottes.py`.
 - **Galerie** (`grottes.galerie`) : pas un terrain mais un **tube** tiré le long d'un chemin (`galerie(chemin, rayon)`),
   sol presque plat, bosses, strates ; il s'élargit au carrefour en deux galeries (gauche : elle monte vers la sortie du
   haut ; droite : elle descend vers la salle des cristaux, quelques cristaux luisent tout au fond). Une niche dans la
-  paroi droite garde `grottes_porte` (fermée, ne s'ouvre pas, rien de violet). `grottes_carrefour` : pilier, deux plaques
+  paroi droite garde la porte de bois (`grottes_porte_cadre` et `grottes_porte_battant` depuis le 24/12 ; fermée, rien de violet ; elle s'ouvre après le terrier, `porte.ouvrir(1)`). `grottes_carrefour` : pilier, deux plaques
   de bois gravées tournées chacune vers sa galerie (étiquettes et zones `sortie`, `salle`, comme `parObjet` du défi
   plaques-du-carrefour). La corde-guide court le long de la paroi gauche, tenue par des pitons : `derouler(k)` (0 absente,
   1 posée jusqu'au crochet de sortie), `tache(oui)` : la tache violette près de la sortie.
@@ -4948,7 +4948,7 @@ Robot : `PAGE=comparer npx vite build`, puis `node outils/jouer-comparer.cjs [do
 banc compare aussi des réveils, comme le fera l'horloge détraquée.
 
 - **S'en servir** : `new Comparer(cam, emplacementsDe(meuble))` (étiquettes vierges `comparer.gauche` et `comparer.droite`, sur le même
-  mur) ; `poser(aComparer(objet, 'texte'))` deux fois ; `demander({ boutons, juger, aides, relances })` ; `ranger()`. La page appelle
+  mur) ; `poser(ecritAComparer(...))` pour un écrit, `poser(aComparer(objet, 'cadran'))` pour une montre, deux fois ; `demander({ boutons, juger, aides, relances })` ; `ranger()`. La page appelle
   `image(dt)` AVANT `cam.image(dt)`, et `toucher(rayon)` à chaque toucher. Elle cesse de placer elle-même ce qui est posé.
 - **Le même facteur pour les deux**, côte à côte comme à la loupe : sinon « grosses lettres » et « petites lettres » se ressemblent.
   Une chose épaisse se mesure à son devant, plus près de l'œil (un réveil débordait de sa place).
@@ -4957,6 +4957,10 @@ banc compare aussi des réveils, comme le fera l'horloge détraquée.
 - **Qui écrit comment** : `Style` (src/lire.ts) reçoit `encre` et `haut` (la taille des lettres, en mètres). Sans `haut`, un mot court
   remplit sa feuille : le poème de Pépin sortait aussi gros que la lettre violette. Une écriture « toute petite » fait environ la
   moitié d'une grosse (7,5 mm contre 16 au plus) ; plus petite, la loupe coupe la grosse au téléphone.
+- **Deux écrits se comparent sur la même feuille** (`ecritAComparer`, `src/feuille.ts` ; Jérémie, 24/12) : la lettre violette a un bord
+  violet et le poème un papier bleu, on répondait donc à la couleur. Le temps de comparer, chaque écrit passe sur une feuille neutre
+  (même taille, sans bord, même encre) ; seules restent la main et les mots. Le papier d'avant revient avec `ranger`. Pour une montre,
+  `aComparer` suffit, mais la même question se pose : ce qui n'est pas l'heure ne doit pas donner la réponse. Le crochet est `changer`.
 - **Les aides** viennent une par une après une réponse qui ne va pas, et disent quoi regarder ; la dernière se répète. `juger` est
   à la page (le moteur) : le geste ne connaît pas la bonne réponse, donc ne peut pas la montrer.
 - *Pièges* : la caméra commune reste toujours un peu au-dessus de l'horizontale (`maxPolarAngle`), ce qui penche une image prise à
@@ -4964,6 +4968,45 @@ banc compare aussi des réveils, comme le fera l'horloge détraquée.
   même pour les deux.
 - *Pas fait* : la voix (la page dit les phrases) ; les personnages ne s'effacent pas s'ils sont entre l'œil et le mur (`ChoixDePres` le
   fait : à mettre en commun si un tableau en a besoin).
+
+## Le tunnel et le terrier de Mamie Bérénice (24/12, lot ED2 du mystère)
+
+Page d'essai `souterrain.html` (`src/souterrain.ts`), deux lieux, décor seulement. La page de jeu (lot JE4) reprend
+`src/souterrain-monde.ts` : `monterTunnel` (`village.sous-la-poste`, `planche(0 | 0.25 | 1)`) et `monterTerrier`
+(`grottes.terrier`, `porte.ouvrir(k)`, `brouillon(texte)`). Plan : `TUNNEL`, `TERRIER`, `PORTE_GROTTES` (`src/ile-plan.ts`).
+Les gardiens (Victor, Olga, Bérénice) ne sont écrits qu'à un endroit : `src/adventure/histoire/gardiens.ts`.
+
+- **Une porte vue de deux lieux** = deux objets (`_cadre`, `_battant`, accrochés par « gonds ») et `src/porte-bois.ts` : elle
+  s'ouvre pareil des deux côtés, et `passage('terre' | 'roche')` montre un bout de couloir dont la lumière est PEINTE
+  (`MeshBasicMaterial`, aucune lampe), caché tant qu'elle est fermée.
+- **`galerie` (`grottes-relief.ts`) est devenue commune** : `peindre` (sa matière), `axe` (hauteur du milieu), `percer` (enlever
+  des morceaux de paroi). Les morceaux enlevés sont grands : avancer l'encadrement devant la paroi (il cache les bords) au lieu
+  d'agrandir le trou, qui mange alors le sol. Un trou dans la voûte se borde d'un petit puits, sinon on voit le vide.
+- **Une pièce ronde** : triangles tournés vers le dedans, la caméra peut reculer hors de la pièce ; mais on la garde DEDANS pour
+  la vue large (sinon le fond noir et les couloirs voisins se voient). Un cadre rond suit la paroi : `rayonPiece(y)` ET l'écart de côté.
+- **Mamie qui écrit** : ses bras sont courts, le bord de la table est à 0,19 m de sa place « assis », la feuille à 0,30 m, assise
+  à 0,108 m, table à 0,32 m (cotes du lot ED3).
+- **Reste** : `galerie.lieu.json` n'a pas encore de sortie vers `grottes.terrier` (à ouvrir avec l'histoire, sinon l'enfant y va trop tôt),
+  ni la poste vers le tunnel ; phrases de `chemins-dits.textes.ts` pour ces deux lieux.
+- *Ce qui a coûté* : raccorder la porte à la paroi irrégulière des grottes. *Mesures* : 5,1 Mo (2,5 gzip), 29 dessins au plus.
+
+## Le mystère : petits objets et gestes (lot ED3, 24/12)
+
+L'album du Capitaine, la tarte et le carnet de Rosalie, et six gestes. Rien n'est encore branché dans le jeu. Deux bancs d'essai :
+`PAGE=mystere-objets npx vite build` (l'album au bout du quai) et `PAGE=mystere-gestes npx vite build` (`#scene=mamie | patte | pepin | cachette | meuble | boulangerie`).
+
+- **Aucun personnage refabriqué** : les gestes se jouent après `vivre()`, les couleurs sont des images repeintes. Ils valent donc aussi pour les sept mascottes, sans les reprendre.
+- `src/album-du-capitaine.ts` : fermé ou ouvert, écrire une page, savoir laquelle est touchée. Place : `scene/album.decor.json`. Les noms des gardiens viennent de `src/adventure/histoire/gardiens.ts`, seul endroit.
+- `src/ecrire-plume.ts` : `new EcrireALaPlume(b, plume)`, puis `ecrire(feuille(objet, 'texte', lignes), u, t, k)` ; `devoiler(plaque, u)` découvre un nom derrière le bec. Assise ou debout.
+- `src/patte.ts` : le bras seul qui sort de la planche (`PatteQuiSort`, environ 7 s, `MOMENTS` pour les bruits). C'est le bras de Bérénice dont on ne garde que les triangles, avec l'image `berenice_patte.png`. *Leçon* : sa manche étoilée la trahissait tout de suite ; elle est devenue du pelage.
+- `src/rougir.ts` : les joues roses de n'importe qui (`new Rougir(b).dose = 1`, une fois après `habiller`). La couleur se calcule sur la place AU REPOS de chaque point : elle suit toutes les grimaces.
+- `src/pousser.ts` : `pousser` (mains à plat, petits pas plantés), `pousserDeLaBequille`. *Leçon* : la tête de Plume est aussi large que ses bras sont longs ; penché, son bec entre dans le meuble. Il pousse droit, un peu accroupi, et regarde de côté.
+- `src/se-cacher.ts` : `sac`, `comptoir`, `porte`, avec `guette` pour sortir la tête. Un sac doit faire au moins 0,56 m de haut.
+- `outils/peau-violette.py` : teinte la peau des mains d'après les os qui la portent (`rosalie_mures`, `berenice_encre`, `berenice_patte`). À relancer si l'atelier refait ces personnages.
+- *Lire une page pleine de texte* : `Lecture.approcher(…, marge)` ; à 1,06 au lieu de 1,25, et penchée de 47° (au-delà de 45°, on la lit de face), la page la plus longue tient 31 points à 915 × 412 au lieu de 21.
+- Cotes pour écrire assise (Mamie) : assise 0,108 m, table 0,32 m, bord à 0,19 m d'elle, feuille à 0,30 m.
+- Robot (1 min) : `CHROMIUM=… node outils/jouer-mystere-objets.cjs`. Il lit l'album et le carnet dans leurs trois longueurs, et mesure de combien les mains manquent leur but (8 mm au plus).
+- *Limites* : les mains et les meubles ne sont pas passés au contrôle des traversées ; Barnabé pousse d'une seule main (l'autre bras ne fait pas le tour de son ventre).
 
 ## La foule (24/12, essai de charge de la fête, lot FT)
 
@@ -5047,3 +5090,22 @@ vue large tout le monde est en modèle léger, les entiers ne servent que dans l
 - *Propre au banc* : le pré, l'estrade en caisses. Le vrai sommet est le lot FD1.
 - *Pas fait* : danser à deux, boire, caler la danse sur l'air de Pépin (lot JF4) ; assis, on danse du buste et des bras seulement ; pas
   essayé sur un vrai téléphone.
+
+## Les petits objets de l'horloge : une montre dans la main, une manivelle, une clé (lot HD2, 24/12)
+Objets `horloge_*` (tous dans `atelier/objets/_horloge.py`) : `roue_huit`, `roue_dix`, `roue_douze` (écureuils), `roue_neuve`,
+`roue_de_rechange` (moulin), `etiquette`, `montre_hector` + `montre_couvercle`, `montre_capitaine`, `manivelle`, `cle`, `bourse`,
+`pain_brule`, `pain_dore`. Banc : `horloge-objets.html`. Textes (acceptés) : `scene/horloge.textes.json`. Rien n'est branché.
+- **Les roues ont toutes le même diamètre**, exprès : la bonne se trouve en lisant ou en comptant les dents, pas à la taille. Trou carré.
+- **Une montre au jeu** (`src/montres.ts`) : `pieces(id, couvercle)` donne les entrées de décor, `new Montre(T, id, minutes)` écrit les
+  chiffres, met l'heure, `mot(...)` écrit dans le couvercle, `ouvrir(0..1)` l'ouvre. Dessous : `src/aiguilles.ts`. Hector 600 ou 300, Capitaine 180.
+- **Tourner** (`src/tourner.ts`, geste `tourner`) : une main sur la boule d'une chose qui déclare `info['tourne']` ; `tours` (manivelle) ou
+  `crans` (clé). Au jeu : `angle(a)` puis `poserMain(a)`, d'après l'appui de l'enfant. Hauteurs essayées, propres : axe à 0,44 m pour Plume, 0,35 m pour Boulon,
+  à 0,25 à 0,32 m du côté de la main et 0,36 à 0,42 m devant.
+- **Brandir** (`src/brandir.ts`, geste `brandir`) : une chose posée dans la main ouverte, levée et agitée ; prise `paume` à plat (`approche`).
+- **La fumée** est commune (`src/fumee.ts`, née sur le petit train) : `monter(...)` pour une cheminée, `FUMEE_NOIRE` pour un four oublié. La
+  boulangerie déclare l'accroche « cheminee », le pain brûlé « fumee ».
+- Leçons. (1) Un CYLINDRE surveillé est lu comme une CAPSULE : un disque plat de 47 mm devient une boule de 47 mm, et le contrôle voit la main
+  dedans quoi qu'on fasse. Une chose plate se surveille par une plaque (`Bo`). J'ai changé trois fois de prise avant de regarder le volume : quand
+  l'écart ne bouge pas en changeant le geste, c'est le volume. (2) Les mains fines ne pincent que 5 mm : une montre se tient à plat dans la paume.
+  (3) Un geste contrôlé se joue dans le repère du monde : pour en montrer plusieurs dans une page, décaler les `en` du tableau, pas un groupe autour.
+- Ce qui a coûté le plus : tenir la montre. Resté propre au banc : la table, les vues.

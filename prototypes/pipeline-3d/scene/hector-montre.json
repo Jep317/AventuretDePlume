@@ -1,0 +1,41 @@
+{
+ "nom": "Hector, hors de lui, agite sa montre",
+ "unite": "mètre (x vers la droite de l'image, y vers le haut, z vers le spectateur) ; lacet : 0 = tourné vers le spectateur",
+ "meubles": [],
+ "objets": [
+  {
+   "id": "montre",
+   "objet": "horloge_montre_hector",
+   "en": [
+    0,
+    0.4
+   ]
+  }
+ ],
+ "personnages": [
+  {
+   "id": "hector",
+   "modele": "hector",
+   "en": [
+    0,
+    0
+   ],
+   "lacet": 0
+  }
+ ],
+ "geste": {
+  "qui": "hector",
+  "fait": "brandir",
+  "objet": "montre",
+  "main": "R",
+  "joue": {
+   "hector": [
+    {
+     "nom": "trepigner",
+     "de": 1.3
+    }
+   ]
+  }
+ },
+ "jeu": 0.002
+}

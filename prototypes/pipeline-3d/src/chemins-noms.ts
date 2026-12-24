@@ -16,6 +16,8 @@ export const NOMS: Record<string, string> = {
   'chemin:est': 'La forêt',
   'grottes.entree': 'Les grottes',
   'grottes.galerie': 'Les grottes',
+  'grottes.terrier': 'Le terrier',
+  'village.sous-la-poste': 'Le tunnel',
   'jouer:entree-des-grottes': 'Les grottes',
   'foret.lisiere': 'La halte',
   'foret.plage-est': 'La crique',

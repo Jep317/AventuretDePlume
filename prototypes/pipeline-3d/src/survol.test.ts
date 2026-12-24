@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest'
 import VILLAGE from '../scene/village.json'
 import { DECORS, EN_PLUS, parId, RUE_DANS_PLACE, surIle } from './survol-lieux'
 import { memesObjets, sortiesVues, vent, vus } from './survol-raccords'
-import { BATIMENTS, CHEMINS, LIEUX, PAVES } from './ile-plan'
+import { BATIMENTS, CHEMINS, LIEUX, PAVES, PORTE_GROTTES, TERRIER, TUNNEL } from './ile-plan'
 import { auPort, distLigne } from './ile-relief'
 import { BOITE } from './souhaits-place'
 import { entrees } from './survol-raccords'
-import { litRuisseau, RUISSEAU } from './grottes-relief'
+import { litRuisseau, NICHE, RUISSEAU } from './grottes-relief'
 import { RUISSEAU_JARDIN } from './ile-relief'
 import { TRACE } from './ruisseau'
 
@@ -87,5 +87,16 @@ describe('la carte à survoler', () => {
     expect(distLigne(...surIle(j, [3.7, 0.8]), TRACE.map(([a, b]) => [a, b]))).toBeLessThan(0.5)
     for (const fil of [RUISSEAU_JARDIN.fil(0.5), litRuisseau().fil(0.5)]) for (let i = 1; i < fil.length; i++) expect(fil[i].y).toBeLessThan(fil[i - 1].y + 0.05)
     for (let i = 1; i < TRACE.length; i++) expect(TRACE[i][3]).toBeLessThan(TRACE[i - 1][3])
+  })
+  it('le tunnel de Mamie Bérénice part de la poste, arrive par l\'est du terrier et finit à la porte de la galerie des grottes', () => {
+    expect(Math.hypot(TUNNEL[0][0] - LIEUX.poste.en[0], TUNNEL[0][1] - LIEUX.poste.en[1])).toBeLessThan(3)
+    // la galerie prolonge le décor de l'entrée : son origine est 4,7 m derrière celle des grottes
+    const g = parId('grottes').en
+    expect(PORTE_GROTTES[1]).toBeCloseTo(g[1] - 4.7 + NICHE.z, 1)
+    expect(Math.sign(PORTE_GROTTES[0] - g[0])).toBe(NICHE.cote)
+    const k = TUNNEL.indexOf(TERRIER)
+    expect(TUNNEL[k + 1]).toBe(PORTE_GROTTES)
+    expect(TUNNEL[k - 1][0]).toBeGreaterThan(TERRIER[0])
+    expect(PORTE_GROTTES[0]).toBeLessThan(TERRIER[0])
   })
 })

@@ -63,6 +63,9 @@ const SEUIL = 28
   const e2 = await coteACote('lettre et poème')
   verifier(e2.choses[0].px[0] > 1.8 * e2.choses[1].px[0], `les grosses lettres restent bien plus grosses (${e2.choses.map((x) => x.px[0]).join(' et ')} points)`)
   await photo('cote-a-cote')
+  // Le papier ne répond pas à la place de l'enfant : même feuille, même fond, même encre des deux côtés.
+  const f = await p.evaluate(() => window.comparer.feuilles())
+  verifier(f.length === 2 && f[0].morceaux === 1 && JSON.stringify(f[0]) === JSON.stringify(f[1]), `la même feuille des deux côtés, sans bord ni couleur (${JSON.stringify(f[0])})`)
   const tailles = []
   for (const [id, cote] of [['violette.1', 0], ['poeme', 1]]) {
     await toucher(id)
