@@ -26,7 +26,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   await require('./heros.cjs').choisir(p)
   const papier = args.includes('--papier') ? require('./bateau-papier.cjs') : null
   await papier?.lancer(p)
-  await p.goto(require('./heros.cjs').adresse('bateau', path.join(__dirname, '../dist-bateau/bateau.html')) + '#vite=' + opt('--vite', '3') + '&muet', { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
+  await p.goto(require('./heros.cjs').adresse('bateau', path.join(__dirname, '../dist-bateau/bateau.html')) + '#vite=' + opt('--vite', '3') + '&muet&sans-annexes', { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   await p.waitForFunction(() => window.bateau, null, { timeout: 180000 })
   const etat = () => p.evaluate(() => window.bateau.etat())
   let n = 0

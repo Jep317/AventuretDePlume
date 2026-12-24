@@ -20,11 +20,13 @@ import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { HISTOIRE as H, openSession, type Seance } from '../../../src/adventure/ecran/partie'
-import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
+import { ECRITURE_DE_BERENICE, ENCRE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
+import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera, type Vue } from './camera'
 import { depart, ENCHAINE, signalerFin } from './enchaine'
 import { souvenirs } from './souvenirs'
 import { plaque, poser } from './etiquette'
+import { POLICES } from './lire'
 import { entre, lisse } from './gestes'
 import { depart as cheminDe, lireLieu, Navigation, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage, type Couche } from './personnage'
@@ -75,7 +77,7 @@ const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? id.charAt(0).toUppe
 // Le tableau suivant (la sacoche et le tri, à la poste) : son aperçu publié.
 const POSTE = params.get('poste') ?? 'https://claude.ai/artifact/Kj8NM2o32je6xMmBuTvQxq'
 
-const f = new FontFace('Playwrite FR Trad', octets(attachee))
+const f = new FontFace(POLICES[ECRITURE_DE_BERENICE], octets(andika))
 await f.load()
 ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
 
@@ -420,7 +422,7 @@ let ecrit: Mesh | null = null
 function ecrireLettre(texte: string): void {
   if (ecrit) lettre.racine.remove(ecrit)
   const e = lettre.fiche.etiquettes!.find((x) => x.nom === 'texte')!
-  ecrit = poser(plaque(R.renderer, texte, 'Playwrite FR Trad', e.largeur, e.hauteur, '#4A2A7A', null, 6), e)
+  ecrit = poser(plaque(R.renderer, texte, POLICES[ECRITURE_DE_BERENICE], e.largeur, e.hauteur, ENCRE_DE_BERENICE, null, 6), e)
   lettre.racine.add(ecrit)
 }
 

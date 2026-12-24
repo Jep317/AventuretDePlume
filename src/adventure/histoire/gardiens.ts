@@ -10,3 +10,11 @@ export const GARDIENS: readonly Gardien[] = [
   { id: 'berenice', nom: 'Bérénice', espece: 'taupe' },
 ]
 export const gardien = (id: string): Gardien => GARDIENS.find((g) => g.id === id)!
+
+/**
+ * La main de Bérénice : de grosses lettres d'imprimerie, sur les trois lettres violettes et le brouillon (choix de Jérémie, 24/12).
+ * « Gisèle attache ses lettres » ne l'écarte que parce que celles-ci ne le sont pas. Une page prend la police ici.
+ */
+export const ECRITURE_DE_BERENICE = 'imprimerie' as const
+/** Son encre de mûre. */
+export const ENCRE_DE_BERENICE = '#4A2A7A'

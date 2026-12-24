@@ -1,0 +1,23 @@
+{
+ "lieu": "montagne.sommet",
+ "note": "Le sommet de la montagne du Grand Sapin, où se fait la fête (lot FD1). Repère : src/sommet-relief.ts (origine au milieu du plateau, y = 0 la cour ; la caméra au nord regarde vers le sud, vers -z : la Grande Lanterne sur sa butte, toute l'île derrière et en bas). Tout est posé sur le relief (« terrain »). Emplacements de décoration : TOUTES les accroches dont le nom commence par « deco. » (galerie de la Lanterne, mâts, estrade, table), rendues par emplacements() de src/sommet-monde.ts. La porte est accrochée aux gonds : porte(k) la tourne. Le cristal fendu s'ôte (cristal(false)) et la lumière choisie se pose sur l'accroche « lumiere » de la Lanterne. Écrit : l'étiquette « regle » de la Lanterne, vierge.",
+ "decor": [
+  { "id": "lanterne", "objet": "sommet_lanterne", "en": [0, -3.4], "terrain": true },
+  { "id": "porte", "objet": "sommet_porte", "en": [0, 0], "sur": "lanterne", "accroche": "gonds" },
+  { "id": "cristal", "objet": "sommet_cristal", "en": [0, 0], "sur": "lanterne", "accroche": "cristal" },
+  { "id": "estrade", "objet": "sommet_estrade", "en": [5.0, -1.2], "lacet": -0.55, "terrain": true },
+  { "id": "table", "objet": "sommet_table", "en": [-4.1, 1.7], "lacet": 0.3, "terrain": true },
+  { "id": "mat.1", "objet": "sommet_mat", "en": [-6.7, 0.2], "terrain": true },
+  { "id": "mat.2", "objet": "sommet_mat", "en": [-2.7, -2.0], "terrain": true, "lacet": 3.1416 },
+  { "id": "mat.3", "objet": "sommet_mat", "en": [2.8, -2.6], "terrain": true },
+  { "id": "mat.4", "objet": "sommet_mat", "en": [-5.6, 4.0], "terrain": true },
+  { "id": "mat.5", "objet": "sommet_mat", "en": [6.4, 2.6], "terrain": true, "lacet": 3.1416 },
+  { "id": "muret.1", "objet": "sommet_muret", "en": [-3.4, -5.75], "lacet": 0.36, "terrain": true },
+  { "id": "muret.2", "objet": "sommet_muret", "en": [3.4, -5.75], "lacet": -0.36, "terrain": true },
+  { "id": "muret.3", "objet": "sommet_muret", "en": [5.75, -4.6], "lacet": -0.62, "terrain": true },
+  { "id": "banc.1", "objet": "place_banc", "en": [3.1, 2.6], "lacet": 3.6, "terrain": true },
+  { "id": "banc.2", "objet": "place_banc", "en": [5.2, 3.6], "lacet": 3.9, "terrain": true },
+  { "id": "modele.buisson", "objet": "hutte_buisson", "en": [0, 0] },
+  { "id": "modele.fleurs", "objet": "hutte_fleurs", "en": [0, 0] }
+ ]
+}

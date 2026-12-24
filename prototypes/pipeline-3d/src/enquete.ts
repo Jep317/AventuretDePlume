@@ -10,6 +10,7 @@
 //     s'éclaire un peu (règle de Jérémie, 21/12).
 // Rien ne décide ici quelle case est la bonne : ce sera le moteur (lot MM, le tableau d'enquête en données) ; la page dit
 // seulement où chaque papier est épinglé.
+import { ECRITURE_DE_BERENICE, ENCRE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Color, Mesh, MeshStandardMaterial, PointLight, Raycaster, Vector2, Vector3, type Object3D } from 'three'
@@ -333,8 +334,8 @@ if (PILOTEE) {
       if (!p.o.racine.visible || p === L) {
         p.o.racine.visible = true
         p.texte = x.texte
-        p.style = { matiere: 'papier', ecriture: x.ecriture }
-        ecrire(R.renderer, p.o, 'texte', p.texte, p.style, 3)
+        p.style = { matiere: 'papier', ecriture: x.ecriture, ...(p === L && { encre: ENCRE_DE_BERENICE }) }
+        ecrire(R.renderer, p.o, 'texte', p.texte, p.style, p === L ? 6 : 3)
       }
       if (x.epingle && !p.ou.startsWith(`${x.epingle}.`)) envoyer(p, libre(x.epingle, PLACES)!)
       else if (!x.epingle && !p.ou.startsWith('tablette.')) envoyer(p, libre('tablette', TABLETTE)!)
@@ -348,8 +349,8 @@ if (PILOTEE) {
       if (e.papiers) return reglerLeSoir(e)
       if (typeof e.texte === 'string') {
         L.texte = e.texte
-        L.style = { matiere: 'papier', ecriture: (e.ecriture as Style['ecriture']) ?? 'attachee' }
-        ecrire(R.renderer, L.o, 'texte', L.texte, L.style, 3)
+        L.style = { matiere: 'papier', ecriture: (e.ecriture as Style['ecriture']) ?? ECRITURE_DE_BERENICE, encre: ENCRE_DE_BERENICE }
+        ecrire(R.renderer, L.o, 'texte', L.texte, L.style, 6)      // six lignes, comme la première lettre : de grosses lettres
       }
       if (e.tableau && !tableau.racine.visible) tableau.racine.visible = true
       const c = e.epinglee as Case | null | undefined

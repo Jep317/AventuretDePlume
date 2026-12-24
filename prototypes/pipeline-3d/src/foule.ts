@@ -4,11 +4,13 @@
 //     partout ailleurs.
 //   - Dans la FOULE, tous les autres : le modèle léger (la page le lit avec `?leger` au lieu de `?inline`, voir
 //     vite.config.ts ; même fiche, même squelette, mêmes mouvements), une tache d'ombre au sol au lieu d'une ombre
-//     portée, et pas de recherche d'obstacles. Il bouge à chaque image comme les autres : le calcul des poses ne coûte
-//     presque rien, c'est le dessin qui coûte.
+//     portée, et pas de recherche d'obstacles. Il bouge à chaque image comme les autres : c'est le dessin qui
+//     coûte, bien plus que le calcul des poses.
+//   - Dans une VUE LARGE : deux entiers au plus, et `figerOmbres` ; sur le téléphone de référence, quatre entiers et des
+//     ombres refaites à chaque image coûtent bien plus que vingt habitants légers.
 //   - Un modèle léger se regarde de loin : passé un tiers de la hauteur de l'image, sa bouche se déforme.
 // Rien de propre à la fête : la page dit qui est là, au premier rang ou non, et ce qu'ils regardent.
-import { CanvasTexture, CircleGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, Vector3, type Object3D } from 'three'
+import { CanvasTexture, CircleGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import type { Couche, Personnage } from './personnage'
 import { vivre, type Vivant } from './vie'
 
@@ -41,42 +43,62 @@ function tache(): CanvasTexture {
 
 export class Foule {
   private readonly taches: InstancedMesh
-  private readonly retards: { m: Membre; dans: number; geste: string; poids: number }[] = []
+  private figees = false
+  private readonly retards: { dans: number; m: Membre; pose?: string; faire: () => void }[] = []
 
   /** À créer une fois les personnages habillés (R.habiller) et placés ; `sol` : la hauteur du sol sous un point. */
   constructor(monde: Object3D, readonly membres: Membre[], readonly sol: (x: number, z: number) => number = () => 0) {
-    const foule = membres.filter((m) => !m.premier)
-    this.taches = new InstancedMesh(new CircleGeometry(1, 20).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: tache(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), Math.max(1, foule.length))
+    this.taches = new InstancedMesh(new CircleGeometry(1, 20).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: tache(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), Math.max(1, membres.length))
     this.taches.frustumCulled = false
     this.taches.renderOrder = 1
     monde.add(this.taches)
-    for (const m of foule) {
+    for (const m of membres) {
+      if (m.premier) continue
       m.b.obstacles = undefined
       m.b.racine.traverse((o) => { o.castShadow = false })
     }
+  }
+
+  /** Les ombres du décor, dessinées une seule fois au lieu d'une fois par image ; plus aucun personnage n'en porte, le
+   *  premier rang reçoit lui aussi sa tache. Si le décor bouge (un meuble, le soleil) : `renderer.shadowMap.needsUpdate = true`. */
+  figerOmbres(renderer: WebGLRenderer, oui = true): void {
+    this.figees = oui
+    renderer.shadowMap.autoUpdate = !oui
+    renderer.shadowMap.needsUpdate = true
+    for (const m of this.membres) if (m.premier) m.b.racine.traverse((o) => { o.castShadow = !oui })
   }
 
   /** Un geste que tout le monde fait (applaudir, saluer, la joie), chacun avec son petit retard : jamais tous d'un bloc.
    *  Celui qui n'a pas ce geste dans sa bibliothèque ne fait rien. */
   ensemble(geste: string, o: { retard?: number; poids?: number; sauf?: Membre[] } = {}): void {
     this.membres.forEach((m, i) => {
-      if (o.sauf?.includes(m) || !m.b.fiche.mouvements.some((x) => x.nom === geste)) return
-      this.retards.push({ m, geste, poids: o.poids ?? 1, dans: ((i * 0.618) % 1) * (o.retard ?? 0.7) })
+      if (o.sauf?.includes(m) || !m.b.sait(geste)) return
+      this.retards.push({ m, dans: ((i * 0.618) % 1) * (o.retard ?? 0.7), faire: () => { if (m.b.racine.visible) void m.vie.jouer(geste, o.poids ?? 1) } })
+    })
+  }
+
+  /** Une pose ou une boucle que tout le monde tient (danser, chanter, le verre levé), jusqu'à ce qu'on la retire (u = 0).
+   *  Chacun s'y met avec son petit retard, mais une boucle suit la même mesure pour tous. */
+  tenir(nom: string, u: number, o: { retard?: number; montee?: number; sauf?: Membre[] } = {}): void {
+    this.membres.forEach((m, i) => {
+      if (o.sauf?.includes(m) || !m.b.sait(nom)) return
+      // Le dernier ordre compte : une danse retirée avant d'avoir commencé ne commence pas après coup.
+      const attend = this.retards.findIndex((r) => r.m === m && r.pose === nom)
+      if (attend >= 0) this.retards.splice(attend, 1)
+      this.retards.push({ m, pose: nom, dans: ((i * 0.618) % 1) * (o.retard ?? 0.7), faire: () => m.vie.tenir(nom, u, o.montee ?? 0.6) })
     })
   }
 
   image(t: number, dt: number): void {
-    for (const r of this.retards) if ((r.dans -= dt) <= 0 && r.m.b.racine.visible) void r.m.vie.jouer(r.geste, r.poids)
+    for (const r of this.retards) if ((r.dans -= dt) <= 0) r.faire()
     for (let i = this.retards.length - 1; i >= 0; i--) if (this.retards[i].dans <= 0) this.retards.splice(i, 1)
     const M = new Matrix4()
     let k = 0
     for (const m of this.membres) {
       const vu = m.b.racine.visible
-      if (!m.premier) {
-        const p = m.b.racine.position, r = vu ? 0.3 * m.b.fiche.taille : 0
-        M.makeScale(r, 1, r).setPosition(p.x, this.sol(p.x, p.z) + 0.012, p.z)
-        this.taches.setMatrixAt(k++, M)
-      }
+      const p = m.b.racine.position, r = vu && (this.figees || !m.premier) ? 0.3 * m.b.fiche.taille : 0
+      M.makeScale(r, 1, r).setPosition(p.x, this.sol(p.x, p.z) + 0.012, p.z)
+      this.taches.setMatrixAt(k++, M)
       if (!vu) continue
       m.vie.image(dt)
       vivre(m.b, m.vie, { t, regard: m.regard, humeur: m.humeur, plus: m.plus, bouche: m.bouche })

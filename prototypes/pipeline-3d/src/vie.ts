@@ -216,12 +216,17 @@ export class Vivant {
   /** Un geste est-il en cours ? */
   occupe(): boolean { return this.gestes.length > 0 }
 
-  /** Tient une pose (`u` de 0 à 1), qui s'installe doucement ; 0 la retire. */
+  /** Tient une pose (`u` de 0 à 1), qui s'installe doucement ; 0 la retire. Une boucle (danser, chanter) se tient de même :
+   *  elle tourne tant qu'on ne la retire pas. */
   tenir(nom: string, u: number, montee = 0.35): void {
     const p = this.poses.get(nom)
     if (p) { p.cible = u; p.montee = montee }
     else this.poses.set(nom, { u: 0, cible: u, montee })
   }
+
+  /** Les boucles tenues suivent l'heure de la page, la même pour tous : on danse ensemble. `allure` : plus vite ou moins vite
+   *  que la boucle telle qu'elle est écrite ; `decalage` : en part de la boucle (0,5 : à l'inverse de son voisin). */
+  readonly mesure = { allure: 1, decalage: 0 }
 
   /** Où en est une pose tenue (0 si elle n'est pas tenue). */
   dose(nom: string): number { return this.poses.get(nom)?.u ?? 0 }
@@ -258,9 +263,14 @@ export class Vivant {
   }
 
   /** Les couches à donner à Personnage.mouvoir (gestes en cours, poses tenues), plus celles de la page. */
-  couches(plus: Couche[] = []): Couche[] {
+  couches(plus: Couche[] = [], heure = this.horloge): Couche[] {
+    const boucle = (nom: string, u: number): Couche => {
+      const d = this.b.duree(nom)
+      // (jamais 0 tout juste : un geste à l'instant 0 ne compte pas, et la boucle, elle, n'y est pas debout)
+      return { nom, t: ((((heure * this.mesure.allure) / d + this.mesure.decalage) % 1) + 1e-6) * d, poids: entre(u, 0, 1) }
+    }
     return [
-      ...[...this.poses].filter(([, p]) => p.u > 0.001).map(([nom, p]) => ({ nom, u: p.u })),
+      ...[...this.poses].filter(([, p]) => p.u > 0.001).map(([nom, p]) => (this.b.genre(nom) === 'boucle' ? boucle(nom, p.u) : { nom, u: p.u })),
       ...this.gestes.map((g) => ({ nom: g.nom, t: g.t, poids: g.poids * (this.retenue.get(g.nom) ?? 1) })),
       ...plus,
     ]
@@ -322,7 +332,7 @@ export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[
   else if (vie.ailes > 0.001) { vie.ailes = Math.max(0, vie.ailes - vie.pas / 0.55); plus.push({ nom: 'battre', t: 0.333, poids: vie.ailes * vie.ailes * (3 - 2 * vie.ailes) / 0.65 * 0.6 }) }
   // Un petit saut : les ailes s'écartent un instant pour l'équilibre (celui qui en a).
   if (saut && saut.air > 0.001 && b.fiche.mouvements.some((m) => m.nom === 'battre')) plus.push({ nom: 'battre', t: 0.333, poids: 0.2 * (vie.retenue.get('battre') ?? 1) * saut.air * Math.sin(Math.PI * saut.u) })
-  b.mouvoir(o.t, vie.couches(plus), o.fond)
+  b.mouvoir(o.t, vie.couches(plus, o.t), o.fond)
   if (o.fond) { /* dans l'eau : les jambes jouent le mouvement */ }
   else if (marche && marche.k > 0.001) marcher(b, marche)
   else if (saut && saut.air > 0.001) bondir(b, saut)

@@ -1,4 +1,5 @@
 import type { Condition, Defi, Effet, Element, FaitDef, Issue, Lieu, Moment, Objet, Personnage, VueDef } from '../noyau/types'
+import { ECRITURE_DE_BERENICE } from './gardiens'
 
 /**
  * Le chapitre « Là-haut » (lot MM, 22/12) : le lendemain de la tempête, une journée dans la montagne (forêt des
@@ -689,7 +690,7 @@ export const DEFIS_MONTAGNE: Defi[] = [
     but: 'lecture d’accroche, sans piège : Plume la lit avec l’enfant ; elle dit où monter',
     attendu: { type: 'accompagne' },
     // La même écriture que la première lettre violette.
-    consigne: 'attachee',
+    consigne: ECRITURE_DE_BERENICE,
     reponse: 'aucune',
     constantes: ['Merci', 'Lanterne'],
     versions: {
