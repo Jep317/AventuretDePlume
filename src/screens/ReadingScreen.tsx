@@ -64,10 +64,10 @@ const introLine = (id: IntroId) => {
   return line(id)
 }
 
-/** Bruit : sur les derniers morceaux, combien de bruits (rien de lu reconnu) avant que Plume le dise. */
 /** Vraies lectures ratées avant que le bouton « J'ai lu » apparaisse (micro allumé), puis avant de passer. */
 const MISSES_FOR_SKIP = 2
 const MISSES_TO_MOVE_ON = 4
+/** Bruit : sur les derniers morceaux, combien de bruits (rien de lu reconnu) avant que Plume le dise. */
 const NOISY_WINDOW = 4
 const NOISY_COUNT = 3
 
