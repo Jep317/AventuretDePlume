@@ -17156,5 +17156,159 @@
    "force": 2,
    "nuance": "il tient bon, pressé"
   }
+ },
+ "88ddc245": {
+  "qui": "noisette",
+  "texte": "Le radeau, les lianes, les troncs : tout est là !",
+  "fichier": "88ddc245.mp3",
+  "sim": 1.0,
+  "entendu": "Le radeau, les lianes, les troncs, tout est là.",
+  "duree": 3.86,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e99cf1f0": {
+  "qui": "moka",
+  "texte": "Pour l’ordre, lis bien notre plan !",
+  "fichier": "e99cf1f0.mp3",
+  "sim": 0.93,
+  "entendu": "Pour l'Odre, lis bien notre plan.",
+  "duree": 2.93,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "bcdc1a73": {
+  "qui": "noisette",
+  "texte": "On recompte les troncs ? Regarde bien le plan !",
+  "fichier": "bcdc1a73.mp3",
+  "sim": 0.88,
+  "entendu": "On reconte les troncs. Regarde bien le plan.",
+  "duree": 2.9,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b1819973": {
+  "qui": "moka",
+  "texte": "Il n’y a plus de place ! Pour enlever un tronc, touche le radeau.",
+  "fichier": "b1819973.mp3",
+  "sim": 1.0,
+  "entendu": "Il n'y a plus de place.  Pour enlever un tronc, touche le radeau.",
+  "duree": 4.78,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "4a26142a": {
+  "qui": "plume",
+  "texte": "Reste appuyé, on pousse !",
+  "fichier": "4a26142a.mp3",
+  "sim": 1.0,
+  "entendu": "Reste appuyé. On pousse.",
+  "duree": 2.06,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e892d859": {
+  "qui": "noisette",
+  "texte": "Le radeau, la corde, les troncs : tout est là !",
+  "fichier": "e892d859.mp3",
+  "sim": 1.0,
+  "entendu": "Le radeau, la corde, les troncs, tout est là.",
+  "duree": 3.0,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "6faf0c50": {
+  "qui": "moka",
+  "texte": "Oh là, pas encore ! Que dit le plan ?",
+  "fichier": "6faf0c50.mp3",
+  "sim": 1.0,
+  "entendu": "Oh là, pas encore ! Que dit le plan ?",
+  "duree": 3.34,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "06ada560": {
+  "qui": "noisette",
+  "texte": "Hi hi, trop tôt ! On relit le plan ?",
+  "fichier": "06ada560.mp3",
+  "sim": 0.67,
+  "entendu": "Yihihihi, trop tôt, on relis le plan.",
+  "duree": 2.69,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "bde97d8f": {
+  "qui": "plume",
+  "texte": "J’ai la corde ! Touche les troncs, et je fais le nœud.",
+  "fichier": "bde97d8f.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai la corde, touche les troncs et je fais le nœud.",
+  "duree": 2.9,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "70c92ea1": {
+  "qui": "plume",
+  "texte": "Si tu ne te souviens plus de l’ordre, touche ici : on peut relire le plan !",
+  "fichier": "70c92ea1.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus de l'ordre, touche ici, on peut relire le plan.",
+  "duree": 3.48,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f14af1eb": {
+  "qui": "moka",
+  "texte": "On a les lianes ! Touche les troncs, et on les attache.",
+  "fichier": "f14af1eb.mp3",
+  "sim": 0.91,
+  "entendu": "On a les liens, touche les troncs et on les attache.",
+  "duree": 5.95,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

@@ -6405,5 +6405,47 @@
    "force": 2,
    "nuance": "essoufflée, cherche une idée"
   }
+ },
+ "927c1baf": {
+  "qui": "rubis",
+  "texte": "J’ai la corde ! Touche les troncs, et je fais le nœud.",
+  "fichier": "927c1baf.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai la corde, touche les troncs et je fais le nœud.",
+  "duree": 2.71,
+  "exag": 0.9,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fd2db58a": {
+  "qui": "rubis",
+  "texte": "Reste appuyé, on pousse !",
+  "fichier": "fd2db58a.mp3",
+  "sim": 1.0,
+  "entendu": "Reste appuyé, on pousse !",
+  "duree": 1.42,
+  "exag": 0.9,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "ec9ab241": {
+  "qui": "rubis",
+  "texte": "Si tu ne te souviens plus de l’ordre, touche ici : on peut relire le plan !",
+  "fichier": "ec9ab241.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus de l'ordre, touche ici, on peut relire le plan.",
+  "duree": 4.01,
+  "exag": 0.9,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
