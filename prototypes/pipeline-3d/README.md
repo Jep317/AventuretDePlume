@@ -5030,8 +5030,6 @@ Les gardiens (Victor, Olga, Bérénice) ne sont écrits qu'à un endroit : `src/
   ni la poste vers le tunnel ; phrases de `chemins-dits.textes.ts` pour ces deux lieux.
 - *Ce qui a coûté* : raccorder la porte à la paroi irrégulière des grottes. *Mesures* : 5,1 Mo (2,5 gzip), 29 dessins au plus.
 
-## Comparer deux choses côte à côte (lot EG du mystère, 24/12)
-
 ## Le mystère : petits objets et gestes (lot ED3, 24/12)
 
 L'album du Capitaine, la tarte et le carnet de Rosalie, et six gestes. Rien n'est encore branché dans le jeu. Deux bancs d'essai :
@@ -5095,45 +5093,6 @@ Vingt-trois objets `fete_*` (`atelier/objets/_fete.py`), et ce qui les fait bril
 - *Lampes* : `new Flamme(objet, 0)` luit sans lampe. Une seule vraie lampe par lieu : elles coûtent cher au téléphone.
 - *Ce qui a coûté le plus* : régler ensemble le siège, le plâtre, le repose-pied et le castor de devant (sa gourde touchait le pied).
 - *Pas fait* : la charrette et la chaise n'avancent pas encore avec leurs porteurs (lots de jeu JF) ; pas essayé sur un vrai téléphone.
-
-- **S'en servir** : `new Comparer(cam, emplacementsDe(meuble))` (étiquettes vierges `comparer.gauche` et `comparer.droite`, sur le même
-  mur) ; `poser(aComparer(objet, 'texte'))` deux fois ; `demander({ boutons, juger, aides, relances })` ; `ranger()`. La page appelle
-  `image(dt)` AVANT `cam.image(dt)`, et `toucher(rayon)` à chaque toucher. Elle cesse de placer elle-même ce qui est posé.
-- **Le même facteur pour les deux**, côte à côte comme à la loupe : sinon « grosses lettres » et « petites lettres » se ressemblent.
-  Une chose épaisse se mesure à son devant, plus près de l'œil (un réveil débordait de sa place).
-- **La loupe grossit la chose, pas la caméra** : la caméra ne bouge plus une fois en face. Elle est réglée sur la plus petite des
-  deux écritures (28 points au moins), et la plus grande peut dépasser l'image.
-- **Qui écrit comment** : `Style` (src/lire.ts) reçoit `encre` et `haut` (la taille des lettres, en mètres). Sans `haut`, un mot court
-  remplit sa feuille : le poème de Pépin sortait aussi gros que la lettre violette. Une écriture « toute petite » fait environ la
-  moitié d'une grosse (7,5 mm contre 16 au plus) ; plus petite, la loupe coupe la grosse au téléphone.
-- **Les aides** viennent une par une après une réponse qui ne va pas, et disent quoi regarder ; la dernière se répète. `juger` est
-  à la page (le moteur) : le geste ne connaît pas la bonne réponse, donc ne peut pas la montrer.
-- *Pièges* : la caméra commune reste toujours un peu au-dessus de l'horizontale (`maxPolarAngle`), ce qui penche une image prise à
-  30 cm : le geste la libère, puis la rend. Un mur que la fenêtre rase laisse les papiers gris : une lampe à la place de l'œil, la
-  même pour les deux.
-- *Pas fait* : la voix (la page dit les phrases) ; les personnages ne s'effacent pas s'ils sont entre l'œil et le mur (`ChoixDePres` le
-  fait : à mettre en commun si un tableau en a besoin).
-
-## Le tunnel et le terrier de Mamie Bérénice (24/12, lot ED2 du mystère)
-
-Page d'essai `souterrain.html` (`src/souterrain.ts`), deux lieux, décor seulement. La page de jeu (lot JE4) reprend
-`src/souterrain-monde.ts` : `monterTunnel` (`village.sous-la-poste`, `planche(0 | 0.25 | 1)`) et `monterTerrier`
-(`grottes.terrier`, `porte.ouvrir(k)`, `brouillon(texte)`). Plan : `TUNNEL`, `TERRIER`, `PORTE_GROTTES` (`src/ile-plan.ts`).
-Les gardiens (noms PROPOSÉS) ne sont écrits qu'à un endroit : `src/adventure/histoire/gardiens.ts`.
-
-- **Une porte vue de deux lieux** = deux objets (`_cadre`, `_battant`, accrochés par « gonds ») et `src/porte-bois.ts` : elle
-  s'ouvre pareil des deux côtés, et `passage('terre' | 'roche')` montre un bout de couloir dont la lumière est PEINTE
-  (`MeshBasicMaterial`, aucune lampe), caché tant qu'elle est fermée.
-- **`galerie` (`grottes-relief.ts`) est devenue commune** : `peindre` (sa matière), `axe` (hauteur du milieu), `percer` (enlever
-  des morceaux de paroi). Les morceaux enlevés sont grands : avancer l'encadrement devant la paroi (il cache les bords) au lieu
-  d'agrandir le trou, qui mange alors le sol. Un trou dans la voûte se borde d'un petit puits, sinon on voit le vide.
-- **Une pièce ronde** : triangles tournés vers le dedans, la caméra peut reculer hors de la pièce ; mais on la garde DEDANS pour
-  la vue large (sinon le fond noir et les couloirs voisins se voient). Un cadre rond suit la paroi : `rayonPiece(y)` ET l'écart de côté.
-- **Mamie qui écrit** : ses bras sont courts, le bord de la table est à 0,19 m de sa place « assis », la feuille à 0,30 m, assise
-  à 0,108 m, table à 0,32 m (cotes du lot ED3).
-- **Reste** : `galerie.lieu.json` n'a pas encore de sortie vers `grottes.terrier` (à ouvrir avec l'histoire, sinon l'enfant y va trop tôt),
-  ni la poste vers le tunnel ; phrases de `chemins-dits.textes.ts` pour ces deux lieux. Le texte du brouillon est PROPOSÉ.
-- *Ce qui a coûté* : raccorder la porte à la paroi irrégulière des grottes. *Mesures* : 5,1 Mo (2,5 gzip), 29 dessins au plus.
 
 ## Les petits objets de l'horloge : une montre dans la main, une manivelle, une clé (lot HD2, 24/12)
 Objets `horloge_*` (tous dans `atelier/objets/_horloge.py`) : `roue_huit`, `roue_dix`, `roue_douze` (écureuils), `roue_neuve`,
