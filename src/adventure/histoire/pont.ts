@@ -610,9 +610,13 @@ export const MOMENTS_PONT: Moment[] = [
     si: { tous: [{ evenement: 'prologue.fini' }, { non: { fait: 'bateau.navette' } }] },
     pas: [
       { t: 'temps', montre: 'Ondine veut partir tout de suite' },
-      { t: 'dit', qui: 'perle', texte: 'Pas avant la marée haute !', emotion: { nom: 'inquietude', force: 1, nuance: 'index qui fait non' } },
+      // Le problème, puis quoi faire, sans dire l'heure (Jérémie, 23/12 : « on ne dit rien, la consigne n'est pas claire »).
+      { t: 'dit', qui: 'perle', texte: 'Il n’y a pas assez d’eau pour partir ! Il faut attendre la marée haute.', emotion: { nom: 'inquietude', force: 1, nuance: 'index qui fait non' } },
       { t: 'dit', qui: 'perle', si: { moment: ['soir'] }, texte: 'Elle est passée. La prochaine, c’est demain à 4 heures.', emotion: { nom: 'calme', force: 1 } },
+      { t: 'dit', qui: 'perle', texte: 'Lis le panneau : il dit à quelle heure la mer sera haute.', consigne: true, cle: 'BL1', emotion: { nom: 'calme', force: 1 } },
       { t: 'defi', defi: 'panneau-des-marees' },
+      // La pancarte « Prochain départ » : un cadran en carton. L'enfant prévoit le départ, il ne change pas le temps.
+      { t: 'dit', qui: 'perle', texte: 'Règle la pancarte : à quelle heure on peut partir ?', consigne: true, cle: 'BL2', emotion: { nom: 'curiosite', force: 1 } },
       {
         t: 'geste',
         geste: 'tourner',
@@ -621,7 +625,7 @@ export const MOMENTS_PONT: Moment[] = [
         issues: [
           // Le temps avance jusqu'à la marée haute (celle du lendemain si elle est passée). Jamais de chrono.
           { id: 'quatre-heures', effets: [{ attendre: 'maree-haute' }] },
-          { id: 'trop-tot', aide: true, montre: 'Perle montre l’eau trop basse ; aide de lecture de l’heure' },
+          { id: 'trop-tot', aide: true, montre: 'Perle montre l’eau trop basse', dit: { qui: 'perle', texte: 'À cette heure-là, il n’y aura pas assez d’eau. Relis le panneau !', emotion: { nom: 'inquietude', force: 1, nuance: 'index qui fait non' } } },
         ],
       },
     ],

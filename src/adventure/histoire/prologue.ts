@@ -133,16 +133,10 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; seul?: true; gest
     dit: { qui: 'plume', texte: 'Oh, je crois que j’ai vu quelque chose dans l’arbre…', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V6a' },
   },
   {
-    // Avant le but de la rue (V5) : c'est lui, « touche une boîte », que l'enfant doit entendre en dernier.
-    lieu: 'village.rue-de-mirabou',
-    si: { un: LETTRES_DU_PROLOGUE.map((l) => ({ possede: l })) },
-    dit: SACOCHE,
-  },
-  {
     // Une fois le premier courrier distribué : à la première arrivée, il n'y a qu'une chose à faire, aller dans la rue.
     lieu: 'village.place',
     si: { tous: [{ evenement: 'lettre.livree' }, { non: { joue: 'lettre-de-la-fenetre' } }] },
-    dit: { qui: 'plume', texte: 'Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V3b' },
+    dit: { qui: 'plume', texte: 'Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V3b' },
   },
   {
     lieu: 'village.boulangerie',
@@ -205,8 +199,9 @@ export const BUTS_PROLOGUE: But[] = [
   {
     lieu: 'village.rue-de-mirabou',
     si: LETTRES_DE_LA_RUE,
-    // Le geste d’abord (Jérémie, 23/12 : rien ne disait de toucher une boîte pour voir le nom) ; ni laquelle, ni un doigt.
-    dit: { qui: 'plume', texte: 'Touche une boîte pour lire son nom, puis mets chaque lettre dans la bonne.', emotion: DECIDEE, consigne: true, cle: 'V5' },
+    // Une seule chose à la fois (Jérémie, 23/12) : ici, lire un nom ; comment glisser la lettre se dit devant la boîte
+    // (DEVANT_LA_BOITE). Ni laquelle, ni un doigt.
+    dit: { qui: 'plume', texte: 'Touche une boîte pour lire son nom.', emotion: DECIDEE, consigne: true, cle: 'V5' },
   },
   ...etape('G1', LETTRES_DE_LA_RUE, { nom: 'enthousiasme', force: 1 }, [
     [['village.poste'], 'Nos lettres sont prêtes ! Touche la porte, on sort sur la place.'],
@@ -252,6 +247,13 @@ export const BUTS_PROLOGUE: But[] = [
 /** Sur la place, si l'enfant hésite encore après le but redit : les choix qu'il a (Jérémie, 23/12). */
 export const CHOIX_DE_LA_PLACE: DitPrologue = { qui: 'plume', texte: 'D’ici, je peux aller à la poste, à la boulangerie, au port, ou dans la rue de Mirabou.', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G0' }
 
+/** Comment glisser une lettre (Jérémie, 23/12) : `aChoisir`, devant une boîte lue de près (« déplace l'explication une fois devant
+ *  la boîte ») ; `enMain`, une lettre touchée. Vrai devant toute boîte : on ne dit pas si c'est la bonne. PROPOSÉES, à relire en jeu. */
+export const DEVANT_LA_BOITE: Record<'aChoisir' | 'enMain', DitPrologue> = {
+  aChoisir: { qui: 'plume', texte: 'Tu as une lettre pour ce nom ? Touche la lettre, puis touche la boîte.', emotion: DECIDEE, consigne: true, cle: 'V5c' },
+  enMain: { qui: 'plume', texte: 'Maintenant, touche la bonne boîte.', emotion: DECIDEE, consigne: true, cle: 'V5d' },
+}
+
 /** Le soir, si l'enfant cherche encore l'auberge ; puis s'il touche un autre chemin. */
 export const CHERCHE_L_AUBERGE: DitPrologue = { qui: 'plume', texte: 'Cherche le mot AUBERGE, écrit au-dessus de la porte.', emotion: CURIEUSE, consigne: true, cle: 'G7a' }
 export const TROP_TARD: DitPrologue = { qui: 'plume', texte: 'Il est tard. On ira demain ! Ce soir, on dort à l’auberge.', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G7b' }
@@ -274,8 +276,8 @@ export const ADRESSES_DES_LETTRES: Record<string, string> = {
  */
 export interface Relance { lieux?: string[]; si: Condition; apres: number; dit: { qui: string; texte: string; cle: string; emotion?: Emotion }; survol?: boolean }
 export const RELANCES_PROLOGUE: Relance[] = [
-  // Comment remettre une lettre : là où l'on peut en remettre une (à la poste et sur la place, le but est d'abord d'aller).
-  { lieux: ['village.rue-de-mirabou', 'village.boulangerie', 'port.bout-du-quai'], si: { un: LETTRES_DU_PROLOGUE.map((l) => ({ possede: l })) }, apres: 0, dit: SACOCHE },
+  // Comment remettre une lettre : là où l'on peut en remettre une à quelqu'un (dans la rue, c'est DEVANT_LA_BOITE).
+  { lieux: ['village.boulangerie', 'port.bout-du-quai'], si: { un: LETTRES_DU_PROLOGUE.map((l) => ({ possede: l })) }, apres: 0, dit: SACOCHE },
   // L'enfant cherche longtemps la lettre du port sur le quai : Margot passe au-dessus et lance une devinette.
   { lieux: ['port.quai'], si: { tous: [{ evenement: 'sacoche.recue' }, { non: { joue: 'lettre-des-caisses' } }] }, apres: 45, survol: true, dit: { qui: 'margot', texte: 'Elle est cachée entre deux choses en bois, bien rangées !', emotion: { nom: 'malice', force: 1, nuance: 'passe en volant, donne un indice' }, cle: 'V14b' } },
 ]

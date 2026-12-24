@@ -334,7 +334,7 @@ interface Cible { t: Touchable; formes: Object3D[]; boites: Mesh[]; justes: Box3
 
 /** Le doigt ou la souris : le dernier pointeur posé (la marge du doigt, `aCote`). */
 let dernierPointeur = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'
-const auDoigt = () => dernierPointeur !== 'mouse'
+export const auDoigt = () => dernierPointeur !== 'mouse'
 /** Le volume (m³) sous lequel une chose touchée tout juste passe avant un rond doré : une lettre, pas un tas de poutres. */
 const PETITE = 0.05
 if (typeof addEventListener === 'function') addEventListener('pointerdown', (e) => { dernierPointeur = (e as PointerEvent).pointerType }, true)
@@ -353,6 +353,8 @@ export class Navigation {
   /** Les ronds dorés des chemins ouverts (src/reperes.ts). */
   readonly reperes = new Reperes()
   private survolee: Cible | null = null
+  /** Ce qu'un bouton éclaire en ce moment (`eclairer`). */
+  eclairee: string | null = null
   private teinte = new MeshBasicMaterial({ color: '#FFD873', transparent: true, opacity: 0.22, blending: AdditiveBlending, depthWrite: false })
   private invisible = new MeshBasicMaterial({ visible: false })
 
@@ -475,6 +477,7 @@ export class Navigation {
       for (const m of c.mats) m.emissive.set('#000000')
       for (const x of [...c.zones, ...c.lueurs, ...c.bulles]) x.removeFromParent()
     }
+    this.eclairee = null
     this.reperes.retirer(garder)
     this.cibles = this.cibles.filter((c) => c.t.vers === garder)
     if (this.survolee && !this.cibles.includes(this.survolee)) this.survolee = null
@@ -601,6 +604,8 @@ export class Navigation {
    *  dise par quoi commencer (Jérémie, 23/12, le radeau : « on indique tout d'un coup »). */
   toutEclairer(s: number): void { this.tout = performance.now() + s * 1000 }
   private tout = 0
+  /** La chose dont un bouton écrit parle s'éclaire, franchement, tant qu'on survole le bouton (« Ondine conduit ») ; null : plus rien. */
+  eclairer(vers: string | null): void { this.eclairee = vers }
 
   /** Ce qui est survolé s'éclaire, légèrement et sans pulser (d'un chemin au sol, c'est le rond qui grossit) ; les ronds des chemins, eux, battent (`t` : l'horloge ;
    *  `camera` : celle de la page, sans elle pas de ronds). */
@@ -612,7 +617,7 @@ export class Navigation {
       const on = c === this.survolee
       // Un chemin a son rond : le sol ne s'éclaire pas en plus (Jérémie, 23/12 : « Bizarre les doubles cercles »).
       for (const l of c.lueurs) l.visible = on && !(estChemin(c.t) && l.geometry instanceof CylinderGeometry)
-      const k = Math.max(on ? 0.16 : 0, tout)
+      const k = Math.max(c.t.vers === this.eclairee ? 0.22 : on ? 0.16 : 0, tout)
       for (const m of c.mats) m.emissive.setRGB(k, k * 0.8, k * 0.2)
     }
   }
