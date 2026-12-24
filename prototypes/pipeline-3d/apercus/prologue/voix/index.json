@@ -17696,8 +17696,8 @@
   "texte": "Touche la corde pour tirer !",
   "fichier": "bcbf1ac9.mp3",
   "sim": 1.0,
-  "entendu": "touche la corde pour tirer.",
-  "duree": 1.23,
+  "entendu": "Touche la corde pour tirer.",
+  "duree": 1.27,
   "exag": 0.71,
   "cfg": 0.52,
   "emotion": {
