@@ -78,8 +78,15 @@ fs.mkdirSync(dossier, { recursive: true })
     await p.waitForTimeout(300)
     const e = await etat()
     if (!e.ouverts.includes(vers)) throw new Error(`« ${vers} » ne se touche pas (ouverts : ${e.ouverts})`)
-    const o = await p.evaluate((x) => window.pont.ou(x), vers)
+    let o = await p.evaluate((x) => window.pont.ou(x), vers)
     if (!o) throw new Error(`« ${vers} » n'est pas dans l'écran`)
+    // La caméra glisse encore quand on peut déjà toucher : on vise une fois l'image posée (à la souris, 1 cm de marge seulement).
+    for (let k = 0; k < 40; k++) {
+      const avant = o
+      await p.waitForTimeout(150)
+      o = (await p.evaluate((x) => window.pont.ou(x), vers)) ?? avant
+      if (Math.hypot(o.x - avant.x, o.y - avant.y) < 0.5) { if (k) console.log(`« ${vers} » : visé après ${k} image(s) de caméra`); break }
+    }
     if (!mobile) {
       await p.mouse.move(o.x, o.y)
       await p.waitForTimeout(80)
