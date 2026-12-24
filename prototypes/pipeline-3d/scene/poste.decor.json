@@ -5,7 +5,7 @@
   {"objet": "poste_bureau", "en": [-1.0, -1.04]},
   {"objet": "poste_corbeille", "en": [-0.48, -1.0], "id": "corbeille"},
   {"objet": "poste_sac", "en": [-1.32, 0.78], "lacet": 0.4, "id": "sac", "etats": ["jour", "matin"]},
-  {"objet": "poste_suspension", "en": [0.05, -0.15]},
+  {"objet": "poste_suspension", "en": [0.05, -0.15], "id": "suspension"},
   {"objet": "poste_globe", "en": [0.8, -1.12], "y": 1.45, "id": "globe"},
   {"objet": "poste_plante", "en": [1.45, -0.75], "id": "plante"},
   {"objet": "poste_bottes", "en": [1.68, -0.97], "lacet": -1.57, "id": "bottes"},
@@ -15,7 +15,9 @@
   {"id": "coucou", "objet": "poste_coucou", "en": [-0.45, -1.25], "y": 1.32},
   {"id": "coucou.oiseau", "objet": "poste_coucou_oiseau", "en": [0, 0], "sur": "coucou", "accroche": "oiseau", "etats": ["farce"], "echelle": 1.5},
   {"id": "boule", "objet": "poste_boule_papier", "en": [-0.4, -0.98], "y": 0.26},
-  {"id": "coccinelle", "objet": "poste_coccinelle", "en": [1.34, -0.867], "y": 0.6, "lacet": 2.4}
+  {"id": "coccinelle", "objet": "poste_coccinelle", "en": [1.34, -0.867], "y": 0.6, "lacet": 2.4},
+  {"id": "vieux_meuble", "objet": "qg_vieux_meuble", "en": [-1.42, 2.68], "lacet": 1.5708},
+  {"id": "planche", "objet": "poste_planche", "en": [-1.56, 2.655]}
  ],
  "farces": [
   {"id": "coucou", "anim": "trou", "bouge": "coucou.oiseau", "objets": ["coucou", "coucou.oiseau"], "son": "grince", "r": {"profond": 0.14}},
