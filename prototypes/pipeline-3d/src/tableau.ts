@@ -36,6 +36,8 @@ export interface FicheObjet {
   places?: Record<string, { en: [number, number]; lacet: number; main?: 'L' | 'R'; assise?: number; y?: number }>
   /** Les parties qu'on touche pour agir (porte d'une façade, bras d'un poteau) : boîtes dans le repère de l'objet. */
   zones?: Record<string, { centre: [number, number, number]; demi: [number, number, number] }>
+  /** Une chose qui se tourne à la main (src/tourner.ts) : son axe, à travers son origine, et la distance de la poignée. */
+  tourne?: { axe: V3; rayon: number }
   /** Où un objet est accroché sur celui-ci sans geste (lettre du filet, drapeau d'une boîte) : repère du meuble ; dessus (+y) vers normale, haut (-z) vers haut. */
   accroches?: { nom: string; centre: [number, number, number]; normale: [number, number, number]; haut: [number, number, number] }[]
 }
@@ -91,9 +93,11 @@ export interface DefTableau {
    *  qui sort `objet` de sa poche avec sa `main` et le montre (objet sans `sur` : c'est le geste qui le place). `tenir`
    *  (src/tenir.ts) : qui garde sa `main` sur la prise `paume` du meuble `objet` (la barre) pendant que chacun joue ses
    *  mouvements (`joue`), regarde et parle (`parle`). */
-  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser' | 'sortir-montrer' | 'tenir' | 'porter-poser'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string; fente?: string
+  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser' | 'sortir-montrer' | 'tenir' | 'porter-poser' | 'tourner' | 'brandir'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string; fente?: string
     /** porter-poser (src/porter.ts) : les points de passage (monde, x z) entre la prise et l'emplacement `fente` du meuble `dans`. */
     par?: [number, number][]
+    /** tourner (src/tourner.ts) : des tours entiers (une manivelle) ou des crans (une clé). */
+    tours?: number; crans?: number
     duree?: number; joue?: Record<string, { nom: string; de: number; a?: number }[]>; parle?: { qui: string; de: number; a: number; vers?: string }[] }
   /** Jeu laissé entre la peau et l'objet, pour que rien n'entre dans rien. */
   jeu: number
