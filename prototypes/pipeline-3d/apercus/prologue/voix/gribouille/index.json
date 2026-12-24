@@ -7098,5 +7098,19 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "a083a7bb": {
+  "qui": "gribouille",
+  "texte": "Je vais remettre les morceaux dans l’ordre !",
+  "fichier": "a083a7bb.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 1.99,
+  "exag": 0.63,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
