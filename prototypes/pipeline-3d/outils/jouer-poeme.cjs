@@ -22,7 +22,7 @@ const { choisir, adresse } = require('./heros.cjs')
     const debut = Date.now(), [width, height] = val('--taille', V.taille).split('x').map(Number)
     const p = await (await b.newContext({ viewport: { width, height } })).newPage()
     await choisir(p)
-    p.setDefaultTimeout(60000)
+    p.setDefaultTimeout(180000)   // deux pages à la fois sur une machine chargée
     const fautes = []; let n = 0
     p.on('pageerror', (e) => fautes.push(e.message))
     const capture = (nom) => p.screenshot({ path: `${captures}/${voie}-${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 82, type: 'jpeg' })
