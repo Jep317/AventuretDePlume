@@ -3558,6 +3558,29 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&mach
 - *L'écrit court* des passages : une seule consigne, positive (« pas la feuille » retiré) ; la version longue garde « mais laisse… ».
 - *À relire en jeu* : toutes les répliques et les trois écrits (PROPOSÉS, sans voix enregistrée).
 
+### L'aventure entière en une page privée claude.ai (24/12, « je reste bloqué sur le titre »)
+
+- **La cause** : githack lit tout chez GitHub, qui limite les demandes (réponses 429 vues sur l'ordinateur de Jérémie), et le lien en
+  fait 100 à 400 par tableau, plus de mille avec la lecture d'avance. jsDelivr ne remplace pas : il refuse un dépôt trop gros (403).
+- **Ce qui est généralisé** : `node outils/lien-claude.cjs` part du lien ★ construit (`apercus/prologue`, inchangé) et range ses 6 600
+  fichiers dans `dist-claude/` : une page par tableau et environ 125 paquets, 3 à 24 par tableau. `src/paquets.ts`, écrit en tête de chaque
+  page, les lit : `fetch`, les images et les imports y trouvent leurs fichiers, sans rien changer dans les tableaux. Il redemande un
+  paquet qui n'arrive pas, montre l'attente, et garde les paquets dans le navigateur (leur nom est l'empreinte de leur contenu).
+  Les fichiers que les mêmes pages lisent vont ensemble ; les voix se suivent dans l'ordre des textes. L'outil vérifie que tout y est.
+- **La page** : https://claude.ai/artifact/1asAz9abjU8mpDpMvXCBBy (slug 04ba76cf-6bdd-42f6-baee-56b764761c1c), toujours la même. `index.html` y est
+  jouer.html, `ile.html` le jeu.
+- **À chaque publication**, après `node outils/lien.cjs` : `node outils/lien-claude.cjs --vers /home/user/lien-claude --en-ligne
+  /mnt/project-files/plume/lien-claude/en-ligne.json`, puis un `publish_files` par envoi de `/home/user/envois-claude.json` (slug ci-dessus,
+  base_version de l'envoi d'avant ; `retirer` dans `remove` au DERNIER seulement, avec la table). Enfin copier
+  `/home/user/liste-claude.json` sur `en-ligne.json`. Voix seules changées : pas de `lien.cjs`, l'outil suffit.
+- **Ouvrir un tableau précis** : claude.ai ne transmet après `#` qu'un nom simple (lettres, chiffres, tirets). Le départ s'écrit donc
+  `#aller-<page.html#départ>`, tout autre signe y étant `-` et son code (`.` = `-2e`, `#` = `-23`, `&` = `-26`, `=` = `-3d`) ;
+  `src/paquets.ts` le relit et n'ouvre qu'une page du lien. Les boutons « Jouer » de la page de relecture (`enJeu`) et la carte ★ de la
+  page des liens s'en servent : plus aucun lien donné à Jérémie ne passe par githack. Une page absente de `lien.cjs` ne s'ouvre pas.
+- **Un dossier nouveau** à côté des pages (comme `sons/`) se range à l'étape 4 de l'outil, qui s'arrête en le nommant s'il manque.
+- **Pièges** : claude.ai refuse `.bin` et `.glb` (415), d'où des paquets en `.wasm`, qui ne sont que du binaire ; pas de micro ni de
+  service worker dans une telle page. Les robots marchent sur une copie du dossier où `index.html` = `ile.html`, avec un `lien.json` vide.
+
 ### Le lien ★ aux fichiers partagés : poids et vitesse (22/12, « la page du pont pèse 26 Mo »)
 
 - **Le constat** (banc `outils/chargement.cjs`) : chaque page du lien ★ portait en elle TOUT ce qu'elle montre (un seul
@@ -5658,4 +5681,16 @@ La poste (`poste-mystere.html`) est le centre : on en part et on y revient. La t
 - **Impasses trouvées en jouant la chaîne**, invisibles page par page : le trou caché par la vue du tableau, le tunnel à contresens au deuxième passage, la forêt sans le poème.
 - **Propre à la scène** : les vues du trou, de l'oreille et de la fenêtre.
 - **Ce qui a coûté le plus** : les états de passage. *Méthode* : le robot de la chaîne s'écrit AVANT de retoucher les pages, avec des parties de départ fabriquées par le moteur (`outils/reprise-parties.ts`), pour jouer chaque morceau à part.
-- **Pour la fête (RF)** : « Préparer la fête » ne se propose à la poste qu'une fois l'enquête finie, pas encore dès le lendemain du guet.
+- **Vers la fête** : voir « Toute l'histoire d'une seule traite ».
+
+## Toute l'histoire d'une seule traite (lot RF, 24/12) : bilan de la fin de l'histoire
+
+- **La fête s'ouvre dès le lendemain du guet**, à la poste (`feteOuverte`). Barnabé demande une seule fois « On y va quand même ? » s'il reste l'enquête ou l'horloge. « Pas encore » ramène à l'enquête, là où elle en était : `preparatifs.html#retour`, `vers: 'poste'`, et `enqueteQuittee` dans `src/jouer.ts`.
+- **L'horloge arrêtée reste réparable après l'enquête** : la poste la propose à côté de la fête. Avant, Barnabé en parlait devant le carnet et rien n'y menait plus.
+- **Robots** : `node outils/jouer-histoire.cjs <lien>` joue tout avec UNE partie, du bateau d'Ondine à « L'île est à toi ! ». `--depuis <chapitre>` reprend d'une partie rangée par le passage d'avant. `jouer-mystere.cjs --seulement tot,remise` : la fête trop tôt, et l'horloge après l'enquête.
+- **Généralisé** : un robot écrit pour une page seule joue aussi dans l'histoire. `jouer-histoire.cjs` lui prête le cadre du tableau en cours ; aucun robot n'est récrit. Un tableau nouveau s'ajoute par une ligne de `CHAPITRES`.
+- **Propre à la scène** : ce que la poste dit après « Pas encore ».
+- **Règle** : un moment qui rappelle une chose à faire doit laisser y aller. Chercher les répliques « il reste… » et vérifier la sortie.
+- **Une caméra qui suit** quelqu'un dans une galerie qui tourne passe à travers la roche si elle est en retard : la ramener devant la paroi APRÈS l'adoucissement (`devantLaParoi`, src/grottes-jeu.ts). Aucun robot ne le voit ; il faut regarder les images pendant la marche.
+- **Page de relecture** : deux cases ne portent jamais le même nom, `caseDe` les confondrait (« secret » était dans l'enquête et dans la fête).
+- **Ce qui a coûté le plus** : le temps des robots. Trois à la fois sur quatre cœurs ; au-delà, les attentes de 90 s échouent sans que le jeu soit en cause.

@@ -51,6 +51,7 @@ import TRI from '../scene/tri.json'
 import POSTE from '../scene/poste.decor.json'
 import QG from '../scene/qg.decor.json'
 import ENQUETE from '../scene/enquete.decor.json'
+import { annexes } from './annexes'
 import TEXTES from '../scene/poste-mystere.textes.json'
 import NOMS from '../scene/poste-enquete.textes.json'
 import './page.css'
@@ -708,10 +709,18 @@ const pepinAttend = () => (etat.joues['et-celui-la'] ?? 0) > 0 && !etat.faits['p
 const poemeAPorter = () => etat.faits['pepin.poeme'] !== 'aucun' && ['poeme-bleu', 'poeme-signe'].some((o) => etat.sacoche.includes(o))
 /** « Va l'écouter, dans la forêt des Murmures » : le joueur de flûte proposé, sans avoir trouvé son poème. */
 const fluteAEcouter = () => etat.faits['enquete.propose.flute'] === true && !sait('poeme-bleu') && !etat.faits['pepin.rencontre'] && !etat.faits['mystere.devine']
+/** La fête : dès le lendemain du guet, même si l'on ne sait pas encore qui écrit (Barnabé le demande une fois, là-bas). */
+const feteOuverte = () => etat.faits['guet.fait'] === true || enqueteFinie()
+/** « Pas encore », a dit l'enfant à Barnabé devant le carnet de la fête (jouer.ts le note en revenant). */
+const feteRemise = () => etat.faits['fete.etape'] === 'pas-encore'
+const journeeFinie = () => enqueteFinie() && !pepinAttend() && !poemeAPorter()
+const horlogeArretee = () => etat.faits['horloge.etat'] === 'arretee'
+const consigneDuRetour = () => (horlogeArretee() ? TEXTES.horlogeOuFete : TEXTES.feteQuandTuVeux)
+const journeeFetee = () => annexes.vu('fin:enquete')
 async function libre(n: number): Promise<Vers> {
   const secret = moment('c-est-un-secret')
   if (secret) { await jouer(n, secret); void margotSEnVa() }
-  if (enqueteFinie() && !pepinAttend() && !poemeAPorter()) return 'fete'
+  if (journeeFinie() && !(feteRemise() && journeeFetee())) return 'fete'
   let neuf = accorderLImage() || quiAttend().length > 0
   // Le matin du nom, on va droit aux portraits ; après, au trou ; sinon au tableau, s'il y a un papier à épingler.
   if (etat.faits['guet.fait'] && !etat.faits['mystere.devine']) await voir('suspects')
@@ -726,13 +735,13 @@ async function libre(n: number): Promise<Vers> {
       ...(moment('guetter-ce-soir') && !etat.faits['guet.fait'] ? [{ id: 'guetter', texte: 'Guetter ce soir' }] : []),
       ...((!devine && (!sait('rosalie-ecartee') || !sait('regle-des-gardiens'))) || poemeAPorter() ? [{ id: 'village', texte: TEXTES.boutons.village }] : []),
       ...(fluteAEcouter() ? [{ id: 'foret', texte: TEXTES.boutons.foret }] : []),
-      ...(enqueteFinie() ? [{ id: 'fete', texte: TEXTES.boutons.fete }] : []),
-      ...(moment('enquete-ou-horloge') ? [{ id: 'horloge', texte: 'Aller voir l’horloge' }] : []),
+      ...(feteOuverte() ? [{ id: 'fete', texte: TEXTES.boutons.fete }] : []),
+      ...(moment('enquete-ou-horloge') || (journeeFinie() && horlogeArretee()) ? [{ id: 'horloge', texte: 'Aller voir l’horloge' }] : []),
     ]
-    if (!guide) consigne(vue === 'tableau' && quiAttend().length ? TEXTES.papierAttend : but())
+    if (!guide) consigne(vue === 'tableau' && quiAttend().length ? TEXTES.papierAttend : journeeFinie() ? consigneDuRetour() : but())
     guide = false
-    const rappel = pepinAttend() ? TEXTES.parLeTrou : !devine && quiAttend().length ? TEXTES.papierAttend : but()
-    const x = await toucher(() => true, boutons, [vue === 'tableau' && !devine ? rappel : but(), rappel])
+    const rappel = journeeFinie() ? consigneDuRetour() : pepinAttend() ? TEXTES.parLeTrou : !devine && quiAttend().length ? TEXTES.papierAttend : but()
+    const x = await toucher(() => true, boutons, [journeeFinie() || (vue === 'tableau' && !devine) ? rappel : but(), rappel])
     encore(n)
     if (x === 'reculer') { await voir('large'); guide = true; continue }
     if (x === 'guetter') { await jouerMoment(n, 'guetter-ce-soir', ['guetter']); return 'guet' }
@@ -858,7 +867,7 @@ async function commencer(reprise: Awaited<ReturnType<typeof depart>> = null, dep
       if (!['trois-pistes', 'le-dire-a-barnabe'].includes(etat.enCours?.moment ?? '')) void fondu(0)
       await derouler(n)
       const vers = await libre(n)
-      if (vers === 'fete') { voix.couper(); await finDeJournee({ jour: 'enquete', etat, dire: (q, t) => voix.dire(q, t), vite: VITE > 1, muet: params.has('muet') }); encore(n) }
+      if (vers === 'fete' && journeeFinie() && !journeeFetee()) { voix.couper(); await finDeJournee({ jour: 'enquete', etat, dire: (q, t) => voix.dire(q, t), vite: VITE > 1, muet: params.has('muet') }); encore(n) }
       await fondu(1)
       if (ENCHAINE) {
         // Le premier pas du tableau d'après se fait ici : il commence au pied du trou, ou à l'entrée de la forêt.

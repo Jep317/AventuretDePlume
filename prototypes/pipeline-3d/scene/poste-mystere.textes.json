@@ -21,7 +21,9 @@
  "papierTenu": "Dans quelle case va ce papier ? Touche-la.",
  "prendreLaLettre": "Prenons aussi une lettre violette, pour comparer. Touche un autre papier.",
  "parLeTrou": "Touche le trou du plancher : je descends !",
- "partirAuVillage": "On sort chercher des indices !",
+ "horlogeOuFete": "On va réparer l’horloge, ou on prépare la fête ?",
+  "feteQuandTuVeux": "Quand tu veux, on prépare la fête !",
+  "partirAuVillage": "On sort chercher des indices !",
  "boutons": { "reculer": "◀ Reculer", "village": "Aller au village", "foret": "Aller dans la forêt", "fete": "Préparer la fête" },
  "cartons": {
   "visites": "Au village, Plume lit le carnet de Rosalie et l’album du Capitaine.",
