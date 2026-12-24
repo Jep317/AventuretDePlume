@@ -43,7 +43,7 @@ function phrases(h: string): [string, string][] {
   if (p.ile) l.push(['Oh, qu’elle est jolie !', p.ile])
   // Sans ailes à lui, il saute.
   if (!AILES.has(h)) l.push(['Je m’envole !', 'Je saute !'], ['trop lourde pour voler au-dessus de l’eau', 'trop lourde pour sauter par-dessus l’eau'])
-  if (h !== 'rubis') l.push(['plein les plumes', 'partout'])
+  if (h !== 'rubis') l.push(['plein les plumes', 'partout'], ['Mes plumes sentent le sel', 'Je sens bon le sel'])
   if (!f) l.push(
     ['tu es arrivée', 'tu es arrivé'], ['une vraie factrice', 'un vrai facteur'], ['Tiens, petite.', 'Tiens, petit.'], ['Merci, petite.', 'Merci, petit.'], ['Doucement, petite', 'Doucement, petit'], ['jamais allée', 'jamais allé'],
     ['passe la première', 'passe le premier'], ['Passe la première', 'Passe le premier'],
