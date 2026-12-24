@@ -14,8 +14,9 @@ import type { Objet } from './tableau'
 export type Matiere = 'papier' | 'bois' | 'pierre' | 'craie'
 export type Ecriture = 'imprimerie' | 'attachee' | 'gravee'
 /** `encre` et `haut` : la main de celui qui écrit (sa couleur ; la taille de ses lettres, en mètres, du haut d'un « l » au bas
- *  d'un « p »). Sans eux, l'encre de la matière et la plus grande écriture qui tient. */
-export interface Style { matiere: Matiere; ecriture: Ecriture; encre?: string; haut?: number }
+ *  d'un « p »). Sans eux, l'encre de la matière et la plus grande écriture qui tient. `surLaFeuille` : l'encre seule, sans le
+ *  fond crème, quand la feuille de l'objet a déjà sa couleur (la lettre violette). */
+export interface Style { matiere: Matiere; ecriture: Ecriture; encre?: string; haut?: number; surLaFeuille?: boolean }
 
 /** Les deux écritures du jeu (celles de l'écran d'essai) : la page les charge (FontFace) avant d'écrire. */
 export const POLICES: Record<Ecriture, string> = { imprimerie: 'Andika', attachee: 'Playwrite FR Trad', gravee: 'Andika' }
@@ -35,7 +36,7 @@ export function ecrire(renderer: WebGLRenderer, objet: Objet, nom: string, texte
   const e = objet.fiche.etiquettes?.find((x) => x.nom === nom)
   if (!e) throw new Error(`« ${objet.id} » n'a pas d'étiquette « ${nom} ».`)
   const t = teintes(s)
-  const m = plaque(renderer, texte, POLICES[s.ecriture], e.largeur, e.hauteur, s.encre ?? t.encre, t.fond, lignes, t.effet, famille, false, s.haut)
+  const m = plaque(renderer, texte, POLICES[s.ecriture], e.largeur, e.hauteur, s.encre ?? t.encre, s.surLaFeuille ? null : t.fond, lignes, t.effet, famille, false, s.haut)
   objet.racine.add(poser(m, e))
   return m
 }
