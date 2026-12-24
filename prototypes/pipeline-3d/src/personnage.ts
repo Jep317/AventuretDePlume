@@ -8,6 +8,7 @@
 //   - Le visage : paupières, regard, sourcils, mâchoire, retouches de forme, expressions.
 //   - Les pièces portées (vêtements en relief, accessoires) s'accrochent au squelette : `porter`.
 // Rien ici ne dépend d'un écran : le contrôle sans navigateur s'en sert aussi.
+import { lireNiveaux } from './peaux'
 import { AnimationClip, Bone, BufferAttribute, Group, Interpolant, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three'
 import { chargeur } from './chargeur'
 import { vaA } from './heros'
@@ -180,6 +181,7 @@ export class Piece {
 
   static async lire(glb: ArrayBuffer, fiche: FichePiece): Promise<Piece> {
     const gltf = await chargeur().parseAsync(glb, '')
+    await lireNiveaux(gltf)
     return new Piece(gltf.scene, fiche)
   }
 }
@@ -332,6 +334,7 @@ export class Personnage {
   /** Charge le modèle depuis ses octets (aucune image n'est dedans : la page pose la sienne). */
   static async lire(glb: ArrayBuffer, fiche: Fiche): Promise<Personnage> {
     const gltf = await chargeur().parseAsync(glb, '')
+    await lireNiveaux(gltf)
     return new Personnage(gltf.scene, gltf.animations, fiche)
   }
 
