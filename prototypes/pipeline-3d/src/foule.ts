@@ -6,7 +6,7 @@
 //     vite.config.ts ; même fiche, même squelette, mêmes mouvements), une tache d'ombre au sol au lieu d'une ombre
 //     portée, et pas de recherche d'obstacles. Il bouge à chaque image comme les autres : c'est le dessin qui
 //     coûte, bien plus que le calcul des poses.
-//   - Dans une VUE LARGE : personne en entier, et `figerOmbres` ; sur le téléphone de référence, quatre entiers et des
+//   - Dans une VUE LARGE : deux entiers au plus, et `figerOmbres` ; sur le téléphone de référence, quatre entiers et des
 //     ombres refaites à chaque image coûtent bien plus que vingt habitants légers.
 //   - Un modèle léger se regarde de loin : passé un tiers de la hauteur de l'image, sa bouche se déforme.
 // Rien de propre à la fête : la page dit qui est là, au premier rang ou non, et ce qu'ils regardent.

@@ -143,3 +143,14 @@ Sur le vrai téléphone (Redmi Note 11, 24/12, selon la règle à quatre entiers
 | 20 habitants | 17 | 14 | 29 ms |
 | 10 habitants | 18 | 16 | 23 ms |
 | le décor seul | 30 | 27 | 16 ms |
+
+Seconde mesure, les allègements ajoutés un par un (même téléphone, 24/12) :
+
+| ce qu'on montre | images par seconde | au pire | calcul |
+|---|---|---|---|
+| 20, dont quatre entiers | 17 | 14 | 30 ms |
+| 20, tous légers | 22 | 17 | 29 ms |
+| et ombres du décor figées | 22 | 20 | 27 ms |
+| et décor à moitié semé | 23 | 20 | 27 ms |
+| **pareil, dont deux entiers** | **23** | **21** | 26 ms |
+| **pareil, 29 tous légers** | **23** | **18** | 31 ms |
