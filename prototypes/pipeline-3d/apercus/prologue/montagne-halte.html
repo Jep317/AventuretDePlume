@@ -18,7 +18,7 @@
   <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
   <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`,(document.querySelector("#tout")??document.body).append(s),f=s.querySelector("#pause-ii"),g=s.querySelector("#pause-voile"),y=s.querySelector("#pause-reprise");for(const e of["pointerdown","pointerup","pointermove","mousedown","click"])s.addEventListener(e,t=>{t.stopPropagation(),e==="mousedown"&&t.preventDefault()});f.onclick=()=>{P=document.activeElement,L.figer(),f.classList.remove("vu"),g.hidden=!1,document.documentElement.classList.add("en-pause"),y.focus({preventScroll:!0})},y.onclick=()=>{g.hidden=!0,document.documentElement.classList.remove("en-pause"),P?.focus({preventScroll:!0}),L.repartir()}}const O=e=>e.getClientRects().length>0,W=()=>Array.from(document.querySelectorAll("#carte button, #barre")).some(O),L={get fige(){return r},figer(){z(),H(e=>e.figer())},repartir(){K(),H(e=>e.repartir())},montrer(){if(r||W())return;s||N(),f.classList.add("vu"),o.sansDelai(x);const e=()=>{f.matches(":hover")&&matchMedia("(hover: hover)").matches?x=o.delai(e,1e3):f.classList.remove("vu")};x=o.delai(e,2800)}};A.plumePause=L;let l=A;try{for(;l.parent!==l&&l.parent.plumePause;)l=l.parent}catch{}l.plumePause.fige&&z();const j=e=>{(e.type==="pointerdown"||e.pointerType==="mouse")&&l.plumePause.montrer()};addEventListener("pointerdown",j,!0);addEventListener("pointermove",j,!0);for(const e of["keydown","keyup"])addEventListener(e,t=>{r&&!s?.contains(t.target)&&!t.target.closest?.("#maison, #plein")&&(t.stopImmediatePropagation(),t.preventDefault())},!0);})();
 </script>
-    <script type="module" crossorigin src="./assets/montagne-halte-D2JajWHz.js"></script>
+    <script type="module" crossorigin src="./assets/montagne-halte-8b7jMQ78.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
     <link rel="modulepreload" crossorigin href="./assets/arbre_sapin-Cq2SPqqR.js">
     <link rel="modulepreload" crossorigin href="./assets/halte_quai-gw_PvJSh.js">
@@ -29,15 +29,15 @@
     <link rel="modulepreload" crossorigin href="./assets/tableau-ClPApND_.js">
     <link rel="modulepreload" crossorigin href="./assets/decor-GhQ-YbY6.js">
     <link rel="modulepreload" crossorigin href="./assets/etiquette-Dq2gM6Bb.js">
-    <link rel="modulepreload" crossorigin href="./assets/relief-CAKJ7xUa.js">
+    <link rel="modulepreload" crossorigin href="./assets/relief-Yex9k50w.js">
     <link rel="modulepreload" crossorigin href="./assets/details-3GgWF2XZ.js">
     <link rel="modulepreload" crossorigin href="./assets/grande-lanterne-D2y2hDnV.js">
     <link rel="modulepreload" crossorigin href="./assets/rondins-C-1zsWzn.js">
-    <link rel="modulepreload" crossorigin href="./assets/ruisseau-Da4F_JTg.js">
-    <link rel="modulepreload" crossorigin href="./assets/riviere-relief-D8HvESPA.js">
-    <link rel="modulepreload" crossorigin href="./assets/halte-relief-CavMVafI.js">
+    <link rel="modulepreload" crossorigin href="./assets/ruisseau-mK_Qqdz5.js">
+    <link rel="modulepreload" crossorigin href="./assets/riviere-relief-CdiWefLM.js">
+    <link rel="modulepreload" crossorigin href="./assets/halte-relief-NOy8B5dm.js">
     <link rel="modulepreload" crossorigin href="./assets/train-vif-DlENr_8r.js">
-    <link rel="modulepreload" crossorigin href="./assets/halte-monde-DCJ2llr3.js">
+    <link rel="modulepreload" crossorigin href="./assets/halte-monde-CbgT_VSF.js">
     <link rel="modulepreload" crossorigin href="./assets/halte_lanterne-u4jllXJz.js">
     <link rel="modulepreload" crossorigin href="./assets/halte_observatoire-C5j43quG.js">
     <link rel="modulepreload" crossorigin href="./assets/hutte_fougere-D5Pgsahk.js">
