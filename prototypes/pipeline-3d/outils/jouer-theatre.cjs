@@ -177,6 +177,8 @@ const FAUTE = 'zz'
 
   // (L'ardoise de l'auberge et la boîte à souhaits, sur la même place, se proposeraient : on les a déjà entendues.)
   await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.ardoise', 'propose.souhaits', 'propose.gazette'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
+  // Un autre petit jeu de la place peut encore se proposer (la sieste du chat, la table de Milo) : « Une autre fois ».
+  await p.addInitScript(() => setInterval(() => { const e = document.querySelector('[data-choix="annexe-non"]'); if (e?.getClientRects().length) e.click() }, 400))
   await p.goto('about:blank'); await p.goto(`${page}#${reste}`)
   await p.waitForFunction(() => window.tournee?.etat().pret, null, { timeout: 120000 })
   e = await pret()

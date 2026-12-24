@@ -32,6 +32,8 @@ const [width, height] = val('--taille', '640x360').split('x').map(Number), dossi
   const attendre = async (quoi, f, arg, max = 100) => {
     for (const t0 = Date.now(); Date.now() - t0 < max * 1000; await p.waitForTimeout(120)) {
       if (fautes.length) throw new Error(fautes.join('\n'))
+      // Un petit jeu se propose en chemin (l'écho de Mamie, les souris du pont) : « Une autre fois ».
+      for (const c of p.frames()) await c.evaluate(() => { const e = document.querySelector('[data-choix="annexe-non"]'); if (e?.getClientRects().length) e.click() }).catch(() => {})
       for (const c of p.frames()) { const r = await c.evaluate(f, arg).catch(() => null); if (r) return { c, r } }
     }
     if (dossier) await photo('bloque')
