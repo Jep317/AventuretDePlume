@@ -51,7 +51,7 @@ export function placer(T: Tableau, decor: Decor[]): Pose[] {
     o.racine.scale.setScalar(d.echelle ?? 1)
     if (d.sur) {
       // Accroché : enfant de l'objet qui le porte, au point et dans le sens déclarés par l'atelier.
-      const p = T.meubles.get(d.sur)
+      const p = T.meubles.get(d.sur) ?? T.objets.get(d.sur)      // un objet aussi : les aiguilles d'une montre qu'on tient
       const a = p?.fiche.accroches?.find((x) => x.nom === d.accroche)
       if (!p || !a) throw new Error(`« ${ident(d, i)} » : pas d'accroche « ${d.accroche} » sur « ${d.sur} »`)
       p.racine.add(o.racine)

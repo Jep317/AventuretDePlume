@@ -1,0 +1,12 @@
+{
+ "etat": "ACCEPTÉS par Jérémie le 24/12 (chapitre 2, l'horloge détraquée)",
+ "hector": {
+  "P1": "J'avance ma montre d'une heure.",
+  "P3": "J'avance toujours ma montre d'une heure, pour ne jamais être en retard.",
+  "P5": "J'avance toujours ma montre d'une heure, pour ne jamais être en retard. Hector, chef de gare."
+ },
+ "capitaine": "Arrêtée depuis la tempête.",
+ "roues": { "huit": "huit dents", "dix": "dix dents", "douze": "douze dents" },
+ "colis": ["Roue d'horloge", "Roue de vélo", "Roue de moulin"],
+ "notice": "Roue de douze dents. 1. Pose la roue. 2. Ferme la porte. 3. Tourne la manivelle."
+}
