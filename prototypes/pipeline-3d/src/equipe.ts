@@ -80,6 +80,8 @@ export class Equipe {
     const g = this.gens.get(nom)
     return g && this.ici.includes(nom) ? g.b.versMonde(g.b.position('head')) : null
   }
+  /** Le personnage lui-même, pour une page qui lui fait faire la tâche (Hector et le volet) ; null s'il n'est pas là. */
+  perso(nom: string): Personnage | null { return this.ici.includes(nom) ? this.gens.get(nom)!.b : null }
   get presents(): string[] { return [...this.ici] }
 
   /** Une image : chacun vit à sa place ; on écoute celui qui parle. */

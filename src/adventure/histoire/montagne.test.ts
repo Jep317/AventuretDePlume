@@ -37,7 +37,8 @@ function laNuit(e: Etat): Etat {
   e = attendreLeSoir(e)
   return geste(geste(faire(e, 'le-barometre', 'tempete'), 'envoyee'), 'ondine')
 }
-const veille = (e: Etat, poste: string) => faire(faire(e, 'partir-en-veille', poste), `veille.${poste}`, 'fait')
+// (personne n'est posé à la boulangerie : le volet est trop haut)
+const veille = (e: Etat, poste: string) => faire(faire(e, 'partir-en-veille', poste), `veille.${poste}`, poste === 'boulangerie' ? 'trop-haut' : 'fait')
 /** La nuit. Depuis le lot CR3 (22/12), Margot ne prévient que Gisèle ou le professeur : `haut` pose à la main les deux
  *  bilans protégés et leurs suites (comme une partie d'avant le 22/12, où des aides montaient) ; sinon personne n'est
  *  prévenu (abîmés). */

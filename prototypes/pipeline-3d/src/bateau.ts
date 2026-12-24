@@ -1,16 +1,20 @@
 // Le bateau des loutres, JOUABLE, branché sur le moteur (src/adventure/histoire/pont.ts, solution E ; lot JE de la rive
 // est, 21/12). Deux lieux du lot RP montés par littoral-monde.ts, un groupe chacun :
-//   E1 le ponton du port (port.ponton), le matin, marée BASSE : le bateau posé sur le sable, l'échelle découverte ;
-//      Ondine veut partir tout de suite, Perle : « Pas avant la marée haute ! » ;
-//   E2 le panneau des marées, lu de près (défi panneau-des-marees, P1/P3/P5), puis l'horloge à aiguilles : l'enfant
-//      tourne la grande aiguille (geste commun aiguilles.ts) et dit « Voilà l'heure ! » ; le MOTEUR juge l'heure
-//      (issueForValue) ; trop tôt : Perle montre l'eau trop basse, on reste au même geste ; 4 heures : le temps passe,
-//      la mer monte (la marée de eau.ts), le bateau se met à flot ;
-//   E3 qui conduit : Ondine ou Perle (les boutons des fiches, ou toucher l'une des deux) ; la conductrice monte à la
-//      barre (geste commun tenir), Plume à l'avant ; l'autre reste sur le ponton ;
-//   E4 la traversée : on touche le bateau (l'amarre), il quitte le port ; Ondine file vite et penche, Perle va doucement ;
-//   E5 la crique de la plage est : le bateau accoste au débarcadère (la courbe d'accostage du lot RP), Plume saute à
-//      terre ; la première fois, le sentier monte vers la lisière et la halte (moteur RM) : la page s'arrête là (la halte
+//   E1 le ponton du port (port.ponton), le matin, marée BASSE : le bateau posé sur le sable, l'échelle découverte. La
+//      scène commence d'elle-même : Ondine veut partir tout de suite, Perle dit pourquoi on ne peut pas (pas assez
+//      d'eau) et quoi faire : lire le panneau. L'enfant touche le panneau (une relance s'il ne fait rien) ;
+//   E2 le panneau des marées, lu de près (défi panneau-des-marees, P1/P3/P5), puis la PANCARTE « Prochain départ », un
+//      cadran en carton (Jérémie, 23/12 : « en quoi bouger les aiguilles change le temps ? ») : l'enfant y met l'heure du
+//      départ (geste commun aiguilles.ts), il ne change pas le temps ; le MOTEUR juge l'heure (issueForValue). Une autre
+//      heure : Perle montre l'eau trop basse et renvoie au panneau, on reste au même geste ; 4 heures : on s'assoit et on
+//      attend, le soleil avance, la mer monte (la marée de eau.ts), le bateau se met à flot ; la pancarte, elle, ne bouge pas ;
+//   E3 qui conduit : Ondine ou Perle (les boutons des fiches, ou toucher l'une des deux ; survoler un bouton éclaire la
+//      loutre, au téléphone elles s'éclairent l'une après l'autre) ; la conductrice monte à la barre (geste commun
+//      tenir), Plume à l'avant ; l'autre reste sur le ponton ;
+//   E4 la traversée : l'autre détache la corde et le bateau part tout seul (Jérémie, 23/12 : « pourquoi cliquer pour
+//      partir ? ») ; Ondine file vite et penche, Perle va doucement ;
+//   E5 la crique de la plage est : le bateau accoste au débarcadère (la courbe d'accostage du lot RP), Plume saute sur
+//      les planches et les suit jusqu'au sable, à pied sec ; la première fois, le sentier monte vers la lisière et la halte (moteur RM) : la page s'arrête là (la halte
 //      est la page du lot JR).
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne désigne la réponse (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu ; le cadran de l'horloge à peine).
@@ -34,7 +38,7 @@ import { Lecture, ecrire, vueDePres, type Style } from './lire'
 import { farcesOuvertes, pourLeRobot } from './farces'
 import { maree, monterPlage, monterPonton } from './littoral-monde'
 import { hauteurPlage } from './littoral-relief'
-import { Navigation, jalonner, lireLieu, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { Navigation, auDoigt, jalonner, lireLieu, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage } from './personnage'
 import { octets, rendu } from './rendu'
 import { Tenir } from './tenir'
@@ -45,6 +49,10 @@ import { Voix } from './voix'
 import LIEU_PONTON from '../scene/ponton.lieu.json'
 import LIEU_PLAGE from '../scene/plage.lieu.json'
 import { Passage } from './bateau-papier'
+import { AIDE_HEURE, COMMENT_REGLER, ON_ATTEND, PANCARTE, QUI_CONDUIT } from './bateau.textes'
+import { Corde, poteauDe } from './corde'
+import { EAU_HAUTE } from './littoral-relief'
+import { DELAIS, relancer } from './relance'
 import './page.css'
 import './tri.css'
 import './arrivee.css'
@@ -98,6 +106,7 @@ R.orbit.maxDistance = 30
 const soleil = R.monde.children.find((o) => (o as DirectionalLight).isDirectionalLight && o.castShadow) as DirectionalLight
 const PLACES_LOUTRES = { ondine: [1.9, 0.4, 2.6], perle: [3.05, 0.4, -2.6] } as const
 const ponton = await monterPonton(R, res, png, {
+  pancarte: true,
   personnages: Object.entries(PLACES_LOUTRES).map(([id, [x, z, l]]) => ({ id, modele: id, en: [x, z] as [number, number], lacet: l })),
 })
 const plage = await monterPlage(R, res, png)
@@ -156,7 +165,13 @@ function prendreLaBarre(id: string): void {
 const LIEUX: Record<Cle, { groupe: Group; decl: DeclLieu; sol(x: number, z: number): number; objet(nom: string): ObjetLieu | undefined }> = {
   // Le quai et le ponton sont à y = 0 (le dessus des planches) là où l'on marche.
   'port.ponton': { groupe: ponton.groupe, decl: lireLieu(LIEU_PONTON), sol: () => 0, objet: (nom) => objetDe(ponton.T, nom) },
-  'foret.plage-est': { groupe: plage.groupe, decl: lireLieu(LIEU_PLAGE), sol: hauteurPlage, objet: (nom) => objetDe(plage.T, nom) },
+  'foret.plage-est': { groupe: plage.groupe, decl: lireLieu(LIEU_PLAGE), sol: solPlage, objet: (nom) => objetDe(plage.T, nom) },
+}
+/** Le sol de la crique : les planches du débarcadère, puis le sable. */
+function solPlage(x: number, z: number): number {
+  const d = plage.T.meubles.get('debarcadere')!, p = d.racine.worldToLocal(new Vector3(x, 0, z)), a = d.fiche.appuis![0]
+  const dessus = Math.abs(p.x - a.centre![0]) < a.largeur / 2 + 0.05 && Math.abs(p.z - a.centre![1]) < a.profondeur / 2 + 0.05
+  return dessus ? d.position.y + a.hauteur : hauteurPlage(x, z)
 }
 function objetDe(T: Tableau, nom: string): ObjetLieu | undefined {
   if (nom.startsWith('perso:')) { const p = gens.get(nom.slice(6)); return p && { racine: p.b.racine } }
@@ -183,12 +198,20 @@ function mettreHeure(h: number): void {
 }
 mettreHeure(10.5)
 
-// ─── Le panneau des marées (texte des fiches) ; l'horloge à aiguilles ────────────────────────────────────
+// ─── Le panneau des marées (texte des fiches) ; la pancarte « Prochain départ » ────────────────────────────────────
 const IMPRIMERIE: Style = { matiere: 'papier', ecriture: 'imprimerie' }
 const textePanneau = () => (textToShow(H, etat, 'panneau-des-marees', VERSION) ?? textToShow(H, etat, 'panneau-des-marees', 'P1'))?.texte ?? ''
 ecrire(R.renderer, ponton.panneau, 'tableau', textePanneau(), IMPRIMERIE, 4)
 const A = ponton.aiguilles
-A.regler(10 * 60 + 30)
+ecrire(R.renderer, ponton.horloge, 'titre', PANCARTE.titre, IMPRIMERIE, 1)
+A.regler(0)          // les deux aiguilles en haut : rien n'est encore annoncé
+
+// ─── L'amarre : du bateau à la bitte ; celle qui reste au ponton la détache ───────────────────────────────
+const PIED_CORDE = new Vector3(3.62, 0.03, 0.42)
+let detachee = 0
+const amarre = new Corde(() => bateau.priseMonde('amarre').centre.clone().lerp(PIED_CORDE, detachee), poteauDe(PM('bitte')), { sol: 0, rouleau: [3.55, 0.2], eau: EAU_HAUTE, bord: 0.7 })
+amarre.noeud = { tours: 2, croise: 1, serre: 0.4 }
+ponton.groupe.add(amarre.mesh)
 
 // ─── La voix, les bulles ────────────────────────────────────────────────────────────────────────────────
 const voix = new Voix({
@@ -247,11 +270,15 @@ const pendant = (d: number, f: (u: number) => void) => new Promise<void>((tenir)
 // ─── Les vues ──────────────────────────────────────────────────────────────────────────────────────────
 const VUES: Record<string, number[]> = {
   // Le ponton (lot RP) : on arrive par le quai de bois, à gauche (`venue` le montre avec Plume qui en vient).
+  // On attend au bord du ponton : Plume assise, le bateau, la mer et la pancarte.
+  attente: [4.6, 2.0, 7.2, 0.9, -0.3, 0.2],
   large: [6.3, 2.7, 7.6, -0.1, -0.38, -0.1],
   venue: [4.6, 2.0, 6.8, -1.6, 0, 2.0],
   arrivee: [3.6, 1.9, 5.6, -0.4, 0.1, 0.4],
   // Plus de côté (contrôle des cadrages, 22/12) : de face, Ondine et Perle cachaient Plume venue près d'elles.
   loutres: [4.0, 1.6, 2.6, 2.0, 0.35, 0.5],
+  // Perle qui parle, et le bateau posé sur le sable à ses pieds.
+  eau: [5.6, 1.55, 5.0, 2.3, 0.0, 0.2],
   echelle: [4.3, 0.55, 3.1, 2.7, -0.75, 0.4],
   // Le bateau qui part, la marée haute (le large à droite).
   depart: [-0.6, 2.4, 6.2, 4.0, -0.2, 0.4],
@@ -263,7 +290,7 @@ const VUES: Record<string, number[]> = {
   'c-chemin': [-1.0, 1.3, 0.6, 1.7, 0.3, -5.6],
 }
 const voir = (v: string | number[], duree = 1.4) => cam.aller(typeof v === 'string' ? VUES[v] : v, duree / VITE, { brute: true })
-const vueHorloge = () => vueDePres(ponton.horloge, 'cadran', R.camera as PerspectiveCamera, 1.5)
+const vueHorloge = () => vueDePres(ponton.horloge, 'pancarte', R.camera as PerspectiveCamera, 1.25)
 
 // ─── Ce qui se touche ──────────────────────────────────────────────────────────────────────────────────
 const nav = new Navigation()
@@ -298,34 +325,44 @@ document.body.append(relire)
 
 // ─── E2 : tourner les aiguilles ; le moteur juge l'heure ────────────────────────────────────────────────
 let lacher: (() => void) | null = null
+/** L'heure de la pancarte quand le geste s'est ouvert : dès que l'enfant l'a changée (juste ou non), le bouton bat. */
+let heureDeDepart = ''
 let voila: (() => void) | null = null
 $('#voila').onclick = () => { const f = voila; voila = null; f?.() }
-const AIDE_HEURE = 'Regarde bien : la petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.'
 async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
-  for (;;) {
+  const regler = voix.consigne ?? COMMENT_REGLER          // « Règle la pancarte… » (les fiches), redite s'il ne fait rien
+  for (let essai = 1; ; essai++) {
     await voir(vueHorloge(), 1.4)
     lacher = A.saisir(canvas, R.camera as PerspectiveCamera, R.orbit)
+    heureDeDepart = A.valeur(true)
     $('#voila').hidden = false
     relire.hidden = false
     relire.onclick = () => { if (!aLu && voila) { const v = voila; voila = null; lacher?.(); $('#voila').hidden = true; void lirePanneau().then(() => { void voir(vueHorloge(), 1.0); lacher = A.saisir(canvas, R.camera as PerspectiveCamera, R.orbit); $('#voila').hidden = false; voila = v }) } }
-    await new Promise<void>((r) => (voila = r))
+    const regle = new Promise<void>((r) => (voila = r))
+    relancer(regle, [
+      { apres: DELAIS[0], dire: () => dire(COMMENT_REGLER.qui, COMMENT_REGLER.texte, true) },
+      { apres: DELAIS[1], dire: () => dire(regler.qui, regler.texte, true) },
+    ], () => !!voix.parle || !$('#lecture-pres').hidden)
+    await regle
+    voix.couper()
     lacher?.(); lacher = null
     $('#voila').hidden = true
     relire.hidden = true
     const valeur = A.valeur(true)
     const issue = issueForValue(H, w.pas, valeur)
-    noter(`l'horloge montre ${valeur} → le moteur répond « ${issue} »`)
+    noter(`la pancarte annonce ${valeur} → le moteur répond « ${issue} »`)
     etat = step(H, etat, ctx, issue)
     const o = w.pas.issues.find((x) => x.id === issue)!
     if (!o.aide) return
-    // Trop tôt (ou trop tard) : Perle montre l'eau trop basse ; on reste au même geste.
-    void voir('echelle', 1.6)
+    // Une autre heure : Perle montre l'eau trop basse et renvoie au panneau ; on reste au même geste.
+    void voir('eau', 1.6)
     tourner(B('perle'), new Vector3(2.7, -0.8, 1.2))
     void gens.get('perle')!.vie.jouer('montrerR')
     humeurs.set('perle', { content: 0.3 })
-    await attendre(2.4)
-    // L'aide de lecture de l'heure (lot CR7) : la méthode, jamais l'heure à mettre. PROPOSÉE, à relire en jeu.
-    await dire('perle', AIDE_HEURE, true)
+    await attendre(0.8)
+    if (o.dit) await dire(o.dit.qui, o.dit.texte, true, 'non')
+    // Il se trompe encore : comment se lit l'heure (la méthode, jamais l'heure à mettre).
+    if (essai > 1) await dire(AIDE_HEURE.qui, AIDE_HEURE.texte, true)
   }
 }
 
@@ -351,6 +388,18 @@ async function temps(m: Moment, montre: string): Promise<void> {
     await sautiller(plume, ch.map(([x, z]) => auSol(x, z)), 0.4)
   } else await attendre(1.2)
 }
+/** L'enfant touche le panneau que Perle lui dit de lire ; toucher une loutre, ou ne rien faire : la consigne est redite. */
+async function toucherLePanneau(): Promise<void> {
+  const redire = async () => { const c = voix.consigne; if (c) await dire(c.qui, c.texte, true) }
+  for (;;) {
+    const t = attendreToucher([{ vers: 'lire:panneau', objets: ['panneau'] }, { vers: 'parler:loutres', objets: ['perso:perle', 'perso:ondine'] }])
+    relancer(t, DELAIS.map((apres) => ({ apres, dire: redire })), () => !!voix.parle)
+    const vers = (await t).vers
+    voix.couper()
+    if (vers === 'lire:panneau') return
+    voix.libre(redire())
+  }
+}
 /** Plus que des paroles avant que le moteur attende l'enfant ? Elles se disent pendant qu'il a la main (src/la-main.ts). */
 const laMain = () => mainApres(H, etat, ctx)
 async function derouler(): Promise<void> {
@@ -360,9 +409,17 @@ async function derouler(): Promise<void> {
     // La halte (rive est) est la page du lot JR : on s'arrête à son seuil.
     if (w.moment.lieu === 'riviere.rive-est') return
     const p = w.pas
-    if (p.t === 'dit') { const d = dire(p.qui, p.texte, !!p.consigne, p.qui === 'perle' ? 'non' : undefined); if (laMain()) voix.libre(d); else await d }
+    if (p.t === 'dit') {
+      const refus = p.qui === 'perle' && !p.consigne
+      if (refus) { void voir('eau', 1.6); tourner(B('perle'), new Vector3(2.7, -0.8, 1.2)) }
+      else if (p.consigne) { void voir('arrivee', 1.6); tourner(B('perle'), plume.racine.position) }
+      const d = dire(p.qui, p.texte, !!p.consigne, refus ? 'non' : p.consigne ? 'montrerR' : undefined)
+      // « Lis le panneau » : l'enfant a déjà la main, comme avant un geste.
+      if (laMain() || waiting(H, step(H, etat, ctx), ctx)?.pas.t === 'defi') voix.libre(d)
+      else await d
+    }
     else if (p.t === 'temps') await temps(w.moment, p.montre)
-    else if (p.t === 'defi') await lirePanneau()
+    else if (p.t === 'defi') { await toucherLePanneau(); await lirePanneau() }
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
     etat = step(H, etat, ctx)
   }
@@ -378,6 +435,7 @@ const arriver = async (vers: string) => { etat = begin(H, etat, ctx, { type: 'al
 // ─── E1-E2 : le ponton à marée basse ; le panneau, l'horloge ; la mer monte ──────────────────────────────
 async function auPonton(): Promise<void> {
   ambiance('port.ponton')
+  mettreSoleil(0)
   // Plume arrive par le quai (le chemin de la déclaration du ponton, à l'envers).
   const ch = LIEUX['port.ponton'].decl.touchables.find((t) => t.vers === 'port.quai')!.chemin!
   plume.racine.position.copy(auSol(...ch[ch.length - 1]))
@@ -385,37 +443,53 @@ async function auPonton(): Promise<void> {
   cam.poser(VUES.venue, true)
   await fondu(0)
   void voir('arrivee', 3.2)
-  await sautiller(plume, [...ch].reverse().slice(1).map(([x, z]) => auSol(x, z)).concat([auSol(0.35, 0.25)]), 0.4)
+  await sautiller(plume, [...ch].reverse().slice(1).map(([x, z]) => auSol(x, z)).concat([auSol(0.4, 0.15), auSol(...DEVANT)]), 0.4)
   lacets.set(plume, 0.9)
   await arriver('port.ponton')
-  // Le moteur propose « au ponton » : on touche Ondine, Perle ou le panneau.
-  void voir('arrivee', 1.4)
-  await attendreToucher([{ vers: 'jouer:au-ponton', objets: ['perso:perle', 'perso:ondine', 'panneau'] }])
+  // La scène commence d'elle-même : les loutres disent ce qui se passe et quoi faire.
   tourner(plume, B('perle').racine.position)
   jouer('au-ponton')
   await derouler()
   const w = waiting(H, etat, ctx)!
-  if (w.pas.t !== 'geste') throw new Error('le ponton : on attendait l\'horloge')
-  // Plume va devant l'horloge.
-  await sautiller(plume, [auSol(0.2, 0.15)], 0.3)
+  if (w.pas.t !== 'geste') throw new Error('le ponton : on attendait la pancarte')
+  // Plume est à côté de la pancarte (devant, elle la cachait à l'image).
+  await sautiller(plume, [auSol(...DEVANT)], 0.3)
   tourner(plume, ponton.horloge.racine.position)
   await mettreLHeure({ moment: w.moment, pas: w.pas as Geste })
   noter(`(le temps passe) jour ${etat.jour}, ${etat.moment}`)
   await laMerMonte()
   await derouler()
 }
-/** Le temps passe jusqu'à la marée haute : les aiguilles tournent, la mer monte, le bateau se met à flot. */
+/** Le soleil, du matin (u = 0) à quatre heures (u = 1) : il tourne au-dessus du port et la lumière se dore un peu. */
+const MATIN = new Vector3(8, 8, 4), QUATRE_HEURES = new Vector3(-5, 10, 7), BLANC = soleil.color.clone(), DORE = BLANC.clone().lerp(new Color('#FFD9A0'), 0.45)
+function mettreSoleil(u: number): void {
+  soleil.position.lerpVectors(MATIN, QUATRE_HEURES, u)
+  soleil.color.lerpColors(BLANC, DORE, u)
+}
+/** On s'assoit au bord du ponton et on attend : le soleil avance, la mer monte, le bateau se met à flot. La pancarte ne
+ *  bouge pas : elle annonce le départ, elle ne fait pas passer le temps. */
 async function laMerMonte(): Promise<void> {
-  void voir('large', 2.0)
-  await attendre(0.6)
-  const de = heure
-  // Les aiguilles montrent l'heure qu'il est (10 h 30) puis tournent avec le temps jusqu'à 4 heures.
-  A.regler(10 * 60 + 30)
-  await pendant(7 / VITE, (u) => { mettreHeure(de + (16 - de) * lisse(u)); A.regler((10.5 + 5.5 * lisse(u)) * 60) })
+  void voir('attente', 2.0)
   humeurs.set('perle', { content: 0.8 })
+  tourner(B('perle'), plume.racine.position)
+  const dit = dire(ON_ATTEND.qui, ON_ATTEND.texte, false, 'oui')
+  await sautiller(plume, [auSol(...ASSISE)], 0.35)
+  lacets.set(plume, 0)
+  await attendre(0.3)
+  plume.asseoir({ hauteur: 0, dos: 0.08 })
+  await dit
+  tourner(B('perle'), new Vector3(3.4, 0, 6))
+  tourner(B('ondine'), new Vector3(2.2, 0, 6))
+  const de = heure
+  await pendant(9 / VITE, (u) => { const k = lisse(u); mettreHeure(de + (16 - de) * k); mettreSoleil(k) })
+  plume.asseoir(null)
   void gens.get('ondine')!.vie.jouer('joie')
   await attendre(1.0)
 }
+/** Où Plume attend : à droite de la pancarte, qui reste visible de près comme de loin. */
+const DEVANT: [number, number] = [1.2, -0.2]
+/** Où Plume s'assoit : au bord des planches, entre le panneau et la corde enroulée. */
+const ASSISE: [number, number] = [-0.1, 0.42]
 
 // ─── E3-E4 : qui conduit, larguer l'amarre, la traversée ─────────────────────────────────────────────────
 async function quiConduit(): Promise<string> {
@@ -430,14 +504,35 @@ async function quiConduit(): Promise<string> {
     b.textContent = o.bouton
     b.dataset.option = o.id
     b.onclick = () => touche?.({ vers: `choix:${o.id}` })
+    // La loutre du bouton survolé s'éclaire (Jérémie, 23/12).
+    b.onpointerenter = () => nav.eclairer(b.dataset.vers!)
+    b.onpointerleave = () => nav.eclairer(null)
+    b.dataset.vers = `choix:${o.id}`
     $('#choix').append(b)
   }
   const t = attendreToucher(w.pas.options.map((o) => ({ vers: `choix:${o.id}`, objets: [`perso:${o.id}`] })))
   $('#choix').hidden = false
+  voix.libre(dire(QUI_CONDUIT.qui, QUI_CONDUIT.texte, true))
+  relancer(t, DELAIS.map((apres) => ({ apres, dire: () => dire(QUI_CONDUIT.qui, QUI_CONDUIT.texte, true) })), () => !!voix.parle)
+  if (auDoigt()) void montrerQuiEstQui()
   const choisi = (await t).vers.slice(6)
+  voix.couper()
   etat = step(H, etat, ctx, choisi)
   noter(`qui conduit : ${choisi}`)
   return choisi
+}
+/** Au doigt, rien ne se survole : chaque bouton et sa loutre s'éclairent un instant, l'un après l'autre. */
+async function montrerQuiEstQui(): Promise<void> {
+  await attendre(1.2)
+  for (const b of Array.from($('#choix').querySelectorAll<HTMLButtonElement>('button'))) {
+    if ($('#choix').hidden) return
+    b.classList.add('montre')
+    nav.eclairer(b.dataset.vers!)
+    await attendre(1.1)
+    b.classList.remove('montre')
+    nav.eclairer(null)
+    await attendre(0.25)
+  }
 }
 async function embarquer(conductrice: string): Promise<void> {
   const autre = conductrice === 'ondine' ? 'perle' : 'ondine'
@@ -459,9 +554,17 @@ async function embarquer(conductrice: string): Promise<void> {
   humeurs.set(conductrice, { content: 1 })
   await attendre(0.6)
 }
-async function larguer(): Promise<void> {
+/** Tout le monde est à bord : celle qui reste au ponton détache la corde, et le bateau part tout seul. */
+async function larguer(conductrice: string): Promise<void> {
   void voir('depart', 1.4)
-  await attendreToucher([{ vers: 'jouer:larguer-l-amarre', objets: ['bateau'] }])
+  const g = gens.get(conductrice === 'ondine' ? 'perle' : 'ondine')!
+  await sautiller(g.b, conductrice === 'ondine' ? [auSol(3.6, 0.02)] : [auSol(2.5, -0.3), auSol(3.6, 0.02)], 0.35)
+  tourner(g.b, PM('bitte').racine.position)
+  await attendre(0.3)
+  void g.vie.jouer('pencher')
+  await pendant(1.8 / VITE, (u) => { amarre.noeud = { tours: 2 * (1 - lisse(Math.max(0, u * 1.6 - 0.6))), croise: Math.max(0, 1 - u * 3), serre: 0.4 * Math.max(0, 1 - u * 3) } })
+  await pendant(0.7 / VITE, (u) => (detachee = lisse(u)))
+  tourner(g.b, bateau.racine.position)
   jouer('larguer-l-amarre')
   const w = waiting(H, etat, ctx)!
   etat = step(H, etat, ctx, (w.pas as Geste).issues[0].id)
@@ -533,9 +636,6 @@ async function accostage(): Promise<void> {
   const conductrice = barre?.b
   if (conductrice) { const g = [...gens.values()].find((x) => x.b === conductrice)!; void g.vie.jouer('saluer') }
   await attendre(1.4)
-  // Du débarcadère, Plume descend sur la plage par les marches du bout (tout droit, elle traversait les planches).
-  const bas = (x: number, dy: number, z: number) => new Vector3(x, y - dy, z)
-  await sautiller(plume, [bas(-1.35, 0, -1.4), bas(-1.35, 0.335, -2.0), auSol(-1.25, -2.4), auSol(-0.6, -2.25)], 0.65)
 }
 let dansLaCrique = false
 
@@ -544,7 +644,7 @@ async function partie(): Promise<void> {
   await auPonton()
   const conductrice = await quiConduit()
   await embarquer(conductrice)
-  await larguer()
+  await larguer(conductrice)
   await finir()
 }
 async function finir(): Promise<void> {
@@ -593,6 +693,7 @@ const tete = (b: Personnage) => b.versMonde(b.position('head'))
 // Ce qu'on entend ici (src/ambiance-lieux.ts).
 const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => `${ici}${etat.moment === 'soir' ? '@soir' : ''}`, defi: () => !$('#lecture-pres').hidden || !$('#choix').hidden })
 function image(dt: number): void {
+  $('#voila').classList.toggle('bat', !!voila && A.valeur(true) !== heureDeDepart)
   son.image(dt)
   horloge += dt
   const prets = attentes.filter((a) => horloge >= a.fin)
@@ -605,7 +706,7 @@ function image(dt: number): void {
   taches = taches.filter((k) => k.t < k.d)
   for (const k of finies) k.tenir()
   // Le lieu (la mer, la marée, ce qui flotte) ; à la crique, le bateau suit la courbe d'accostage du lot RP.
-  if (ici === 'port.ponton') { ponton.image(horloge); auPort.image(dt); if (auLarge) enMer.image(dt) }
+  if (ici === 'port.ponton') { ponton.image(horloge); amarre.image(horloge); auPort.image(dt); if (auLarge) enMer.image(dt) }
   else {
     plage.image(horloge)
     if (dansLaCrique) { bateau.racine.position.copy(bateauCrique.racine.position); bateau.racine.rotation.set(bateauCrique.racine.rotation.x, bateauCrique.racine.rotation.y, bateauCrique.racine.rotation.z) }
@@ -654,6 +755,7 @@ declare global { interface Window { bateau: unknown } }
 window.bateau = {
   etat: () => ({
     papier: auLarge ? enMer.visible : auPort.visible,
+    assise: !!plume.assise, eclairee: nav.eclairee, detachee, dansLEau: ici === 'foret.plage-est' && !aBord.has(plume) ? Math.max(0, plage.niveau - plume.racine.position.y) : 0,
     ici, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), heure, niveau: ponton.niveau,
     bateauPose: ponton.bateauPose, horloge: A.valeur(true), voila: !$('#voila').hidden, choix: !$('#choix').hidden, lecture: !$('#lecture-pres').hidden,
     conductrice: etat.faits['bateau.conductrice'] ?? null, navette: !!etat.faits['bateau.navette'], aides: etat.enCours?.aides ?? 0,
