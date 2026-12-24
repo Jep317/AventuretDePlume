@@ -4,6 +4,8 @@ import { AVENTURE } from '../../../src/adventure/histoire'
 import { indexOf, newGame } from '../../../src/adventure/noyau/etat'
 import type { Etat } from '../../../src/adventure/noyau/types'
 import type { Stock } from './annexes'
+import { partieDeLHorloge } from './horloge-partie'
+import { partieDesPreparatifs } from './preparatifs-partie'
 import { ctx, filer, partieDeNuit, auDernierGeste, voieDeLaNuit } from './nuit-partie'
 import { ARRIVEES, arrivee, depart } from './rive-est-depart'
 import { assainir, CLE_SOUVENIRS, memoire, pourLaFete, Souvenirs, TRAVERSEES } from './souvenirs'
@@ -63,6 +65,18 @@ describe('le souvenir de la partie', () => {
     expect([e.faits.chevrette, e.faits['fete.invite.gisele'], e.faits.prologue, e.faits['fete.lumiere'], 'fait.disparu' in e.faits, e.faits['barrage.crans']]).toEqual(['clochette', true, 'fini', 'aucune', false, neuve.faits['barrage.crans']])
     expect(e.sait).toContain('indice.odeur-de-mure')
     expect(neuve.sait).not.toContain('indice.odeur-de-mure')
+  })
+
+  it('ce qui s’est dit le matin d’après la tempête ne se redit pas des jours plus tard, quelle qu’ait été la nuit', () => {
+    for (const bilan of ['protege', 'abime']) {
+      const s = new Souvenirs(memoire(), memoire()), nuit = Object.fromEntries(['port', 'remise', 'boulangerie', 'riviere', 'alpage', 'observatoire'].map((l) => [`tempete.bilan.${l}`, bilan]))
+      s.retenir(H, neuve, avec(neuve, { ...nuit, 'enquete.pose.porte-fermee': true, 'perle.a-conduit-plume': true }))
+      for (const e of [s.reposer(H, partieDeLHorloge(null, null)), partieDesPreparatifs((x) => s.reposer(H, x), ctx)]) {
+        const redits = H.moments.filter((m) => m.auto && (m.id.startsWith('matin.') || m.id === 'en-route-pour-la-haut') && !e.joues[m.id]).map((m) => m.id)
+        expect(redits, bilan).toEqual([])
+        expect(e.enCours?.moment ?? '').not.toMatch(/^matin\.|en-route-pour-la-haut/)
+      }
+    }
   })
 
   it('une voie jamais choisie devient « aucune » une fois la rivière passée', () => {

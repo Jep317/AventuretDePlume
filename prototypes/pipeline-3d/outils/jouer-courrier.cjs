@@ -97,8 +97,9 @@ const route = (de, a) => {
     return t.texte
   }
   const fermer = async () => { await f.click('#continuer', { force: true }); await pret() }
+  // (Remise au bout du doigt, sur une machine chargée, la main est déjà rendue quand on regarde : le journal le dit aussi.)
   // Quelqu'un, sous le doigt : la lettre est dans la main, la page dit ce que ce toucher devient.
-  const donnerA = async (l, qui) => { const e = await pret(); const v = e.ouverts.find((x) => x === `jouer:porter.${l}` && POUR[l] === qui) ?? e.ouverts.find((x) => x === `jouer:refuser.${l}.${qui}`); verif(v, `${qui} ne se touche pas (${e.ouverts})`); await toucher(v); await attendre((x) => !x.pret, 'le toucher compris', 8000) }
+  const donnerA = async (l, qui) => { const e = await pret(); const v = e.ouverts.find((x) => x === `jouer:porter.${l}` && POUR[l] === qui) ?? e.ouverts.find((x) => x === `jouer:refuser.${l}.${qui}`); verif(v, `${qui} ne se touche pas (${e.ouverts})`); await toucher(v); await attendre((x) => !x.pret || x.joues.length > e.joues.length || x.journal.length > e.journal.length, 'le toucher compris', 8000) }
 
   // Un petit mot : on le lit, on va où il dit, on touche d'abord une chose où il n'y a rien, puis la bonne.
   // Rend vrai si la partie s'arrête là (--demain : le mot reste dans la sacoche, et il y est encore au retour).

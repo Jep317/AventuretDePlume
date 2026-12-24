@@ -61,7 +61,7 @@ import { etagereObjet, type Etagere } from './trouves-objets'
 import { JEU as ARDOISE, menuDuJour } from './ardoise'
 import { aUnGout, JEU as GOUTER, panier } from './gouter'
 import { chargerObjets, Volants } from './objets-volants'
-import { plaque } from './etiquette'
+import { insecable, plaque } from './etiquette'
 import { ARelire } from './a-relire'
 import { ButDit } from './but-dit'
 import { DELAIS, relancer } from './relance'
@@ -1428,6 +1428,8 @@ function sacoche(): void {
 
 // ─── Le mot de Margot (et toute lecture) : l'enfant lit, puis touche le bouton vert ───────────────────────────
 let aLu: (() => void) | null = null
+/** Ce qui est écrit, tel quel : la voix le retrouve par son texte. */
+let texteLu = ''
 /** Les lettres du courrier déjà ouvertes. */
 const lues = new Set<string>()
 const texteDuCourrier = (l: string) => textToShow(H, etat, l, VERSION)?.texte ?? ''
@@ -1435,12 +1437,13 @@ function montrerLecture(defi: string, titre: string, enAttache = false): Promise
   $('#texte-lettre').className = enAttache ? 'attachee' : 'imprimerie'
   const texte = textToShow(H, etat, defi, VERSION)?.texte ?? ''
   $('#lecture small').textContent = titre
-  $('#texte-lettre').textContent = texte
+  $('#texte-lettre').textContent = insecable(texte)                      // le « ! » ne tombe pas seul à la ligne
+  texteLu = texte
   $('#lecture').hidden = false
   const signe = setTimeout(() => $('#lecture').classList.add('attend'), 10000 / VITE)
   return new Promise<void>((r) => (aLu = () => { clearTimeout(signe); r() }))
 }
-$('#lire-ensemble').onclick = () => { voix.couper(); void voix.dire('plume', $('#texte-lettre').textContent ?? '', { lireEnsemble: true }) }
+$('#lire-ensemble').onclick = () => { voix.couper(); void voix.dire('plume', texteLu, { lireEnsemble: true }) }
 $('#continuer').onclick = () => {
   voix.couper()
   $('#lecture').hidden = true
