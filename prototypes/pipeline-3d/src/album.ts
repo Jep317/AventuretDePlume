@@ -4,7 +4,7 @@
 //   - `gagnerTimbre` : la fin d'un jeu réussi (registre, puis le timbre en grand la première fois) ;
 //   - `ouvrirAlbum` : l'album, à la page voulue ;
 //   - `PRESENTATION` (annexes.textes.ts) : ce que dit Barnabé la première fois (une fois pour toutes : annexes.vu('album')).
-import { annexes, jeuDe, JEUX, PAGES, type JeuAnnexe } from './annexes'
+import { annexes, disponible, jeuDe, JEUX, PAGES, type JeuAnnexe } from './annexes'
 import { AUTRE_TIMBRE, TIMBRE_GAGNE } from './annexes.textes'
 import { bouton, element, ouvrirPanneau, type Dire } from './panneau'
 import { aLeSouvenir, dessinSouvenir, monPassage } from './passages'
@@ -45,7 +45,7 @@ export function ouvrirAlbum(o: { page?: string } = {}): Promise<void> {
     p.corps.append(lieu, page, pied)
     function place(j: JeuAnnexe): HTMLButtonElement {
       const a = gagnes.includes(j.id)
-      const b = bouton('', () => p.note(a ? j.titre : j.pret ? j.ou : 'Ce timbre arrivera bientôt.'), 'place-timbre')
+      const b = bouton('', () => p.note(a ? j.titre : disponible(j.id) ? j.ou : 'Ce timbre arrivera bientôt.'), 'place-timbre')
       b.dataset.timbre = j.id
       b.innerHTML = timbre(j.id, a)
       b.append(element('span', '', a ? j.titre : '?'))

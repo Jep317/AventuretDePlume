@@ -74,6 +74,8 @@ const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('reves', 'Le rêve de Lucien', 'Écrire un mot qui devient un rêve.', 'j-jardin'),
   J('facades', 'Les couleurs de Lili', 'Lire les consignes et repeindre les façades.', 'j-couleurs'),
   J('souhaits', 'La boîte à souhaits', 'Lire les souhaits et choisir ce que le village construit.', 'j-couleurs', 'tournee', '&apres-tempete'),
+  J('gazette', 'La gazette de Margot', 'Regarder l’image et choisir le titre du journal.', 'j-gazette'),
+  J('album-capitaine', 'L’album du Capitaine', 'Lire trois légendes et coller la bonne sous la photo.', 'j-album'),
   J('pelotes', 'Les pelotes de Gisèle', 'Lire la commande et remplir le panier.', 'j-poste', 'montagne'),
   J('panneaux', 'Les pancartes de Chevrette, à l’alpage', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('panneaux-observatoire', 'Les pancartes de Chevrette, à l’observatoire', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),

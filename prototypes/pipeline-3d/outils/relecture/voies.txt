@@ -48,6 +48,11 @@ rosalie|jouer-couleurs.cjs rosalie --pixel7
 souhaits|jouer-couleurs.cjs souhaits --pixel7
 kiosque|jouer-couleurs.cjs kiosque --pixel7
 table|jouer-couleurs.cjs table --pixel7
+gazetteVrai|jouer-gazette.cjs vrai --pixel7
+gazetteMargot|jouer-gazette.cjs margot --pixel7
+gazetteFaux|jouer-gazette.cjs faux --pixel7
+album|jouer-gazette.cjs album --pixel7
+albumSuite|jouer-gazette.cjs suite --pixel7
 horloge|jouer-passages.cjs horloge|rubis
 ravin|jouer-passages.cjs ravin|caramel
 cristaux|jouer-passages.cjs cristaux|paillette
