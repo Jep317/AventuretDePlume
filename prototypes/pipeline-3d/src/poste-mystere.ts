@@ -1,7 +1,7 @@
 // La poste de l'enquête, JOUABLE (lot JE1, chapitre « Qui écrit en violet ? », tableaux 1, 2, 3 et 7) : les trois questions du
 // matin, le vieux meuble, les écritures comparées, « Guetter ce soir », puis deviner. Le vrai moteur (src/adventure) dit ce qui
 // se passe et juge ; la page le montre et lui rend ce que l'enfant a touché. Les visites (tournee.html), la nuit de guet
-// (guet.html) et le tunnel sont d'autres pages : ici, enchaînée, elle finit par `signalerFin({ vers })` ; seule (l'essai),
+// (guet.html) et le tunnel sont d'autres pages : ici, enchaînée, elle finit par son signal de fin (`vers`) ; seule (l'essai),
 // un carton les raconte et le moteur les joue en coulisse.
 //   - TROIS VUES fixes : `large` (tout le mur), `tableau` (épingler), `suspects` (deviner) ; on y va en touchant, on en revient
 //     par un bouton écrit. Dans les deux vues proches, les mots à lire sont écrits par-dessus l'image, à 28 points.
@@ -15,7 +15,8 @@ import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Action, Condition, Etat, Pas } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { BUTS_MYSTERE, COMPARER, ECRITURE_DE_BERENICE, TABLEAU_MYSTERE } from '../../../src/adventure/histoire/mystere'
+import { ECRITURE_DE_BERENICE, ENCRE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
+import { BUTS_MYSTERE, COMPARER, TABLEAU_MYSTERE } from '../../../src/adventure/histoire/mystere'
 import { QUESTIONS, TABLEAU } from '../../../src/adventure/histoire/montagne'
 import { SonDesLieux } from './ambiance-lieux'
 import { boutonsVisibles, cacherBoutons, montrerBoutons, type Option } from './boutons'
@@ -78,8 +79,8 @@ type Carte = keyof typeof TEXTES.cartes
 /** Les papiers écrits par quelqu'un : leur défi, leur main (la taille des lettres, src/comparer.ts). Les autres indices sont
  *  des cartes où Plume note deux ou trois mots. */
 const ECRITS: Record<string, { objet: string; defi: string; style: Style }> = {
-  'encre-violette': { objet: 'lettre_violette', defi: 'lettre-violette-1', style: { matiere: 'papier', ecriture: ECRITURE_DE_BERENICE, haut: 0.016 } },
-  'porte-fermee': { objet: 'lettre_violette', defi: 'lettre-violette-2', style: { matiere: 'papier', ecriture: ECRITURE_DE_BERENICE, haut: 0.016 } },
+  'encre-violette': { objet: 'lettre_violette', defi: 'lettre-violette-1', style: { matiere: 'papier', ecriture: ECRITURE_DE_BERENICE, encre: ENCRE_DE_BERENICE, haut: 0.016 } },
+  'porte-fermee': { objet: 'lettre_violette', defi: 'lettre-violette-2', style: { matiere: 'papier', ecriture: ECRITURE_DE_BERENICE, encre: ENCRE_DE_BERENICE, haut: 0.016 } },
   'poeme-bleu': { objet: 'qg_poeme_bleu', defi: 'poeme-bleu', style: { matiere: 'papier', ecriture: 'imprimerie', haut: 0.0075 } },
   'lettres-attachees': { objet: 'qg_mot_attache', defi: 'mot-de-gisele', style: { matiere: 'papier', ecriture: 'attachee', haut: 0.02 } },
 }

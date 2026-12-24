@@ -19,3 +19,5 @@
 body:has(#cartes-indices:not([hidden])) #barre { display: none; }
 /* La barre d'essai, au téléphone : sans fond, l'image passe dessous. */
 @media (max-height: 480px) { #barre { right: auto; background: none; padding: 4px 8px; } #barre button { font-size: 12px; padding: 4px 8px; opacity: 0.8; } }
+/* À l'essai, la barre n'a plus de fond : les boutons du jeu descendent à côté d'elle, pour laisser voir la planche. */
+@media (max-height: 480px) { html:not(.enchaine) #choix-ecrit { bottom: 6px; left: auto; right: 84px; transform: none; } }
