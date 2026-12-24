@@ -3573,6 +3573,10 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&mach
   /mnt/project-files/plume/lien-claude/en-ligne.json`, puis un `publish_files` par envoi de `/home/user/envois-claude.json` (slug ci-dessus,
   base_version de l'envoi d'avant ; `retirer` dans `remove` au DERNIER seulement, avec la table). Enfin copier
   `/home/user/liste-claude.json` sur `en-ligne.json`. Voix seules changées : pas de `lien.cjs`, l'outil suffit.
+- **Ouvrir un tableau précis** : claude.ai ne transmet après `#` qu'un nom simple (lettres, chiffres, tirets). Le départ s'écrit donc
+  `#aller-<page.html#départ>`, tout autre signe y étant `-` et son code (`.` = `-2e`, `#` = `-23`, `&` = `-26`, `=` = `-3d`) ;
+  `src/paquets.ts` le relit et n'ouvre qu'une page du lien. Les boutons « Jouer » de la page de relecture (`enJeu`) et la carte ★ de la
+  page des liens s'en servent : plus aucun lien donné à Jérémie ne passe par githack. Une page absente de `lien.cjs` ne s'ouvre pas.
 - **Un dossier nouveau** à côté des pages (comme `sons/`) se range à l'étape 4 de l'outil, qui s'arrête en le nommant s'il manque.
 - **Pièges** : claude.ai refuse `.bin` et `.glb` (415), d'où des paquets en `.wasm`, qui ne sont que du binaire ; pas de micro ni de
   service worker dans une telle page. Les robots marchent sur une copie du dossier où `index.html` = `ile.html`, avec un `lien.json` vide.
