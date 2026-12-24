@@ -6909,5 +6909,19 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "bf6a1482": {
+  "qui": "gribouille",
+  "texte": "C’est trop loin pour moi. Il faudrait un grand saut de lapin !",
+  "fichier": "bf6a1482.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop loin pour moi, il faudrait un grand saut de lapin.",
+  "duree": 2.92,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

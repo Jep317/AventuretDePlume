@@ -6828,5 +6828,19 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "dddf9b36": {
+  "qui": "roussette",
+  "texte": "C’est trop loin pour moi. Il faudrait un grand saut de lapin !",
+  "fichier": "dddf9b36.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop loin pour moi. Il faudrait un grand saut de lapin.",
+  "duree": 3.17,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
