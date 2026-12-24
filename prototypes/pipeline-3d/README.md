@@ -4707,6 +4707,6 @@ Jérémie, au radeau : « Animation super lente ». Un tronc prenait 19 à 22 s,
   restent courtes et la tête touche le tronc un court instant. À reprendre à part, comme `porter-planche`.
 ## Marcher pendant que l'autre parle (24/12)
 Jérémie : « Le temps est long » entre Lola, à la lucarne, et Lili. Lili ne partait qu'après la dernière phrase, hors de l'image : 9 s de
-silence. Elle part maintenant quand Lola commence (`liliArrive`, `src/pont.ts`) : 0,9 s.
+silence. Dès que la caméra est à la lucarne, elle est en bas du passage et finit son chemin (`liliArrive`, `src/pont.ts`) : 0,9 s.
 - Un trajet que la caméra ne montre pas se fait pendant la réplique d'avant ; l'étape suivante attend seulement qu'il soit fini.
 - Si l'enfant coupe les répliques, la caméra va aussitôt à celui qui arrive : on le voit finir son chemin, jamais un plan vide.

@@ -465,11 +465,12 @@ function lolaALaLucarne(oui: boolean): void {
 const PRES_DES_POUTRES: [number, number] = [-8.1, 3.0]
 /** Lili quitte sa place au garde-corps et y revient par le milieu du passage : pas au travers de Léo et de Lola. */
 const DEVANT_LES_AUTRES = () => [new Vector3(PLACES.enfants[2][0], PASSE_Y, 0.72), new Vector3(-5.3, PASSE_Y, 0.72)]
-/** Lili descend du passage jusqu'à Plume. `liliArrive` : son trajet, commencé pendant que Lola parle à la lucarne. */
+/** Lili rejoint Plume, d'où qu'elle parte. `liliArrive` : son trajet, commencé pendant que Lola parle à la lucarne. */
+const AU_BAS_DU_PASSAGE: [number, number] = [-6.2, 1.1]
 let liliArrive: Promise<void> | null = null
-async function liliVersPlume(): Promise<void> {
+async function liliVersPlume(chemin: Vector3[]): Promise<void> {
   const lili = B('lili'), pl = plume.racine.position
-  await sautiller(lili, [...DEVANT_LES_AUTRES(), auSol(-6.2, 1.1), auSol(pl.x + 0.45, pl.z + 0.3)], 0.3)
+  await sautiller(lili, [...chemin, auSol(pl.x + 0.45, pl.z + 0.3)], 0.3)
   tourner(lili, pl)
 }
 const AU_BOUT_DU_CHEMIN: [number, number] = [-8.3, 0.95]
@@ -892,9 +893,9 @@ async function temps(m: Moment, montre: string): Promise<void> {
     await attendre(0.7)
   } else if (montre.startsWith('Lili vient tirer')) {
     // Lili tire Plume par l'aile, vers les grognons. Elle est partie pendant que Lola parlait (Jérémie, 24/12 : le silence
-    // était long entre les deux) ; si l'enfant a coupé les répliques, on la voit finir d'arriver.
+    // était long entre les deux) ; si l'enfant a coupé les répliques, on la voit finir ses derniers pas.
     void voir('lili', 1.2)
-    await (liliArrive ?? liliVersPlume())
+    await (liliArrive ?? liliVersPlume([...DEVANT_LES_AUTRES(), auSol(...AU_BAS_DU_PASSAGE)]))
     liliArrive = null
     tourner(plume, B('lili').racine.position)
     void gens.get('lili')!.vie.jouer('pencher')
@@ -1056,8 +1057,10 @@ async function temps(m: Moment, montre: string): Promise<void> {
     void voir('lucarne', 1.6)
     await attendre(1.0)
     lolaALaLucarne(true)
-    liliArrive = liliVersPlume()        // hors de l'image : la caméra est à la lucarne
     await attendre(1.6)
+    // La caméra est arrivée à la lucarne, on ne voit plus le passage : Lili en est déjà descendue, elle finit son chemin.
+    amener('lili', 'riviere.rive-ouest', auSol(...AU_BAS_DU_PASSAGE), -Math.PI / 2)
+    liliArrive = liliVersPlume([])
   } else if (montre.startsWith('sous le toit du moulin, Lola tient')) {
     void voir('g-table', 1.6)
     await sautiller(B('lola'), [auSol(...LOLA_G)], 0.25)
