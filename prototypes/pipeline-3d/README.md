@@ -1112,6 +1112,14 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
   (4) `dist-fete-sommet`, `dist-pont`… peuvent être des raccourcis vers `apercus/prologue` : `PAGE=… npx vite build` vide alors
   tout le lien. Regarder `ls -l dist-*` avant, et supprimer le raccourci.
 
+### Une page d'essai privée, quand githack ne s'ouvre pas (24/12)
+
+Le lien githack est resté sur son titre blanc chez Jérémie, au téléphone et à l'ordinateur, sur la version du jour comme sur celle d'avant ; servies d'ici,
+les deux s'ouvrent aussi vite. Cause exacte pas prouvée (githack n'est pas joignable d'ici) ; un tableau y demande de 100 à 400 fichiers.
+Deuxième fois après les visites de l'enquête, donc un outil : `node outils/lien-prive.cjs <page> '<ce qu'on met après #>' '<titre>' '<description>'`
+range le tableau dans 3 à 5 fichiers (`dist-prive/<page>/`, 6 à 19 Mo) à publier en Artifact privé avec publish_files. L'avancée du
+chargement se voit en bas de la page. Ni voix enregistrées ni vestiaire dedans ; un seul tableau, pas l'histoire enchaînée.
+
 ### Barnabé assis, la patte plâtrée (21/12, « il doit avoir un plâtre et être assis »)
 
 - **Commun, le geste s'asseoir** (`Personnage.asseoir`) : le bassin descend jusqu'à ce que le bas des volumes
