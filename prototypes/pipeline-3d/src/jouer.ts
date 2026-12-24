@@ -152,7 +152,7 @@ function suite(page: string, s: Record<string, string> | undefined, etat?: unkno
     else if (t !== LA_FETE && estPoint(passe)) pointDeSuite = passe
     return t
   }
-  if (nom === 'horloge.html' && enqueteQuittee) {
+  if (nom === 'horloge.html') {              // sans partie quittée, la poste se rouvre d'après les souvenirs
     pointDeSuite = enqueteQuittee
     enqueteQuittee = null
     return VERS_ENQUETE.poste
