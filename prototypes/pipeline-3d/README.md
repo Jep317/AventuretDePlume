@@ -4937,3 +4937,28 @@ Dans la forêt des Murmures, une balançoire à contrepoids monte Plume jusqu'au
 - *Leçon, caméra* : `cam.figee` arrête aussi le suivi de Plume au téléphone (`suivre`), pas seulement le repos. Sans cela, sous 480 px de haut, l'œil avançait tout seul dans les fougères. Regarder TOUJOURS une nouvelle vue à moins de 480 px de haut et au-dessus : ce ne sont pas les mêmes images.
 - *Leçon, image* : ce qui doit se voir au croisement (Moka la tête en bas) commande la place du reste : la fourche est au tiers du trajet, pas au milieu, et la perche est derrière le panier.
 - Robot : `jouer-montagne.cjs --montee balancoire` (défaut) ou `sentier` ; un toucher pendant la montée doit la faire tourner.
+
+## La foule (24/12, essai de charge de la fête, lot FT)
+
+La fête réunit une vingtaine d'habitants dans un décor ouvert ; aucun tableau n'en montrait plus de onze à la fois. Banc :
+`FOULE_BRUTE=1 PAGES=foule npx vite build` puis `node outils/foule.cjs regle|tout-leger|legers|brute [20,29] [--image dossier]`
+(873 × 393, finesse 1 ; décor de l'observatoire). Chiffres : `POIDS.md`, « La foule ».
+
+- **La règle commune (`src/foule.ts`, `Foule`)** :
+  - quatre modèles entiers au plus à la fois (`PREMIERS`) : ceux qu'on voit de près ou qui parlent, avec leur ombre portée ;
+  - tous les autres en **modèle léger** : 8 000 triangles au lieu de 31 000 à 54 000 (13 400 pour Pépin, ses piquants ne se simplifient pas
+    plus), image 1024 × 512. Même fiche, même squelette, mêmes mouvements, même visage. La page le demande en lisant le même fichier
+    avec `?leger` au lieu de `?inline` dans son `import.meta.glob` ; il est fabriqué à la construction (`outils/alleger.ts`,
+    `legerDeFoule`), rien de plus à garder dans `modele/`, jamais de modèle en retard sur l'autre ;
+  - une tache d'ombre au sol au lieu d'une ombre portée, et pas de recherche d'obstacles (`obstacles`) ;
+  - un geste partagé (`ensemble('joie')`) part avec un petit retard propre à chacun : jamais tous d'un bloc.
+- **Ce que la mesure écarte** : figer les personnages lointains, ou les animer une image sur trois. Les poses de vingt-neuf
+  personnages coûtent 1,3 ms par image sur le banc ; tout le coût est dans le dessin. L'arrivée par groupes n'est donc pas une obligation
+  technique : elle reste un choix de mise en scène, et le premier recours si le téléphone peine.
+- **Limite du modèle léger** : passé un tiers de la hauteur de l'image, la bouche se déforme (Barnabé montre les dents, Pépin
+  aussi). Un gros plan demande le modèle entier. Dans une vue large où personne n'est de près, tout le monde peut être léger.
+- **Le décor compte autant que la foule** : celui de l'observatoire prend à lui seul la moitié du dessin (576 000 triangles vus,
+  289 000 de plus pour les ombres). Un décor qui reçoit la foule vise la moitié : ce qui est loin ne porte pas d'ombre, moins d'arbres au loin.
+- *Propre à l'essai* : `foule.html` et `src/foule-essai.ts` (les places, les quatre mesures au téléphone).
+- **Pas prouvé** : la cadence sur un vrai téléphone. Le banc n'a pas de carte graphique ; il dit seulement que vingt-neuf habitants
+  selon la règle coûtent un peu moins que le tableau du pont d'aujourd'hui. L'essai au téléphone donne les images par seconde.
