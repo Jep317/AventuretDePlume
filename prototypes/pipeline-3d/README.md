@@ -4525,6 +4525,7 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
   le poteau le disent juste au-dessus), ni, à la halte de la rive est, les mots des bras du poteau : c'est ce que l'enfant doit lire.
 - *La flèche suit le chemin là où est le rond* (`sensDuChemin`, navigation.ts), pas sa dernière étape : un sentier de montagne tourne, et
   dans la forêt la flèche de l'alpage montrait la gauche alors que le sentier part à droite.
+  Sur une porte, elle se dessine à son seuil et relevée : à hauteur d'œil, « tout droit » se voyait comme « à droite » (l'entrée des grottes).
 - *À la souris, un seul rond* (Jérémie, 23/12 : « Bizarre les doubles cercles ») : survoler un chemin fait grossir son rond (`survole`,
   reperes.ts), qui se montre même entre deux battements. Le sol ne s'éclaire plus : dans la rue, le fichier de lieu et le décor déclarent
   chacun leur bout de chemin, d'où deux flaques claires. Les deux se touchent toujours ; une porte ou un panneau s'éclaire encore.

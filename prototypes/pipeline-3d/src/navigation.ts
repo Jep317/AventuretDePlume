@@ -473,7 +473,9 @@ export class Navigation {
           const ici = this.groupe.worldToLocal(p.clone()), rondIci = t.rond ? new Vector3(...t.rond) : ici
           const sens = (ch && ch.length > 1 ? sensDuChemin(ch, rondIci) : null) ?? ici.sub(new Vector3(lieu.plume[0], 0, lieu.plume[1])).setY(0)
           const rond = t.rond && this.groupe.localToWorld(new Vector3(...t.rond))
-          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, sens.length() ? (rond ?? p).clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null, !!rond, t.auSol, t.nom ?? nomDuChemin(lieu.lieu, t.vers))
+          // Une porte : la flèche se dessine comme si elle était à son seuil (à hauteur d'œil, « tout droit » ne se voit pas).
+          const seuil = rond || c.plats[0] ? 0 : (new Box3().setFromObject(z).min.y - p.y)
+          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, sens.length() ? (rond ?? p).clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))).add(new Vector3(0, seuil, 0)) : null, !!rond, t.auSol, t.nom ?? nomDuChemin(lieu.lieu, t.vers))
         }
       }
     }
