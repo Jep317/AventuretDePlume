@@ -116,7 +116,11 @@ const PARCOURS = {
     await o.pret('horloge.html')
   } },
   nom: { entier: true, async jouer(o) {
-    if (await o.p.evaluate(() => window.prologue.etat().carte)) await o.reprendre()
+    // Au sortir de l'horloge, l'écran d'attente se lève parfois tout seul : on ne touche « Reprendre » que s'il reste là.
+    for (let i = 0; i < 240 && (await o.p.evaluate(() => window.prologue.etat().carte)); i++) {
+      if (await o.p.isVisible('#aller')) await o.p.click('#aller', { force: true, timeout: 2000 }).catch(() => {})
+      await o.p.waitForTimeout(500)
+    }
     let f = await o.poste((e) => e.main)
     if ((await o.mystere()).vue !== 'suspects') { await o.toucherPoste('suspect.berenice'); await o.poste((e) => e.main && e.vue === 'suspects') }
     await o.toucherPoste('suspect.berenice')

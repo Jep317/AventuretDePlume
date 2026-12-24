@@ -90,7 +90,7 @@ const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms))
     let rendre
     const bout = new Promise((ok) => (rendre = ok))
     const { contexte, pret } = preter(page, enVie)
-    playwright.chromium.launch = async () => ({ newContext: async () => contexte, newPage: async () => pret, contexts: () => [], close: async () => { rendre(process.exitCode ? 'le robot a échoué' : null); process.exitCode = 0 } })
+    playwright.chromium.launch = async () => ({ newContext: async () => contexte, newPage: async () => pret, contexts: () => [], close: async () => { const mal = process.exitCode ? 'le robot a échoué' : null; process.exitCode = 0; setTimeout(() => rendre(mal), 300) /* un robot rouge ferme souvent le navigateur AVANT de sortir en erreur */ } })
     process.argv = [process.argv[0], robot, ...(robot === 'jouer-rive-est.cjs' || robot === 'jouer-fete-sommet.cjs' || robot === 'jouer-montee.cjs' || robot === 'jouer-prologue.cjs' ? [] : [lien]), ...options, ...(robot === 'jouer-fete-sommet.cjs' ? ['--images'] : ['--captures']), path.join(captures, nom)]
     process.exit = (c) => { rendre(c ? 'le robot a échoué' : null); return JAMAIS }
     const rate = (e) => rendre(String(e?.stack ?? e))

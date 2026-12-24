@@ -34,7 +34,7 @@ const fs = require('fs')
     const photo = async (nom) => {
       if (!captures) return
       const c = await cadre()
-      for (let i = 0; i < 2; i++) { await c?.evaluate(() => { window.scene.avancer(0.01); window.scene.rendre() }); await p.waitForTimeout(60) }
+      for (let i = 0; i < 2; i++) { await c?.evaluate(() => { window.scene?.avancer(0.01); window.scene?.rendre() }); await p.waitForTimeout(60) }
       await p.screenshot({ path: path.join(captures, `${String(++n).padStart(2, '0')}-${nom}.jpg`), quality: 80, type: 'jpeg' })
     }
     const toucher = async ([x, y]) => { if (doigt) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y) }
