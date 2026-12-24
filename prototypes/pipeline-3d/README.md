@@ -5265,3 +5265,26 @@ brouillard). Lieu `montagne.sentier`, décor seul : `src/sentier-monde.ts` (`mon
   *Propre au lieu* : le rocher à chapeau, le portique, le panneau à trois planches. *Ce qui a coûté* : les cadrages.
 - *Mesures* : 4,7 Mo (2,3 gzip), 205 000 triangles au plus sans la troupe ; mots à 20 points de haut au moins à 915x412.
   *Reste* : un vrai téléphone, la charrette et la foule en vrai, le geste (JF2).
+
+## Le sommet joué et le secret de Mamie (24/12, lot JF3 de la fête)
+
+`PAGE=fete-sommet npx vite build` ; robot : `node outils/jouer-fete-sommet.cjs [--taille 915x412] [--images dossier] [--adresse "voie=B&devine"]`
+(20 s). Tableaux 5 et 6 : `src/fete-sommet.ts` (la page), `src/sommet-fete.ts` (ce qu'on accroche et ce qu'on sert), `src/sommet-partie.ts`
+(la partie d'essai : `#voie`, `#devine`, `#barnabe`, `#tarte`, `#pepin`, `#eclats` ; `#secret` commence au tableau 6).
+
+- **Pour JF4** : tout part de `laSuite()`. Le moteur est au premier pas de `le-ciel-s-assombrit`, Plume tient la lampe et la clochette
+  (`don`), le soir est là, les invités sont à leur place. Enlever l'arrêt `LA_SUITE`, puis `W.ciel.sansEtoiles` quand la première étoile
+  doit paraître (avant, le ciel reste vide exprès : personne ne doit la voir trop tôt).
+- **L'enchaînement** : la montée finit par `signalerFin({ vers: 'sommet' })`, et `jouer.ts` ouvre cette page. La reprise garde les
+  décorations et les plats (`plus.accroches`, `plus.servis`).
+- *Rendu commun* : le plateau d'objets à poser, au toucher ou en glissant (`src/plateau.ts` : jetons dessinés au chargement, ronds dorés
+  sur les places LIBRES, jamais pour désigner une réponse) ; `Foule(…, aPart)` (des modèles entiers animés ailleurs, dont elle ne tient
+  que l'ombre) ; `regard` et `apres` dans `lieu-pilote.ts` ; `Crepuscule.sansEtoiles`.
+- *Propre au lieu* : les places des invités et les cadrages, réglés à la main ; les lampions, faits dans le code (`fete_lampe` se lit de loin
+  comme un bol).
+- **Méthode** : un robot qui ARRÊTE la boucle d'images (`figer`, `avancer(dt)`, `rendre`) et ne dessine que ce qu'il regarde. Vingt-six
+  personnages joués d'un bout à l'autre en 20 s, sans carte graphique ; en temps réel, il fallait des minutes. À reprendre pour tout
+  tableau chargé. Un délai de jeu passe alors par `L.attendre`, jamais par `setTimeout`.
+- *Ce qui a coûté* : les plans rapprochés dans une foule. Un invité léger au premier plan dépasse vite le tiers de l'image : placer la
+  caméra ENTRE les invités et ceux qui parlent, pas derrière les invités.
+- *Reste* : la cadence sur un vrai téléphone (`#fps`), les voix des deux répliques de `fete-sommet.textes.ts` et celles de la fiche.

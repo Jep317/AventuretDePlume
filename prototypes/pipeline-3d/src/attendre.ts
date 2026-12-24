@@ -35,6 +35,8 @@ export class Crepuscule {
   u = 0
   /** Les étoiles, et les constellations trouvées avec Anatole : pâles au soir, vives la nuit. */
   readonly etoiles: CielEtoile
+  /** Le ciel encore vide (la fête : personne ne voit d'étoile avant la première). */
+  sansEtoiles = false
   private vise = 0
   private vitesse = 1 / 3
   private fins: (() => void)[] = []
@@ -80,7 +82,7 @@ export class Crepuscule {
   }
 
   image(dt: number): void {
-    this.etoiles.image(dt, (this.u <= 1 ? 0.6 * Math.max(0, this.u * 2 - 1) : 0.6 + 0.4 * (this.u - 1)) * (1 - this.brume))
+    this.etoiles.image(dt, (this.u <= 1 ? 0.6 * Math.max(0, this.u * 2 - 1) : 0.6 + 0.4 * (this.u - 1)) * (1 - this.brume) * (this.sansEtoiles ? 0 : 1))
     if (this.brume !== this.brumeVisee) {
       this.brume += Math.sign(this.brumeVisee - this.brume) * Math.min(Math.abs(this.brumeVisee - this.brume), dt * this.brumeVitesse)
       this.peindre()

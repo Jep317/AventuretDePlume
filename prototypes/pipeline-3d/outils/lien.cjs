@@ -16,7 +16,7 @@ const PAGES = [
   'jouer', 'arrivee', 'tri', 'tournee', 'pont', 'train', 'rive-est',
   'nuit', 'qg', 'ponton', 'boulangerie-nuit', 'tempete-barrage', 'enquete',
   'montagne', 'montagne-halte', 'montagne-foret', 'montagne-alpage', 'montagne-observatoire', 'montagne-luge',
-  'grottes-jeu', 'bateau',
+  'grottes-jeu', 'bateau', 'fete-sommet',
   'vestiaire',
 ]
 const args = process.argv.slice(2)

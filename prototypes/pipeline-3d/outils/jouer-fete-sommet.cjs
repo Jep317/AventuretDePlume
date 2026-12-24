@@ -15,15 +15,15 @@ const fs = require('fs')
   const p = await b.newPage({ viewport: { width: w, height: h } })
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
-  await p.goto('file://' + path.resolve(fichier) + `#muet&vite&${adresse}`)
+  await p.goto('file://' + path.resolve(fichier) + `#muet&${adresse}`)
   await p.waitForFunction(() => window.feteSommet, null, { timeout: 120000 })
   let rates = 0, n = 0
   const verifier = (c, quoi) => { if (!c) rates++; console.log(c ? 'OK ' : 'RATÉ', quoi) }
   const etat = () => p.evaluate(() => window.feteSommet.etat())
-  /** Fait passer `s` secondes de jeu (la boucle est arrêtée : rien n'est dessiné). */
-  const passer = async (s) => { for (let k = 0; k < s * 4; k++) { await p.evaluate(() => { for (let k = 0; k < 5; k++) window.feteSommet.avancer(0.05) }); await p.waitForTimeout(5) } }
+  /** Fait passer `s` secondes de jeu (la boucle est arrêtée : rien n'est dessiné, sauf à chaque réplique pour la page de relecture). */
+  const passer = async (s) => { for (let k = 0; k < s * 4; k++) { await p.evaluate(async (relecture) => { for (let k = 0; k < 5; k++) { window.feteSommet.avancer(0.05); await 0 } if (relecture) { const d = document.querySelector('#bulle').hidden ? '' : document.querySelector('#dit').textContent; if (d !== window.dernierDit) { window.dernierDit = d; window.feteSommet.rendre() } } }, !!process.env.RELECTURE); await p.evaluate(() => new Promise((ok) => setTimeout(ok, 0))) } }
   const image = async (nom) => { if (!images) return; await p.evaluate(() => window.feteSommet.rendre()); await p.screenshot({ path: path.join(images, `${String(++n).padStart(2, '0')}-${nom}.jpg`), quality: 82 }) }
-  const attendre = async (f, quoi, arg, s = 90) => {
+  const attendre = async (f, quoi, arg, s = 120) => {
     for (let k = 0; k < s * 4; k++) { if (await p.evaluate(f, arg)) return; await passer(0.25) }
     console.log('RATÉ', 'attendu : ' + quoi, JSON.stringify((await etat()).journal.slice(-6)), (await etat()).erreurs.join())
     await image('bloque'); await b.close(); process.exit(1)
@@ -33,7 +33,7 @@ const fs = require('fs')
   await p.evaluate(() => document.querySelector('#aller').click())          // (le bouton respire : jamais « stable »)
   if (!secret) {
     await passer(0.9); await image('arrivee')
-    await attendre(() => window.feteSommet.etat().vue === 'ile', 'la vue de l’île'); await passer(1.5); await image('ile')
+    await passer(3); await image('leve'); await attendre(() => window.feteSommet.etat().vue === 'ile', 'la vue de l’île'); await passer(3); await image('ile'); await attendre(() => window.feteSommet.etat().vue === 'large', 'le retour'); await passer(3); await image('arrivent')
     await attendre(() => window.feteSommet.etat().vue === 'barnabe', 'Barnabé parle'); await passer(0.9); await image('barnabe')
     await attendre(() => window.feteSommet.etat().attente === 'plateau', 'le plateau de décorations'); await passer(1.5)
     let e = await etat()
@@ -83,7 +83,7 @@ const fs = require('fs')
   await p.mouse.click(...ou)
   await attendre(() => window.feteSommet.etat().lit, 'la règle lue de près'); await passer(0.5); await image('regle-lue')
   await p.evaluate(() => document.querySelector('#j-ai-lu').click())
-  await attendre(() => window.feteSommet.etat().don === 1, 'la lampe et la clochette dans les ailes'); await passer(0.15); await image('clochette')
+  await attendre(() => window.feteSommet.etat().don > 0.05, 'le passage'); await image('passage'); await attendre(() => window.feteSommet.etat().don === 1, 'la lampe et la clochette dans les ailes'); await passer(0.15); await image('clochette')
   await attendre(() => window.feteSommet.etat().vue === 'tous', 'tout le monde applaudit'); await passer(0.7); await image('tous')
   await attendre(() => window.feteSommet.etat().fin, 'la fin')
   e = await etat()

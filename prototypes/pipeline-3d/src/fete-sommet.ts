@@ -10,7 +10,7 @@
 // Dans l'adresse : src/sommet-partie.ts (#voie, #devine, #barnabe, #tarte, #pepin, #eclats), #muet, #vite (robot), #secret (commencer au
 // tableau 6), #fps (la cadence).
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
-import { Group, Vector3 } from 'three'
+import { Group, PointLight, Vector3 } from 'three'
 import { composerFete, type Groupe } from '../../../src/adventure/histoire/fete'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
@@ -111,10 +111,10 @@ const A_L_ESTRADE: [number, number] = [4.65, -0.55]
 /** L'ordre des groupes : ceux qui vont le plus loin d'abord ; la montagne ferme la marche, avec Chevrette et Gisèle. */
 const GROUPES: Groupe[] = ['port', 'riviere', 'village', 'foret', 'montagne']
 /** Là où l'on parle à tout le monde, au pied des marches ; là où l'on lit la règle. */
-const DEVANT_TOUS: [number, number] = [-0.05, 0.3], LIRE: Place = [2.05, -0.45, Math.PI + 0.62], REMISE: [number, number] = [1.25, 0.2]
+const DEVANT_TOUS: [number, number] = [-0.05, 0.3], LIRE: Place = [2.05, -0.45, Math.PI + 0.62], REMISE: [number, number] = [1.25, 0.2], ECOUTE: Place = [1.2, 0.6, -1.15]
 const VUES: Record<string, number[]> = {
   large: LIEU.vue, decor: [0.35, 3.3, 9.7, 0.05, 2.0, -3.0], arrivee: [1.8, 1.7, 1.9, -6, 0.3, -3], ile: [4.5, 5.5, -8.5, 14, -50, -80], table: [-1.7, 2.3, 5.4, -4.1, 0.5, 1.3],
-  barnabe: [-3.9, 2.0, 2.4, -6.1, 1.0, -0.9], mamie: [-0.5, 1.25, 3.3, 0.35, 0.72, 0.3], tous: [0.6, 2.6, 7.4, 0, 1.0, -0.6], regle: [2.9, 1.35, 2.3, 1.5, 0.75, -0.6],
+  barnabe: [-5.75, 1.6, 0.55, -6.5, 1.1, -0.95], mamie: [-0.75, 1.2, 3.2, 0.4, 0.7, 0.3], tous: [0.6, 2.6, 7.4, 0, 1.0, -0.6], regle: [1.3, 1.4, 2.75, 1.5, 0.72, -0.6],
 }
 
 // ─── Monter ────────────────────────────────────────────────────────────────────────────────────
@@ -227,6 +227,10 @@ const eclatDeLaRegle = lueur('#FFE2A0')
   R.monde.add(eclatDeLaRegle)
 }
 let brille = 0, brilleVoulu = 0
+/** Le soir, la lumière chaude de la fête sur les visages (une seule lampe, sans ombre). */
+const chaude = new PointLight('#FFC48A', 0, 11, 1.2)
+chaude.position.set(0.3, 2.3, 3.2)
+R.monde.add(chaude)
 const L = new LieuPilote({
   R, cam, plume, lieu: LIEU as unknown as DeclLieu, sol: W.sol, M: (id) => W.T.meubles.get(id), vues: VUES,
   choses: { 'regle-gravee': { objets: ['lanterne#regle'], place: LIRE, repere: true } },
@@ -248,9 +252,10 @@ const L = new LieuPilote({
     }
     if (aTous) for (const m of [mamieEntiere, mamieLegere]) m.regard = regardATous(m.b, t, new Vector3(0, 0.9, 6))
     foule.image(t, dt)
+    chaude.intensity = 9 * Math.min(1, W.ciel.u)
     brille = glisser(brille, brilleVoulu, dt / 0.8)
     eclatDeLaRegle.visible = brille > 0.01
-    eclatDeLaRegle.material.opacity = 0.75 * brille * (0.85 + 0.15 * Math.sin(t * 4))
+    eclatDeLaRegle.material.opacity = 0.45 * brille * (0.85 + 0.15 * Math.sin(t * 4))
     eclatDeLaRegle.scale.setScalar(1.9)
     plateau?.image()
   },
@@ -361,9 +366,9 @@ const TEMPS: [string, Scene][] = [
     void plan('large', 1.6)
     void W.ciel.vers(1, 5 / VITE)
     W.fenetres(0.35)
-    setTimeout(() => D.soir(1), 1500 / VITE)
+    void L.attendre(1.5).then(() => D.soir(1))
     void son.musique('musique-soir', 0.35)
-    L.poser([0.95, 1.15, -2.4])
+    L.poser(ECOUTE)
     await L.attendre(2.4)
     tousVers(au(DEVANT_TOUS))
     void plan('mamie', 3)
@@ -533,6 +538,7 @@ async function laSuite(): Promise<void> {
 
 // ─── Départ ─────────────────────────────────────────────────────────────────────────────────
 W.brouillard(1)
+W.ciel.sansEtoiles = true
 for (const m of gens) m.b.racine.visible = false
 void plan('arrivee', 0, true)
 $('.titre').textContent = TITRE
@@ -560,7 +566,7 @@ async function commencer(reprise: Point | null = null): Promise<void> {
     servis = mots(reprise!.plus.servis).filter(estPlat)
     noter('partie reprise au sommet')
     toutEstLa()
-    if (joue('le-secret-de-mamie')) { W.ciel.mettre(1); W.fenetres(0.35); D.soir(1); poserMamie(DEVANT_TOUS, 0.12); tousVers(au(DEVANT_TOUS)); L.poser([0.95, 1.15, -2.4]) }
+    if (joue('le-secret-de-mamie')) { W.ciel.mettre(1); W.fenetres(0.35); D.soir(1); poserMamie(DEVANT_TOUS, 0.12); tousVers(au(DEVANT_TOUS)); L.poser(ECOUTE) }
     $('#carte').hidden = true
     const c = joue('le-secret-de-mamie') ? 'FE38' : joue('dresser-la-table') ? 'FE31' : 'FE30'
     const p = H.moments.flatMap((m) => m.pas).find((x) => x.t === 'dit' && x.cle === c)
@@ -608,7 +614,7 @@ L.demarrer()
 declare global { interface Window { feteSommet: unknown } }
 window.feteSommet = {
   etat: () => ({
-    attente, moment: etat.moment, joues: { ...etat.joues }, faits: { ...etat.faits }, sacoche: [...etat.sacoche], attend: waiting(H, etat, ctx)?.moment.id ?? null,
+    lieu: 'montagne.sommet', attente, moment: etat.moment, joues: { ...etat.joues }, faits: { ...etat.faits }, sacoche: [...etat.sacoche], attend: waiting(H, etat, ctx)?.moment.id ?? null,
     vue: vueDuMoment, vues, accroches, servis, jetons: Array.from(document.querySelectorAll<HTMLElement>('#plateau .jeton'), (b) => b.dataset.jeton), pret: !!document.querySelector('#plateau .pret'),
     ici: gens.filter((m) => m.b.racine.visible).length, marchent: marcheurs.length, entiers: [plume, barnabe.b, mamieEntiere.b].filter((b) => b.racine.visible).length,
     brume: W.ciel.brume, soir: W.ciel.u, don: don.visible ? passage.u : null, ouvert: L.ouverts, lit: L.enTrainDeLire, fin: !$('#fin').hidden, fete: F,
@@ -617,7 +623,7 @@ window.feteSommet = {
   ou: (id: string) => L.ou(id),
   // La boucle arrêtée, le robot avance le temps lui-même et ne dessine que ce qu'il regarde (la carte graphique lui manque).
   figer: () => R.renderer.setAnimationLoop(null),
-  avancer: (dt: number) => L.image(dt),
+  avancer(dt: number) { L.image(dt); voix.image(dt) },
   rendre: () => R.renderer.render(R.monde, R.camera),
   /** Une image fixe d'une autre vue. */
   camera(v: number[] | string) { cam.poser(typeof v === 'string' ? VUES[v] : v, true); R.renderer.render(R.monde, R.camera) },

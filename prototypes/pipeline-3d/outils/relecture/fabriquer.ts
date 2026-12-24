@@ -69,7 +69,7 @@ for (const h of HEROS) index[h] = existsSync(`${VOIX}/${h}/index.json`) ? JSON.p
 const voix: Record<string, O> = {}
 /** Les voix de Plume vont par tableau, celles des sept autres en trois parts : un paquet reste léger au téléphone. */
 function voixDe(qui: string, texte: string, emotion: O | undefined, c: string): string {
-  const ch = CASES.find((x) => x.id === c)!.chapitre, partie = /^(prologue|pont)$/.test(ch) ? 'debut' : /^(rive|nuit|lahaut)$/.test(ch) ? 'suite' : 'a-cote'
+  const ch = CASES.find((x) => x.id === c)!.chapitre, partie = /^(prologue|pont)$/.test(ch) ? 'debut' : /^(rive|nuit|lahaut|fete)$/.test(ch) ? 'suite' : 'a-cote'
   const id = cle(qui, texte)
   if (voix[id]) return id
   const v: O = { q: qui, t: texte }
@@ -277,7 +277,7 @@ for (const c of CASES) {
 for (const e of AVENTURE.elements) {
   const t = e.cases?.map((x) => x.etiquette).filter(Boolean).join(' · ')
   if (!t) continue
-  const c = CASES.find((x) => x.sons?.includes(e.lieu ?? '') && ['prologue', 'pont', 'rive', 'nuit', 'lahaut'].includes(x.chapitre) && (x.id !== 'enquete' || e.id.includes('enquete')) && (e.lieu !== 'village.poste' || x.id !== 'poste' || !/enquete|plan|nuit/.test(e.id)))
+  const c = CASES.find((x) => x.sons?.includes(e.lieu ?? '') && ['prologue', 'pont', 'rive', 'nuit', 'lahaut', 'fete'].includes(x.chapitre) && (x.id !== 'enquete' || e.id.includes('enquete')) && (e.lieu !== 'village.poste' || x.id !== 'poste' || !/enquete|plan|nuit/.test(e.id)))
   if (c) {
     const l = blocs.get(c.id)!, b = l.find((x) => x.titre === 'Écrit dans le décor') ?? (l.push({ titre: 'Écrit dans le décor', l: [] }), l.at(-1)!)
     b.l.push(doc(`decor.${e.id}`, lisible(e.id), e.ecriture ?? 'imprimerie', [['', t]]))
@@ -304,7 +304,7 @@ const noter = (t: string, id: string) => { const k = plat(t), l = parTexte.get(k
 for (const [id, v] of Object.entries(voix)) { noter(v.t, id); for (const h of HEROS) if (v.h?.[h]?.t) noter(v.h[h].t, id) }
 const parNom = new Map<string, string>([['plume', 'plume'], ...AVENTURE.personnages.map((p): [string, string] => [plat(p.nom), p.id]), ...CARACTERES.map((c): [string, string] => [plat((c as O).nom ?? c.id), c.id]), ...HEROS.map((h): [string, string] => [plat(MASCOTTES[h]), 'plume'])])
 const casesDuTexte = new Map<string, string[]>()
-for (const [c, l] of blocs) for (const b of l) if (b.moment || !/^(prologue|pont|rive|nuit|lahaut)$/.test(CASES.find((x) => x.id === c)!.chapitre)) for (const x of b.l) if (x.k === 'v') casesDuTexte.set(x.id, [...(casesDuTexte.get(x.id) ?? []), c])
+for (const [c, l] of blocs) for (const b of l) if (b.moment || !/^(prologue|pont|rive|nuit|lahaut|fete)$/.test(CASES.find((x) => x.id === c)!.chapitre)) for (const x of b.l) if (x.k === 'v') casesDuTexte.set(x.id, [...(casesDuTexte.get(x.id) ?? []), c])
 const PARTOUT = new Set(['chemins', 'toucher', 'attente'])
 const seJoue = (c: (typeof CASES)[number], r: Releve): boolean => !!c.vu?.some((v) => v.page.test(r.page) && (!v.lieu || v.lieu.test(r.lieu)) && (!v.voie || v.voie.test(r.voie)) && (!v.etape || v.etape.test(r.etape ?? '')))
 /** La case d'un relevé : d'après la page et le lieu, sauf si sa phrase n'est dite que dans une autre case de l'histoire. */

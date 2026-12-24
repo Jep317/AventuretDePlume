@@ -41,7 +41,9 @@ export function vignettes(R: Rendu, objets: Record<string, Object3D[]>, cote = 1
     scene.add(...copies)
     const s = new Box3().setFromObject(copies[0]).getBoundingSphere(new Sphere())
     for (const c of copies.slice(1)) s.union(new Box3().setFromObject(c).getBoundingSphere(new Sphere()))
-    const d = (s.radius * 0.92) / Math.sin((14 * Math.PI) / 180)
+    // Une chose toute en longueur (une guirlande) : on n'en montre que le milieu, sinon elle est toute petite.
+    const t = new Box3().setFromObject(copies[0]).getSize(new Vector3()), long = copies.length === 1 && t.x > 3 * t.y ? 0.5 : 0.92
+    const d = (s.radius * long) / Math.sin((14 * Math.PI) / 180)
     camera.position.copy(s.center).add(new Vector3(0.35, 0.45, 1).normalize().multiplyScalar(d))
     camera.lookAt(s.center)
     r.render(scene, camera)
