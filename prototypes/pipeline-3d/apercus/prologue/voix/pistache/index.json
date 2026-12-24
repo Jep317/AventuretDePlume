@@ -6860,5 +6860,96 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "a0834808": {
+  "qui": "pistache",
+  "texte": "C’est drôle ! Mais ce n’est pas la commande. Relis-la !",
+  "fichier": "a0834808.mp3",
+  "sim": 1.0,
+  "entendu": "C'est drôle, mais ce n'est pas la commande, relis-la !",
+  "duree": 2.24,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "a6f30377": {
+  "qui": "pistache",
+  "texte": "Ce qui va bien ne bouge plus.",
+  "fichier": "a6f30377.mp3",
+  "sim": 1.0,
+  "entendu": "Ce qui va bien ne bouge plus.",
+  "duree": 1.4,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "fe55f9d2": {
+  "qui": "pistache",
+  "texte": "Relis la première ligne. Que faut-il fabriquer ?",
+  "fichier": "fe55f9d2.mp3",
+  "sim": 1.0,
+  "entendu": "Relis la première ligne.  Que faut-il fabriquer ?",
+  "duree": 2.38,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "aa1b2d61": {
+  "qui": "pistache",
+  "texte": "Relis la deuxième ligne. Que doit-il faire ?",
+  "fichier": "aa1b2d61.mp3",
+  "sim": 1.0,
+  "entendu": "Relis la deuxième ligne.  Que doit-il faire ?",
+  "duree": 2.34,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "9436f7a7": {
+  "qui": "pistache",
+  "texte": "Relis la troisième ligne. Qu’est-ce qu’il lui faut en plus ?",
+  "fichier": "9436f7a7.mp3",
+  "sim": 1.0,
+  "entendu": "Relie la troisième ligne.  Qu'est-ce qu'il lui faut en plus ?",
+  "duree": 2.98,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "eb7b9d8c": {
+  "qui": "pistache",
+  "texte": "Je tourne un rouleau pour t’aider. À toi de finir !",
+  "fichier": "eb7b9d8c.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne un rouleau pour t'aider.  À toi de finir !",
+  "duree": 2.59,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "e0563fe3": {
+  "qui": "pistache",
+  "texte": "J’enlève des mots qui ne vont pas. Relis bien !",
+  "fichier": "e0563fe3.mp3",
+  "sim": 0.98,
+  "entendu": "J'enlève des mots qui ne vont pas. Rolie bien.",
+  "duree": 2.21,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "58896a5a": {
+  "qui": "pistache",
+  "texte": "Bravo, Pépin ! C’est la plus belle chanson de la forêt !",
+  "fichier": "58896a5a.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo au Pépin, c'est la plus belle chanson de la forêt.",
+  "duree": 2.54,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }

@@ -6926,5 +6926,96 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "65746043": {
+  "qui": "roussette",
+  "texte": "C’est drôle ! Mais ce n’est pas la commande. Relis-la !",
+  "fichier": "65746043.mp3",
+  "sim": 0.98,
+  "entendu": "C'est drôle, mais ce n'est pas la commande, Helila.",
+  "duree": 3.36,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "57c7c9e0": {
+  "qui": "roussette",
+  "texte": "Ce qui va bien ne bouge plus.",
+  "fichier": "57c7c9e0.mp3",
+  "sim": 1.0,
+  "entendu": "Ce qui va bien ne bouge plus.",
+  "duree": 1.84,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f39553ff": {
+  "qui": "roussette",
+  "texte": "Relis la première ligne. Que faut-il fabriquer ?",
+  "fichier": "f39553ff.mp3",
+  "sim": 1.0,
+  "entendu": "Relis la première ligne que faut-il fabriquer.",
+  "duree": 3.66,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "dd912868": {
+  "qui": "roussette",
+  "texte": "Relis la deuxième ligne. Que doit-il faire ?",
+  "fichier": "dd912868.mp3",
+  "sim": 0.98,
+  "entendu": "Roli, la deuxième ligne. Que doit-il faire ?",
+  "duree": 3.21,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b960f56e": {
+  "qui": "roussette",
+  "texte": "Relis la troisième ligne. Qu’est-ce qu’il lui faut en plus ?",
+  "fichier": "b960f56e.mp3",
+  "sim": 1.0,
+  "entendu": "Relis la troisième ligne. Qu'est-ce qu'il lui faut en plus ?",
+  "duree": 3.47,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "49f489f7": {
+  "qui": "roussette",
+  "texte": "Je tourne un rouleau pour t’aider. À toi de finir !",
+  "fichier": "49f489f7.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne un rouleau pour t'aider, à toi de finir.",
+  "duree": 2.89,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "959efc04": {
+  "qui": "roussette",
+  "texte": "J’enlève des mots qui ne vont pas. Relis bien !",
+  "fichier": "959efc04.mp3",
+  "sim": 1.0,
+  "entendu": "J'enlève des mots qui ne vont pas. Relis bien.",
+  "duree": 2.71,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "dad240d7": {
+  "qui": "roussette",
+  "texte": "Bravo, Pépin ! C’est la plus belle chanson de la forêt !",
+  "fichier": "dad240d7.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo Pépin, c'est la plus belle chanson de la forêt.",
+  "duree": 3.29,
+  "exag": 0.83,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }

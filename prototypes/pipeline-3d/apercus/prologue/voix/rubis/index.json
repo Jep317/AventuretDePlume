@@ -6898,5 +6898,96 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "0ea2a424": {
+  "qui": "rubis",
+  "texte": "C’est drôle ! Mais ce n’est pas la commande. Relis-la !",
+  "fichier": "0ea2a424.mp3",
+  "sim": 1.0,
+  "entendu": "C'est drôle, mais ce n'est pas la commande. Relis-la.",
+  "duree": 3.6,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "c74f1e2b": {
+  "qui": "rubis",
+  "texte": "Ce qui va bien ne bouge plus.",
+  "fichier": "c74f1e2b.mp3",
+  "sim": 1.0,
+  "entendu": "Ce qui va bien ne bouge plus.",
+  "duree": 1.53,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "aac9cace": {
+  "qui": "rubis",
+  "texte": "Relis la première ligne. Que faut-il fabriquer ?",
+  "fichier": "aac9cace.mp3",
+  "sim": 0.98,
+  "entendu": "Roli, la première ligne, que faut-il fabriquer ?",
+  "duree": 2.9,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "d4c7b4c5": {
+  "qui": "rubis",
+  "texte": "Relis la deuxième ligne. Que doit-il faire ?",
+  "fichier": "d4c7b4c5.mp3",
+  "sim": 1.0,
+  "entendu": "Relis la deuxième ligne.  Que doit-il faire ?",
+  "duree": 2.38,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "1d36b6eb": {
+  "qui": "rubis",
+  "texte": "Relis la troisième ligne. Qu’est-ce qu’il lui faut en plus ?",
+  "fichier": "1d36b6eb.mp3",
+  "sim": 1.0,
+  "entendu": "Relis la troisième ligne. Qu'est-ce qu'il lui faut en plus ?",
+  "duree": 2.88,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "065d21d8": {
+  "qui": "rubis",
+  "texte": "Je tourne un rouleau pour t’aider. À toi de finir !",
+  "fichier": "065d21d8.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne un rouleau pour t'aider.  À toi de finir.",
+  "duree": 2.54,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "1c11a017": {
+  "qui": "rubis",
+  "texte": "J’enlève des mots qui ne vont pas. Relis bien !",
+  "fichier": "1c11a017.mp3",
+  "sim": 0.98,
+  "entendu": "J'enlève des mots qui ne vont pas. Rolie bien !",
+  "duree": 2.43,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "c184e566": {
+  "qui": "rubis",
+  "texte": "Bravo, Pépin ! C’est la plus belle chanson de la forêt !",
+  "fichier": "c184e566.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo Pépin, c'est la plus belle chanson de la forêt.",
+  "duree": 2.61,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }
