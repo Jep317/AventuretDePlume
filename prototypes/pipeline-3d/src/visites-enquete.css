@@ -2,3 +2,8 @@
 #lire-la-page { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(64px, env(safe-area-inset-bottom)); z-index: 6;
   font: 600 20px Andika, sans-serif; padding: 10px 16px; border-radius: 12px; border: 2px solid #7A5230; background: #FFF6E5; color: #3B2A1A; box-shadow: 0 3px 0 #7A5230; cursor: pointer; }
 #lire-la-page[hidden] { display: none; }
+/* La bulle ne couvre jamais ce qu'on lit : dans la marge de droite, au-dessus du bouton. */
+body.lit-une-page #bulle { position: fixed; left: auto; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); width: max(170px, calc(50vw - 42vh - 24px)); max-width: 320px; box-sizing: border-box; transform: none; }
+body.lit-une-page #lire-la-page { bottom: max(12px, env(safe-area-inset-bottom)); }
+/* La barre d'essai couvrait la dernière ligne. */
+body.lit-une-page #barre { visibility: hidden; }

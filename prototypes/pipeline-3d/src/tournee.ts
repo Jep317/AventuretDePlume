@@ -3635,6 +3635,11 @@ async function lEnquete(n: number): Promise<void> {
   await direArrivee(n)
   for (;;) {
     encore(n)
+    // La clochette des gardiens, lue dans l'album (jeu 17) : Plume s'en souviendra la nuit du guet. Un bonus, jamais nécessaire.
+    if (clochetteLue()) {
+      const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && x.moment === 'la-clochette-de-l-album')
+      if (a) { etat = play(H, etat, seance.ctx, a); noter('la clochette de l’album est retenue') }
+    }
     garderPartie()
     const toucheIci = attendreToucher(), but = params.has('calme') ? null : butIci()
     if (but) relancer(toucheIci, butDit.relances(() => suspendre(direBut(n, but)), [() => chemins(n, true)]), () => !!voix.parle)
@@ -3645,12 +3650,7 @@ async function lEnquete(n: number): Promise<void> {
     nav.cacher()
     noter(`touché : ${t.vers}`)
     if (t.vers.startsWith('lire:')) { await lireBoite(n, t.vers.slice(5)); continue }
-    if (t.vers.startsWith('annexe:')) {
-      await jouerAnnexe(n, t.vers.slice(7))
-      // La clochette des gardiens, lue dans l'album : Plume s'en souviendra la nuit du guet. Un bonus, jamais nécessaire.
-      if (clochetteLue()) etat = { ...etat, faits: { ...etat.faits, 'album.clochette-lue': true } }
-      continue
-    }
+    if (t.vers.startsWith('annexe:')) { await jouerAnnexe(n, t.vers.slice(7)); continue }
     if (t.vers.startsWith('jouer:')) { await visiter(n, t.vers.slice(6)); continue }
     const attendu = butIci()?.vers, de = etat.lieu
     await partir(n, t)
@@ -3675,7 +3675,6 @@ async function visiter(n: number, moment: string): Promise<void> {
   voix.couper()
   etat = begin(H, etat, seance.ctx, listActions(H, etat, seance.ctx).find((a) => a.type === 'jouer' && a.moment === moment)!)
   noter(`le moment « ${moment} » commence`)
-  if (moment === 'la-page-des-gardiens') { await allerVers(n, { vers: '', objets: ['perso:capitaine'] }, 0.9); encore(n); await versLeCapitaine(n) }
   const garde = <X>(p: Promise<X>): Promise<X> => p.then((x) => { encore(n); return x })
   visites.voirLeCapitaine = () => garde(versLeCapitaine(n))
   let dernier = false
@@ -4314,6 +4313,7 @@ function nuitPassee(ctx: Seance['ctx']): Etat {
 
 async function commencer(choix = false, reprise: Point | null = null): Promise<void> {
   const n = ++partie
+  void visites.abandonner()
   voix.couper()
   for (const a of attentes) a.tenir()
   attentes = []

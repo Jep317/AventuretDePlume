@@ -14,7 +14,7 @@ import type { Defi, Pas } from '../../../src/adventure/noyau/types'
 import type { AlbumDuCapitaine } from './album-du-capitaine'
 import { MARGE_PAGE } from './album-du-capitaine'
 import type { Camera, Vue } from './camera'
-import { Comparer, type Rectangle } from './comparer'
+import { bordsDePage, Comparer, type Rectangle } from './comparer'
 import { mainVers } from './deux-mains'
 import { ecritAComparer } from './feuille'
 import { ecrire, vueDePres, type Style } from './lire'
@@ -54,6 +54,8 @@ export interface Hote {
   plume: Personnage
 }
 
+/** Le carnet est couché : vu de biais, le bas de la page s'élargit ; il lui faut plus de marge qu'à l'album. */
+const MARGE_CARNET = 1.25
 const PETIT: Style = { matiere: 'papier', ecriture: 'attachee', haut: 0.0075 }
 const VIOLETTE: Style = { matiere: 'papier', ecriture: 'imprimerie', haut: 0.016 }
 const defi = (id: string): Defi => DEFIS_MYSTERE.find((d) => d.id === id)!
@@ -67,6 +69,8 @@ export function issueDuMot(d: Defi, mot: string): string | null {
 /** Où l'on se tient chez Rosalie : la table (scene/visites.decor.json), l'image qui les montre, Plume devant. */
 const VUE_ROSALIE: Vue = [2.0, 1.5, 3.2, 0.12, 0.72, 1.0]
 export const PLUME_ROSALIE: [number, number] = [-0.62, 1.95]
+/** Au bout du quai : à côté du banc, sans cacher l'album. */
+const PLUME_CAPITAINE: [number, number] = [-4.45, 0.3], BANC: [number, number] = [-5.65, -0.4]
 
 export class Visites {
   private carnet: Objet | null = null
@@ -81,6 +85,7 @@ export class Visites {
   /** La page qu'on lit, et qui attend un mot. */
   private lit: { page: Mesh; mot: ((m: MotEcrit) => void) | null } | null = null
   private compare = false
+  private proche: number | null = null
   private readonly ensemble: HTMLButtonElement
 
   constructor(private readonly cam: Camera) {
@@ -127,6 +132,7 @@ export class Visites {
   /** Joue le moment commencé, jusqu'au bout. */
   async jouer(h: Hote, album: AlbumDuCapitaine | null): Promise<void> {
     try {
+      if (h.attente()?.moment.id === 'la-page-des-gardiens') await Promise.all([this.voirLeCapitaine(h), h.venir(PLUME_CAPITAINE, BANC)])
       for (let w = h.attente(); w; w = h.attente()) {
         const p = w.pas, suite = w.moment.pas[w.rang + 1]
         if (p.t === 'dit') {
@@ -151,6 +157,8 @@ export class Visites {
   }
   private fermer(): void {
     this.lit = null
+    if (this.proche !== null) this.cam.R.orbit.minDistance = this.proche
+    this.proche = null
     this.ensemble.hidden = true
     this.pattesVisees = 0
     document.body.classList.remove('lit-une-page')
@@ -178,7 +186,9 @@ export class Visites {
     if (chezLui) album!.ecrire(texte)
     this.pattesVisees = 0
     document.body.classList.add('lit-une-page')
-    await h.cam.aller(vueDePres(o, 'texte', h.cam.R.camera as PerspectiveCamera, chezLui ? MARGE_PAGE : 1.04), 1.4, { brute: true })
+    this.proche ??= h.cam.R.orbit.minDistance
+    h.cam.R.orbit.minDistance = 0.1                  // un petit carnet : on s'en approche plus que d'une personne
+    await h.cam.aller(vueDePres(o, 'texte', h.cam.R.camera as PerspectiveCamera, chezLui ? MARGE_PAGE : MARGE_CARNET), 1.4, { brute: true })
     this.lit = { page: chezLui ? album!.page! : this.ecrit!, mot: null }
     this.ensemble.onclick = () => { signalerAgi(); h.lireEnsemble(texte) }
     this.ensemble.hidden = false
@@ -224,12 +234,12 @@ export class Visites {
   voirLeCapitaine: (h: Hote) => Promise<void> = async () => {}
 
   // ─── Comparer ───
-  /** Deux places sur la table, un peu relevées vers celui qui regarde. */
+  /** Deux places au-dessus de la table (et de la tarte), relevées vers celui qui regarde. */
   private places(): [Rectangle, Rectangle] {
     const t = this.table!.racine
     t.updateWorldMatrix(true, false)
     const dir = (v: Vector3) => v.transformDirection(t.matrixWorld)
-    const place = (x: number): Rectangle => ({ centre: new Vector3(x, 0.42, 0.03).applyMatrix4(t.matrixWorld), normale: dir(new Vector3(0, 0.8, 0.6)), haut: dir(new Vector3(0, 0.6, -0.8)), largeur: 0.34, hauteur: 0.283 })
+    const place = (x: number): Rectangle => ({ centre: new Vector3(x, 0.53, 0.05).applyMatrix4(t.matrixWorld), normale: dir(new Vector3(0, 0.8, 0.6)), haut: dir(new Vector3(0, 0.6, -0.8)), largeur: 0.34, hauteur: 0.283 })
     return [place(-0.125), place(0.125)]
   }
   private async poserLesDeux(h: Hote): Promise<void> {
@@ -237,9 +247,10 @@ export class Visites {
     void h.cam.aller(VUE_ROSALIE, 1.2)
     const t = this.table!.racine.position
     await h.venir(PLUME_ROSALIE, [t.x, t.z - 0.6])
-    this.C ??= new Comparer(this.cam, this.places())
+    this.C ??= new Comparer(this.cam, this.places(), bordsDePage, 0.8, 0)
     this.compare = true
-    await this.C.poser(ecritAComparer(R, this.carnet!, 'texte', texteDe(defi('carnet-de-rosalie'), v), PETIT))
+    if (this.part) this.part.visible = false          // rien de violet à côté des feuilles
+    await this.C.poser(ecritAComparer(R, this.carnet!, 'texte', texteDe(defi('carnet-de-rosalie'), v).replace(/([.!]) /g, '$1\n'), PETIT))
     // La lettre violette sort de la sacoche de Plume.
     const l = this.lettre!.racine
     l.position.copy(l.parent!.worldToLocal(h.plume.versMonde(h.plume.position('chest'))))
@@ -262,6 +273,7 @@ export class Visites {
     this.compare = false
     await this.C!.ranger(VUE_ROSALIE)
     this.lettre!.racine.visible = false
+    if (this.part) this.part.visible = true
   }
   /** La page recommence, ou l'on quitte le lieu : tout revient. */
   async abandonner(): Promise<void> { this.fermer(); if (this.compare) await this.ranger() }
@@ -284,12 +296,12 @@ export class Visites {
     const b = this.rosalie
     if (!b || this.pattes < 0.01) return
     const r = b.racine as Object3D, ici = (x: number, y: number, z: number) => r.localToWorld(new Vector3(x, y, z)), dir = (x: number, y: number, z: number) => new Vector3(x, y, z).transformDirection(r.matrixWorld)
-    for (const [c, s] of [['L', 1], ['R', -1]] as const) mainVers(b, c, ici(s * 0.2, 1.0, 0.26), dir(0, 0.1, 1), dir(s * 0.3, 1, 0), this.pattes)
+    for (const [c, s] of [['L', 1], ['R', -1]] as const) mainVers(b, c, ici(s * 0.2, 0.84, 0.27), dir(0, 0.1, 1), dir(s * 0.3, 1, 0), this.pattes)
   }
   /** Pour les robots : ce qu'on lit, où toucher chaque mot, la comparaison. */
   etat(canvas: HTMLCanvasElement) {
     const l = this.lit, r = canvas.getBoundingClientRect(), c = this.cam.R.camera
     const mots = l ? (l.page.userData.mots as MotEcrit[]).map((m) => { const p = l.page.localToWorld(new Vector3(m.x, m.y, 0)).project(c); return { mot: m.mot, x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } }) : []
-    return { lit: !!l?.mot, mots, compare: this.compare ? this.C!.etat() : null }
+    return { lit: !!l?.mot, pattes: this.pattes, mots, compare: this.compare ? this.C!.etat() : null }
   }
 }

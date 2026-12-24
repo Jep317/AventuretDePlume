@@ -39,6 +39,7 @@ export const CHAPITRES: { id: string; titre: string; aCote?: true }[] = [
   { id: 'rive', titre: '3. La rive est' },
   { id: 'nuit', titre: '4. La nuit de tempête' },
   { id: 'lahaut', titre: '5. Là-haut' },
+  { id: 'mystere', titre: '6. Qui écrit en violet ?' },
   { id: 'courrier', titre: 'Le courrier du jour', aCote: true },
   { id: 'passages', titre: 'Le passage de chaque mascotte', aCote: true },
   { id: 'jeux', titre: 'Les jeux à côté', aCote: true },
@@ -99,6 +100,9 @@ export const CASES: Case[] = [
   { id: 'crete', chapitre: 'lahaut', titre: 'La crête : voler, glisser ou marcher', resume: 'Entre l’alpage et l’observatoire : vol plané, luge ou sentier.', moments: /^par-la-crete\./, vu: [{ page: /^montagne(-luge)?$/, lieu: /luge/ }], sons: ['montagne.haut-de-la-luge', 'montagne.luge'], musiques: ['musique-luge', 'musique-vol'], essai: 'tableau=montagne', suites: [{ vers: 'alpage', si: 'vers l’alpage' }, { vers: 'observatoire', si: 'vers l’observatoire' }] },
   { id: 'observatoire', chapitre: 'lahaut', titre: 'L’observatoire d’Anatole', resume: 'Réveiller le professeur, lui donner sa lettre, regarder la Lanterne.', moments: /^(a-l-observatoire|reveiller-anatole|anatole-se-reveille|livrer\.anatole|au-telescope)$/, vu: [{ page: /^montagne(-observatoire)?$/, lieu: /observatoire/ }], sons: ['montagne.observatoire'], farces: ['observatoire'], essai: 'tableau=montagne', suites: [{ vers: 'crete', si: 'par la crête' }, { vers: 'retour', si: 'les deux lettres sont données' }] },
   { id: 'retour', chapitre: 'lahaut', titre: 'Le retour à la poste', resume: 'Les nouveaux indices, puis un bruit sous le plancher. À suivre.', moments: /^(retour-de-la-montagne|de-retour-a-la-poste|bruit-sous-le-plancher|mot-pour-rosalie)$/, vu: [{ page: /^montagne$/ }], sons: ['village.poste'], musiques: ['musique-soir'], essai: 'tableau=montagne' },
+  // ─── 6. Qui écrit en violet ? ───
+  { id: 'chez-rosalie', chapitre: 'mystere', titre: 'Rosalie et son carnet', resume: 'Ses pattes sont violettes. Lire son carnet, toucher le bon mot, puis comparer son écriture et la lettre.', moments: /^(chez-rosalie|comparer\.rosalie)$/, vu: [{ page: T, voie: /^visiteRosalie$/, lieu: /boulangerie/ }] },
+  { id: 'page-gardiens', chapitre: 'mystere', titre: 'L’album du Capitaine : les gardiens', resume: 'Lire la page des gardiens et toucher le nom de celle qui garde la Lanterne aujourd’hui.', moments: /^la-page-des-gardiens$/, vu: [{ page: T, voie: /^visiteCapitaine$/, lieu: /bout-du-quai/ }] },
 
   // ─── À côté ───
   { id: 'courrier', chapitre: 'courrier', titre: 'Le courrier du jour', resume: '38 lettres et petits mots, 11 colis. Trois courriers par jour, dans le village.', vu: [{ page: T, voie: /^courrier/ }], sons: ['village.poste', 'port.ponton'], essai: 'courrier' },
