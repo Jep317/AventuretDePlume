@@ -42,8 +42,10 @@ export function viserDuDoigt(rayon: Raycaster, canvas: HTMLElement, camera: Came
   rayon.setFromCamera(new Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera)
 }
 
-/** Plein écran, couché ; là où le navigateur ne sait pas ou ne veut pas, on joue sans. */
+/** Plein écran, couché ; là où le navigateur ne sait pas ou ne veut pas, on joue sans. Une page enchaînée (`partie`) ne le
+ *  demande jamais : c'est à jouer.html, sinon le cadre passe seul devant et cache ses boutons (maison, plein écran, son). */
 export function pleinEcran(): void {
+  if (params.has('partie')) return
   if (!document.documentElement.requestFullscreen || document.fullscreenElement) return
   document.documentElement.requestFullscreen({ navigationUI: 'hide' })
     .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'))

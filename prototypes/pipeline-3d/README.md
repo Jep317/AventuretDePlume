@@ -4728,6 +4728,7 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
   se touche aussi. Il se met dessous, sinon dessus, à droite ou à gauche, pour ne couvrir ni un rond, ni un autre mot, ni un bouton.
   Un lieu nouveau = son nom dans `NOMS` (essai : `src/chemins.test.ts`). Rien d'écrit sur la place (le poteau et les
   enseignes suffisent : choix de Jérémie, 24/12), ni, à la halte de la rive est, les mots des bras du poteau : c'est ce que l'enfant doit lire.
+- **Le nom d'un lieu reste dans l'image et hors du calendrier du courrier** : `nommer` (reperes.ts) compte les deux dans son choix de place.
 - *La flèche suit le chemin là où est le rond* (`sensDuChemin`, navigation.ts), pas sa dernière étape : un sentier de montagne tourne, et
   dans la forêt la flèche de l'alpage montrait la gauche alors que le sentier part à droite.
   Sur une porte, elle se dessine à son seuil et relevée : à hauteur d'œil, « tout droit » se voyait comme « à droite » (l'entrée des grottes).
@@ -5077,6 +5078,9 @@ Les choix passaient d'une page à l'autre dans l'adresse ; rien ne gardait toute
   (en plus, par où Plume passe la rivière : `'radeau'`). Un essai refuse un tableau qui l'oublie (`souvenirs.test.ts`).
 - *Garder un fait de plus* : `pourLaFete: true` dans sa fiche, rien d'autre à changer. Un fait nommé (`libelle`) et un indice appris le sont toujours.
 - *Reposer* : `etat = souvenirs.reposer(H, etat)` au début d'une page, sur la partie qu'elle a fabriquée : la suite se joue avec les vrais choix.
+- *Ce qui s'est dit au passé ne se redit pas* : la partie fabriquée d'une page ignore les scènes `auto` jouées avant elle, et elles
+  repartaient des jours plus tard (Barnabé et ses « deux lettres », aux préparatifs). `reposer` marque jouées celles du matin d'après
+  la tempête (`duMatinPasse`) ; un chapitre nouveau qui a des scènes `auto` y ajoute les siennes.
 - *Relire* : `souvenirs.voie()`, `bilan('port')`, `traversees()`, `conductrice()`, `mamieAGuide()`, `chevrette()`, `lumiere()`, `indices()`,
   `invites()`, `fait(id)` ; null ou vide : on ne sait pas. L'adresse passe devant : jouer.ts la donne encore, les robots forcent par elle.
 - **Leçon : une page suppose plus qu'elle ne sait.** Elle fabrique sa partie (la rive est fait toujours conduire Perle) : garder son état
@@ -5692,6 +5696,10 @@ La poste (`poste-mystere.html`) est le centre : on en part et on y revient. La t
 - **L'horloge arrêtée reste réparable après l'enquête** : la poste la propose à côté de la fête. Avant, Barnabé en parlait devant le carnet et rien n'y menait plus.
 - **Robots** : `node outils/jouer-histoire.cjs <lien>` joue tout avec UNE partie, du bateau d'Ondine à « L'île est à toi ! ». `--depuis <chapitre>` reprend d'une partie rangée par le passage d'avant. `jouer-mystere.cjs --seulement tot,remise` : la fête trop tôt, et l'horloge après l'enquête.
 - **Généralisé** : un robot écrit pour une page seule joue aussi dans l'histoire. `jouer-histoire.cjs` lui prête le cadre du tableau en cours ; aucun robot n'est récrit. Un tableau nouveau s'ajoute par une ligne de `CHAPITRES`.
+- **Un fichier commun aux robots garde les options du premier lancé** (24/12) : robot.cjs lit la ligne de commande à son chargement ;
+  dans l'histoire entière, les robots suivants héritaient de celles du premier. `jouer-histoire.cjs` le recharge avec chaque robot.
+- **Le plein écran est à jouer.html seul** (24/12) : demandé par une page enchaînée, c'est son cadre qui passe devant, et la maison, le
+  plein écran et le son disparaissent. `pleinEcran` (page.ts) ne fait rien dans une page enchaînée. Vu sur les images, robots verts.
 - **Propre à la scène** : ce que la poste dit après « Pas encore ».
 - **Règle** : un moment qui rappelle une chose à faire doit laisser y aller. Chercher les répliques « il reste… » et vérifier la sortie.
 - **Une caméra qui suit** quelqu'un dans une galerie qui tourne passe à travers la roche si elle est en retard : la ramener devant la paroi APRÈS l'adoucissement (`devantLaParoi`, src/grottes-jeu.ts). Aucun robot ne le voit ; il faut regarder les images pendant la marche.

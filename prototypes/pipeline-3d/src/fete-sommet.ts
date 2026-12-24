@@ -573,7 +573,7 @@ function leSoirEstLa(): void {
   poserMamie(REMISE)
 }
 async function commencer(reprise: Point | null = null): Promise<void> {
-  if (!ENCHAINE) pleinEcran()      // enchaînée, c'est jouer.html qui y est déjà
+  pleinEcran()
   $('#aller').hidden = true
   attente = 'occupe'
   const repris = relireEtat(H, reprise)

@@ -60,6 +60,12 @@ export function assainir(brut: unknown): Souvenir {
   return s
 }
 
+/** Le matin d'après la tempête est passé : ce qui s'y dit ne se redit pas. La partie fabriquée a pu y vivre une autre nuit que
+ *  l'enfant ; avec ses vrais choix, le moteur proposait alors ces scènes une deuxième fois, des jours plus tard (Barnabé, en
+ *  préparant la fête : « Et ces deux lettres-là attendent là-haut »). */
+const duMatinPasse = (h: Histoire, etat: Etat): Record<string, number> =>
+  etat.joues['le-matin-d-apres'] ? Object.fromEntries(h.moments.filter((m) => m.auto && (m.id.startsWith('matin.') || m.id === 'en-route-pour-la-haut') && !etat.joues[m.id]).map((m) => [m.id, 1])) : {}
+
 export class Souvenirs {
   /** `stock` : le navigateur (null pour un essai). `secours` : la mémoire de la page ouverte, partagée par ses cadres. */
   constructor(private readonly stock: Stock | null, private readonly secours: Stock) {}
@@ -102,7 +108,7 @@ export class Souvenirs {
     const s = this.lire(), faits = { ...etat.faits }
     const permise = (f: FaitDef, v: Valeur) => (f.valeurs === 'nombre' ? typeof v === 'number' : f.valeurs === 'oui-non' ? typeof v === 'boolean' : f.valeurs.includes(String(v)))
     for (const f of h.faits) { const v = s.faits[f.id]; if (v !== undefined && pourLaFete(f) && permise(f, v)) faits[f.id] = v }
-    return { ...etat, faits, sait: [...new Set([...etat.sait, ...s.indices])] }
+    return { ...etat, faits, joues: { ...etat.joues, ...duMatinPasse(h, etat) }, sait: [...new Set([...etat.sait, ...s.indices])] }
   }
   /** Une partie gardée AVANT ce registre : ce que jouer.ts se transmettait suffit à commencer. Sans effet s'il y a déjà un souvenir. */
   completer(transmis: Record<string, string>): void {
