@@ -60,6 +60,8 @@ fs.mkdirSync(dossier, { recursive: true })
   if (voieDemandee.startsWith('TR')) poserLeTrain('dist-pont')
   const apres = { TS: '&apres-tempete', TP: '&apres-tempete=plan', C: '&corde', CL: '&sans-corde', F: '&firmin', CH: '&chantier', CH3: '&chantier=3' }[voieDemandee] ?? ''
   await require('./heros.cjs').choisir(p)
+  // Un petit jeu se propose en chemin (Lino, au retour sur le pont) : « Une autre fois », et l'histoire continue.
+  await p.addInitScript(() => setInterval(() => { const e = document.querySelector('[data-choix="annexe-non"]'); if (e?.getClientRects().length) e.click() }, 400))
   await p.goto(require('./heros.cjs').adresse('pont', path.join(__dirname, '../dist-pont/pont.html')) + '#vite=' + val('--vite', '6') + '&muet' + (require('./heros.cjs').heros === 'gribouille' ? '&sans-annexes' : '') + apres, { timeout: 300000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
