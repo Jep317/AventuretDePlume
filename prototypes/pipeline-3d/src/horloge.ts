@@ -7,7 +7,7 @@
 // Ce qui se touche est ce que le moteur ouvre ; une chose à toucher porte le nom de l'ancre de son moment. La direction est
 // guidée par `butDeLHorloge` : la relance dit la phrase du but, et le chemin va vers son lieu.
 // Dans l'adresse : #de=owl|robot|dino|fox|dragon (la partie-type), #moment=apres-midi|soir (arriver trop tard), #depuis=roue
-// (l'heure vraie est trouvée), #muet, #vite
+// (l'heure vraie est trouvée), #depuis=tour (Plume rapporte la roue), #muet, #vite
 // (robot), #jusque=heure (s'arrêter en entrant dans la tour), #jusque=roue (quand la roue y est rapportée).
 import { MOMENTS_HORLOGE, REPERES_HORLOGE, butDeLHorloge } from '../../../src/adventure/histoire/horloge'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'

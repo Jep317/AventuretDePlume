@@ -5188,7 +5188,7 @@ Le décor du chapitre « L'horloge détraquée » : Plume se promène rue de Mir
 
 ## Remonter l'horloge et la faire sonner (lot JH3)
 
-Même construction et même robot que la roue ; il va maintenant jusqu'à la lettre d'Anatole (`--roue` : il s'arrête avant). `--erreur` fait aussi les gestes dans le désordre et deux heures fausses.
+Même construction et même robot que la roue (dans l'adresse, `#depuis=tour` : Plume rapporte la roue ; `&de=dino` celle d'Augustin, `&de=owl` celle en bois) ; il va maintenant jusqu'à la lettre d'Anatole (`--roue` : il s'arrête avant). `--erreur` fait aussi les gestes dans le désordre et deux heures fausses.
 
 - **Où** : `src/horloge-sonne.ts` (tour, puis gare), objets dans `scene/horloge-sonne.decor.json` ; Rosalie et son pain dans `src/horloge-heure.ts`. `src/horloge.ts` va au bout du chapitre et appelle `fini()` ; les 30 gemmes et la fin de journée sont pour RH.
 - **Devenu commun** : `Mouvements` et `mettreALHeure` (cadran à régler, avec « Revoir la montre »), aux deux endroits où l'on met une heure ; `arrive()` d'un tableau, appelé quand Plume est arrivée (un cadrage posé avant est effacé par l'arrivée).

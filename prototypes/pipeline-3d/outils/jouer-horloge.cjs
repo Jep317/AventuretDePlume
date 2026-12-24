@@ -12,7 +12,7 @@ const path = require('path')
 const fs = require('fs')
 ;(async () => {
   const args = process.argv.slice(2), opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
-  const AVEC = ['--taille', '--captures', '--max', '--moment', '--jusque', '--ratio', '--facon', '--de', '--heros'], facon = opt('--facon', null)
+  const AVEC = ['--taille', '--captures', '--max', '--moment', '--jusque', '--ratio', '--facon', '--de', '--heros', '--depuis'], facon = opt('--facon', null)
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'dist-lien')
   const [w, h] = opt('--taille', '1100x620').split('x').map(Number), doigt = args.includes('--doigt'), captures = opt('--captures', null)
   if (captures) fs.mkdirSync(captures, { recursive: true })
@@ -26,7 +26,7 @@ const fs = require('fs')
   let n = 0
   const fin = async (code, dit) => { console.log(dit); await b.close(); serveur.close(); process.exit(code) }
   try {
-    await p.goto(`http://localhost:${serveur.address().port}/horloge.html#muet&vite&sans-relance${facon ? `&depuis=roue&de=${opt('--de', facon === 'boulon' ? 'robot' : facon === 'augustin' ? 'dino' : 'owl')}` : '&jusque=heure'}&moment=${opt('--moment', 'matin')}${args.includes('--roue') ? '&jusque=roue' : ''}${args.includes('--heros') ? '&heros=' + opt('--heros') : ''}`)
+    await p.goto(`http://localhost:${serveur.address().port}/horloge.html#muet&vite&sans-relance${facon ? `&depuis=${opt('--depuis', 'roue')}&de=${opt('--de', facon === 'boulon' ? 'robot' : facon === 'augustin' ? 'dino' : 'owl')}` : '&jusque=heure'}&moment=${opt('--moment', 'matin')}${args.includes('--roue') ? '&jusque=roue' : ''}${args.includes('--heros') ? '&heros=' + opt('--heros') : ''}`)
     await p.waitForFunction(() => window.horloge, null, { timeout: 60000 })
     const etat = () => p.evaluate(() => window.horloge.etat())
     const cadre = async () => { const e = await etat(); return p.frames().find((f) => e.page && f.url().includes(`/${e.page}`)) }
