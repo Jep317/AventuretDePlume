@@ -136,7 +136,21 @@ function chemin(u: unknown): string | null {
   try { const h = new URL(s, location.href).href.split(/[?#]/)[0]; return h.startsWith(DOSSIER) ? decodeURI(h.slice(DOSSIER.length)) : null } catch { return null }
 }
 
+// L'adresse claude.ai ne transmet qu'un nom simple après # (lettres, chiffres, tirets) : `#aller-<page et départ>`, où tout autre
+// caractère est écrit -xx (son code). Écrit par `adresse` (outils/relecture/page.html) et par la page des liens d'essai.
+let ouvert = ''
+function aller(): boolean {
+  const m = /^#aller-([\w-]+)$/.exec(location.hash)
+  const ou = m?.[1].replace(/-([0-9a-f]{2})/g, (_, x: string) => String.fromCharCode(parseInt(x, 16)))
+  if (!ou || ou === ouvert || !/^[a-z0-9-]+\.html(#.*)?$/.test(ou)) return false   // une page d'ici, rien d'autre
+  ouvert = ou
+  location.replace(new URL(ou, location.href).href)
+  return true
+}
+
 ici.plumePartir = async (page) => {
+  addEventListener('hashchange', aller)
+  if (aller()) return
   let R: Reserve | undefined
   try { for (let w: Fenetre = ici; !R && w !== w.parent; ) { w = w.parent as Fenetre; R = w.plumeReserve } } catch { /* au-dessus, un autre site */ }
   R = ici.plumeReserve = R ?? creerReserve()

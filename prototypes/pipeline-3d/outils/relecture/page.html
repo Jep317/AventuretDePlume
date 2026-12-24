@@ -356,7 +356,8 @@ function chercher(q, res) {
 
 // ─── Les jeux et défis, chacun joué seul ───
 const onglets = (la) => el('nav', { className: 'onglets', ariaLabel: 'Vues de la page' }, [['', 'L’histoire'], ['jeux', 'Jeux et défis'], ['collisions', 'Collisions']].map(([h, t]) => el('a', { href: '#' + h, 'aria-current': h === la ? 'page' : null }, t)))
-const enJeu = (essai, h) => `https://raw.githack.com/Jep317/AventuretDePlume/${D.etoile}/prototypes/pipeline-3d/apercus/prologue/jouer.html#${essai}${h === 'plume' ? '' : '&heros=' + h}`
+// Le lien ★ sur claude.ai : son adresse ne transmet qu'un nom simple après #, que src/paquets.ts relit (tout autre signe : -xx).
+const enJeu = (essai, h) => 'https://claude.ai/artifact/1asAz9abjU8mpDpMvXCBBy#aller-' + `jouer.html#${essai}${h === 'plume' ? '' : '&heros=' + h}`.replace(/[^A-Za-z0-9]/g, (c) => '-' + c.charCodeAt(0).toString(16).padStart(2, '0'))
 const boutonJouer = (d) => el('a', { className: 'jouer', href: enJeu(d.essai, d.heros ?? heros), target: '_blank', rel: 'noopener', ariaLabel: 'Jouer : ' + d.titre }, 'Jouer')
 function vueJeux() {
   const voixDuJeu = (d) => compter(laCase(d.tableau), d.module), groupes = D.jeux.map((g) => ({ ...g, l: seulReste ? g.l.filter((d) => voixDuJeu(d).reste) : g.l })).filter((g) => g.l.length)
