@@ -16,6 +16,7 @@ const PAGES = [
   'jouer', 'arrivee', 'tri', 'tournee', 'pont', 'train', 'rive-est',
   'nuit', 'qg', 'ponton', 'boulangerie-nuit', 'tempete-barrage', 'enquete',
   'montagne', 'montagne-halte', 'montagne-foret', 'montagne-alpage', 'montagne-observatoire', 'montagne-luge',
+  'preparatifs', 'preparatifs-poste', 'preparatifs-place',
   'grottes-jeu', 'bateau',
   'sentier-jeu', 'fete-sommet',
   'vestiaire',

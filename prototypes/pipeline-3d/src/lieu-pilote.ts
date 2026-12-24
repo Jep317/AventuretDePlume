@@ -93,6 +93,8 @@ export class LieuPilote {
   private retour: Vector3[] = []
   /** Plume est menée par autre chose que ses pas (elle plane, src/planer.ts) : appelé à chaque image à la place de sa marche. */
   mener: ((dt: number) => void) | null = null
+  /** … et l’enfant peut toucher pendant ce temps (elle porte une caisse et attend qu’il dise où la poser). */
+  menerEtToucher = false
   private attentes: { fin: number; tenir: () => void }[] = []
   private trajet: { s: Trajet; t: number; tenir: () => void } | null = null
   private touche: ((t: Touchable) => void) | null = null
@@ -239,9 +241,9 @@ export class LieuPilote {
     c.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
     c.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; versRayon(e); c.style.cursor = this.nav.survoler(this.pret ? rayon : null) ? 'pointer' : '' })
     c.addEventListener('pointerleave', () => { this.nav.survoler(null); c.style.cursor = '' })
-    this.nav.prendre = (t) => { if (this.pret && this.touche && !this.mener) this.touche(t) }      // touchée pendant qu'on parlait encore
+    this.nav.prendre = (t) => { if (this.pret && this.touche && (!this.mener || this.menerEtToucher)) this.touche(t) }      // touchée pendant qu'on parlait encore
     c.addEventListener('pointerup', (e) => {
-      if (this.mener || !appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
+      if ((this.mener && !this.menerEtToucher) || !appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
       versRayon(e)
       const t = this.pret && this.touche ? this.nav.toucher(rayon) ?? this.nav.aCote(rayon) : null
       if (t) this.touche!(t)

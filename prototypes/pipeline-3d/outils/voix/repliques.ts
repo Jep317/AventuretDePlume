@@ -40,6 +40,7 @@ import * as MATIN from '../../src/matin-place.textes'
 import * as SOMMET from '../../src/fete-sommet.textes'
 import * as MACHINE from '../../src/machine.textes'
 import * as CHANSON from '../../src/chanson.textes'
+import * as PREPARATIFS from '../../src/preparatifs.textes'
 import { CARACTERES } from '../../../../src/adventure/histoire/caracteres'
 import { reglageVoix, type Emotion } from '../../../../src/adventure/noyau/emotions'
 
@@ -58,7 +59,7 @@ import { reglageVoix, type Emotion } from '../../../../src/adventure/noyau/emoti
   // Les répliques dites hors des moments (arrivées dans un lieu, indices) : tout ce que les fiches exportent.
   for (const m of [PROLOGUE, PONT, CHANTIER, RIVE, TEMPETE]) fouiller(Object.values(m))
   // Les jeux annexes (hors du moteur) : le socle, puis un fichier de textes par jeu.
-  for (const m of [SOCLE_ANNEXES, FIN_JOURNEE, MOT_DOUX, ETOILES, PANNEAUX, PELOTES, THEATRE, ATTENTE, GOUTER, ARDOISE, TROUVES, CARTE, FACADES, SOUHAITS, LINO_LIT, BLAGUES, MARELLE, POTEAU, POMME, DROLE, PASSAGES, COURRIER, COLIS, JARDIN, REVES, BATEAU, BATEAU_PAPIER, CHEMINS_DITS, MONTEE_BALANCOIRE, MATIN, SOMMET, MACHINE, CHANSON]) fouiller(Object.values(m))
+  for (const m of [SOCLE_ANNEXES, FIN_JOURNEE, MOT_DOUX, ETOILES, PANNEAUX, PELOTES, THEATRE, ATTENTE, GOUTER, ARDOISE, TROUVES, CARTE, FACADES, SOUHAITS, LINO_LIT, BLAGUES, MARELLE, POTEAU, POMME, DROLE, PASSAGES, COURRIER, COLIS, JARDIN, REVES, BATEAU, BATEAU_PAPIER, CHEMINS_DITS, MONTEE_BALANCOIRE, MATIN, PREPARATIFS, SOMMET, MACHINE, CHANSON]) fouiller(Object.values(m))
   const lignes = [...vu.values()].map((l) => ({ ...l, reglage: reglageVoix(car.get(l.qui), l.emotion), timbre: car.get(l.qui)?.voix.timbre }))
   writeFileSync(sortie, JSON.stringify({ lignes, caracteres: CARACTERES.map((c) => ({ id: c.id, nom: (c as { nom?: string }).nom, voix: c.voix })) }, null, 1))
 }

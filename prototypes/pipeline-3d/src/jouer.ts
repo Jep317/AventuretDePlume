@@ -65,6 +65,7 @@ const LIEUX: Record<string, { image: string; nom: string }> = {
   'grottes-jeu.html': { image: imageGrottes, nom: 'Vers les grottes…' },
   'bateau.html': { image: imageBateau, nom: 'Au port, le lendemain matin…' },
   'montagne.html': { image: imageHalte, nom: 'La journée là-haut' },
+  'preparatifs.html': { image: imagePosteDehors, nom: 'La fête de la Grande Lanterne' },
   'fete-sommet.html': { image: imageHalte, nom: 'Le sommet' },
   'sentier-jeu.html': { image: imageAlpage, nom: 'Le sentier du sommet' },
 }
@@ -104,7 +105,7 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
   const nom = page.split('#')[0]
   pointDeSuite = null
   if (page.includes('apres-tempete')) { voieRiviere = s?.voie ?? voieRiviere; return montagne() }
-  if (s?.vers === 'sentier') return MONTEE
+  if (s?.vers === 'sentier' || nom === 'preparatifs.html') return MONTEE
   if (nom === 'montagne.html') return null   // le retour à la poste : fin du lien pour l'instant
   if (nom === 'nuit.html') laHaut = (['alpage', 'observatoire', 'pomme'] as const).map((k) => (s?.[k] ? `&${k}=${s[k]}` : '')).join('')
   if (s?.vers === 'rive-est') {
@@ -140,7 +141,7 @@ let liste: Tableau[] = [...TABLEAUX]
 // ─── Reprendre où l'on en était (lot CR2, src/reprise.ts) ─────────────────────────────────────────────────────
 // Gardé : le tableau en cours (dès qu'il part), ce que les tableaux se transmettent, et le dernier point de reprise que le
 // tableau a envoyé. `#tableau=…` (un essai) ne lit ni n'écrit rien : il ne remplace pas la partie de l'enfant.
-const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-est.html', 'nuit.html', 'montagne.html', 'grottes-jeu.html', 'bateau.html', 'sentier-jeu.html', 'fete-sommet.html']
+const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-est.html', 'nuit.html', 'montagne.html', 'grottes-jeu.html', 'bateau.html', 'preparatifs.html', 'sentier-jeu.html', 'fete-sommet.html']
 let point: Point | null = null
 /** Le navigateur peut refuser tout stockage (réglages, cadre d'un autre site) : on joue alors sans reprise. */
 const stockage = (() => { try { return localStorage } catch { return null } })()
@@ -359,9 +360,9 @@ $('#maison').onclick = () => location.assign(MAISON)
 
 // `#tableau=pont` : commencer à ce tableau (pour essayer le dernier sans rejouer tout le prologue).
 // Les tableaux d'après le pont : `#tableau=rive-est&arrivee=radeau`, `#tableau=nuit&voie=B`, `#tableau=montagne`, `#tableau=grottes-jeu`,
-// `#tableau=bateau`, `#tableau=sentier-jeu&voie=B`, `#tableau=fete-sommet&voie=B&devine` (le reste de l'adresse est passé au tableau).
+// `#tableau=bateau`, `#tableau=preparatifs&voie=B` (la fête), `#tableau=sentier-jeu&voie=B`, `#tableau=fete-sommet&voie=B&devine` (le reste de l'adresse est passé au tableau).
 let depart = Math.max(0, TABLEAUX.findIndex((t) => t.page === `${demande}.html`))
-if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagne', 'grottes-jeu', 'bateau', 'sentier-jeu', 'fete-sommet'].includes(demande)) {
+if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagne', 'preparatifs', 'grottes-jeu', 'bateau', 'sentier-jeu', 'fete-sommet'].includes(demande)) {
   liste = [...TABLEAUX, { page: `${demande}.html`, bouton: 'Commencer ▶' }]
   depart = liste.length - 1
   if (demande === 'nuit') voieRiviere = Object.entries(VOIE_NUIT).find(([, v]) => v === params.get('voie'))?.[0] ?? 'augustin'
