@@ -18,57 +18,57 @@
   <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
   <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`,(document.querySelector("#tout")??document.body).append(s),f=s.querySelector("#pause-ii"),g=s.querySelector("#pause-voile"),y=s.querySelector("#pause-reprise");for(const e of["pointerdown","pointerup","pointermove","mousedown","click"])s.addEventListener(e,t=>{t.stopPropagation(),e==="mousedown"&&t.preventDefault()});f.onclick=()=>{P=document.activeElement,L.figer(),f.classList.remove("vu"),g.hidden=!1,document.documentElement.classList.add("en-pause"),y.focus({preventScroll:!0})},y.onclick=()=>{g.hidden=!0,document.documentElement.classList.remove("en-pause"),P?.focus({preventScroll:!0}),L.repartir()}}const O=e=>e.getClientRects().length>0,W=()=>Array.from(document.querySelectorAll("#carte button, #barre")).some(O),L={get fige(){return r},figer(){z(),H(e=>e.figer())},repartir(){K(),H(e=>e.repartir())},montrer(){if(r||W())return;s||N(),f.classList.add("vu"),o.sansDelai(x);const e=()=>{f.matches(":hover")&&matchMedia("(hover: hover)").matches?x=o.delai(e,1e3):f.classList.remove("vu")};x=o.delai(e,2800)}};A.plumePause=L;let l=A;try{for(;l.parent!==l&&l.parent.plumePause;)l=l.parent}catch{}l.plumePause.fige&&z();const j=e=>{(e.type==="pointerdown"||e.pointerType==="mouse")&&l.plumePause.montrer()};addEventListener("pointerdown",j,!0);addEventListener("pointermove",j,!0);for(const e of["keydown","keyup"])addEventListener(e,t=>{r&&!s?.contains(t.target)&&!t.target.closest?.("#maison, #plein")&&(t.stopImmediatePropagation(),t.preventDefault())},!0);})();
 </script>
-    <script type="module" crossorigin src="./assets/horloge-riviere-CIlXIbjR.js"></script>
+    <script type="module" crossorigin src="./assets/horloge-riviere-CO40Si7A.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
     <link rel="modulepreload" crossorigin href="./assets/augustin-DfhY3Qbp.js">
     <link rel="modulepreload" crossorigin href="./assets/noisette-3qjChvIi.js">
     <link rel="modulepreload" crossorigin href="./assets/alpage_panneau-CggQqPnQ.js">
     <link rel="modulepreload" crossorigin href="./assets/arbre_sapin-Cq2SPqqR.js">
-    <link rel="modulepreload" crossorigin href="./assets/heros-textes-BKHjD_hg.js">
-    <link rel="modulepreload" crossorigin href="./assets/radeau-vszBEPYu.js">
+    <link rel="modulepreload" crossorigin href="./assets/heros-textes-BOI5GhAX.js">
+    <link rel="modulepreload" crossorigin href="./assets/radeau-BDm4IsLQ.js">
     <link rel="modulepreload" crossorigin href="./assets/horloge_roue_huit-OX1bfoMl.js">
     <link rel="modulepreload" crossorigin href="./assets/hutte_buisson-CBuSptNs.js">
     <link rel="modulepreload" crossorigin href="./assets/hutte_fleurs-BNfkP-Pl.js">
     <link rel="modulepreload" crossorigin href="./assets/hutte_fougere-FDrvsGnZ.js">
     <link rel="modulepreload" crossorigin href="./assets/hutte_saule-B9AYmWKT.js">
     <link rel="modulepreload" crossorigin href="./assets/hutte_roseaux-DKKqb9ZN.js">
-    <link rel="modulepreload" crossorigin href="./assets/chemins-Dz9GUFSM.js">
+    <link rel="modulepreload" crossorigin href="./assets/chemins-DbfiDd4P.js">
     <link rel="modulepreload" crossorigin href="./assets/preload-helper-PPVm8Dsz.js">
-    <link rel="modulepreload" crossorigin href="./assets/rendu-B-Cj9z2M.js">
+    <link rel="modulepreload" crossorigin href="./assets/rendu-CK4zyzD4.js">
     <link rel="modulepreload" crossorigin href="./assets/panneau-1CBxyPGy.js">
     <link rel="modulepreload" crossorigin href="./assets/relance-v1yrlYJt.js">
-    <link rel="modulepreload" crossorigin href="./assets/proposer-DWLrGO3s.js">
-    <link rel="modulepreload" crossorigin href="./assets/tableau-D9BJagYL.js">
-    <link rel="modulepreload" crossorigin href="./assets/eau-FztfAciz.js">
-    <link rel="modulepreload" crossorigin href="./assets/ruisseau-DKnELEPv.js">
-    <link rel="modulepreload" crossorigin href="./assets/lueur-BkOw5ZMp.js">
-    <link rel="modulepreload" crossorigin href="./assets/details-DMbo9MPz.js">
-    <link rel="modulepreload" crossorigin href="./assets/relief-DoeBqQHu.js">
-    <link rel="modulepreload" crossorigin href="./assets/riviere-relief-Bugt-bjO.js">
-    <link rel="modulepreload" crossorigin href="./assets/train-vif-CEP4t-fs.js">
-    <link rel="modulepreload" crossorigin href="./assets/riviere-monde-bgbVMF3Y.js">
+    <link rel="modulepreload" crossorigin href="./assets/proposer-BoBK3WTJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/tableau-DyQl-dHK.js">
+    <link rel="modulepreload" crossorigin href="./assets/eau-BDfM599o.js">
+    <link rel="modulepreload" crossorigin href="./assets/ruisseau-CPgdvFDg.js">
+    <link rel="modulepreload" crossorigin href="./assets/lueur-BNp6UIqr.js">
+    <link rel="modulepreload" crossorigin href="./assets/details-ABSErHML.js">
+    <link rel="modulepreload" crossorigin href="./assets/relief-C-i2WanU.js">
+    <link rel="modulepreload" crossorigin href="./assets/riviere-relief-C1pocm_M.js">
+    <link rel="modulepreload" crossorigin href="./assets/train-vif-BXCEHy2d.js">
+    <link rel="modulepreload" crossorigin href="./assets/riviere-monde-8yDQnwkI.js">
     <link rel="modulepreload" crossorigin href="./assets/place_papillon-C-Kzv8f0.js">
     <link rel="modulepreload" crossorigin href="./assets/pont_planche-Dqivnj9G.js">
     <link rel="modulepreload" crossorigin href="./assets/quai_corde-B_A5JPjs.js">
     <link rel="modulepreload" crossorigin href="./assets/village_arbre-BrTEI-zk.js">
     <link rel="modulepreload" crossorigin href="./assets/voie_pont-CJRDT0GK.js">
-    <link rel="modulepreload" crossorigin href="./assets/marche-BcmQO_M0.js">
+    <link rel="modulepreload" crossorigin href="./assets/marche-C55pXde7.js">
     <link rel="modulepreload" crossorigin href="./assets/augustin--YLtvzWi.js">
     <link rel="modulepreload" crossorigin href="./assets/noisette-DeO4xBQs.js">
     <link rel="modulepreload" crossorigin href="./assets/andika-latin-400-normal-IK954c-2.js">
     <link rel="modulepreload" crossorigin href="./assets/horloge-o7fpcatv.js">
-    <link rel="modulepreload" crossorigin href="./assets/decor-BUXWnBxM.js">
-    <link rel="modulepreload" crossorigin href="./assets/camera-DI04g8Pt.js">
+    <link rel="modulepreload" crossorigin href="./assets/decor-Dt_D-O8K.js">
+    <link rel="modulepreload" crossorigin href="./assets/camera-CGOlihSs.js">
     <link rel="modulepreload" crossorigin href="./assets/ambiance-BSjpntHu.js">
-    <link rel="modulepreload" crossorigin href="./assets/reprise-BouCsnHP.js">
-    <link rel="modulepreload" crossorigin href="./assets/enchaine-B1_eHEQ1.js">
-    <link rel="modulepreload" crossorigin href="./assets/choix-de-pres-BJYRwyRz.js">
+    <link rel="modulepreload" crossorigin href="./assets/reprise-DcEiuAJv.js">
+    <link rel="modulepreload" crossorigin href="./assets/enchaine-DLrhl-TL.js">
+    <link rel="modulepreload" crossorigin href="./assets/choix-de-pres-BlbMp44M.js">
     <link rel="modulepreload" crossorigin href="./assets/horloge-riviere-etat-CUNUVv78.js">
     <link rel="modulepreload" crossorigin href="./assets/bouche-CTxGBdZo.js">
-    <link rel="modulepreload" crossorigin href="./assets/lire-TMMfe3pp.js">
-    <link rel="modulepreload" crossorigin href="./assets/pilote-CH5QRU6t.js">
-    <link rel="modulepreload" crossorigin href="./assets/envolee-BmvkxP8u.js">
-    <link rel="modulepreload" crossorigin href="./assets/lieu-pilote-CaZS9rlI.js">
+    <link rel="modulepreload" crossorigin href="./assets/lire-C0vWZtJo.js">
+    <link rel="modulepreload" crossorigin href="./assets/pilote-j9xbtZVr.js">
+    <link rel="modulepreload" crossorigin href="./assets/envolee-CTuSSviP.js">
+    <link rel="modulepreload" crossorigin href="./assets/lieu-pilote-CEn4v0it.js">
     <link rel="modulepreload" crossorigin href="./assets/riviere-ouest.decor-DLwE_2vw.js">
     <link rel="modulepreload" crossorigin href="./assets/berge.decor-BzApu_KN.js">
     <link rel="stylesheet" crossorigin href="./assets/panneau-pNxWivSl.css">
