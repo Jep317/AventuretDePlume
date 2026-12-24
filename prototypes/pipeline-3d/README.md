@@ -1121,6 +1121,14 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
   (4) `dist-fete-sommet`, `dist-pont`… peuvent être des raccourcis vers `apercus/prologue` : `PAGE=… npx vite build` vide alors
   tout le lien. Regarder `ls -l dist-*` avant, et supprimer le raccourci.
 
+### Une page d'essai privée, quand githack ne s'ouvre pas (24/12)
+
+Le lien githack est resté sur son titre blanc chez Jérémie, au téléphone et à l'ordinateur, sur la version du jour comme sur celle d'avant ; servies d'ici,
+les deux s'ouvrent aussi vite. Cause exacte pas prouvée (githack n'est pas joignable d'ici) ; un tableau y demande de 100 à 400 fichiers.
+Deuxième fois après les visites de l'enquête, donc un outil : `node outils/lien-prive.cjs <page> '<ce qu'on met après #>' '<titre>' '<description>'`
+range le tableau dans 3 à 5 fichiers (`dist-prive/<page>/`, 6 à 19 Mo) à publier en Artifact privé avec publish_files. L'avancée du
+chargement se voit en bas de la page. Ni voix enregistrées ni vestiaire dedans ; un seul tableau, pas l'histoire enchaînée.
+
 ### Barnabé assis, la patte plâtrée (21/12, « il doit avoir un plâtre et être assis »)
 
 - **Commun, le geste s'asseoir** (`Personnage.asseoir`) : le bassin descend jusqu'à ce que le bas des volumes
@@ -3592,6 +3600,9 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&mach
   carte et la compilation des matières, pas la lecture.
 - **À vérifier sur le vrai lien** : githack n'est pas joignable d'ici ; la première lecture d'un tableau y fait une
   centaine de requêtes au lieu d'une.
+- **Le lien ★ bloqué sur le titre** (24/12, vu par Jérémie) : githack renvoie chaque image, modèle et voix vers GitHub ; un
+  tableau en demande de 100 à 400. Essayé et abandonné : faire venir les fichiers de cdn.jsdelivr.net, qui en refuse une partie
+  (403, « Package size exceeded the configured limit of 50 MB » : le dépôt est trop gros).
 - **Personnages et île tout noirs sur le vrai lien** (22/12, vu par Jérémie) : githack ne sert lui-même que les textes ; il
   RENVOIE (302) images, modèles et voix vers raw.githubusercontent.com. Une image lue par `<img>` sans `crossOrigin` est
   alors « d'une autre origine » : le navigateur l'affiche mais refuse de la donner à la carte graphique, three.js
