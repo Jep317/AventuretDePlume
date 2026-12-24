@@ -8,7 +8,7 @@
 // Ce qui se touche est ce que le moteur ouvre. Chaque étape dit le but (consignes FE1 à FE19 des fiches), deux relances
 // redisent la consigne puis disent quoi toucher (src/preparatifs.textes.ts). Aucun mot dicté n'est écrit d'avance.
 // Dans l'adresse : #etape=place (commencer sur la place), #voie=A|B|passe|aucune (qui monte les provisions),
-// (enchaînée sans #voie : les souvenirs de la partie, src/souvenirs.ts), #miroir=eclats, #pepin=0, #mystere (résolu), #horloge=juste|lente, #lentille (trouvée par l'enfant), #muet, #vite (robot).
+// #lendemain (le matin d'après la fête : la carte postale au mur), (enchaînée sans #voie : les souvenirs de la partie, src/souvenirs.ts), #miroir=eclats, #pepin=0, #mystere (résolu), #horloge=juste|lente, #lentille (trouvée par l'enfant), #muet, #vite (robot).
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { CARTONS, composerFete, type LumiereDeLaLanterne } from '../../../src/adventure/histoire/fete'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -28,8 +28,10 @@ import { direSurvol, relier } from './liens-boutons'
 import { element } from './panneau'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Cadres, type Scene } from './pilote'
-import { aLaPlace, contexte, depuisLAdresse, H, partieDesPreparatifs, poserLEssai } from './preparatifs-partie'
-import { POSE_LA, RELANCES } from './preparatifs.textes'
+import { carteGardee } from './photo-fete'
+import carteDEssai from './attente/carte-fete.jpg?inline'
+import { aLaPlace, contexte, depuisLAdresse, H, leLendemain, partieDesPreparatifs, poserLEssai } from './preparatifs-partie'
+import { ALLER_SUR_L_ILE, POSE_LA, RELANCES, REVOIR_LA_CARTE } from './preparatifs.textes'
 import { DELAIS, relancer } from './relance'
 import { octets } from './rendu'
 import type { Point } from './reprise'
@@ -50,7 +52,11 @@ const image = selonLeHeros(plumePoste, sansPoste)
 
 // ─── Le moteur : le lendemain du guet, un matin à la poste ───
 const ctx = contexte(motsPossibles())
-const DEPART = partieDesPreparatifs(ENCHAINE && !params.has('voie') ? (e) => souvenirs.reposer(H, e) : poserLEssai(depuisLAdresse(params)), ctx)
+/** `#lendemain` : la page ne joue que le matin d'après la fête, la carte postale au mur (lot JF4). */
+const LENDEMAIN = params.has('lendemain')
+const CARTE = LENDEMAIN ? carteGardee() ?? { cadre: 'etoiles' as const, image: carteDEssai } : null
+const MATIN = partieDesPreparatifs(ENCHAINE && !params.has('voie') ? (e) => souvenirs.reposer(H, e) : poserLEssai(depuisLAdresse(params)), ctx)
+const DEPART = CARTE ? leLendemain(MATIN, ctx, CARTE.cadre) : MATIN
 let etat: Etat = !ENCHAINE && params.get('etape') === 'place' ? aLaPlace(DEPART, ctx) : DEPART
 const journal: string[] = []
 const noter = (s: string) => { journal.push(s); $('#journal').textContent = journal.slice(-14).join('\n') }
@@ -88,6 +94,7 @@ const cartonFini = (c: Carton) => joue(`carton.${c}`)
 function reglage(): Record<string, unknown> {
   const { decor, lumieres } = FETE()
   if (etat.lieu === 'village.place') return { provisions: decor.provisions, eclats: decor.eclats, miroir: lumieres.includes('miroir'), lucioles: lumieres.includes('lucioles'), chargees: CAISSES.filter((c) => joue(`charger.${c}`)), installe: !['preparatifs'].includes(etape()) }
+  if (CARTE) return { cartons: {}, carte: CARTE }
   const aEcrire = joue('le-grand-jour') || etat.enCours?.moment === 'le-grand-jour'
   return {
     envoles: joue('les-cartons-s-envolent'),
@@ -357,6 +364,24 @@ async function journee(): Promise<void> {
     }
   }
 }
+/** La fête est passée : la carte au mur se regarde encore, autant qu'on veut ; puis l'île est à l'enfant. */
+async function leMatinDApres(): Promise<void> {
+  for (;;) {
+    attente = 'choix'
+    const c = choisir([{ id: 'revoir', bouton: REVOIR_LA_CARTE }, { id: 'sortir', bouton: ALLER_SUR_L_ILE }], { 'carte-postale': 'revoir', 'village.place': 'sortir' })
+    relancerIci(c, null)
+    const id = await c
+    attente = 'occupe'
+    noter(`choisi : ${id}`)
+    voix.couper()
+    if (id === 'sortir') break
+    await scene!.temps!('la carte postale')
+  }
+  attente = 'fin'
+  if (ENCHAINE) { souvenirs.retenir(H, DEPART, etat); return signalerFin({ vers: 'fin' }) }
+  noir('L’île est à toi !', image)
+  $('#fin').hidden = false
+}
 function finir(): void {
   attente = 'fin'
   noter('Fin des préparatifs : ' + JSON.stringify({ lumieres: [etat.faits['lanterne.lumiere.1'], etat.faits['lanterne.lumiere.2']], provisions: FETE().decor.provisions }))
@@ -370,7 +395,7 @@ function finir(): void {
 
 // ─── Départ ───
 noir('La fête de la Grande Lanterne')
-$('#recit-noir').textContent = 'Un beau matin, à la poste.'
+$('#recit-noir').textContent = LENDEMAIN ? 'Le lendemain de la fête, à la poste.' : 'Un beau matin, à la poste.'
 $('#aller').hidden = false
 $('#aller').textContent = params.get('etape') === 'place' ? '▶ Aller sur la place' : '▶ Entrer à la poste'
 async function commencer(reprise: Point | null = null): Promise<void> {
@@ -381,7 +406,7 @@ async function commencer(reprise: Point | null = null): Promise<void> {
   if (repris) { etat = repris; noter(`partie reprise (${etat.lieu})`) }
   await montrerLieu(null)
   await derouler()
-  await journee()
+  await (LENDEMAIN ? leMatinDApres() : journee())
 }
 $('#aller').onclick = () => void commencer()
 if (ENCHAINE) { $('#aller').hidden = true; void departDonne().then(commencer) }
