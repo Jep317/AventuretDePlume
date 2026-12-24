@@ -73,9 +73,9 @@
         passe = () => 1; apres?.()
         lignes.push([nom, d])
       }
-      gel = gelJour = 0; for (const f of gardes.splice(0)) f()
       r.info.autoReset = false; r.info.reset(); await attendre(0); await new Promise((ok) => vrai(() => vrai(ok)))
       const c = r.info.render.calls, t = r.info.render.triangles; r.info.autoReset = true
+      gel = gelJour = 0; for (const f of gardes.splice(0)) f()
       const carte = gl.getExtension('WEBGL_debug_renderer_info')
       const e = document.createElement('div')
       e.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#141a26;color:#fff;font:15px/1.45 sans-serif;padding:10px 16px;overflow:auto'

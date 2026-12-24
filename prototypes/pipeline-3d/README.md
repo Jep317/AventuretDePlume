@@ -1134,6 +1134,8 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
     retouche de texte a toujours un test qui prouve qu'elle s'applique ;
   - `regrouper.ts` : des pièces de couleurs unies différentes se fondent (la couleur passe sur les points), et ce qui bouge d'un bloc porte son
     ombre d'un bloc. Forêt : 415 → 212 commandes par image.
+  - Mesuré au téléphone (17 h 41) : pont 29, danse 31 à 32, forêt 29 à 30 images par seconde ; avec la lumière d'avant, 27, 28 et 27. Piste gardée pour
+    plus tard : moitié moins de triangles donnerait 40 à 43 ; les arbres et les rochers n'ont pas encore de niveaux.
   - Écarté, mesuré : peindre d'abord ce qui est devant. Les points recouverts coûtent peu dans nos tableaux.
   - La page de mesure arrête l'histoire pendant les essais : au pont, la caméra changeait entre deux lignes du tableau (26 puis 18).
 
