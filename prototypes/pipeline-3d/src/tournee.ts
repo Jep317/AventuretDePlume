@@ -2283,7 +2283,7 @@ async function jouerLesPhotos(n: number): Promise<void> {
 }
 // ─── Les siestes du chat (jeu 21) : son carnet est sur le banc de la place, il dort dans toute l'île ───
 const leChat = new LeChat(R), sonCarnet = petitCarnet()
-const siestesOuvertes = () => !COURRIER && etat.lieu === 'village.place' && !etat.enCours && !auMatin && !auDodo() && !bancVide() && disponible(SIESTES) && !annexes.aReussi(SIESTES)
+const siestesOuvertes = () => !SANS_ANNEXES && !COURRIER && etat.lieu === 'village.place' && !etat.enCours && !auMatin && !auDodo() && !bancVide() && disponible(SIESTES) && !annexes.aReussi(SIESTES)
 const lesBouts = ['chat', 'chat.tete', 'chat.pattes', 'chat.queue']
 async function installerLeChat(): Promise<void> {
   if (COURRIER) return
