@@ -20,6 +20,9 @@ import { cacherBoutons, montrerBoutons } from './boutons'
 import { ecrireMot } from './ecrire'
 import { panneauOuvert } from './panneau'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
+import { boutonDuJeu, jeuDemande, jouerAPart, type JeuAPart } from './jeux-a-part'
+import { annexes, SANS_ANNEXES } from './annexes'
+import { SIFFLE } from './chef-de-halte.textes'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { DELAIS, relancer as relancerEnfant } from './relance'
 import { AUTRE_LETTRE, CHERCHER, CHOISIR, CHOIX, ET_MAINTENANT, PAS_CE_SOIR, PAS_LE_MEME, TROUVE } from './poteau.textes'
@@ -659,8 +662,20 @@ async function choisirAQui(): Promise<void> {
 }
 /** Plume dit les chemins ouverts ici, chacun son rond qui sautille (src/chemins-dits.ts). */
 const chemins = (relance = false) => direLesChemins({ lieu: montre, ouverts: () => (pret && !pres.ouvert ? nav.ouverts.map((t) => t.vers) : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(qui, texte) }, relance)
+/** Plume a été chef de halte (jeu annexe 14) : le petit train siffle quand elle passe ; elle en parle la première fois. */
+let saluee = false
+async function trainSalue(): Promise<void> {
+  if (saluee || SANS_ANNEXES || !train.visible || montre !== 'riviere.rive-est' || !annexes.aReussi('chef-de-halte')) return
+  saluee = true
+  if (!params.has('muet')) jouerSon('sifflet')
+  if (annexes.vu('halte.siffle')) return
+  annexes.voir('halte.siffle')
+  await attendre(0.7)
+  await dire(SIFFLE.qui, SIFFLE.texte)
+}
 /** Le carrefour de la halte (et de la lisière) : on touche, la page fait ce que le moteur dit. */
 async function carrefour(): Promise<void> {
+  await trainSalue()
   for (;;) {
     garder(etat, { dits: [...dits] })
     if (waiting(H, etat, ctx)?.pas.t === 'choix') { await choisirAQui(); continue }
@@ -681,7 +696,9 @@ async function carrefour(): Promise<void> {
     // Les chemins : quand rien d'autre ne presse (pas une lettre en main, ni les choix du poteau déjà dits).
     if (!choix.length && !choisie && !waiting(H, etat, ctx) && !lettresIci().length) { void chemins(); relances.push(() => chemins(true)) }
     relancerEnfant(attente, relances.map((dire, k) => ({ apres: DELAIS[Math.min(k, DELAIS.length - 1)], dire })), occupe)
-    const boutons = choix.length ? choix.map((c) => ({ id: c.vers, texte: c.bouton ?? BOUTON_TRAIN })) : ouverts().some((x) => x.vers === 'train') ? [{ id: 'train', texte: BOUTON_TRAIN }] : []
+    // Les jeux annexes d'ici : le chef de halte quand le train est à quai, le bain de Perle au chemin de la crique.
+    const jeux = [...boutonDuJeu('chef-de-halte', ouverts().some((x) => x.vers === 'train')), ...boutonDuJeu('heure-du-bain', montre === 'foret.lisiere' && ouverts().some((x) => x.vers === 'foret.plage-est'))]
+    const boutons = [...(choix.length ? choix.map((c) => ({ id: c.vers, texte: c.bouton ?? BOUTON_TRAIN })) : ouverts().some((x) => x.vers === 'train') ? [{ id: 'train', texte: BOUTON_TRAIN }] : []), ...jeux]
     if (boutons.length) {
       montrerChoix = () => { if (choisie || pres.ouvert) cacherBoutons(); else void montrerBoutons(boutons).then((id) => { if (id) touche?.({ vers: id }) }) }
       montrerChoix()
@@ -712,6 +729,8 @@ async function carrefour(): Promise<void> {
       tourner(M('poteau').racine.position)
       void vies.get(plume)!.jouer('pencher')
       await dire('plume', (lettresIci().length ? CHOISIR : PAS_CE_SOIR).texte)
+    } else if (t.startsWith('annexe:')) {
+      if (await jouerAPart(t.slice(7) as JeuAPart, dire)) saluee = true
     } else if (t === 'train') {
       // Un tour en train : cette page n'a que la rive est à montrer ; aux autres gares, le train fait une escale.
       await fondu(1)
@@ -772,6 +791,7 @@ const INTERTITRES: Record<Arrivee, string> = {
   crique: 'Perle conduit le bateau le long de la côte.',
 }
 async function partie(reprise: Point | null): Promise<void> {
+  for (const id of ['chef-de-halte', 'heure-du-bain'] as const) if (jeuDemande(id)) await jouerAPart(id, dire)
   // Une partie reprise (src/reprise.ts) : Plume est déjà à la halte, ou à la lisière.
   const repris = relireEtat(H, reprise)
   if (repris && (repris.lieu === 'riviere.rive-est' || repris.lieu === 'foret.lisiere')) {

@@ -218,6 +218,7 @@ function ecritures(x: unknown, l: [string, string][] = [], nom = ''): [string, s
 const MODULES: Record<string, string> = {
   passages: 'Le passage', poteau: 'Au poteau et à la longue-vue', 'objets-trouves': 'Les objets trouvés', 'carte-postale': 'La carte postale', pelotes: 'Les pelotes', 'bateau-papier': 'Le bateau en papier', bateau: 'Au ponton',
   'mot-doux': 'Les mots doux', ardoise: 'L’ardoise de Suzette', gouter: 'Le goûter', theatre: 'Le théâtre', jardin: 'Le jardin des mots', reves: 'Les rêves de Lucien', facades: 'Les façades', souhaits: 'Les souhaits',
+  'chef-de-halte': 'Le chef de halte', 'vide-grenier': 'Le vide-grenier', 'heure-du-bain': 'L’heure du bain', 'regler-heure': 'Régler l’heure',
   etoiles: 'Les étoiles', panneaux: 'Les pancartes', 'chemins-dits': 'Les chemins', drole: 'Répliques drôles et présentations', attente: 'Pendant l’attente', 'fin-journee': 'La fin de journée', annexes: 'L’album de timbres',
 }
 for (const c of CASES) {

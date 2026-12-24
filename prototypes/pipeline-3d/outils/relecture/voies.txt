@@ -48,6 +48,9 @@ rosalie|jouer-couleurs.cjs rosalie --pixel7
 souhaits|jouer-couleurs.cjs souhaits --pixel7
 kiosque|jouer-couleurs.cjs kiosque --pixel7
 table|jouer-couleurs.cjs table --pixel7
+chefDeHalte|jouer-ja10.cjs chef-de-halte --lent
+videGrenier|jouer-ja10.cjs vide-grenier --lent
+heureDuBain|jouer-ja10.cjs heure-du-bain --lent
 horloge|jouer-passages.cjs horloge|rubis
 ravin|jouer-passages.cjs ravin|caramel
 cristaux|jouer-passages.cjs cristaux|paillette
