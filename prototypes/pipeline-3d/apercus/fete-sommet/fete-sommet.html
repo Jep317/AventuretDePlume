@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#000000" />
+    <title>Les aventures de Plume : le sommet, le jour de la fête</title>
+    <meta name="claude:search" content="L'aventure de Plume en 3D, la fête de la Grande Lanterne (lot JF3) : l'arrivée au sommet, les invités, les décorations et la grande table, puis le soir et le secret de Mamie Bérénice, la règle gravée, la clochette des gardiens.">
+    <script>(()=>{const A=window,o={now:performance.now.bind(performance),image:requestAnimationFrame.bind(window),sansImage:cancelAnimationFrame.bind(window),delai:setTimeout.bind(window),sansDelai:clearTimeout.bind(window),tic:setInterval.bind(window),sansTic:clearInterval.bind(window),jouer:HTMLMediaElement.prototype.play,taire:HTMLMediaElement.prototype.pause};let r=!1,h=0,T=0;const w=()=>r?h:o.now()-T;performance.now=w;const c=new Map,I=(e,t)=>{const n=o.image(u=>{r||(c.delete(i),t(Math.max(h,u-T)))}),i=e??n;return c.set(i,{f:t,vrai:n}),i};window.requestAnimationFrame=e=>I(null,e);window.cancelAnimationFrame=e=>{const t=c.get(e);c.delete(e),o.sansImage(t?.vrai??e)};const B=()=>{if(!r)return;const e=[...c.values()];c.clear();for(const t of e){o.sansImage(t.vrai);try{t.f(h)}catch(n){reportError(n)}}};addEventListener("resize",()=>{r&&o.delai(B,60)});const d=new Map,C=(e,t)=>{const n=e.repete?o.tic(e.f,e.ms):o.delai(()=>{d.delete(i),e.f()},Math.max(0,e.fin-w())),i=t??n;return e.vrai=n,d.set(i,e),i},F=e=>(t,n=0,...i)=>{const u={f:()=>{typeof t=="function"&&t(...i)},ms:n,fin:w()+n,vrai:0,repete:e};if(!r)return C(u);const k=o.delai(()=>{});return d.set(k,u),k},R=e=>{const t=d.get(e);d.delete(e),o.sansDelai(t?.vrai??e)};window.setTimeout=F(!1);window.setInterval=F(!0);window.clearTimeout=window.clearInterval=R;const b=new Set,v=new Map,q=e=>{let t=v.get(e);return t||v.set(e,t={el:e,suites:[]}),t},S=e=>new Promise((t,n)=>q(e).suites.push({ok:t,ko:n}));HTMLMediaElement.prototype.play=function(){if(r)return S(this);for(const e of b)(e.paused||e.ended)&&b.delete(e);return b.add(this),o.jouer.call(this).catch(e=>{if(v.has(this))return S(this);throw e})};HTMLMediaElement.prototype.pause=function(){v.delete(this),o.taire.call(this)};const D=new Set;let M=[];window.AudioContext&&(window.AudioContext=class extends window.AudioContext{constructor(e){super(e),D.add(this)}});const a="speechSynthesis"in window?speechSynthesis:null;let p=null,m=null;if(a){const e=a.speak.bind(a),t=a.cancel.bind(a);a.speak=n=>{if(r){m=n;return}const i=p={u:n,ou:0};n.addEventListener("boundary",u=>{i.ou=u.charIndex}),n.addEventListener("end",()=>{p===i&&(p=null)}),e(n)},a.cancel=()=>{p=null,m=null,t()}}const U=()=>{if(!a||!p)return;const{u:e,ou:t}=p,n=new SpeechSynthesisUtterance(e.text.slice(t));n.lang=e.lang,n.pitch=e.pitch,n.rate=e.rate,n.volume=e.volume,n.voice=e.voice,n.onend=e.onend,n.onerror=e.onerror,e.onend=e.onerror=null,a.cancel(),m=n};let E=[];function z(){if(!r){h=w(),r=!0;for(const e of d.values())o.sansDelai(e.vrai);for(const e of b)!e.paused&&!e.ended&&(q(e),o.taire.call(e));M=[...D].filter(e=>e.state==="running");for(const e of M)e.suspend();U(),E=document.getAnimations().filter(e=>e.playState==="running"&&!s?.contains(e.effect?.target??null));for(const e of E)e.pause()}}function K(){if(!r)return;T=o.now()-h,r=!1;for(const[t,n]of[...d])C(n,t);for(const[t,n]of[...c])o.sansImage(n.vrai),I(t,n.f);const e=[...v.values()];v.clear();for(const{el:t,suites:n}of e){if(t.duration&&t.currentTime>=t.duration-.03){t.dispatchEvent(new Event("ended"));for(const i of n)i.ok();continue}t.play().then(()=>{for(const i of n)i.ok()},i=>{for(const u of n)u.ko(i)})}for(const t of M)t.resume();if(m){const t=m;m=null,a.speak(t)}for(const t of E)t.play()}const H=e=>{for(let t=0;t<frames.length;t++)try{const n=frames[t].plumePause;n&&e(n)}catch{}};let s=null,f,g,y,x=0,P=null;function N(){s=document.createElement("div"),s.id="pause",s.innerHTML=`<style>
+    #pause button { position: fixed; padding: 0; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; background: rgba(255, 250, 240, 0.78); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.25); }
+    #pause svg { display: block; margin: auto; fill: #4a3210; }
+    #pause-ii { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 48px; height: 48px; border-radius: 24px; z-index: 2147483000; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s; }
+    #pause-ii.vu { opacity: 1; visibility: visible; }
+    #pause-voile { position: fixed; inset: 0; z-index: 2147483001; background: rgba(20, 24, 40, 0.38); touch-action: none; }
+    #pause #pause-reprise { left: 50%; top: 50%; width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 58px; background: #f2c443; box-shadow: 0 4px 0 #c99a1e, 0 8px 18px rgba(0, 0, 0, 0.3); }
+    /* La maison et le plein \xE9cran servent aussi en pause : ils passent au-dessus du voile ; les autres boutons du jeu attendent. */
+    .en-pause #outils { z-index: 2147483002 !important; }
+    .en-pause #outils > :not(#maison, #plein) { visibility: hidden; }
+  </style>
+  <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
+  <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`,(document.querySelector("#tout")??document.body).append(s),f=s.querySelector("#pause-ii"),g=s.querySelector("#pause-voile"),y=s.querySelector("#pause-reprise");for(const e of["pointerdown","pointerup","pointermove","mousedown","click"])s.addEventListener(e,t=>{t.stopPropagation(),e==="mousedown"&&t.preventDefault()});f.onclick=()=>{P=document.activeElement,L.figer(),f.classList.remove("vu"),g.hidden=!1,document.documentElement.classList.add("en-pause"),y.focus({preventScroll:!0})},y.onclick=()=>{g.hidden=!0,document.documentElement.classList.remove("en-pause"),P?.focus({preventScroll:!0}),L.repartir()}}const O=e=>e.getClientRects().length>0,W=()=>Array.from(document.querySelectorAll("#carte button, #barre")).some(O),L={get fige(){return r},figer(){z(),H(e=>e.figer())},repartir(){K(),H(e=>e.repartir())},montrer(){if(r||W())return;s||N(),f.classList.add("vu"),o.sansDelai(x);const e=()=>{f.matches(":hover")&&matchMedia("(hover: hover)").matches?x=o.delai(e,1e3):f.classList.remove("vu")};x=o.delai(e,2800)}};A.plumePause=L;let l=A;try{for(;l.parent!==l&&l.parent.plumePause;)l=l.parent}catch{}l.plumePause.fige&&z();const j=e=>{(e.type==="pointerdown"||e.pointerType==="mouse")&&l.plumePause.montrer()};addEventListener("pointerdown",j,!0);addEventListener("pointermove",j,!0);for(const e of["keydown","keyup"])addEventListener(e,t=>{r&&!s?.contains(t.target)&&!t.target.closest?.("#maison, #plein")&&(t.stopImmediatePropagation(),t.preventDefault())},!0);})();
+</script>
+    <script type="module" crossorigin src="./assets/fete-sommet-Bz-HbVzr.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/jouer-iPfpHdf5.js">
+    <link rel="modulepreload" crossorigin href="./assets/nuit-partie-D2GF7KRh.js">
+    <link rel="stylesheet" crossorigin href="./assets/jouer-CFcZygcO.css">
+    <link rel="stylesheet" crossorigin href="./assets/fete-sommet-DJpC2ncQ.css">
+    <script>(function(){var c={"plume":"owl","pistache":"dragon","boulon":"robot","gribouille":"dino","roussette":"fox","rubis":"robin","caramel":"rabbit","paillette":"unicorn"},h,s;try{h=(/[#&]heros=(\w+)/.exec(top.location.hash+'&'+location.hash)||[])[1]}catch(e){}if(!h)try{s=JSON.parse(localStorage.getItem('plume.save')).companion;for(var m in c)if(c[m]===s)h=m}catch(e){}(h&&h!=='plume'&&c[h]?['./mascottes/'+h+'.glb','./mascottes/'+h+'.webp']:["./assets/plume-D6irlQJ6.glbz","./assets/plume-DUjZOhtU.webp"]).forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as=/webp$/.test(f)?'image':'fetch';l.crossOrigin='anonymous';l.href=f;document.head.append(l)})})()</script>
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/barnabe-CJluQbT-.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/platre-CTFfGAVL.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/berenice-BJ02-qjA.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/boulangerie_tarte_mures-Z8ORERlU.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_banderole-DZxR2YbJ.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_bouquet-C6ZNCa2I.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_caisse_decorations-CefVu_y_.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_caisse_instruments-D4gBv1MN.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_caisse_vaisselle-RYqN5NBT.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_chaise_porteurs-CFFNf_4j.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_charrette-CQpyRqkR.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_corbeille-DkiZsxfG.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_flamme-ClmMTrqn.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_gateau-BE4dRzI7.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_guirlande_eclats-fAU9Tsnr.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_guirlande_fanions-BgvEf-YY.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_lampe-D_fzXLlX.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_roue-Q5s0m_32.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gourmandise_brioche-T9hDO00H.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gourmandise_chausson-B164OLRS.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gourmandise_chou-C4dSnYNz.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gourmandise_croissant-Dk2kOY74.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gourmandise_sable-DluEBeVS.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gourmandise_tarte-BDaF3zei.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_buisson-CuJB7QEJ.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_fleurs-DCOwWK9h.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/sommet_cristal-BPZNTAJ6.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/sommet_estrade-CSu7jTxA.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/sommet_lanterne-BEpg8-jY.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/sommet_mat-Bb1kRGtp.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/barnabe-BO80cCe3.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/berenice-D6q5fz2A.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/fete_caisse_decorations-Due_MbfU.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/fete_caisse_instruments-y7Bl4N6w.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/fete_caisse_vaisselle-B7ecb1jy.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/fete_chaise_porteurs-DjcxnfJg.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/fete_charrette-7LJOd_XO.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/fete_corbeille-tZyn_pxf.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gourmandise_brioche-C-2J2gBo.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gourmandise_chausson-D78DfwFp.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gourmandise_croissant-DUaImxCZ.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/sommet_estrade-unRvvWpf.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/sommet_lanterne-IrPuzcX7.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/sommet_muret-BBMbopF3.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/sommet_porte-Bc9QDAuQ.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/sommet_table-LVH-s3GD.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/anatole-leger-BQ_3x4aA.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/augustin-leger-BwRnWgvW.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/berenice-leger-DIfVCTVd.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/brindille-leger-D-NrGVnr.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/capitaine-leger-XL9Wn8iZ.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/chevrette-leger-Dzkeb9Rz.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/copeau-leger-vHo_Ap9_.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/firmin-leger-IbTPy1dG.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gisele-leger-CLYHaiEV.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hector-leger-Eu67nQQT.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/leo-leger-Cy3qwVZ4.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/lili-leger-hutoPl_b.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/lino-leger-CVaH1pFB.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/lola-leger-BVor9ApG.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/lucie-leger-DwdQWL6S.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/lucien-leger-DbuBrebY.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/lulu-leger-fditrvuN.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/margot-leger-BAHTqs5v.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/mila-leger-Dd5j94DO.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/milo-leger-Drvz3ft9.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/moka-leger-BTW22rOn.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/noisette-leger-B5N1ZwQ0.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/ondine-leger-D05UGPqZ.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/pepin-leger-DzLLJNLy.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/perle-leger-B1xuSvFH.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rosalie-leger-CXH4Qzp1.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/suzette-leger-BuTVehlR.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/anatole-leger-BnmklgMX.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/augustin-leger-DJCGVqBF.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/berenice-leger-DRQaDgkw.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/brindille-leger-D6SGirwf.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/capitaine-leger-DyedEjC1.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/chevrette-leger-Ca9zyV4s.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/copeau-leger-DSPt-Uj4.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/firmin-leger-BUeiK40X.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gisele-leger-BlPT76iD.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/hector-leger-yi0ymJIQ.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/leo-leger-DccLfPTh.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/lili-leger-BoChRD_V.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/lino-leger-Baf8k0Ou.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/lola-leger-b-I1BmKb.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/lucie-leger-CBA0vyU0.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/lucien-leger-DZF7rOf4.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/lulu-leger-H4xpMea-.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/margot-leger-BvG4dvJF.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/mila-leger-BNNPkHk8.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/milo-leger-CKknFLIT.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/moka-leger-DeZz2nM_.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/noisette-leger-WOmDCXTV.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/ondine-leger-suQkW2VX.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/pepin-leger-BNFsi2no.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/perle-leger-3TTqWE4L.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rosalie-leger-DwC2PwBl.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/suzette-leger-D01bnf63.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/miniatures-Dm5kgWfx.glbz">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="recit" hidden></div>
+    </div>
+    <div id="carte" class="ecran noir">
+      <div class="boite">
+        <p class="titre">Le sommet</p>
+        <p id="recit-noir"></p>
+        <button id="aller" hidden>▶</button>
+        <div id="fin" class="fin" hidden><button id="ile">🏝️ Retour à l'île</button><button id="rejouer" class="clair">↻ Rejouer</button></div>
+      </div>
+    </div>
+    <pre id="journal"></pre>
+    <div id="outils">
+      <button id="maison" title="Retour à l'île de Plume" aria-label="Retour à l'île de Plume">🏠</button>
+      <button id="plein" title="Plein écran" aria-label="Plein écran">⛶</button>
+      <button id="rejoue-consigne" title="Réentendre" aria-label="Réentendre">🔊</button>
+    </div>
+  </body>
+</html>
