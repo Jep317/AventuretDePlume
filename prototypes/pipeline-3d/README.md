@@ -3226,10 +3226,16 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Une voix « robotique »* : la référence passée par WORLD l'était déjà. `references-deux-temps.py` : Piper joué plus vite,
   puis trois phrases très expressives dites par Chatterbox, et c'est ce son qui sert de référence.
 - *Une fin inventée* (« Je suis tout mouillé ! Mofa ! ») est refaite d'elle-même : le dernier mot entendu est comparé.
-  `dit` dans la liste donne une écriture mieux prononcée (« Grrr… »). Deux fabrications à la fois au plus (15 Go).
-- *Plus vite* : `OUVRIERS=4 FILS=1` fait quatre répliques à la fois avec un seul modèle chargé (12 Go, 20 à 30 s chacune) ;
-  les sons sortent dans `<dossier>-0` à `-3`, à réunir. Un raté sur six chez Caramel, presque aucun chez Pistache : une
-  seconde passe avec `ESSAIS=6` en récupère presque tous.
+  `dit` dans la liste donne une écriture mieux prononcée (« Grrr… »).
+- *Plus vite, même modèle et mêmes voix* (24/12, `moteur_rapide.py`, dans `fabriquer.py`) : 16 phrases en 5 min sur une machine, contre
+  7 en 8 min avec deux processus de l'ancienne méthode. Huit phrases avancent ensemble (`LOT`), les multiplications se font en bf16 (pas en int8, qui
+  mange des mots), quatre sons se font à la fois. UN SEUL processus par machine (10 Go) ; `OUVRIERS` ne sert plus, tout sort dans
+  un seul dossier. Contrôle : `outils/voix/essai_moteur.py` (en précision pleine, la même parole que l'original, au jeton près) ; à
+  jetons égaux, le son en bf16 s'écarte de 0,2 dB en moyenne de l'original : rien n'ajoute d'écho ni de voix doublée.
+- *Ne pas refaire une prise juste* : `fabriquer.py` compare les sons (`oreille.py`, espeak), demande l'avis du grand Whisper avant de
+  refaire, ne juge plate qu'une prise sous l'ordinaire du personnage (`melodie-mini.json`, tiré des voix acceptées), et coupe le
+  bout en trop et le silence de fin. Caramel a sa recette dans `recettes.json`. Ce que la machine ne juge pas : le ton, un écho, un son
+  de synthétiseur. Avant tout effet nouveau (chuchoté, crié), faire écouter UNE phrase à Jérémie.
 - *Après chaque lot qui ajoute des répliques* : `npx tsx outils/voix/couverture.ts <mascotte>` dit ce qui manque à chacune
   (la phrase manquante garde la voix de Plume transformée) ; `--copier` reprend ce qu'une autre mascotte a déjà.
 - *Une phrase juste que la transcription écrit autrement* (« Lis-les » entendu « l'îlé », « Lis-le » entendu « l'île », 24/12) :
