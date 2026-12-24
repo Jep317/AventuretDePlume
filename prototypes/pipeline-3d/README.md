@@ -3558,6 +3558,25 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&mach
 - *L'écrit court* des passages : une seule consigne, positive (« pas la feuille » retiré) ; la version longue garde « mais laisse… ».
 - *À relire en jeu* : toutes les répliques et les trois écrits (PROPOSÉS, sans voix enregistrée).
 
+### L'aventure entière en une page privée claude.ai (24/12, « je reste bloqué sur le titre »)
+
+- **La cause** : githack lit tout chez GitHub, qui limite les demandes (réponses 429 vues sur l'ordinateur de Jérémie), et le lien en
+  fait 100 à 400 par tableau, plus de mille avec la lecture d'avance. jsDelivr ne remplace pas : il refuse un dépôt trop gros (403).
+- **Ce qui est généralisé** : `node outils/lien-claude.cjs` part du lien ★ construit (`apercus/prologue`, inchangé) et range ses 6 600
+  fichiers dans `dist-claude/` : une page par tableau et environ 125 paquets, 3 à 24 par tableau. `src/paquets.ts`, écrit en tête de chaque
+  page, les lit : `fetch`, les images et les imports y trouvent leurs fichiers, sans rien changer dans les tableaux. Il redemande un
+  paquet qui n'arrive pas, montre l'attente, et garde les paquets dans le navigateur (leur nom est l'empreinte de leur contenu).
+  Les fichiers que les mêmes pages lisent vont ensemble ; les voix se suivent dans l'ordre des textes. L'outil vérifie que tout y est.
+- **La page** : https://claude.ai/artifact/1asAz9abjU8mpDpMvXCBBy (slug 04ba76cf-6bdd-42f6-baee-56b764761c1c), toujours la même. `index.html` y est
+  jouer.html, `ile.html` le jeu.
+- **À chaque publication**, après `node outils/lien.cjs` : `node outils/lien-claude.cjs --vers /home/user/lien-claude --en-ligne
+  /mnt/project-files/plume/lien-claude/en-ligne.json`, puis un `publish_files` par envoi de `/home/user/envois-claude.json` (slug ci-dessus,
+  base_version de l'envoi d'avant ; `retirer` dans `remove` au DERNIER seulement, avec la table). Enfin copier
+  `/home/user/liste-claude.json` sur `en-ligne.json`. Voix seules changées : pas de `lien.cjs`, l'outil suffit.
+- **Un dossier nouveau** à côté des pages (comme `sons/`) se range à l'étape 4 de l'outil, qui s'arrête en le nommant s'il manque.
+- **Pièges** : claude.ai refuse `.bin` et `.glb` (415), d'où des paquets en `.wasm`, qui ne sont que du binaire ; pas de micro ni de
+  service worker dans une telle page. Les robots marchent sur une copie du dossier où `index.html` = `ile.html`, avec un `lien.json` vide.
+
 ### Le lien ★ aux fichiers partagés : poids et vitesse (22/12, « la page du pont pèse 26 Mo »)
 
 - **Le constat** (banc `outils/chargement.cjs`) : chaque page du lien ★ portait en elle TOUT ce qu'elle montre (un seul

@@ -20,7 +20,7 @@ const racine = path.resolve(process.argv[2] ?? path.join(__dirname, '../apercus/
     await require('./heros.cjs').choisir(p)
     require('./serveur.cjs').surveiller(p, fautes)
     await p.goto(base + 'jouer.html#muet&' + depart, { timeout: 300000 })
-    const attendrePret = (page) => p.waitForFunction((pg) => { const e = window.prologue.etat(); return e.page === pg && e.pret }, page, { timeout: 400000 })
+    const attendrePret = (page) => p.waitForFunction((pg) => { const e = window.prologue?.etat(); return e?.page === pg && e.pret }, page, { timeout: 400000 })
     for (const [page, suite] of etapes) {
       if (page) await attendrePret(page)
       if (suite === 'fin') { await p.waitForFunction(() => window.prologue.etat().fin, null, { timeout: 60000 }); break }

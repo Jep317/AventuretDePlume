@@ -5,3 +5,5 @@ dist/
 *.npz
 __pycache__/
 dist-*
+envois-claude.json
+liste-claude.json
