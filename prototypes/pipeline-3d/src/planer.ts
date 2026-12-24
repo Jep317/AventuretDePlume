@@ -1,6 +1,7 @@
 // Planer d'un courant d'air à l'autre (22/12) : ce qu'on voit et ce qu'on touche. Le vol : planer-vol.ts ; les courants d'un
 // lieu : planer-trajets.ts. La page donne Plume, le sol et ses voix ; rien ici ne connaît l'alpage.
 //   - Tourbillon : une colonne d'air qui monte (rubans blancs qui tournent, pétales, feuilles, graines ou flocons) ;
+//   - Celui qui n'a pas d'ailes (une mascotte) plane sous une grande enveloppe (enveloppe-volante.ts), rangée au sol ;
 //   - Planeur : la pose de Plume (couchée sur l'air, ailes ouvertes, penchée dans les virages), deux filets de vent au bout
 //     des ailes, la caméra qui la suit, et le toucher : le courant le plus près du doigt ; ailleurs, elle fait une vrille.
 // Les courants proposés sont pareils : aucun n'est montré du doigt, aucun n'est mauvais.
@@ -9,6 +10,8 @@ import {
   BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh,
   MeshBasicMaterial, Quaternion, RepeatWrapping, Vector3, type PerspectiveCamera,
 } from 'three'
+import { sEnvole } from './envolee'
+import { EnveloppeVolante } from './enveloppe-volante'
 import { jouerSon } from './farces'
 import type { Personnage } from './personnage'
 import { RAYON, Vol, type Courant, type Evenement, type Grains, type Trajet } from './planer-vol'
@@ -173,6 +176,8 @@ export class Planeur {
   private visee = new Vector3()
   private place = false
   private finir: (() => void) | null = null
+  /** Sans ailes à lui, ni au vestiaire : de quoi planer. */
+  private readonly voile: EnveloppeVolante | null
   /** Plume parle (la page le dit). */
   parle = false
 
@@ -182,11 +187,14 @@ export class Planeur {
     for (const f of this.filets) this.groupe.add(f.mesh)
     o.R.monde.add(this.groupe)
     o.plume.racine.rotation.order = 'YXZ'
+    this.voile = sEnvole(o.plume, o.vie) ? null : new EnveloppeVolante(o.plume)
+    if (this.voile && !this.vol.auSol) this.voile.ouverte = 1
   }
   /** Tenu quand le vol est fini (posée, ou partie au loin). */
   jouer(): Promise<void> { return new Promise((ok) => (this.finir = ok)) }
   enlever(): void {
     this.o.R.monde.remove(this.groupe)
+    this.voile?.enlever()
     this.groupe.traverse((x) => { const m = x as Mesh; m.geometry?.dispose(); (m.material as MeshBasicMaterial | undefined)?.dispose() })
     this.o.plume.racine.rotation.set(0, this.vol.lacet, 0)
   }
@@ -311,15 +319,21 @@ export class Planeur {
     r.updateMatrixWorld(true)
     // Les ailes : ouvertes (planer) ; elles battent au départ, pour se poser, et de temps en temps.
     this.battre = Math.max(0, this.battre - dt)
-    const bat = this.battre > 0 || V.phase === 'pose' || (V.phase === 'vers' && V.t < 1) || (V.phase === 'fin' && V.t % 5 > 4)
+    const bat = !this.voile && (this.battre > 0 || V.phase === 'pose' || (V.phase === 'vers' && V.t < 1) || (V.phase === 'fin' && V.t % 5 > 4))
     if (this.joie >= 0) { this.joie += dt; if (this.joie > 2.5) this.joie = -1 }
     // la pose en l'air est la commune (vie.ts) : l'orientation d'ici, relue en lacet, pente et roulis
     if (enLair) vie.vol = { air: h, ailes: 1, pente: r.rotation.x, roulis: r.rotation.z, phase: bat ? this.horloge : null, coup: 0 }
     const regard = enLair ? new Vector3(V.x, V.y + 0.6, V.z).addScaledVector(file, 9) : this.o.R.camera.position
     vivre(plume, vie, { t: this.horloge, regard, humeur: this.joie >= 0 || this.vrille >= 0 ? { content: 1, surpris: 0.35 } : { content: 1 }, bouche: this.parle ? boucheEnCours() : 0 })
     vie.image(dt)
+    if (this.voile) {
+      // Elle se déplie d'un coup au départ, et se range pendant qu'il se pose.
+      const veut = enLair && !(V.phase === 'pose' && V.t > 0.45) ? 1 : 0
+      this.voile.ouverte += Math.sign(veut - this.voile.ouverte) * Math.min(Math.abs(veut - this.voile.ouverte), dt * 2.6)
+      this.voile.image(this.horloge)
+    }
     this.camera(dt)
     const cam = this.o.R.camera as PerspectiveCamera
-    ;(['L', 'R'] as const).forEach((c, i) => this.filets[i].image(plume.versMonde(plume.position('hand' + c)), cam.position, enLair && V.phase !== 'pose' && V.v > 3, dt))
+    ;(['L', 'R'] as const).forEach((c, i) => this.filets[i].image(this.voile ? this.voile.bout(c) : plume.versMonde(plume.position('hand' + c)), cam.position, enLair && V.phase !== 'pose' && V.v > 3, dt))
   }
 }

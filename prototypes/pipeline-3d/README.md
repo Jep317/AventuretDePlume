@@ -3690,6 +3690,11 @@ Seul : `montagne-alpage.html#planer` (ou `#planer=retour`), qui enchaîne l'alle
   Aucun n'est mauvais. Ailleurs, un toucher fait une vrille. Sans toucher : consigne redite à 14 s et 30 s, et à 45 s le vent l'emporte.
 - **Le ciel est celui de la page de l'alpage dans les deux sens** : le retour charge l'alpage, vole, et Plume se pose dans la cour.
   L'observatoire se voit au loin (objet de la halte). Plume ne va pas jusqu'à la Grande Lanterne : elle la verra au télescope.
+- **Sans ailes** (24/12, Jérémie : « Ça marche pour les non oiseaux ? ») : une mascotte sans ailes, ni ailes de papillon ni
+  réacteur du vestiaire (`sEnvole`), plane sous une grande enveloppe « par avion » tenue par quatre cordes
+  (`enveloppe-volante.ts`, `EnveloppeVolante` : ancre « dos », la même pour tous). Elle s'ouvre au départ et se range pendant
+  qu'il se pose ; il ne bat pas des bras, et les filets de vent partent des bouts de la voile. Essai :
+  `montagne-alpage.html#planer&heros=boulon`. À reprendre telle quelle si un autre lieu fait planer.
 - *Leçons* : un virage limité en vitesse (elle vise, elle ne glisse pas sur une courbe) donne un vol souple sans réglage de courbes ;
   ce qui vole s'efface à moins de 4 m de la caméra ; un filet se mesure en secondes, pas en images ; le vol
   attend que Plume regarde du bon côté avant la dernière glissade. Le robot attend que `pret` revienne avant de toucher encore.
