@@ -55,7 +55,11 @@ const ctx = contexte(motsPossibles())
 /** `#lendemain` : la page ne joue que le matin d'après la fête, la carte postale au mur (lot JF4). */
 const LENDEMAIN = params.has('lendemain')
 const CARTE = LENDEMAIN ? carteGardee() ?? { cadre: 'etoiles' as const, image: carteDEssai } : null
-const MATIN = partieDesPreparatifs(ENCHAINE && !params.has('voie') ? (e) => souvenirs.reposer(H, e) : poserLEssai(depuisLAdresse(params)), ctx)
+/** `#retour` : l'enfant vient de l'enquête, qui l'attend (jouer.ts) ; « Pas encore » l'y ramène tant qu'il y reste à faire.
+ *  `#pas-encore` : il l'a déjà dit une fois, Barnabé ne le redemande plus. */
+const RETOUR = params.has('retour')
+const dejaRemise = (e: Etat): Etat => (params.has('pas-encore') ? { ...e, faits: { ...e.faits, 'fete.etape': 'pas-encore' } } : e)
+const MATIN = partieDesPreparatifs(ENCHAINE && !params.has('voie') ? (e) => dejaRemise(souvenirs.reposer(H, e)) : poserLEssai(depuisLAdresse(params)), ctx)
 const DEPART = CARTE ? leLendemain(MATIN, ctx, CARTE.cadre) : MATIN
 let etat: Etat = !ENCHAINE && params.get('etape') === 'place' ? aLaPlace(DEPART, ctx) : DEPART
 const journal: string[] = []
@@ -262,6 +266,8 @@ async function toucherLeCarnet(): Promise<void> {
   await demander()
   await derouler()
 }
+/** « Pas encore », et il reste l'enquête ou l'horloge : la page rend l'enfant à l'enquête. */
+const remise = () => RETOUR && ['a-venir', 'pas-encore'].includes(etape()) && (!etat.faits['mystere.resolu'] || etat.faits['horloge.etat'] === 'arretee')
 /** Un carton : le mot est dicté par Barnabé, jamais écrit ; arrêté, le carton reste à compléter. */
 async function ecrireLeCarton(c: Carton): Promise<void> {
   const avant = etat, mot = wordToDictate(H, etat, ctx, `carton.${c}`)!
@@ -348,7 +354,7 @@ async function journee(): Promise<void> {
     const { ids, quoi } = ouverts()
     const t = await attendreToucher(ids, quoi)
     voix.couper()
-    if (t === 'carnet') await toucherLeCarnet()
+    if (t === 'carnet') { await toucherLeCarnet(); if (remise()) { attente = 'fin'; return signalerFin({ vers: 'poste' }) } }
     else if (t.startsWith('carton.')) await ecrireLeCarton(t.slice(7) as Carton)
     else if (t.startsWith('caisse.')) await chargerUneCaisse(t.slice(7) as Caisse)
     else if (t === 'lumieres') {

@@ -1,10 +1,12 @@
 // Robot de l'enquête d'un bout à l'autre (lot RE), dans jouer.html, EN TOUCHANT L'ÉCRAN : ce qui compte ici est ce qui passe
 // d'une page à l'autre (la partie entière, les boutons, la reprise), pas chaque scène (outils/jouer-poste-mystere.cjs, -visites,
-// -guet, -descente, -pepin, -poeme). Cinq parcours, chacun depuis une partie gardée (outils/reprise-parties.ts) :
+// -guet, -descente, -pepin, -poeme). Sept parcours, chacun depuis une partie gardée (outils/reprise-parties.ts) :
 //   debut    la journée là-haut finie → la poste, ses trois questions
 //   nuit     la poste → le village → la poste → « Guetter ce soir » → la nuit → la poste, le matin du nom
 //   secret   le trou → Mamie → la poste, Margot → la vieille porte → Pépin (la page rechargée en route) → Rosalie → le coffre → la fête
 //   flute    sans poème trouvé : proposer la flûte → la forêt (le papier bleu, Pépin) → Rosalie → la poste, l'enquête continue
+//   tot      le matin du nom → la fête → « Pas encore » → la poste, reprise → la fête → « On y va quand même ! »
+//   remise   l'enquête finie, l'horloge arrêtée → « Pas encore » → la poste : l'horloge ou la fête, au choix
 //   horloge  la poste → l'horloge → la poste, reprise où elle était ; l'horloge réparée ne se propose plus
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-mystere.cjs [dossier du lien] [--seulement nuit,secret] [--captures dossier]
 const { chromium } = require('playwright')
@@ -104,6 +106,62 @@ const PARCOURS = {
     verif(!(await f.evaluate(() => window.mystere.etat().faits['mystere.devine'])), 'l’enquête continue')
     await o.photo('retour')
   } },
+  // Deux morceaux de l'histoire entière (outils/jouer-histoire.cjs, `--page-ouverte`) : la partie est celle que l'enfant a en route.
+  enquete: { entier: true, async jouer(o) {
+    await o.pret('poste-mystere.html')
+    await o.p.click('#aller', { force: true })
+    await PARCOURS.nuit.jouer(o)
+    await o.reculer()
+    await o.choix('poste-mystere.html', 'horloge')
+    await o.pret('horloge.html')
+  } },
+  nom: { entier: true, async jouer(o) {
+    // Au sortir de l'horloge, l'écran d'attente se lève parfois tout seul : on ne touche « Reprendre » que s'il reste là.
+    for (let i = 0; i < 240 && (await o.p.evaluate(() => window.prologue.etat().carte)); i++) {
+      if (await o.p.isVisible('#aller')) await o.p.click('#aller', { force: true, timeout: 2000 }).catch(() => {})
+      await o.p.waitForTimeout(500)
+    }
+    let f = await o.poste((e) => e.main)
+    if ((await o.mystere()).vue !== 'suspects') { await o.toucherPoste('suspect.berenice'); await o.poste((e) => e.main && e.vue === 'suspects') }
+    await o.toucherPoste('suspect.berenice')
+    for (const i of ['patte-violette', 'grosses-lettres']) { f = await o.poste((e) => e.main && e.cartes); await f.click(`[data-indice="${i}"]`); await o.p.waitForTimeout(500) }
+    await o.poste((e) => e.main && e.faits['mystere.devine'])
+    await PARCOURS.secret.jouer(o)
+  } },
+  tot: { de: 'mystere-nom', async jouer(o) {
+    await o.poste((e) => e.main)
+    await o.reculer()
+    const avant = (await o.mystere()).papiers
+    await o.choix('poste-mystere.html', 'fete')
+    await o.carnet('pas-encore')
+    await o.poste((e) => e.main && e.faits['guet.fait'] && e.faits['fete.etape'] === 'pas-encore')
+    await o.reculer()
+    verif(JSON.stringify((await o.mystere()).papiers) === JSON.stringify(avant), 'l’enquête reprise où elle était')
+    await o.photo('retour')
+    await o.choix('poste-mystere.html', 'fete')
+    await o.carnet(null)                                                    // Barnabé ne le redemande pas
+  } },
+  remise: { de: 'mystere-fini', async jouer(o) {
+    // La récompense a son robot (parcours `secret`) : ici on la traverse, le coffre a pu s'ouvrir tout seul.
+    const f0 = await o.page('poste-mystere.html')
+    while ((await o.p.evaluate(() => window.prologue.etat().page)) === 'poste-mystere.html') { await f0.evaluate(() => { document.querySelector('.fj-coffre:not([disabled])')?.click(); document.querySelector('.fj-continuer')?.click() }).catch(() => {}); await o.p.waitForTimeout(300) }
+    await o.carnet('pas-encore')
+    const f = await o.poste((e) => e.main && e.vue === 'large')
+    await f.waitForSelector('[data-choix="horloge"]:visible')
+    await o.photo('horloge-ou-fete')
+    await o.p.reload()
+    await o.reprendre()
+    await o.poste((e) => e.main)
+    await o.choix('poste-mystere.html', 'horloge')
+    await o.pret('horloge.html')
+    await o.p.evaluate((k) => { const s = JSON.parse(localStorage.getItem(k)) ?? { version: 1, faits: {}, indices: [], traversees: [] }; s.faits['horloge.etat'] = 'juste'; localStorage.setItem(k, JSON.stringify(s)) }, SOUVENIRS)
+    await o.finir('horloge.html', { horloge: 'juste' })
+    const g = await o.poste((e) => e.main)
+    verif(!(await g.$('[data-choix="horloge"]:visible')), 'l’horloge réparée ne se propose plus')
+    await o.photo('fete-seule')
+    await o.choix('poste-mystere.html', 'fete')
+    await o.carnet(null)
+  } },
   horloge: { de: 'mystere-nom', async jouer(o) {
     await o.poste((e) => e.main)
     await o.reculer()
@@ -164,6 +222,19 @@ const PARCOURS = {
         const f = await o.page('poste-mystere.html')
         await f.waitForFunction(`(${bon})(window.mystere?.etat() ?? {})`).catch(async () => { const e = await f.evaluate(() => window.mystere.etat()); throw new Error(`à la poste, attendu ${bon} : ${JSON.stringify({ vue: e.vue, main: e.main, moment: e.moment, journal: e.journal.slice(-8) })}`) })
         return f
+      },
+      /** Aux préparatifs : le carnet, « Préparer la fête », puis (`reste`) la réponse à « On y va quand même ? » ; null : elle n'est pas posée. */
+      async carnet(reste) {
+        await o.pret('preparatifs.html')
+        await p.click('#aller', { force: true })
+        const f = await o.page('preparatifs.html')
+        const attend = (x, y) => f.waitForFunction(([a, c]) => { const e = window.preparatifs?.etat(); return e?.attente === a && (!c || e.choix.includes(c) || e.ouverts.includes(c)) }, [x, y])
+        const leCarnet = async () => { await attend('toucher', 'carnet'); await o.taper(() => f.evaluate(() => window.preparatifs.scene()?.ou?.('carnet') ?? null)) }
+        await leCarnet()
+        await attend('choix', 'preparer')
+        await f.click('#choix button[data-id="preparer"]')
+        if (reste) { await leCarnet(); await attend('choix', reste); await o.photo('on-y-va'); await f.click(`#choix button[data-id="${reste}"]`) }
+        if (reste !== 'pas-encore') await f.waitForFunction(() => window.preparatifs.etat().ouverts.some((x) => x.startsWith('carton.')))
       },
       mystere: async () => (await o.page('poste-mystere.html')).evaluate(() => window.mystere.etat()),
       async reculer() { const f = await o.poste((e) => e.main); if (await f.isVisible('#reculer')) { await f.click('#reculer'); await o.poste((e) => e.main && e.vue === 'large') } },
@@ -232,6 +303,7 @@ const PARCOURS = {
     }
     try {
       const x = P.de && parties.find((y) => y.nom === P.de)
+      if (P.entier) { await P.jouer(o); return }
       await p.goto(s.base + 'lien.json')
       if (x) await p.evaluate(([k, v]) => localStorage.setItem(k, v), [REPRISE, JSON.stringify({ version: 1, tableau: { page: x.page, bouton: 'Continuer ▶' }, transmis: { voie: 'augustin' }, point: { etat: x.etat, plus: {} } })])
       await p.goto(`${s.base}jouer.html#muet&vite=8&sans-annexes${x ? '' : '&tableau=montagne&voie=A'}`)
@@ -239,10 +311,10 @@ const PARCOURS = {
       await P.jouer(o)
       verif(!fautes.length, 'erreurs : ' + fautes.join(' | '))
       console.log(`✓ ${nom} : ${chemin.join(' → ')} (${Math.round((Date.now() - debut) / 1000)} s)`)
-    } catch (e) { rates++; await o.photo('echec').catch(() => {}); console.log(`✗ ${nom} : ${e.message.split('\n')[0]} ${fautes.slice(0, 3).join(' | ')} (${chemin.join(' → ')})`) }
+    } catch (e) { rates++; if (args.includes('--page-ouverte')) process.exitCode = 1; await o.photo('echec').catch(() => {}); console.log(`✗ ${nom} : ${e.message.split('\n')[0]} ${fautes.slice(0, 3).join(' | ')} (${chemin.join(' → ')})`) }
     await p.context().close()
   }
-  await Promise.all(Object.entries(PARCOURS).filter(([k]) => !seulement.length || seulement.includes(k)).map(un))
+  await Promise.all(Object.entries(PARCOURS).filter(([k, P]) => (seulement.length ? seulement.includes(k) : !P.entier)).map(un))
   await b.close()
   s.fermer()
   process.exit(rates ? 1 : 0)

@@ -25,20 +25,20 @@ export interface Outils {
   seJoue: (c: never, r: { page: string; lieu: string; voie: string; etape: string }, large?: boolean) => boolean
   heros: string[]
   nom: (id: string) => string
+  oiseau: (id: string) => boolean
   lisible: (id: string) => string
   poser: (paquet: string, fichier: string) => Ref
 }
 
-/** Les oiseaux ont une aile là où les autres ont une main. */
-const AILES = new Set(['plume', 'hector', 'margot', 'gisele', 'perle', 'hirondelle', 'berenice'])
-const ailes = (qui: string) => AILES.has(qui)
+/** Les oiseaux ont une aile là où les autres ont une main (l'espèce vient des fiches). */
+let ailes: (qui: string) => boolean = () => false
 function membre(qui: string, os: string): string {
   if (/finger|thumb|hand/i.test(os)) return ailes(qui) ? 'le bout de l’aile' : 'la main'
   if (/arm|shoulder|clav|wing/i.test(os)) return ailes(qui) ? 'l’aile' : 'le bras'
   if (/tail/i.test(os)) return 'la queue'
   if (/foot|toe/i.test(os)) return 'le pied'
   if (/thigh|shin|leg/i.test(os)) return 'la jambe'
-  if (/head|jaw|ear|eye|beak|neck/i.test(os)) return 'la tête'
+  if (/head|jaw|ear|eye|lid|brow|cheek|beak|neck/i.test(os)) return 'la tête'
   return 'le corps'
 }
 /** Une correction simple à proposer : ce n'est qu'une piste, le fil qui corrige regarde la scène. */
@@ -52,6 +52,7 @@ function piste(b: Brute): string {
 }
 
 export function collisions(dossier: string, voies: string[][], o: Outils): Record<string, unknown> {
+  ailes = o.oiseau
   const brutes: Brute[] = [], temps: Record<string, { s: number; t: number }> = {}
   const CASES = o.cases as { id: string }[]
   /** La case d'un relevé : page, lieu et étape ; à défaut, sans regarder l'étape. */
@@ -70,7 +71,7 @@ export function collisions(dossier: string, voies: string[][], o: Outils): Recor
       }
       const film = (p?: string) => (p && existsSync(path.join(la, 'films', p + '-v.webp')) ? path.join(la, 'films', p) : undefined)
       const commun = { voie, heros: h || 'plume', quand: r.id }
-      for (const t of r.traversees) if (t.maxEcran >= DANS_DECOR && !(t.porte && /finger|thumb|hand|arm/i.test(t.os))) brutes.push({ ...commun, qui: t.qui, dans: t.dans, genre: t.genre, os: t.os, max: t.maxEcran, duree: t.duree, ou: t.ou, etat: t.etat, film: film(t.photo) })
+      for (const t of r.traversees) if (t.maxEcran >= DANS_DECOR && !LEGER.test(t.dans) && !(t.porte && /finger|thumb|hand|arm/i.test(t.os))) brutes.push({ ...commun, qui: t.qui, dans: t.dans, genre: t.genre, os: t.os, max: t.maxEcran, duree: t.duree, ou: t.ou, etat: t.etat, film: film(t.photo) })
       for (const p of r.proximites) if (p.maxEcran) brutes.push({ ...commun, qui: p.a, dans: p.b, genre: 'perso', os: p.os, max: p.maxEcran, duree: p.aLEcran * 0.25, ou: p.ou, etat: p.etat, film: film(p.photo) })
     }
   }
@@ -90,6 +91,7 @@ export function collisions(dossier: string, voies: string[][], o: Outils): Recor
   const pris = new Set<string>(), rang = new Map(CASES.map((c, i) => [c.id, i])), liste: Record<string, unknown>[] = []
   for (const { cle, l } of groupes) {
     const pire = l[0], [lieu] = cle.split('|')
+    if (CACHETTE(pire.qui, pire.dans)) continue
     const cases = [...new Set(l.map((b) => caseDe(b.voie, b.etat)).filter((c): c is string => !!c))].sort((a, b) => rang.get(a)! - rang.get(b)!)
     if (!cases.length) { sansCase.add(`${pire.etat.page} ${pire.etat.lieu} ${pire.etat.etape}`); continue }
     const dit = pire.genre === 'perso' ? o.nom(pire.dans) : chose(pire.dans, o.lisible)
@@ -114,9 +116,15 @@ export function collisions(dossier: string, voies: string[][], o: Outils): Recor
   return { l: liste, vus, parties: registre.filter((x) => !pris.has(x.id)).map(({ id, titre, case: c, vue }) => ({ id, n: titre, c, t: vue })) }
 }
 
-/** Le nom d'une chose du décor : « quai_reverbere (decor24) » → « réverbère ». */
-const CHOSES: Record<string, string> = {}
+/** Le nom d'une chose du décor : « quai_reverbere (decor24) » → « réverbère ». Celles que leur nom de code dit mal : la table. */
+const CHOSES: Record<string, string> = { jardin: 'muret du jardin', terre: 'la terre du trou', trou: 'le bord du trou', 'forme de la page': 'une chose posée là', quai: 'le plancher du quai' }
 function chose(id: string, lisible: (x: string) => string): string {
-  const net = id.replace(/ \(decor\d*\)$/, '')
-  return CHOSES[net] ?? lisible(net.replace(/^(quai|rue|place|port|village|scene|decor)[_.-](?=.)/, '')).toLowerCase()
+  const net = id.replace(/ \(decor\d*\)$/, ''), boite = /^boite\.(\w+)$/.exec(net), facade = /^facade\.(\w+)$/.exec(net)
+  if (boite) return `boîte aux lettres (${lisible(boite[1])})`
+  if (facade) return `façade (${lisible(facade[1]).toLowerCase()})`
+  return CHOSES[net] ?? lisible(net.replace(/^(quai|rue|place|port|village|scene|decor)[_.-](?=.)/, '').replace(/[_.-]?\d+$/, '')).toLowerCase()
 }
+/** Voulu, et rien ne s'en voit : le dedans d'une cachette (Jérémie, 24/12 : « collision intérieure pas grave »). */
+const CACHETTE = (qui: string, dans: string) => qui === 'plume' && dans === 'grand_sac'
+/** Ce qui vole ou flotte autour des gens : le frôler n'est pas une collision. */
+const LEGER = /^(papillon|libellule|luciole|feuille|bulle|flocon|plume-au-vent)/

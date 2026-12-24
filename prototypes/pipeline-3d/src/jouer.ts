@@ -134,8 +134,12 @@ const VERS_ENQUETE: Record<string, Tableau> = {
   fete: LA_FETE,
 }
 const deLEnquete = (page: string) => /^(poste-mystere|guet|descente)\.html|#(enquete|pepin)/.test(page)
-/** L'enquête quittée pour l'horloge (une autre histoire, sa propre partie) : on y revient sans rien perdre. */
+/** L'enquête quittée pour l'horloge ou pour la fête (d'autres histoires, leur propre partie) : on y revient sans rien perdre. */
 let enqueteQuittee: Point | null = null
+type Partie = { faits?: Record<string, unknown> }
+const etapeFete = (p: Point) => (p.etat as Partie).faits?.['fete.etape']
+/** « Pas encore », devant le carnet de la fête : l'enquête reprise le sait (elle ne finit plus toute seule par la fête). */
+const remettreLaFete = (p: Point): Point => ({ ...p, etat: { ...(p.etat as Partie), faits: { ...(p.etat as Partie).faits, 'fete.etape': 'pas-encore' } } })
 /** La montée de la fête (lot JF2) : la page lit les choix de l'enfant dans ses souvenirs (src/souvenirs.ts). */
 const MONTEE: Tableau = { page: 'sentier-jeu.html', bouton: 'Monter au sommet ▶' }
 /** Le lendemain de la fête (lot JF4) : la carte postale au mur de la poste ; puis l'île est à l'enfant. */
@@ -148,9 +152,15 @@ function suite(page: string, s: Record<string, string> | undefined, etat?: unkno
     if (!t) return null
     const passe = { etat, plus: {} }
     // La fête et l'horloge fabriquent leur partie d'après les souvenirs (src/souvenirs.ts).
-    if (s!.vers === 'horloge') enqueteQuittee = estPoint(passe) ? passe : null
-    else if (t !== LA_FETE && estPoint(passe)) pointDeSuite = passe
-    return t
+    // Dans les deux cas l'enquête attend : on y revient de l'horloge, et du carnet de la fête si l'on dit « Pas encore ».
+    if (s!.vers === 'horloge' || t === LA_FETE) enqueteQuittee = estPoint(passe) ? passe : null
+    else if (estPoint(passe)) pointDeSuite = passe
+    return t === LA_FETE && enqueteQuittee ? { ...t, page: `${t.page}#retour${etapeFete(enqueteQuittee) === 'pas-encore' ? '&pas-encore' : ''}` } : t
+  }
+  if (nom === 'preparatifs.html' && s?.vers === 'poste') {
+    pointDeSuite = enqueteQuittee && remettreLaFete(enqueteQuittee)
+    enqueteQuittee = null
+    return VERS_ENQUETE.poste
   }
   if (nom === 'horloge.html') {              // sans partie quittée, la poste se rouvre d'après les souvenirs
     pointDeSuite = enqueteQuittee
@@ -160,7 +170,7 @@ function suite(page: string, s: Record<string, string> | undefined, etat?: unkno
   if (page.includes('apres-tempete')) { voieRiviere = s?.voie ?? voieRiviere; return montagne() }
   if (s?.vers === 'lendemain') return LENDEMAIN
   if (s?.vers === 'fin') return null         // toute l'histoire est jouée
-  if (s?.vers === 'sentier' || nom === 'preparatifs.html') return MONTEE
+  if (s?.vers === 'sentier' || nom === 'preparatifs.html') { enqueteQuittee = null; return MONTEE }
   if (nom === 'montagne.html') return LA_POSTE   // le soir de « Là-haut », un bruit sous le plancher : l'enquête commence
   if (nom === 'nuit.html') laHaut = (['alpage', 'observatoire', 'pomme'] as const).map((k) => (s?.[k] ? `&${k}=${s[k]}` : '')).join('')
   if (s?.vers === 'rive-est') {

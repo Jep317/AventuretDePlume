@@ -3844,7 +3844,7 @@ async function finDeLEnquete(n: number, depart0: Etat): Promise<void> {
   await finDeJournee({ jour: 'enquete', etat, dire: (q, t) => voix.dire(q, t), vite: VITE > 1, muet: params.has('muet') })
   encore(n)
   souvenirs.retenir(H, depart0, etat)
-  if (ENCHAINE) return signalerFin({ vers: 'fete' })
+  if (ENCHAINE) return signalerFin({ vers: 'fete' }, etat)
   noter('l’enquête est finie : les préparatifs de la fête prennent la suite')
 }
 async function visiter(n: number, moment: string): Promise<void> {

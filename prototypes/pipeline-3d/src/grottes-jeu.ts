@@ -1030,6 +1030,14 @@ $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
 const versCamera = new Raycaster()
 const PAROIS = galerie.groupe.children.filter((o) => ((o as Mesh).material as MeshStandardMaterial | undefined)?.vertexColors)
+/** La paroi n'est jamais entre Plume (en `p`) et la caméra : `o` se rapproche d'elle s'il le faut. */
+function devantLaParoi(o: Vector3, p: Vector3): void {
+  const de = p.clone().setY(p.y + 1.05), vers = o.clone().sub(de), l = vers.length()
+  versCamera.set(de, vers.normalize())
+  versCamera.far = l + 0.3
+  const h = versCamera.intersectObjects(PAROIS, false)[0]
+  if (h) o.copy(de).addScaledVector(vers, Math.min(l, Math.max(0.9, h.distance - 0.3)))
+}
 /** La caméra de la galerie : derrière Plume, un peu au-dessus, le regard devant elle. */
 function cadrerSuivi(k: number): void {
   const p = plume.racine.position, l = plume.racine.rotation.y
@@ -1037,17 +1045,12 @@ function cadrerSuivi(k: number): void {
   const d = sensCam ? sensCam.clone().setY(0).normalize() : new Vector3(Math.sin(l), 0, Math.cos(l))
   penche += ((sensCam && halte >= 0 ? HALTES[halte].cote * 0.38 : 0) - penche) * k
   const o = p.clone().addScaledVector(d, -2.1).add(new Vector3(-d.z, 0, d.x).multiplyScalar(penche)).setY(p.y + (sensCam ? 1.6 : 1.45))
-  if (sensCam) {
-    // la paroi n'est jamais entre Plume et la caméra : elle se rapproche s'il le faut
-    const de = p.clone().setY(p.y + 1.05), vers = o.clone().sub(de), l0 = vers.length()
-    versCamera.set(de, vers.normalize())
-    versCamera.far = l0 + 0.3
-    const h = versCamera.intersectObjects(PAROIS, false)[0]
-    if (h) o.copy(de).addScaledVector(vers, Math.max(0.9, h.distance - 0.3))
-  }
+  devantLaParoi(o, p)
   const c = p.clone().addScaledVector(d, 2.2).setY(p.y + (sensCam ? 0.55 : 0.6))
   const v = cam.vue()
   const a = new Vector3().fromArray(v).lerp(o, k), b = new Vector3().fromArray(v, 3).lerp(c, k)
+  // la galerie de la sortie tourne : en retard sur Plume, la caméra couperait le virage à travers la roche
+  if (!sensCam) devantLaParoi(a, p)
   R.cadrer([a.x, a.y, a.z, b.x, b.y, b.z])
 }
 // Ce qu'on entend ici (src/ambiance-lieux.ts).

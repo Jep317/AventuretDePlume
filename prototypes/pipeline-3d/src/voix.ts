@@ -43,6 +43,7 @@ export function cleReplique(qui: string, texte: string): string {
   return h.toString(16).padStart(8, '0')
 }
 
+declare global { interface Window { plumeFichier?(f: string): Promise<string> } }
 interface Enregistrement { fichier: string; duree: number }
 /** Les répliques enregistrées d'un dossier, chargées une fois (index.json à côté de la page) ; vide si absent. */
 const enregistrees = new Map<string, Promise<Record<string, Enregistrement>>>()
@@ -57,7 +58,9 @@ interface Son { url: string; duree: number; vitesse: number; bouche?: string }
 async function sonDe(dossier: string, qui: string, dit: string, vitesse: number): Promise<Son | undefined> {
   const cle = cleReplique(qui, dit), e = (await chargerEnregistrees(dossier))[cle]
   if (!e) return
-  const son: Son = { url: dossier + e.fichier, duree: e.duree, vitesse }
+  // Rangée dans un paquet (src/paquets.ts), elle se joue depuis là.
+  const url = dossier + e.fichier
+  const son: Son = { url: await (window.plumeFichier?.(url) ?? url), duree: e.duree, vitesse }
   void chargerBouches(dossier).then((b) => { son.bouche = b[cle] })      // la voix ne l'attend pas
   return son
 }

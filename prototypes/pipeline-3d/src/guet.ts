@@ -11,7 +11,7 @@
 // moteur commence « le-matin-du-nom » (JE1 encore). Elle ne décide rien : ce qui se touche est ce que le moteur propose.
 // Dans l'adresse : #version=P1|P3|P5, #clochette=0|1 (Mamie a guidé Plume dans les grottes, ou non), #muet, #vite=3.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
-import { CanvasTexture, Raycaster, PointLight, SpotLight, Sprite, SpriteMaterial, Vector2, Vector3 } from 'three'
+import { Box3, CanvasTexture, Raycaster, PointLight, SpotLight, Sprite, SpriteMaterial, Vector2, Vector3 } from 'three'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 
@@ -204,6 +204,12 @@ const HAUT_DU_SAC = 0.76
 let cachette: Cachette | null = null
 /** Où elle est cachée, une fois posée par PosteEnquete ; `guette` : la tête sort pour regarder. */
 let base0 = new Vector3(), guette = 0, guetteVers = 0
+/** De combien elle s'enfonce sous la place où ses yeux dépassent (Jérémie, 24/12 : « bien cachée, sans rien qui dépasse ») :
+ *  casquette, cornes ou oreilles, toute la mascotte passe sous le bord. Ce qui se touche au fond du sac ne se voit pas. */
+let enfonce = 0
+const SOUS_LE_BORD = 0.12, OEIL = 0.06
+/** La part du chemin entre « tout au fond » (0) et « elle guette » (1) où les yeux sont juste au bord. */
+const auBord = () => enfonce / (enfonce + OEIL)
 const bras = (k: number) => { for (const c of ['L', 'R'] as const) plume.os[plume.fiche.bras[c].os[0]].scale.setScalar(k) }
 /** Le bond entre le sol (0) et la cachette (1) : par-dessus le bord, puis dedans. Le sac est haut et étroit : elle monte
  *  d'abord plus haut que lui (`HAUT_DU_SAC`), passe au-dessus du col, puis descend tout droit ; en biais, ses pattes traversaient
@@ -226,6 +232,8 @@ function dejaCachee(c: Cachette): void {
   poste.cacher(plume, c)
   base0 = plume.racine.position.clone()
   lacet = plume.racine.rotation.y
+  const { yeux } = place(`cachette.${c}`)
+  enfonce = yeux === undefined ? 0 : Math.max(0, new Box3().setFromObject(plume.racine).max.y - yeux + SOUS_LE_BORD)
 }
 async function seCacher(c: Cachette): Promise<void> {
   await aller(DEVANT[c].par)
@@ -237,9 +245,11 @@ async function seCacher(c: Cachette): Promise<void> {
     bruit('pouf')
   }
   dejaCachee(c)
+  if (c !== 'porte') { guette = auBord(); await pendant(0.8, () => {}) }          // puis elle se tasse au fond
 }
 async function sortir(): Promise<void> {
   const c = cachette!
+  if (c !== 'porte' && guette < auBord()) { guetteVers = auBord(); await pendant((auBord() - guette) * 0.8, () => {}) }
   cachette = null
   guette = guetteVers = 0
   if (c !== 'porte') {
@@ -554,8 +564,8 @@ function image(dt: number): void {
   }
   if (lacet !== null) plume.racine.rotation.y = lacet
   guette += Math.sign(guetteVers - guette) * Math.min(Math.abs(guetteVers - guette), dt / 0.8)
-  // Dans le sac ou derrière le comptoir : les yeux plongent, puis remontent quand ça gratte.
-  if (cachette && cachette !== 'porte') plume.racine.position.y = base0.y - 0.045 * (1 - guette) + 0.06 * guette
+  // Dans le sac ou derrière le comptoir : elle disparaît tout entière ; les yeux ne sortent que quand ça gratte.
+  if (cachette && cachette !== 'porte') plume.racine.position.y = base0.y - enfonce * (1 - guette) + OEIL * guette
   const parle = voix.parle?.qui
   for (const [id, { b, vie }] of gens) {
     vie.image(dt)

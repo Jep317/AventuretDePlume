@@ -25,9 +25,10 @@ function filmees() {
   const l = []
   for (const v of fs.existsSync(dossier) ? fs.readdirSync(dossier) : []) for (const f of fs.existsSync(path.join(dossier, v, 'films')) ? fs.readdirSync(path.join(dossier, v)).filter((x) => x.endsWith('.json')) : []) {
     try {
+      const film = (n) => n && ['', '-v.webp'].some((x) => fs.existsSync(path.join(dossier, v, 'films', n + x)))
       const r = JSON.parse(fs.readFileSync(path.join(dossier, v, f), 'utf8'))
-      for (const t of r.traversees) if (t.photo) l.push({ cle: `${t.qui}|${t.dans}|${t.etat.lieu}`, ou: t.ou, max: t.maxEcran })
-      for (const t of r.proximites) if (t.photo) l.push({ cle: `${t.a}|${t.b}|${t.etat.lieu}`, ou: t.ou, max: t.maxEcran })
+      for (const t of r.traversees) if (film(t.photo)) l.push({ cle: `${t.qui}|${t.dans}|${t.etat.lieu}`, ou: t.ou, max: t.maxEcran })
+      for (const t of r.proximites) if (film(t.photo)) l.push({ cle: `${t.a}|${t.b}|${t.etat.lieu}`, ou: t.ou, max: t.maxEcran })
     } catch { /* un relevé en train de s'écrire */ }
   }
   return l

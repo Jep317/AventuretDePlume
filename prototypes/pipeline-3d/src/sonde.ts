@@ -211,7 +211,8 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Pe
     if (part < 1) reprendre = performance.now() + (performance.now() - t0) * (1 / part - 1)
   }
   const suivis = new WeakMap<Object3D, Suivi>()
-  const places = new WeakMap<Object3D, Vector3>()
+  /** Où était l'objet au premier contact. */
+  const places = new WeakMap<Traversee, Vector3>()
   /** Cette peau a-t-elle bougé depuis la dernière fois (un os de plus de 8 mm) ? Sinon, une demi-seconde de repos. */
   const aBouge = (m: SkinnedMesh, t: number): Suivi | null => {
     const b = m.skeleton.bones
@@ -289,10 +290,10 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Pe
         const grand = so.genre === 'decor' || so.genre === 'page'
         let tr = l.find((x) => !grand || Math.hypot(x.ou[0] - ou[0], x.ou[1] - ou[1], x.ou[2] - ou[2]) < LOIN)
         if (!tr) { l.push((tr = { qui, dans: so.nom, genre: so.genre, os: '?', max: 0, quand: t, ou, moment: enMots(etat), etat, images: 0, duree: 0, debut: t, fin: -9, aLEcran: 0, maxEcran: 0 })); change = true }
-        if (so.genre === 'objet') {
-          const la = new Vector3().setFromMatrixPosition(so.mesh.matrixWorld), avant = places.get(so.mesh)
-          if (avant && avant.distanceTo(la) > 0.01) tr.porte = true
-          places.set(so.mesh, la)
+        if (so.genre === 'objet' && !tr.porte) {
+          const la = new Vector3().setFromMatrixPosition(so.mesh.matrixWorld), avant = places.get(tr) ?? la
+          places.set(tr, avant)
+          tr.porte = avant.distanceTo(la) > 0.03
         }
         let ecran = false
         if (pire >= GROSSE && !cache) {

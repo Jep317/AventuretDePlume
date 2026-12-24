@@ -356,7 +356,8 @@ function chercher(q, res) {
 
 // ─── Les jeux et défis, chacun joué seul ───
 const onglets = (la) => el('nav', { className: 'onglets', ariaLabel: 'Vues de la page' }, [['', 'L’histoire'], ['jeux', 'Jeux et défis'], ['collisions', 'Collisions']].map(([h, t]) => el('a', { href: '#' + h, 'aria-current': h === la ? 'page' : null }, t)))
-const enJeu = (essai, h) => `https://raw.githack.com/Jep317/AventuretDePlume/${D.etoile}/prototypes/pipeline-3d/apercus/prologue/jouer.html#${essai}${h === 'plume' ? '' : '&heros=' + h}`
+// Le lien ★ sur claude.ai : son adresse ne transmet qu'un nom simple après #, que src/paquets.ts relit (tout autre signe : -xx).
+const enJeu = (essai, h) => 'https://claude.ai/artifact/1asAz9abjU8mpDpMvXCBBy#aller-' + `jouer.html#${essai}${h === 'plume' ? '' : '&heros=' + h}`.replace(/[^A-Za-z0-9]/g, (c) => '-' + c.charCodeAt(0).toString(16).padStart(2, '0'))
 const boutonJouer = (d) => el('a', { className: 'jouer', href: enJeu(d.essai, d.heros ?? heros), target: '_blank', rel: 'noopener', ariaLabel: 'Jouer : ' + d.titre }, 'Jouer')
 function vueJeux() {
   const voixDuJeu = (d) => compter(laCase(d.tableau), d.module), groupes = D.jeux.map((g) => ({ ...g, l: seulReste ? g.l.filter((d) => voixDuJeu(d).reste) : g.l })).filter((g) => g.l.length)
@@ -419,15 +420,15 @@ function vueCollisions() {
   } })
   const compte = () => { puces.forEach((b, i) => { b.textContent = `${FILTRES[i][1]} (${nb(FILTRES[i][0])})` }); const n = l.filter((x) => rangee(x) === 'corriger' && !tris[x.id].envoyee).length; envoi.hidden = !n; envoi.textContent = n > 1 ? `Faire corriger les ${n}` : 'Faire corriger celle-là' }
   compte()
-  const vus = D.cases.filter((c) => D.collisions.vus[c.id]), jamais = D.cases.filter((c) => !D.collisions.vus[c.id] && c.vues.length), nettes = vus.filter((c) => !collisionsDe(c).length)
+  const vus = D.cases.filter((c) => D.collisions.vus[c.id]), jamais = D.cases.filter((c) => !D.collisions.vus[c.id] && c.vues.length && !c.heros), attendent = D.cases.filter((c) => !D.collisions.vus[c.id] && c.heros), nettes = vus.filter((c) => !collisionsDe(c).length)
   const titres = (t, cs) => (cs.length ? el('details', { style: 'margin-top:18px' }, el('summary', { style: 'min-height:44px;font-weight:700;cursor:pointer' }, `${t} (${cs.length})`), el('div', { className: 'liens' }, cs.map((c) => el('a', { href: lien(c.id) }, c.titre)))) : null)
   const montrees = l.filter((x) => rangee(x) === filtre), finies = parties.filter((x) => tris[x.id]?.choix === 'corriger')
-  return [onglets('collisions'), el('p', { className: 'note' }, `Un personnage entre dans une chose ou dans quelqu’un, et cela se voit. ${vus.length} tableaux contrôlés sur ${vus.length + jamais.length}. Rien n’est corrigé avant ton choix.`),
+  return [onglets('collisions'), el('p', { className: 'note' }, `Un personnage entre dans une chose ou dans quelqu’un, et cela se voit. ${vus.length} tableaux contrôlés sur ${vus.length + jamais.length}, avec Plume. Rien n’est corrigé avant ton choix.`),
     el('div', { className: 'puces', style: 'margin-top:12px' }, puces), el('div', { className: 'actions', style: 'margin-top:12px' }, envoi), etat,
     montrees.length ? null : el('p', { style: 'margin:18px 0' }, filtre === 'trier' ? '✓ Tout est trié.' : 'Aucune pour l’instant.'),
     ...D.cases.map((c) => { const la = montrees.filter((x) => x.c === c.id); return la.length ? el('section', { className: 'bloc', style: 'scroll-margin-top:80px' }, el('h3', {}, el('a', { href: lien(c.id), style: 'color:inherit' }, c.titre), el('small', {}, `${controle(c)}, ${la.length > 1 ? la.length + ' collisions' : 'une collision'}`)), la.map((x) => carte(x, c, compte))) : null }).filter(Boolean),
     ...(filtre === 'corriger' && finies.length ? [el('section', { className: 'bloc' }, el('h3', {}, 'Corrigées : plus vues au dernier contrôle'), finies.map((x) => el('p', { className: 'note' }, '✓ ' + x.n)))] : []),
-    titres('Tableaux contrôlés, sans collision', nettes), titres('Tableaux pas encore contrôlés', jamais)].filter(Boolean)
+    titres('Tableaux contrôlés, sans collision', nettes), titres('Tableaux pas encore contrôlés', jamais), titres('Passages des autres mascottes, après ton accord', attendent)].filter(Boolean)
 }
 
 // ─── Un tableau ───

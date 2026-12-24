@@ -408,7 +408,7 @@ export const MOMENTS_FETE: Moment[] = [
           { id: 'pas-encore', bouton: 'Pas encore', effets: [passerA('pas-encore')] },
         ],
       },
-      dit('FE5', 'barnabe', 'D’accord. La fête t’attendra. Touche le carnet quand tu veux.', e('tendresse', 1, 'bougon'), { si: etape('pas-encore'), consigne: true }),
+      dit('FE5', 'barnabe', 'D’accord. La fête t’attendra.', e('tendresse', 1, 'bougon'), { si: etape('pas-encore'), consigne: true }),
     ],
   },
   {

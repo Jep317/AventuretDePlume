@@ -466,7 +466,7 @@ const donnees = {
   })),
   jeux: groupes((id) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? lisible(id), (d, m) => DEFAULT_DICTEES.find((x) => x.id === d)?.words.find((w) => w.id === m)?.text ?? m),
   voix, docs, bruits,
-  collisions: collisions(path.join(RELEVES, 'collisions'), voies, { cases: CASES, seJoue: seJoue as never, heros: HEROS, lisible, nom: (id) => (id === 'plume' ? 'Plume' : AVENTURE.personnages.find((p) => p.id === id)?.nom ?? lisible(id)), poser: (nom, f) => paquets.poser(nom, f) }),
+  collisions: collisions(path.join(RELEVES, 'collisions'), voies, { cases: CASES, seJoue: seJoue as never, heros: HEROS, lisible, oiseau: (id) => /chouette|hibou|duc|mouette|héron|hirondelle|moineau|oiseau/i.test(AVENTURE.personnages.find((p) => p.id === id)?.espece ?? ''), nom: (id) => (id === 'plume' ? 'Plume' : AVENTURE.personnages.find((p) => p.id === id)?.nom ?? lisible(id)), poser: (nom, f) => paquets.poser(nom, f) }),
 }
 for (const g of donnees.jeux) for (const d of g.l) if (!CASES.some((c) => c.id === d.tableau)) oublies.push(`défi « ${d.titre} » → tableau « ${d.tableau} »`); else if (d.module && !blocs.get(d.tableau)!.some((b) => b.module === d.module)) oublies.push(`défi « ${d.titre} » : le tableau « ${d.tableau} » n'a pas les textes « ${d.module} »`)
 for (const c of CASES) for (const s of c.suites ?? []) if (!CASES.some((x) => x.id === s.vers)) oublies.push(`flèche ${c.id} → ${s.vers}`)
