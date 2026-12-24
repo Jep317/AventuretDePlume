@@ -130,6 +130,13 @@ function aretes(g: BufferGeometry): Uint32Array {
   aretesDe.set(g, r)
   return r
 }
+const servisDe = new WeakMap<BufferGeometry, Uint8Array>()
+/** Les points de la peau qui servent à une face : d'un bras seul (src/patte.ts), le reste du corps n'existe pas. */
+function servis(g: BufferGeometry): Uint8Array {
+  let r = servisDe.get(g)
+  if (!r) { r = new Uint8Array(g.attributes.position.count).fill(g.index ? 0 : 1); if (g.index) for (const i of g.index.array) r[i] = 1; servisDe.set(g, r) }
+  return r
+}
 const osDes = new WeakMap<BufferGeometry, Uint16Array>()
 /** L'os qui porte le plus chaque point : pour dire « la main », « le pied », « la queue ». */
 function osDe(m: SkinnedMesh): Uint16Array {
@@ -244,6 +251,7 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Pe
         boite.expandByPoint(p)
       }
       points += pos.count
+      const sert = servis(mesh.geometry)
       for (const so of solides) {
         mb.setFromObject(so.mesh)
         if (!mb.intersectsBox(boite)) continue
@@ -257,7 +265,7 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Pe
         let pire = 0, ip = -1
         for (let i = 0; i < pos.count; i++) {
           p.set(W[3 * i], W[3 * i + 1], W[3 * i + 2])
-          if (!mb.containsPoint(p)) continue
+          if (!sert[i] || !mb.containsPoint(p)) continue
           loc.copy(p).applyMatrix4(inv)
           let d = 0
           for (const m of pres) d = Math.max(d, profondeur(loc, m) * echelle)
