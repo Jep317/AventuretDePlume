@@ -33,7 +33,7 @@ const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   firmin: { pitch: 0.85, rate: 1 }, brindille: { pitch: 1.3, rate: 1.05 }, copeau: { pitch: 0.6, rate: 0.85 },
 }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const nomDe = (id: string) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? (id === 'plume' ? 'Plume' : id === 'echo' ? 'L’écho' : id)
+const nomDe = (id: string) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? ({ plume: 'Plume', echo: 'L’écho', copeau: 'Copeau' }[id] ?? id)
 
 /** La police des écrits du décor, à charger avant de monter le monde. */
 export async function chargerPolice(): Promise<void> {

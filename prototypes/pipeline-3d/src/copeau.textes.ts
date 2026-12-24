@@ -1,6 +1,8 @@
 // Que dit Copeau ? (jeu annexe 22, au barrage des castors) : tout ce qui se dit et s'écrit. PROPOSÉ, à relire en jeu par Jérémie.
-// Enregistré par outils/voix/repliques.ts. Copeau répond « Hm. » ; l'enfant choisit la phrase qu'il voulait dire, d'après ce qui
-// vient de se passer. La voix ne lit jamais les phrases à choisir d'avance.
+// Enregistré par outils/voix/repliques.ts. Copeau ne dit que « Hm. », mais il dit toujours CE QU'IL FAIT : l'enfant le regarde, lit
+// trois phrases, et choisit celle qui va avec ce qu'on voit (Jérémie, 24/12 : deviner ce qu'il pense était trop difficile).
+// Une phrase fausse ne change qu'un mot ou deux, et ce mot se voit : le geste, la chose, le nombre. La voix ne lit jamais les
+// phrases à choisir d'avance, et personne ne dit la réponse avant.
 import type { Emotion } from '../../../src/adventure/noyau/emotions'
 
 interface Replique { qui: string; texte: string; emotion: Emotion }
@@ -10,37 +12,40 @@ export const BOUTON = '🪵 Que dit Copeau ?'
 export const REVENUE = d('plume', 'Copeau parle peu. Mais il dit beaucoup !', 'joie')
 
 export const ACCUEIL = [
-  d('firmin', 'Ah, Plume ! Toi qui comprends tout… Copeau dit « Hm. » du matin au soir.', 'surprise'),
-  d('firmin', 'Qu’est-ce qu’il raconte ? Personne ne le sait !', 'curiosite'),
+  d('firmin', 'Ah, Plume ! Copeau dit « Hm. » du matin au soir. Je n’y comprends rien !', 'surprise'),
+  d('brindille', 'C’est facile, pourtant ! Copeau dit toujours ce qu’il fait.', 'joie'),
 ]
 export const HM = d('copeau', 'Hm.', 'calme')
 export const HM_NON = d('copeau', 'Hm ?', 'curiosite')
-export const CONSIGNE = d('plume', 'Qu’est-ce qu’il veut dire ? Lis, et choisis sa phrase.', 'curiosite')
-export const PAS_CA = d('plume', 'Ce n’est pas ça. Regardons encore ce qui s’est passé.', 'calme')
-export const TITRE = 'Que veut dire ce «\u00a0Hm.\u00a0»\u00a0?'
+export const CONSIGNE = d('plume', 'Regardons bien Copeau. Lis les phrases, et choisis celle qui dit ce qu’il fait.', 'curiosite')
+export const PAS_CA = d('plume', 'Ce n’est pas ça. Regardons-le encore.', 'calme')
+export const TITRE = 'Regarde Copeau. Que dit-il\u00a0?'
 export const PRENDRE = 'C’est ça qu’il dit !'
 
 export interface Scene {
-  id: 'trois' | 'planche' | 'mouille' | 'travail' | 'hutte' | 'histoire'
+  id: 'ronge' | 'mouille' | 'pommes' | 'planche' | 'dort' | 'nage'
   /** Ce qui se dit juste avant le « Hm. ». */
-  avant: readonly Replique[]
+  avant: Replique
   phrases: readonly { id: string; texte: string }[]
+  /** Après une erreur : où regarder (jamais ce qu'il y a à voir). */
+  regarde: Replique
   /** La réponse des autres, une fois la phrase trouvée. */
   apres: Replique
 }
 /** La phrase juste a toujours l'id « juste » ; la page les mélange. */
 const p = (juste: string, a: string, b: string) => [{ id: 'juste', texte: juste }, { id: 'a', texte: a }, { id: 'b', texte: b }]
+/** Trois scènes par partie : les trois premières, puis les trois autres. */
 export const SCENES: readonly Scene[] = [
-  { id: 'trois', avant: [d('firmin', 'Regarde ce barrage. Je l’ai fini tout seul !', 'fierte')], phrases: p('On était trois.', 'Il est tout petit.', 'Je n’ai jamais vu ce barrage.'), apres: d('firmin', 'Bon, bon… On était trois. Mais c’est moi qui criais !', 'surprise') },
-  { id: 'planche', avant: [d('brindille', 'Tiens, Copeau ! J’ai repêché la planche que tu cherchais.', 'joie')], phrases: p('Merci, Brindille.', 'Remets-la dans l’eau.', 'Ce n’est pas ma planche.'), apres: d('brindille', 'De rien, Copeau !', 'joie') },
-  { id: 'mouille', avant: [d('brindille', 'Regardez mon grand coup de queue !', 'joie', 2)], phrases: p('Maintenant, je suis tout mouillé.', 'Je n’ai rien senti.', 'Il ne pleut jamais ici.'), apres: d('brindille', 'Oh, pardon, Copeau ! Je t’ai arrosé !', 'surprise') },
-  { id: 'travail', avant: [d('brindille', 'Copeau ! Viens nager avec moi !', 'joie')], phrases: p('Je finis mon travail d’abord.', 'J’arrive tout de suite !', 'Je ne sais pas nager.'), apres: d('brindille', 'D’accord. Je t’attends !', 'joie') },
-  { id: 'hutte', avant: [d('plume', 'Elle est belle, votre hutte. On y est bien.', 'joie')], phrases: p('C’est gentil. Reviens quand tu veux.', 'Je n’aime pas les visites.', 'Cette hutte n’est pas à nous.'), apres: d('plume', 'Oh, merci ! Je reviendrai.', 'joie') },
-  { id: 'histoire', avant: [d('firmin', 'Je vous ai déjà raconté le jour de la grande crue ?', 'fierte')], phrases: p('Oui. Dix fois.', 'Non, jamais. Raconte !', 'Il n’y a pas d’eau ici.'), apres: d('firmin', 'Dix fois ? Alors… ça fera onze !', 'joie') },
+  { id: 'ronge', avant: d('firmin', 'Eh bien, Copeau ? Qu’est-ce que tu fais ?', 'curiosite'), phrases: p('Je ronge une poutre.', 'Je ronge une pomme.', 'Je porte une poutre.'), regarde: d('plume', 'Regarde ses dents, et ce qu’il y a devant lui.', 'curiosite'), apres: d('firmin', 'Ah, il travaille ! Très bien. Moi, je surveille.', 'fierte') },
+  { id: 'mouille', avant: d('brindille', 'Regardez mon grand coup de queue !', 'joie', 2), phrases: p('Je suis tout mouillé.', 'Je suis tout sec.', 'Je suis tout seul.'), regarde: d('plume', 'Regarde son pull, et regarde autour de lui.', 'curiosite'), apres: d('brindille', 'Oh, pardon, Copeau ! Je t’ai arrosé !', 'surprise') },
+  { id: 'pommes', avant: d('firmin', 'Tiens, revoilà Copeau ! Qu’est-ce que tu nous apportes ?', 'curiosite'), phrases: p('J’ai deux pommes.', 'J’ai trois pommes.', 'J’ai deux planches.'), regarde: d('plume', 'Regarde bien dans ses mains.', 'curiosite'), apres: d('brindille', 'Miam ! Merci, Copeau. C’est l’heure du goûter !', 'joie') },
+  { id: 'planche', avant: d('firmin', 'Ah, Copeau ! Tu viens m’aider ?', 'curiosite'), phrases: p('Je porte une planche.', 'Je porte une pierre.', 'Je ronge une planche.'), regarde: d('plume', 'Regarde ce qu’il a dans les mains.', 'curiosite'), apres: d('firmin', 'Parfait ! Tu portes, et moi, je dirige.', 'fierte') },
+  { id: 'dort', avant: d('firmin', 'Et maintenant, je vous raconte la grande crue. Il pleuvait, il pleuvait…', 'fierte'), phrases: p('Je dors debout.', 'Je mange debout.', 'Je dors dans mon lit.'), regarde: d('plume', 'Regarde ses yeux, et regarde où il est.', 'curiosite'), apres: d('firmin', 'Quoi ? Mais c’était le meilleur moment !', 'surprise') },
+  { id: 'nage', avant: d('brindille', 'Copeau ! Qu’est-ce que tu fais, là-bas ?', 'curiosite'), phrases: p('Je nage dans la rivière.', 'Je dors dans la rivière.', 'Je nage dans la mer.'), regarde: d('plume', 'Regarde ses bras, et regarde où il est.', 'curiosite'), apres: d('brindille', 'Attends-moi, Copeau ! J’arrive !', 'joie') },
 ]
 /** À la fin, il parle. */
 export const IL_PARLE = d('copeau', 'Merci, Plume.', 'tendresse', 2)
 export const FIN = [
   d('firmin', 'Il… il a parlé ! Vous avez entendu ?', 'surprise', 2),
-  d('brindille', 'Il parle tout le temps, Firmin. C’est toi qui n’écoutes pas !', 'joie'),
+  d('brindille', 'Il parle tout le temps, Firmin. C’est toi qui ne le regardes pas !', 'joie'),
 ]
