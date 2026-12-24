@@ -5403,20 +5403,6 @@
    "force": 1
   }
  },
- "fa286b10": {
-  "qui": "pistache",
-  "texte": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…",
-  "fichier": "fa286b10.mp3",
-  "sim": 1.0,
-  "entendu": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie.",
-  "duree": 3.8,
-  "exag": 0.74,
-  "cfg": 0.35,
-  "emotion": {
-   "nom": "curiosite",
-   "force": 1
-  }
- },
  "3051d28c": {
   "qui": "pistache",
   "texte": "Nos lettres sont prêtes ! Touche la porte, on sort sur la place.",
@@ -6070,5 +6056,243 @@
   "exag": 0.81,
   "cfg": 0.35,
   "emotion": null
+ },
+ "a5c3ae49": {
+  "qui": "pistache",
+  "texte": "Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?",
+  "fichier": "a5c3ae49.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose du côté de la boulangerie, on va voir ?",
+  "duree": 3.41,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6766ac2b": {
+  "qui": "pistache",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "6766ac2b.mp3",
+  "sim": 1.0,
+  "entendu": "touche ma lanterne, je la lève bien haut.",
+  "duree": 1.8,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "23482f6b": {
+  "qui": "pistache",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "23482f6b.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir. On ne voit plus la branche.",
+  "duree": 2.64,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "14fd2c6e": {
+  "qui": "pistache",
+  "texte": "Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "fichier": "14fd2c6e.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qu'on a trouvé aujourd'hui ?",
+  "duree": 1.18,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "0d8a9374": {
+  "qui": "pistache",
+  "texte": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "fichier": "0d8a9374.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "duree": 4.29,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "dae8bc56": {
+  "qui": "pistache",
+  "texte": "Dans la lettre de Rosalie, il y avait sa recette : elle fera un gâteau pour la fête !",
+  "fichier": "dae8bc56.mp3",
+  "sim": 1.0,
+  "entendu": "Dans la lettre de Rosalie, il y avait sa recette. Elle fera un gâteau pour la fête.",
+  "duree": 4.03,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b82db91c": {
+  "qui": "pistache",
+  "texte": "On a porté leurs lettres aux habitants : ils viendront à la fête !",
+  "fichier": "b82db91c.mp3",
+  "sim": 1.0,
+  "entendu": "On a porté leurs lettres aux habitants, ils viendront à la fête.",
+  "duree": 2.58,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "1c1001ff": {
+  "qui": "pistache",
+  "texte": "Cette nuit, on s’est tous aidés. On aura encore plus d’invités à la fête !",
+  "fichier": "1c1001ff.mp3",
+  "sim": 1.0,
+  "entendu": "Cette nuit, on s'est tous aidés. On aura encore plus d'invités à la fête.",
+  "duree": 3.62,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "fe8b6837": {
+  "qui": "pistache",
+  "texte": "Les miroirs d’Anatole font une lumière rose : elle éclairera la fête !",
+  "fichier": "fe8b6837.mp3",
+  "sim": 1.0,
+  "entendu": "Les miroirs d'Anatole font une lumière rose, elle éclairera la fête.",
+  "duree": 3.58,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "d87c96f2": {
+  "qui": "pistache",
+  "texte": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête !",
+  "fichier": "d87c96f2.mp3",
+  "sim": 1.0,
+  "entendu": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête.",
+  "duree": 3.85,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "14f7844b": {
+  "qui": "pistache",
+  "texte": "Gisèle donnera son lait pour faire le gâteau de la fête !",
+  "fichier": "14f7844b.mp3",
+  "sim": 0.91,
+  "entendu": "Giselle donnera son lait pour faire le gâteau de la fête.",
+  "duree": 2.54,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "f33a60f3": {
+  "qui": "pistache",
+  "texte": "Un poème signé d’une note de musique : c’est une piste pour la fête !",
+  "fichier": "f33a60f3.mp3",
+  "sim": 1.0,
+  "entendu": "Un poème signé d'une note de musique, c'est une piste pour la fête.",
+  "duree": 3.37,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "b0297f86": {
+  "qui": "pistache",
+  "texte": "Gisèle a reçu sa lettre : elle viendra à la fête !",
+  "fichier": "b0297f86.mp3",
+  "sim": 0.9,
+  "entendu": "Giselle a reçu sa lettre, elle viendra à la fête.",
+  "duree": 2.53,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "74437294": {
+  "qui": "pistache",
+  "texte": "Si tu ne te souviens plus du plan, touche ici : on peut le relire !",
+  "fichier": "74437294.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan, touche ici, on peut le relire.",
+  "duree": 3.26,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "3ac44d41": {
+  "qui": "pistache",
+  "texte": "C’est à moi d’y aller ! Où est-ce qu’on a besoin de moi ?",
+  "fichier": "3ac44d41.mp3",
+  "sim": 1.0,
+  "entendu": "C'est à moi d'y aller ? Où est-ce qu'on a besoin de moi ?",
+  "duree": 2.55,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "af152736": {
+  "qui": "pistache",
+  "texte": "Je relis le message de Margot… Où est-ce qu’on a besoin de moi ?",
+  "fichier": "af152736.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le message de Margot.  Où est-ce qu'on a besoin de moi ?",
+  "duree": 2.85,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "ce47c937": {
+  "qui": "pistache",
+  "texte": "Je déplace les portraits. Puis je touche « Partir ».",
+  "fichier": "ce47c937.mp3",
+  "sim": 1.0,
+  "entendu": "Je déplace les portraits, puis je touche partir.",
+  "duree": 2.47,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  }
 }

@@ -1293,7 +1293,7 @@ venaient de `_quai.maison`, une boîte à façade peinte faite pour être vue de
 - **Une maison vue de près vient de `_village.facade`** (porte à la taille des personnages, volets et fenêtres en relief) ;
   `_quai.maison` ne sert plus que pour le lointain. Il en reste de près autour de la boulangerie (`boulangerie_rue`).
 - *Commun* : `facade(bardage=(couleur, joint, y0))`, des planches à clins au-dessus de y0, pignons compris ; `_pecheur.py`, ce
-  qu'on accroche aux murs d'un port (filet, flotteurs, rames, bouées de casier, poissons, enseigne, girouette, hublot).
+  qu'on accroche aux murs d'un port (barques fleuries, flotteurs, rames, bouées de casier, poissons, enseigne, girouette, hublot).
 - *Propre au port* : `port_maison_a`, `_b`, `_c`, posées par `scene/ponton.decor.json` (ponton, bateau, nuit, courrier).
 - *Largeur à prévoir* : une fenêtre à volets prend 1,15 m, une porte 1 m. Plus étroit, les volets passent sur la porte.
 
@@ -1433,8 +1433,9 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Jérémie : « il faut cliquer sur les lettres pour voir les noms sur la boîte, pas assez intuitif seul ; rajoute le
   clic sur les boîtes directement ». Désormais, dans la rue, **toucher une boîte = la lire de près** (geste commun
   `lire.ts`, `Lecture`, troisième usage après le pont) : la caméra vient en face de l'étiquette « nom », le nom
-  s'écrit aussi en grand en haut ; « ◀ Revenir », ou, si une lettre de la sacoche est choisie, « ✉️ Glisser la
-  lettre » dans CETTE boîte (le moteur juge la case). Toutes les boîtes se lisent, avec ou sans lettre : rien ne
+  s'écrit aussi en grand en bas (la bulle parle en haut) ; « ◀ Revenir ». Une lettre en main, toucher la boîte (de près ou de loin) l'y glisse, sans
+  bouton (Jérémie, 23/12 : « une mécanique inutile ») ; le moteur juge la case. Le bouton « Glisser » ne reste que pour le
+  mot doux et le courrier du jour. Toutes les boîtes se lisent, avec ou sans lettre : rien ne
   désigne la bonne. La voix ne lit pas le nom. Les boîtes à lire ne forcent pas le cadrage du plan large (voirTout).
 - **Les noms se déchiffrent aussi en longeant la rue** (23/12), sans toucher à la taille de la boîte ni de l'étiquette
   (Jérémie a refusé un écriteau plus grand, « mal intégré », et une boîte plus grosse) : `plaque(…, plein)` remplit la
@@ -1444,12 +1445,18 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   du pied d'une boîte.
 - **Boîte après boîte** (Jérémie, 23/12) : de près, on y reste tant qu'il reste une lettre pour la rue, choisie ou non ;
   le plan large revient quand tout est donné, ou par « ◀ Voir toute la rue ».
+- **Une explication à la fois, là où elle sert** (Jérémie, 23/12) : en arrivant, « Touche une boîte pour lire son nom » ;
+  devant la boîte seulement, comment y glisser une lettre (`DEVANT_LA_BOITE`), redit si l'enfant hésite.
+- **Le geste se voit** (Jérémie, 23/12) : la mascotte sort l'enveloppe et la pousse dans la fente (`glisserDansLaFente`,
+  `imageEnveloppe`), la paume dessous pour ne pas la cacher, l'œil de l'autre côté du bras.
 - **Qui répond se voit** (Jérémie, 23/12 : « Hector parle mais n'est pas visible ») : après la lettre glissée, l'image
   montre la boîte et son nom, la mascotte à côté (jamais devant) et l'habitant (`montrerLaReponse`, `vueDeFace` : l'œil
   recule juste assez pour que tous les points tiennent, sur tout écran). Juger avec la mascotte la plus large
   (Gribouille) : `HEROS=gribouille node outils/jouer-livrer.cjs --lien …` fait répondre les cinq habitants.
 - L'indice de l'arbre (V6a) se dit après la dernière lettre en main, pas en arrivant : `geste` dans
   `ARRIVEES_PROLOGUE`. Le but suivant attend alors la relance.
+- **Un indice dit de quel côté, pas où** (Jérémie, 23/12) : de la place, « du côté de la boulangerie… On va voir ? » (V3b),
+  plus « sur le rebord de la fenêtre » : c'est à l'enfant de trouver l'endroit.
 - Une tâche du lieu finie (V20, toutes les lettres de la rue) : `ARRIVEES_PROLOGUE` sert aussi après un geste ;
   Plume revient d'abord au milieu du plan large (`revenirEnVue`) pour qu'on la voie dire la réplique.
 
@@ -2250,6 +2257,27 @@ choisir-qui-conduit, larguer-l-amarre) et l'arrivée de la crique du lot RM (ver
   l'horloge, la grande aiguille se cale à la demi-heure, rien ne dit « petite/grande » à l'enfant (l'aide de lecture de l'heure
   du moteur reste à faire) ; Plume se tient au bout du débarcadère.
 - *Mesures* : page de 5,7 Mo (2,6 Mo gzip). Robot vert en 1280x720 (Perle, souris) et 915x412 au doigt (Ondine).
+
+**La pancarte « Prochain départ » (Jérémie, 23/12 : « on ne dit rien […] en quoi bouger les aiguilles change le temps ? »).**
+- *Leçon commune* : une horloge dit l'heure qu'il est. Si l'enfant règle un cadran, ce cadran doit être l'objet qu'on règle
+  dans la vraie vie : une annonce, un réveil. Il ne fait jamais passer le temps ; le temps passe ensuite, et ça se voit.
+- `ponton_pancarte` a les mêmes accroches que `ponton_horloge` : `Aiguilles` sert sans changement. `monterPonton({ pancarte: true })`
+  la pose à la place de l'horloge ; le courrier garde l'horloge.
+- La scène commence seule ; Perle dit le problème, puis quoi lire, puis quoi régler (pas des fiches, `BL1`, `BL2`). Relances :
+  `src/bateau.textes.ts`. L'enfant touche le panneau, il ne s'ouvre plus tout seul.
+- L'attente : Plume assise au bord des planches, `mettreSoleil` et `mettreHeure` avancent ensemble, la pancarte ne bouge pas.
+- `Navigation.eclairer(vers)` (commun) : un bouton écrit survolé éclaire la chose dont il parle ; au doigt, l'une après l'autre.
+- Pas de toucher pour un geste sans choix : l'autre loutre détache la corde (`Corde`, option `bord` : elle passe par-dessus
+  les planches quand le bateau est plus bas) et le bateau part.
+- La crique : le débarcadère va jusqu'au sable sec à marée haute (`LX`), `solPlage` connaît ses planches ; le robot échoue si
+  Plume a les pieds sous l'eau.
+- Le bouton qui valide un geste est grand, à côté de ce qu'on règle, et bat dès que l'enfant a changé quelque chose, juste ou
+  non (Jérémie, 24/12 : « un peu discret le bouton »).
+
+Lien d'essai d'une page seule : la poser dans `apercus/prologue/` (`bateau-essai.html`), jamais dans `apercus/`. C'est là que
+sont les mascottes, les voix et le vestiaire ; ailleurs, la page s'arrête dès que l'enfant joue une autre mascotte que Plume
+(le compagnon du jeu est lu dans sa sauvegarde). L'essayer avec `HEROS=pistache`. `lien.cjs` l'enlève à la réunion.
+
 ### Les grottes jouables (lot JD, 21/12) : la solution D, de la cloche à la sortie du haut
 
 Page `grottes-jeu.html` (`src/grottes-jeu.ts`), branchée sur le moteur (`entree-des-grottes`, `la-galerie` de
@@ -3151,7 +3179,9 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - Une phrase de direction trop vive (« Touche sa porte ! » criée, jugé par Jérémie le 23/12) : la refaire avec un `dit` sans
   point d'exclamation, une exagération basse (0,35 à 0,6) et une copie de reglages.json SANS `exag_plus`, `exag_mini` ni
   `cfg_fixe`, qui la remontent. Garder la prise dont la fin ne monte pas et n'est pas plus forte que le début, pas la plus
-  chantante.
+  chantante. Si la voix est vive de nature (Rubis), baisser l'exagération ne suffit pas : prendre pour intonation ses
+  phrases enregistrées les plus calmes et lentes (timbre d'origine), puis resserrer la hauteur et baisser la fin avec Praat
+  (PSOLA), légèrement. Scripts : `aventure/voix/outils/poser-le-ton/` du dossier partagé.
 - *Une voix par mascotte* (22/12, choisies par Jérémie) : ses sons sont dans `apercus/prologue/voix/<mascotte>/` avec leur
   propre `index.json`, chargé seulement quand elle joue. On y met ses phrases (clé « <mascotte>|texte ») et ce que les
   autres lui disent autrement qu'à Plume (clé « <qui>|texte ») ; `src/voix.ts` cherche là d'abord, puis dans `voix/`
@@ -3529,6 +3559,8 @@ Trois jeux annexes « là-haut », joués par la page de la montée (`montagne.t
   allument eux-mêmes les étoiles et les constellations trouvées. Donner `cap` (le pan de ciel ouvert) si la vue du soir est
   étroite. Une vue qui lève les yeux demande `R.orbit.maxPolarAngle` plus grand, sinon l'orbite la rabat sans rien dire.
 - *Compter autre chose que des gemmes* : `composerSomme({ unites })` (`payer.ts`) : quels paquets, leur dessin, leurs notes.
+  `unites.varietes` (24/12) : les paquets existent en plusieurs couleurs et l'enfant peut prendre la mauvaise ; la couleur
+  ne se montre alors nulle part ailleurs que dans les mots à lire.
 - *Écrire autrement qu'au clavier* : `aDire` et `peindreCases` (`ecrire.ts`) donnent la correction et les aides à tout
   jeu qui fait écrire un mot des dictées.
 - *Un habit gagné* : `src/echarpe.ts`, posé par `Tableau.monter` sur tous les personnages : aucune page à changer. Un pan
@@ -3571,6 +3603,9 @@ rideau ; le cahier garde neuf pièces à revoir et la préférée (`trace('theat
   lieu `village.theatre`). Ce qui se voit de loin (masques, rideaux de l'entrée) est en relief, pas peint : peint, il
   pixellise. Les cadres `affiche` et `affiche.2` reçoivent l'affiche de la dernière pièce. Avant de juger une façade, vérifier ce qui
   la cache dans le plan large (un réverbère cachait la porte).
+- *Une vue qui montre un autre lieu montre aussi ses gens* (23/12, Jérémie : « le héron a bougé ») : la boulangerie se joue sur la
+  vraie place ; Hector, Lucien et Milo, prêtés à la place, y restent donc quand on y va (`dresserTheatre`, `mettreATable`).
+  Avant, ils rentraient rue de Mirabou, et le théâtre restait vide dans l'image. `tournee.ouSeTient(id)` le vérifie.
 - « Passer ⏭ » est toujours là pendant la pièce.
 - *Essayer* : `tournee.html#annexe=theatre&annexes=neuf`. Robot : `outils/jouer-theatre.cjs` (`--pixel7`, `--piece
   hector,foret,boite,dodo`, `--spectacle` : la représentation seule, une image par réplique, avec `SONDE=`). Sans carte
@@ -3987,6 +4022,13 @@ très court par aide ; Bérénice s'abrite à la poste et aide.
   lire sous 28 points ou hors de l'écran, et un portrait sous 48 points. À reprendre dans tout robot de page à lire.
 - **Un défi sous condition dans un moment** (`{ t: 'defi', defi, si? }`, noyau) : la nouvelle de Margot dépend du plan choisi.
   La voix ne la lit pas : la page l'écrit sur un papier (`#ecrit-nuit`) et les boutons du choix se posent dessous.
+- **Un message a un destinataire et une réponse** (Jérémie, 23/12 : « ce n'est pas clair que c'est à Plume d'y aller ») : le
+  porteur dit pour qui est le message et pourquoi il repart, il sort AVANT qu'on lise, puis le héros dit « C'est à moi ».
+  Le lieu à toucher est celui qu'on a lu (`lieuDeLaNouvelle`) ; un autre lieu fait relire, sans rien perdre ni désigner la
+  réponse. Une seule phrase (« On a besoin de toi au port ! ») : le lieu est ce qu'il y a à lire.
+- **Ne pas redemander ce qui est fait** (« c'était pas déjà fait ? ») : le plan ne se rouvre plus après chaque veille. Barnabé
+  propose de changer l'équipe seulement quand Plume est allée au lieu sans que cela suffise (`tempete.manque`), et Margot
+  envoie d'abord là où l'équipe ne convient pas, pour qu'il reste une veille où la corriger.
 - **L'équipe à l'image** (`src/equipe.ts`, commun aux trois lieux dès le départ : le besoin était triple) : les aides
   placées se chargent à la demande, se posent sur des places données par le lieu, sous une lumière chaude ; chaque lieu
   a une vue `equipe` où on les voit avec Plume. `src/equipe-nuit.ts` ne tient que la liste des modèles de la nuit.
@@ -4604,6 +4646,31 @@ Jérémie : « Pas d'indication pour dire de lire la consigne », puis « Pas é
   en temps réel, une machine lente coupait l'enfant entre deux coups.
 - *Robot* : `outils/jouer-grottes.cjs --voie trop --patience` (touche et tire, trop peu, trop, pierre relue, relance).
 
+## La lanterne à la rivière : un toucher, un effet qui se voit (23/12)
+
+Jérémie : « Comment je lève la lanterne ? », « si j'appuie, ça ne fait rien ». Il fallait rester appuyé 4 s ; le bras ne bougeait
+pas, et la branche tirée se cachait derrière le barrage.
+
+- *Un toucher suffit* (dès l'appui : court, long ou glissé). « Maintenir » se garde pour ce qui se tient vraiment, et s'explique.
+- *D'abord pourquoi, puis quoi toucher* : « Il fait trop noir ! », puis « Touche ma lanterne » (tempete.ts, LANTERNE) ; l'aide
+  écrite en bas ; un halo qui bat autour de la lanterne (quoi faire, pas une réponse à trouver) ; la relance redit la consigne.
+- *L'effet se voit tout de suite* : `Lanterne.leve` (0 à 1) lève le bras, la lanterne passe au-dessus de la main, la lumière
+  grandit ; la caméra monte (vue `tirage`) pour montrer la branche et les castors par-dessus le barrage.
+- *Voir la scène sans doigt posé* : `tempete-barrage.html#partie&pilote`, puis `scene.regler(…)` et `scene.geste()`.
+## Le nœud d'Ondine : le nombre se lit (23/12)
+
+Jérémie : « Les 2 tours sont importants ? Il faut le lire ? ». Depuis que Plume nouait toute seule, on réussissait sans lire.
+
+- *Un geste simple peut rester un défi de lecture* : la corde (Plume la prend), un toucher sur le poteau par tour, la corde pour
+  passer le bout et tirer. Le geste s'explique (une fois, la corde prise) ; le compte n'est que dans le mot d'Ondine.
+- *Rien ne trahit le moment de s'arrêter* : corde et poteau s'éclairent toujours ensemble, on peut faire un tour de trop, et l'on ne
+  juge qu'une fois la corde tirée (ou au quatrième tour). Raté : le nœud glisse, la corde retombe, une réplique renvoie au mot et dit
+  « depuis le début » ; ni combien, ni trop ou pas assez. Issues `trop` et `trop-peu` de `veille.port`, `PAROLES_NOEUD`.
+- *Aucun toucher perdu* : les tours demandés vite se font l'un après l'autre (`Nouer.ajouter`), le rebond d'un double toucher
+  (220 ms) ne compte pas. `Nouer.glisser` défait un nœud ; `Corde.tenue` tient aussi le bout libre.
+- *Un écrit à lire et une bulle à la fois* : l'écrit se range sous la bulle (`legendeSousLaBulle`, src/pilote.ts).
+- *Robots* : `jouer-port.cjs`, et `jouer-nuit.cjs --plan mieux` (un tour, trois tours, puis deux).
+
 ## Le passage complet du 23/12 (au téléphone) : ce qu'il apprend
 - **Un bouton flottant et un choix écrit ne se partagent pas le bas de l'écran** : « Le mot de Margot » passait sous « Oui, c'est
   fini ! ». Quand `#fin-tournee` ou `#choix-ecrit` est là, `#flottants` monte au-dessus de la maison (tri.css). Une question
@@ -4696,6 +4763,23 @@ son : corrélation mesurée de 0,03 sur 1 135 répliques.
   vitesse vraie malgré le rendu lent d'ici (deux secondes de machine par image : filmer court).
 - *Resté à part* : les mascottes des exercices (`src/trois/acteur.ts`, voix du navigateur), les pages d'essai des visages et
   le chant de Rubis (passage de l’horloge) gardent un rythme inventé.
+
+## La suite du choix de la conductrice (23/12)
+
+Accord de Jérémie : « Ondine conduit » ou « Perle conduit » change quelque chose, sans bon ni mauvais choix.
+
+- *En mer* (`larguer-l-amarre`, pont.ts ; `traversee`, bateau.ts) : Ondine file au large et chantonne, Perle la voit filer du
+  ponton ; Perle va doucement, la côte derrière, et un dauphin saute (`src/dauphin.ts`, fait dans le code, rien à lire).
+- *Au matin, au ponton* (`matin.loutres.*`, tempete.ts) : les deux loutres, maintenant à l'image, en reparlent. Rien si Plume
+  est passée ailleurs que par le bateau. *Au courrier* (tour en bateau, m-7-1) : une phrase de Perle avant de partir.
+- *Transmettre un choix d'un tableau à l'autre* : chaque page fabrique sa partie, un fait du moteur n'y passe donc pas seul.
+  La page finit par `signalerFin({ conduit })`, jouer.ts le garde (et le sauve avec la partie), puis le donne par l'adresse
+  (`&conduit=perle`) ; `avecLeBateau` (nuit-partie.ts) repose les faits.
+- *Se parler pendant qu'une chose avance* : `traversee` ne fait pas attendre ; la suite attend `auBout`. Avant, tout ce qui se
+  disait après la traversée tombait dans le noir du fondu.
+- *Essayer* : `bateau.html#abord` commence à la marée haute ; `nuit.html#matin&conduit=perle`. Robots : `jouer-bateau.cjs
+  --conduit`, `jouer-nuit.cjs --conduit`, `jouer-suite.cjs`.
+
 ## Porter, d'un bon pas (23/12)
 Jérémie, au radeau : « Animation super lente ». Un tronc prenait 19 à 22 s, quatre fois de suite : des sauts de 13 cm et d'une seconde.
 - **À la source, pas dans la page** : `src/porter.ts` règle son allure (`CHARGE`, `SAUT`, `MARCHE`, `RYTHME`, `DEMI_TOUR`). Un tronc : 7 à 8 s ;
@@ -4705,3 +4789,26 @@ Jérémie, au radeau : « Animation super lente ». Un tronc prenait 19 à 22 s,
 - Encore accroupi, on ne marche pas (les genoux entrent dans le ventre) : un saut à ras de terre.
 - Banc : `scene/porter-tronc.json` (Pistache). Il n'est pas « propre », ni avant ni après : en prenant un objet posé par terre, les mains
   restent courtes et la tête touche le tronc un court instant. À reprendre à part, comme `porter-planche`.
+
+## Le volet de la boulangerie, la nuit de la tempête (23/12)
+
+Jérémie : « Le volet n'est pas en haut. Pas cohérent. […] Le héron doit être utile », « rester appuyé n'est pas clair ».
+- Le volet qui claque est à l'étage (`volet.e0d`), les autres sont fermés, les lampes soufflées. Deux touchers, plus d'appui
+  long : le volet (Hector déplie son cou et le ferme), puis le crochet du mur (Plume y met la corde ; Hector ne peut pas lâcher).
+- Le cou d'Hector (24/12, Jérémie : « On aura pas cette tête hein ? ») : un tube droit, blanc et long de plus d'un mètre faisait
+  tuyau. Il saute maintenant sur un tonneau (moitié du chemin), et le cou est effilé, en S, aux couleurs de hector.py, le bec
+  tourné vers ce qu'il tient. Leçon : un membre qui s'allonge garde sa forme et ses couleurs, et l'on rapproche d'abord le corps.
+- Règle : la boulangerie a besoin d'« en-haut » (Hector) et de trois paires de mains. Sans lui, Plume saute, c'est trop haut,
+  et la nouvelle suivante de Margot dit que le volet va tomber : on peut encore changer l'équipe.
+- Moteur : un pas `geste` accepte `si`, et une veille peut enchaîner plusieurs gestes (`nuit.ts`, `veiller` dans `nuit-partie.ts`).
+- Le long cou : l'os `head` est porté au volet après `vivre()`, un tube dessine le cou entre le buste et la tête. Propre à la scène.
+- Leçon : quand un mot à lire dit une chose (« tout en haut »), l'image et le geste doivent la montrer, et le personnage que
+  le mot désigne doit être celui sans qui rien ne se fait.
+- **Sur la vraie place** (24/12) : `src/autour-place.ts` remet le décor de la place (le même fichier que la tournée) dans
+  le repère de la façade ; rien n'est recopié. L'ancienne rue peinte (`boulangerie_rue`) ne sert plus au jeu. La pluie, la nuit et les
+  éclairs viennent de `meteo.ts`, comme au port et au barrage. Le théâtre touche la boulangerie à gauche (x < -1,9) : personne là.
+## Marcher pendant que l'autre parle (24/12)
+Jérémie : « Le temps est long » entre Lola, à la lucarne, et Lili. Lili ne partait qu'après la dernière phrase, hors de l'image : 9 s de
+silence. Dès que la caméra est à la lucarne, elle est en bas du passage et finit son chemin (`liliArrive`, `src/pont.ts`) : 0,9 s.
+- Un trajet que la caméra ne montre pas se fait pendant la réplique d'avant ; l'étape suivante attend seulement qu'il soit fini.
+- Si l'enfant coupe les répliques, la caméra va aussitôt à celui qui arrive : on le voit finir son chemin, jamais un plan vide.

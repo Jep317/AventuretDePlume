@@ -11,7 +11,7 @@ export const PROPOSER = [
 ]
 export const REPROPOSER = [d('plume', 'La laine de Gisèle est toujours là. On prépare sa commande ?', 'curiosite')]
 export const PLUS_TARD = d('plume', 'La laine peut attendre. Elle est bien au chaud.', 'calme')
-export const REGLE = d('plume', 'Je lis le mot, puis je prends le bon nombre de pelotes.', 'curiosite')
+export const REGLE = d('plume', 'Je lis le mot : combien de pelotes, et de quelle couleur ?', 'curiosite')
 export const PRETE = d('plume', 'La commande est prête ! Il reste un peu de laine pour une écharpe.', 'joie')
 export const CHOISIR = d('plume', 'De quelle couleur ? Et pour qui ?', 'curiosite')
 export const PARTIE = d('plume', 'J’emporte la laine chez Gisèle, à l’alpage.', 'joie')
@@ -32,10 +32,10 @@ export type Couleur = (typeof COULEURS)[number]['id']
 export const AU_FEMININ: Record<Couleur, string> = { rouge: 'rouge', bleu: 'bleue', jaune: 'jaune' }
 export const POUR = [{ id: 'barnabe', nom: 'Barnabé' }, { id: 'lucien', nom: 'Lucien' }, { id: 'anatole', nom: 'Anatole' }] as const
 
-/** Les commandes : trois nombres en lettres, un par couleur ; on tourne d'une fois à l'autre. */
-export const COMMANDES: { lettres: string; n: number }[][] = [
-  [{ lettres: 'quinze', n: 15 }, { lettres: 'trente', n: 30 }, { lettres: 'quarante', n: 40 }],
-  [{ lettres: 'vingt-deux', n: 22 }, { lettres: 'treize', n: 13 }, { lettres: 'trente-cinq', n: 35 }],
+/** Les commandes : trois nombres en lettres, un par couleur, jamais dans l'ordre de la caisse ; on tourne d'une fois à l'autre. */
+export const COMMANDES: { lettres: string; n: number; couleur: Couleur }[][] = [
+  [{ lettres: 'quinze', n: 15, couleur: 'bleu' }, { lettres: 'trente', n: 30, couleur: 'jaune' }, { lettres: 'quarante', n: 40, couleur: 'rouge' }],
+  [{ lettres: 'vingt-deux', n: 22, couleur: 'jaune' }, { lettres: 'treize', n: 13, couleur: 'rouge' }, { lettres: 'trente-cinq', n: 35, couleur: 'bleu' }],
 ]
 export const indice = (c: { lettres: string; n: number }) => `« ${c.lettres[0].toUpperCase() + c.lettres.slice(1)} », c’est ${c.n}.`
 
@@ -46,5 +46,10 @@ export const NOTES = {
   arrange: 'Comptons ensemble. Regarde le total, et finis !',
   juste: 'C’est le bon nombre !',
 } as const
-export const PHRASES_NOTES = Object.values(NOTES).map((texte) => ({ qui: 'plume', texte }))
+/** La couleur est fausse : on invite à relire, sans la dire ; à la troisième fois, les mauvaises pelotes retournent dans la caisse. */
+export const NOTES_COULEUR = {
+  fausse: 'Il y a une erreur de couleur. Relis la commande !',
+  rangee: 'Je range les pelotes qui ne vont pas. Relis bien la couleur !',
+} as const
+export const PHRASES_NOTES = [...Object.values(NOTES), ...Object.values(NOTES_COULEUR)].map((texte) => ({ qui: 'plume', texte }))
 export const BOUTONS = { oui: 'Je la prépare', non: 'Une autre fois', halte: 'La laine de Gisèle' }

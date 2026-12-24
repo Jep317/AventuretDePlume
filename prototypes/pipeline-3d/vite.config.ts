@@ -99,7 +99,8 @@ function fichiersAnnonces(): Plugin {
           + `var l=document.createElement('link');l.rel='preload';l.as=/webp$/.test(f)?'image':'fetch';l.crossOrigin='anonymous';l.href=f;document.head.append(l)})})()` }] : []
         // `crossorigin` comme la demande de src/rendu.ts (`image`) : sinon l'image serait lue deux fois.
         // (Une image d'attente ne se demande que quand elle sert : elle ne retarde pas le tableau.)
-        return [...annonce, ...[...fichiers].filter((f) => !plume.includes(f) && !f.includes('attente-')).map((f) => ({
+        // (Au bateau des loutres, la pancarte tient la place de l'horloge : l'annoncer ferait lire un modèle pour rien.)
+        return [...annonce, ...[...fichiers].filter((f) => !plume.includes(f) && !f.includes('attente-') && !(ctx.filename.endsWith('/bateau.html') && f.includes('ponton_horloge'))).map((f) => ({
           tag: 'link', injectTo: 'head' as const,
           attrs: f.endsWith('.webp') ? { rel: 'preload', as: 'image', crossorigin: '', href: `./${f}` } : { rel: 'preload', as: 'fetch', crossorigin: '', href: `./${f}` },
         }))]

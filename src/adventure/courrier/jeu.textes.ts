@@ -84,6 +84,12 @@ export const FAIT: Record<string, Replique> = {
   'd7p-3': dit('plume', 'La corde est bien serrée. Il ne partira pas tout seul !', 'joie'),
   'm-7-1': dit('ondine', 'Et voilà, un grand tour ! Tu reviens quand tu veux.', 'joie', 2),
 }
+/** Le tour en bateau (m-7-1) : ce que Perle dit quand Ondine prend la barre, selon celle qui a conduit Plume dans
+ *  l'histoire (rien si Plume n'a pas pris le bateau). PROPOSÉES, à relire en jeu. */
+export const DEPART_DU_TOUR = {
+  ondine: dit('perle', 'Vas-y toute seule, Ondine. Je te fais confiance !', 'fierte', 2),
+  perle: dit('perle', 'Va doucement, Ondine ! Tu verras peut-être un dauphin.', 'joie'),
+}
 /** L'horloge du ponton (d7-1) : ce qu'il faut faire, puis deux aides ; la méthode, jamais l'heure à mettre. */
 export const HORLOGE = dit('plume', 'Je tourne la grande aiguille pour mettre l’heure de mon petit mot.', 'curiosite')
 export const HORLOGE_AIDE = [

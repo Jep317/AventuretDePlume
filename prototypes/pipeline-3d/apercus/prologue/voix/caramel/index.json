@@ -5477,20 +5477,6 @@
    "force": 1
   }
  },
- "eafc6be0": {
-  "qui": "caramel",
-  "texte": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…",
-  "fichier": "eafc6be0.mp3",
-  "sim": 1.0,
-  "entendu": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie.",
-  "duree": 5.57,
-  "exag": 0.95,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "curiosite",
-   "force": 1
-  }
- },
  "fb576a3c": {
   "qui": "caramel",
   "texte": "Nos lettres sont prêtes ! Touche la porte, on sort sur la place.",
@@ -6158,5 +6144,243 @@
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": null
+ },
+ "2864bb79": {
+  "qui": "caramel",
+  "texte": "Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?",
+  "fichier": "2864bb79.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose du côté de la boulangerie. On va voir.",
+  "duree": 4.32,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cd0873db": {
+  "qui": "caramel",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "cd0873db.mp3",
+  "sim": 0.94,
+  "entendu": "touche, mal interne, je la lève bien haut.",
+  "duree": 3.05,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "cc253bbb": {
+  "qui": "caramel",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "cc253bbb.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir ! On ne voit plus la branche !",
+  "duree": 3.34,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "22e4b09e": {
+  "qui": "caramel",
+  "texte": "Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "fichier": "22e4b09e.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qu'on a trouvé aujourd'hui ?",
+  "duree": 1.61,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "1e5a8244": {
+  "qui": "caramel",
+  "texte": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "fichier": "1e5a8244.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "duree": 4.72,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "6ce2ef86": {
+  "qui": "caramel",
+  "texte": "Dans la lettre de Rosalie, il y avait sa recette : elle fera un gâteau pour la fête !",
+  "fichier": "6ce2ef86.mp3",
+  "sim": 1.0,
+  "entendu": "Dans la lettre de Rosalie, il y avait sa recette. Elle fera un gâteau pour la fête.",
+  "duree": 5.39,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "5fe9550c": {
+  "qui": "caramel",
+  "texte": "On a porté leurs lettres aux habitants : ils viendront à la fête !",
+  "fichier": "5fe9550c.mp3",
+  "sim": 1.0,
+  "entendu": "On a porté leurs lettres aux habitants, ils viendront à la fête.",
+  "duree": 3.05,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "793543af": {
+  "qui": "caramel",
+  "texte": "Cette nuit, on s’est tous aidés. On aura encore plus d’invités à la fête !",
+  "fichier": "793543af.mp3",
+  "sim": 1.0,
+  "entendu": "Cette nuit on s'est tous aidés, on aura encore plus d'invités à la fête.",
+  "duree": 4.07,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "3b14f4c7": {
+  "qui": "caramel",
+  "texte": "Les miroirs d’Anatole font une lumière rose : elle éclairera la fête !",
+  "fichier": "3b14f4c7.mp3",
+  "sim": 0.88,
+  "entendu": "Les miroirs d'Anatole font une lumière rose. Elle éclaire à la fête.",
+  "duree": 4.66,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "7b9490c2": {
+  "qui": "caramel",
+  "texte": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête !",
+  "fichier": "7b9490c2.mp3",
+  "sim": 1.0,
+  "entendu": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête.",
+  "duree": 3.87,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0689d35b": {
+  "qui": "caramel",
+  "texte": "Gisèle donnera son lait pour faire le gâteau de la fête !",
+  "fichier": "0689d35b.mp3",
+  "sim": 0.91,
+  "entendu": "Jiselle donnera son lait pour faire le gâteau de la fête.",
+  "duree": 3.22,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "350b0923": {
+  "qui": "caramel",
+  "texte": "Un poème signé d’une note de musique : c’est une piste pour la fête !",
+  "fichier": "350b0923.mp3",
+  "sim": 1.0,
+  "entendu": "Un poème signé d'une note de musique, c'est une piste pour la fête.",
+  "duree": 3.15,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "42443336": {
+  "qui": "caramel",
+  "texte": "Gisèle a reçu sa lettre : elle viendra à la fête !",
+  "fichier": "42443336.mp3",
+  "sim": 0.95,
+  "entendu": "Gisèle a reçu sa lettre. Elle viendra à la fête.",
+  "duree": 3.0,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "11a9a564": {
+  "qui": "caramel",
+  "texte": "Si tu ne te souviens plus du plan, touche ici : on peut le relire !",
+  "fichier": "11a9a564.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan, touche ici, on peut le relire.",
+  "duree": 4.34,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "7794e071": {
+  "qui": "caramel",
+  "texte": "C’est à moi d’y aller ! Où est-ce qu’on a besoin de moi ?",
+  "fichier": "7794e071.mp3",
+  "sim": 1.0,
+  "entendu": "C'est à moi d'y aller. Où est-ce qu'on a besoin de moi ?",
+  "duree": 2.9,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "68003186": {
+  "qui": "caramel",
+  "texte": "Je relis le message de Margot… Où est-ce qu’on a besoin de moi ?",
+  "fichier": "68003186.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le message de Margot. Où est-ce qu'on a besoin de moi ?",
+  "duree": 3.29,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "28423687": {
+  "qui": "caramel",
+  "texte": "Je déplace les portraits. Puis je touche « Partir ».",
+  "fichier": "28423687.mp3",
+  "sim": 1.0,
+  "entendu": "Je déplace les portraits, puis je touche partir.",
+  "duree": 2.56,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  }
 }

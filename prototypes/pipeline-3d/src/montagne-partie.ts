@@ -5,7 +5,7 @@
 // moteur jusqu'à la halte de la rive est (les lieux traversés ne sont pas montrés).
 import { begin, listActions, step } from '../../../src/adventure/noyau/actions'
 import type { Action, Etat } from '../../../src/adventure/noyau/types'
-import { cheminVers, ctx, filer, H, jouerMoment, partieDeNuit, type VoieNuit } from './nuit-partie'
+import { cheminVers, ctx, filer, H, jouerMoment, partieDeNuit, veiller, type VoieNuit } from './nuit-partie'
 
 export interface Nuit {
   voie: VoieNuit
@@ -27,7 +27,7 @@ export function partieDeLaHaut(n: Nuit): { etat: Etat; arrivee: Action } {
   // Nuit simplifiée (lot CR3) : Margot prévient Gisèle (l'alpage) OU le professeur (l'observatoire), après la 1re veille.
   const prevenu = n.alpage === 'protege' ? 'alpage' : n.observatoire === 'protege' ? 'observatoire' : null
   for (const [i, poste] of ['port', 'boulangerie', 'riviere'].entries()) {
-    e = faire(faire(e, 'partir-en-veille', poste), `veille.${poste}`, 'fait')
+    e = filer(veiller(faire(e, 'partir-en-veille', poste), poste))
     if (i === 0 && lesDeux) e = filer(jouerMoment(e, 'tous-prevenus-la-haut'))
     else if (i === 0 && prevenu) e = faire(e, 'prevenir-la-haut', prevenu)
   }

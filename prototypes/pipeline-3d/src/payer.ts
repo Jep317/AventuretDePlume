@@ -6,6 +6,7 @@
 //   - `rendreMonnaie` : le client a donné trop, on lui rend la différence.
 // L'écran ne dit pas le total d'avance (c'est à l'enfant de compter). Aides : trop ou pas assez ; puis le total s'écrit ;
 // puis Plume arrange les sacs et en pose un bon. L'enfant finit toujours, sans rien perdre.
+// Les paquets peuvent aussi avoir une variété (la couleur des pelotes) : la réserve les offre toutes, et l'enfant peut se tromper.
 import { annexes } from './annexes'
 import { NOTES_PAYER as NOTES } from './annexes.textes'
 import { bouton, element, ouvrirPanneau, trembler, type Dire } from './panneau'
@@ -23,17 +24,32 @@ export function enSacs(n: number, sortes: readonly number[] = SACS): Sac[] {
 /** Les sacs posés (sans écran : essayé dans payer.test.ts). */
 export class Somme {
   poses: Sac[] = []
+  /** La variété de chaque paquet posé (absente : la bonne). */
+  varietes: string[] = []
   erreurs = 0
-  constructor(readonly cible: number, readonly sortes: readonly number[] = SACS) {
+  erreursVariete = 0
+  constructor(readonly cible: number, readonly sortes: readonly number[] = SACS, readonly variete = '') {
     if (!Number.isSafeInteger(cible) || cible < 1) throw new Error(`Une somme est un entier d'au moins 1 (${cible})`)
   }
   get total(): number { return this.poses.reduce((a, b) => a + b, 0) }
-  poser(s: Sac): boolean { if (this.poses.length >= 20) return false; this.poses.push(s); return true }
-  retirer(k: number): void { this.poses.splice(k, 1) }
+  poser(s: Sac, variete = this.variete): boolean {
+    if (this.poses.length >= 20) return false
+    this.varietes[this.poses.push(s) - 1] = variete
+    return true
+  }
+  retirer(k: number): void { this.poses.splice(k, 1); this.varietes.splice(k, 1) }
+  varieteDe(k: number): string { return this.varietes[k] ?? this.variete }
   /** Le total s'écrit après deux erreurs. */
   get totalMontre(): boolean { return this.erreurs >= 2 }
-  valider(): 'vide' | 'juste' | 'trop' | 'pas-assez' {
+  /** La variété d'abord, le compte ensuite. À la troisième erreur de variété, les mauvais paquets s'en vont ; les bons restent. */
+  valider(): 'vide' | 'juste' | 'trop' | 'pas-assez' | 'variete' | 'variete-rangee' {
     if (!this.poses.length) return 'vide'
+    if (this.poses.some((_, k) => this.varieteDe(k) !== this.variete)) {
+      if (++this.erreursVariete < 3) return 'variete'
+      this.poses = this.poses.filter((_, k) => this.varieteDe(k) === this.variete)
+      this.varietes = []
+      return 'variete-rangee'
+    }
     if (this.total === this.cible) return 'juste'
     const r = this.total > this.cible ? 'trop' : 'pas-assez'
     if (++this.erreurs >= 3) this.arranger()
@@ -47,6 +63,7 @@ export class Somme {
     const manque = enSacs(this.cible - t, this.sortes)
     if (manque.length > 1) garde.push(manque[0])
     this.poses = garde
+    this.varietes = []
   }
 }
 
@@ -63,15 +80,19 @@ export interface Unites {
   sortes: readonly number[]
   /** Le dessin d'un paquet de `v` (html), et comment il se dit (« panier de 10 »). */
   dessin(v: number): string
-  nom(v: number): string
+  nom(v: number, variete?: string): string
+  /** Les variétés offertes dans la réserve, avec leur teinte (lue par la page dans `--teinte`), et ce qui se dit quand elle est fausse. */
+  varietes?: { liste: readonly { id: string; teinte: string }[]; fausse: string; rangee: string }
   /** Le total écrit après deux erreurs. */
   total(n: number): string
   notes: Record<'vide' | 'trop' | 'pas-assez' | 'arrange' | 'juste', string>
 }
-function sac(v: Sac, faire: () => void, u?: Unites): HTMLButtonElement {
+function sac(v: Sac, faire: () => void, u?: Unites, variete?: string): HTMLButtonElement {
   const b = bouton('', faire, `sac sac-${v}`)
   b.dataset.sac = String(v)
-  b.setAttribute('aria-label', u ? u.nom(v) : `sac de ${v}`)
+  b.setAttribute('aria-label', u ? u.nom(v, variete) : `sac de ${v}`)
+  const teinte = u?.varietes?.liste.find((x) => x.id === variete)?.teinte
+  if (variete && teinte) { b.dataset.variete = variete; b.style.setProperty('--teinte', teinte) }
   b.innerHTML = u ? u.dessin(v) : `<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M17 13C6 20 2 32 4 41c2 8 38 8 40 0 2-9-2-21-13-28z" fill="currentColor"/><path d="M15 4c5 3 13 3 18 0l-3 9H18z" fill="currentColor"/><path d="M16 13h16" stroke="#5B3A1E" stroke-width="3" stroke-linecap="round"/></svg><b>${v}</b>`
   return b
 }
@@ -86,13 +107,15 @@ export interface OptionsSomme {
   bourse?: number
   /** Ce ne sont pas des gemmes (la réserve offre alors ces paquets-là). */
   unites?: Unites
+  /** La variété demandée, parmi `unites.varietes`. */
+  variete?: string
   /** Une aide écrite à partir de la deuxième erreur (« quinze », c'est 15). */
   indice?: string
   classe?: string
 }
 /** Fait composer la somme ; vrai quand le compte est bon, faux si l'enfant a arrêté. */
 export function composerSomme(o: OptionsSomme): Promise<boolean> {
-  const s = new Somme(o.cible, o.unites?.sortes), u = o.unites, notes = u?.notes ?? NOTES
+  const s = new Somme(o.cible, o.unites?.sortes, o.variete), u = o.unites, notes = u?.notes ?? NOTES
   let fini = false
   return new Promise((rendre) => {
     const finir = (r: boolean) => { p.fermer(); rendre(r) }
@@ -100,22 +123,25 @@ export function composerSomme(o: OptionsSomme): Promise<boolean> {
     const prix = element('p', 'payer-prix')
     prix.append(...o.comptoir)
     const comptoir = element('div', 'comptoir'), total = element('p', 'payer-total'), reserve = element('div', 'reserve'), boutons = element('div', 'annexe-boutons')
-    for (const v of s.sortes) reserve.append(sac(v, () => { if (!fini && s.poser(v)) { p.note(''); peindre() } }, u))
+    const offrir = (ou: HTMLElement, variete?: string) => { for (const v of s.sortes) ou.append(sac(v, () => { if (!fini && s.poser(v, variete)) { p.note(''); peindre() } }, u, variete)) }
+    if (u?.varietes) for (const x of u.varietes.liste) { const g = element('div', 'reserve-variete'); offrir(g, x.id); reserve.append(g) }
+    else offrir(reserve)
     if (o.bourse !== undefined) { const b = element('p', 'payer-bourse', 'Ta bourse : '); b.append(gemmes(o.bourse)); reserve.append(b) }
     const valider = bouton('Valider', () => {
       if (fini) return finir(true)
       const r = s.valider()
       fini = r === 'juste'
       if (!fini) trembler(comptoir)
-      const note = notes[r !== 'vide' && !fini && s.erreurs >= 3 ? 'arrange' : r]
-      p.note(!fini && s.erreurs >= 2 && o.indice ? `${note} ${o.indice}` : note)
+      const deVariete = r === 'variete' || r === 'variete-rangee'
+      const note = deVariete ? (r === 'variete' ? u!.varietes!.fausse : u!.varietes!.rangee) : notes[r !== 'vide' && !fini && s.erreurs >= 3 ? 'arrange' : r]
+      p.note(!deVariete && !fini && s.erreurs >= 2 && o.indice ? `${note} ${o.indice}` : note)
       void p.dire(['plume', note])
       peindre()
     }, 'vert')
     boutons.append(valider)
     p.corps.append(prix, comptoir, total, reserve, boutons)
     function peindre(): void {
-      comptoir.replaceChildren(...s.poses.map((v, k) => sac(v, () => { if (!fini) { s.retirer(k); p.note(''); peindre() } }, u)))
+      comptoir.replaceChildren(...s.poses.map((v, k) => sac(v, () => { if (!fini) { s.retirer(k); p.note(''); peindre() } }, u, u?.varietes && s.varieteDe(k))))
       comptoir.classList.toggle('juste', fini)
       if (o.bourse !== undefined) { const b0 = o.bourse; reserve.querySelectorAll<HTMLButtonElement>('.sac').forEach((b) => { b.disabled = s.total + Number(b.dataset.sac) > b0 }) }
       total.hidden = !s.totalMontre && !fini

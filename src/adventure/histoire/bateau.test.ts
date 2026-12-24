@@ -47,6 +47,19 @@ describe('le bateau des loutres, pas à pas (page du lot JE)', () => {
     expect(e.lieu).toBe('riviere.rive-est')
   })
 
+  it('chaque route a la sienne : Ondine chante et Perle, au ponton, l’admire ; Perle montre le dauphin', () => {
+    const dites = (qui: string) => {
+      let e = heure(jouer(auPonton(), 'au-ponton'), '16:00')
+      e = jouer(jusqua(step(h, jouer(e, 'choisir-qui-conduit'), ctx, qui)), 'larguer-l-amarre')
+      e = step(h, e, ctx, 'larguee')
+      const l: string[] = []
+      for (let w = waiting(h, e, ctx); w?.moment.id === 'larguer-l-amarre'; w = waiting(h, e, ctx)) { if (w.pas.t === 'dit') l.push(w.pas.cle!); e = step(h, e, ctx) }
+      return l
+    }
+    expect(dites('ondine')).toEqual(['BO1', 'BO2', 'BO3'])
+    expect(dites('perle')).toEqual(['BP1', 'BP2', 'BP3'])
+  })
+
   it('une valeur pour un geste qui n’en attend pas est refusée', () => {
     expect(() => issueForValue(h, { t: 'geste', geste: 'toucher', sur: 'bateau-des-loutres', issues: [{ id: 'x' }] } as Geste, '16:00')).toThrow()
   })

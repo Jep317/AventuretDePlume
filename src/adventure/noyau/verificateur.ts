@@ -362,7 +362,7 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
     let parceQue = false
     m.pas.forEach((p, i) => {
       if (p.t === 'a-ecrire') manques.push({ ou: `${ou} (tranche ${m.tranche})`, quoi: p.quoi })
-      if ((p.t === 'dit' || p.t === 'temps' || p.t === 'defi') && p.si) checkCondition(ou, p.si, m.tranche)
+      if ((p.t === 'dit' || p.t === 'temps' || p.t === 'defi' || p.t === 'geste') && p.si) checkCondition(ou, p.si, m.tranche)
       if (p.t === 'dit') {
         if (!sets.personnages.has(p.qui)) err(ou, `personnage inconnu : ${p.qui}`)
         if (p.parceQue) parceQue = true

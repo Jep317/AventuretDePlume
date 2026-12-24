@@ -169,7 +169,7 @@ const momentOf = (h: Histoire, id: string): Moment => {
 /** Un pas que l'écran montre (les effets se font sans rien montrer ; une réplique peut dépendre d'une condition). */
 function shown(h: Histoire, etat: Etat, ctx: Contexte, p: Pas): boolean {
   if (p.t === 'effets') return false
-  if ((p.t === 'temps' || p.t === 'dit' || p.t === 'defi') && p.si) return evalCondition(h, etat, ctx, p.si)
+  if ((p.t === 'temps' || p.t === 'dit' || p.t === 'defi' || p.t === 'geste') && p.si) return evalCondition(h, etat, ctx, p.si)
   return true
 }
 

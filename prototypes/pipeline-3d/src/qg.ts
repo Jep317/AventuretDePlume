@@ -476,7 +476,7 @@ window.essai = {
 // ─── La nuit jouée (lot TJ) : la page pilotée par nuit.html, qui tient le moteur ─────────────────────────────────────
 // Le moteur dit qui vient (les portraits présents), où chacun est posé, la nuit ou le matin ; la page montre, et lui
 // demande avant de poser un portrait (poserPion). La porte se touche pour partir en veille. Margot entre par la fenêtre
-// quand le moteur l'annonce (sa nouvelle est dite par la page du moteur) et reste jusqu'à ce qu'on parte.
+// quand le moteur l'annonce (sa réplique est dite par la page du moteur), laisse son message et repart avant qu'on le lise.
 async function margotArrive(): Promise<void> {
   if (margotLa) return
   margotLa = true
@@ -532,6 +532,7 @@ if (PILOTEE) {
       else if (montre.startsWith('Mila et Milo')) { placerBerenice('chaud'); cadrer('large'); await pause(2.6) }
       else if (montre.startsWith('sur la porte, un mot des loirs')) await pause(1.8)
       else if (montre.startsWith('Margot entre par la fenêtre')) { cadrer('large'); await margotArrive(); await pause(0.6) }
+      else if (montre.startsWith('Margot laisse son message')) await margotRepart()
       else if (montre.startsWith('le vent faiblit')) { placerBerenice('chaud'); cadrer('large'); await margotArrive(); await pause(0.6) }
       else if (montre.startsWith('Bérénice sort')) { placerBerenice('seuil'); cadrer('seuil'); await pause(2); placerBerenice(null); await pause(0.6); cadrer('large') }
       else if (montre.startsWith('au matin')) { cadrer('large'); await pause(2.4) }

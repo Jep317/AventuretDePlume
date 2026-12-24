@@ -26,7 +26,7 @@ export const POURQUOI: Record<Trouvaille, Replique> = {
   guirlande: plume('Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête !', 'joie', 2),
   lait: plume('Gisèle donnera son lait pour faire le gâteau de la fête !', 'joie', 2),
   poeme: plume('Un poème signé d’une note de musique : c’est une piste pour la fête !', 'curiosite', 2),
-  gisele: plume('Gisèle a lu sa lettre : elle viendra à la fête !', 'joie', 2),
+  gisele: plume('Gisèle a reçu sa lettre : elle viendra à la fête !', 'joie', 2),
 }
 export const PHRASES_FIN_DE_JOURNEE = [...Object.values(FIN_DE), GEMMES_POUR_TOI, LA_CASQUETTE, LE_CARNET, ET_AUJOURDHUI, ...Object.values(POURQUOI)]
 /** Écrit sur le dernier écran du lien (texte 67) : le mystère du chapitre suivant. */

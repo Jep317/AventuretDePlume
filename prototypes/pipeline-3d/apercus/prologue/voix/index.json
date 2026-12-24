@@ -13278,20 +13278,6 @@
    "force": 1
   }
  },
- "8227f794": {
-  "qui": "plume",
-  "texte": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…",
-  "fichier": "8227f794.mp3",
-  "sim": 1.0,
-  "entendu": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie.",
-  "duree": 3.69,
-  "exag": 0.64,
-  "cfg": 0.54,
-  "emotion": {
-   "nom": "curiosite",
-   "force": 1
-  }
- },
  "764e6c48": {
   "qui": "plume",
   "texte": "Nos lettres sont prêtes ! Touche la porte, on sort sur la place.",
@@ -16273,10 +16259,10 @@
   "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
   "fichier": "0b648501.mp3",
   "sim": 1.0,
-  "entendu": "L'auberge est au fond de la place juste à côté du théâtre.  Touche sa porte.",
-  "duree": 3.91,
-  "exag": 0.35,
-  "cfg": 0.5,
+  "entendu": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
+  "duree": 5.28,
+  "exag": 0.59,
+  "cfg": 0.55,
   "emotion": null
  },
  "14285d23": {
@@ -16311,6 +16297,515 @@
   "exag": 0.71,
   "cfg": 0.52,
   "emotion": null
+ },
+ "7b13e915": {
+  "qui": "plume",
+  "texte": "Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?",
+  "fichier": "7b13e915.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose du côté de la boulangerie. On va voir.",
+  "duree": 3.36,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "22f6a42f": {
+  "qui": "plume",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "22f6a42f.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir. On ne voit plus la branche.",
+  "duree": 2.52,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "e01d862f": {
+  "qui": "plume",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "e01d862f.mp3",
+  "sim": 1.0,
+  "entendu": "touche ma lanterne, je la lève bien haut.",
+  "duree": 2.16,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "328565ea": {
+  "qui": "plume",
+  "texte": "Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "fichier": "328565ea.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qu'on a trouvé aujourd'hui ?",
+  "duree": 1.57,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "d72f5070": {
+  "qui": "plume",
+  "texte": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "fichier": "d72f5070.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "duree": 4.03,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "56ab9b8a": {
+  "qui": "plume",
+  "texte": "Dans la lettre de Rosalie, il y avait sa recette : elle fera un gâteau pour la fête !",
+  "fichier": "56ab9b8a.mp3",
+  "sim": 1.0,
+  "entendu": "Dans la lettre de Rosalie, il y avait sa recette.  Elle fera un gâteau pour la fête.",
+  "duree": 4.36,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "c4b4e628": {
+  "qui": "plume",
+  "texte": "On a porté leurs lettres aux habitants : ils viendront à la fête !",
+  "fichier": "c4b4e628.mp3",
+  "sim": 1.0,
+  "entendu": "On a porté leurs lettres aux habitants, ils viendront à la fête.",
+  "duree": 3.19,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2c12b57b": {
+  "qui": "plume",
+  "texte": "Cette nuit, on s’est tous aidés. On aura encore plus d’invités à la fête !",
+  "fichier": "2c12b57b.mp3",
+  "sim": 1.0,
+  "entendu": "Cette nuit, on s'est tous aidés, on aura encore plus d'invités à la fête.",
+  "duree": 3.41,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2569e93b": {
+  "qui": "plume",
+  "texte": "Les miroirs d’Anatole font une lumière rose : elle éclairera la fête !",
+  "fichier": "2569e93b.mp3",
+  "sim": 1.0,
+  "entendu": "Les miroirs d'Anatole font une lumière rose, elle éclairera la fête.",
+  "duree": 3.6,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "65d7594e": {
+  "qui": "plume",
+  "texte": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête !",
+  "fichier": "65d7594e.mp3",
+  "sim": 0.93,
+  "entendu": "Avec les éclats des miroirs, on fera une dirlande de lumière pour la fête.",
+  "duree": 4.03,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "20fb005f": {
+  "qui": "plume",
+  "texte": "Gisèle donnera son lait pour faire le gâteau de la fête !",
+  "fichier": "20fb005f.mp3",
+  "sim": 0.91,
+  "entendu": "Giselle donnera son lait pour faire le gâteau de la fête.",
+  "duree": 2.42,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "33fc7e07": {
+  "qui": "plume",
+  "texte": "Un poème signé d’une note de musique : c’est une piste pour la fête !",
+  "fichier": "33fc7e07.mp3",
+  "sim": 1.0,
+  "entendu": "Un poème signé d'une note de musique, c'est une piste pour la fête.",
+  "duree": 3.1,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "563a2c8a": {
+  "qui": "plume",
+  "texte": "Gisèle a reçu sa lettre : elle viendra à la fête !",
+  "fichier": "563a2c8a.mp3",
+  "sim": 1.0,
+  "entendu": "Gisèle a reçu sa lettre. Elle viendra à la fête.",
+  "duree": 2.48,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "74dca4a3": {
+  "qui": "firmin",
+  "texte": "Ça, ce sont des passes : des portes pour laisser couler l’eau.",
+  "fichier": "74dca4a3.mp3",
+  "sim": 1.0,
+  "entendu": "Ça, ce sont des passes, des portes pour laisser couler l'eau.",
+  "duree": 3.0,
+  "exag": 0.75,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "1041ff56": {
+  "qui": "augustin",
+  "texte": "À mon pont, maintenant !",
+  "fichier": "1041ff56.mp3",
+  "sim": 1.0,
+  "entendu": "À mon pont, maintenant.",
+  "duree": 1.46,
+  "exag": 0.9,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "d6b8d1b5": {
+  "qui": "augustin",
+  "texte": "Lis mon plan, puis touche le bon morceau.",
+  "fichier": "d6b8d1b5.mp3",
+  "sim": 1.0,
+  "entendu": "Lis mon plan puis touche le bon morceau.",
+  "duree": 1.92,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "b05f6b56": {
+  "qui": "augustin",
+  "texte": "Pas encore ! Regarde bien l’ordre sur mon plan.",
+  "fichier": "b05f6b56.mp3",
+  "sim": 1.0,
+  "entendu": "Pas encore.  Regarde bien l'ordre sur mon plan.",
+  "duree": 4.22,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "e0cde87c": {
+  "qui": "firmin",
+  "texte": "On commence par mon barrage !",
+  "fichier": "e0cde87c.mp3",
+  "sim": 1.0,
+  "entendu": "On commence par mon barrage.",
+  "duree": 1.7,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "1f92d270": {
+  "qui": "firmin",
+  "texte": "Lis mon plan, puis touche le bon morceau.",
+  "fichier": "1f92d270.mp3",
+  "sim": 1.0,
+  "entendu": "Lis mon plan puis touche le bon morceau.",
+  "duree": 2.09,
+  "exag": 0.86,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "789cc33c": {
+  "qui": "firmin",
+  "texte": "Hum… Ce morceau n’est pas sur mon plan. Relis-le bien !",
+  "fichier": "789cc33c.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, ce morceau n'est pas sur mon plan. Relis-le bien.",
+  "duree": 3.17,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2537d731": {
+  "qui": "augustin",
+  "texte": "Ça, ce sont des cordes, pour bien se tenir.",
+  "fichier": "2537d731.mp3",
+  "sim": 1.0,
+  "entendu": "Ça, ce sont des cordes pour bien se tenir.",
+  "duree": 2.4,
+  "exag": 0.51,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "3073f113": {
+  "qui": "augustin",
+  "texte": "Ça, ce sont des poutres, pour porter le pont.",
+  "fichier": "3073f113.mp3",
+  "sim": 1.0,
+  "entendu": "Ça, ce sont des poutres pour porter le pont.",
+  "duree": 2.86,
+  "exag": 0.75,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "61658d55": {
+  "qui": "augustin",
+  "texte": "Et ça, ce sont des rondins : des bouts de bois tout ronds, pour marcher dessus.",
+  "fichier": "61658d55.mp3",
+  "sim": 0.93,
+  "entendu": "Et ça, ce sont des rondins, des bouts de bois tout rond pour marcher dessus.",
+  "duree": 3.65,
+  "exag": 0.51,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "22c4b2b8": {
+  "qui": "plume",
+  "texte": "Si tu ne te souviens plus du plan, touche ici : on peut le relire !",
+  "fichier": "22c4b2b8.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan, touche ici, on peut le relire.",
+  "duree": 3.82,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "cb1a3548": {
+  "qui": "firmin",
+  "texte": "Et ça, ce sont des poutres : elles retiennent l’eau.",
+  "fichier": "cb1a3548.mp3",
+  "sim": 1.0,
+  "entendu": "Et ça, ce sont des poutres. Elles retiennent l'eau.",
+  "duree": 2.52,
+  "exag": 0.75,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "874bb777": {
+  "qui": "firmin",
+  "texte": "Pas encore ! Regarde bien l’ordre sur mon plan.",
+  "fichier": "874bb777.mp3",
+  "sim": 1.0,
+  "entendu": "Pas encore. Regarde bien l'ordre sur mon plan.",
+  "duree": 2.3,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "b0ada06e": {
+  "qui": "firmin",
+  "texte": "Regardez ! Mon lac reste, et l’eau coule !",
+  "fichier": "b0ada06e.mp3",
+  "sim": 0.9,
+  "entendu": "Regardez, mon lac reste et l'eau coule !",
+  "duree": 3.22,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "005e5959": {
+  "qui": "augustin",
+  "texte": "Hum… Ce morceau n’est pas sur mon plan. Relis-le bien !",
+  "fichier": "005e5959.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, ce morceau n'est pas sur mon plan. Relis-le bien.",
+  "duree": 3.43,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e880c80f": {
+  "qui": "barnabe",
+  "texte": "Au port, il faut encore de l’aide. Tu veux changer l’équipe ?",
+  "fichier": "e880c80f.mp3",
+  "sim": 1.0,
+  "entendu": "Au port, il faut encore de l'aide.  Tu veux changer l'équipe ?",
+  "duree": 3.09,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "bourru, sans reproche"
+  }
+ },
+ "536340ba": {
+  "qui": "barnabe",
+  "texte": "À la boulangerie, il faut encore de l’aide. Tu veux changer l’équipe ?",
+  "fichier": "536340ba.mp3",
+  "sim": 1.0,
+  "entendu": "A la boulangerie, il faut encore de l'aide. Tu veux changer l'équipe ?",
+  "duree": 2.72,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "bourru, sans reproche"
+  }
+ },
+ "80a60344": {
+  "qui": "barnabe",
+  "texte": "À la rivière, il faut encore de l’aide. Tu veux changer l’équipe ?",
+  "fichier": "80a60344.mp3",
+  "sim": 1.0,
+  "entendu": "A la rivière, il faut encore de l'aide. Tu veux changer l'équipe ?",
+  "duree": 2.99,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "bourru, sans reproche"
+  }
+ },
+ "2fdbdb15": {
+  "qui": "margot",
+  "texte": "Quelqu’un a besoin de ton aide ! Je te laisse mon message ! Moi, je repars vite surveiller l’île !",
+  "fichier": "2fdbdb15.mp3",
+  "sim": 0.95,
+  "entendu": "Quelqu'un a besoin de ton aide. Je te laisse mon message.  Moi je repars vite, surveillez l'île.",
+  "duree": 4.91,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée"
+  }
+ },
+ "9e4d9b0d": {
+  "qui": "margot",
+  "texte": "Encore un message pour toi ! Il est tout mouillé. Moi aussi ! Je repars surveiller l’île !",
+  "fichier": "9e4d9b0d.mp3",
+  "sim": 1.0,
+  "entendu": "Encore un message pour toi, il est tout mouillé, moi aussi, je repars surveiller l'île.",
+  "duree": 4.52,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, drôle"
+  }
+ },
+ "7020612f": {
+  "qui": "margot",
+  "texte": "Dernier message pour toi ! … Atchoum ! Allez, je repars !",
+  "fichier": "7020612f.mp3",
+  "sim": 0.88,
+  "entendu": "Dernier message pour toi.  Achoum, allez, je repars.",
+  "duree": 3.16,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "enrhumée, drôle"
+  }
+ },
+ "82f69845": {
+  "qui": "plume",
+  "texte": "C’est à moi d’y aller ! Où est-ce qu’on a besoin de moi ?",
+  "fichier": "82f69845.mp3",
+  "sim": 1.0,
+  "entendu": "C'est à moi d'y aller. Où est-ce qu'on a besoin de moi?",
+  "duree": 2.43,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "691c8cc2": {
+  "qui": "plume",
+  "texte": "Je relis le message de Margot… Où est-ce qu’on a besoin de moi ?",
+  "fichier": "691c8cc2.mp3",
+  "sim": 1.0,
+  "entendu": "je relis le message de Margot où est ce qu'on a besoin de moi",
+  "duree": 3.6,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "61abfce3": {
+  "qui": "plume",
+  "texte": "Je déplace les portraits. Puis je touche « Partir ».",
+  "fichier": "61abfce3.mp3",
+  "sim": 1.0,
+  "entendu": "Je déplace les portraits, puis je touche partir.",
+  "duree": 2.67,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  },
  "e8f066c1": {
   "qui": "perle",

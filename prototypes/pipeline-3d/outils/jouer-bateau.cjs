@@ -1,6 +1,7 @@
-// Robot de la page jouable du bateau des loutres (lot JE) : arriver au ponton (marée basse), toucher Perle, lire le
-// panneau, dire une mauvaise heure (l'aide : on reste à l'horloge), tourner la grande aiguille jusqu'à 4 h, la mer
-// monte, choisir qui conduit (bouton, ou toucher la loutre), larguer l'amarre, la traversée, la crique, le sentier.
+// Robot de la page jouable du bateau des loutres (lot JE) : arriver au ponton (marée basse), Perle parle, toucher le
+// panneau, le lire, dire une mauvaise heure (l'aide : on reste à la pancarte), tourner la grande aiguille jusqu'à 4 h, la mer
+// monte sans que la pancarte bouge, choisir qui conduit (bouton, ou toucher la loutre ; survoler un bouton éclaire la loutre),
+// le bateau part tout seul, la traversée, la crique (jamais dans l'eau), le sentier.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-bateau.cjs [dossier] [--conduit perle|ondine]
 //         [--taille 915x412] [--doigt] [--papier]   (--papier : le bateau de papier du ruisseau, jeu annexe 23, déjà lancé ;
 //         Plume le retrouve au port, posé sur le sable, puis en mer)   (page construite par PAGE=bateau npx vite build)
@@ -61,7 +62,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   // Les farces du ponton (lot F4) : chacune touchée dans l'écran, rien d'utile ne bouge, puis le jeu continue.
   console.log(await toucherLesFarces(p, 'bateau', { mobile: doigt, capture: photo, minimum: 2, lieu: 'ponton' }))
   await p.waitForTimeout(3600)
-  await toucher('jouer:au-ponton')
+  await toucher('lire:panneau')
   // E2 : le panneau, puis l'horloge
   await attendre('le panneau lu de près', (x) => x.lecture)
   await p.waitForTimeout(600)
@@ -69,7 +70,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   await cliquer('#j-ai-lu')
   e = await attendre('l\'horloge', (x) => x.voila)
   await p.waitForTimeout(1500)
-  await photo('horloge-10h30')
+  await photo('pancarte')
   // Une mauvaise heure : l'aide, on reste à l'horloge.
   await cliquer('#voila')
   e = await attendre('l\'aide', (x) => x.aides === 1)
@@ -77,38 +78,54 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   await photo('aide-eau-basse')
   e = await attendre('l\'horloge encore', (x) => x.voila)
   await p.waitForTimeout(1500)
-  // Tourner la grande aiguille de 10 h 30 à 4 h : le doigt sur le 9, puis cinq tours et quart.
+  // Tourner la grande aiguille de midi à 4 h : le doigt tout en haut, puis quatre tours.
   const ecran = await p.evaluate(() => window.bateau.ecranCadran())
   const point = (tours) => [ecran.x + Math.sin(tours * 2 * Math.PI) * ecran.r * 0.75, ecran.y - Math.cos(tours * 2 * Math.PI) * ecran.r * 0.75]
-  let [x, y] = point(0.75)
+  let [x, y] = point(0)
   if (doigt) {
     const cdp = await p.context().newCDPSession(p)
     const t = async (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
     await t('touchStart', x, y)
-    for (let k = 1; k <= 63; k++) { [x, y] = point(0.75 + k / 12); await t('touchMove', x, y); await p.waitForTimeout(15) }
+    for (let k = 1; k <= 48; k++) { [x, y] = point(k / 12); await t('touchMove', x, y); await p.waitForTimeout(15) }
     await t('touchEnd', x, y)
   } else {
     await p.mouse.move(x, y)
     await p.mouse.down()
-    for (let k = 1; k <= 63; k++) { [x, y] = point(0.75 + k / 12); await p.mouse.move(x, y, { steps: 2 }) }
+    for (let k = 1; k <= 48; k++) { [x, y] = point(k / 12); await p.mouse.move(x, y, { steps: 2 }) }
     await p.mouse.up()
   }
   e = await etat()
   if (e.horloge !== '16:00') throw new Error('l\'horloge devrait montrer 4 h : ' + e.horloge)
-  await photo('horloge-4h')
+  await p.waitForTimeout(300)
+  // Le bouton se voit : grand, à côté du cadran sans le couvrir, hors du coin de la pause, et il bat une fois l'heure changée.
+  const bouton = await p.evaluate(() => { const v = document.querySelector('#voila'), r = v.getBoundingClientRect(); return { x: r.left, bas: innerHeight - r.bottom, droite: innerWidth - r.right, h: r.height, bat: v.classList.contains('bat') } })
+  if (!bouton.bat || bouton.h < 64 || bouton.x < ecran.x + ecran.r || bouton.bas < 70 || bouton.droite < 0) throw new Error('le bouton de la pancarte : ' + JSON.stringify(bouton))
+  await photo('pancarte-4h')
   await cliquer('#voila')
+  e = await attendre('Plume assise', (x) => x.assise && x.heure > 13)
+  if (e.horloge !== '16:00') throw new Error('la pancarte ne doit pas bouger pendant l\'attente : ' + e.horloge)
+  await photo('on-attend')
   // La mer monte, le bateau flotte ; qui conduit
   e = await attendre('le choix de qui conduit', (x) => x.choix && x.pret)
   if (e.bateauPose || e.moment !== 'apres-midi') throw new Error('à 4 h, marée haute, le bateau devrait flotter : ' + JSON.stringify({ pose: e.bateauPose, moment: e.moment }))
   await p.waitForTimeout(1200)
   await photo('maree-haute-choix')
+  if (!doigt) {
+    for (const id of ['ondine', 'perle']) {
+      await p.locator(`#choix button[data-option="${id}"]`).hover()
+      await p.waitForTimeout(300)
+      if ((await etat()).eclairee !== `choix:${id}`) throw new Error(`survoler le bouton devrait éclairer ${id}`)
+      await photo(`survol-${id}`)
+    }
+  }
   if (conduit === 'perle') await cliquer('#choix button[data-option="perle"]')
   else await toucher('choix:ondine')
-  e = await attendre('à bord', (x) => x.pret && x.ouverts.includes('jouer:larguer-l-amarre'))
+  e = await attendre('à bord', (x) => x.aBord.length === 2)
   if (e.conductrice !== conduit) throw new Error(`la conductrice devrait être ${conduit} : ${e.conductrice}`)
   await p.waitForTimeout(1200)
   await photo('a-bord')
-  await toucher('jouer:larguer-l-amarre')
+  e = await attendre('la corde détachée', (x) => x.detachee > 0.95)
+  await photo('corde-detachee')
   await p.waitForTimeout(2500)
   await photo('traversee')
   await papier?.revu(p, 'mer')
@@ -119,8 +136,11 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   await p.waitForTimeout(700)
   await photo('crique-a-terre')
   if (process.env.DEBUG) console.log(JSON.stringify(await etat(), (k, v) => (k === 'journal' ? undefined : v)))
-  e = await attendre('la fin', (x) => x.fin, 180000)
+  e = await attendre('la fin', (x) => { if (x.dansLEau > 0.02) throw new Error(`Plume est dans l'eau (${x.dansLEau.toFixed(2)} m) en ${x.plume}`); return x.fin }, 180000)
   await photo('fin-sentier')
+  // La route de chacune : Ondine chante et Perle l'admire du ponton ; Perle montre un dauphin.
+  const route = { ondine: ['Ondine : Vogue, vogue', 'Perle : Oh ! Elle file'], perle: ['Plume : Oh ! Un dauphin', 'Perle : Il vient me dire bonjour'] }
+  for (const [qui, l] of Object.entries(route)) for (const x of l) if (e.journal.some((j) => j.startsWith(x)) !== (qui === conduit)) throw new Error(`${conduit} conduit : « ${x} » ${qui === conduit ? 'manque' : 'ne devrait pas se dire'}`)
   if (e.lieu !== 'riviere.rive-est' || !e.navette) throw new Error('après la crique, la première fois, le moteur mène à la halte : ' + JSON.stringify({ lieu: e.lieu, navette: e.navette }))
   console.log(`OK ${taille.join('x')}${doigt ? ' doigt' : ''} : ${conduit} conduit ; ${e.journal.length} lignes au journal ; captures dans ${dir}`)
   await b.close()

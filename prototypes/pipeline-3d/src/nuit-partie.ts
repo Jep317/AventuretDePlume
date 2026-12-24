@@ -61,6 +61,12 @@ export function partieDeNuit(voie: VoieNuit, mot: MotEnvoye = 'ondine'): Etat {
   return e
 }
 
+/** La partie comme si Plume avait passé la rivière par le bateau des loutres, conduit par `qui` (mêmes faits que le geste
+ *  `larguer-l-amarre` du pont) : au matin, au ponton, les deux loutres en reparlent. */
+export function avecLeBateau(e: Etat, qui: 'ondine' | 'perle'): Etat {
+  return { ...e, faits: { ...e.faits, 'bateau.conductrice': qui, 'bateau.navette': true, [qui === 'ondine' ? 'perle.a-vu-ondine-naviguer' : 'perle.a-conduit-plume']: true } }
+}
+
 /** Le chemin du moteur jusqu'à un lieu (les lieux traversés ne sont pas montrés). */
 export function cheminVers(e: Etat, lieu: string): Action[] {
   if (e.lieu === lieu) return []
@@ -82,6 +88,18 @@ export function cheminVers(e: Etat, lieu: string): Action[] {
   throw new Error(`Pas de chemin vers ${lieu} depuis ${e.lieu}`)
 }
 
+/** La veille de Plume à un lieu, jouée sans écran : chacun de ses gestes (la boulangerie en a un ou deux) reçoit sa
+ *  première issue possible. Rend la partie juste après le dernier geste (à filer pour la suite). */
+export function veiller(e: Etat, poste: string): Etat {
+  e = filer(jouerMoment(e, `veille.${poste}`))
+  for (;;) {
+    e = step(H, e, ctx, waiting(H, e, ctx)!.reponses[0])
+    const suite = filer(e)
+    if (waiting(H, suite, ctx)?.pas.t !== 'geste') return e
+    e = suite
+  }
+}
+
 /**
  * La partie au dernier geste de la nuit (lot JL0, pour essayer vite le matin à la poste : `nuit.html#matin`) : personne
  * n'est posé, Plume veille au port, à la boulangerie et à la rivière ; la partie rendue s'arrête juste après la dernière
@@ -92,7 +110,7 @@ export function auDernierGeste(voie: VoieNuit, mot?: MotEnvoye): Etat {
   const POSTES = ['port', 'boulangerie', 'riviere']
   for (const p of POSTES) {
     e = filer(step(H, filer(jouerMoment(e, 'partir-en-veille')), ctx, p))
-    e = step(H, filer(jouerMoment(e, `veille.${p}`)), ctx, 'fait')
+    e = veiller(e, p)
     if (p !== 'riviere') e = filer(e)
   }
   return e
