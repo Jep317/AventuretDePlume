@@ -65,6 +65,9 @@ export interface OptionsLieu {
   tete?(id: string): Vector3 | null
   /** Ce qu'un autre personnage joue en plus (une pose tenue : une roue portée à deux mains). */
   plus?(id: string): Couche[]
+  /** Ce qu'un autre personnage est en train de faire, et qui dure (il dort, il nage) : son visage, son mouvement de fond, où il
+   *  regarde. Pendant ce temps, ni gag ni coup d'œil. null : il vit comme d'habitude. */
+  tenue?(id: string): { humeur?: Record<string, number>; fond?: string; regard?: Vector3 } | null
 }
 
 /** Les écrans d'un lieu piloté : lire de près (posés dans la page, pour tous les lieux pareils). */
@@ -313,7 +316,8 @@ export class LieuPilote {
       if (!p.racine.visible) continue
       const v = this.vies.get(p)!
       p.racine.updateMatrixWorld(true)
-      vivre(p, v, { t: this.horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: this.parle === id ? boucheEnCours() : 0, plus: this.o.plus?.(id) })
+      const tenue = this.o.tenue?.(id)
+      vivre(p, v, { t: this.horloge, regard: tenue?.regard ?? tete(plume), ecoute: !!tenue, humeur: tenue?.humeur ?? { content: 0.8 }, fond: tenue?.fond, bouche: this.parle === id ? boucheEnCours() : 0, plus: this.o.plus?.(id) })
       v.image(dt)
     }
     this.o.apres?.(this.horloge, dt)

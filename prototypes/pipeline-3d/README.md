@@ -5449,7 +5449,12 @@ Trois jeux tenus par les enfants d'Augustin. Règles et panneaux : `src/lino-lit
   Une bête de la place prend le doigt avant le jeu : la page la laisse passer quand un jeu l'emploie.
 - **Rendu commun.** `src/plaques.ts` (mots sur des plaques de bois, à toucher), `dire(…, ecrit)` dans `annexe-page.ts` (la bulle
   écrit autre chose que la voix), l'option `grand` des étiquettes de phrase.
-- **Resté propre à la scène.** La voix de l'écho, les mimes de Copeau, la bouteille qui flotte.
+- **Montrer, pas faire deviner (Jérémie, 24/12, Copeau refait).** « Que dit Copeau ? » demandait ce qu'il pensait : deux phrases
+  étaient plausibles, et l'enfant ne pouvait que deviner. Maintenant Copeau dit ce qu'il FAIT, il continue tant que les phrases
+  sont là, et chaque phrase fausse est contredite par l'image (la chose, le geste, le nombre). Essai à faire pour tout jeu de
+  phrases : couper le son, regarder l'image, et vérifier qu'une seule phrase va avec elle. Après une erreur, Plume dit où regarder.
+- **Rendu commun.** `tenue(id)` dans `lieu-pilote.ts` : un autre personnage dort, nage ou travaille tant que la page le dit.
+- **Resté propre à la scène.** La voix de l'écho, ce que Copeau porte, les « z », la bouteille qui flotte.
 - **Robots.** `jouer-ja10.cjs echo-farceur|copeau`, `jouer-bouteilles.cjs premiere|derniere`,
   `jouer-siestes.cjs premiere|pain|poste|rue|port|pont|halte|retour`.
 - **Ce qui a coûté le plus.** Placer le chat pour qu'on le voie dans chaque vue sans le montrer.

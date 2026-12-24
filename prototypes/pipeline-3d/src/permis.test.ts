@@ -11,8 +11,7 @@ const A_LIRE = ['Ton pain est doux comme la lune. Je pense à toi.', 'Je dors le
   'Viens à Mirabou. On a besoin de toi.',
   // Le catalogue des colis, au guichet de la gare ; la règle gravée sous la Grande Lanterne.
   'Roue d’horloge, douze dents : 12 gemmes. Le colis arrive par le train de 4 heures.', 'Allume-moi à la première étoile.',
-  // Que dit Copeau : une des phrases à lire (la même est dans le mot d'Augustin, la nuit de tempête).
-  'Je ne sais pas nager.']
+  ]
 
 describe('ce que la voix peut dire', () => {
   it('aucune phrase écrite dans une page n’est muette sans qu’on l’ait voulu', () => {
