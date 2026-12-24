@@ -2,7 +2,7 @@
 // les colis, la table et le mécanisme, tourne le cadran d'essai. Images dans /tmp. MOBILE=1 : téléphone couché, au doigt.
 // PAGE=gare npx vite build ; NODE_PATH=$(npm root -g) [MOBILE=1] node outils/jouer-gare.cjs
 const {chromium,devices}=require('playwright');(async()=>{
-const mob=process.env.MOBILE;const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
+const mob=process.env.MOBILE;const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
 const c=await b.newContext(mob?{...devices['Pixel 7 landscape']}:{viewport:{width:1100,height:620}});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message))
 await p.goto('file://'+require('path').resolve('dist-gare/gare.html')+'#pause');await p.waitForFunction(()=>window.essai?.avancer,null,{timeout:60000})
 const n=mob?'m':'d';let i=0;const shot=async t=>{await p.evaluate(()=>essai.avancer(0.03,true));await p.waitForTimeout(150);await p.evaluate(()=>essai.avancer(0.03,true));await p.screenshot({path:`/tmp/gare-${n}-${i++}.jpg`,type:'jpeg',quality:85});console.log(i-1,t)}
