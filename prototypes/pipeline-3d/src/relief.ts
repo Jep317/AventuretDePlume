@@ -8,7 +8,7 @@
 //   - rochers(liste)    : des rochers à facettes posés sur le terrain (une seule forme répétée) ;
 //   - bosquet(liste)    : une forêt lointaine de sapins simples (une seule forme répétée), pour les pentes au loin.
 // Un lieu garde sa forme dans son propre fichier (src/riviere-relief.ts pour la rive ouest).
-import { BufferAttribute, BufferGeometry, Color, ConeGeometry, DodecahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, ConeGeometry, DodecahedronGeometry, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 export type Hauteur = (x: number, z: number) => number
@@ -84,6 +84,37 @@ export function surMaillage(h: Hauteur, z: Zone): Hauteur {
     if ((i + j) % 2) return u + v <= 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v)
     return v >= u ? a + (e - d) * u + (d - a) * v : a + (b - a) * u + (e - b) * v
   }
+}
+
+// ─── Un sentier, le lit d'un ruisseau : une bande à bords lisses ─────────────────────────────────
+/** La même ligne [x, z], arrondie, un point tous les `pas` mètres. */
+export function adoucir(ligne: [number, number][], pas = 0.5): [number, number][] {
+  const c = new CatmullRomCurve3(ligne.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal')
+  return c.getSpacedPoints(Math.max(1, Math.round(c.getLength() / pas))).map((p) => [p.x, p.z])
+}
+/** Une bande de sol le long d'une ligne arrondie, posée sur le terrain dessiné (`sol` : surMaillage). Peint dans les triangles
+ *  du terrain, un sentier oblique fait des marches d'escalier ; ici ses bords sont lisses, à peine irréguliers. */
+export function bande(ligne: [number, number][], demi: number, sol: Hauteur, couleur: (b: number, bord: number) => Color): Mesh {
+  const l = adoucir(ligne, 0.25), V = [-1, -0.6, 0, 0.6, 1], pos: number[] = [], col: number[] = [], index: number[] = []
+  l.forEach(([x, z], i) => {
+    const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+    const nx = -(b[1] - a[1]) / n, nz = (b[0] - a[0]) / n
+    V.forEach((v, k) => {
+      const r = v * demi * (0.8 + 0.45 * bruit(x + v * 9, z - v * 9, 1.6)), px = x + nx * r, pz = z + nz * r
+      pos.push(px, sol(px, pz) + (Math.abs(v) === 1 ? -0.01 : 0.05), pz)
+      const c = couleur(bruit(px, pz, 2.5), Math.abs(v))
+      col.push(c.r, c.g, c.b)
+      if (i && k) { const q = i * V.length + k; index.push(q - V.length - 1, q - V.length, q - 1, q - 1, q - V.length, q) }
+    })
+  })
+  const g = new BufferGeometry()
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
+  g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  const m = new Mesh(g, new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: DoubleSide }))
+  m.receiveShadow = true
+  return m
 }
 
 // La couleur est portée par chaque copie (setColorAt) ; le matériau reste blanc, sinon elle compte deux fois
