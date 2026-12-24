@@ -43,6 +43,7 @@ const R = rendu($<HTMLCanvasElement>('#vue'), true)
 R.monde.background = new Color('#CFE7F3')
 R.monde.fog = new Fog('#CFE7F3', 32, 75)
 R.camera.far = 110
+R.orbit.maxDistance = 22
 let soleil!: DirectionalLight
 R.monde.traverse((o) => { const l = o as DirectionalLight; if (l.isDirectionalLight && l.castShadow) soleil = l })
 Object.assign(soleil.shadow.camera, { left: -11, right: 11, top: 9, bottom: -9, near: 1, far: 34 })
@@ -91,13 +92,13 @@ const NOM = (id: string) => (Object.keys(LIEUX) as Nom[]).find((n) => LIEUX[n].l
 const CHOSES: Record<Nom, Record<string, Chose>> = {
   rue: {},
   gare: {
-    'voir:table': { objets: ['gare.table'], place: [9.2, 0.62, 1.4] },
-    'voir:guichet': { objets: ['gare.guichet', 'gare.catalogue'], place: [12.1, 3.2, Math.PI / 2] },
+    'voir:table': { objets: ['gare.table'], place: [10.0, 0.6, 1.4] },
+    'voir:guichet': { objets: ['gare.guichet', 'gare.catalogue'], place: [12.1, 3.8, Math.PI / 2] },
     'voir:colis': { objets: ['gare.quai-colis'], place: [12.7, 8.1, Math.PI / 2] },
   },
   tour: {
     'voir:notice': { objets: ['notice'], place: [-0.62, -0.45, -2.6] },
-    'voir:mecanisme': { objets: ['mecanisme'], place: [-0.35, 0.1, 2.6] },
+    'voir:mecanisme': { objets: ['mecanisme'], place: [0.35, 0.05, Math.PI] },
   },
 }
 /** Un plan de près : devant la face d'un objet, à `d` mètres et `h` mètres de haut (repère de l'objet). */
@@ -109,7 +110,7 @@ function devant(o: Objet, d: number, h: number, vise: number, dx = 0): number[] 
 const G = dehors.M, I = dedans.M
 const PRES: Record<string, () => number[]> = {
   'voir:table': () => devant(G('gare.table'), 1.15, 1.35, 0.62, 0),
-  'voir:colis': () => devant(G('gare.quai-colis'), 2.6, 0.95, 0.72),
+  'voir:colis': () => devant(G('gare.quai-colis'), 2.3, 0.95, 0.72),
   'voir:mecanisme': () => devant(I('mecanisme'), 2.0, 0.95, 0.82, 0.1),
 }
 const QUOI: Record<string, string> = {
@@ -142,17 +143,18 @@ function monterLieu(n: Nom): void {
   soleil.position.copy(c).add(new Vector3(-6, 9, 5))
   gare.porte(0, true)
   tous('[data-lieu]', (b) => { b.classList.toggle('actif', b.dataset.lieu === n) })
-  $('#gestes').innerHTML = n === 'tour' ? `${roue ? '<button data-geste="roue">La roue</button>' : ''}<button data-geste="porte">La porte</button><button data-geste="poids">Les poids</button>` : '<button data-geste="colis">Les colis</button>'
+  $('#gestes').innerHTML = n === 'tour' ? `${roue ? '<button data-geste="roue">La roue</button>' : ''}<button data-geste="porte">La porte</button><button data-geste="vieille">La vieille roue droite</button><button data-geste="poids">Les poids</button>` : '<button data-geste="colis">Les colis</button>'
   tous('[data-geste]', (b) => { b.onclick = () => geste(b.dataset.geste!); b.classList.toggle('actif', mis[b.dataset.geste!]) })
   $('#quoi').textContent = LIEUX[n].titre
   cadrer()
 }
-const mis: Record<string, boolean> = { roue: false, porte: true, poids: false, colis: true }
+const mis: Record<string, boolean> = { roue: false, porte: true, poids: false, colis: true, vieille: false }
 function geste(g: string, oui = !mis[g]): void {
   mis[g] = oui
   if (g === 'roue') tour.roue(oui ? roue : null)
   if (g === 'porte') tour.porte(oui ? 1 : 0)
   if (g === 'poids') tour.remonter(oui ? 1 : 0)
+  if (g === 'vieille') tour.vieilleRoue(oui ? 'redressee' : 'tordue')
   if (g === 'colis') gare.colis(oui)
   document.querySelector(`[data-geste="${g}"]`)?.classList.toggle('actif', oui)
 }
@@ -172,7 +174,7 @@ async function vivreIci(n: Nom, depuis: string | null): Promise<void> {
   await L.arriver(depuis)
   while (encore()) {
     const sorties = LIEUX[n].touchables.map((t) => t.vers).filter(NOM)
-    const id = await L.toucher([...sorties, ...Object.keys(CHOSES[n])], (x) => { if (x === 'village.tour') gare.porte(1); return true })
+    const id = await L.toucher([...sorties, ...Object.keys(CHOSES[n])], (x) => { if (x === 'village.tour-de-l-horloge') gare.porte(1); return true })
     if (!encore()) return
     const vers = NOM(id)
     if (vers) { await fondu(true); if (encore()) void vivreIci(vers, LIEUX[n].lieu); return }
@@ -210,6 +212,14 @@ window.essai = {
   aller, regler, geste,
   etat: () => ({ ici, etat, pret: L.pret, ouverts: L.ouverts, lit: L.enTrainDeLire, plume: plume.racine.position.toArray(), essai: gare.essai.minutes }),
   ou: (id: string) => L.ou(id),
+  /** Le robot mène l'horloge de la page (`#pause`) ; `image` : dessiner aussi. */
+  avancer(dt: number, image = false) { L.image(dt); if (image) R.renderer.render(R.monde, R.camera) },
+  /** Le cadran d'essai à l'écran : son milieu, son rayon (pixels). */
+  cadran() {
+    const e = G('gare.table').fiche.etiquettes!.find((x) => x.nom === 'cadran')!, m = G('gare.table').racine.matrixWorld
+    const [a, b] = [0, e.largeur / 2].map((dx) => new Vector3(...e.centre).add(new Vector3(dx, 0, 0)).applyMatrix4(m).project(R.camera))
+    return [((a.x + 1) / 2) * innerWidth, ((1 - a.y) / 2) * innerHeight, ((b.x - a.x) / 2) * innerWidth]
+  },
   voir(t: number, vue: string) { R.renderer.setAnimationLoop(null); const [n, p] = vue.split('/'); if (n) aller(n as Nom); for (let i = 0; i < 30; i++) L.image(t / 30); if (p) { plume.racine.visible = false; cam.ouvrir(46); cam.poser(PRES['voir:' + p]()) } R.renderer.render(R.monde, R.camera) },
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
   compter: () => ({ ...R.renderer.info.render }),

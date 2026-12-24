@@ -8,7 +8,7 @@
 //     balancier), le grand cadran vu de derrière, la notice.
 // Rien ici ne juge une réponse et rien n'est désigné : c'est le décor. Les objets du lot HD2 (roues, manivelle) s'accrochent
 // par `roue` et `manivelle` : leurs cotes sont celles de atelier/objets/_gare.py (MODULE, CARRE, MANIVELLE).
-import { BoxGeometry, CircleGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Vector3, type Object3D } from 'three'
+import { CircleGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Vector3, type Object3D } from 'three'
 import { Aiguilles } from './aiguilles'
 import { orienter, type Decor } from './decor'
 import { ecrire } from './lire'
@@ -108,6 +108,8 @@ export interface MondeTour {
   roue(o: Object3D | null): void
   /** La manivelle posée sur son axe ; ce que l'enfant en tourne passe par `remonter`. */
   manivelle(o: Object3D | null): void
+  /** La roue cassée, tombée par terre ; Boulon peut la redresser et la reposer (`absente`, puis `roue` avec le même objet). */
+  vieilleRoue(e: 'tordue' | 'redressee' | 'absente'): void
   /** La porte du mécanisme : 0 fermée, 1 ouverte. */
   porte(k: number, net?: boolean): void
   /** Les poids : 0 tout en bas (arrêtée), 1 remontés. */
@@ -117,7 +119,7 @@ export interface MondeTour {
 
 export function monterTour(R: Rendu, M: Meubles, decor: Decor[]): MondeTour {
   const groupe = new Group()
-  groupe.name = 'village.tour'
+  groupe.name = 'village.tour-de-l-horloge'
   groupe.visible = false
   for (const d of decor) if (!d.sur) groupe.add(M(d.id!).racine)
   const meca = M('mecanisme'), chambre = M('chambre')
@@ -127,15 +129,13 @@ export function monterTour(R: Rendu, M: Meubles, decor: Decor[]): MondeTour {
   const porte = battant(M('grille').racine, -1.9)
   porte.viser(1, true)
 
-  // ─── Le grand cadran, de derrière : le verre éclairé par le jour, l'ombre des aiguilles (à l'envers) ─
-  const verre = new Group(), sombre = new MeshBasicMaterial({ color: '#4A3B2A' })
+  // ─── Le grand cadran, de derrière : le verre éclairé par le jour. Pas d'aiguilles : elles se liraient à l'envers ─
+  const verre = new Group()
   verre.position.set(...accroche(chambre, 'verre').centre)
   verre.add(new Mesh(new CircleGeometry(0.5, 40), new MeshBasicMaterial({ color: '#F6E6BE' })))
-  const ombres = ([[0.26, 0.05], [0.4, 0.032]] as const).map(([long, large], i) => {
-    const a = new Mesh(new BoxGeometry(large, long, 0.004).translate(0, long / 2 - 0.05, 0.006 + i * 0.004), sombre)
-    verre.add(a)
-    return a
-  })
+  const moyeu = new Mesh(new CircleGeometry(0.05, 24), new MeshBasicMaterial({ color: '#4A3B2A' }))
+  moyeu.position.z = 0.006
+  verre.add(moyeu)
   chambre.racine.add(verre)
 
   // ─── Les roues : la grande et le pignon suivent celle de l'axe, leurs dents dans ses creux ─────────
@@ -181,12 +181,15 @@ export function monterTour(R: Rendu, M: Meubles, decor: Decor[]): MondeTour {
 
   let etat: EtatHorloge = 'arretee', phase = 0, monte = 0, viseMonte = 0, posee = false
   poserPoids(0)
+  const vieilleRoue = (e: 'tordue' | 'redressee' | 'absente') => { for (const k of ['tordue', 'redressee']) M(`vieille-roue.${k}`).racine.visible = k === e }
+  vieilleRoue('tordue')
   return {
     groupe,
     entrer(oui) { groupe.visible = oui; penombre.mettre(oui) },
     regler(e, heure = 0, duree = 0) { etat = e; if (duree) void cadran.tourner(affichee(e, heure), duree); else cadran.regler(affichee(e, heure)) },
     roue(o) { axe.clear(); posee = !!o; if (o) { o.position.set(0, 0, 0); o.quaternion.identity(); axe.add(o) } },
     manivelle(o) { prise.clear(); if (o) { o.position.set(0, 0, 0); prise.add(o) } },
+    vieilleRoue,
     porte: porte.viser,
     remonter(k, net) { viseMonte = k; if (net) { monte = k; poserPoids(k) } },
     image(t, dt) {
@@ -199,8 +202,6 @@ export function monterTour(R: Rendu, M: Meubles, decor: Decor[]): MondeTour {
         engrener(-((cran + k * k * (3 - 2 * k)) * Math.PI) / 30)
       }
       bal.rotation.z = etat !== 'arretee' && posee ? 0.2 * Math.cos(phase * Math.PI) : 0
-      ombres[0].rotation.z = (cadran.minutes / 720) * Math.PI * 2
-      ombres[1].rotation.z = ((cadran.minutes % 60) / 60) * Math.PI * 2
     },
   }
 }

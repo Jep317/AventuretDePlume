@@ -1,13 +1,13 @@
 {
- "lieu": "village.tour",
+ "lieu": "village.tour-de-l-horloge",
  "titre": "Dans la tour : l'escalier à gauche, le mécanisme au milieu (la roue qui manque), la notice au mur, les poids à droite",
  "decor": "tour",
  "vue": [
   0.05,
-  1.45,
-  3.0,
+  1.6,
+  3.55,
   0.02,
-  1.12,
+  1.02,
   -1.0
  ],
  "fov": 50,
@@ -20,9 +20,9 @@
   -1.0
  ],
  "plume": [
-  0.0,
-  0.75,
-  0.2
+  1.15,
+  0.35,
+  -0.35
  ],
  "touchables": [
   {
@@ -32,7 +32,7 @@
      "centre": [
       -1.28,
       0.03,
-      0.6
+      0.25
      ],
      "taille": [
       0.75,
@@ -42,6 +42,10 @@
     }
    ],
    "chemin": [
+    [
+     1.15,
+     0.35
+    ],
     [
      0.0,
      0.75

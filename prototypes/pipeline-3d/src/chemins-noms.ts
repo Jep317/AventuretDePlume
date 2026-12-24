@@ -6,7 +6,7 @@ export const NOMS: Record<string, string> = {
   'village.boulangerie': 'La boulangerie',
   'village.rue-de-mirabou': 'La rue de Mirabou',
   'village.gare': 'La gare',
-  'village.tour': 'L’horloge',
+  'village.tour-de-l-horloge': 'L’horloge',
   'port.quai': 'Le quai',
   'port.bout-du-quai': 'Le bout du quai',
   'port.ponton': 'Le bateau',

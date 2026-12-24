@@ -1,3 +1,5 @@
 #fondu { position: fixed; inset: 0; background: #1a130d; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 5; }
 #fondu.noir { opacity: 1; }
 #retour-vue { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(64px, calc(56px + env(safe-area-inset-bottom))); z-index: 6; font-size: 18px; padding: 10px 16px; }
+/* Au téléphone couché, la barre de l'adulte se fait petite et la légende s'efface : l'image d'abord. */
+@media (max-height: 480px) { body:has(#lecture-pres:not([hidden])) #barre { display: none; } #haut { display: none; } #barre { left: auto; bottom: auto; top: 0; right: 0; padding: 3px 6px; border-radius: 0 0 0 8px; font-size: 11px; gap: 4px; } #barre button { padding: 3px 6px; } #retour-vue { right: 70px; bottom: 14px; } }

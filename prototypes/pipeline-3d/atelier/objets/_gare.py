@@ -194,7 +194,7 @@ TABLE = 0.55                 # le dessus de la table d'Hector
 def table():
     """La table d'Hector : un pupitre penché, deux places vierges côte à côte (src/comparer.ts, COTES), le cadran d'essai à leur droite
     (geste « tourner les aiguilles »). Origine : au sol, au milieu ; l'enfant est du côté +z, Hector derrière."""
-    o = _objet('gare_table', "La table d'Hector", 512)
+    o = _objet('gare_table', "La table d'Hector", 1024)
     K = o.couleurs(vert=VERT, feutre='#3F6B8C', feutre_f='#365D7B', cadran=CREME, noir=NOIR, laiton=LAITON, creme=CREME)
     o.forme(Bo('dessus', None, V(0, TABLE - 0.02, 0), V(0.62, 0.02, 0.29), paint=planche(), proxy='meuble', partie='meuble'))
     o.forme(Bo('bandeau', None, V(0, TABLE - 0.085, 0), V(0.56, 0.045, 0.24), couleur=K['vert']))
@@ -377,7 +377,7 @@ PORTE_M = (-0.72, 0.4, 0.3, 1.1)      # la grille devant les roues : de x à x, 
 def mecanisme():
     """Le bâti du mécanisme : deux flancs de fonte, les axes, le petit cadran de réglage en haut. Tout ce qui bouge est à part et s'y
     accroche. Origine : au sol, au milieu ; l'avant vers +z."""
-    o = _objet('gare_mecanisme', "Le mécanisme de l'horloge", 512)
+    o = _objet('gare_mecanisme', "Le mécanisme de l'horloge", 1024)
     K = o.couleurs(vert=FER, vert_c='#3E6158', laiton=LAITON, acier='#8C9298', cadran=CREME, noir=NOIR, corde='#C9A86A', sombre='#1F2C29')
     B = 0.78                       # demi-largeur du bâti
     # le socle, le dos ajouré, les montants
@@ -425,7 +425,7 @@ def mecanisme():
     o.accroche('axe', [*AXE, PLAN])
     o.accroche('grande', [*P_GRANDE, PLAN])
     o.accroche('pignon', [*P_PIGNON, PLAN])
-    o.accroche('balancier', [-0.16, 0.5, -0.09 + 0.02], normale=(0, 1, 0), haut=(0, 0, -1))
+    o.accroche('balancier', [-0.3, 0.56, -0.09 + 0.02], normale=(0, 1, 0), haut=(0, 0, -1))
     o.accroche('gonds', [PORTE_M[0], PORTE_M[2], 0.12], normale=(0, 1, 0), haut=(0, 0, -1))
     o.zone('roues', [-0.16, 0.7, 0.03], [0.56, 0.42, 0.1])
     o.zone('axe', [*AXE, 0.05], [0.16, 0.16, 0.08])
@@ -437,24 +437,30 @@ def mecanisme():
     return o
 
 
-def roue(ident, nom, dents, couleur, rayons):
-    """Une roue dentée du mécanisme, à plat : axe y, origine au milieu de sa face arrière, une dent vers +x (comme les roues du lot HD2)."""
+def roue(ident, nom, dents, couleur, rayons, pli=0.0):
+    """Une roue dentée du mécanisme, à plat : axe y, origine au milieu de sa face arrière, une dent vers +x (comme les roues du lot HD2).
+    `pli` : pliée le long d'un diamètre, de tant de radians (la vieille roue tordue)."""
     o = _objet(ident, nom, 128)
     K = o.couleurs(corps=couleur, clair=LAITON, acier='#8C9298')
     r, e = dents * MODULE, EPAIS
     pas = 2 * np.pi / dents
     fond = r - CREUX
+
+    def plie(rr, a):                                               # le point à rr du centre, et le sens de la pièce, une fois la roue pliée
+        x, z = rr * np.cos(a), -rr * np.sin(a)
+        p = pli if x > 0.02 else 0.0
+        return V(x * np.cos(p), e / 2 + x * np.sin(p), z), Rz(p) @ Ry(a)
     n = max(dents, 16)
     for k in range(n):                                             # la jante
         a = (k + 0.5) * 2 * np.pi / n
-        o.forme(Bo(f'jante{k}', None, V((fond - 0.018) * np.cos(a), e / 2, -(fond - 0.018) * np.sin(a)), V(0.02, e / 2, fond * np.pi / n * 1.06), R=Ry(a), couleur=K['corps']))
+        o.forme(Bo(f'jante{k}', None, plie(fond - 0.018, a)[0], V(0.02, e / 2, fond * np.pi / n * 1.06), R=plie(1, a)[1], couleur=K['corps']))
     for k in range(dents):
         a = k * pas
-        o.forme(Bo(f'dent{k}', None, V(r * np.cos(a), e / 2, -r * np.sin(a)), V(CREUX, e / 2 - 0.001, pas * r * 0.21), R=Ry(a), couleur=K['corps']))
+        o.forme(Bo(f'dent{k}', None, plie(r, a)[0], V(CREUX, e / 2 - 0.001, pas * r * 0.21), R=plie(1, a)[1], couleur=K['corps']))
     for k in range(rayons):
         a = k * 2 * np.pi / rayons
         m = fond / 2
-        o.forme(Bo(f'rayon{k}', None, V(m * np.cos(a), e / 2, -m * np.sin(a)), V(m - 0.01, e / 2 - 0.006, 0.014), R=Ry(a), couleur=K['corps']))
+        o.forme(Bo(f'rayon{k}', None, plie(m, a)[0], V(m - 0.01, e / 2 - 0.006, 0.014), R=plie(1, a)[1], couleur=K['corps']))
     o.forme(Cy('moyeu', None, V(0, 0, 0), V(0, e + 0.006, 0), min(0.05, fond * 0.5), couleur=K['clair'], cotes=20, proxy='objet'))
     return o
 
