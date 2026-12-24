@@ -48,7 +48,7 @@ function phrases(h: string): [string, string][] {
   )
   if (h !== 'rubis') l.push(['plein les plumes', 'partout'])
   if (!f) l.push(
-    ['tu es arrivée', 'tu es arrivé'], ['une vraie factrice', 'un vrai facteur'], ['Tiens, petite.', 'Tiens, petit.'], ['Merci, petite.', 'Merci, petit.'], ['Doucement, petite', 'Doucement, petit'], ['jamais allée', 'jamais allé'],
+    ['tu es arrivée', 'tu es arrivé'], ['une vraie factrice', 'un vrai facteur'], ['Tiens, petite.', 'Tiens, petit.'], ['Merci, petite.', 'Merci, petit.'], ['Doucement, petite', 'Doucement, petit'], ['mon vieil album, petite', 'mon vieil album, petit'], ['si tu es gentille', 'si tu es gentil'], ['jamais allée', 'jamais allé'],
     ['passe la première', 'passe le premier'], ['Passe la première', 'Passe le premier'],
     ['aller toute seule', 'aller tout seul'], ['Je suis toute mouillée', 'Je suis tout mouillé'], ['Plume est sortie', 'Plume est sorti'],
   )

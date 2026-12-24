@@ -602,7 +602,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
       dit('MY36', 'plume', 'Tu cherches un nouveau gardien !', { nom: 'enthousiasme', force: 2 }, { si: POURQUOI }), // FIXE
       dit('MY37', 'mamie-berenice', 'Je suis la gardienne de la Grande Lanterne. Et je cherche qui la gardera après moi.', { nom: 'fierte', force: 1, nuance: 'douce' }, { si: non(POURQUOI) }),
       dit('MY38', 'mamie-berenice', 'Mes yeux sont trop vieux pour la Lanterne. Il me fallait quelqu’un qui sait lire et qui a bon cœur.', { nom: 'tristesse', force: 1, nuance: 'puis un sourire' }), // FIXE
-      dit('MY39', 'mamie-berenice', 'Je me cachais pour voir si tu es gentil avec tout le monde, même quand personne ne regarde.', { nom: 'tendresse', force: 2 }), // FIXE
+      dit('MY39', 'mamie-berenice', 'Je me cachais pour voir si tu es gentille avec tout le monde, même quand personne ne regarde.', { nom: 'tendresse', force: 2 }), // FIXE
       dit('MY40', 'mamie-berenice', 'Chut ! Garde mon secret jusqu’à la fête. Tu peux le dire à Barnabé, ce vieux bougon sait se taire.', { nom: 'malice', force: 2, nuance: 'à voix basse' }), // FIXE
       temps('Mamie ouvre sa vieille porte en bois : derrière, ce sont les grottes'),
       dit('MY41', 'mamie-berenice', 'Par là, tu arrives dans les grottes. Passe quand tu veux, ma porte reste ouverte.', { nom: 'tendresse', force: 2 }),
