@@ -123,7 +123,7 @@ export interface HoteSiestes {
   partir?(): Promise<unknown>
 }
 const dit = (h: HoteSiestes, r: { qui: string; texte: string }) => Promise.resolve(h.dire(r.qui, r.texte))
-/** Son carnet, sur le banc de la place : Plume dit le but, puis la première sieste, juste là. Le carnet ne s'ouvre qu'après : lu
+/** Son carnet, sur le banc de la place : Plume dit le but, puis la première sieste, juste là. Le carnet ne s'ouvre que par son bouton : lu
  *  avant toute question, il était long et ne servait à rien (Jérémie, 24/12). Vrai si la phrase est trouvée. */
 export async function lireSonCarnet(h: HoteSiestes): Promise<boolean> {
   if (!trouvees()) {
@@ -132,7 +132,7 @@ export async function lireSonCarnet(h: HoteSiestes): Promise<boolean> {
   }
   return trouverLeChat('village.place', h)
 }
-/** On a trouvé le chat : quelle phrase du carnet va avec cet endroit ? Puis l'indice suivant. Vrai si la phrase est trouvée. */
+/** On a trouvé le chat : quelle phrase du carnet va avec cet endroit ? Puis l'histoire continue. Vrai si la phrase est trouvée. */
 export async function trouverLeChat(lieu: string, h: HoteSiestes): Promise<boolean> {
   const bon = jourIci(lieu)
   if (!bon) return false
@@ -152,7 +152,7 @@ export async function trouverLeChat(lieu: string, h: HoteSiestes): Promise<boole
   annexes.noter(JEU, t)
   h.noter(`sieste trouvée : ${bon}`)
   const reste = JOURS.length - t.length
-  if (bon === 'dimanche') { await dit(h, T.DIMANCHE[0]); await h.partir?.(); await dit(h, T.DIMANCHE[1]) }
+  if (bon === 'dimanche') { await dit(h, T.DIMANCHE[0]); await h.partir?.(); for (const r of T.DIMANCHE.slice(1)) await dit(h, r) }
   else if (reste) await dit(h, T.RESTE[reste])
   else {
     for (const r of T.TOUTES) await dit(h, r)
@@ -160,7 +160,6 @@ export async function trouverLeChat(lieu: string, h: HoteSiestes): Promise<boole
     await gagnerTimbre(JEU, h.dire)
   }
   majBouton?.()
-  if (reste) await ouvrirLeCarnet(h)
   return true
 }
 /** Le carnet : une phrase par page, ouvert à la première sieste qui reste à trouver (à la dernière ligne, quand tout est trouvé). */
@@ -171,14 +170,14 @@ export function ouvrirLeCarnet(h: Pick<HoteSiestes, 'dire' | 'lireEnsemble'>): P
   return new Promise((ok) => {
     const consigne = () => void p.dire([T.CHERCHER.qui, T.CHERCHER.texte])
     const fermer = () => { p.fermer(); ok() }
-    const p = ouvrirPanneau({ titre: T.TITRE_CARNET, classe: 'titres carnet-chat', dire: h.dire, sortie: '◀ Fermer', arreter: fini ? undefined : fermer, reentendre: fini ? undefined : consigne })
+    const p = ouvrirPanneau({ titre: T.TITRE_CARNET, classe: 'titres carnet-chat', dire: h.dire, reentendre: fini ? undefined : consigne })
     const page = element('div', 'cartes'), ligne = element('p', 'ligne-carnet'), boutons = element('div', 'annexe-boutons')
     const tourner = (de: number) => () => { k += de; peindre() }
     const avant = bouton('◀', tourner(-1)), apres = bouton('▶', tourner(1))
     avant.setAttribute('aria-label', 'Page d’avant')
     apres.setAttribute('aria-label', 'Page d’après')
     page.append(ligne)
-    boutons.append(avant, bouton('Lire avec Plume', () => h.lireEnsemble(pages[k].texte)), apres, bouton(fini ? T.REFERMER : T.ON_Y_VA, fermer, 'vert'))
+    boutons.append(avant, bouton('Lire avec Plume', () => h.lireEnsemble(pages[k].texte)), apres, bouton(T.FERMER, fermer, 'vert'))
     p.corps.append(page, boutons)
     function peindre(): void {
       const l = pages[k]
