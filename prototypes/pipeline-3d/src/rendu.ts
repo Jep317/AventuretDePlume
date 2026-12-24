@@ -37,12 +37,15 @@ export function octets(url: string): ArrayBuffer {
   const b = atob(url.slice(url.indexOf(',') + 1))
   const out = new Uint8Array(b.length)
   for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i)
-  return out.buffer
+  // Compressé dans la page (outils/lien-prive.cjs) : une promesse, comme pour une adresse.
+  return out[0] === 0x1f && out[1] === 0x8b ? decompresser(out.buffer) as unknown as ArrayBuffer : out.buffer
 }
 async function lire(url: string): Promise<ArrayBuffer> {
   const r = await fetch(url)
   if (!r.ok) throw new Error(`Fichier introuvable : ${url}`)
-  const brut = await r.arrayBuffer()
+  return decompresser(await r.arrayBuffer())
+}
+async function decompresser(brut: ArrayBuffer): Promise<ArrayBuffer> {
   const tete = new Uint8Array(brut, 0, 2)
   if (tete[0] !== 0x1f || tete[1] !== 0x8b) return brut      // déjà décompressé (par l'hébergeur) ou jamais compressé
   if (typeof DecompressionStream !== 'undefined')
