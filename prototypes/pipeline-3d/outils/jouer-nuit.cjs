@@ -267,7 +267,12 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
       const nouer = async (tours, nom) => {
         await toucher('corde'); await quandLePort((x) => x.cordeTenue, 'Plume devrait tenir la corde')
         if (nom) await photo('corde-tenue-' + nom)
-        for (let k = 1; k <= tours; k++) { await toucher('bitte'); await quandLePort((x) => x.tours > k - 0.01, `le tour ${k}`) }
+        for (let k = 1; k <= tours; k++) {
+          await toucher('bitte')
+          // Au pas fin (collisions), un toucher peut se perdre : s'il n'a rien lancé, on retouche.
+          for (let r = 0; process.env.COLLISIONS && r < 6; r++) { await p.waitForTimeout(6000); if ((await dansLePort()).tours > k - 1 + 0.001) break; await toucher('bitte') }
+          await quandLePort((x) => x.tours > k - 0.01, `le tour ${k}`)
+        }
         if (nom) await photo('tours-' + nom)
         await toucher('corde')
       }

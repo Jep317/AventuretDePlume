@@ -145,9 +145,9 @@ const CHOSES: Record<string, string> = { jardin: 'muret du jardin', terre: 'la t
   'montagne.sommet': 'le sol du sommet', hutte_rive: 'la hutte des castors', poste: 'un meuble de la poste', chambre: 'un meuble de la chambre', dehors: 'le décor de dehors', dedans: 'la boulangerie, à l’intérieur',
   pietons: 'le pont des piétons', repare: 'le pont réparé', don: 'la lampe', edredon: 'l’édredon', mecanisme: 'le mécanisme', bequille: 'la béquille', lunette: 'la longue-vue', rechange: 'la pièce de rechange',
   bouche: 'la bouche de la grotte', 'rang.en-bas': 'la rangée du bas', 'rang.entre': 'la rangée du milieu', 'rang.dessus': 'la rangée du dessus', 'roue.douze-dents': 'la roue à douze dents', voie_ferree: 'la voie du train',
-  'fait.poutre': 'la poutre posée', 'attache.corde': 'la corde attachée', 'poutre.augustin': 'la poutre d’Augustin', jeux_siege: 'le siège des jeux', place_grande_table: 'la grande table', bois_flotte: 'le bois flotté', debarcadere: 'le débarcadère', ratelier: 'le râtelier', nenuphars: 'les nénuphars', debris: 'des débris' }
+  'fait.poutre': 'la poutre posée', 'attache.corde': 'la corde attachée', 'poutre.augustin': 'la poutre d’Augustin', jeux_siege: 'le siège des jeux', place_grande_table: 'la grande table', bois_flotte: 'le bois flotté', debarcadere: 'le débarcadère', ratelier: 'le râtelier', nenuphars: 'les nénuphars', debris: 'des débris', porte: 'la porte', 'porte.battant': 'la porte', 'moineau.1.d': 'un moineau' }
 function chose(id: string, lisible: (x: string) => string): string {
-  const net = id.replace(/ \(decor\d*\)$/, ''), boite = /^boite\.(\w+)$/.exec(net), facade = /^facade\.(\w+)$/.exec(net)
+  const net = id.replace(/ \(decor\d*\)$/, '').replace(/^g:/, ''), boite = /^boite\.(\w+)$/.exec(net), facade = /^facade\.(\w+)$/.exec(net)
   if (boite) return `boîte aux lettres (${lisible(boite[1])})`
   if (facade) return `façade (${lisible(facade[1]).toLowerCase()})`
   const court = net.replace(/^(quai|rue|place|port|village|scene|decor|plage)[_.-](?=.)/, '').replace(/^modele\./, '').replace(/[_.-]?\d+$/, '')

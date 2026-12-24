@@ -221,8 +221,9 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
     verifier(ou && ou[0] > 0 && ou[1] > 0 && ou[0] < taille[0] && ou[1] < taille[1], `${cible} devrait être à l'écran (${JSON.stringify(ou)})`, e)
     if (!vus.has(e.lieu + e.moment)) { vus.add(e.lieu + e.moment); await photo(`${e.lieu}-${e.moment}`) }
     await toucher(ou)
-    // Large : Plume monte tout le sentier à pied, et une machine chargée dessine lentement.
-    await p.waitForFunction((av) => { const s = window.montagne.etat(); return s.attente !== 'toucher' || s.ouverts.join() !== av }, o.join(), { timeout: 90000 }).catch(() => {})
+    // Large : Plume monte tout le sentier à pied, et une machine chargée dessine lentement. Au pas fin (collisions), un toucher
+    // peut se perdre et la patience est déjà multipliée par dix : on retouche vite.
+    await p.waitForFunction((av) => { const s = window.montagne.etat(); return s.attente !== 'toucher' || s.ouverts.join() !== av }, o.join(), { timeout: process.env.COLLISIONS ? 4000 : 90000 }).catch(() => {})
   }
   const e = await etat()
   await photo('fin')
