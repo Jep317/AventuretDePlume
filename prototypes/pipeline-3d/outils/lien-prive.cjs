@@ -4,12 +4,13 @@
 // Les modèles y sont compressés (gzip) et décompressés dans la page (src/rendu.ts, `octets`).
 // Usage : node outils/lien-prive.cjs fete-sommet 'danse&pepin&fps' 'Plume : la danse de la fête' 'Ce que montre la page.'
 //   → dist-prive/<page>/ ; publier TOUS les fichiers du dossier avec publish_files, sous leur nom.
+//   --mesure : un bouton « Mesurer » dit ce qui coûte sur l'appareil (outils/mesure-telephone.js).
 //   Le deuxième mot est ce qu'on mettrait après # dans l'adresse (un Artifact ne garde pas #clé=valeur : la page le met elle-même).
 const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
 const path = require('node:path')
 const { gzipSync } = require('node:zlib')
-const [page, adresse = '', titre = 'Plume', description = 'Un tableau en 3D des aventures de Plume.'] = process.argv.slice(2)
+const [page, adresse = '', titre = 'Plume', description = 'Un tableau en 3D des aventures de Plume.'] = process.argv.slice(2).filter((a) => a !== '--mesure'), mesure = process.argv.includes('--mesure')
 const ici = path.resolve(__dirname, '..'), brut = path.join(ici, 'dist-prive', `.${page}`), vers = path.join(ici, 'dist-prive', page), MAX = 5e6
 // Dans un dossier à part : dist-<page> peut être un raccourci vers apercus/prologue, que la construction viderait.
 execFileSync('npx', ['vite', 'build', '--outDir', `dist-prive/.${page}`, '--emptyOutDir'], { cwd: ici, env: { ...process.env, PAGE: page, PAGES: undefined }, stdio: ['ignore', 'ignore', 'inherit'] })
@@ -44,7 +45,7 @@ const attente = `(()=>{let n=0;const N=${paquets.length + 1},e=document.createEl
 const dire=(t)=>{e.textContent=t};document.documentElement.append(e);dire('Chargement : 1 sur '+N);globalThis.decorLu=()=>{n++;dire(n<N-1?'Chargement : '+(n+1)+' sur '+N:'Préparation du tableau…')};
 globalThis.decorRate=()=>dire('Un fichier n\\u2019a pas pu être lu. Recharge la page.');const fin=setInterval(()=>{if(globalThis.rendu?.renderer.info.render.frame>2){clearInterval(fin);e.remove()}},300)})()`
 html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${texte(titre)}</title><meta name="claude:search" content="${texte(description)}">`
-  + `<script>${adresse ? `if(!location.hash.includes(${JSON.stringify(adresse)}))location.hash=${JSON.stringify(adresse)};` : ''}${attente}</script>`
+  + `<script>${adresse ? `if(!location.hash.includes(${JSON.stringify(adresse)}))location.hash=${JSON.stringify(adresse)};` : ''}${attente}</script>${mesure ? `<script>${fs.readFileSync(path.join(__dirname, 'mesure-telephone.js'), 'utf8')}</script>` : ''}`
   + paquets.map((_, i) => `<script defer src="./decor${i}.js" onerror="decorRate()"></script>`).join(''))
 fs.writeFileSync(path.join(vers, 'index.html'), html)
 const l = fs.readdirSync(vers, { recursive: true }).filter((f) => fs.statSync(path.join(vers, f)).isFile())

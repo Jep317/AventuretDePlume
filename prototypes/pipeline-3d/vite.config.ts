@@ -37,7 +37,7 @@ function modelesAlleges(): Plugin {
       }
       if ((process.env.ALLEGER === '0' && !leger) || !(glb || /\/modele\/.*\.png\?(inline|leger)$/.test(id))) return
       const brut = readFileSync(id.slice(0, id.indexOf('?')))
-      const cle = `${cache}/${createHash('sha1').update(brut).update(glb ? '' : 'v2').update(leger ? `foule ${TRIANGLES_FOULE} ${IMAGE_FOULE}` : '').digest('hex')}.${glb ? 'glb' : 'webp'}`
+      const cle = `${cache}/${createHash('sha1').update(brut).update(glb ? 'niveaux 3' : 'v2').update(leger ? `foule ${TRIANGLES_FOULE} ${IMAGE_FOULE}` : '').digest('hex')}.${glb ? 'glb' : 'webp'}`
       let fin: Uint8Array
       if (existsSync(cle)) fin = readFileSync(cle)
       else {

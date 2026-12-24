@@ -17,6 +17,8 @@ import {
   type Camera, type Layers, type MeshStandardMaterial, type Scene,
 } from 'three'
 import { versionLocale } from './matrices'
+import { peauxHorsVue } from './peaux'
+import { semisDansLaVue } from './semis'
 
 /** Au moins tant d'objets semblables pour un semis, pour une forme fondue. */
 const MIN_SEMIS = 3, MIN_FONDUE = 3
@@ -276,6 +278,8 @@ export function regrouper(monde: Scene): { ombre<T>(f: () => T): T } {
     prendre(l, new Mesh(g, copie(l[0].material as MeshStandardMaterial, false)), ancre, false, de, nb)
   }
 
+  const enVue = (l: Layers): boolean => l === vue && !ombre
+  const peaux = peauxHorsVue(monde, enVue), semis = semisDansLaVue(monde, dessin, enVue)
   const cone = new Frustum(), P = new Matrix4()
   /** Un semis ne garde que ceux qui sont dans la vue (la caméra est presque toujours fixe : la liste change rarement). */
   function choisir(camera: Camera): void {
@@ -298,19 +302,21 @@ export function regrouper(monde: Scene): { ombre<T>(f: () => T): T } {
 
   const eteint = new URLSearchParams(location.hash.slice(1)).get('regrouper') === 'non'
   if (!eteint) {
-    monde.onBeforeRender = (_r, _s, camera) => {
+    monde.onBeforeRender = (renderer, _s, camera) => {
       n++
       surveiller()
       if (CHERCHER.includes(n) || n % ENSUITE === 0) chercher()
       else if (RELEVER.includes(n) || (n + AVANT) % ENSUITE === 0) noter()
-      if (!lots.size) return
+      peaux.choisir(camera, n, renderer)
+      vue = camera.layers
+      if (!semis.choisir(camera, n) && !lots.size) return
       choisir(camera)
       for (const L of lots) if (L.ancre) L.mesh.matrixWorld.copy(L.ancre.matrixWorld)
       monde.children.push(dessin)          // le temps de cette image seulement : une page qui parcourt la scène ne le voit pas
-      vue = camera.layers
     }
     monde.onAfterRender = () => {
       vue = null
+      peaux.rendre()
       if (monde.children[monde.children.length - 1] === dessin) monde.children.pop()
       else { const i = monde.children.indexOf(dessin); if (i >= 0) monde.children.splice(i, 1) }
     }

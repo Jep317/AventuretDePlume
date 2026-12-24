@@ -20,7 +20,7 @@ const [dossier, liste] = args
     const p = await b.newPage({ viewport: { width: 640, height: 320 } }), erreurs = []
     p.on('pageerror', (e) => erreurs.push(e.message))
     try {
-      await p.goto(`${serveur.base}${page}${page.includes('#') ? '&' : '#'}muet&qualite=max`)
+      await p.goto(`${serveur.base}${page}${page.includes('#') ? '&' : '#'}muet&qualite=max&niveaux=non`)
       await p.waitForFunction(() => window.rendu && window.rendu.renderer.info.render.frame > 5, null, { timeout: 60000 })
       await p.waitForTimeout(3000)
       const r = await p.evaluate((allege) => {
