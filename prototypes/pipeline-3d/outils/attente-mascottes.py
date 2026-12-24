@@ -11,7 +11,7 @@ CADRES = {
     'halte': (0, 60, 300), 'luge': (150, 0, 220), 'observatoire': (65, 0, 415), 'pont': (90, 0, 290), 'port-nuit': (224, 80, 256),
     'poste': (0, 75, 292), 'poste-dehors': (50, 0, 355), 'poste-matin': (0, 10, 262), 'poste-nuit': (166, 20, 314), 'rive-est': (0, 60, 300),
     'grottes': (5, 28, 230), 'ponton': (30, 5, 212), 'fin-tournee': (8, 62, 200), 'fin-nuit': (300, 20, 180), 'fin-la-haut': (100, 0, 295), 'fin-suite': (288, 30, 192),
-    'gare': (100, 0, 272), 'fin-horloge': (100, 0, 290),
+    'gare': (100, 0, 272), 'fin-horloge': (0, 0, 416),
 }
 (ICI / 'mascottes').mkdir(exist_ok=True)
 for f in sorted(ICI.glob('*.webp')):

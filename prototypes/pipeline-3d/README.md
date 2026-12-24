@@ -5496,3 +5496,11 @@ Même construction et même robot que la roue (dans l'adresse, `#depuis=tour` : 
 - **Attendre une aiguille** : attendre la fin du mouvement lui-même (`bouger`), jamais une durée à côté : en lecture rapide les deux n'ont pas la même horloge.
 - **Un oiseau arrive du ciel**, du côté dégagé de l'image : de l'autre côté il traversait la façade.
 - **Bilan** : propre à la scène, les trois gestes, la montée d'Hector et le départ du train. Le plus long a été, encore, le cadrage au téléphone ; jouer une scène seule en photos (`scene.regler`, puis `scene.temps`) a évité de rejouer tout le chapitre.
+
+## Le chapitre de l'horloge réuni à l'histoire (lot RH, 24/12)
+
+- **La partie fabriquée suit la rivière de l'enfant** : enchaînée, `horloge.html` part de la partie-type de SA voie (`partieDeLaVoie`, `src/horloge-partie.ts`). `souvenirs.reposer` ne rend que les faits ; ce qui se mesure en nuits (« le barrage est fermé depuis une nuit », la roue de rechange d'Augustin) vient de la partie-type. Avant, elle était prise d'après la mascotte : Augustin offrait sa roue à qui avait réparé le pont. Toute page de chapitre a la même question à se poser.
+- **Fin de journée** : `finDeJournee({ jour: 'horloge' })`, 30 gemmes. Une journée qui ne met rien de neuf dans le carnet de la fête ne l'ouvre plus.
+- **Images** : `src/attente/gare.webp` (l'attente) et `fin-horloge.webp`. Une image de fin de journée se cadre avec son sujet à droite : le coffre cache le milieu.
+- **Voies de relecture** : `horlogeMoulin`, `Berge`, `Train`, `Boulon` s'arrêtent avec la roue (`--roue`) ; `horlogeSonne` et `horlogeSonneBois` jouent la fin.
+- **Bilan du chapitre**. Généralisé : `page-moteur.ts`, `comparer.ts`, `Mouvements`, les buts dits par le moteur. Propre à la scène : montres, roues, manivelle. Le plus coûteux : les cadrages au téléphone. Méthode : à la réunion, jouer la page AVEC les choix d'une autre partie que celle de l'essai ; c'est là que la faute d'Augustin s'est vue.
