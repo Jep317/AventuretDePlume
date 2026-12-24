@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Montres et roues de l'horloge</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, chapitre de l'horloge détraquée : les montres à gousset d'Hector et du Capitaine, les roues dentées, la bourse, le pain brûlé et le pain doré ; Hector agite sa montre, Plume tourne la manivelle, Boulon règle le mécanisme.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="hector">Montre d'Hector</button><button data-vue="mot">Son mot</button><button data-vue="capitaine">Montre du Capitaine</button><button data-vue="roues">Les roues</button><button data-vue="neuve">Roue neuve</button><button data-vue="pain">Pain et bourse</button><button data-vue="boulangerie">Boulangerie</button>
+      </span>
+      <span class="groupe">
+        <button data-vue="agite">Hector agite</button><button data-vue="manivelle">Plume tourne</button><button data-vue="regle">Boulon règle</button>
+      </span>
+      <button id="couvercle">Couvercle</button>
+      <button id="pause">Pause</button>
+    </div>
+    <script type="module" src="/src/horloge-objets.ts"></script>
+  </body>
+</html>

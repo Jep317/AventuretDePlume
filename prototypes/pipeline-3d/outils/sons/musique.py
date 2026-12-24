@@ -5,7 +5,9 @@
   luge      : le thème en gigue, cordes pincées et grelots (la descente) ;
   vol       : l'envol d'abord, cordes larges et flûte (Plume plane) ;
   tempete   : si mineur, cordes graves et timbales (la nuit de tempête) ;
-  flute-pepin : une petite flûte seule, dans la forêt.
+  flute-pepin : une petite flûte seule, dans la forêt ;
+  chanson-pepin : la même flûte a trouvé sa fin : quatre couplets, sur une harpe légère (jeu annexe 15) ;
+  chanson-fredonnee : son premier couplet, fredonné (au village, ensuite).
 Écrit un fichier MIDI, joué par fluidsynth avec la banque FluidR3 GM (Frank Wen, licence MIT), puis rangé en mp3.
 Usage : python3 outils/sons/musique.py <dossier de sortie> [noms]   (paquets : fluidsynth, fluid-soundfont-gm, ffmpeg)
 """
@@ -63,6 +65,13 @@ ORAGE = [
 # Pépin, seul : pas d'accord, des respirations (None) ; il s'arrête sans finir sa phrase.
 PEPIN = [('A5', 1), ('B5', 1), ('D6', 3), ('B5', 1), ('A5', 2), ('F#5', 1), ('A5', 3), (None, 2), ('A5', 1), ('B5', 1), ('D6', 2), ('E6', 1), ('F#6', 3),
          ('E6', 1), ('D6', 1), ('B5', 1), ('A5', 4), (None, 2), ('F#5', 1), ('A5', 1), ('B5', 3), ('A5', 1), ('F#5', 1), ('E5', 1), ('D5', 5)]
+
+# Sa chanson, finie avec l'enfant : l'air d'avant, qui retombe cette fois sur sa note.
+COUPLET = [('D', [('A5', 1), ('B5', 1), ('D6', 2), ('B5', 2)]), ('G', [('B5', 2), ('A5', 1), ('G5', 3)]),
+           ('A', [('A5', 1), ('B5', 1), ('A5', 1), ('E5', 2), ('F#5', 1)]), ('D', [('F#5', 2), ('E5', 1), ('D5', 3)])]
+PONT = [('Bm', [('D6', 2), ('B5', 1), ('F#5', 3)]), ('G', [('G5', 2), ('B5', 1), ('D6', 3)]),
+        ('A', [('E6', 2), ('D6', 1), ('B5', 2), ('A5', 1)]), ('D', [('F#5', 2), ('E5', 1), ('D5', 3)])]
+CHANSON = COUPLET + COUPLET + PONT + COUPLET
 
 HARPE, FLUTE, CORDES, GLOCK, BASSE, TIMBALES, PERCU = 0, 1, 2, 3, 4, 5, 9
 PROGRAMMES = {HARPE: 46, FLUTE: 73, CORDES: 49, GLOCK: 9, BASSE: 32, TIMBALES: 47}
@@ -151,6 +160,8 @@ MORCEAUX = {
     'musique-vol': (morceau(VIDE[:1] + ENVOL + THEME + ENVOL + FIN, True, 0), 1.8, {}),
     'musique-tempete': (morceau(ORAGE + [('Bm', [('B4', 6)])], True, 0) + orage(ORAGE), 2.0, {HARPE: 45, FLUTE: 71, GLOCK: 14, CORDES: 44}),
     'flute-pepin': (seul(PEPIN), 1.7, {}),
+    'chanson-pepin': (morceau(CHANSON + FIN, False, 0), 1.8, {}),
+    'chanson-fredonnee': (seul([x for _, m in COUPLET for x in m]), 1.9, {FLUTE: 53}),
 }
 
 if __name__ == '__main__':

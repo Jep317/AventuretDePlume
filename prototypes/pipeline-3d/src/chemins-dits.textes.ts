@@ -22,7 +22,9 @@ export const CHEMINS: Record<string, Record<string, { qui: string; texte: string
     'riviere.rive-ouest': plume('Par là, je vais au moulin.'),
   },
   'village.poste': { 'village.place': plume('Par la porte, je sors sur la place.') },
-  'village.rue-de-mirabou': { 'village.place': PLACE },
+  'village.rue-de-mirabou': { 'village.place': PLACE, 'village.gare': plume('Au bout de la rue, il y a la gare et la grande horloge.') },
+  'village.gare': { 'village.rue-de-mirabou': plume('Par là, je retourne dans la rue de Mirabou.'), 'village.tour-de-l-horloge': plume('Je pourrais monter dans la tour de l’horloge.') },
+  'village.tour-de-l-horloge': { 'village.gare': plume('Par l’escalier, je redescends sur la place de la gare.') },
   'village.boulangerie': { 'village.place': PLACE },
   'port.quai': {
     'village.place': plume('Par cette rue, je remonte au village.'),
@@ -63,6 +65,7 @@ export const CHEMINS: Record<string, Record<string, { qui: string; texte: string
   'montagne.alpage': {
     'foret.murmures': plume('Par là, je redescends dans la forêt.'),
     'montagne.observatoire': plume('Par ici, je vais à l’observatoire.'),
+    'montagne.sentier': plume('Et là, le sentier monte vers le sommet.'),
   },
   'montagne.observatoire': {
     'riviere.rive-est': plume('L’escalier redescend vers la halte.'),

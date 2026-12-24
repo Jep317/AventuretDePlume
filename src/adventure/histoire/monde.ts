@@ -1,4 +1,4 @@
-import type { Capacite, Element, FaitDef, Lieu, Melange, Objet, Personnage, Recompense, Temps, VueDef } from '../noyau/types'
+import type { Capacite, Condition, Element, FaitDef, Lieu, Melange, Objet, Personnage, Recompense, Temps, VueDef } from '../noyau/types'
 
 /**
  * Le monde du début de l'aventure : prologue (le courrier envolé) et pont du moulin.
@@ -21,6 +21,8 @@ export const TEMPS: Temps = {
 const franchissable = { vue: 'pont.franchissable', vaut: true } as const
 const radeau = { fait: 'radeau', vaut: 'au-ponton' } as const
 const corde = { fait: 'galerie.corde-guide', vaut: 'posee' } as const
+/** La galerie se traverse avec la corde-guide, ou par le passage du terrier une fois ouvert (mystere.ts). */
+const galerieOuverte: Condition = { un: [corde, { fait: 'passage.terrier' }] }
 
 export const LIEUX: Lieu[] = [
   { id: 'port.quai', region: 'port', tranche: 1, sorties: [{ vers: 'village.place' }, { vers: 'port.bout-du-quai' }, { vers: 'port.ponton' }] },
@@ -78,10 +80,10 @@ export const LIEUX: Lieu[] = [
   // Lot RM (Jérémie, 21/12 21 h 56) : pour l'instant, seule Mamie Bérénice guide dans le noir ; le compagnon qui éclaire
   // viendra plus tard (la capacité « éclairer » est gardée, elle n'ouvre plus la galerie). Sans Mamie, Plume n'ose pas
   // entrer : elle reste au seuil, la cloche reste là.
-  { id: 'grottes.entree', region: 'grottes', tranche: 3, sorties: [{ vers: 'riviere.rive-ouest' }, { vers: 'grottes.galerie', si: { un: [{ capacite: 'guide-dans-le-noir' }, corde] } }] },
-  { id: 'grottes.galerie', region: 'grottes', tranche: 3, sorties: [{ vers: 'grottes.entree' }, { vers: 'foret.lisiere', si: corde }] },
+  { id: 'grottes.entree', region: 'grottes', tranche: 3, sorties: [{ vers: 'riviere.rive-ouest' }, { vers: 'grottes.galerie', si: { un: [{ capacite: 'guide-dans-le-noir' }, galerieOuverte] } }] },
+  { id: 'grottes.galerie', region: 'grottes', tranche: 3, sorties: [{ vers: 'grottes.entree' }, { vers: 'foret.lisiere', si: galerieOuverte }] },
   // La forêt n'est ici qu'un point d'arrivée : le début du chapitre suivant.
-  { id: 'foret.lisiere', region: 'foret', tranche: 2, sorties: [{ vers: 'riviere.rive-est' }, { vers: 'foret.plage-est' }, { vers: 'grottes.galerie', si: corde }] },
+  { id: 'foret.lisiere', region: 'foret', tranche: 2, sorties: [{ vers: 'riviere.rive-est' }, { vers: 'foret.plage-est' }, { vers: 'grottes.galerie', si: galerieOuverte }] },
 ]
 
 // ─── Les éléments qui changent ──────────────────────────────────────
@@ -327,13 +329,13 @@ export const FAITS: FaitDef[] = [
   { id: 'pont.etat', valeurs: ['emporte', 'repare'], depart: 'emporte', definitif: ['repare'] },
   { id: 'pont.planches', valeurs: 'nombre', depart: 0 },
   { id: 'pile', valeurs: 'nombre', depart: 5 },
-  { id: 'pont.solidite', valeurs: ['aucune', 'legere', 'forte'], depart: 'aucune', definitif: ['legere', 'forte'] },
+  { id: 'pont.solidite', valeurs: ['aucune', 'legere', 'forte'], depart: 'aucune', definitif: ['legere', 'forte'], pourLaFete: true },
   // Ajustement du format : la passerelle est un fait à part, pour qu'un pont réparé ne redevienne pas passerelle.
   { id: 'passerelle', valeurs: 'oui-non', depart: false, definitif: [true] },
   { id: 'barrage', valeurs: ['ouvert', 'ferme', 'avec-passe'], depart: 'ouvert' },
   { id: 'barrage.crans', valeurs: 'nombre', depart: 0 },
   // Trois voies (21/12) : le tas de poutres va à une seule voie, pour toujours (aucune tant qu'on n'a pas choisi).
-  { id: 'riviere.voie', valeurs: ['aucune', 'augustin', 'firmin', 'partagee'], depart: 'aucune', definitif: ['augustin', 'firmin', 'partagee'] },
+  { id: 'riviere.voie', valeurs: ['aucune', 'augustin', 'firmin', 'partagee'], depart: 'aucune', definitif: ['augustin', 'firmin', 'partagee'], pourLaFete: true },
   { id: 'barrage.fagots', valeurs: 'nombre', depart: 0 },
   { id: 'plan.morceaux', valeurs: 'nombre', depart: 0 },
   { id: 'galerie.corde-guide', valeurs: ['absente', 'posee'], depart: 'absente', definitif: ['posee'] },
@@ -341,7 +343,7 @@ export const FAITS: FaitDef[] = [
   { id: 'radeau.troncs', valeurs: 'nombre', depart: 0 },
   { id: 'radeau.attache', valeurs: 'oui-non', depart: false, definitif: [true] },
   { id: 'bateau.navette', valeurs: 'oui-non', depart: false, definitif: [true] },
-  { id: 'bateau.conductrice', valeurs: ['aucune', 'ondine', 'perle'], depart: 'aucune' },
+  { id: 'bateau.conductrice', valeurs: ['aucune', 'ondine', 'perle'], depart: 'aucune', pourLaFete: true },
   // Faits nommés : un personnage peut les dire.
   nomme('rosalie.a-retrouve-sa-recette', 'Rosalie a retrouvé sa recette'),
   nomme('capitaine.a-des-nouvelles', 'le capitaine a eu des nouvelles de son ami'),

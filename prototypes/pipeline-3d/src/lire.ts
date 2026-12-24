@@ -13,7 +13,9 @@ import type { Objet } from './tableau'
 
 export type Matiere = 'papier' | 'bois' | 'pierre' | 'craie'
 export type Ecriture = 'imprimerie' | 'attachee' | 'gravee'
-export interface Style { matiere: Matiere; ecriture: Ecriture }
+/** `encre` et `haut` : la main de celui qui écrit (sa couleur ; la taille de ses lettres, en mètres, du haut d'un « l » au bas
+ *  d'un « p »). Sans eux, l'encre de la matière et la plus grande écriture qui tient. */
+export interface Style { matiere: Matiere; ecriture: Ecriture; encre?: string; haut?: number }
 
 /** Les deux écritures du jeu (celles de l'écran d'essai) : la page les charge (FontFace) avant d'écrire. */
 export const POLICES: Record<Ecriture, string> = { imprimerie: 'Andika', attachee: 'Playwrite FR Trad', gravee: 'Andika' }
@@ -33,7 +35,7 @@ export function ecrire(renderer: WebGLRenderer, objet: Objet, nom: string, texte
   const e = objet.fiche.etiquettes?.find((x) => x.nom === nom)
   if (!e) throw new Error(`« ${objet.id} » n'a pas d'étiquette « ${nom} ».`)
   const t = teintes(s)
-  const m = plaque(renderer, texte, POLICES[s.ecriture], e.largeur, e.hauteur, t.encre, t.fond, lignes, t.effet, famille)
+  const m = plaque(renderer, texte, POLICES[s.ecriture], e.largeur, e.hauteur, s.encre ?? t.encre, t.fond, lignes, t.effet, famille, false, s.haut)
   objet.racine.add(poser(m, e))
   return m
 }
@@ -62,11 +64,12 @@ export class Lecture {
   private avant: Vue | null = null
   constructor(readonly camera: Camera, readonly ecran: { boite: HTMLElement; texte: HTMLElement }) {}
 
-  /** S'approche de l'écrit et le montre en grand (le texte et son style : ceux qu'on a écrits sur l'objet). */
-  async approcher(objet: Objet, nom: string, texte: string, s: Style, duree = 1.4): Promise<void> {
+  /** S'approche de l'écrit et le montre en grand (le texte et son style : ceux qu'on a écrits sur l'objet).
+   *  `marge` : plus petite pour une page pleine de texte, qui doit remplir l'écran pour se lire (l'album du Capitaine). */
+  async approcher(objet: Objet, nom: string, texte: string, s: Style, duree = 1.4, marge = 1.25): Promise<void> {
     this.avant ??= this.camera.vue()
     this.ecran.boite.hidden = true
-    await this.camera.aller(vueDePres(objet, nom, this.camera.R.camera as PerspectiveCamera), duree, { brute: true })
+    await this.camera.aller(vueDePres(objet, nom, this.camera.R.camera as PerspectiveCamera, marge), duree, { brute: true })
     this.ecran.texte.textContent = insecable(texte)
     this.ecran.boite.className = `lecture-pres ${s.matiere} ${s.ecriture}`
     this.ecran.boite.hidden = false

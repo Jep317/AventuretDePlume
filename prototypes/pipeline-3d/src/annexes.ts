@@ -43,33 +43,37 @@ export interface JeuAnnexe {
   ou: string
   /** Vrai quand le jeu se joue vraiment : le lot qui le fait le met à vrai. Sinon l'album dit qu'il arrive bientôt. */
   pret?: boolean
+  /** Ce que l'histoire doit avoir montré avant (une clé d'`annexes.voir`) ; sans elle, le jeu n'est pas encore là. */
+  apres?: string
 }
+/** L'album du Capitaine s'ouvre après la page des gardiens (chapitre du mystère, lot JE2 : `annexes.voir(PAGE_DES_GARDIENS_LUE)`). */
+export const PAGE_DES_GARDIENS_LUE = 'mystere.page-des-gardiens'
 export const JEUX: readonly JeuAnnexe[] = [
   { id: 'boulangerie', numero: 1, titre: 'Le goûter', page: 'rue', ou: 'Va voir Rosalie, à la boulangerie.', pret: true },
   { id: 'facades', numero: 4, titre: 'Les couleurs', page: 'rue', ou: 'Cherche Lili et ses pinceaux.', pret: true },
   { id: 'reves', numero: 19, titre: 'Le rêve', page: 'rue', ou: 'Lucien dort. À quoi rêve-t-il ?', pret: true },
   { id: 'mot-doux', numero: 27, titre: 'Le mot doux', page: 'rue', ou: 'Va parler à Mila, dans la rue.', pret: true },
   { id: 'theatre', numero: 2, titre: 'Le théâtre', page: 'place', ou: 'Pousse la porte du théâtre, sur la place.', pret: true },
-  { id: 'gazette', numero: 5, titre: 'La gazette', page: 'place', ou: 'Margot cherche un reporter.' },
+  { id: 'gazette', numero: 5, titre: 'La gazette', page: 'place', ou: 'Margot cherche un reporter.', pret: true },
   { id: 'souhaits', numero: 13, titre: 'Les souhaits', page: 'place', ou: 'Il y a une boîte sur la place.', pret: true },
-  { id: 'marelle', numero: 20, titre: 'La marelle', page: 'place', ou: 'Les petits mulots sautent sur la place.' },
+  { id: 'marelle', numero: 20, titre: 'La marelle', page: 'place', ou: 'Les petits mulots sautent sur la place.', pret: true },
   { id: 'siestes', numero: 21, titre: 'Les siestes', page: 'place', ou: 'Où dort le chat ?' },
   { id: 'ardoise', numero: 28, titre: 'L’ardoise', page: 'place', ou: 'Lis l’ardoise de l’auberge.', pret: true },
   { id: 'jardin', numero: 6, titre: 'Le jardin', page: 'poste', ou: 'Va au jardin, sur le chemin du moulin.', pret: true },
-  { id: 'blagues', numero: 11, titre: 'La blague', page: 'poste', ou: 'Lino veut me faire rire. Hmpf.' },
+  { id: 'blagues', numero: 11, titre: 'La blague', page: 'poste', ou: 'Lino veut me faire rire. Hmpf.', pret: true },
   { id: 'objets-trouves', numero: 12, titre: 'Les objets', page: 'poste', ou: 'Milo range les objets perdus.', pret: true },
   { id: 'carte-postale', numero: 18, titre: 'La carte', page: 'poste', ou: 'Écris à tes amis, ici.', pret: true },
   { id: 'bouteilles', numero: 10, titre: 'La bouteille', page: 'port', ou: 'Va au bout du quai.' },
-  { id: 'album-capitaine', numero: 17, titre: 'Les photos', page: 'port', ou: 'Assieds-toi près du Capitaine.' },
+  { id: 'album-capitaine', numero: 17, titre: 'Les photos', page: 'port', ou: 'Assieds-toi près du Capitaine.', pret: true, apres: PAGE_DES_GARDIENS_LUE },
   { id: 'heure-du-bain', numero: 26, titre: 'Le bain', page: 'port', ou: 'Perle attend la mer, à la crique.', pret: true },
-  { id: 'lino-lit', numero: 8, titre: 'Lino lit', page: 'riviere', ou: 'Écoute Lino, au moulin.' },
+  { id: 'lino-lit', numero: 8, titre: 'Lino lit', page: 'riviere', ou: 'Écoute Lino, au moulin.', pret: true },
   { id: 'vide-grenier', numero: 16, titre: 'Le grenier', page: 'riviere', ou: 'Augustin vide son grenier.', pret: true },
   { id: 'copeau', numero: 22, titre: 'Copeau', page: 'riviere', ou: 'Que dit Copeau, à la hutte ?' },
   { id: 'bateau-papier', numero: 23, titre: 'Le bateau', page: 'riviere', ou: 'Cherche le petit ruisseau, au jardin.', pret: true },
   { id: 'echo', numero: 9, titre: 'L’écho', page: 'rive-est', ou: 'Parle à l’écho des grottes.' },
   { id: 'chef-de-halte', numero: 14, titre: 'Le train', page: 'rive-est', ou: 'Attends le petit train, à la halte.', pret: true },
   { id: 'pelotes', numero: 25, titre: 'Les pelotes', page: 'rive-est', ou: 'Gisèle a une commande à la halte.', pret: true },
-  { id: 'machine', numero: 3, titre: 'La machine', page: 'montagne', ou: 'Va chez Noisette et Moka.' },
+  { id: 'machine', numero: 3, titre: 'La machine', page: 'montagne', ou: 'Va chez Noisette et Moka.', pret: true },
   { id: 'etoiles', numero: 7, titre: 'Les étoiles', page: 'montagne', ou: 'Monte voir Anatole, le soir.', pret: true },
   { id: 'chanson', numero: 15, titre: 'La chanson', page: 'montagne', ou: 'Écoute la flûte, dans la forêt.' },
   { id: 'panneaux', numero: 24, titre: 'Les panneaux', page: 'montagne', ou: 'Chevrette a fait une farce, chez Gisèle.', pret: true },
@@ -211,3 +215,5 @@ if (adresse.get('annexes') === 'neuf') {
   const reste = location.hash.slice(1).split('&').filter((x) => x !== 'annexes=neuf').join('&')
   try { history.replaceState(history.state, '', location.pathname + location.search + (reste ? '#' + reste : '')) } catch { /* une page ouverte en fichier peut le refuser */ }
 }
+/** Le jeu est-il là, dans cette partie ? (`#annexe=<id>` : on vient l'essayer.) */
+export const disponible = (id: string): boolean => { const j = jeuDe(id); return !!j.pret && (!j.apres || annexes.vu(j.apres) || adresse.get('annexe') === id) }

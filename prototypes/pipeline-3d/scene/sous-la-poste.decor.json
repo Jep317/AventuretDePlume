@@ -1,0 +1,84 @@
+{
+ "lieu": "village.sous-la-poste",
+ "note": "Le tunnel de Mamie Bérénice (lot ED2, chapitre du mystère), entre le trou du plancher de la poste et son terrier. Repère : src/souterrain-relief.ts (TUNNEL_JEU). On descend du trou en z = 0 (la terre des marches derrière, vers +z), on avance vers -z ; au bout, la lueur du terrier. La terre, les racines, la corde-guide tachée de violet, les lumières sont faites par la page (src/souterrain-monde.ts), qui pose aussi les étais le long du chemin. États de la planche : fermee, soulevee, ouverte (src/souterrain-monde.ts, planche).",
+ "decor": [
+  {
+   "id": "trappe",
+   "objet": "terrier_trappe",
+   "en": [
+    0,
+    0.0
+   ],
+   "y": 1.42
+  },
+  {
+   "id": "trappe.planche",
+   "objet": "terrier_trappe_planche",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "trappe",
+   "accroche": "gonds"
+  },
+  {
+   "id": "marches",
+   "objet": "terrier_marches",
+   "en": [
+    0,
+    -0.22
+   ]
+  },
+  {
+   "id": "etai.1",
+   "objet": "terrier_etai",
+   "en": [
+    0,
+    -2.2
+   ]
+  },
+  {
+   "id": "etai.2",
+   "objet": "terrier_etai",
+   "en": [
+    0,
+    -5.0
+   ]
+  },
+  {
+   "id": "etai.3",
+   "objet": "terrier_etai",
+   "en": [
+    0,
+    -7.9
+   ]
+  },
+  {
+   "id": "champignon.1",
+   "objet": "nature_champignon_luisant",
+   "en": [
+    0.95,
+    -3.4
+   ],
+   "lacet": 0.4
+  },
+  {
+   "id": "champignon.2",
+   "objet": "nature_champignon_luisant",
+   "en": [
+    -0.95,
+    -6.4
+   ],
+   "lacet": 2.0
+  },
+  {
+   "id": "champignon.3",
+   "objet": "nature_champignon_luisant",
+   "en": [
+    -1.55,
+    -8.9
+   ],
+   "lacet": 1.0
+  }
+ ]
+}

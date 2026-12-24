@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>La fête : les objets</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, chapitre de la fête, lot FD3 : les objets de la fête de la Grande Lanterne. La charrette avec Barnabé et les caisses, la chaise à porteurs des castors, la table dressée et le grand gâteau, les lumières (lentille, miroir rose, bocal de lucioles, flamme et clochette des gardiens), les guirlandes, la banderole, les cartons d'invitation et les cadres de la carte postale.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="charrette">La charrette</button><button data-vue="chaise">La chaise</button><button data-vue="table">La table</button><button data-vue="lumieres">Les lumières</button><button data-vue="cartes">Les cartons et les cadres</button>
+      </span>
+      <span class="groupe"><button data-heure="jour">Le jour</button><button data-heure="soir">Le soir</button></span>
+    </div>
+    <script type="module" src="/src/fete.ts"></script>
+  </body>
+</html>

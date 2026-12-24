@@ -15,6 +15,8 @@ nuitN|jouer-nuit.cjs apercus/prologue --voie aucune --conduit perle --taille 915
 nuitA|jouer-nuit.cjs apercus/prologue --voie A --plan abime --conduit ondine --taille 915x412
 montagne|jouer-montagne.cjs apercus/prologue --ordre observatoire --voie B --crete sentier --annexes --taille 915x412 --doigt
 montagneA|jouer-montagne.cjs apercus/prologue --ordre alpage --taille 915x412 --doigt
+sommet|jouer-fete-sommet.cjs --taille 915x412 --adresse voie=A
+sommetD|jouer-fete-sommet.cjs --taille 915x412 --adresse voie=B&devine&barnabe
 pontTS|jouer-pont.cjs --voie TS --taille 915x412
 pontTP|jouer-pont.cjs --voie TP --taille 915x412
 tournee|jouer-tournee.cjs --pixel7
@@ -38,6 +40,8 @@ ardoise|jouer-boulangerie.cjs ardoise --pixel7
 gouter|jouer-boulangerie.cjs gouter --pixel7
 offrir|jouer-boulangerie.cjs offrir
 annMont|jouer-annexes-montagne.cjs --dossier apercus/prologue --jeu etoiles --taille 915x412
+annMachine|jouer-annexes-montagne.cjs --dossier apercus/prologue --jeu machine --taille 915x412
+annChanson|jouer-annexes-montagne.cjs --dossier apercus/prologue --jeu chanson --taille 915x412
 jardin|jouer-jardin.cjs jardin --pixel7
 reves|jouer-jardin.cjs reves --pixel7
 bateauPapier|jouer-jardin.cjs bateau --pixel7
@@ -48,9 +52,17 @@ rosalie|jouer-couleurs.cjs rosalie --pixel7
 souhaits|jouer-couleurs.cjs souhaits --pixel7
 kiosque|jouer-couleurs.cjs kiosque --pixel7
 table|jouer-couleurs.cjs table --pixel7
+marelle|jouer-ja7.cjs marelle --taille 915x412
+blagues|jouer-ja7.cjs blagues --taille 915x412
+lino|jouer-ja7.cjs lino --taille 915x412
 chefDeHalte|jouer-ja10.cjs chef-de-halte --lent
 videGrenier|jouer-ja10.cjs vide-grenier --lent
 heureDuBain|jouer-ja10.cjs heure-du-bain --lent
+gazetteVrai|jouer-gazette.cjs vrai --pixel7
+gazetteMargot|jouer-gazette.cjs margot --pixel7
+gazetteFaux|jouer-gazette.cjs faux --pixel7
+album|jouer-gazette.cjs album --pixel7
+albumSuite|jouer-gazette.cjs suite --pixel7
 horloge|jouer-passages.cjs horloge|rubis
 ravin|jouer-passages.cjs ravin|caramel
 cristaux|jouer-passages.cjs cristaux|paillette
@@ -61,3 +73,8 @@ brasero|jouer-grottes.cjs --voie D --pixel7|pistache
 courrierM|jouer-courrier.cjs --matin
 courrierD|jouer-courrier.cjs --demain
 courrierE|jouer-courrier.cjs --mots colis-d1,colis-d6,colis-d10,d1-1,d9-3
+preparatifsA|jouer-preparatifs.cjs apercus/prologue --voie A --taille 915x412 --doigt
+preparatifsB|jouer-preparatifs.cjs apercus/prologue --voie B --plus etape=place --taille 915x412 --doigt
+monteeA|jouer-montee.cjs --voie A --chevrette echappee --erreur --aide --taille 915x412 --doigt
+monteeB|jouer-montee.cjs --voie B --devant gisele --taille 915x412 --doigt
+monteeP|jouer-montee.cjs --voie passe --devant mascotte --aide --taille 915x412 --doigt

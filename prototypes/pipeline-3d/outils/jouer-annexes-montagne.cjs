@@ -4,6 +4,8 @@
 //   panneaux     Gisèle propose ; fautes jusqu'aux aides (vert, question, une posée) ; Chevrette rit ; le timbre ;
 //   panneaux-observatoire : les pancartes d'en haut, rangées du premier coup ;
 //   pelotes      la caisse de laine de la halte : une couleur fausse, une faute de compte et ses aides, trois nombres, l'écharpe pour Anatole.
+//   machine      on refuse, on revient par le panneau de bois ; une invention libre ; une commande avec ses aides ; la préférée part au village.
+//   chanson      on refuse, on touche Pépin ; trois mots qui ne riment pas et leurs aides ; quatre couplets ; il joue tout ; on change un mot.
 // Chaque jeu tourne dans son onglet, en même temps que les autres.
 // Joue dans le lien construit (apercus/prologue, ou --dossier).
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-annexes-montagne.cjs [--jeu etoiles] [--dossier d] [--captures d] [--taille 1280x720]
@@ -124,6 +126,77 @@ const JEUX = {
     const { traces, timbres } = (await etat()).annexes
     verif(traces.laine === 'en-route' && traces.echarpe.pour === 'anatole' && traces.echarpe.couleur === 'bleu' && !traces.echarpe.tricotee && timbres.join() === 'pelotes', 'registre : ' + JSON.stringify(traces))
     await p.waitForTimeout(2000); await capture('apres')
+  },
+  async machine({ p, capture, choix, etat, retoucher }) {
+    await capture('appel')
+    await choix('annexe-non')
+    await retoucher('annexe:machine')
+    await choix('annexe-oui')
+    await p.waitForSelector('.annexe.machine')
+    await p.waitForTimeout(1200)
+    await capture('atelier')
+    const mot = (r) => p.textContent(`[data-rouleau="${r}"] .machine-mot`)
+    const mettre = async (...mots) => { for (const [r, m] of mots.entries()) for (let i = 0; m && !(await mot(r)).includes(m); i++) { verif(i < 7, `« ${m} » introuvable`); await p.click(`[data-rouleau="${r}"] button >> nth=1`) } }
+    const levier = () => p.click('.machine-levier')
+    await mettre('auto', 'vole', 'moustache')
+    await capture('phrase')
+    await levier()
+    await p.waitForTimeout(900); await capture('marche')
+    await p.waitForSelector('[data-choix="machine-commande"]')
+    verif((await p.evaluate(() => montagne.scene().etat().invention)) === 'Une auto qui vole avec une moustache.', 'ce qui sort n’est pas ce qui est écrit')
+    await capture('invention')
+    await choix('machine-commande')
+    await p.waitForSelector('.machine-commande')
+    verif(!/bateau|chante|parapluie/.test(await p.textContent('.machine-commande')), 'la commande nomme la réponse')
+    await capture('commande')
+    // Trois erreurs : relire ; ce qui va bien est gardé et une question vient ; Plume tourne un rouleau ; la fin est à l'enfant.
+    await mettre('ballon', 'chante', 'chapeau'); await levier(); await p.waitForSelector('.machine .annexe-note:not([hidden])')
+    verif((await p.textContent('.machine .annexe-note')).includes('Relis'), 'pas d’invitation à relire')
+    await capture('erreur')
+    await levier(); await p.waitForSelector('.machine-rouleau.sure')
+    verif((await p.locator('.machine-rouleau.sure').count()) === 1, 'le rouleau juste n’est pas gardé')
+    await capture('question')
+    await p.waitForFunction(() => !document.querySelector('.machine-levier').disabled)
+    await levier(); await p.waitForFunction(() => document.querySelectorAll('.machine-rouleau.sure').length === 2)
+    await capture('aide')
+    await mettre(null, null, 'parapluie'); await levier()
+    await p.waitForSelector('.annexe.gagne'); await capture('timbre'); await p.click('.annexe .vert')
+    await choix('machine-installer')
+    await p.waitForSelector('[data-choix="machine-fini"]')
+    verif(!(await p.locator('[data-choix="machine-installer"]').count()), 'la préférée se propose deux fois')
+    await capture('installee')
+    await choix('machine-fini')
+    await p.waitForFunction(() => montagne.scene().etat().ouverts.includes('annexe:machine'))
+    const { traces, timbres } = (await etat()).annexes
+    verif(traces.machine.faites === 5 && traces.machine.commandes.join() === 'capitaine' && traces.machine.preferee.join() === '0,0,4' && timbres.join() === 'machine', 'registre : ' + JSON.stringify(traces))
+    await p.waitForTimeout(1500); await capture('retour')
+  },
+  async chanson({ p, capture, choix, etat, retoucher }) {
+    await choix('annexe-non')
+    await retoucher('annexe:chanson')
+    await capture('proposition')
+    await choix('annexe-oui')
+    const mot = (m) => p.click(`[data-mot="${m}"]`), chanter = () => p.click('.annexe.chanson .vert')
+    const couplet = (t) => p.waitForFunction((x) => document.querySelector('.chanson-vers')?.textContent.includes(x), t)
+    const note = () => p.waitForFunction(() => { const n = document.querySelector('.annexe.chanson .annexe-note'); return n && !n.hidden && n.textContent })
+    await couplet('Je joue un air')
+    await p.waitForTimeout(2500); await capture('couplet')
+    await mot('mouton'); await chanter(); await note(); await capture('faux')
+    verif(!(await p.locator('.chanson-ecouter').isVisible()), 'l’écoute vient trop tôt')
+    await mot('renard'); await chanter(); await p.waitForSelector('.chanson-ecouter', { state: 'visible' })
+    await p.click('.chanson-ecouter'); await capture('ecoute')
+    await chanter(); await p.waitForSelector('[data-mot="renard"]:disabled', { state: 'attached' }); await capture('moins')
+    verif(await p.locator('[data-mot="oiseau"]').isEnabled(), 'un mot qui rime est parti')
+    for (const [vers, m] of [['Je joue un air', 'chapeau'], ['Il rêve', 'pain'], ['Elle danse', 'serpent'], ['Je t’ai gardé', 'poisson']]) { await couplet(vers); await mot(m); await chanter() }
+    await p.waitForSelector('.chanson-paroles p + p'); await p.waitForTimeout(400); await capture('il-joue')
+    await p.waitForSelector('.annexe.gagne'); await capture('timbre'); await p.click('.annexe .vert')
+    await choix('chanson-changer')
+    for (const [vers, m] of [['Je joue un air', 'oiseau'], ['Il rêve', 'pain'], ['Elle danse', 'serpent'], ['Je t’ai gardé', 'bonbon']]) { await couplet(vers); await mot(m); await chanter() }
+    await choix('chanson-fini')
+    await p.waitForFunction(() => montagne.scene().etat().ouverts.includes('annexe:chanson'))
+    const { traces, timbres } = (await etat()).annexes
+    verif(traces.chanson.join() === 'oiseau,pain,serpent,bonbon' && timbres.join() === 'chanson', 'registre : ' + JSON.stringify(traces))
+    await p.waitForTimeout(1500); await capture('retour')
   },
 }
 /** Lit chaque pancarte et la met à sa place, puis valide. */

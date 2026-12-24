@@ -6845,5 +6845,33 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "bc20c1c3": {
+  "qui": "boulon",
+  "texte": "C’est trop loin pour moi. Il faudrait un grand saut de lapin !",
+  "fichier": "bc20c1c3.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop loin pour moi. Il faudrait un grand saut de lapin.",
+  "duree": 3.04,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0bdcc9aa": {
+  "qui": "barnabe",
+  "texte": "Hmpf. C’est quoi, dans ta sacoche ? Un timbre ?",
+  "fichier": "0bdcc9aa.mp3",
+  "sim": 0.87,
+  "entendu": "Hum, c'est quoi dans ta sacoche ?  Un timbre ?",
+  "duree": 2.4,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
  }
 }

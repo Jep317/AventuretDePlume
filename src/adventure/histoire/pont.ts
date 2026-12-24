@@ -574,7 +574,8 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: C,
     lieu: 'grottes.galerie',
     fois: 'une',
-    si: { fait: 'galerie.corde-guide', vaut: 'absente' },
+    // Avec Mamie : par le passage du terrier (mystere.ts), on peut arriver ici sans elle et sans la corde.
+    si: { tous: [{ fait: 'galerie.corde-guide', vaut: 'absente' }, { avec: 'mamie-berenice' }] },
     pas: [
       { t: 'temps', si: { avec: 'mamie-berenice' }, montre: 'il fait tout noir ; Mamie passe devant, déroule la corde et sonne sa clochette ; Plume, qui a peur, suit l’écho à petits pas' },
       // ACCROCHE (plus tard) : un compagnon qui éclaire la galerie, Plume déroule la corde elle-même.

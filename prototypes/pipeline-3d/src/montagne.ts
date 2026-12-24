@@ -16,7 +16,8 @@
 // boutons écrits. Les répliques, défis et récits viennent des fiches (PROPOSÉS, à relire par Jérémie).
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
 // nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot),
-// #annexe=etoiles|panneaux|panneaux-observatoire|pelotes (un jeu annexe tout de suite), #ravin, #piste (les passages de Caramel et de Roussette), #sans-annexes (aucun habitant ne propose de jeu).
+// #annexe=etoiles|panneaux|panneaux-observatoire|pelotes|machine|chanson (un jeu annexe tout de suite), #ravin, #piste (les passages de Caramel et de Roussette), #sans-annexes (aucun habitant ne propose de jeu).
+import { ECRITURE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
 import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
@@ -47,11 +48,12 @@ import { finDeJournee as recompenser } from './fin-journee'
 import { A_SUIVRE } from './fin-journee.textes'
 import { TABLEAU } from '../../../src/adventure/histoire/montagne'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { partieDeLaHaut, proposes, type Nuit } from './montagne-partie'
-import { ctx, H, type VoieNuit } from './nuit-partie'
+import { ctx, H, voieDeLaNuit } from './nuit-partie'
 import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHaut, lePassage, PASSAGES_FORET, passageAPresenter, registre, remarquerIci, souffle } from './montagne-annexes'
 import { respirer } from './proposer'
 import { Cadres, quand, type Scene } from './pilote'
@@ -80,10 +82,12 @@ const params = new URLSearchParams(location.hash.slice(1))
 const VITE = params.has('vite')
 const MAISON = params.get('maison') ?? 'index.html'
 const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
+/** L'adresse d'abord, puis le souvenir de la partie (src/souvenirs.ts). */
+const laNuit = (lieu: 'alpage' | 'observatoire') => ((params.get(lieu) ?? (ENCHAINE ? souvenirs.bilan(lieu) : null)) === 'abime' ? 'abime' : 'protege')
 const NUIT: Nuit = {
-  voie: (['A', 'B', 'passe', 'aucune'] as const).find((v) => v === params.get('voie')) ?? ('A' as VoieNuit),
-  alpage: params.get('alpage') === 'abime' ? 'abime' : 'protege',
-  observatoire: params.get('observatoire') === 'abime' ? 'abime' : 'protege',
+  voie: voieDeLaNuit(params.get('voie'), ENCHAINE ? souvenirs.voie() : null),
+  alpage: laNuit('alpage'),
+  observatoire: laNuit('observatoire'),
   pomme: params.get('pomme') !== '0',
 }
 for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
@@ -133,7 +137,7 @@ function reglage(lieu: string): Record<string, unknown> {
 /** Au tableau d'enquête, le soir : chaque papier de la page, l'indice du moteur, ce qui y est écrit (les fiches). La lettre
  *  violette du matin y est déjà ; Plume rapporte le reste. */
 const PAPIERS: { id: string; indice: string; ecriture: 'attachee' | 'imprimerie'; texte: () => string }[] = [
-  { id: 'lettre_violette_2', indice: 'indice.porte-fermee', ecriture: 'attachee', texte: () => texteDe('lettre-violette-2') },
+  { id: 'lettre_violette_2', indice: 'indice.porte-fermee', ecriture: ECRITURE_DE_BERENICE, texte: () => texteDe('lettre-violette-2') },
   { id: 'poeme', indice: 'indice.poeme-bleu', ecriture: 'imprimerie', texte: () => texteDe('poeme-bleu') },
   { id: 'mot', indice: 'indice.lettres-attachees', ecriture: 'attachee', texte: () => texteDe('mot-de-gisele') },
   // « ce qu'a dit Anatole : Bérénice ne voit plus les étoiles » : la carte garde ce qu'il a dit.
@@ -188,7 +192,7 @@ const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, (VITE ?
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 }, margot: { pitch: 1.35, rate: 1.15 },
   noisette: { pitch: 1.5, rate: 1.15 }, moka: { pitch: 1.4, rate: 1.15 },
-  gisele: { pitch: 0.95, rate: 0.95 }, chevrette: { pitch: 1.45, rate: 1.15 }, anatole: { pitch: 0.7, rate: 0.8 },
+  gisele: { pitch: 0.95, rate: 0.95 }, chevrette: { pitch: 1.45, rate: 1.15 }, anatole: { pitch: 0.7, rate: 0.8 }, pepin: { pitch: 1.6, rate: 0.9 },
 }
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), jeuEnCours: () => attente === 'vol' || attente === 'luge' || attente === 'balancoire' })
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
@@ -357,6 +361,8 @@ async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
     if (!w || w.pas.t === 'choix' || (w.pas.t === 'geste' && w.moment.id.startsWith('au-tableau.'))) return
+    // Le lendemain matin commence l'enquête (mystere.ts) : c'est le tableau suivant qui la joue.
+    if (w.moment.id === 'trois-pistes') return
     // La journée va finir (le retour part de lui-même) : c'est la dernière occasion de proposer le jeu du lieu.
     if (w.moment.id === 'retour-de-la-montagne' && (await proposerAnnexe())) continue
     const p = w.pas
@@ -382,7 +388,7 @@ async function apres(avant: { lieu: string; moment: string }): Promise<void> {
 
 // ─── Les jeux annexes de là-haut (src/montagne-annexes.ts) ─────────────────────────────────────────────
 const direAnnexe = Object.assign((qui: string, texte: string) => dire(qui, texte), { couper: () => voix.couper() })
-const ouEnEstOn = () => ({ lieu: etat.lieu, joue })
+const ouEnEstOn = () => ({ lieu: etat.lieu, joue, fait: (cle: string) => etat.faits[cle] === true })
 async function jouerAnnexe(jeu: string, lieu = etat.lieu): Promise<void> {
   noter(`jeu annexe : ${jeu}`)
   sacoche(false)
@@ -556,6 +562,7 @@ async function journee(): Promise<void> {
   for (;;) {
     garder(etat)
     if (etat.lieu === 'village.poste') return auSoir()
+    if (etat.lieu === 'montagne.sentier') { souvenirs.retenir(H, D.etat, etat); return signalerFin({ vers: 'sentier' }) }   // le jour de la fête : la montée a sa page (sentier-jeu.html)
     if (!PAGES[etat.lieu]) return finir()
     sacoche(false)
     if (etat.lieu === 'riviere.rive-est' && !etat.enCours && (await proposerAnnexe())) continue
@@ -624,7 +631,10 @@ async function finir(): Promise<void> {
   finDeJournee()
   await recompenser({ jour: 'la-haut', etat, dire: (q, t) => voix.dire(q, t), vite: VITE, muet: params.has('muet') })
   noter('Fin de la journée là-haut : ' + JSON.stringify({ chevrette: etat.faits.chevrette, lumiere: etat.faits['fete.lumiere'] }))
-  if (ENCHAINE) return signalerFin({ chevrette: String(etat.faits.chevrette), lumiere: String(etat.faits['fete.lumiere']) })
+  if (ENCHAINE) {
+    souvenirs.retenir(H, D.etat, etat)
+    return signalerFin({ chevrette: String(etat.faits.chevrette), lumiere: String(etat.faits['fete.lumiere']) })
+  }
   noir(A_SUIVRE, imageSuite)
   $('#fin').hidden = false
 }

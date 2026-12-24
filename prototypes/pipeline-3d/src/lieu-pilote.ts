@@ -57,6 +57,12 @@ export interface OptionsLieu {
   image(t: number, dt: number): void
   /** Les autres personnages du lieu (ils vivent, regardent qui parle). */
   autres?: Record<string, Personnage>
+  /** Ce que Plume regarde quand la page anime elle-même les autres (une foule : src/foule.ts) ; null : la caméra. */
+  regard?(): Vector3 | null
+  /** Une fois tous les corps posés (des mains à mettre sur un objet qui passe de l'un à l'autre). */
+  apres?(dt: number): void
+  /** La tête de qui parle, quand la page mène elle-même ses personnages (un cortège) : Plume le regarde. */
+  tete?(id: string): Vector3 | null
 }
 
 /** Les écrans d'un lieu piloté : lire de près (posés dans la page, pour tous les lieux pareils). */
@@ -87,6 +93,8 @@ export class LieuPilote {
   private retour: Vector3[] = []
   /** Plume est menée par autre chose que ses pas (elle plane, src/planer.ts) : appelé à chaque image à la place de sa marche. */
   mener: ((dt: number) => void) | null = null
+  /** … et l’enfant peut toucher pendant ce temps (elle porte une caisse et attend qu’il dise où la poser). */
+  menerEtToucher = false
   private attentes: { fin: number; tenir: () => void }[] = []
   private trajet: { s: Trajet; t: number; tenir: () => void } | null = null
   private touche: ((t: Touchable) => void) | null = null
@@ -119,6 +127,19 @@ export class LieuPilote {
     return this.o.cam.aller(v, duree / VITE, { brute: true })
   }
   poserVue(vue: string): void { const v = this.o.vues[vue]; if (v) this.o.cam.poser(v) }
+
+  private voile: HTMLElement | null = null
+  /** L'image se ferme au noir (`oui`) puis se rouvre : on passe dans un autre coin du même lieu (le terrier, l'atelier). */
+  async noir(oui: boolean): Promise<void> {
+    if (!this.voile) {
+      this.voile = document.createElement('div')
+      this.voile.style.cssText = 'position:fixed;inset:0;background:#0D0906;opacity:0;pointer-events:none;transition:opacity .45s;z-index:5'
+      document.body.append(this.voile)
+      void this.voile.offsetWidth
+    }
+    this.voile.style.opacity = oui ? '1' : '0'
+    await new Promise((f) => setTimeout(f, 480))
+  }
 
   // ─── Marcher ───
   sautiller(pts: Vector3[], pas = 0.4): Promise<void> {
@@ -220,9 +241,9 @@ export class LieuPilote {
     c.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
     c.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; versRayon(e); c.style.cursor = this.nav.survoler(this.pret ? rayon : null) ? 'pointer' : '' })
     c.addEventListener('pointerleave', () => { this.nav.survoler(null); c.style.cursor = '' })
-    this.nav.prendre = (t) => { if (this.pret && this.touche && !this.mener) this.touche(t) }      // touchée pendant qu'on parlait encore
+    this.nav.prendre = (t) => { if (this.pret && this.touche && (!this.mener || this.menerEtToucher)) this.touche(t) }      // touchée pendant qu'on parlait encore
     c.addEventListener('pointerup', (e) => {
-      if (this.mener || !appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
+      if ((this.mener && !this.menerEtToucher) || !appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
       versRayon(e)
       const t = this.pret && this.touche ? this.nav.toucher(rayon) ?? this.nav.aCote(rayon) : null
       if (t) this.touche!(t)
@@ -271,8 +292,10 @@ export class LieuPilote {
     else {
       plume.racine.rotation.y = this.lacet
       plume.racine.updateMatrixWorld(true)
+      const vu = this.o.regard?.() ?? null
       const parleur = this.parle && this.parle !== 'plume' ? this.o.autres?.[this.parle] : undefined
-      vivre(plume, this.vies.get(plume)!, { t: this.horloge, regard: parleur && parleur.racine.visible ? tete(parleur) : this.o.R.camera.position, ecoute: !!parleur, humeur: { content: 0.7 }, bouche: this.parle === 'plume' ? boucheEnCours() : 0, plus: this.trajet ? [{ nom: 'accroupir', u: this.trajet.s.a(this.trajet.t).accroupi }] : [] })
+      const ailleurs = this.parle && this.parle !== 'plume' ? this.o.tete?.(this.parle) : null
+      vivre(plume, this.vies.get(plume)!, { t: this.horloge, regard: ailleurs ?? (parleur && parleur.racine.visible ? tete(parleur) : vu ?? this.o.R.camera.position), ecoute: !!parleur || !!ailleurs || !!vu, humeur: { content: 0.7 }, bouche: this.parle === 'plume' ? boucheEnCours() : 0, plus: this.trajet ? [{ nom: 'accroupir', u: this.trajet.s.a(this.trajet.t).accroupi }] : [] })
       this.vies.get(plume)!.image(dt)
     }
     for (const [id, p] of Object.entries(this.o.autres ?? {})) {
@@ -282,6 +305,7 @@ export class LieuPilote {
       vivre(p, v, { t: this.horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: this.parle === id ? boucheEnCours() : 0 })
       v.image(dt)
     }
+    this.o.apres?.(dt)
     this.nav.image(this.horloge, this.o.R.camera)
   }
   /** Lance la boucle (arrêtée par le robot : `figer`, puis `avancer`). */

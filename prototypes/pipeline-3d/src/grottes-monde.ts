@@ -17,6 +17,7 @@ import { hexton } from './matieres'
 import { bosquet, rochers, semer as semerPartout, surMaillage, terrain, touffes } from './relief'
 import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, litRuisseau, dansLaGorge, pres, riviereX, teinte } from './grottes-relief'
 import { monterSalleCristaux, type SalleCristaux } from './salle-cristaux'
+import { passage, porteBois, type PorteBois } from './porte-bois'
 import { OUVERTURE, monterSallePeinte, type SallePeinte } from './salle-peinte'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
@@ -229,6 +230,9 @@ export interface MondeGalerie {
   derouler(k: number): void
   /** La tache violette sur la corde, près de la sortie (indice ; seulement quand la corde est posée jusque-là). */
   tache(oui: boolean): void
+  /** La vieille porte de bois : fermée tant que l'enfant n'est pas passé par le terrier ; `ouvrir(1)` l'ouvre (elle vient vers
+   *  la galerie) sur un bout de couloir de terre où luit la lampe de Mamie. */
+  porte: PorteBois
   /** Le brasero froid et la salle peinte derrière (le passage de Pistache). */
   salle: SallePeinte
   /** La salle des cristaux (le passage de Paillette) : à part, on y va par un fondu. */
@@ -262,7 +266,11 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   groupe.name = 'grottes.galerie'
   groupe.visible = false
   const ri = (u: number) => 1.05 + 0.85 * doucement(0.78, 1, u) - 0.12 * doucement(0.05, 0.25, u)
-  groupe.add(galerie(CHEMINS.entree, ri, { niche: true, trou: OUVERTURE }))
+  groupe.add(galerie(CHEMINS.entree, ri, {
+    niche: true, trou: OUVERTURE,
+    // derrière la porte de bois, la paroi est ouverte (l'encadrement cache les bords)
+    percer: (m) => m.x > 1 && Math.abs(m.z - NICHE.z) < 0.46 && m.y > 0.16 && m.y < 1.38,
+  }))
   groupe.add(galerie(CHEMINS.sortie, (u) => 1.0 - 0.1 * doucement(0.85, 1, u), { graine: 40 }))
   groupe.add(galerie(CHEMINS.salle, (u) => 1.0 + 0.3 * doucement(0.6, 1, u), { graine: 80, teinte: '#5E5A55' }))
 
@@ -376,9 +384,10 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   {
     const { p, droite } = le_long(CHEMINS.entree, aZ(CHEMINS.entree, NICHE.z))
     const porte = M('porte').racine
-    porte.position.copy(p).addScaledVector(droite, 1.62).setY(p.y + 0.02)
+    porte.position.copy(p).addScaledVector(droite, 1.44).setY(p.y + 0.02)
     porte.rotation.y = Math.atan2(-droite.x, -droite.z)
   }
+  const porte = porteBois(M('porte'), M('porte.battant'), passage('terre'))
 
   const salle = monterSallePeinte(groupe), cristaux = monterSalleCristaux(groupe)
   const penombre = new Penombre(R, { fond: '#040306', soleil: 0.0, reste: 0.16, brume: [3, 12] })
@@ -388,6 +397,7 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   return {
     groupe,
     lumiere,
+    porte,
     salle,
     cristaux,
     entrer(oui) {
@@ -404,6 +414,7 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
     tache(oui) { tacheMesh.visible = oui },
     image(t, dt = 1 / 60) {
       lumiere.suivre(t, dt)
+      porte.image(dt)
       salle.image(t, dt)
       cristaux.image(t, dt)
       for (const g of gouttes) {

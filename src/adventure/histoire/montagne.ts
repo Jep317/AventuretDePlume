@@ -1,4 +1,5 @@
 import type { Condition, Defi, Effet, Element, FaitDef, Issue, Lieu, Moment, Objet, Personnage, VueDef } from '../noyau/types'
+import { ECRITURE_DE_BERENICE } from './gardiens'
 
 /**
  * Le chapitre « Là-haut » (lot MM, 22/12) : le lendemain de la tempête, une journée dans la montagne (forêt des
@@ -57,19 +58,21 @@ export const PERSONNAGES_MONTAGNE: Personnage[] = [
   { id: 'chevrette', nom: 'Chevrette', espece: 'chèvre', ou: partout('montagne.alpage'), veut: 'grimper tout en haut', parle: 'rit, n’en fait qu’à sa tête' },
   // Il dort le jour : on ne lui parle que le soir (les moments le disent).
   { id: 'anatole', nom: 'Professeur Anatole', espece: 'marmotte', ou: partout('montagne.observatoire'), veut: 'regarder les étoiles ; une nouvelle lumière pour la Lanterne', parle: 'lent, savant, bâille' },
-  // Seulement entrevu dans ce chapitre (Q5) : il est le cœur du mystère suivant.
-  { id: 'pepin', nom: 'Pépin', espece: 'hérisson', veut: 'jouer de la flûte sans qu’on le voie', parle: 'timide, ne parle pas encore' },
+  // Seulement entrevu dans ce chapitre (Q5) : il est le deuxième auteur du mystère suivant.
+  { id: 'pepin', nom: 'Pépin', espece: 'hérisson', veut: 'jouer de la flûte sans qu’on le voie', parle: 'timide, toute petite voix' },
 ]
 
 // ─── Le tableau d'enquête : quel indice répond à quelle question (données simples) ───
 export const QUESTIONS = { qui: 'Qui ?', comment: 'Comment ?', pourquoi: 'Pourquoi ?' } as const
 type Question = keyof typeof QUESTIONS
+/** Un indice qu'on épingle : sa question, et ce que Plume y pose. */
+export interface Indice { question: Question; nom: string; tranche?: number }
 /**
  * Indice (une connaissance) → la case du tableau où il va, et ce que Plume y épingle. Les indices d'avant (la 1re lettre
  * violette, les grottes) s'y posent aussi, dès qu'on les a. Chacun va dans UNE case (proposé) ; si Jérémie veut qu'un
  * indice aille dans deux cases, il suffit d'en faire une liste.
  */
-export const TABLEAU: Record<string, { question: Question; nom: string; tranche?: number }> = {
+export const TABLEAU: Record<string, Indice> = {
   'indice.encre-violette': { question: 'qui', nom: 'la première lettre violette' },
   'indice.grosses-lettres': { question: 'qui', nom: 'les grosses lettres de la première lettre' },
   'indice.odeur-de-mure': { question: 'qui', nom: 'l’odeur de mûre des grottes', tranche: 3 },
@@ -103,20 +106,20 @@ export const OBJETS_MONTAGNE: Objet[] = [
 export const CONNAISSANCES_MONTAGNE = ['indice.porte-fermee', 'indice.poeme-bleu', 'indice.laine-violette', 'indice.lettres-attachees', 'indice.berenice-etoiles', 'lanterne.vue-de-pres']
 
 // ─── Les faits et les vues ───
-const nomme = (id: string, libelle: string): FaitDef => ({ id, valeurs: 'oui-non', depart: false, definitif: [true], libelle })
-const pose = (indice: string) => `enquete.pose.${indice.slice(7)}`
+export const nomme = (id: string, libelle: string): FaitDef => ({ id, valeurs: 'oui-non', depart: false, definitif: [true], libelle })
+export const pose = (indice: string) => `enquete.pose.${indice.slice(7)}`
 export const FAITS_MONTAGNE: FaitDef[] = [
   { id: 'enquete.ouverte', valeurs: 'oui-non', depart: false, definitif: [true] },
-  ...Object.keys(TABLEAU).map((i): FaitDef => ({ id: pose(i), valeurs: 'oui-non', depart: false, definitif: [true] })),
+  ...Object.keys(TABLEAU).map((i): FaitDef => ({ id: pose(i), valeurs: 'oui-non', depart: false, definitif: [true], pourLaFete: true })),
   // Chevrette : à l'abri, elle joue et donne sa clochette ; échappée, elle remonte au sommet (retrouvée à la fête).
-  { id: 'chevrette', valeurs: ['aucune', 'clochette', 'au-sommet'], depart: 'aucune', definitif: ['clochette', 'au-sommet'] },
+  { id: 'chevrette', valeurs: ['aucune', 'clochette', 'au-sommet'], depart: 'aucune', definitif: ['clochette', 'au-sommet'], pourLaFete: true },
   // La case « lumière » du carnet de la fête : une piste selon les miroirs de l'observatoire.
   // Par la crête, entre l'alpage et l'observatoire : à pied, ou en planant (le dernier choix de l'enfant).
   { id: 'crete.facon', valeurs: ['sentier', 'vent'], depart: 'sentier' },
   // De la forêt à l'alpage : par la balançoire des écureuils ou par le sentier (24/12) ; la première fois, ils y sont.
   { id: 'montee.facon', valeurs: ['sentier', 'ecureuils', 'sac'], depart: 'sentier' },
   { id: 'balancoire.connue', valeurs: 'oui-non', depart: false, definitif: [true] },
-  { id: 'fete.lumiere', valeurs: ['aucune', 'rose', 'guirlande'], depart: 'aucune', definitif: ['rose', 'guirlande'] },
+  { id: 'fete.lumiere', valeurs: ['aucune', 'rose', 'guirlande'], depart: 'aucune', definitif: ['rose', 'guirlande'], pourLaFete: true },
   nomme('fete.invite.gisele', 'Gisèle viendra à la fête'),
   nomme('gisele.promet-le-lait', 'Gisèle a promis son lait pour le gâteau'),
   nomme('rosalie.a-le-mot-de-gisele', 'Rosalie sait que le lait arrive'),
@@ -136,7 +139,8 @@ export const ELEMENTS_MONTAGNE: Element[] = [
     ecriture: 'imprimerie',
     cases: (Object.keys(QUESTIONS) as Question[]).map((q) => ({ id: q, etiquette: QUESTIONS[q] })),
   },
-  { id: 'vieux-meuble', lieu: 'village.poste', etats: [{ id: 'vieux-meuble' }] },
+  // Poussé au chapitre suivant (mystere.ts) : la planche coupée est dessous.
+  { id: 'vieux-meuble', lieu: 'village.poste', etats: [{ id: 'pousse', si: { fait: 'meuble.pousse' } }, { id: 'vieux-meuble' }], gestes: 'pousser, en trois fois' },
   // La poste est un lieu du prologue : ses états ne citent que des faits (les moments de ce chapitre n'y sont pas encore).
   { id: 'lettre-par-terre', lieu: 'village.poste', etats: [{ id: 'ramassee', si: { sait: 'indice.porte-fermee' } }, { id: 'par-terre', si: ouvert }, { id: 'absente' }], gestes: 'toucher pour la ramasser et la lire' },
   // La forêt des Murmures.
@@ -163,7 +167,7 @@ const livre = (lettre: string, habitant: string): Effet[] => [{ retirer: lettre 
 const auSoir: Condition = { moment: ['soir'] }
 
 /** Poser un indice au tableau : la bonne case l'épingle ; une autre case, Barnabé pose sa question (aide). */
-const auTableau = ([indice, { question, nom, tranche }]: [string, (typeof TABLEAU)[string]]): Moment => ({
+export const auTableau = ([indice, { question, nom, tranche }]: [string, Indice]): Moment => ({
   id: `au-tableau.${indice.slice(7)}`,
   // Les indices des grottes (solution D) sont de la tranche 3.
   tranche: tranche ?? A,
@@ -338,7 +342,8 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     lieu: 'foret.murmures',
     fois: 'repetable',
     ancre: 'tronc-creux',
-    si: { joue: 'dans-les-murmures' },
+    // Une fois Pépin rencontré (mystere.ts), il ne file plus.
+    si: { tous: [{ joue: 'dans-les-murmures' }, { non: { fait: 'pepin.rencontre' } }] },
     pas: [{ t: 'geste', geste: 'toucher', sur: 'tronc-creux', issues: [{ id: 'file', montre: 'une boule à piquants roule hors du tronc et file sous les fougères' }] }],
   },
 
@@ -658,7 +663,8 @@ export const MOMENTS_MONTAGNE: Moment[] = [
       { t: 'dit', qui: 'plume', texte: 'Chut ! Tu entends ? Ça vient de dessous !', emotion: { nom: 'surprise', force: 2, nuance: 'à voix basse' }, cle: 'AC2' },
       { t: 'dit', qui: 'barnabe', texte: 'Sous le plancher ? Il n’y a rien, sous le plancher.', emotion: { nom: 'surprise', force: 1, nuance: 'bougon' }, cle: 'AC3' },
       { t: 'dit', qui: 'plume', texte: 'Demain, toi et moi, on mène l’enquête !', emotion: { nom: 'determination', force: 3 }, cle: 'AC4' },
-      { t: 'effets', effets: [{ si: auSoir, alors: [{ dormir: true }] }] },
+      // « Demain… » : la nuit passe toujours ; l'enquête (mystere.ts) commence au matin.
+      { t: 'effets', effets: [{ dormir: true }] },
     ],
   },
 
@@ -684,7 +690,7 @@ export const DEFIS_MONTAGNE: Defi[] = [
     but: 'lecture d’accroche, sans piège : Plume la lit avec l’enfant ; elle dit où monter',
     attendu: { type: 'accompagne' },
     // La même écriture que la première lettre violette.
-    consigne: 'attachee',
+    consigne: ECRITURE_DE_BERENICE,
     reponse: 'aucune',
     constantes: ['Merci', 'Lanterne'],
     versions: {

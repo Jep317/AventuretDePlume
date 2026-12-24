@@ -61,6 +61,10 @@ const HISTOIRE: Groupe[] = [
     D('luge', 'Regarder au télescope, puis descendre en évitant les bosses.', 'retour'),
     D('indices', 'Ranger tous les indices : qui, comment, pourquoi.', 'enquete'),
   ] },
+  { titre: 'La fête de la Grande Lanterne', l: [
+    E('tableau=preparatifs&voie=A', 'Préparer la fête', 'Écrire les cartons d’invitation, charger les caisses et choisir une lumière.', 'fete-poste'),
+    E('tableau=sentier-jeu', 'La montée au sommet', 'Lire la lettre de Mamie Bérénice et trouver le bon panneau, à trois carrefours.', 'montee'),
+  ] },
 ]
 const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('mot-doux', 'Le mot doux', 'Choisir un mot gentil et à qui le donner.', 'j-mila'),
@@ -74,6 +78,11 @@ const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('reves', 'Le rêve de Lucien', 'Écrire un mot qui devient un rêve.', 'j-jardin'),
   J('facades', 'Les couleurs de Lili', 'Lire les consignes et repeindre les façades.', 'j-couleurs'),
   J('souhaits', 'La boîte à souhaits', 'Lire les souhaits et choisir ce que le village construit.', 'j-couleurs', 'tournee', '&apres-tempete'),
+  J('marelle', 'La marelle de Lulu', 'Sauter sur les mots dans l’ordre de la phrase.', 'j-enfants'),
+  J('blagues', 'Barnabé doit rire', 'Lire trois fins et choisir celle qui fait rire.', 'j-enfants'),
+  J('lino-lit', 'Lino lit', 'Suivre la phrase et toucher le mot que Lino a mal lu.', 'j-lino', 'pont'),
+  J('gazette', 'La gazette de Margot', 'Regarder l’image et choisir le titre du journal.', 'j-gazette'),
+  J('album-capitaine', 'L’album du Capitaine', 'Lire trois légendes et coller la bonne sous la photo.', 'j-album'),
   J('pelotes', 'Les pelotes de Gisèle', 'Lire la commande et remplir le panier.', 'j-poste', 'montagne'),
   J('chef-de-halte', 'Le chef de halte', 'Lire les billets, trouver les wagons, et régler l’heure du départ.', 'j-halte', 'rive-est'),
   J('vide-grenier', 'Le vide-grenier d’Augustin', 'Écrire les étiquettes et rendre la monnaie.', 'j-grenier', 'pont'),
@@ -81,6 +90,8 @@ const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('panneaux', 'Les pancartes de Chevrette, à l’alpage', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('panneaux-observatoire', 'Les pancartes de Chevrette, à l’observatoire', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('etoiles', 'Les étoiles d’Anatole', 'Relier les lettres du ciel pour écrire un mot.', 'j-lahaut', 'montagne'),
+  J('machine', 'La machine à inventions', 'Écrire une phrase avec trois rouleaux, puis lire les commandes du village.', 'j-lahaut', 'montagne'),
+  J('chanson', 'La chanson de Pépin (s’ouvrira après le mystère)', 'Choisir les mots qui riment pour finir la chanson.', 'j-lahaut', 'montagne'),
 ] }
 const PASSAGES: Groupe = { titre: 'Les passages secrets', si: 'chacun se joue avec sa mascotte', l: [
   P('pistache', 'tableau=grottes-jeu&seulement&brasero', 'le brasero', 'Allumer le brasero et lire la salle peinte.'),

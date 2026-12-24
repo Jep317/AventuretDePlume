@@ -142,7 +142,7 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
       if (c.min === undefined && c.max === undefined) checkValue(ou, c.fait, def, c)
       // Une valeur attendue doit pouvoir arriver : écrite par un effet, ou valeur de départ.
       for (const v of c.parmi ?? [c.vaut === undefined ? true : c.vaut]) {
-        if (def.valeurs === 'nombre' || c.min !== undefined || c.max !== undefined) continue
+        if (def.valeurs === 'nombre' || def.provisoire || c.min !== undefined || c.max !== undefined) continue
         if (v !== def.depart && !written.get(c.fait)?.has(v)) err(ou, `${c.fait} ne prend jamais la valeur ${String(v)}`)
       }
       return
