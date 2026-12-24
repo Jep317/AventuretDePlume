@@ -6276,5 +6276,19 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "56317c4b": {
+  "qui": "roussette",
+  "texte": "Si tu ne te souviens plus du plan, touche ici : on peut le relire !",
+  "fichier": "56317c4b.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan, touche ici, on peut le relire.",
+  "duree": 4.44,
+  "exag": 0.9,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

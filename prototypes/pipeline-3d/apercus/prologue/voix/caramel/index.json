@@ -6326,5 +6326,19 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "11a9a564": {
+  "qui": "caramel",
+  "texte": "Si tu ne te souviens plus du plan, touche ici : on peut le relire !",
+  "fichier": "11a9a564.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan, touche ici, on peut le relire.",
+  "duree": 4.34,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }
