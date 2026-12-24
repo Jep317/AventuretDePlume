@@ -34,7 +34,7 @@ import type { Rendu } from './rendu'
 import type { FeteAuSommet } from './sommet-fete'
 import type { MondeSommet } from './sommet-monde'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
-import { C_EST_L_HEURE, NOMS_DES_CADRES, NOMS_DES_LUMIERES, PAS_ENCORE } from './fete-sommet.textes'
+import { C_EST_L_HEURE, FAIRE_LA_PHOTO, NOMS_DES_CADRES, NOMS_DES_LUMIERES, PAS_ENCORE } from './fete-sommet.textes'
 
 export interface Convive extends Membre { qui: string; lacet: number }
 type Scene = () => Promise<void> | void
@@ -391,14 +391,19 @@ export async function monterLaSoiree(p: PageDuSommet) {
     for (;;) {
       p.garder()
       p.attente('fete')
-      const t = L.toucher(amis().map(idDe), false)
+      // Le bouton écrit mène à la photo (choix de Jérémie, 24/12) : Margot, toute petite dans la foule, se touche aussi.
+      const bouton = montrerBoutons([{ id: 'photo', texte: FAIRE_LA_PHOTO, vers: ['ami.margot'] }])
+      const t = Promise.race([L.toucher(amis().map(idDe), false), bouton.then((b) => (b ? 'photo' : new Promise<string>(() => {})))])
       p.relancerIci(t, [() => p.redire(), () => p.redire()])
-      let qui = (await t).slice(4)
+      const touche = await t
+      p.attente('occupe')
+      if (touche === 'photo') { L.cesser(); return }
+      cacherBoutons()
+      let qui = touche.slice(4)
       // Serrés l'un contre l'autre : le doigt, tout près d'un ami qui a quelque chose à dire, est pour lui.
       const proche = amis().filter((m) => m.qui === 'margot' || aDire(m.qui)).map((m) => { const [x, y] = ecran(m.b.versMonde(new Vector3(0, m.b.fiche.taille * 0.55, 0))); return { m, d: Math.hypot(x - doigt[0], y - doigt[1]) } }).sort((a, b) => a.d - b.d)[0]
       if (qui !== 'margot' && !aDire(qui) && proche && proche.d < 42) qui = proche.m.qui
       const m = p.de(qui) ?? p.barnabe
-      p.attente('occupe')
       if (qui === 'margot') return
       await ecouter(m)
     }
