@@ -78,6 +78,8 @@ const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('marelle', 'La marelle de Lulu', 'Sauter sur les mots dans l’ordre de la phrase.', 'j-enfants'),
   J('blagues', 'Barnabé doit rire', 'Lire trois fins et choisir celle qui fait rire.', 'j-enfants'),
   J('lino-lit', 'Lino lit', 'Suivre la phrase et toucher le mot que Lino a mal lu.', 'j-lino', 'pont'),
+  J('gazette', 'La gazette de Margot', 'Regarder l’image et choisir le titre du journal.', 'j-gazette'),
+  J('album-capitaine', 'L’album du Capitaine', 'Lire trois légendes et coller la bonne sous la photo.', 'j-album'),
   J('pelotes', 'Les pelotes de Gisèle', 'Lire la commande et remplir le panier.', 'j-poste', 'montagne'),
   J('panneaux', 'Les pancartes de Chevrette, à l’alpage', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('panneaux-observatoire', 'Les pancartes de Chevrette, à l’observatoire', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
