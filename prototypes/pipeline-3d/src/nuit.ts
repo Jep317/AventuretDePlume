@@ -31,7 +31,7 @@ import { PAROLES_NOEUD, TEMPETE, lieuDeLaNouvelle } from '../../../src/adventure
 import { viewValue } from '../../../src/adventure/noyau/etat'
 import { planNuit, portrait, type AideDuPlan } from './plan-nuit'
 import TEXTES from '../scene/qg.textes.json'
-import { avecLeBateau, auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
+import { avecLeBateau, auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, voieDeLaNuit, VOIES, type VoieNuit } from './nuit-partie'
 import type { Scene } from './pilote'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Voix } from './voix'
@@ -47,6 +47,7 @@ import sansPosteMatin from './attente/mascottes/poste-matin.webp'
 import plumePosteNuit from './attente/poste-nuit.webp'
 import sansPosteNuit from './attente/mascottes/poste-nuit.webp'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import { finDeJournee } from './fin-journee'
 import { choisirImage, lireGazette } from './gazette'
 import type { Point } from './reprise'
@@ -62,7 +63,8 @@ const imagePosteNuit = selonLeHeros(plumePosteNuit, sansPosteNuit)
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
-const VOIE: VoieNuit = (['A', 'B', 'passe', 'aucune'] as const).find((v) => v === params.get('voie')) ?? 'A'
+/** L'adresse d'abord, puis le souvenir de la partie (src/souvenirs.ts). */
+const VOIE: VoieNuit = voieDeLaNuit(params.get('voie'), ENCHAINE ? souvenirs.voie() : null)
 const VITE = params.has('vite')
 const MATIN = params.has('matin')
 const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
@@ -74,11 +76,11 @@ const ix = indexOf(H)
 const MOT_ENVOYE = params.get('mot') === 'margot' ? 'margot' : 'ondine'
 let etat: Etat = MATIN ? auDernierGeste(VOIE, MOT_ENVOYE) : partieDeNuit(VOIE, MOT_ENVOYE)
 /** `#conduit=ondine|perle` : Plume est passée par le bateau, et c'est elle qui a conduit (la page qui enchaîne le dit). */
-const CONDUIT = (['ondine', 'perle'] as const).find((q) => q === params.get('conduit'))
+const CONDUIT = (['ondine', 'perle'] as const).find((q) => q === params.get('conduit')) ?? (ENCHAINE ? souvenirs.conductrice() : null)
 if (CONDUIT) etat = avecLeBateau(etat, CONDUIT)
 // Bérénice vient s'abriter : la connaît-on déjà (les grottes) ? Dans le lien depuis le début, la page qui enchaîne le dit
-// (#berenice=1 ; sans rien : jamais vue) ; essayée seule, la page suit la partie qu'elle fabrique (ou #berenice=0|1).
-const DEJA_VUE = params.has('berenice') ? params.get('berenice') === '1' : ENCHAINE ? false : null
+// (#berenice=1 ; sans rien : le souvenir de la partie) ; essayée seule, la page suit la partie qu'elle fabrique (ou #berenice=0|1).
+const DEJA_VUE = params.has('berenice') ? params.get('berenice') === '1' : ENCHAINE ? souvenirs.mamieAGuide() : null
 if (DEJA_VUE !== null) {
   // (les événements sont rangés dans le journal de la partie)
   const journalSans = etat.journal.map((e) => ({ ...e, evenements: e.evenements.filter((v) => v.id !== 'mamie.venue') }))
@@ -86,6 +88,8 @@ if (DEJA_VUE !== null) {
   if (DEJA_VUE && d >= 0) journalSans[d] = { ...journalSans[d], evenements: [...journalSans[d].evenements, { id: 'mamie.venue' }] }
   etat = { ...etat, journal: journalSans }
 }
+/** La partie telle que la page la fabrique : ce qui change ensuite, c'est l'enfant (src/souvenirs.ts). */
+const DEPART = etat
 const journal: string[] = []
 const noter = (s: string) => { journal.push(s); $('#journal').textContent = journal.slice(-14).join('\n') }
 noter(`Voie du pont : ${VOIE} (${VOIES[VOIE]})`)
@@ -537,7 +541,10 @@ async function matin(): Promise<void> {
   noter('Fin de la nuit : ' + TEMPETE.POSTES.map((p) => `${p} ${bilan(p)}`).join(', '))
   // Dans le lien depuis le début (jouer.html) : la page qui enchaîne décide de la suite (le matin à la rivière si
   // Augustin et Firmin ont veillé ensemble).
-  if (ENCHAINE) return signalerFin({ ensemble: etat.faits['tempete.voisins-ensemble'] ? '1' : '', alpage: bilan('alpage'), observatoire: bilan('observatoire'), pomme: etat.sacoche.includes('pomme') ? '1' : '0' })
+  if (ENCHAINE) {
+    souvenirs.retenir(H, DEPART, etat)
+    return signalerFin({ ensemble: etat.faits['tempete.voisins-ensemble'] ? '1' : '', alpage: bilan('alpage'), observatoire: bilan('observatoire'), pomme: etat.sacoche.includes('pomme') ? '1' : '0' })
+  }
   noir('À suivre !', null)
   $('#fin').hidden = false
 }
@@ -669,6 +676,7 @@ declare global { interface Window { nuit: unknown } }
 window.nuit = {
   etat: () => ({
     attente, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, page: pageCourante, carte: !$('#carte').hidden,
+    voie: VOIE, conductrice: etat.faits['bateau.conductrice'] ?? null,
     veilles: etat.faits['tempete.veilles'], passee: passee(), lieux: lieuxDesAides(), plan: plan.ouvert, tenu: plan.tenu, prevenu: etat.faits['tempete.prevenu'],
     ecrit: ecrit.hidden ? null : { texte: $('#ecrit-nuit .en-papier').textContent, boutons: Array.from(ecrit.querySelectorAll<HTMLElement>('.en-boutons button'), (b) => b.dataset.id) }, gazette: !!etat.joues['gazette-2'],
     panneau: document.querySelector('.annexe')?.className ?? null,

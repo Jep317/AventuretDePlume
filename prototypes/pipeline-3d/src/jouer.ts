@@ -32,6 +32,7 @@ import { ambianceVoulue, garderAmbiance } from './ambiance'
 import { lireDAvance, suspendre } from './avance'
 import { pourHeros } from './heros-textes'
 import { Voix } from './voix'
+import { souvenirs } from './souvenirs'
 import { CLE_COURRIER, ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
 
 // Les images d'attente : avec Plume, ou sans si une mascotte joue.
@@ -320,8 +321,8 @@ function partir(): void {
     patienter($('#carte'), true)
   } else montrer()
   garderPartie()
-  // Une partie qui commence : ses journées se récompensent, son carnet de la fête est vide.
-  if (rang === 0 && !point && !demande && !courrier && !village) oublierLesJournees()
+  // Une partie qui commence : ses journées se récompensent, son carnet de la fête est vide, ses choix sont oubliés.
+  if (rang === 0 && !point && !courrier && !village) { if (!demande) oublierLesJournees(); souvenirs.effacer() }
   cadre.contentWindow?.postMessage({ go: true, point }, '*')
   cadre.focus()
   for (const l of Object.values(LIEUX)) new Image().src = l.image
@@ -388,6 +389,7 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
   berenice = g.transmis.berenice === '1'
   conductrice = estConductrice(g.transmis.conduit)
   pontQuitte = relirePont(g.transmis.pontQuitte)
+  souvenirs.completer(g.transmis)
   const i = TABLEAUX.findIndex((t) => t.page === g.tableau.page)
   if (i < 0) liste = [...TABLEAUX, g.tableau]
   const r = i < 0 ? liste.length - 1 : i

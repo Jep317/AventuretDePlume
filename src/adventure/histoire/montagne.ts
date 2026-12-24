@@ -107,16 +107,16 @@ const nomme = (id: string, libelle: string): FaitDef => ({ id, valeurs: 'oui-non
 const pose = (indice: string) => `enquete.pose.${indice.slice(7)}`
 export const FAITS_MONTAGNE: FaitDef[] = [
   { id: 'enquete.ouverte', valeurs: 'oui-non', depart: false, definitif: [true] },
-  ...Object.keys(TABLEAU).map((i): FaitDef => ({ id: pose(i), valeurs: 'oui-non', depart: false, definitif: [true] })),
+  ...Object.keys(TABLEAU).map((i): FaitDef => ({ id: pose(i), valeurs: 'oui-non', depart: false, definitif: [true], pourLaFete: true })),
   // Chevrette : à l'abri, elle joue et donne sa clochette ; échappée, elle remonte au sommet (retrouvée à la fête).
-  { id: 'chevrette', valeurs: ['aucune', 'clochette', 'au-sommet'], depart: 'aucune', definitif: ['clochette', 'au-sommet'] },
+  { id: 'chevrette', valeurs: ['aucune', 'clochette', 'au-sommet'], depart: 'aucune', definitif: ['clochette', 'au-sommet'], pourLaFete: true },
   // La case « lumière » du carnet de la fête : une piste selon les miroirs de l'observatoire.
   // Par la crête, entre l'alpage et l'observatoire : à pied, ou en planant (le dernier choix de l'enfant).
   { id: 'crete.facon', valeurs: ['sentier', 'vent'], depart: 'sentier' },
   // De la forêt à l'alpage : par la balançoire des écureuils ou par le sentier (24/12) ; la première fois, ils y sont.
   { id: 'montee.facon', valeurs: ['sentier', 'ecureuils', 'sac'], depart: 'sentier' },
   { id: 'balancoire.connue', valeurs: 'oui-non', depart: false, definitif: [true] },
-  { id: 'fete.lumiere', valeurs: ['aucune', 'rose', 'guirlande'], depart: 'aucune', definitif: ['rose', 'guirlande'] },
+  { id: 'fete.lumiere', valeurs: ['aucune', 'rose', 'guirlande'], depart: 'aucune', definitif: ['rose', 'guirlande'], pourLaFete: true },
   nomme('fete.invite.gisele', 'Gisèle viendra à la fête'),
   nomme('gisele.promet-le-lait', 'Gisèle a promis son lait pour le gâteau'),
   nomme('rosalie.a-le-mot-de-gisele', 'Rosalie sait que le lait arrive'),

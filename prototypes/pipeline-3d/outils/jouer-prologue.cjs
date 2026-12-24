@@ -288,6 +288,9 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   await p.waitForFunction(() => { const e = window.prologue.etat(); return e.page.startsWith('rive-est.html') && e.pret }, null, { timeout: 300000 })
   const suite = await p.evaluate(() => window.prologue.etat())
   verif(suite.page === 'rive-est.html#arrivee=pont', `après le pont : ${suite.page}`)
+  // Le souvenir de la partie (src/souvenirs.ts) : ce que l'arrivée, la tournée et le pont ont laissé.
+  const souvenir = await p.evaluate(() => JSON.parse(Object.entries(localStorage).find(([k]) => k.startsWith('plume.aventure.souvenirs'))?.[1] ?? 'null'))
+  verif(souvenir?.faits['riviere.voie'] === 'augustin' && souvenir.traversees.join() === 'pont' && souvenir.indices.includes('indice.encre-violette') && souvenir.faits['rosalie.a-retrouve-sa-recette'], 'le souvenir de la partie : ' + JSON.stringify(souvenir))
   await p.click('#aller', { force: true })
   await p.waitForTimeout(8000)
   sansFautes()

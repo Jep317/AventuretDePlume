@@ -42,6 +42,7 @@ import { apresLaTempete, reconcilier } from './apres-tempete'
 import { separerArbres } from './arbres'
 import { ajouter, animer, lire as lireDecor, placer, type Pose } from './decor'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import { plaque } from './etiquette'
 import { monterHutte } from './hutte-monde'
@@ -144,6 +145,8 @@ if (APRES_TEMPETE) etat = apresLaTempete(AVENTURE, ctx, etat, params.get('apres-
 // `#chantier` ou `#chantier=2` : d'accord, mais rien (ou seulement tant de morceaux) n'est encore construit.
 const ESSAI_FIRMIN = params.has('firmin') || params.has('rocher') || params.has('chantier')
 if (ESSAI_FIRMIN) etat = reconcilier(H, ctx, apresLaTempete(AVENTURE, ctx, etat, true, PONT_TROIS_VOIES.MORCEAUX), params.has('chantier') ? Number(params.get('chantier')) || 0 : undefined)
+/** La partie telle que la page la fabrique : ce qui change ensuite, c'est l'enfant (src/souvenirs.ts). */
+const DEPART = etat
 const journal: string[] = []
 function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
 const NOMS_PERSOS: Record<string, string> = { plume: 'Plume', leo: 'Léo', lola: 'Lola', lili: 'Lili', lino: 'Lino', lulu: 'Lulu', brindille: 'Brindille', copeau: 'Copeau' }
@@ -1484,7 +1487,7 @@ async function nuitDeTempete(): Promise<void> {
   noter(`(soir) tempête annoncée ; Plume rentre à la poste (${etat.lieu})`)
   await fondu(1)
   await intertitre('Le soir, le vent se lève : une tempête arrive !')
-  if (ENCHAINE) return signalerFin()
+  if (ENCHAINE) { souvenirs.retenir(H, DEPART, etat); return signalerFin() }
   $('#fin p').textContent = 'Une tempête arrive ! Plume rentre à la poste.'
   $('#fin').hidden = false
   await new Promise<void>(() => {})
@@ -2659,7 +2662,7 @@ const pageRocher: PageRocher = {
 async function partirVers(vers: 'grottes' | 'bateau', texte: string): Promise<void> {
   noter(`(fin) ${texte}`)
   await fondu(1)
-  if (ENCHAINE) return signalerFin({ vers, ...pourLaSuite() })
+  if (ENCHAINE) { souvenirs.retenir(H, DEPART, etat); return signalerFin({ vers, ...pourLaSuite() }) }
   $('#fin p').textContent = texte
   $('#fin').hidden = false
 }
@@ -2957,7 +2960,7 @@ async function finir(enTrain = false): Promise<void> {
   const fini = enTrain ? 'Le petit train a passé la rivière !' : etat.faits.radeau === 'au-ponton' && etat.faits['pont.etat'] !== 'repare' && !etat.faits.passerelle ? 'Le radeau des écureuils a traversé !'
     : etat.faits['voisins.reconcilies'] ? 'Augustin et Firmin sont réconciliés !'
     : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'Le barrage des castors tient bon !'
-  if (ENCHAINE) { await fondu(1); return signalerFin({ vers: 'rive-est', arrivee, ...pourLaSuite(), ...(enTrain ? { train: '1' } : {}) }) }
+  if (ENCHAINE) { await fondu(1); souvenirs.retenir(H, DEPART, etat, arrivee); return signalerFin({ vers: 'rive-est', arrivee, ...pourLaSuite(), ...(enTrain ? { train: '1' } : {}) }) }
   $('#fin p').textContent = fini
   $('#fin').hidden = false
 }
