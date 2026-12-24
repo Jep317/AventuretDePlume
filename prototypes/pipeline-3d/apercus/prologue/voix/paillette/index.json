@@ -6744,5 +6744,166 @@
    "nom": "curiosite",
    "force": 2
   }
+ },
+ "ed314e7c": {
+  "qui": "paillette",
+  "texte": "Écoute bien l’écho, puis touche le vrai mot.",
+  "fichier": "ed314e7c.mp3",
+  "sim": 0.94,
+  "entendu": "Écoute bien l'écho, puis touche-le vraiment.",
+  "duree": 3.08,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "56d150ad": {
+  "qui": "paillette",
+  "texte": "Ohé, l’écho ! Je m’appelle Paillette !",
+  "fichier": "56d150ad.mp3",
+  "sim": 1.0,
+  "entendu": "Ohé, l'écho, je m'appelle Roussette.",
+  "duree": 2.42,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "461a5270": {
+  "qui": "paillette",
+  "texte": "Je demande à l’écho de répéter. Écoute !",
+  "fichier": "461a5270.mp3",
+  "sim": 1.0,
+  "entendu": "Je demande à l'écho de répéter.  Écoute !",
+  "duree": 2.92,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e75a4682": {
+  "qui": "paillette",
+  "texte": "L’écho connaît mon nom, maintenant !",
+  "fichier": "e75a4682.mp3",
+  "sim": 0.98,
+  "entendu": "L'école connaît mon nom maintenant.",
+  "duree": 2.04,
+  "exag": 0.63,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "5ee152c2": {
+  "qui": "echo",
+  "texte": "Paillette… Paillette… Paillette…",
+  "fichier": "5ee152c2.mp3",
+  "sim": 1.0,
+  "entendu": "Paillette, paillette, paillette.",
+  "duree": 2.87,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "88d90ac5": {
+  "qui": "paillette",
+  "texte": "C’est drôle ! Mais ce n’est pas la commande. Relis-la !",
+  "fichier": "88d90ac5.mp3",
+  "sim": 0.98,
+  "entendu": "C'est drôle, mais ce n'est pas la commande. Rolli là.",
+  "duree": 3.28,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "4b547e8a": {
+  "qui": "paillette",
+  "texte": "Ce qui va bien ne bouge plus.",
+  "fichier": "4b547e8a.mp3",
+  "sim": 1.0,
+  "entendu": "Ce qui va bien ne bouge plus.",
+  "duree": 2.21,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "d5a68469": {
+  "qui": "paillette",
+  "texte": "Relis la première ligne. Que faut-il fabriquer ?",
+  "fichier": "d5a68469.mp3",
+  "sim": 0.95,
+  "entendu": "Voli la première ligne.  Que faut-il fabriquer ?",
+  "duree": 3.47,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "9633f27a": {
+  "qui": "paillette",
+  "texte": "Relis la deuxième ligne. Que doit-il faire ?",
+  "fichier": "9633f27a.mp3",
+  "sim": 0.94,
+  "entendu": "Rolly, la deuxième ligne, que doit-il faire ?",
+  "duree": 3.57,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "7b2fbb54": {
+  "qui": "paillette",
+  "texte": "Relis la troisième ligne. Qu’est-ce qu’il lui faut en plus ?",
+  "fichier": "7b2fbb54.mp3",
+  "sim": 1.0,
+  "entendu": "Relis la troisième ligne. Qu'est-ce qu'il lui faut en plus ?",
+  "duree": 3.27,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "4bc8ee75": {
+  "qui": "paillette",
+  "texte": "Je tourne un rouleau pour t’aider. À toi de finir !",
+  "fichier": "4bc8ee75.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne un rouleau pour t'aider.  À toi de finir.",
+  "duree": 3.06,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "35e89d6e": {
+  "qui": "paillette",
+  "texte": "J’enlève des mots qui ne vont pas. Relis bien !",
+  "fichier": "35e89d6e.mp3",
+  "sim": 1.0,
+  "entendu": "J'enlève des mots qui ne vont pas.  Relis bien !",
+  "duree": 2.57,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "2ab6f8fd": {
+  "qui": "paillette",
+  "texte": "Bravo, Pépin ! C’est la plus belle chanson de la forêt !",
+  "fichier": "2ab6f8fd.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo Pépin, c'est la plus belle chanson de la forêt.",
+  "duree": 3.35,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }
