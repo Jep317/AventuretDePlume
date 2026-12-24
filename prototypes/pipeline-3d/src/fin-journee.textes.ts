@@ -12,7 +12,7 @@ export const FIN_DE: Record<Journee, Replique> = {
   tournee: plume('Quelle première journée ! On fait une belle équipe, toi et moi.', 'joie', 2),
   nuit: plume('Quelle nuit ! Toute l’île a travaillé ensemble.', 'joie', 2),
   'la-haut': plume('J’ai vu la Grande Lanterne de tout près ! Quelle belle journée !', 'joie', 3),
-  // Proposée à la réunion du chapitre de l'horloge (lot RH, 24/12), à juger en jeu par Jérémie ; pas encore de voix.
+  // Chapitre de l'horloge (lot RH), acceptée par Jérémie le 24/12 ; pas encore de voix.
   horloge: plume('L’horloge sonne de nouveau, grâce à nous ! On l’entend dans toute l’île.', 'joie', 3),
 }
 export const GEMMES_POUR_TOI = plume('Regarde ! Des gemmes, pour toi !', 'joie', 3)
