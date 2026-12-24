@@ -58,9 +58,9 @@ export function surChemin(x: number, z: number, marge = 0): boolean {
  *  voie et monte dans la colline, à gauche du moulin. */
 export const SENTIER_GROTTES: [number, number][] = [[-12.6, 2.1], [-12.5, -1.8], [-11.5, -5], [-11.0, -9], [-12.4, -13], [-15.4, -16.4], [-16.6, -19.6], [-18.4, -22.4], [-19.6, -24.4]]
 /** Le ruisseau qui descend des grottes au jardin des mots, à gauche du moulin. */
-export const RUISSEAU = lit(TRACE.map(([x, z, , y]) => [x, y, z]), 0.5, 1.2, { ouverts: 4 })
-/** Les petits ponts : là où le sentier des grottes, puis le chemin du village, passent l'eau : [x, z, sens de la marche]. */
-export const PONTS_RUISSEAU: [number, number, number][] = [[-14.65, -15.55, 0.72], [-17.9, 4.55, 1.95]]
+export const RUISSEAU = lit(TRACE.map(([x, z, , y]) => [x, y, z]), 0.5, 1.6, { ouverts: 4 })
+/** Les petits ponts : là où le sentier des grottes, puis le chemin du village, passent l'eau : [x, z, sens de la marche, longueur]. */
+export const PONTS_RUISSEAU: [number, number, number, number][] = [[-14.65, -15.55, 0.72, 2.6], [-17.9, 4.55, 1.95, 4.4]]
 export function surSentierGrottes(x: number, z: number, marge = 0): boolean {
   if (x > -7 || x < -21 || z > 2.6 || z < -26) return false
   const w = 0.42 + marge + 0.07 * Math.sin(z * 2.3)

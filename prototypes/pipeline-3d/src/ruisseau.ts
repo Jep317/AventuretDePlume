@@ -1,5 +1,5 @@
 // Le ruisseau du jardin des mots, d'un bout à l'autre (choix de Jérémie, 23/12 : l'eau vient de la colline des grottes).
-// Il sort des rochers à droite de la bouche des grottes, descend la colline à gauche du moulin, passe sous la voie et le
+// Il sort des rochers à droite de la bouche des grottes, descend la colline à gauche du moulin, passe sous la voie (un petit pont de pierre, atelier/objets/voie_pont.py) et le
 // chemin du village, longe le jardin et se jette dans la rivière. Un seul tracé, lu par l'entrée des grottes
 // (grottes-relief.ts), la rive du moulin (riviere-relief.ts), le jardin (jardin-monde.ts) et l'île (ile-plan.ts).
 import { BoxGeometry, BufferAttribute, CatmullRomCurve3, CylinderGeometry, Mesh, MeshStandardMaterial, Vector3, type BufferGeometry, type Color } from 'three'
@@ -10,10 +10,10 @@ import { ton } from './matieres'
  *  le repère de l'île (celui de la rive du moulin). */
 export const TRACE: [number, number, number, number][] = [
   [-17.4, -27.3, 15.9, 6.6], [-16.3, -25.4, 14.2, 6.3], [-14.6, -23, 12.6, 5.5], [-14.2, -20.5, 11, 4.5], [-14.2, -17, 8.9, 3.2],
-  [-15.5, -12.5, 7.9, 0.9], [-17.2, -9, 6.9, -0.4], [-18.6, -5, 6.3, -0.55], [-19.4, -1.5, 5.6, -0.6], [-19.5, 1.5, 5.5, -0.62],
-  [-18.4, 3.5, 5.45, -0.65], [-17, 6.5, 5.4, -0.7], [-16.2, 8.5, 5.35, -0.75], [-14.8, 11.4, 5.3, -0.8], [-13.1, 13.6, 5.25, -0.85],
-  [-11.5, 15.3, 5.2, -0.9], [-10.6, 17.1, 5.15, -0.95], [-10.2, 19, 5.1, -1], [-10.3, 20.8, 5.05, -1.1], [-10, 22.6, 4.3, -1.3],
-  [-9, 24.6, 3.4, -1.6], [-7.2, 26.8, 2.2, -2.2], [-4.5, 29.5, 1.1, -3], [-1.5, 31, 0.9, -3.4],
+  [-15.5, -12.5, 7.7, 0.9], [-17.2, -9, 6.5, -0.4], [-18.6, -5, 5.8, -0.9], [-19.4, -1.5, 5.2, -1.4], [-19.5, 1.5, 5.17, -1.43],
+  [-18.4, 3.5, 5.15, -1.46], [-17, 6.5, 5.13, -1.5], [-16.2, 8.5, 5.11, -1.53], [-14.8, 11.4, 5.09, -1.57], [-13.1, 13.6, 5.07, -1.6],
+  [-11.5, 15.3, 5.05, -1.65], [-10.6, 17.1, 5.02, -1.7], [-10.2, 19, 4.98, -1.8], [-10.3, 20.8, 4.9, -1.9], [-10, 22.6, 4.3, -2.1],
+  [-9, 24.6, 3.4, -2.4], [-7.2, 26.8, 2.2, -2.7], [-4.5, 29.5, 1.1, -3.1], [-1.5, 31, 0.9, -3.4],
 ]
 /** La largeur de l'eau, à cette distance (m) de la source : un filet qui grossit. */
 export const largeurEau = (s: number, pleine: number): number => pleine * Math.min(1, 0.45 + s / 22)

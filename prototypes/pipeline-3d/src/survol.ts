@@ -10,7 +10,7 @@ import {
 import { orienter } from './decor'
 import { ECHELLE, lireFormes, monterIle, monterMer } from './ile-monde'
 import { BATIMENTS, GROS, LIEUX, PASSAGES, PONT_Y, REPLATS } from './ile-plan'
-import { centre, hauteur, hauteurVraie, largeur, niveau } from './ile-relief'
+import { centre, hauteur, hauteurVraie, largeur, niveau, voie } from './ile-relief'
 import { octets, rendu } from './rendu'
 import { DECORS, EN_PLUS, montreEnVrai, parId, surIle, type DecorPose, type EntreeDecor, type P2 } from './survol-lieux'
 import { entrees, memesObjets, sortiesVues, vent, vus } from './survol-raccords'
@@ -57,6 +57,7 @@ const Y = new Vector3(0, 1, 0)
 function pied({ d, e, en: [x, z] }: Posee): number {
   if (d.quai && (!d.auQuai || d.auQuai.test(e.objet))) return d.quai + (e.y ?? 0)
   const sol = Math.max(0.1, hauteur(x, z)), y = e.y ?? 0
+  if (/^(voie_|halte_pont$)/.test(e.objet)) return voie(x, z - 0.45)[1] - 0.05       // la voie et ses ponts : de niveau, le sol se creuse dessous
   if (d.duPont) return e.y !== undefined || /^pont/.test(e.objet) ? PONT_Y + y : sol
   if (/_sol$/.test(e.objet)) return sol + 0.12
   if (d.id === 'hutte') return Math.abs(x - centre(z)) < largeur(z) / 2 ? niveau(z) + 0.5 + y : sol       // sur l'eau, ou sur la rive (dont le relief n'est pas le même)
@@ -76,6 +77,7 @@ function batir(posees: Posee[]): Group {
       if (!porteur || !a) continue
       M.compose(new Vector3(...a.centre), orienter(new Quaternion(), a as Parameters<typeof orienter>[1]), new Vector3(k, k, k)).premultiply(porteur)
     } else M.compose(new Vector3(p.en[0], pied(p), p.en[1]), new Quaternion().setFromAxisAngle(Y, p.lacet), new Vector3(k, k, k))
+    if (/^voie_/.test(p.e.objet)) M.multiply(new Matrix4().makeRotationZ(Math.atan2(voie(p.en[0] + 2.9, -0.45)[1] - voie(p.en[0] - 2.9, -0.45)[1], 5.8) * Math.cos(p.lacet)))      // elle suit la pente
     if (p.e.id) places.set(`${p.d.id}/${p.e.id}`, M)
     parObjet.set(p.e.objet, [...(parObjet.get(p.e.objet) ?? []), M])
   }
@@ -93,7 +95,7 @@ ile.groupe.add(vrais)
 const nomsPoses = new Set(posees.map((p) => p.e.objet)), rue = parId('rue')
 const remplaces: Object3D[] = [], restes: Object3D[] = []
 ile.groupe.traverse((o) => {
-  if (o.userData.chemin === 'rue') remplaces.push(o)      // le décor de la rue a son propre pavé
+  if (o.userData.voie || o.userData.chemin === 'rue') remplaces.push(o)      // le décor de la rue a son propre pavé
   const b = o.userData.plan as (typeof BATIMENTS)[number] | undefined
   if (!b || !(BATIMENTS.includes(b) || /^(moulin_roue|hutte_barrage)$/.test(b.o))) return
   const auVillage = Math.abs(b.en[0] - rue.en[0]) < 19 && b.en[1] > 3 && b.en[1] < 38

@@ -1,8 +1,8 @@
 {
  "lieu": "riviere.rive-est",
- "titre": "La halte de la rive est : le chemin du pont à gauche le long de la voie, le sentier du débarcadère en bas à gauche, le chemin de berge vers la passerelle des castors (amont, au nord-ouest, après le ponceau), le chemin de la lisière à droite ; le poteau, la longue-vue et le baromètre se lisent",
+ "titre": "La halte de la rive est : le chemin du pont à gauche le long de la voie, le sentier du débarcadère en bas à gauche, le chemin de berge vers la passerelle des castors (amont, au nord-ouest, après le pont), le chemin de la lisière à droite ; le poteau, la longue-vue et le baromètre se lisent",
  "decor": "halte",
- "note": "Même repère que la lisière (lisiere.lieu.json) : une seule page, un seul terrain (src/halte-relief.ts). Plume attend au carrefour, au pied de la rampe du quai ; la longue-vue et la station sont sur le quai (accès par la rampe). Le chemin du pont ne se touche que si l'on peut passer (moteur : franchissable), le débarcadère que si le radeau existe. Lot JR : le chemin de berge (riviere.hutte) quitte la voie après le ponceau, traverse les rails et descend vers la rivière en amont ; il ne se touche que si la passerelle existe (moteur : fait passerelle).",
+ "note": "Même repère que la lisière (lisiere.lieu.json) : une seule page, un seul terrain (src/halte-relief.ts). Plume attend au carrefour, au pied de la rampe du quai ; la longue-vue et la station sont sur le quai (accès par la rampe). Le chemin du pont ne se touche que si l'on peut passer (moteur : franchissable), le débarcadère que si le radeau existe. Lot JR : le chemin de berge (riviere.hutte) quitte la voie après le pont, traverse les rails et descend vers la rivière en amont ; il ne se touche que si la passerelle existe (moteur : fait passerelle).",
  "vue": [
   -5.4,
   2.4,
@@ -181,11 +181,11 @@
      0.8
     ],
     [
-     -13,
-     0.85
+     -15.5,
+     0.9
     ],
     [
-     -15.2,
+     -15.8,
      -1.5
     ],
     [

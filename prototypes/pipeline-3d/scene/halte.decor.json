@@ -103,10 +103,17 @@
    ]
   },
   {
-   "id": "ponceau",
-   "objet": "halte_ponceau",
+   "id": "pont",
+   "objet": "halte_pont",
    "en": [
     -12,
+    0
+   ]
+  },
+  {
+   "objet": "voie_passage",
+   "en": [
+    -15.6,
     0
    ]
   },

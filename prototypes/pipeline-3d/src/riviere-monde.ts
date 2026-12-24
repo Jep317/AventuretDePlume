@@ -77,9 +77,9 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   // Le ruisseau du jardin des mots : il descend des grottes, à gauche du moulin ; les chemins le passent sur des planches.
   const fil = RUISSEAU.fil(0.5, surMaillage(hauteur, PRES))
   eaux.push(new Eau(fil, { largeur: fil.map((_, i) => largeurEau(i * 0.5, 1.25)), vitesse: 0.8, motif: 0.9, couleur: hexton('eau', 1.6), clair: '#D7EDF4' }))
-  for (const [x, z, cap] of PONTS_RUISSEAU) {
-    const rive = (s: number) => hauteur(x + Math.sin(cap) * 1.5 * s, z + Math.cos(cap) * 1.5 * s)
-    R.monde.add(petitPont(new Vector3(x, Math.max(rive(-1), rive(1), RUISSEAU.pres(x, z)[1] + 0.25), z), cap, 2.6, 1.4))
+  for (const [x, z, cap, long] of PONTS_RUISSEAU) {
+    const rive = (s: number) => hauteur(x + Math.sin(cap) * (long / 2 + 0.2) * s, z + Math.cos(cap) * (long / 2 + 0.2) * s)
+    R.monde.add(petitPont(new Vector3(x, Math.max(rive(-1), rive(1), RUISSEAU.pres(x, z)[1] + 0.25), z), cap, long, 1.4))
   }
   for (const e of eaux) R.monde.add(e.mesh)
 

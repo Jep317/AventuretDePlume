@@ -11,7 +11,7 @@ import { nature as details } from './details'
 import { HaloLanterne } from './grande-lanterne'
 import { hexton } from './matieres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, LISIERE, MER, niveauRuisseau, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, VOIE_Z } from './halte-relief'
+import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, largeurRuisseau, LISIERE, MER, niveauRuisseau, PONT, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, VOIE_Z } from './halte-relief'
 import { TrainVivant } from './train-vif'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -63,7 +63,8 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   const T = await Tableau.monter(def, res)
   const poses = placer(T, DECOR)
   // Tout est posé sur le terrain (ce qui est accroché suit son porteur).
-  for (const p of poses) if (!p.d.sur) { p.o.position.y += hauteur(p.d.en[0], p.d.en[1]); p.y = p.o.position.y }
+  // La voie et son pont, eux, sont de niveau (y = 0) : le terrain se creuse dessous.
+  for (const p of poses) if (!p.d.sur && !/^(voie_|halte_pont$)/.test(p.d.objet)) { p.o.position.y += hauteur(p.d.en[0], p.d.en[1]); p.y = p.o.position.y }
   await R.habiller(T, png)
   const M = (id: string) => T.meubles.get(id)!
   const farces = monterFarces((id) => T.meubles.get(id), M('quai').racine.parent!, lireFarces(FICHIER))
@@ -94,7 +95,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
       const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.25))
       for (let k = 0; k < n; k++) { const t = k / n; r.push(new Vector3(x0 + (x1 - x0) * t, niveauRuisseau(i + t) + 0.01, z0 + (z1 - z0) * t)) }
     }
-    eaux.push(new Eau(r, { largeur: LARGEUR_RUISSEAU + 0.08, vitesse: 0.7, motif: 0.5 }))
+    eaux.push(new Eau(r, { largeur: r.map((p) => largeurRuisseau(p.x, p.z) + 0.08), vitesse: 0.7, motif: 0.5 }))
     // de l'écume là où il descend vite (petites marches)
     for (let i = 1; i < r.length - 4; i++) {
       const pente = (r[i - 1].y - r[i + 3].y) / r[i - 1].distanceTo(r[i + 3])
@@ -122,8 +123,8 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   /** Pas d'arbre entre les caméras des vues et le lieu (au sud de la voie, devant la halte et la lisière). */
   const devant = (x: number, z: number) => x > -16 && x < 19 && z > 1.2 && z < 20
   R.monde.add(rochers([
-    [-7.6, -5.4, 0.55], [6.2, -5.0, 0.5], [-10.2, 2.8, 0.6], [8.4, 3.0, 0.45], [12.2, -7.4, 0.7], [17.6, -8.6, 0.8], [-13.5, -2.2, 0.5],
-    ...RUISSEAU.slice(1, -1).flatMap(([x, z], i) => [[x + 0.45, z + 0.3, 0.22 + (i % 3) * 0.06], [x - 0.5, z - 0.2, 0.18]] as [number, number, number][]),
+    [-7.6, -5.4, 0.55], [6.2, -5.0, 0.5], [-16.4, 3.6, 0.55], [8.4, 3.0, 0.45], [12.2, -7.4, 0.7], [17.6, -8.6, 0.8], [-13.5, -2.2, 0.5],
+    ...RUISSEAU.slice(1, -1).filter(([x, z]) => Math.hypot(x - PONT.x, z) > 3).flatMap(([x, z], i) => [[x + 0.45, z + 0.3, 0.22 + (i % 3) * 0.06], [x - 0.5, z - 0.2, 0.18]] as [number, number, number][]),
     ...semer(40, -40, 34, -34, 30, (x, z) => libre(x, z, 0.6), 7).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.14] as [number, number, number]),
   ], hauteur, hexton('pierre', 2.1)))
   const loin = semer(900, -320, 320, -320, 160, (x, z) => { const y = hauteur(x, z); return y > -4 && y < 32 && Math.hypot(x, z) > 36 && !dansLaVue(x, z) && Math.abs(x - riviereX(z)) > 6 }, 13)
@@ -145,12 +146,14 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   planter(M('modele.sapin').racine, semer(36, -42, 6, -34, -8, (x, z) => libre(x, z), 4), 1.0, 1.7)
   planter(M('modele.sapin').racine, semer(26, -42, 36, 6, 30, (x, z) => libre(x, z) && !surChemin(x, z, 2) && !devant(x, z), 5), 0.9, 1.5)
   planter(M('modele.arbre').racine, semer(16, -16, 16, -14, 14, (x, z) => libre(x, z, 1.6) && !devant(x, z), 6), 0.85, 1.2)
+  // un bouquet de sapins au bout de la voie : elle entre dans le bois, on ne voit pas son dernier rail
+  planter(M('modele.sapin').racine, [[-23.3, -0.6], [-22.9, 0.9], [-23.1, -2.1], [-24.3, 0.2], [-21.9, -2.7]], 1.0, 1.5)
   M('modele.sapin').racine.visible = M('modele.arbre').racine.visible = false
 
   // ─── Le sol comme aux grottes (charte des matières, README § 9) : touffes, cailloux, fleurettes partout ; buissons,
   // jeunes arbres et bois mort seulement là où l'on ne joue pas (libre) ; plus loin, broussailles et éboulis.
   const TT = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i) => [x, z, f(i)])
-  const sol = (x: number, z: number) => !surChemin(x, z, 0.5) && distLigne(x, z, RUISSEAU)[0] > LARGEUR_RUISSEAU / 2 + 0.4 && Math.abs(z - VOIE_Z) > 1.6 && Math.abs(x - riviereX(z)) > riviereLargeur(z) / 2 + 1 && !(x > -6 && x < 4 && z > -3.2 && z < 1.5) && hauteur(x, z) < 8
+  const sol = (x: number, z: number) => !surChemin(x, z, 0.5) && distLigne(x, z, RUISSEAU)[0] > largeurRuisseau(x, z) / 2 + 0.4 && Math.abs(z - VOIE_Z) > 1.6 && Math.abs(x - riviereX(z)) > riviereLargeur(z) / 2 + 1 && !(x > -6 && x < 4 && z > -3.2 && z < 1.5) && hauteur(x, z) < 8
   R.monde.add(touffes(TT(semer(3400, -42, 36, -34, 30, sol, 61), (i) => 0.7 + (i % 5) * 0.15), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
   R.monde.add(details({
     amas: TT(semer(80, -42, 36, -34, 30, sol, 62), (i) => 0.3 + (i % 5) * 0.12),
