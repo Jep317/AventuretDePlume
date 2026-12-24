@@ -1,5 +1,5 @@
 // Les gardiens de la Grande Lanterne, du plus ancien à celle d'aujourd'hui (chapitre du mystère). Le SEUL endroit où leurs
-// noms s'écrivent : les portraits du terrier (prototypes/pipeline-3d/src/terrier-monde.ts), la page des gardiens de l'album
+// noms s'écrivent : les portraits du terrier (prototypes/pipeline-3d/src/souterrain-monde.ts), la page des gardiens de l'album
 // du Capitaine et le moteur les lisent ici. PROPOSÉ : Basile et Olga attendent le oui de Jérémie.
 export interface Gardien { id: string; nom: string; espece: string }
 

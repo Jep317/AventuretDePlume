@@ -99,7 +99,7 @@ const VUES: Record<Lieu, Record<string, [number[], string, number?, [keyof typeo
   galerie: {
     large: [[0.2, 1.25, -7.2, 0.3, 0.9, -11.4], 'La galerie dans le noir : la corde le long de la paroi gauche, plus loin le carrefour et ses deux plaques', 55],
     entree: [[0.0, 1.2, 1.6, -0.3, 0.8, -4], 'En entrant : le jour de la bouche derrière, la corde nouée au crochet, la galerie qui s\'enfonce', 55, ['entree', 0.2]],
-    porte: [long('entree', 0.42, 0.62, 1.1, -0.55, 0.75).map((v, i) => (i === 3 ? v + 1.5 : v)), 'La porte de bois, dans sa niche : fermée, elle ne s\'ouvre pas', 50, ['entree', 0.56]],
+    porte: [long('entree', 0.42, 0.62, 1.1, -0.55, 0.75).map((v, i) => (i === 3 ? v + 1.5 : v)), 'La porte de bois, dans sa niche : fermée ; ouverte seulement après le terrier de Mamie', 50, ['entree', 0.56]],
     carrefour: [[0.75, 1.3, -8.9, 0.3, 0.9, -11.4], 'Le carrefour : deux plaques gravées, deux galeries (à gauche, elle monte ; à droite, elle descend)', 50],
     sortie: [long('sortie', 0.7, 1, 1.55, 0.3, 0.45), 'La sortie du haut : le jour, la corde nouée au crochet, la tache violette sur la corde', 50, ['sortie', 0.84]],
   },
@@ -114,7 +114,7 @@ function aller(l: Lieu): void {
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => cadrer(b.dataset.vue!)))
   $('#etats').innerHTML = l === 'entree'
     ? '<button data-etat="sonner">Tirer la corde</button><button data-etat="rouleau" class="actif">Rouleau</button>'
-    : '<button data-etat="corde-0">Sans corde</button><button data-etat="corde-5">Corde à moitié</button><button data-etat="corde-1">Corde posée</button><button data-etat="tache">Tache</button><button data-etat="lumiere" class="actif">Lumière</button>'
+    : '<button data-etat="corde-0">Sans corde</button><button data-etat="corde-5">Corde à moitié</button><button data-etat="corde-1">Corde posée</button><button data-etat="tache">Tache</button><button data-etat="porte">Porte ouverte</button><button data-etat="lumiere" class="actif">Lumière</button>'
   document.querySelectorAll<HTMLButtonElement>('[data-etat]').forEach((b) => (b.onclick = () => etat(b.dataset.etat!, b)))
   document.querySelectorAll<HTMLButtonElement>('[data-lieu]').forEach((b) => b.classList.toggle('actif', b.dataset.lieu === l))
   cadrer('large')
@@ -137,6 +137,7 @@ function etat(e: string, b?: HTMLElement): void {
   else if (e === 'rouleau') { const r = M('rouleau').racine; entree.rouleau(!r.visible); b?.classList.toggle('actif', r.visible) }
   else if (e.startsWith('corde-')) { corde = e === 'corde-5' ? 0.5 : Number(e.slice(6)); galerie.derouler(corde); galerie.tache(tache && corde >= 1) }
   else if (e === 'tache') { tache = !tache; galerie.tache(tache && corde >= 1); b?.classList.toggle('actif', tache) }
+  else if (e === 'porte') { const k = galerie.porte.k < 0.5 ? 1 : 0; galerie.porte.ouvrir(k); b?.classList.toggle('actif', k === 1) }
   else if (e === 'lumiere') { galerie.lumiere.allumee = !galerie.lumiere.allumee; b?.classList.toggle('actif', galerie.lumiere.allumee) }
   document.querySelectorAll<HTMLButtonElement>('[data-etat^="corde-"]').forEach((x) => x.classList.toggle('actif', x.dataset.etat === `corde-${corde === 0.5 ? 5 : corde}`))
   if (e !== 'tache') $<HTMLButtonElement>('[data-etat="tache"]')?.classList.toggle('actif', tache)

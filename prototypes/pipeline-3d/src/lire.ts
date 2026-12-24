@@ -13,7 +13,9 @@ import type { Objet } from './tableau'
 
 export type Matiere = 'papier' | 'bois' | 'pierre' | 'craie'
 export type Ecriture = 'imprimerie' | 'attachee' | 'gravee'
-export interface Style { matiere: Matiere; ecriture: Ecriture }
+export interface Style { matiere: Matiere; ecriture: Ecriture
+  /** Une autre encre que celle de la matière (l'encre de mûre de Mamie Bérénice). */
+  encre?: string }
 
 /** Les deux écritures du jeu (celles de l'écran d'essai) : la page les charge (FontFace) avant d'écrire. */
 export const POLICES: Record<Ecriture, string> = { imprimerie: 'Andika', attachee: 'Playwrite FR Trad', gravee: 'Andika' }
@@ -33,7 +35,7 @@ export function ecrire(renderer: WebGLRenderer, objet: Objet, nom: string, texte
   const e = objet.fiche.etiquettes?.find((x) => x.nom === nom)
   if (!e) throw new Error(`« ${objet.id} » n'a pas d'étiquette « ${nom} ».`)
   const t = teintes(s)
-  const m = plaque(renderer, texte, POLICES[s.ecriture], e.largeur, e.hauteur, t.encre, t.fond, lignes, t.effet, famille)
+  const m = plaque(renderer, texte, POLICES[s.ecriture], e.largeur, e.hauteur, s.encre ?? t.encre, t.fond, lignes, t.effet, famille)
   objet.racine.add(poser(m, e))
   return m
 }

@@ -2,7 +2,7 @@
 # terrier tout rond. Le « _ » : ce n'est pas un objet ; chaque terrier_*.py appelle une fonction d'ici.
 #
 # À la taille de Bérénice (80 cm, assise 11 cm). La terre du tunnel et de la pièce, les racines, la corde sont faites par
-# la page (src/terrier-relief.ts, src/terrier-monde.ts). Aucun écrit n'est peint : le brouillon et le nom sous chaque
+# la page (src/souterrain-relief.ts, src/souterrain-monde.ts). Aucun écrit n'est peint : le brouillon et le nom sous chaque
 # portrait sont des étiquettes. Le VIOLET est permis ici (encre, mûres, châle) : c'est la réponse du mystère.
 import numpy as np
 
@@ -362,7 +362,7 @@ def trappe():
     du trou, sous les planches. La planche qui bouge est à part (terrier_trappe_planche, accroche « gonds », du côté du
     tunnel, comme à la poste : contre le mur)."""
     o = _objet('terrier_trappe', 'Le dessous du plancher de la poste', 512)
-    D = 0.8
+    D = 0.62
     pl = planche((1, 0, 0))
     for s in (-1, 1):
         o.forme(Bo(f'plancher_x{s}', None, V(s * (D + TX) / 2, 0.02, 0), V((D - TX) / 2, 0.018, D), paint=pl))
