@@ -2331,8 +2331,10 @@ const lesBouts = ['chat', 'chat.tete', 'chat.pattes', 'chat.queue']
 async function installerLeChat(): Promise<void> {
   if (COURRIER) return
   await leChat.installer(decor!.groupe, etat.lieu)
-  if (etat.lieu !== 'village.place') return
-  const la = !bancVide(), chat = decor!.objet('chat')!.racine
+  // Au jardin par le panneau de la place, le lieu reste « la place » mais le banc du chat n'est pas là (écran noir, 24/12).
+  const chat = decor!.objet('chat')?.racine
+  if (etat.lieu !== 'village.place' || !chat) return
+  const la = !bancVide()
   for (const x of lesBouts) { const o = decor!.objet(x); if (o) o.racine.visible = la }
   chat.parent!.add(sonCarnet)
   sonCarnet.position.copy(chat.position).add(new Vector3(0.72, 0, 0.04))

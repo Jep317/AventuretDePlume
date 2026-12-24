@@ -71,7 +71,7 @@ if (dossier) {
       faits.add(m)
       const lancer = m.chromium.launch.bind(m.chromium)
       m.chromium.launch = async (o = {}, ...a) => {
-        const b = autour(await lancer({ ...o, args: [...(o.args ?? []), '--allow-file-access-from-files'] }, ...a)), contexte = b.newContext.bind(b)
+        const b = autour(await lancer({ ...o, args: [...(o.args ?? []), '--allow-file-access-from-files', ...(process.env.COLLISIONS_PORT ? ['--remote-debugging-port=' + process.env.COLLISIONS_PORT] : [])] }, ...a)), contexte = b.newContext.bind(b)
         b.newContext = async (...c) => autour(await contexte(...c))
         return b
       }
