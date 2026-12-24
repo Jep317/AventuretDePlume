@@ -483,7 +483,7 @@ async function nuit(): Promise<void> {
   await derouler()
   await attendre(0.4)
   await fondu(1)
-  if (ENCHAINE) { souvenirs.retenir(H, DEPART, etat); return signalerFin() }
+  if (ENCHAINE) { souvenirs.retenir(H, DEPART, etat); return signalerFin({ vers: 'poste' }, etat) }
   $('#fin').hidden = false
 }
 /** Remonter la scène d'après le moteur (une partie reprise). */

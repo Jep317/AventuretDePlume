@@ -1,9 +1,10 @@
-// Robot du passage sous la poste (lot JE4) : descente.html et ses deux pages de lieux, servies ensemble depuis un dossier.
-// Il joue comme un enfant : le trou, la corde du tunnel, la feuille de Mamie (« J'ai lu »), la vieille porte (un pas dans la
-// galerie, et retour), Mamie encore une fois, le tunnel dans l'autre sens, Barnabé, Margot et son bouton. Il touche là où la page
-// du lieu dit que c'est, et vérifie que c'est à l'image, hors des boutons du coin.
+// Robot du passage sous la poste (lots JE4, RE) : descente.html et sa page de lieux, servies ensemble depuis un dossier.
+// Il joue comme un enfant : la corde du tunnel, la feuille de Mamie (« J'ai lu »), Mamie encore une fois, le tunnel dans l'autre
+// sens, et remonte (la suite est à la poste : outils/jouer-poste-mystere.cjs) ; avec `--porte`, un pas dans la
+// galerie des grottes, et retour. Par cette porte on va aussi à la forêt de Pépin, plus tard : outils/jouer-mystere.cjs. Il touche là où la page du lieu dit que
+// c'est, et vérifie que c'est à l'image, hors des boutons du coin.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-descente.cjs [dossier] [--pourquoi 0] [--berenice 0] [--poeme 0]
-//         [--taille 915x412] [--doigt] [--tout-droit] (sans la galerie ni revoir Mamie) [--captures dossier] [--film] (une image
+//         [--taille 915x412] [--doigt] [--porte] [--tout-droit] (sans revoir Mamie) [--captures dossier] [--film] (une image
 //         toutes les 0,7 s, entre deux touchers) [--lent] (au vrai rythme)
 const { chromium } = require('playwright')
 const path = require('path')
@@ -15,7 +16,7 @@ const fs = require('fs')
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'dist-lien')
   const [pourquoi, berenice, poeme] = ['--pourquoi', '--berenice', '--poeme'].map((n) => opt(n, '1'))
   const taille = opt('--taille', '1280x720').split('x').map(Number)
-  const doigt = args.includes('--doigt'), droit = args.includes('--tout-droit'), film = args.includes('--film'), captures = opt('--captures', null)
+  const doigt = args.includes('--doigt'), droit = args.includes('--tout-droit'), porte = args.includes('--porte'), film = args.includes('--film'), captures = opt('--captures', null)
   if (captures) fs.mkdirSync(captures, { recursive: true })
   const serveur = require('./serveur.cjs').servir(dossier).serveur
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
@@ -43,13 +44,11 @@ const fs = require('fs')
     if (e.fin) break
     const c = e.page ? cadre(e.page) : null
     if (c && await c.evaluate(() => { const d = document.querySelector('#lecture-pres'); return !!d && !d.hidden }).catch(() => false)) { await photo('lire'); vus.add('lire'); await c.click('#j-ai-lu'); await p.waitForTimeout(300); continue }
-    if (e.attente === 'choix') { verifier(e.choix.join() === 'secret', 'un seul bouton : « C’est un secret ! »', e); await photo('bouton'); await p.click('#choix button'); await p.waitForTimeout(200); continue }
     if (e.attente !== 'toucher' || !(await c.evaluate(() => window.scene.etat().pret))) { if (film && !e.carte && Date.now() - derniere > 700) await photo(`film-${e.lieu}`); await p.waitForTimeout(120); continue }
     const a = (x) => e.ouverts.includes(x), R = e.faits['mystere.resolu']
-    const cible = e.lieu === 'village.poste' ? 'village.sous-la-poste'
-      : e.lieu === 'village.sous-la-poste' ? (R ? 'village.poste' : 'grottes.terrier')
+    const cible = e.lieu === 'village.sous-la-poste' ? (R ? 'village.poste' : 'grottes.terrier')
       : e.lieu === 'grottes.galerie' ? 'grottes.terrier'
-      : a('feuilles') ? 'feuilles' : !droit && !vus.has('galerie') ? 'grottes.galerie' : !droit && !vus.has('fauteuil') ? 'fauteuil' : 'village.sous-la-poste'
+      : a('feuilles') ? 'feuilles' : !droit && !vus.has('fauteuil') ? 'fauteuil' : porte && !vus.has('galerie') ? 'grottes.galerie' : 'village.sous-la-poste'
     verifier(a(cible), `${cible} devrait être ouvert à ${e.lieu}`, e)
     if (cible === 'grottes.galerie') vus.add('galerie')
     if (cible === 'fauteuil') vus.add('fauteuil')
@@ -67,11 +66,11 @@ const fs = require('fs')
   const e = await etat()
   await photo('fin')
   const dit = (t) => e.journal.some((l) => l.includes(t))
-  verifier(Object.values(e.faits).every((x) => x === true), 'secret appris, passage ouvert, secret gardé', e)
+  verifier(e.faits['mystere.resolu'] && e.faits['passage.terrier'], 'secret appris, passage ouvert', e)
+  verifier(e.journal.some((l) => l === 'Fin : vers poste'), 'la page finit au bon endroit', e)
   verifier(dit('Tu cherches un nouveau gardien') === (pourquoi !== '0') && dit('Je suis la gardienne de la Grande Lanterne') === (pourquoi === '0'), 'la variante selon le pourquoi', e)
   verifier(dit('C’était toi') === (berenice !== '0'), 'la clochette, si Mamie a guidé Plume', e)
-  verifier(!!e.joues['et-celui-la'] === (poeme !== '0'), 'le poème bleu, s’il est au tableau', e)
-  verifier(vus.has('lire') && (droit || e.joues['revoir-mamie']), 'le brouillon lu, Mamie revue', e)
+  verifier(vus.has('lire') && (droit || e.joues['revoir-mamie']) && (!porte || vus.has('galerie')), 'le brouillon lu, Mamie revue', e)
   // Sept bouts de corde au moins (quatre à l'aller… selon les haltes), et aucun but redit plus de deux fois.
   const redits = Object.entries(e.journal.filter((l) => l.startsWith('Plume : ')).reduce((o, l) => ({ ...o, [l]: (o[l] ?? 0) + 1 }), {})).filter(([, k]) => k > 2)
   verifier(!redits.length, `des buts trop redits (${JSON.stringify(redits)})`, e)

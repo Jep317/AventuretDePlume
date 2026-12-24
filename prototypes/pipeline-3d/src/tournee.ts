@@ -3669,7 +3669,12 @@ async function lEnquete(n: number): Promise<void> {
     noter(`touché : ${t.vers}`)
     if (t.vers.startsWith('lire:')) { await lireBoite(n, t.vers.slice(5)); continue }
     if (t.vers.startsWith('annexe:')) { await jouerAnnexe(n, t.vers.slice(7)); continue }
-    if (t.vers.startsWith('jouer:')) { await visiter(n, t.vers.slice(6)); continue }
+    if (t.vers.startsWith('jouer:')) {
+      await visiter(n, t.vers.slice(6))
+      // Le secret gardé, Pépin rencontré et son poème donné : il n'y a plus rien à chercher, la journée est finie.
+      if (POEMES[t.vers.slice(6)] && etat.joues['c-est-un-secret'] && !etat.enCours) return finDeLEnquete(n, depart0)
+      continue
+    }
     const attendu = butIci()?.vers, de = etat.lieu
     await partir(n, t)
     etat = aller(etat, { type: 'aller', vers: t.vers })
@@ -3677,7 +3682,7 @@ async function lEnquete(n: number): Promise<void> {
     if (etat.lieu === 'village.poste') {
       souvenirs.retenir(H, depart0, etat)
       garderPartie()
-      if (ENCHAINE) return signalerFin({ vers: 'poste' })
+      if (ENCHAINE) return signalerFin({ vers: 'poste' }, etat)
       // Seule, la page n'a pas la poste de l'enquête : on ressort sur la place.
       noter('la poste : la page de l’enquête (poste-mystere) prend la suite')
       etat = aller(etat, { type: 'aller', vers: 'village.place' })
@@ -3702,6 +3707,14 @@ async function donnerLePoeme(h: Hote): Promise<void> {
   })
 }
 /** Un moment de l'enquête, du premier mot au dernier. */
+async function finDeLEnquete(n: number, depart0: Etat): Promise<void> {
+  voix.couper()
+  await finDeJournee({ jour: 'enquete', etat, dire: (q, t) => voix.dire(q, t), vite: VITE > 1, muet: params.has('muet') })
+  encore(n)
+  souvenirs.retenir(H, depart0, etat)
+  if (ENCHAINE) return signalerFin({ vers: 'fete' })
+  noter('l’enquête est finie : les préparatifs de la fête prennent la suite')
+}
 async function visiter(n: number, moment: string): Promise<void> {
   voix.couper()
   choisie = null

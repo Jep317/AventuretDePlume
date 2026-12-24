@@ -24,14 +24,15 @@ import plumeNuit from './attente/fin-nuit.webp'
 import sansNuit from './attente/mascottes/fin-nuit.webp'
 import plumeLaHaut from './attente/fin-la-haut.webp'
 import sansLaHaut from './attente/mascottes/fin-la-haut.webp'
+import imageEnquete from './attente/souterrain.webp'
 import imageCasquette from './attente/casquette.webp'
 
 /** Combien de gemmes pour chaque journée (la première : la récompense `fin-du-prologue` des fiches). */
-export const GEMMES_DE: Record<Journee, number> = { tournee: 10, nuit: 15, 'la-haut': 20 }
+export const GEMMES_DE: Record<Journee, number> = { tournee: 10, nuit: 15, 'la-haut': 20, enquete: 25 }
 const imageTournee = selonLeHeros(plumeTournee, sansTournee)
 const imageNuit = selonLeHeros(plumeNuit, sansNuit)
 const imageLaHaut = selonLeHeros(plumeLaHaut, sansLaHaut)
-const IMAGES: Record<Journee, string> = { tournee: imageTournee, nuit: imageNuit, 'la-haut': imageLaHaut }
+const IMAGES: Record<Journee, string> = { tournee: imageTournee, nuit: imageNuit, 'la-haut': imageLaHaut, enquete: imageEnquete }
 const estCarnet = (t: Trace): t is Trouvaille[] => Array.isArray(t) && t.every(estTrouvaille)
 
 export interface OptionsFin {

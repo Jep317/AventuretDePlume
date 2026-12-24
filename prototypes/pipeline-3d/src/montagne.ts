@@ -560,7 +560,7 @@ async function auVillage(): Promise<void> {
   noter(`Fin avec Pépin : ${JSON.stringify({ poeme: etat.faits['pepin.poeme'], sacoche: etat.sacoche })}`)
   if (ENCHAINE) {
     souvenirs.retenir(H, D.etat, etat)
-    return signalerFin({ vers: 'village' })
+    return signalerFin({ vers: 'village' }, etat)
   }
   noir(A_SUIVRE, imageSuite)
   $('#fin').hidden = false

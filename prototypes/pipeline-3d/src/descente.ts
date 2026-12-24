@@ -1,7 +1,9 @@
 // Sous la poste, JOUABLE (chapitre « Qui écrit en violet ? », tableaux 8 et 9, lot JE4, 24/12) : descente.html tient le moteur
-// (src/adventure/histoire/mystere.ts) et enchaîne les lieux, chacun dans sa page chargée dans un cadre (src/pilote.ts) :
-//   - la poste, le trou ouvert (descente-poste.html) : on saute dedans ; au retour, Barnabé, puis Margot et son bouton ;
-//   - le tunnel, le terrier de Mamie Bérénice, la galerie derrière la vieille porte (descente-souterrain.html).
+// (src/adventure/histoire/mystere.ts) ; le tunnel, le terrier de Mamie Bérénice et la galerie derrière la vieille porte sont dans
+// une page chargée dans un cadre (descente-souterrain.html, src/pilote.ts). La poste, au-dessus, est celle de l'enquête
+// (poste-mystere.html) : c'est elle qui fait sauter Plume dans le trou, et qui la voit remonter. Cette page commence au pied du
+// trou et finit quand Plume remonte (`vers: 'poste'`), ou, si Pépin attend, quand elle prend la vieille porte vers la forêt
+// (`vers: 'foret'`) ; la partie passe de l'une à l'autre.
 // Deux variantes : la page des gardiens déjà lue (« Tu cherches un nouveau gardien ! ») ou pas (Mamie le raconte).
 // La direction est toujours dite : le but du lieu (BUTS_MYSTERE) une fois, puis en relance.
 // Dans l'adresse : #pourquoi=0|1 (la page des gardiens lue), #berenice=0|1 (Mamie a guidé Plume dans les grottes), #poeme=0|1 (le
@@ -16,15 +18,12 @@ import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { BUTS_MYSTERE } from '../../../src/adventure/histoire/mystere'
-import { TABLEAU } from '../../../src/adventure/histoire/montagne'
-import { attendreLieu, plusAttendre, selonLeHeros } from './attente'
-import plumePoste from './attente/poste-matin.webp'
-import sansPoste from './attente/mascottes/poste-matin.webp'
+import { attendreLieu, plusAttendre } from './attente'
 import imageSouterrain from './attente/souterrain.webp'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
 import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
-import { partieDuMystere } from './mystere-partie'
+import { aller, partieDuMystere } from './mystere-partie'
 import { ctx, H, voieDeLaNuit } from './nuit-partie'
 import { Cadres, quand, type Scene } from './pilote'
 import { DELAIS, relancer } from './relance'
@@ -34,7 +33,6 @@ import { Voix } from './voix'
 import './jouer.css'
 import './nuit.css'
 
-const imagePoste = selonLeHeros(plumePoste, sansPoste)
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
 const VITE = params.has('vite')
@@ -44,7 +42,7 @@ const police = new FontFace('Andika', octets(andika))
 await police.load()
 ;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
 const ix = indexOf(H)
-const POSTE = 'village.poste', TUNNEL = 'village.sous-la-poste', TERRIER = 'grottes.terrier', GALERIE = 'grottes.galerie'
+const POSTE = 'village.poste', TUNNEL = 'village.sous-la-poste', TERRIER = 'grottes.terrier', GALERIE = 'grottes.galerie', FORET = 'foret.murmures'
 
 // ─── Le moteur : Bérénice est nommée, le trou est ouvert ──────────────────────────────────────────────
 /** L'adresse d'abord, puis le souvenir de la partie ; un essai tout seul joue la version complète. */
@@ -62,11 +60,12 @@ function fabriquer(): Etat {
   // Ce que ce tableau raconte n'est pas encore arrivé, même si on le rejoue ; ce qui l'ouvre est fait.
   const ici = Object.fromEntries(['mystere.resolu', 'passage.terrier', 'secret.barnabe', 'secret.garde', 'trappe.ouverte', 'mystere.devine'].map((f) => [f, e.faits[f]]))
   const r = ENCHAINE ? souvenirs.reposer(H, e) : e
-  return {
+  const pret: Etat = {
     ...r,
     faits: { ...r.faits, ...ici, 'mamie.a-guide-plume': PARTIE.berenice, ...(PARTIE.pourquoi ? {} : { 'enquete.pose.regle-des-gardiens': false }) },
     sait: r.sait.filter((s) => s !== 'indice.derniere-gardienne' && s !== 'indice.encre-de-mure' && (PARTIE.pourquoi || s !== REGLE)),
   }
+  return begin(H, pret, ctx, { type: 'aller', vers: TUNNEL })
 }
 let etat: Etat = fabriquer()
 const DEPART = etat
@@ -87,20 +86,11 @@ const texteDe = (defi: string) => (textToShow(H, etat, defi, VERSION) ?? textToS
 // ─── Les lieux ────────────────────────────────────────────────────────────────────────────────────────
 const SOUTERRAIN = 'descente-souterrain.html'
 const PAGES: Record<string, { page: string; titre: string; image: string }> = {
-  [POSTE]: { page: 'descente-poste.html', titre: 'À la poste', image: imagePoste },
   [TUNNEL]: { page: SOUTERRAIN, titre: 'Sous la poste', image: imageSouterrain },
   [TERRIER]: { page: SOUTERRAIN, titre: 'Sous la poste', image: imageSouterrain },
   [GALERIE]: { page: SOUTERRAIN, titre: 'Sous la poste', image: imageSouterrain },
 }
-/** Ce que l'enfant a rapporté de là-haut, encore au tableau. */
-const PAPIERS = [
-  { id: 'lettre_violette_2', indice: 'indice.porte-fermee', ecriture: 'imprimerie', texte: () => texteDe('lettre-violette-2') },
-  { id: 'poeme', indice: 'indice.poeme-bleu', ecriture: 'imprimerie', texte: () => texteDe('poeme-bleu') },
-  { id: 'mot', indice: 'indice.lettres-attachees', ecriture: 'attachee', texte: () => texteDe('mot-de-gisele') },
-  { id: 'carte.1', indice: 'indice.berenice-etoiles', ecriture: 'imprimerie', texte: () => `${TABLEAU['indice.berenice-etoiles'].nom.split(' : ')[1]}.` },
-]
 function reglage(lieu: string): Record<string, unknown> {
-  if (lieu === POSTE) return { papiers: PAPIERS.filter((p) => etat.sait.includes(p.indice)).map((p) => ({ id: p.id, texte: p.texte(), ecriture: p.ecriture })) }
   return { lieu, resolu: resolu(), brouillon: texteDe('brouillon-de-mamie'), sens: resolu() ? 'poste' : 'terrier' }
 }
 let remettreAZero = () => {}
@@ -195,8 +185,7 @@ async function derouler(): Promise<void> {
     if (p.t === 'dit') {
       if (p.consigne) consigneDite = true
       const d = dire(p.qui, p.texte, !!p.consigne)
-      // Margot demande : le bouton est déjà là, l'enfant n'attend pas la fin de sa phrase.
-      if (mainApres(H, etat, ctx) || w.moment.id === 'margot-veut-savoir') voix.libre(d)
+      if (mainApres(H, etat, ctx)) voix.libre(d)
       else await d
     } else if (p.t === 'temps') await temps(p.montre)
     else if (p.t === 'defi') { noter(`(défi) ${p.defi}`); await scene?.lire?.(p.defi, texteDe(p.defi)) }
@@ -205,11 +194,11 @@ async function derouler(): Promise<void> {
       etat = step(H, etat, ctx, o.id)
       if (o.montre) await temps(o.montre)
     } else etat = step(H, etat, ctx)
-    if (etat.lieu !== avant) await montrerLieu(etat.lieu, avant)
+    if (etat.lieu !== avant && PAGES[etat.lieu]) await montrerLieu(etat.lieu, avant)
     else if (p.t === 'effets') await scene?.regler(reglage(etat.lieu))
   }
 }
-const butIci = () => BUTS_MYSTERE.find((b) => b.lieu === etat.lieu && (!b.vers || PAGES[b.vers]) && evalCondition(H, etat, ctx, b.si)) ?? null
+const butIci = () => BUTS_MYSTERE.find((b) => b.lieu === etat.lieu && evalCondition(H, etat, ctx, b.si)) ?? null
 function relancerIci(attendu: Promise<unknown>, occupe: () => boolean, dires: (() => Promise<void>)[]): void {
   remettreAZero = relancer(attendu, dires.map((dire, i) => ({ apres: VITE ? 4 : DELAIS[i], dire })), () => !!voix.parle || !$('#bulle').hidden || occupe())
 }
@@ -222,8 +211,8 @@ function ouverts(): { ids: string[]; moments: Record<string, string> } {
   const moments: Record<string, string> = {}, ids: string[] = []
   for (const a of actions()) {
     if (a.type === 'jouer' && CHOSE[a.moment]) moments[CHOSE[a.moment]] = a.moment
-    // D'ici, on ne sort pas du tableau (la place, l'entrée des grottes : à la réunion du chapitre).
-    if (a.type === 'aller' && PAGES[a.vers]) ids.push(a.vers)
+    // De la galerie, on ne va pas plus loin à pied (les grottes ont leur page).
+    if (a.type === 'aller' && (PAGES[a.vers] || a.vers === POSTE)) ids.push(a.vers)
   }
   // La feuille d'abord : on ne repart pas sans l'avoir lue.
   if (moments.feuilles) return { ids: ['feuilles'], moments }
@@ -258,37 +247,39 @@ async function demander(): Promise<void> {
   noter(`Plume choisit : ${id}`)
   etat = step(H, etat, ctx, id)
 }
-/** Le secret est gardé, Barnabé a montré le poème (s'il y est encore) : le tableau est fini. */
-const fini = () => joue('c-est-un-secret') && !etat.enCours && !propose('et-celui-la')
+/** « Et celui-là, qui l'a écrit ? » : Plume retourne voir la forêt de la flûte, par la vieille porte de Mamie. */
+const versPepin = () => joue('et-celui-la') && !etat.faits['pepin.rencontre']
 
 async function jouerLeTableau(): Promise<void> {
   for (;;) {
     await derouler()
     if (waiting(H, etat, ctx)?.pas.t === 'choix') { await demander(); continue }
     garder(etat)
-    if (fini()) return finir()
-    if (propose('c-est-un-secret')) { jouer('c-est-un-secret'); continue }
     const { ids, moments } = ouverts()
     const t = await attendreToucher(ids)
     noter(`touché : ${t}`)
     if (moments[t]) { jouer(moments[t]); continue }
     const avant = etat.lieu
-    etat = begin(H, etat, ctx, { type: 'aller', vers: t })
     voix.consigne = null
+    // Les grottes jusqu'à la lisière ne sont pas montrées ; le dernier pas est à la page de la forêt.
+    if (t === GALERIE && versPepin()) { etat = begin(H, aller(etat, 'foret.lisiere'), ctx, { type: 'aller', vers: FORET }); return finir('foret') }
+    etat = begin(H, etat, ctx, { type: 'aller', vers: t })
+    if (t === POSTE) return finir('poste')
     await montrerLieu(etat.lieu, avant)
   }
 }
-async function finir(): Promise<void> {
+async function finir(vers: 'poste' | 'foret'): Promise<void> {
   attente = 'fin'
-  if (ENCHAINE) { souvenirs.retenir(H, DEPART, etat); return signalerFin({}) }
+  noter(`Fin : vers ${vers}`)
+  if (ENCHAINE) { noir(null); souvenirs.retenir(H, DEPART, etat); return signalerFin({ vers }, etat) }
   await attendre(1)
-  noir('À suivre…', imagePoste)
+  noir('À suivre…', imageSouterrain)
   $('.patience')?.setAttribute('hidden', '')
   $('#fin').hidden = false
 }
 
 // ─── Départ ───────────────────────────────────────────────────────────────────────────────────────────
-noir('Sous la poste', imagePoste)
+noir('Sous la poste', imageSouterrain)
 $('.patience')?.setAttribute('hidden', '')
 $('#recit-noir').textContent = 'La planche est ouverte. Une lettre a dit : « Viens me voir. »'
 $('#aller').hidden = false
@@ -299,7 +290,7 @@ async function commencer(reprise: Point | null = null): Promise<void> {
   attente = 'occupe'
   const repris = relireEtat(H, reprise)
   if (repris) { etat = repris; noter(`partie reprise (${etat.lieu})`) }
-  await montrerLieu(PAGES[etat.lieu] ? etat.lieu : POSTE, null)
+  await montrerLieu(etat.lieu, etat.enCours?.moment === 'dans-le-tunnel' ? POSTE : null)
   await jouerLeTableau()
 }
 $('#aller').onclick = () => void commencer()

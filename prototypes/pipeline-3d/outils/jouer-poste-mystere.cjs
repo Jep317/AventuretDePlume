@@ -2,7 +2,8 @@
 //   PAGE=poste-mystere npx vite build ; CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-poste-mystere.cjs [dossier] [--pixel7] [--matin|--nom]
 // Le matin : une piste, un papier épinglé (une mauvaise case d'abord), le meuble en trois fois, les écritures comparées (une
 // mauvaise réponse d'abord), le village, le guet. Le matin du nom : les autres suspects (leur scène drôle), Bérénice, un
-// indice qui ne colle pas, deux qui collent, le trou. Au bout : aucune erreur, tout mot à lire assez grand.
+// indice qui ne colle pas, deux qui collent, le trou ; au retour, Barnabé, Margot et « C'est un secret ! », la forêt et le
+// village (joués en coulisse), le coffre et le carnet. Au bout : aucune erreur, tout mot à lire assez grand.
 const { chromium } = require('playwright')
 const path = require('path')
 const fs = require('fs')
@@ -153,8 +154,36 @@ const fs = require('fs')
     await dit('Descends lui demander pourquoi')
     await photo('trou')
     await toucher('planche')
-    await attendre(() => window.mystere.etat().fin, 'la fin')
+    await attendre(() => window.mystere.etat().carton, 'le carton du tunnel')
     verifier(true, 'le trou touché : la suite est sous la poste')
+    await auRetour()
+  }
+  // Plume remonte : la terre, le secret dit à Barnabé tout bas, Margot à la fenêtre, son bouton ; puis Pépin, et la fin.
+  async function auRetour() {
+    await attendre(() => !window.mystere.etat().carton && window.mystere.etat().vue === 'oreille', 'à l’oreille de Barnabé', 60000)
+    await p.waitForTimeout(700)
+    await photo('oreille')
+    await attendre(() => window.mystere.etat().margot && window.mystere.etat().main, 'Margot et son bouton', 40000)
+    await p.waitForTimeout(400)
+    await photo('margot')
+    const choix = await p.$$eval('[data-choix]', (l) => l.map((x) => x.textContent))
+    verifier(choix.join() === 'C’est un secret !', `un seul bouton : ${choix}`)
+    await bouton('[data-choix]')
+    await attendre(() => window.mystere.etat().main && window.mystere.etat().faits['secret.garde'] && !window.mystere.etat().margot, 'le secret gardé', 40000)
+    verifier((await etat()).faits['secret.barnabe'], 'le secret dit à Barnabé')
+    await photo('secret-garde')
+    if (!(await etat()).faits['pepin.rencontre']) {
+      // Pépin attend dans la forêt : par le trou, jusqu'à la vieille porte de Mamie.
+      const ids = await p.$$eval('[data-choix]', (l) => l.filter((x) => x.offsetParent).map((x) => x.dataset.choix))
+      verifier(ids.join() === 'fete', `les boutons : ${ids}`)
+      await toucher('planche')
+      await attendre(() => window.mystere.etat().faits['pepin.rencontre'], 'Pépin rencontré', 60000)
+    }
+    await p.waitForSelector('.fj-coffre', { timeout: 60000 })
+    await require('./fin-journee-robot.cjs').passerLaFin(p, 'enquete', photo)
+    await attendre(() => window.mystere.etat().fin, 'la fin')
+    await photo('fin')
+    verifier(true, 'la journée récompensée, l’enquête finie')
   }
   try {
     const seul = arg('--nom')

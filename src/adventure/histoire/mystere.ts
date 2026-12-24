@@ -784,6 +784,8 @@ export const BUTS_MYSTERE: But[] = [
   ...but('MB23', ['village.place'], tous(POEME_A_PORTER, non(auSoir)), 'Rosalie est à la boulangerie. Je lui porte le poème.', BOULANGERIE),
   ...but('MB24', ['village.place'], tous(POEME_A_PORTER, auSoir), 'Rosalie est là ! Donne-lui le poème, dans ma sacoche.'),
   ...but('MB2', [MURMURES], tous({ joue: 'poser-le-poeme' }, { fait: 'pepin.poeme', vaut: 'aucun' }), 'Pépin nous attend. On l’aide comment ?'),
+  // Revenu écouter le joueur de flûte sans avoir vu son poème (PROPOSÉ, lot RE).
+  ...but('MB30', [MURMURES], tous(non(PEPIN), non(sait('poeme-bleu'))), 'Il y a un papier bleu par terre, sur le sentier. Touche-le.'),
   ...but('MB3', [MURMURES], tous(non(PEPIN), { possede: 'poeme-bleu' }), 'Pose le poème bleu devant le tronc creux.'),
   // Le jour de l'enquête.
   ...but('MB4', [BOULANGERIE], tous(non(DEVINE), { present: 'rosalie' }, non({ joue: 'chez-rosalie' })), 'Le carnet de Rosalie est ouvert. Touche-le, on va le lire.'),

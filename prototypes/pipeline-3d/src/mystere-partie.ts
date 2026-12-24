@@ -96,6 +96,19 @@ export const laNuitDeGuet = (e: Etat): Etat =>
   finishMoment(H, jouerMoment(jouer(e, 'se-cacher', 'eteindre-la-lampe'), 'lire-la-troisieme-lettre'), ctx, (x) => x.enCours?.moment === 'le-matin-du-nom')
 
 
+/** Sous la poste, chez Mamie, et retour : Plume est au fond du trou, prête à remonter tout dire à Barnabé. */
+export function laDescente(e: Etat): Etat {
+  if (e.faits['mystere.resolu']) return chezPepin(e)          // le passage est connu : il mène à la forêt
+  e = jouer(aller(aller(e, 'village.sous-la-poste'), 'grottes.terrier'), 'le-brouillon')
+  return begin(H, aller(e, 'village.sous-la-poste'), ctx, { type: 'aller', vers: 'village.poste' })
+}
+/** La forêt de Pépin (son poème ramassé s'il ne l'était pas), puis Rosalie, et la poste. */
+export function chezPepin(e: Etat): Etat {
+  e = jouer(siPropose(aller(e, 'foret.murmures'), 'poeme-bleu'), 'poser-le-poeme')
+  e = aller(fin(step(H, jouerMoment(e, 'poeme-de-pepin'), ctx, 'signer')), 'village.boulangerie')
+  return aller(siPropose(e, 'porter-le-poeme.signe'), 'village.poste')
+}
+
 // ─── Pépin (JE5) ───
 /** Pour JE5 : l'enquête commencée, Plume à la lisière ; le dernier pas du chemin (la page le joue : Plume entre dans la forêt). */
 export function versPepin(n: Nuit): { etat: Etat; arrivee: Action } {
