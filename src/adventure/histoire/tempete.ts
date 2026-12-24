@@ -301,7 +301,7 @@ const RATES_DU_NOEUD: Issue[] = [
 /**
  * La boulangerie (Jérémie, 23/12 : le volet est en haut, et rester appuyé n'est pas clair) : deux touchers. Le volet qui
  * claque : Hector déplie son long cou et le ferme ; puis le crochet : Hector ne peut pas lâcher, Plume accroche la corde.
- * Sans Hector : Plume essaie, c'est trop haut ; elle rentre, et la nouvelle de Margot dit que le volet va tomber.
+ * Sans Hector : Plume essaie, c'est trop haut ; elle rentre, et Barnabé propose de changer l'équipe.
  * Répliques VB1 à VB4 et celle de Bérénice (« là-haut ») : PROPOSÉES, à relire par Jérémie avant les voix.
  */
 const hectorEstLa = ici('hector', 'boulangerie')
