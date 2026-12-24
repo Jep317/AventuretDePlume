@@ -80,12 +80,14 @@ export function monterTheatre(page: PageTournee) {
   }
   /** On entre : Plume passe la porte, le noir, puis la salle, son rideau fermé ; Hector et Lucien y sont déjà. */
   async function entrerAuTheatre(n: number): Promise<void> {
+    page.viePlume.retenue.set('battre', 0)          // entre Hector et Lucien, les ailes repliées (Jérémie, 24/12)
     void page.sautiller(jalonner([page.plume.racine.position.clone().setY(0), ...ENTRER.map(([x, z]) => new Vector3(x, 0, z))], 0.4))
     await page.attendre(Math.min(page.trajet!.s.duree, 2))
     page.encore(n)
     await page.fondu(1)
     page.encore(n)
     page.trajet = null
+    page.viePlume.retenue.delete('battre')
     if (page.decor) page.decor.groupe.visible = false          // dans le noir, le temps de monter la salle
     await page.arriver(n, THEATRE_DEDANS, null)
   }

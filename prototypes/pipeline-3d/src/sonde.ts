@@ -41,6 +41,8 @@ interface Traversee {
   qui: string; dans: string; genre: string; os: string
   /** Profondeur la plus grande (m), quand (s de jeu depuis le début de la page), où (monde), dans quel moment de la page. */
   max: number; quand: number; ou: [number, number, number]; moment: string
+  /** Où il se tenait alors, et tourné comment : [x, z, lacet]. */
+  place?: [number, number, number]
   /** Le même moment, en clair : la page, le lieu, l'étape (la page de relecture range d'après eux). */
   etat: EtatPage
   /** Nombre d'images où elle se voit (au-dessus du frôlement), sa durée en secondes de jeu, la première et la dernière. */
@@ -131,6 +133,11 @@ function aretes(g: BufferGeometry): Uint32Array {
   for (const x of vues) { r[k++] = Math.floor(x / n); r[k++] = x % n }
   aretesDe.set(g, r)
   return r
+}
+/** Où se tient le personnage de cette peau, et tourné comment : [x, z, lacet]. Le point touché seul ne dit pas d'où corriger. */
+function placeAuSol(m: Mesh): [number, number, number] {
+  const e = (m.parent ?? m).matrixWorld.elements
+  return [e[12], e[14], Math.atan2(e[8], e[10])].map((x) => Math.round(x * 100) / 100) as [number, number, number]
 }
 const servisDe = new WeakMap<BufferGeometry, Uint8Array>()
 /** Les points de la peau qui servent à une face : d'un bras seul (src/patte.ts), le reste du corps n'existe pas. */
@@ -310,7 +317,7 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Pe
         tr.fin = t
         if (pire > tr.max) {
           if (tr.max < GROSSE && pire >= GROSSE) change = true
-          Object.assign(tr, { max: pire, quand: t, os: mesh.skeleton.bones[osDe(mesh)[ip]]?.name ?? '?', moment: enMots(etat), etat, ...(grand ? {} : { ou }) })
+          Object.assign(tr, { max: pire, quand: t, place: placeAuSol(mesh), os: mesh.skeleton.bones[osDe(mesh)[ip]]?.name ?? '?', moment: enMots(etat), etat, ...(grand ? {} : { ou }) })
         }
       }
     }

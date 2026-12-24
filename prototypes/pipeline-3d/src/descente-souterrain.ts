@@ -255,7 +255,10 @@ L.piloter({
   async toucher(ids) {
     if (ici === 'village.sous-la-poste') return suivreLaCorde(ids)
     if (ici === 'grottes.terrier') void L.voir(ids.includes('feuilles') ? 'mamie' : 'terrier', 1.5)
-    const id = await L.toucher(ids)
+    // La porte de la galerie est étroite : Plume la passe au milieu, à pied. En la contournant, elle entrait dans le bois (Jérémie, 24/12).
+    const parLaPorte = ici === 'grottes.galerie'
+    const id = await L.toucher(ids, !parLaPorte)
+    if (parLaPorte) await L.parLesPoints([L.auSol(G_PORTE[0], G_PORTE[1]), L.auSol(1.5, G_PORTE[1])])
     if (id.includes('.')) await L.noir(true)
     else if (id === 'fauteuil') await L.voir('mamie', 1.4)
     return id

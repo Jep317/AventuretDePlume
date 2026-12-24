@@ -27,25 +27,32 @@ export function monterRencontres(page: PagePont) {
   // ─── Lino lit (jeu annexe 8, lot JA7) : au bout du pont, dès que la dispute est entendue ─────────────────────────────
   const VERS_LINO_LIT = params.get('annexe') === LINO_LIT
   let linoVu = false
+  let lacetDeLino: number | null = null
   /** Lino se touche pour qu'il lise ; il ne le demande de lui-même qu'une fois, quand une voie est finie. */
   const linoLa = () => !page.propose('la-dispute') && page.ici === 'riviere.rive-ouest' && page.B('lino').racine.visible
   const linoPropose = () => !linoVu && linoLa() && (VERS_LINO_LIT || (page.estOuvert() && peutProposer(LINO_LIT)))
   async function linoLit(): Promise<void> {
     linoVu = true
-    const lino = page.B('lino'), l0 = page.lacets.get(lino) ?? lino.racine.rotation.y, p = lino.racine.position
+    const lino = page.B('lino'), [x, z] = page.PLACES.enfants[page.ENFANTS.indexOf('lino')], chezLui = new Vector3(x, page.PASSE_Y, z)
+    const l0 = (lacetDeLino ??= page.lacets.get(lino) ?? lino.racine.rotation.y)          // (retouché pendant qu'il rentre, il est encore en chemin)
+    // Entre ses frères et sœurs, il n'y a pas de place pour Plume : Lino vient au bout de la rangée, et elle à côté de lui
+    // (Jérémie, 24/12 : elle se tenait dans Léo et les traversait tous).
+    const p = new Vector3(-2.58, page.PASSE_Y, 0.98), aCote = new Vector3(p.x + 0.62, p.y, 0.94), VERS_NOUS = -0.5
     const fait = await jouerLinoLit({
       dire: Object.assign((qui: string, texte: string) => page.dire(qui, texte), { couper: () => page.voix.couper() }),
       taire: () => page.voix.couper(),
       approcher: async () => {
-        void page.cam.aller([p.x - 1.15, p.y + 0.85, p.z + 2.3, p.x - 0.35, p.y + 0.3, p.z, 40], 1.4 / VITE, { brute: true })
-        await page.sautiller(page.plume, [page.auSol(p.x - 1.3, p.z + 0.1)], 0.4)
-        page.tourner(page.plume, p)
+        void page.cam.aller([p.x + 0.88, p.y + 0.85, p.z + 2.3, p.x + 0.35, p.y + 0.3, p.z, 40], 1.4 / VITE, { brute: true })
+        // Elle passe d'abord ; il la suit.
+        await page.sautiller(page.plume, [aCote], 0.4)
+        page.lacets.set(page.plume, VERS_NOUS)          // de profil, une aile entrait dans le garde-corps
+        await page.sautiller(lino, [new Vector3(chezLui.x, p.y, 0.8), new Vector3(p.x, p.y, 0.8), p.clone()], 0.3)
         page.tourner(lino, page.plume.racine.position)
       },
       fete: () => void page.gens.get('lino')!.vie.jouer('joie'),
     })
     respirer()
-    page.lacets.set(lino, l0)
+    void page.sautiller(lino, [new Vector3(p.x, p.y, 0.85), new Vector3(chezLui.x, p.y, 0.85), chezLui], 0.3).then(() => page.lacets.set(lino, l0))
     page.noter(fait ? 'Lino a lu son histoire' : 'Lino lit : une autre fois')
   }
   const lola = page.B('lola')

@@ -12,7 +12,7 @@
 //   - la boucle d'image, et ce que le robot demande (où est une chose à l'écran, ce que la page sait).
 // La page du lieu garde sa mise en scène (ses `temps`), ses états (`regler`) et ses gestes propres.
 import { boucheEnCours } from './bouche'
-import { Raycaster, Vector2, Vector3 } from 'three'
+import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { Camera } from './camera'
 import { Lecture, type Style } from './lire'
 import { designer, surSurvol } from './liens-boutons'
@@ -24,6 +24,7 @@ import type { PageJeu } from './passage-jeu'
 import { PILOTEE, piloter, type Paroles, type Scene } from './pilote'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
+import { ecarter } from './ecart'
 import { avance, enRoute, solidesDuLieu, type Trajet } from './envolee'
 import { Attentes } from './temps-page'
 import { GRAND, Sautiller, Vivant, vivre, type FormeSaut } from './vie'
@@ -152,8 +153,18 @@ export class LieuPilote {
   sautiller(pts: Vector3[], pas = 0.4): Promise<void> {
     const auSol = (l: Vector3[]) => l.map((p) => p.setY(this.o.sol(p.x, p.z)))
     // Elle contourne ce qui se dresse sur son chemin (sonde, 23/12 : l'aile dans la bâche d'un miroir, un sapin, un banc).
-    const j = auSol(contourner(auSol(jalonner([this.plume.racine.position.clone(), ...pts], pas)), solidesDuLieu(this.o.R.monde), 0.3, this.o.sol))
+    const j = auSol(contourner(auSol(this.horsDesGens(jalonner([this.plume.racine.position.clone(), ...pts], pas))), solidesDuLieu(this.o.R.monde), 0.3, this.o.sol))
     return new Promise((tenir) => (this.trajet = { s: enRoute(j, this.plume, this.vies.get(this.plume)!, { vole: true, pause: 0.03 / VITE }), t: 0, tenir }))
+  }
+  /** Aucun pas ne passe à travers ceux qui sont là (src/ecart.ts) : Plume sortait de la tour dans Hector (Jérémie, 24/12). Le but
+   *  ne bouge pas : la page l'a choisi. */
+  private horsDesGens(j: Vector3[]): Vector3[] {
+    const la = this.plume.racine.position, gens = Object.values(this.o.autres ?? {}).filter((b) => {
+      let vu: Object3D | null = b.racine
+      while (vu && vu.visible) vu = vu.parent
+      return !vu && Math.abs(b.racine.position.y - la.y) < 1.5
+    })
+    return gens.length ? [...ecarter(j, this.plume, gens).slice(0, -1), j[j.length - 1]] : j
   }
   /** Par ces points tels quels, à leur propre hauteur (une galerie qui descend) : elle ne vole pas et ne contourne rien. */
   parLesPoints(pts: Vector3[]): Promise<void> {

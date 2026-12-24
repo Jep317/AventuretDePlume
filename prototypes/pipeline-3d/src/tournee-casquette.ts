@@ -165,7 +165,7 @@ export function monterCasquette(page: PageTournee) {
   /** Plume et Barnabé face à face, la casquette entre eux. */
   const VUE_CASQUETTE = [0.3, 1.02, 1.95, -0.1, 0.7, 0.2, 46]
   /** Où Plume se tient : devant Barnabé, à côté de son tabouret ; puis tout près, pour qu'il la coiffe. */
-  const FACE_A_LUI = new Vector3(0.43, 0, 0.12), TOUT_PRES = new Vector3(0.05, 0, 0.14)
+  const FACE_A_LUI = new Vector3(0.43, 0, 0.12), TOUT_PRES = new Vector3(0.1, 0, 0.24)
   /** Plume se tourne vers un point, sans à-coup. */
   const seTourner = (p: Vector3) => { page.versLacet = Math.atan2(p.x - page.plume.racine.position.x, p.z - page.plume.racine.position.z) }
 
@@ -292,6 +292,10 @@ export function monterCasquette(page: PageTournee) {
     b.vie.tenir('pencher', 0)
     b.vie.libre = page.viePlume.libre = true
     page.viePlume.tenir('pencher', 0)
+    // Coiffée, elle recule d'un pas et se tourne vers nous : restée tout près, son aile était dans le casier (Jérémie, 24/12).
+    await new Promise<void>((tenir) => { page.trajet = { s: enRoute([page.plume.racine.position.clone().setY(0), FACE_A_LUI], page.plume, page.viePlume, { vole: false }), t: 0, tenir } })
+    page.encore(n)
+    page.versLacet = -0.1
     await page.attendre(0.5)
     void page.viePlume.jouer('joie')
     await page.attendre(1)

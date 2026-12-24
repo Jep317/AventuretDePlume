@@ -324,7 +324,7 @@ L.lireAvec = (t) => void voix.dire('plume', t, { lireEnsemble: true })
 /** Un groupe part du sentier, chacun quelques pas derrière l'autre. */
 let arrives: Promise<unknown> = Promise.resolve()
 function faireVenir(): void {
-  let dans = 0
+  let dans = 1.8          // Plume part du même sentier : on lui laisse prendre de l'avance (Jérémie, 24/12 : Ondine et Perle passaient au travers d'elle)
   const tous: Promise<void>[] = []
   for (const g of GROUPES) {
     // Chevrette et Gisèle ferment la marche, côte à côte.
