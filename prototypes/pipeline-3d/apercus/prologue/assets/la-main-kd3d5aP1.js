@@ -1,0 +1,1 @@
+import{s as a,w as l}from"./explorer-Bc3Lubbr.js";function o(r,i,s,n){let t=i;for(let f=0;f<12;f++){t=a(r,t,s);const e=l(r,t,s)?.pas;if(!e||t.lieu!==i.lieu)return!1;if(e.t==="geste"||e.t==="choix")return!0;if(e.t!=="dit"||n?.(e.texte,e.cle))return!1}return!1}export{o as m};
