@@ -23,8 +23,8 @@
   "cachette.sac": { "en": [0.85, 1.75], "yeux": 0.66, "lacet": -1.0 },
   "cachette.comptoir": { "en": [1.2, -0.98], "yeux": 0.84, "lacet": -0.5 },
   "cachette.porte": { "en": [1.3, 0.1], "lacet": -0.6 },
-  "pousser.plume": { "en": [-1.12, 2.14], "lacet": -0.2 },
-  "pousser.barnabe": { "en": [-0.62, 2.3], "lacet": -0.7 },
+  "pousser.plume": { "en": [-1.28, 2.055], "lacet": 0 },
+  "pousser.barnabe": { "en": [-0.78, 1.755], "lacet": -0.3 },
   "regarder.plume": { "en": [-0.8, 3.55], "lacet": -2.55 },
   "descendre": { "en": [-0.95, 2.655], "lacet": -1.5708 },
   "patte": { "en": [-1.14, 2.655], "lacet": 1.5708 }
