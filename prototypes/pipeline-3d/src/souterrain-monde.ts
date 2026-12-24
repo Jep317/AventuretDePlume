@@ -187,7 +187,7 @@ export function monterTerrier(R: Rendu, M: (id: string) => Objet, decor: Decor[]
   }
   groupe.add(cailloux(Array.from({ length: 30 }, (_, i) => ({ a: hasard(i, 41) * Math.PI * 2, i })).filter(({ a }) => libre(a)).map(({ a, i }): [Vector3, number] => { const p = enRond(a, PIECE.r - 0.25 - hasard(i, 42) * 0.2); return [p.setY(hauteurPiece(p.x, p.z)), 0.03 + hasard(i, 43) * 0.05] })))
   // chaque portrait contre la terre, tourné vers le milieu
-  for (const id of ['portrait.basile', 'portrait.olga']) {
+  for (const id of ['portrait.blaireau', 'portrait.olga']) {
     const o = M(id), a = Math.atan2(-o.position.z, o.position.x), y = o.position.y
     o.position.copy(enRond(a, rayonPiece(y - 0.2) - 0.13, y))
     o.racine.rotation.set(0.12, a - Math.PI / 2, 0, 'YXZ')

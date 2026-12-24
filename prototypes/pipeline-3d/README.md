@@ -4971,7 +4971,7 @@ banc compare aussi des réveils, comme le fera l'horloge détraquée.
 Page d'essai `souterrain.html` (`src/souterrain.ts`), deux lieux, décor seulement. La page de jeu (lot JE4) reprend
 `src/souterrain-monde.ts` : `monterTunnel` (`village.sous-la-poste`, `planche(0 | 0.25 | 1)`) et `monterTerrier`
 (`grottes.terrier`, `porte.ouvrir(k)`, `brouillon(texte)`). Plan : `TUNNEL`, `TERRIER`, `PORTE_GROTTES` (`src/ile-plan.ts`).
-Les gardiens (noms PROPOSÉS) ne sont écrits qu'à un endroit : `src/adventure/histoire/gardiens.ts`.
+Les gardiens (Victor, Olga, Bérénice) ne sont écrits qu'à un endroit : `src/adventure/histoire/gardiens.ts`.
 
 - **Une porte vue de deux lieux** = deux objets (`_cadre`, `_battant`, accrochés par « gonds ») et `src/porte-bois.ts` : elle
   s'ouvre pareil des deux côtés, et `passage('terre' | 'roche')` montre un bout de couloir dont la lumière est PEINTE
@@ -4984,7 +4984,7 @@ Les gardiens (noms PROPOSÉS) ne sont écrits qu'à un endroit : `src/adventure/
 - **Mamie qui écrit** : ses bras sont courts, le bord de la table est à 0,19 m de sa place « assis », la feuille à 0,30 m, assise
   à 0,108 m, table à 0,32 m (cotes du lot ED3).
 - **Reste** : `galerie.lieu.json` n'a pas encore de sortie vers `grottes.terrier` (à ouvrir avec l'histoire, sinon l'enfant y va trop tôt),
-  ni la poste vers le tunnel ; phrases de `chemins-dits.textes.ts` pour ces deux lieux. Le texte du brouillon est PROPOSÉ.
+  ni la poste vers le tunnel ; phrases de `chemins-dits.textes.ts` pour ces deux lieux.
 - *Ce qui a coûté* : raccorder la porte à la paroi irrégulière des grottes. *Mesures* : 5,1 Mo (2,5 gzip), 29 dessins au plus.
 
 ## Le mystère : petits objets et gestes (lot ED3, 24/12)
