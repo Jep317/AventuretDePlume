@@ -18,7 +18,7 @@ export const JEU = 'theatre'
 export const cahier = (): Cahier => annexes.trace(JEU, T.estCahier) ?? T.CAHIER_VIDE
 const noter = (c: Cahier) => annexes.noter(JEU, c)
 
-export interface Hote {
+interface Hote {
   dire: Dire
   taire(): void
   /** Plume rejoint Hector devant la porte du théâtre, l'image les montre. */

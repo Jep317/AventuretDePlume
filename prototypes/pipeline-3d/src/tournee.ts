@@ -50,10 +50,9 @@ import { annexes, disponible, PAGE_DES_GARDIENS_LUE, SANS_ANNEXES } from './anne
 import { ouvrirAlbum, VU_ALBUM } from './album'
 import { PRESENTATION } from './annexes.textes'
 import { albumObjet } from './album-objet'
-import { cartes, courrierPourMoi, JEU as CARTE, jouerCartePostale, lireLaReponse, relireLeMur, type Carte, type HoteCarte } from './carte-postale'
+import { cartes, courrierPourMoi, JEU as CARTE, jouerCartePostale, lireLaReponse, relireLeMur, type HoteCarte } from './carte-postale'
 import { carteObjet, murDeCartes, presentoir, reponseObjet } from './cartes-murales'
 import { JEU as TROUVES, jouerObjetsTrouves, surLEtagere } from './objets-trouves'
-import type { Trouve } from './objets-trouves.textes'
 import { etagereObjet, habillerTrouvailles, objetTrouve, type Etagere } from './trouves-objets'
 import { ecrit, JEU as ARDOISE, jouerArdoise, menuDuJour, type Menu } from './ardoise'
 import { BASES, GARNIS } from './ardoise.textes'
@@ -69,7 +68,7 @@ import { DELAIS, relancer } from './relance'
 import { dernierMot, JEU as MOT_DOUX, jouerMotDoux, tenirMot } from './mot-doux'
 import { fermerPanneau, panneauOuvert } from './panneau'
 import { auSol, DEPART, monterJardin, pancarteJardin, PERDU, PLACES, RIVE, ruisseau, type JardinMonde } from './jardin-monde'
-import { JEU as JEU_JARDIN, jouerJardin, lesPlantes, taille as taillePlante, type Lieu as LieuJardin, type Plante } from './jardin'
+import { JEU as JEU_JARDIN, jouerJardin, taille as taillePlante, type Lieu as LieuJardin, type Plante } from './jardin'
 import { dernierReve, JEU as REVES, jouerReves } from './reves'
 import { BulleReve } from './reves-bulle'
 import { bateauDePapier, JEU as BATEAU_PAPIER, jouerBateau, tanguer } from './bateau-papier'
@@ -166,7 +165,7 @@ import { detailsDuSol } from './sol-village'
 import { obstaclesDes, Tableau, type DefTableau, type FicheObjet, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
 import { avance, enRoute, sEnvole, type Trajet } from './envolee'
-import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
+import { tourner, Vivant, vivre } from './vie'
 import { aPied } from './marche'
 import { monterVie, type VieDuVillage } from './place-vie'
 import { basDeMaison } from './bas'
@@ -733,7 +732,13 @@ const obstacles = () => [...decors.values()].filter((x) => x.groupe.visible).fla
 /** Ceux qui sont là, sauf Plume : aucun trajet ne finit contre eux (src/ecart.ts), sauf dans la scène de la casquette,
  *  de la main à la main, où ses places sont réglées tout près de Barnabé. */
 const autour = () => [...(decor?.gens.values() ?? [])].map((g) => g.b).filter((b) => b !== plume && b.racine.visible)
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(sceneCasquette ? points : ecarter(parLesPortillons(points, ici.clotures ?? []), plume, autour()), obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
+/** La trappe du quai (src/atelier-phare.ts) dépasse des planches de 2 cm : on pose le pied dessus, pas dedans (Jérémie, 24/12). */
+const surLaTrappe = (points: Vector3[]) => {
+  if (!machine || machine.ouverture > 0.05 || decor !== decors.get('quai')) return points
+  const { x, z } = machine.trappe
+  return points.map((p) => (Math.abs(p.x - x) < 0.48 && Math.abs(p.z - z) < 0.43 ? p.clone().setY(Math.max(p.y, 0.03)) : p))
+}
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(surLaTrappe(contourner(sceneCasquette ? points : ecarter(parLesPortillons(points, ici.clotures ?? []), plume, autour()), obstacles())), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l
@@ -1684,7 +1689,7 @@ async function auJardin(n: number, venue: 'invite' | 'seul' | 'bateau'): Promise
   if (venue === 'seul') { void allerVers(n, { vers: '', objets: ['pancarte'] }, 0.5).catch(() => {}); await attendre(1.4); encore(n) }
   const fait = await suspendre(jouerJardin({
     dire: parole(n), taire: () => voix.couper(), jour: etat.jour,
-    approcher: () => suspendre(versLeCapitaine(n)),
+    approcher: () => suspendre(versLeCapitaine()),
     entrer: (plantes, jour) => suspendre(entrerJardin(n, plantes, jour)),
   }, venue))
   encore(n)
@@ -1693,7 +1698,7 @@ async function auJardin(n: number, venue: 'invite' | 'seul' | 'bateau'): Promise
   else await revenirEnVue(n)
 }
 /** Au bout du quai, on se rapproche du banc : Plume est déjà à côté. */
-async function versLeCapitaine(n: number): Promise<void> {
+async function versLeCapitaine(): Promise<void> {
   const v = tete(decor!.gens.get('capitaine')!.b)
   lacet = Math.atan2(v.x - plume.racine.position.x, v.z - plume.racine.position.z)
   await cam.aller([v.x + 0.95, v.y + 0.45, v.z + 2.95, v.x + 0.5, v.y - 0.12, v.z + 0.1], 1.4)
@@ -2081,13 +2086,17 @@ async function devantLaMaison(n: number, h: Habitant): Promise<void> {
   const p = facades.ou(h)!
   const k = cotePots()
   if (h === 'rosalie') return cam.aller([1.7 * k.x, 1.6, 4.6, 1.7 * k.x, 1.5 + k.y, -0.2], 1.2)          // devant la fontaine, pas derrière
-  const z = p.z + 1.62
+  // Devant les boîtes aux lettres et le coin de la poste, qui avancent sur le trottoir ; et l'on change de maison par la
+  // rue, Lili côté maisons, Plume côté rue : au ras des façades, elles traversaient les boîtes (Jérémie, 24/12).
+  const Z = -1.0, RUE_LILI = -0.3, RUE_PLUME = 0.55
+  const X = h === 'mila' ? p.x - 0.08 : p.x - 0.95          // chez Mila, à gauche, c'est le mur de la poste
   presX = null
-  void cam.aller([p.x + 2 * k.x, 1.75, 2.0, p.x + 2 * k.x, 1.7 + k.y, p.z], 1.6)
-  const de = plume.racine.position.clone().setY(0)
+  void cam.aller([p.x + 2 * k.x, 1.75, 2.0, p.x + 2 * k.x, 1.5 + k.y, p.z], 1.6)
+  const de = plume.racine.position.clone().setY(0), lili = decor!.gens.get('lili')!.b, dl = lili.racine.position.clone().setY(0)
+  const parLaRue = (d: Vector3, rue: number, x: number) => [d, new Vector3(d.x, 0, rue), new Vector3(x, 0, rue), new Vector3(x, 0, Z)]
   await Promise.all([
-    sautiller(jalonner([de, new Vector3(de.x, 0, Math.max(de.z, z)), new Vector3(p.x - 0.95, 0, z)], 0.45)),
-    faireMarcher('lili', [new Vector3(decor!.gens.get('lili')!.b.racine.position.x, 0, z), new Vector3(p.x + 0.95, 0, z)], Math.PI - 0.5),
+    sautiller(jalonner(parLaRue(de, RUE_PLUME, X), 0.45)),
+    faireMarcher('lili', ecarter(parLaRue(dl, RUE_LILI, p.x + 0.95), lili, autour().filter((b) => b !== lili), 0.35).slice(1), Math.PI - 0.5),
   ])
   encore(n)
   lacet = Math.PI + 0.5
@@ -2110,7 +2119,9 @@ async function jouerLesFacades(n: number): Promise<void> {
       const v = tete(decor!.gens.get('lili')!.b), ou = new Vector3(v.x - 0.75, 0, v.z + 0.4), de = plume.racine.position.clone().setY(0)
       presX = null
       void cam.aller([v.x + 0.1, 1.0, v.z + 2.7, v.x - 0.2, 0.42, v.z], 1.4)
-      await sautiller(jalonner([de, new Vector3(de.x, 0, Math.max(de.z, ou.z)), ou], 0.45))
+      // Lili est peut-être devant une autre maison : on la rejoint par la rue, pas en passant contre Hector.
+      const parLaRue = etat.lieu === 'village.rue-de-mirabou' && Math.abs(ou.x - de.x) > 1.5
+      await sautiller(jalonner([de, ...(parLaRue ? [de.x, ou.x].map((x) => new Vector3(x, 0, 0.55)) : [new Vector3(de.x, 0, Math.max(de.z, ou.z))]), ou], 0.45))
       encore(n)
       lacet = Math.atan2(v.x - ou.x, v.z - ou.z)
     })()),
@@ -2313,11 +2324,11 @@ async function jouerLesPhotos(n: number): Promise<void> {
     dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }),
     taire: () => voix.couper(),
     lireEnsemble: (texte) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) },
-    approcher: () => suspendre(versLeCapitaine(n)),
+    approcher: () => suspendre(versLeCapitaine()),
     images,
     montrer: (p) => suspendre((async () => { await a.montrerPhoto(images[p]); a.ouvrir(true); await versPage(); encore(n) })()),
     coller: (l) => suspendre((async () => { a.ecrire(l, 'legende'); noter(`légende : ${l}`); if (!params.has('muet')) jouerSon('scintille'); await attendre(0.9); encore(n) })()),
-    reculer: () => suspendre(versLeCapitaine(n)),
+    reculer: () => suspendre(versLeCapitaine()),
   }))
   encore(n)
   a.ouvrir(false)
@@ -2382,7 +2393,7 @@ async function repecherLaBouteille(n: number): Promise<void> {
     dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }),
     taire: () => voix.couper(),
     lireEnsemble: (texte) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) },
-    approcher: () => suspendre(versLeCapitaine(n)),
+    approcher: () => suspendre(versLeCapitaine()),
     repecher: () => suspendre((async () => {
       b.aLEau = false
       lacet = Math.atan2(eau.x - plume.racine.position.x, eau.z - plume.racine.position.z)
@@ -3539,13 +3550,15 @@ async function revenirEnVue(n: number, ...par: [number, number][]): Promise<void
   if (presX !== null) { presX = null; $('#longer-g').hidden = $('#longer-d').hidden = true }
   const recul = cam.aller(planLarge(), 0.9)
   // Sa place d'arrivée est au bord du plan large : un peu plus vers le milieu de l'image, pour qu'on la voie bien.
-  const ou = new Vector3(ici.plume[0], 0, ici.plume[1]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
   const depart0 = plume.racine.position.clone().setY(0)
+  let ou = new Vector3(ici.plume[0], 0, ici.plume[1]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
+  // Dans la rue, elle se pose les ailes ouvertes à côté d'Hector : de la place pour elles.
+  if (ici.pres) ou = ecarter([depart0, ou], plume, autour(), 0.7)[1]
   if (depart0.distanceTo(ou) > 0.2) {
     const pts = [depart0]
     // Depuis une boîte : d'abord s'en écarter (dans la rue), sans la traverser.
     pts.push(...par.map(([x, z]) => new Vector3(x, 0, z)))
-    if (ici.pres) pts.push(new Vector3(depart0.x, 0, Math.max(depart0.z, ou.z)))
+    if (ici.pres) for (const x of [depart0.x, ou.x]) pts.push(new Vector3(x, 0, Math.max(depart0.z, ou.z, 0.3)))
     await sautiller(jalonner([...pts, ou], 0.45))
     encore(n)
   }
@@ -3843,7 +3856,7 @@ async function visiter(n: number, moment: string): Promise<void> {
   if (POEMES[moment]) sacoche()
   noter(`le moment « ${moment} » commence`)
   const garde = <X>(p: Promise<X>): Promise<X> => p.then((x) => { encore(n); return x })
-  visites.voirLeCapitaine = () => garde(versLeCapitaine(n))
+  visites.voirLeCapitaine = () => garde(versLeCapitaine())
   let dernier = false
   const hote: Hote = {
     cam, version: VERSION, plume,

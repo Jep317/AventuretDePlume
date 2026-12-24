@@ -11,19 +11,19 @@ import { bouton, element, ouvrirPanneau, type Dire } from './panneau'
 import { proposer } from './proposer'
 
 export const JEU = 'bouteilles'
-export const estNombre = (t: Trace): t is number => typeof t === 'number'
+const estNombre = (t: Trace): t is number => typeof t === 'number'
 /** Combien de lettres sont lues (0 à 6). */
 export const lues = (): number => Math.min(T.LETTRES.length, annexes.trace(JEU, estNombre) ?? 0)
 export const resteUneLettre = (): boolean => lues() < T.LETTRES.length
 
 /** Les morceaux mélangés, toujours de la même façon, jamais déjà dans l'ordre. */
-export function melanger(morceaux: readonly string[], graine: number): string[] {
+function melanger(morceaux: readonly string[], graine: number): string[] {
   const l = [...morceaux]
   for (let i = l.length - 1; i > 0; i--) { const j = (graine * 7 + i * 5) % (i + 1); [l[i], l[j]] = [l[j], l[i]] }
   return l.every((x, i) => x === morceaux[i]) ? [...l.slice(1), l[0]] : l
 }
 
-export interface HoteBouteilles {
+interface HoteBouteilles {
   dire: Dire
   taire(): void
   lireEnsemble(texte: string): void
@@ -78,7 +78,7 @@ export function relireLesLettres(o: { dire: Dire; lireEnsemble(texte: string): v
 
 // ─── Les bouteilles ─────────────────────────────────────────────────────────────────────────────────
 /** Une bouteille de verre, son bouchon et son papier roulé ; debout, le fond à l'origine (26 cm de haut). */
-export function bouteille(teinte = '#6FB58A'): Group {
+function bouteille(teinte = '#6FB58A'): Group {
   const g = new Group()
   const verre = new MeshStandardMaterial({ color: teinte, roughness: 0.15, metalness: 0.05, transparent: true, opacity: 0.55, depthWrite: false })
   const profil = [[0, 0.004], [0.044, 0], [0.05, 0.012], [0.05, 0.13], [0.043, 0.16], [0.02, 0.19], [0.018, 0.235], [0.023, 0.24], [0.021, 0.25]].map(([x, y]) => new Vector2(x, y))
@@ -96,7 +96,7 @@ export function bouteille(teinte = '#6FB58A'): Group {
 /** Plus grande dans l'eau : on la voit de loin. */
 export const EN_MER = 2.2
 const TEINTES = ['#6FB58A', '#7FB2C9', '#C9A24E', '#6FB58A', '#B07FA8', '#7FB2C9']
-export interface PlacesBouteilles {
+interface PlacesBouteilles {
   /** Où elle flotte, à la surface. */
   eau: Vector3
   /** Où elle se pose quand on l'a repêchée. */

@@ -11,11 +11,11 @@ import { proposer } from './proposer'
 import * as T from './reves.textes'
 
 export const JEU = 'reves'
-export type Reve = { mot: MotObjet; jour: number; faits: string[] }
+type Reve = { mot: MotObjet; jour: number; faits: string[] }
 export const estReve = (t: Trace): t is Reve => { const r = t as Partial<Reve> | null; return !!r && typeof r === 'object' && estMot(r.mot) && typeof r.jour === 'number' && Array.isArray(r.faits) && r.faits.every((x) => typeof x === 'string') }
 export const dernierReve = (): Reve | null => annexes.trace(JEU, estReve)
 
-export interface Hote {
+interface Hote {
   dire: Dire
   taire(): void
   jour: number

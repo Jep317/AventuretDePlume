@@ -37,7 +37,7 @@ import { Films } from './sonde-film'
 export { FROLEMENT, GROSSE, morceaux, profondeur }
 
 interface Solide { mesh: Mesh; nom: string; genre: string; morceaux: Morceau[] }
-export interface Traversee {
+interface Traversee {
   qui: string; dans: string; genre: string; os: string
   /** Profondeur la plus grande (m), quand (s de jeu depuis le début de la page), où (monde), dans quel moment de la page. */
   max: number; quand: number; ou: [number, number, number]; moment: string
@@ -52,7 +52,7 @@ export interface Traversee {
   /** Le nom de son film (window.__sondeVoir), s'il y en a un. */
   photo?: string
 }
-export interface EtatPage { page: string; lieu: string; etape: string; moment: string }
+interface EtatPage { page: string; lieu: string; etape: string; moment: string }
 
 // ─── La scène : qui est un personnage, qui est solide ──────────────────────────────────────────────────────
 const nomDe = (o: Object3D | null): { nom: string; genre: string } | null => {
@@ -110,8 +110,8 @@ function rideau(): boolean {
   return !!document.documentElement.dataset.dort
 }
 
-export interface Rapport { page: string; id: number; images: number; points: number; secondes: number; traversees: Traversee[]; proximites: Proximite[]; lieux: Record<string, { etat: EtatPage; secondes: number }> }
-export interface Sonde { rapport(): Rapport; arreter(): void }
+interface Rapport { page: string; id: number; images: number; points: number; secondes: number; traversees: Traversee[]; proximites: Proximite[]; lieux: Record<string, { etat: EtatPage; secondes: number }> }
+interface Sonde { rapport(): Rapport; arreter(): void }
 
 /** Ce que la sonde sait d'une peau : où étaient ses os la dernière fois, ses arêtes, l'os de chaque point. */
 interface Suivi { os: Float32Array; t: number; avant: number }
@@ -128,6 +128,13 @@ function aretes(g: BufferGeometry): Uint32Array {
   let k = 0
   for (const x of vues) { r[k++] = Math.floor(x / n); r[k++] = x % n }
   aretesDe.set(g, r)
+  return r
+}
+const servisDe = new WeakMap<BufferGeometry, Uint8Array>()
+/** Les points de la peau qui servent à une face : d'un bras seul (src/patte.ts), le reste du corps n'existe pas. */
+function servis(g: BufferGeometry): Uint8Array {
+  let r = servisDe.get(g)
+  if (!r) { r = new Uint8Array(g.attributes.position.count).fill(g.index ? 0 : 1); if (g.index) for (const i of g.index.array) r[i] = 1; servisDe.set(g, r) }
   return r
 }
 const osDes = new WeakMap<BufferGeometry, Uint16Array>()
@@ -244,6 +251,7 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Pe
         boite.expandByPoint(p)
       }
       points += pos.count
+      const sert = servis(mesh.geometry)
       for (const so of solides) {
         mb.setFromObject(so.mesh)
         if (!mb.intersectsBox(boite)) continue
@@ -257,7 +265,7 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Pe
         let pire = 0, ip = -1
         for (let i = 0; i < pos.count; i++) {
           p.set(W[3 * i], W[3 * i + 1], W[3 * i + 2])
-          if (!mb.containsPoint(p)) continue
+          if (!sert[i] || !mb.containsPoint(p)) continue
           loc.copy(p).applyMatrix4(inv)
           let d = 0
           for (const m of pres) d = Math.max(d, profondeur(loc, m) * echelle)

@@ -10,7 +10,7 @@ import { nature } from './details'
 import { Eau, coulerTout } from './eau'
 import { lueurGrandeLanterne } from './grande-lanterne'
 import { hexton, ton } from './matieres'
-import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, POINTS_RUISSEAU, RONDINS, solDesMurmures, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surBalancoire, surPiste, surAtelier, PANNEAU_ATELIER, terreBattue, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
+import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, POINTS_RUISSEAU, RONDINS, solDesMurmures, SOMMET, VASQUES, rayonLac, distLigne, hauteur, sommet, surChemin, surBalancoire, surPiste, surAtelier, PANNEAU_ATELIER, terreBattue, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
 import { separerArbres, varier } from './arbres'
 import { genePlanches } from './rondins'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
@@ -25,7 +25,7 @@ export const YEUX = { large: new Vector3(3, 6.2, 19),
   lacet: new Vector3(-6.2, 0, -18.2),       // le lacet de gauche, au-dessus du ravin (y : posé sur le sentier)
 }
 
-export interface MondeMurmures {
+interface MondeMurmures {
   T: Tableau
   poses: Pose[]
   M: (id: string) => Objet

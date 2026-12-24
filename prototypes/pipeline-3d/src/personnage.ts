@@ -8,6 +8,7 @@
 //   - Le visage : paupières, regard, sourcils, mâchoire, retouches de forme, expressions.
 //   - Les pièces portées (vêtements en relief, accessoires) s'accrochent au squelette : `porter`.
 // Rien ici ne dépend d'un écran : le contrôle sans navigateur s'en sert aussi.
+import { lireNiveaux } from './peaux'
 import { AnimationClip, Bone, BufferAttribute, Group, Interpolant, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three'
 import { chargeur } from './chargeur'
 import { vaA } from './heros'
@@ -146,7 +147,7 @@ function repere(charniere: Vector3, le_long: Vector3, out: Quaternion): Quaterni
 }
 
 /** Assis (Personnage.asseoir) : le bassin descend de `bassin`, les chevilles vont en `pieds` (repère du personnage). */
-export interface Assise { bassin: Vector3; pieds: Record<'L' | 'R', Vector3>; suivre: ('L' | 'R')[]; dos: number }
+interface Assise { bassin: Vector3; pieds: Record<'L' | 'R', Vector3>; suivre: ('L' | 'R')[]; dos: number }
 
 /** Deux os bout à bout (bras et avant-bras, cuisse et jambe), tels qu'ils sont au repos. */
 interface Chaine {
@@ -167,7 +168,7 @@ export type Pas = Record<Cote, { ou: Vector3; pointe: number }>
  *  place à partir de la pose debout (ajouter, poserMain, fermer, decalerBassin, emprunter…) et rend ses pieds s'ils bougent.
  *  Une boucle finit sur la même pose que son début ; un geste et une pose partent de la pose debout. */
 export interface Appris { nom: string; genre: 'boucle' | 'pose' | 'geste'; duree: number; images: [number, (b: Personnage) => Partial<Pas> | void][] }
-export interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; f?: Vector3; piece?: string }
+interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; f?: Vector3; piece?: string }
 
 interface PiecePortee { peau: SkinnedMesh; fiche: FichePiece; os: Bone[]; parents: Bone[]; reposSource: Map<string, Matrix4>; dehors?: Float32Array }
 
@@ -180,6 +181,7 @@ export class Piece {
 
   static async lire(glb: ArrayBuffer, fiche: FichePiece): Promise<Piece> {
     const gltf = await chargeur().parseAsync(glb, '')
+    await lireNiveaux(gltf)
     return new Piece(gltf.scene, fiche)
   }
 }
@@ -291,6 +293,9 @@ export class Personnage {
     this.reposLocal[nom] = b.quaternion.clone()
     this.reposParent[nom] = parent ?? b.parent!.getWorldQuaternion(new Quaternion())
     this.reposPos[nom] = b.position.clone()
+    // À chaque tour, three.js recalcule aussi les trois angles de l'os (`rotation`) : personne ne les lit, et cela coûtait
+    // un dixième des poses de la danse (24/12). Un os se tourne par son `quaternion`.
+    b.quaternion._onChange(() => {})
   }
 
   private ajouterVolumes(liste: FicheVolume[], repos: (os: string) => Matrix4, piece?: string): void {
@@ -329,6 +334,7 @@ export class Personnage {
   /** Charge le modèle depuis ses octets (aucune image n'est dedans : la page pose la sienne). */
   static async lire(glb: ArrayBuffer, fiche: Fiche): Promise<Personnage> {
     const gltf = await chargeur().parseAsync(glb, '')
+    await lireNiveaux(gltf)
     return new Personnage(gltf.scene, gltf.animations, fiche)
   }
 
@@ -564,7 +570,8 @@ export class Personnage {
    * posées par-dessus. Une pose se dose par u (0 à 1), un geste se lit à son instant t.
    * À appeler avant tout le reste (mains, pieds, visage).
    */
-  mouvoir(t: number, couches: Couche[] = [], fond = 'repos'): void {
+  /** `entier` faux : ce qui suit ne lira que des os (position, tour), et remettra tout le corps à jour à la fin (vivre). */
+  mouvoir(t: number, couches: Couche[] = [], fond = 'repos', entier = true): void {
     const f = this.clips.get(fond)
     if (!f) throw new Error(`${this.fiche.nom} n'a pas le mouvement « ${fond} ».`)
     this.piedsLibres = f.libres
@@ -622,7 +629,8 @@ export class Personnage {
       if (this.os.tail) this.ajouter('tail', _v.set(1, 0, 0), -0.7)
     }
     for (const e of this.pieces.values()) for (const x of e.fiche.plie ?? []) this.ajouter(x.os, _v.set(x.axe[0], x.axe[1], x.axe[2]), x.angle)
-    this.racine.updateMatrixWorld(true)
+    if (entier) this.racine.updateMatrixWorld(true)
+    else this.racine.updateWorldMatrix(true, false)
   }
 
   /**

@@ -79,13 +79,16 @@ let rater
     const joues = (await etat()).joues.join()
     await p.click('[data-choix="annexe-non"]'); await dit('une autre fois')
     await toucher('annexe:siestes'); await p.waitForSelector('[data-choix="annexe-oui"]'); await p.waitForTimeout(400); await p.click('[data-choix="annexe-oui"]')
-    await p.waitForSelector('.carnet-chat'); await p.waitForTimeout(300); await capture('carnet')
-    await p.click('.carnet-chat [aria-label="Page d’après"]'); await capture('carnet-suite')
-    await p.click('.annexe-ouverte .annexe >> text=Fermer')
-    await choisir('dimanche', true); await dit('sieste trouvée : dimanche'); await dit('une sieste de plus')
+    // Le but, puis tout de suite la question : trois phrases, pas le carnet entier.
+    await choisir('dimanche', true); await dit('sieste trouvée : dimanche')
+    await dit('une sieste de plus')
+    verif(!(await p.isVisible('.annexe')), 'le carnet s’est ouvert tout seul')
     await p.waitForFunction(() => window.tournee.etat().pret); await p.waitForTimeout(700); await capture('banc-vide')
     verif(!(await etat()).ouverts.includes('annexe:siestes'), 'le chat est encore sur le banc')
-    await p.click('#carnet-chat'); await p.waitForSelector('.carnet-chat .vue'); await capture('relu'); await p.click('.annexe-ouverte .annexe >> text=Fermer')
+    await p.click('#carnet-chat'); await p.waitForSelector('.carnet-chat p.ligne-carnet >> text=Lundi'); await capture('carnet')
+    for (let k = 0; k < 4; k++) await p.click('.carnet-chat [aria-label="Page d’après"]')
+    await p.waitForSelector('.carnet-chat >> text=plus loin')
+    for (let k = 0; k < 5; k++) await p.click('.carnet-chat [aria-label="Page d’avant"]'); await p.waitForSelector('.carnet-chat .vue'); await capture('relu'); await p.click('.annexe .vert')
     verif((await etat()).joues.join() === joues, 'le jeu a fait avancer l’histoire')
     verif((await traces()).join() === 'dimanche', 'registre : ' + (await traces()))
   } else if (partie === 'pain') {
@@ -104,7 +107,7 @@ let rater
   else if (partie === 'halte') {
     await p.waitForFunction(() => { if (window.rive?.etat().pret) return true; document.querySelector('#lecture-pres:not([hidden]) #j-ai-lu')?.click(); return false }, null, { polling: 300 }); await p.waitForTimeout(1200)
     await trouver('samedi'); await p.waitForSelector('.carnet-chat >> text=Aujourd’hui'); await capture('derniere-ligne')
-    await p.click('.annexe-ouverte .annexe >> text=Fermer'); await p.waitForSelector('.annexe.gagne'); await capture('timbre'); await p.click('.annexe .vert')
+    await p.click('.annexe .vert'); await p.waitForSelector('.annexe.gagne'); await capture('timbre'); await p.click('.annexe .vert')
     verif((await traces()).length === 7, 'registre'); await p.waitForTimeout(300)
     verif(!(await p.isVisible('#carnet-chat')), 'le bouton du carnet reste')
   } else {

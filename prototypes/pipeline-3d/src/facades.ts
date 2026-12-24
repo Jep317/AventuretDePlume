@@ -17,7 +17,7 @@ import type { Replique } from './gouter.textes'
 
 export const JEU = 'facades'
 /** Combien de maisons repeintes pour gagner le timbre (et ouvrir l'enseigne de l'auberge). */
-export const POUR_LE_TIMBRE = 3
+const POUR_LE_TIMBRE = 3
 
 /** Trois mots à lire : d'abord les maisons encore sales ; quand tout est peint, on peut recommencer. */
 export function aPeindre(peintes: Partial<Record<Habitant, unknown>>, tour = 0): Habitant[] {
@@ -30,7 +30,7 @@ export function reaction(h: Habitant, m: Maison): Replique {
   return mis.some((p) => MOTS[h].craint.includes(p)) ? r.oups : mis.some((p) => MOTS[h].aime.includes(p)) ? r.bien : r.autre
 }
 
-export interface HoteFacades {
+interface HoteFacades {
   dire: Dire
   taire(): void
   approcher(): Promise<void>
@@ -49,7 +49,7 @@ export interface HoteFacades {
 }
 
 /** Les pots, sous la façade qu'on voit : rend les trois couleurs, ou null si l'enfant arrête. */
-export function choisirPots(h: Habitant, o: { dire: Dire; peindre: (r: Role, p: Pot) => void; deja?: Maison }): Promise<Maison | null> {
+function choisirPots(h: Habitant, o: { dire: Dire; peindre: (r: Role, p: Pot) => void; deja?: Maison }): Promise<Maison | null> {
   return new Promise((rendre) => {
     const mis: Partial<Maison> = {}
     let role: Role = 'mur'

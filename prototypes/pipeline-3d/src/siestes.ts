@@ -22,14 +22,14 @@ export const JEU = 'siestes'
 export const TOUCHER: Touchable = { vers: `annexe:${JEU}`, objets: ['chat.sieste'], devant: true }
 const estSiestes = (t: Trace): t is Jour[] => Array.isArray(t) && t.every((x) => (JOURS as readonly unknown[]).includes(x))
 /** Les jours trouvés (null : le carnet n'est pas encore lu). */
-export const trouvees = (): Jour[] | null => annexes.trace(JEU, estSiestes)
+const trouvees = (): Jour[] | null => annexes.trace(JEU, estSiestes)
 export const enCours = (): boolean => { const t = trouvees(); return !SANS_ANNEXES && !!t && t.length < JOURS.length }
 /** Le jour qu'il reste à trouver dans ce lieu. */
-export const jourIci = (lieu: string): Jour | null => (enCours() ? JOURS.find((j) => CARNET[j].lieu === lieu && !trouvees()!.includes(j)) ?? null : null)
+const jourIci = (lieu: string): Jour | null => (enCours() ? JOURS.find((j) => CARNET[j].lieu === lieu && !trouvees()!.includes(j)) ?? null : null)
 /** Pendant le jeu, le banc de la place est vide : il dort ailleurs. */
 export const bancVide = (): boolean => enCours() && !jourIci('village.place')
 /** Trois phrases, dans l'ordre de la semaine : la bonne, et deux autres (d'abord celles qui restent à trouver). */
-export function propositions(bon: Jour): Jour[] {
+function propositions(bon: Jour): Jour[] {
   const autres = JOURS.filter((j) => j !== bon), t = trouvees() ?? [], k = JOURS.indexOf(bon)
   const tour = [...autres.slice(k), ...autres.slice(0, k)]
   const choisies = [...tour.filter((j) => !t.includes(j)), ...tour.filter((j) => t.includes(j))].slice(0, 2)
@@ -42,7 +42,7 @@ const PNG = import.meta.glob('../modele/objets/place_chat{,_tete,_pattes,_queue}
 const FICHES = import.meta.glob('../modele/objets/place_chat{,_tete,_pattes,_queue}.json', { import: 'default', eager: true }) as Record<string, unknown>
 const MORCEAUX = ['tete', 'pattes', 'queue'] as const
 /** Où il dort dans chaque lieu : [x, y, z], le lacet, la taille. */
-export const COINS: Record<string, { en: [number, number, number]; lacet: number; echelle?: number; vue?: number[] }> = {
+const COINS: Record<string, { en: [number, number, number]; lacet: number; echelle?: number; vue?: number[] }> = {
   'village.boulangerie': { en: [-0.1, 0, 0.42], lacet: 0.15, vue: [-0.35, 2.5, 3.9, -0.05, -0.72, 0.4] },
   'village.poste': { en: [-1.4, 0.4, 0.78], lacet: 0.2 },
   'village.rue-de-mirabou': { en: [-2.8, 0, -1.35], lacet: 0.3, echelle: 1.2, vue: [-3.7, 1.6, 1.5, -2.65, -0.95, -1.4] },
@@ -112,7 +112,7 @@ export function petitCarnet(): Group {
 }
 
 // ─── Le jeu ─────────────────────────────────────────────────────────────────────────────────────────
-export interface HoteSiestes {
+interface HoteSiestes {
   dire: Dire
   taire(): void
   lireEnsemble(texte: string): void
@@ -123,16 +123,16 @@ export interface HoteSiestes {
   partir?(): Promise<unknown>
 }
 const dit = (h: HoteSiestes, r: { qui: string; texte: string }) => Promise.resolve(h.dire(r.qui, r.texte))
-/** On a trouvé le chat : quelle phrase du carnet va avec cet endroit ? Vrai si la phrase est trouvée. */
-/** Son carnet, sur le banc de la place : Plume le propose ; on lit, puis la première sieste, juste là. Vrai si le jeu est ouvert. */
+/** Son carnet, sur le banc de la place : Plume dit le but, puis la première sieste, juste là. Le carnet ne s'ouvre que par son bouton : lu
+ *  avant toute question, il était long et ne servait à rien (Jérémie, 24/12). Vrai si la phrase est trouvée. */
 export async function lireSonCarnet(h: HoteSiestes): Promise<boolean> {
   if (!trouvees()) {
     if (!(await proposer({ jeu: JEU, qui: 'plume', repliques: T.PROPOSER.map((r) => r.texte), oui: T.OUI, dire: h.dire, taire: h.taire, approcher: h.approcher && (async () => { await h.approcher!() }) }))) { await dit(h, T.PLUS_TARD); return false }
     annexes.noter(JEU, [])
   }
-  await ouvrirLeCarnet(h)
   return trouverLeChat('village.place', h)
 }
+/** On a trouvé le chat : quelle phrase du carnet va avec cet endroit ? Puis l'histoire continue. Vrai si la phrase est trouvée. */
 export async function trouverLeChat(lieu: string, h: HoteSiestes): Promise<boolean> {
   const bon = jourIci(lieu)
   if (!bon) return false
@@ -152,7 +152,7 @@ export async function trouverLeChat(lieu: string, h: HoteSiestes): Promise<boole
   annexes.noter(JEU, t)
   h.noter(`sieste trouvée : ${bon}`)
   const reste = JOURS.length - t.length
-  if (bon === 'dimanche') { await dit(h, T.DIMANCHE[0]); await h.partir?.(); await dit(h, T.DIMANCHE[1]) }
+  if (bon === 'dimanche') { await dit(h, T.DIMANCHE[0]); await h.partir?.(); for (const r of T.DIMANCHE.slice(1)) await dit(h, r) }
   else if (reste) await dit(h, T.RESTE[reste])
   else {
     for (const r of T.TOUTES) await dit(h, r)
@@ -162,32 +162,33 @@ export async function trouverLeChat(lieu: string, h: HoteSiestes): Promise<boole
   majBouton?.()
   return true
 }
-/** Le carnet : une page de quatre lignes, puis l'autre ; on touche une ligne pour la lire avec Plume. */
+/** Le carnet : une phrase par page, ouvert à la première sieste qui reste à trouver (à la dernière ligne, quand tout est trouvé). */
 export function ouvrirLeCarnet(h: Pick<HoteSiestes, 'dire' | 'lireEnsemble'>): Promise<void> {
   const t = trouvees() ?? [], fini = t.length === JOURS.length
-  const lignes = [...JOURS.map((j) => ({ texte: CARNET[j].phrase, vu: t.includes(j) })), ...(fini ? [{ texte: T.DERNIERE, vu: false }] : [])]
-  let k = fini ? 1 : 0, choisie = ''
+  const pages = [...JOURS.map((j) => ({ texte: CARNET[j].phrase, vu: t.includes(j), loin: CARNET[j].lieu.startsWith('riviere.') })), ...(fini ? [{ texte: T.DERNIERE, vu: false, loin: false }] : [])]
+  let k = pages.findIndex((l) => !l.vu)
   return new Promise((ok) => {
-    const p = ouvrirPanneau({ titre: T.TITRE_CARNET, classe: 'titres carnet-chat', dire: h.dire, sortie: '◀ Fermer', arreter: () => { p.fermer(); ok() } })
-    const page = element('div', 'cartes'), boutons = element('div', 'annexe-boutons')
-    const avant = bouton('◀', () => { k = 0; peindre() }), apres = bouton('▶', () => { k = 1; peindre() }), avec = bouton('Lire avec Plume', () => h.lireEnsemble(choisie))
+    const consigne = () => void p.dire([T.CHERCHER.qui, T.CHERCHER.texte])
+    const fermer = () => { p.fermer(); ok() }
+    const p = ouvrirPanneau({ titre: T.TITRE_CARNET, classe: 'titres carnet-chat', dire: h.dire, reentendre: fini ? undefined : consigne })
+    const page = element('div', 'cartes'), ligne = element('p', 'ligne-carnet'), boutons = element('div', 'annexe-boutons')
+    const tourner = (de: number) => () => { k += de; peindre() }
+    const avant = bouton('◀', tourner(-1)), apres = bouton('▶', tourner(1))
     avant.setAttribute('aria-label', 'Page d’avant')
     apres.setAttribute('aria-label', 'Page d’après')
-    boutons.append(avant, avec, apres)
+    page.append(ligne)
+    boutons.append(avant, bouton('Lire avec Plume', () => h.lireEnsemble(pages[k].texte)), apres, bouton(T.FERMER, fermer, 'vert'))
     p.corps.append(page, boutons)
     function peindre(): void {
-      choisie = ''
-      avec.disabled = true
+      const l = pages[k]
+      ligne.textContent = (l.vu ? '✓ ' : '') + l.texte
+      ligne.classList.toggle('vue', l.vu)
       avant.disabled = !k
-      apres.disabled = !!k
-      page.replaceChildren(...lignes.slice(k * 4, k * 4 + 4).map((l) => {
-        const b = bouton('', () => { choisie = l.texte; avec.disabled = false; page.querySelectorAll('button').forEach((x) => x.classList.toggle('choisi', x === b)) }, `ligne-carnet ${l.vu ? 'vue' : ''}`)
-        b.textContent = (l.vu ? '✓ ' : '') + l.texte
-        return b
-      }))
+      apres.disabled = k === pages.length - 1
+      p.note(fini || l.vu ? '' : l.loin ? T.PLUS_LOIN : T.CHERCHER.texte)
     }
     peindre()
-    if (!fini && !(t.includes('vendredi') && t.includes('samedi'))) p.note(T.PLUS_LOIN)
+    if (!fini) consigne()
   })
 }
 

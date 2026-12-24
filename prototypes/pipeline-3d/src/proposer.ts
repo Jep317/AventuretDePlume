@@ -17,7 +17,7 @@ export const respirer = () => { derniere = performance.now() / 1000 }
  *  jeu, pas un robot). Le jeu reste là entre-temps : on peut toujours aller lui parler. */
 export const peutProposer = (id: string) => !SANS_ANNEXES && performance.now() / 1000 - derniere > REPIT && disponible(id) && !annexes.aReussi(id) && !annexes.vu(`propose.${id}`)
 
-export interface Proposition {
+interface Proposition {
   jeu: string
   qui: string
   /** Ce qu'il dit : sa raison, puis sa question (dites l'une après l'autre). */

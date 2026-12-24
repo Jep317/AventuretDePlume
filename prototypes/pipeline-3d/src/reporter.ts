@@ -18,7 +18,7 @@ import { CHOIX, NUMEROS, TITRES, type Choix, type Numero } from './reporter.text
 
 export const JEU = 'gazette'
 // ─── La trace ────────────────────────────────────────────────────────────────────────────────────────────────────
-export type Journal = { id: Numero; premier: Choix }
+type Journal = { id: Numero; premier: Choix }
 export const estJournaux = (t: Trace): t is Journal[] => Array.isArray(t) && t.every((x) => !!x && typeof x === 'object' && !Array.isArray(x) && (NUMEROS as readonly Trace[]).includes(x.id) && (CHOIX as readonly Trace[]).includes(x.premier))
 export const journaux = (): Journal[] => annexes.trace(JEU, estJournaux) ?? []
 /** Le numéro à faire : le premier qui manque ; quand tous sont faits, le plus ancien se refait. */
@@ -29,7 +29,7 @@ export const ajouter = (faits: readonly Journal[], j: Journal): Journal[] => [..
 export const ordre = (id: Numero, fois: number): Choix[] => { const k = NUMEROS.indexOf(id) + 1 + fois; return [0, 1, 2].map((i) => CHOIX[(i + k) % 3]) }
 
 // ─── Ce que la page prête ────────────────────────────────────────────────────────────────────────────────────────
-export interface HoteReporter {
+interface HoteReporter {
   dire: Dire
   taire(): void
   lireEnsemble(texte: string): void

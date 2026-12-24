@@ -47,7 +47,7 @@ function vent(): CanvasTexture {
   return bande
 }
 const N = 44
-export class Tourbillon {
+class Tourbillon {
   readonly groupe = new Group()
   private readonly rubans: { m: Mesh; mat: MeshBasicMaterial; map: CanvasTexture; v: number }[] = []
   private readonly grains: InstancedMesh
@@ -147,7 +147,7 @@ class Filet {
 }
 
 // ─── Plume qui plane ─────────────────────────────────────────────────────────────────────────────────
-export interface OptionsPlaneur {
+interface OptionsPlaneur {
   R: Rendu
   plume: Personnage
   vie: Vivant

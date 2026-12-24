@@ -10,7 +10,7 @@ import { APRES_SOMME, DROLES, PRESENTATIONS, SUITES, type Replique } from './dro
 import type { Personnage } from './personnage'
 import type { Vivant } from './vie'
 
-export interface Gens { b: Personnage; vie: Vivant }
+interface Gens { b: Personnage; vie: Vivant }
 
 const visible = (b: Personnage): boolean => {
   let v = true

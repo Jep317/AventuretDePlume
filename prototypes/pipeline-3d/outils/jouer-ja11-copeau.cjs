@@ -12,7 +12,7 @@ module.exports = async ({ p, etat, photo, jusqua, vu, bouton, fini }) => {
   for (const [k, s] of scenes.entries()) {
     const n = () => etat().then((e) => e.journal.filter((j) => j === `scène : ${s.id}`).length)
     await jusqua('la scène ' + s.id, async () => (await n()) === 1); await p.waitForTimeout(500); await photo(s.id)
-    if (!k) { await carte('a'); await jusqua('la scène rejouée', async () => (await n()) === 2); await jusqua('de côté', () => p.evaluate(() => !!document.querySelector('[data-mot="a"][disabled]'))) }
+    if (!k) { await carte('a'); await jusqua('la scène rejouée', async () => (await n()) === 2); await jusqua('où regarder', (e) => e.journal.some((j) => j === `plume : ${s.regarde.texte}`)); await jusqua('de côté', () => p.evaluate(() => !!document.querySelector('[data-mot="a"][disabled]'))) }
     await carte('juste')
     await jusqua('la suite', (e) => e.journal.some((j) => j === `${s.apres.qui} : ${s.apres.texte}`)); await photo('apres')
   }

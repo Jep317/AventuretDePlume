@@ -17,6 +17,7 @@ import { imageDuHeros } from './heros'
 import { installerMatrices } from './matrices'
 import { garderOmbres } from './ombres'
 import { regrouper } from './regrouper'
+import { allegerLumiere } from './lumiere-legere'
 
 installerMatrices()
 
@@ -81,11 +82,12 @@ export interface Rendu {
  * `#camera=libre` dans l'adresse. Une page d'atelier ou de décor, et le vestiaire (on y fait tourner la mascotte pour
  * voir son dos), l'écrit dans sa page : <html data-camera="libre">.
  */
-export const CAMERA_FIXE = true
+const CAMERA_FIXE = true
 const cameraLibre = (): boolean => !CAMERA_FIXE || document.documentElement.dataset.camera === 'libre' || new URLSearchParams(location.hash.slice(1)).get('camera') === 'libre'
 
 /** Une pièce de la poste : lumière de la fenêtre à gauche, sol de bois (`sansSol` : le décor apporte le sien). */
 export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
+  allegerLumiere()
   const renderer = new WebGLRenderer({ canvas, antialias: true })
   // Une page endormie par la page qui l'enchaîne (nuit.html : `data-dort` sur <html>) ne dessine plus (lot TJ).
   const boucle = renderer.setAnimationLoop.bind(renderer)

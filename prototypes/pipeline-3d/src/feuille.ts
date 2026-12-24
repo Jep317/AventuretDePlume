@@ -9,7 +9,7 @@ import { POLICES, type Style } from './lire'
 import type { Objet } from './tableau'
 
 /** La feuille commune (m) : les proportions d'un emplacement, et la place de trois lignes de grosses lettres. */
-export const FEUILLE = { largeur: 0.13, hauteur: 0.108, encre: '#2A1E14', fond: '#F6EFDC' }
+const FEUILLE = { largeur: 0.13, hauteur: 0.108, encre: '#2A1E14', fond: '#F6EFDC' }
 
 /** Un écrit à comparer (src/comparer.ts) : l'étiquette `nom` dit de quel côté du papier on lit. L'encre du `Style` est ignorée. */
 export function ecritAComparer(renderer: WebGLRenderer, o: Objet, nom: string, texte: string, s: Style, lignes = 5): AComparer {

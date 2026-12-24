@@ -61,7 +61,7 @@ export class Phrase {
   }
 }
 
-export interface OptionsPhrase {
+interface OptionsPhrase {
   titre: string
   /** Les étiquettes, dans l'ordre où elles sont montrées (le jeu les mélange lui-même). */
   etiquettes: string[]

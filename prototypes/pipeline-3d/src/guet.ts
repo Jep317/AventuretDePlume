@@ -195,7 +195,7 @@ function aller(points: (readonly [number, number])[]): Promise<void> {
 /** Devant chaque cachette, d'où l'on y saute ; et par où passer pour revenir vers la planche. */
 const DEVANT: Record<Cachette, { par: [number, number][]; saut: number }> = {
   sac: { par: [[0.35, 1.45]], saut: 0.5 },
-  comptoir: { par: [[0.75, 0.25]], saut: 0.75 },
+  comptoir: { par: [[0.8, 0.28]], saut: 0 },
   porte: { par: [[0.85, 0.6]], saut: 0 },
 }
 const ATTEND: [number, number] = [-0.3, 1.4]
@@ -209,14 +209,23 @@ const SOUS_LE_BORD = 0.12, OEIL = 0.06
 /** La part du chemin entre « tout au fond » (0) et « elle guette » (1) où les yeux sont juste au bord. */
 const auBord = () => enfonce / (enfonce + OEIL)
 const bras = (k: number) => { for (const c of ['L', 'R'] as const) plume.os[plume.fiche.bras[c].os[0]].scale.setScalar(k) }
+/** Les pattes au plus haut du bond par-dessus le comptoir (son plateau est à 0,765 m, et la casquette frôle les poutres). */
+const PAR_DESSUS = 0.78
 /** Le bond entre le sol (0) et la cachette (1) : par-dessus le bord, puis dedans. */
 function bondir(c: Cachette, depuis: Vector3, l0: number, u: number): void {
   poste.cacher(plume, c)
   const but = plume.racine.position.clone(), l1 = plume.racine.rotation.y
-  plume.racine.position.lerpVectors(depuis, but, u)
-  plume.racine.position.y += DEVANT[c].saut * Math.sin(Math.PI * u)
+  if (c === 'comptoir') {
+    // Il y a un meuble à franchir : elle monte, passe au-dessus du plateau, puis descend tout droit derrière.
+    plume.racine.position.lerpVectors(depuis, but, entre(u, 0.25, 0.65))
+    plume.racine.position.y = u < 0.65 ? PAR_DESSUS * entre(u, 0, 0.35) : PAR_DESSUS + (but.y - PAR_DESSUS) * entre(u, 0.65, 1)
+  } else {
+    plume.racine.position.lerpVectors(depuis, but, u)
+    plume.racine.position.y += DEVANT[c].saut * Math.sin(Math.PI * u)
+  }
   lacet = l0 + Math.atan2(Math.sin(l1 - l0), Math.cos(l1 - l0)) * u
-  if (c !== 'porte') bras(Math.max(0.001, 1 - entre(u, 0.55, 0.9)))
+  // Au comptoir, ailes repliées avant de passer près des casiers.
+  if (c !== 'porte') bras(Math.max(0.001, 1 - (c === 'comptoir' ? entre(u, 0.25, 0.45) : entre(u, 0.55, 0.9))))
 }
 function dejaCachee(c: Cachette): void {
   cachette = c
@@ -232,7 +241,7 @@ async function seCacher(c: Cachette): Promise<void> {
   else {
     const d = plume.racine.position.clone(), l0 = plume.racine.rotation.y
     bruit('fiou')
-    await pendant(0.75, (u) => bondir(c, d, l0, u))
+    await pendant(c === 'comptoir' ? 1.1 : 0.75, (u) => bondir(c, d, l0, u))
     bruit('pouf')
   }
   dejaCachee(c)
@@ -245,7 +254,7 @@ async function sortir(): Promise<void> {
   guette = guetteVers = 0
   if (c !== 'porte') {
     const d = auSol(DEVANT[c].par[0]), l0 = Math.atan2(-1, 0.4)
-    await pendant(0.65, (u) => bondir(c, d, l0, 1 - u))
+    await pendant(c === 'comptoir' ? 1 : 0.65, (u) => bondir(c, d, l0, 1 - u))
   }
   bras(1)
   lacet = null

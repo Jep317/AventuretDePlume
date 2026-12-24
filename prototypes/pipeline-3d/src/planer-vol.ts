@@ -17,7 +17,7 @@ export interface Trajet {
   fin: P3[]
   pose?: { en: P3; lacet: number }
 }
-export type Phase = 'attente' | 'vers' | 'monte' | 'fin' | 'pose' | 'fini'
+type Phase = 'attente' | 'vers' | 'monte' | 'fin' | 'pose' | 'fini'
 export type Evenement = { quoi: 'choisi' | 'entre'; id: string } | { quoi: 'offre'; ids: string[] } | { quoi: 'relance' | 'emporte' | 'glisse' | 'fini' }
 
 /** Le rayon des tours dans un courant (m), et la vitesse à laquelle elle tourne (rad/s). */

@@ -37,7 +37,7 @@ function ambianceIci(): Ambiance | null {
 }
 /** Pour un module ou une page de lieu qui ne tient pas l'ambiance : une musique, un bruit (rien s'il n'y en a pas). */
 export const musiqueIci = (nom: string | null, volume?: number, fondu?: number): void => void ambianceIci()?.musique(nom, volume, fondu)
-export const bruitIci = (nom: string, o?: { volume?: number; cote?: number; vitesse?: number }): void => void ambianceIci()?.bruit(nom, o)
+const bruitIci = (nom: string, o?: { volume?: number; cote?: number; vitesse?: number }): void => void ambianceIci()?.bruit(nom, o)
 /** La page s'en va : le son s'éteint d'abord (sinon il se coupe net) ; `apres` au bout du fondu, tout de suite sans ambiance. */
 export function eteindreIci(apres: () => void): void {
   const a = ambianceIci()

@@ -18,8 +18,8 @@ export const ARRIVEES = ['pont', 'passerelle', 'radeau', 'grottes', 'crique'] as
 export type Arrivee = (typeof ARRIVEES)[number]
 
 /** Le dernier pas, que la page joue : un déplacement, ou l'issue d'un geste en cours (la sortie de la galerie, l'amarre). */
-export type Dernier = { aller: string } | { issue: string }
-export interface Depart { etat: Etat; dernier: Dernier; depuis: string }
+type Dernier = { aller: string } | { issue: string }
+interface Depart { etat: Etat; dernier: Dernier; depuis: string }
 
 const pasAPas = (h: Histoire, e: Etat, c: Contexte) => { while (waiting(h, e, c) && !['geste', 'choix'].includes(waiting(h, e, c)!.pas.t)) e = step(h, e, c); return e }
 

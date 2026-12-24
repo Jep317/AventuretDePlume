@@ -9,7 +9,7 @@
 //   - `suspect(...)` : un portrait à sa place ou dans la rangée des écartés ; `visage(...)` change son image et son nom ;
 //   - `toucher(r)`   : ce qu'on touche, par son nom ; la page décide ce que cela fait. Rien ne brille jamais ici.
 // Rien ne connaît l'histoire : ni qui écrit, ni quel suspect est le bon.
-import { BoxGeometry, CircleGeometry, DirectionalLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, SphereGeometry, Vector3, type Object3D, type Raycaster, type Texture } from 'three'
+import { BoxGeometry, BufferAttribute, CircleGeometry, DirectionalLight, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, SphereGeometry, Vector3, type Object3D, type Raycaster, type Texture } from 'three'
 import { lire, montrer, type Pose } from './decor'
 import { poser as poserEtiquette } from './etiquette'
 import { ecrire, type Style } from './lire'
@@ -34,6 +34,9 @@ export const place = (nom: keyof typeof SCENE.places): { en: number[]; yeux?: nu
 
 const ANGLES: Record<EtatPlanche, number> = { fermee: 0, soulevee: 0.42, ouverte: 1.72 }
 const CARTON: Style = { matiere: 'papier', ecriture: 'imprimerie' }
+/** Le comptoir de la poste (atelier/objets/poste.py) est plein et presque contre le mur : personne ne tient derrière. La nuit
+ *  de guet, il est avancé d'autant, avec la plante posée à côté (Jérémie, 24/12 : Plume était DANS le meuble). */
+const COMPTOIR = { min: [0.58, -0.01, -1.1], max: [1.52, 0.77, -0.56], avance: 0.4, avec: ['plante', 'coccinelle'] }
 const doux = (u: number) => u * u * (3 - 2 * u)
 
 /** Une valeur qui va vers sa cible en `duree` secondes, en douceur. */
@@ -71,6 +74,7 @@ export class PosteEnquete {
   private readonly zones: { nom: string; zone: Mesh }[] = []
   private readonly depart: Vector3
   private nuit = false
+  private avance = 0
   etat = { pousse: 0, planche: 'fermee' as EtatPlanche, lampe: true }
 
   constructor(private readonly R: Rendu, private readonly T: Tableau, private readonly poses: Pose[]) {
@@ -105,9 +109,32 @@ export class PosteEnquete {
     }
     // Le sol commun (rendu.ts), juste sous le plancher, boucherait le trou.
     for (const m of R.monde.children) if ((m as Mesh).geometry?.type === 'CircleGeometry') m.visible = false
+    this.passageDeLaPatte()
     this.montrer({ empreinte: false, lettre: false })
     this.guet(false)
     this.image(0)
+  }
+
+  /** Là où la patte violette sort et rentre chaque nuit, la terre est écartée : le bras passait dans les mottes (Jérémie, 24/12). */
+  private passageDeLaPatte(): void {
+    const { en } = place('patte'), terre = this.M('terre').racine, p = new Vector3(), vers = new Matrix4()
+    terre.updateWorldMatrix(true, true)
+    terre.traverse((o) => {
+      const m = o as Mesh
+      if (!m.isMesh) return
+      m.geometry = m.geometry.clone()
+      const pos = m.geometry.attributes.position, l = new Float32Array(pos.count * 3)
+      vers.copy(m.matrixWorld).invert()
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld)
+        // elle s'enfonce sous le plancher, en pente douce de chaque côté du passage
+        if (p.x > en[0] - 0.03) p.y -= 0.08 * (1 - MathUtils.smoothstep(Math.abs(p.z - en[1]), 0.07, 0.11))
+        p.applyMatrix4(vers).toArray(l, 3 * i)
+      }
+      m.geometry.setAttribute('position', new BufferAttribute(l, 3))
+      m.geometry.computeBoundingSphere()
+      m.geometry.boundingBox = null
+    })
   }
 
   private M(id: string): Objet {
@@ -146,8 +173,35 @@ export class PosteEnquete {
     montrer(this.poses, oui ? 'guet' : 'matin')
     for (const [id, v] of avant) this.M(id).racine.visible = v
     this.nuit = oui
+    this.avancerLeComptoir(oui ? COMPTOIR.avance : 0)
     this.penombre.mettre(oui)
     if (oui) this.lampe(true, true)
+  }
+  /** Le comptoir n'est pas un objet à part : ce sont ses deux boîtes, dans le maillage de la pièce, qu'on déplace. */
+  private avancerLeComptoir(z: number): void {
+    const dz = z - this.avance, p = new Vector3()
+    if (!dz) return
+    const { min, max } = COMPTOIR, piece = this.M('decor').racine
+    let points = 0
+    piece.updateWorldMatrix(true, true)
+    piece.traverse((o) => {
+      const m = o as Mesh
+      if (!m.geometry?.attributes.position) return
+      m.geometry = m.geometry.clone()          // une géométrie neuve : ses solides (src/solides.ts) sont relus
+      const pos = m.geometry.attributes.position
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld)
+        if ([p.x, p.y, p.z - this.avance].some((v, k) => v < min[k] || v > max[k])) continue
+        p.z += dz
+        p.applyMatrix4(m.matrixWorld.clone().invert())
+        pos.setXYZ(i, p.x, p.y, p.z)
+        points++
+      }
+      pos.needsUpdate = true
+    })
+    if (!points) throw new Error('Le comptoir de la poste a changé de place (atelier/objets/poste.py) : revoir COMPTOIR')
+    for (const id of COMPTOIR.avec) this.M(id).position.z += dz
+    this.avance = z
   }
   /** La lampe de la nuit (la suspension verte). Éteinte : il reste la lune, assez pour voir la planche. */
   lampe(oui: boolean, vite = false): void {

@@ -10,7 +10,7 @@ import type { Objet } from './tableau'
 const DU_BRAS = /^(foreArmR|handR|finger\d[ab]R|thumbR)$/, EPAULE = 'upperArmR'
 
 /** Ne garde que le bras droit du personnage. À faire une fois ; le personnage ne sert plus qu'à cela. */
-export function brasSeul(b: Personnage): void {
+function brasSeul(b: Personnage): void {
   const g = b.peau.geometry, i0 = g.index!, os = b.peau.skeleton.bones.map((x) => x.name)
   const j = g.getAttribute('skinIndex'), w = g.getAttribute('skinWeight')
   const garde = new Uint8Array(j.count)
@@ -85,7 +85,10 @@ export class PatteQuiSort {
     const tape = t > 5.1 && t < 6.2 ? Math.abs(Math.sin((t - 5.1) * Math.PI * 1.8)) : 0
     const sol = o.bord.y + (o.fente ?? 0)
     const leve = tient ? 0.014 * (1 - entre(t, 4.1, 4.4)) + o.pose.y - sol : 0.02 + 0.03 * entre(t, 4.95, 5.2) * (1 - rentre) * (t > 4.95 ? tape : 1)
-    this.epauleEn(0.03 + 0.1 * (1 - Math.min(1, Math.max(0, sort + long) / 0.2)), 0.075)
+    // L'épaule en retrait du bord : le bras tendu passe par-dessus, sans entrer dans la paroi du trou ; plié, elle s'enfonce,
+    // sinon le coude passerait à travers la planche.
+    const tendu = Math.min(1, Math.max(0, (sort + long) / (long + dehors)))
+    this.epauleEn(0.07 + 0.06 * (1 - Math.min(1, Math.max(0, sort + long) / 0.2)), 0.035 + 0.16 * (1 - tendu))
     const main = o.bord.clone().addScaledVector(vers, sort + (t > 4.95 ? 0.05 * entre(t, 4.95, 5.25) : 0)).addScaledVector(cote, balaye)
     main.y = sol + leve + (tient ? this.epais : 0)
     const V = (x: number, y: number, z: number) => new Vector3(x, y, z)             // repère du corps : +z = vers la pièce

@@ -46,7 +46,7 @@ export function distLigne(x: number, z: number, l: readonly P2[]): number {
 }
 const chemins = Object.values(CHEMINS)
 /** La hauteur du sommet au-dessus de la mer. */
-export const SOMMET_Y = 84
+const SOMMET_Y = 84
 export const surChemin = (x: number, z: number, marge = 0): boolean => chemins.some((l) => distLigne(x, z, l) < 0.9 + marge)
 
 const ruisseaux = Object.values(RUISSEAUX)

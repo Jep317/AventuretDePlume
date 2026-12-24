@@ -301,6 +301,10 @@ chaque collision vue. Le résultat se trie dans l'onglet « Collisions » (« La
 - Une chose de moins de 3 cm (planche, panneau) ne peut pas cacher 1,5 cm de peau : on mesure alors de combien le membre
   ressort des deux côtés (`transpercer`, `src/solides.ts`).
 - Deux traversées à plus de 60 cm l'une de l'autre dans le même décor sont deux lignes, plus une seule.
+- Un personnage réduit à un bras (`brasSeul`) n'est jugé que sur les points qui se voient.
+- `collisions.sh` joue les pages d'`apercus/prologue`, pas `dist-*` : pour contrôler un changement avant `lien.cjs`, servir
+  les pages neuves et donner leur adresse (`SERVEUR=http://localhost:8123/`).
+- Leçons du 24/12 : pour changer de maison dans la rue, passer par la chaussée, jamais au ras des boîtes ; ne pas pivoter sur une caisse à côté d'une autre.
 
 Un robot ne mesure un écran qu'une fois ses animations finies (`getAnimations`, outils/fin-journee-robot.cjs) : un dessin
 agrandi un instant pendant qu'il se colle faisait dire, de temps en temps, que le carnet débordait.
@@ -1120,6 +1124,33 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
   même point (vu au ponton, à la boulangerie de nuit et au barrage : c'est la comparaison d'images qui l'a montré) ;
   (4) `dist-fete-sommet`, `dist-pont`… peuvent être des raccourcis vers `apercus/prologue` : `PAGE=… npx vite build` vide alors
   tout le lien. Regarder `ls -l dist-*` avant, et supprimer le raccourci.
+
+- **Deuxième lot : ce que le téléphone a dit** (24/12, après 15 images par seconde au pont, 21 à la danse, 22 en forêt). Les bancs d'ici, sans
+  carte graphique, se trompaient de coupable. `outils/lien-prive.cjs … --mesure` pose un bouton « Mesurer »
+  (`outils/mesure-telephone.js`) : la même vue sans les personnages, sans le décor, avec moitié moins de triangles, sans rien
+  dessiner… et un tableau à photographier. Au pont : 66 ms par image, 41 sans les personnages, 62 sans le décor, 19 sans rien dessiner. **Commencer
+  par là avant d'optimiser.** Trois communs de plus, rien à appeler :
+  - `peaux.ts` : un personnage hors de l'image n'est pas dessiné (jugé sur la pose du moment), et chacun l'est à la finesse de l'écran :
+    `outils/alleger.ts` range dans chaque modèle jusqu'à quatre listes de triangles plus courtes sur les mêmes points, avec leur
+    écart au modèle entier ; on prend la plus courte dont l'écart reste sous 0,4 point de l'écran. `#niveaux=non` l'éteint. Les mascottes
+    livrées à côté des pages ont leurs listes en relançant `npx tsx outils/mascottes.ts` ;
+  - `semis.ts` : un semis immobile (InstancedMesh d'une page) ne dessine que les plants de la vue ;
+  - les poses : dans une foule, le corps n'est remis à jour en entier qu'une fois par image, et ce que les queues évitent est gardé tant que rien ne bouge.
+- **Triangles par image, avant → après** (écran du téléphone) : pont 1 340 000 → 450 000, forêt 1 040 000 → 720 000, danse 637 000 → environ 420 000. `fluidite-exacte.cjs`
+  compare avec `#niveaux=non` (le reste doit être exact) ; les niveaux se jugent à l'œil, agrandis.
+
+- **Troisième lot** (24/12, après 26 images par seconde au pont, 28 à 30 à la danse, 26 à 27 en forêt au téléphone). Ce qui reste : un tiers pour peindre les
+  points, la moitié en calcul et en envoi. Fait, à image égale :
+  - `lumiere-legere.ts` : le texte des ombres et de la lumière de three.js, sans ce qui donne zéro ou se répète (17 lectures d'ombre → 9).
+    `#lumiere=non` l'éteint. **Leçon** : la version publiée de three.js n'a pas les lignes vides de ses sources ; la retouche ne se
+    reconnaissait pas, ne faisait rien, et la comparaison d'images était donc parfaite. C'est le test (`lumiere-legere.test.ts`) qui l'a dit : une
+    retouche de texte a toujours un test qui prouve qu'elle s'applique ;
+  - `regrouper.ts` : des pièces de couleurs unies différentes se fondent (la couleur passe sur les points), et ce qui bouge d'un bloc porte son
+    ombre d'un bloc. Forêt : 415 → 212 commandes par image.
+  - Mesuré au téléphone (17 h 41) : pont 29, danse 31 à 32, forêt 29 à 30 images par seconde ; avec la lumière d'avant, 27, 28 et 27. Piste gardée pour
+    plus tard : moitié moins de triangles donnerait 40 à 43 ; les arbres et les rochers n'ont pas encore de niveaux.
+  - Écarté, mesuré : peindre d'abord ce qui est devant. Les points recouverts coûtent peu dans nos tableaux.
+  - La page de mesure arrête l'histoire pendant les essais : au pont, la caméra changeait entre deux lignes du tableau (26 puis 18).
 
 ### Une page d'essai privée, quand githack ne s'ouvre pas (24/12)
 
@@ -2477,7 +2508,7 @@ servent de **`src/poste-enquete.ts`** (`PosteEnquete`) par-dessus poste.decor.js
 - **Corrigé à la source** : le plancher de la poste était à la même hauteur que le sol commun (`rendu.ts`, -1 mm) ; les deux se
   battaient et les joints des planches s'effaçaient par plaques. Il est à 0. Les murs de côté vont jusqu'à z = 4,3 (3,0 avant : on
   voyait le vide au bout du mur de gauche).
-- *Leçon, se cacher* : un sac ou un comptoir plein suffit, le corps le traverse sans se voir ; on règle la hauteur des YEUX
+- *Leçon, se cacher* : un sac plein suffit, le corps le traverse sans se voir (un comptoir, non : voir « Derrière, pas dedans ») ; on règle la hauteur des YEUX
   (`yeux` dans la place), pas celle des pieds, pour que ça marche avec toutes les mascottes ; les bras, qui dépasseraient,
   sont repliés à rien tant qu'on y est (`placer` les rend). À essayer avec chaque mascotte au lot jouable JE3.
 - *Leçon, trou dans un sol* : cacher le sol commun (`CircleGeometry`), sinon il bouche le trou.
@@ -5420,6 +5451,9 @@ Trois jeux tenus par les enfants d'Augustin. Règles et panneaux : `src/lino-lit
 - **Un jeu dans plusieurs pages.** Il ne tient que par le registre des annexes (`siestes` : les jours trouvés). Le module apporte tout,
   son chat compris (son propre `import.meta.glob`) ; une page n'a que trois choses à faire : `installer` à l'arrivée, ouvrir
   `TOUCHER`, et le bouton du carnet. Une page nouvelle = une ligne dans `COINS`.
+- **Le but avant la lecture.** Le carnet s'ouvrait en entier avant la première question : long, et sans raison de lire (Jérémie,
+  24/12). Un écrit long ne s'ouvre qu'une fois le but dit, et un morceau à la fois. Ici, l'enfant ne part pas chercher le chat : il continue
+  l'histoire et le croise ; le carnet reste sous son bouton, une phrase par page. Deux boutons qui font pareil : n'en garder qu'un.
 - **Un indice vaut pour tous les lieux.** « Près du petit train » était vrai aussi au moulin, où le train s'arrête : relire chaque
   phrase FAUSSE dans chaque lieu, pas seulement la bonne.
 - **Lire en regardant.** Quand la réponse est dans le décor, le panneau se range en bas (`.annexe.en-bas`) et l'image vise plus bas :
@@ -5428,7 +5462,12 @@ Trois jeux tenus par les enfants d'Augustin. Règles et panneaux : `src/lino-lit
   Une bête de la place prend le doigt avant le jeu : la page la laisse passer quand un jeu l'emploie.
 - **Rendu commun.** `src/plaques.ts` (mots sur des plaques de bois, à toucher), `dire(…, ecrit)` dans `annexe-page.ts` (la bulle
   écrit autre chose que la voix), l'option `grand` des étiquettes de phrase.
-- **Resté propre à la scène.** La voix de l'écho, les mimes de Copeau, la bouteille qui flotte.
+- **Montrer, pas faire deviner (Jérémie, 24/12, Copeau refait).** « Que dit Copeau ? » demandait ce qu'il pensait : deux phrases
+  étaient plausibles, et l'enfant ne pouvait que deviner. Maintenant Copeau dit ce qu'il FAIT, il continue tant que les phrases
+  sont là, et chaque phrase fausse est contredite par l'image (la chose, le geste, le nombre). Essai à faire pour tout jeu de
+  phrases : couper le son, regarder l'image, et vérifier qu'une seule phrase va avec elle. Après une erreur, Plume dit où regarder.
+- **Rendu commun.** `tenue(id)` dans `lieu-pilote.ts` : un autre personnage dort, nage ou travaille tant que la page le dit.
+- **Resté propre à la scène.** La voix de l'écho, ce que Copeau porte, les « z », la bouteille qui flotte.
 - **Robots.** `jouer-ja10.cjs echo-farceur|copeau`, `jouer-bouteilles.cjs premiere|derniere`,
   `jouer-siestes.cjs premiere|pain|poste|rue|port|pont|halte|retour`.
 - **Ce qui a coûté le plus.** Placer le chat pour qu'on le voie dans chaque vue sans le montrer.
@@ -5616,6 +5655,7 @@ Dans l'adresse : `#version=P3`, `clochette=0` (l'enfant n'a pas fait les grottes
 - **Ce qu'elle joue** : `se-cacher`, `eteindre-la-lampe`, `la-patte-violette`, `lire-la-troisieme-lettre`, `apres-le-guet`, puis elle signale sa fin. Le matin (`le-matin-du-nom`) est à la page de la poste (JE1).
 - **Trois cachettes, un choix libre** : bouton écrit et rond doré du même nom, toutes justes. Les trois se règlent par `PosteEnquete.cacher` (hauteur prise sur les yeux) ; la page n'ajoute que le bond pour y entrer et en sortir.
 - **Cachée veut dire cachée** (Jérémie, 24/12 : « bien cachée, sans rien qui dépasse ») : dans le sac et derrière le comptoir, toute la mascotte passe sous le bord, casquette et oreilles comprises (`enfonce`, mesuré sur elle). Les yeux ne sortent que quand ça gratte. Ce qui se touche au fond d'une cachette n'est pas une collision (`CACHETTE`, outils/relecture/collisions.ts).
+- **Derrière, pas dedans** (Jérémie, 24/12 : « c'est normal dans le meuble ? ») : le comptoir de la poste est une boîte pleine, presque contre le mur, et la tête sortait à travers son plateau. La nuit, `PosteEnquete.guet` l'avance de 40 cm avec la plante (`COMPTOIR`) et Plume est vraiment derrière ; pour y aller, elle monte, passe au-dessus du plateau et descend tout droit. Seul un sac, dont on voit l'ouverture, peut contenir quelqu'un.
 - **La nuit s'éclaire** : la pénombre commune suffit pour le décor, pas pour l'histoire. Un pinceau de lune sur la planche montre la patte ; une lueur froide au milieu de la pièce rend les visages. Les deux montent quand la lampe s'éteint.
 - **La lettre se lit au téléphone** : `gestes-pont.css` cache le texte d'écran sous 500 px de haut, et la feuille au sol reste trop petite. La page remet le texte, à 30 points, encre violette. `surLaFeuille` (`src/lire.ts`) : l'encre seule sur une feuille déjà teintée, sans rectangle crème.
 - **Filmer une action au sol** : la caméra devant, basse, dans l'axe de la pièce ; on voit d'un coup le trou, la patte et Barnabé qui ronfle. De côté, la planche ouverte se présentait par la tranche et semblait disparaître.

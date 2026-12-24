@@ -25,7 +25,7 @@ export const ECHELLE = 0.2
 type T3 = [number, number, number]
 const Y = new Vector3(0, 1, 0)
 
-export interface Ile { groupe: Group; image(t: number): void }
+interface Ile { groupe: Group; image(t: number): void }
 /** Là où l'île s'efface : un décor à l'échelle 1 y pose son propre sol (le sommet de la fête, src/sommet-monde.ts). */
 type Trou = (x: number, z: number) => boolean
 

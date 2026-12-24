@@ -18,18 +18,18 @@ import * as T from './gouter.textes'
 import { GOURMANDISES, GOUTERS, GOUTS, LISTE, type Client, type Gourmandise, type Replique } from './gouter.textes'
 
 export const JEU = 'boulangerie'
-export const PANIER_MAX = 3
+const PANIER_MAX = 3
 export const PLATEAU_MAX = 5
 
 // ─── La trace ────────────────────────────────────────────────────────────────────────────────────────────────────
-export type TraceGouter = { panier: Gourmandise[]; offerts: { [g: string]: number }; trouves: string[] }
+type TraceGouter = { panier: Gourmandise[]; offerts: { [g: string]: number }; trouves: string[] }
 const connue = (x: unknown): x is Gourmandise => typeof x === 'string' && x in GOURMANDISES
 export const estGouter = (t: Trace): t is TraceGouter => {
   const x = t as Partial<TraceGouter> | null
   return !!x && typeof x === 'object' && !Array.isArray(x) && Array.isArray(x.panier) && x.panier.every(connue) && Array.isArray(x.trouves) &&
     !!x.offerts && typeof x.offerts === 'object' && Object.entries(x.offerts).every(([k, n]) => connue(k) && typeof n === 'number')
 }
-export const traceGouter = (): TraceGouter => annexes.trace(JEU, estGouter) ?? { panier: [], offerts: {}, trouves: [] }
+const traceGouter = (): TraceGouter => annexes.trace(JEU, estGouter) ?? { panier: [], offerts: {}, trouves: [] }
 export const panier = (): Gourmandise[] => traceGouter().panier
 /** La gourmandise la plus offerte (pour la table de la fête finale), ou null. */
 export const plusOfferte = (): Gourmandise | null => (Object.entries(traceGouter().offerts).sort((a, b) => b[1] - a[1])[0]?.[0] as Gourmandise | undefined) ?? null
@@ -37,7 +37,7 @@ export const plusOfferte = (): Gourmandise | null => (Object.entries(traceGouter
 export const prixDe = (veut: Client['veut']): number => LISTE.reduce((s, g) => s + (veut[g] ?? 0) * GOURMANDISES[g].prix, 0)
 
 // ─── Le plateau (sans écran : essayé dans gouter.test.ts) ────────────────────────────────────────────────────────
-export type Verdict = 'juste' | 'vide' | 'relire' | 'trop' | 'manque' | 'autre' | 'garde'
+type Verdict = 'juste' | 'vide' | 'relire' | 'trop' | 'manque' | 'autre' | 'garde'
 /** Ce qui est posé sur le plateau, et ce que vaut ce plateau. Les aides montent d'une erreur à l'autre : relire ; puis ce
  *  qui ne va pas (en trop, il manque, pas demandé) ; puis ce qui est bon reste et le reste s'en va. On finit toujours. */
 export class Plateau {
@@ -75,7 +75,7 @@ export interface Boutique {
   manger(g: Gourmandise): Promise<void>
   sortir(): Promise<void>
 }
-export interface HoteGouter {
+interface HoteGouter {
   dire: Dire
   taire(): void
   approcher(): Promise<void>
@@ -224,7 +224,7 @@ export async function jouerGouter(h: HoteGouter): Promise<boolean> {
 }
 
 // ─── Offrir ──────────────────────────────────────────────────────────────────────────────────────────────────────
-export interface HoteOffrir { dire: Dire; approcher(): Promise<void>; /** La gourmandise passe de Plume à l'habitant, qui la goûte. */ remettre(g: Gourmandise, joie: boolean): Promise<void>; panierChange(): void }
+interface HoteOffrir { dire: Dire; approcher(): Promise<void>; /** La gourmandise passe de Plume à l'habitant, qui la goûte. */ remettre(g: Gourmandise, joie: boolean): Promise<void>; panierChange(): void }
 export const aUnGout = (qui: string) => qui in GOUTS
 /** Offre une gourmandise du panier à `qui`. `autre` : un bouton de plus (Mila et ses mots doux). Rend « autre » s'il est
  *  choisi. */

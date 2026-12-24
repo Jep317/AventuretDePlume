@@ -9,7 +9,7 @@ import { HEROS } from './heros'
 import { bouton, element, ouvrirPanneau, type Dire } from './panneau'
 import { SOUVENIR_GAGNE } from './passages.textes'
 
-export interface Passage {
+interface Passage {
   id: string
   souvenir: {
     titre: string

@@ -22,13 +22,13 @@ import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau
 import FICHIER from '../scene/sentier.decor.json'
 import LIEU from '../scene/sentier.lieu.json'
 
-export const DECOR = lire(FICHIER)
+const DECOR = lire(FICHIER)
 /** Jusqu'où l'on voit dans le brouillard (m) : le carrefour et le départ des chemins, pas ce qui vient après. */
 const VOIT = 13
 export type Planche = 'gauche' | 'milieu' | 'droite'
 export const PLANCHES: Planche[] = ['gauche', 'milieu', 'droite']
 
-export interface MondeSentier {
+interface MondeSentier {
   T: Tableau
   poses: Pose[]
   M: (id: string) => Objet

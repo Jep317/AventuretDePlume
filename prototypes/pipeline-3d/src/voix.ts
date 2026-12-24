@@ -24,8 +24,8 @@ import { brancherVoix, ELAN, rappeler, TENUE, TENUE_CONSIGNE } from './passer'
 const VOIX_HEROS: Record<string, number> = { pistache: 0.93, boulon: 0.9, gribouille: 0.85, roussette: 1.05, rubis: 1.16, caramel: 1.09, paillette: 1.02 }
 const hauteur = (qui: string): number => (qui === ROLE ? VOIX_HEROS[HEROS] ?? 1 : 1)
 
-export interface ReglageVoix { pitch: number; rate: number }
-export interface OptionsVoix {
+interface ReglageVoix { pitch: number; rate: number }
+interface OptionsVoix {
   reglages: Record<string, ReglageVoix>
   muet: boolean
   /** Le moteur permet-il de dire ce texte ? (mayBeSpoken) */
@@ -36,7 +36,7 @@ export interface OptionsVoix {
   jeuEnCours?: () => boolean
 }
 /** La clé d'une réplique : FNV-1a 32 bits de « qui|texte » (la même que outils/voix/fabriquer.py). */
-export function cleReplique(qui: string, texte: string): string {
+function cleReplique(qui: string, texte: string): string {
   let h = 0x811c9dc5
   const s = qui + '|' + texte
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 }
@@ -94,7 +94,7 @@ function lecteur(): HTMLAudioElement {
 /** Une réplique en train d'être dite (dès qu'elle est appelée, avant même que son fichier soit là). */
 interface Ligne { qui: string; texte: string; debut: number; consigne: boolean; lireEnsemble: boolean; coupee: boolean; tenir: () => void; bulle: string[] }
 
-export interface Parole { qui: string; texte: string; debut: number; fin: number | null }
+interface Parole { qui: string; texte: string; debut: number; fin: number | null }
 
 export class Voix {
   /** Qui parle en ce moment (null : personne). `fin` est connue quand la voix s'est tue. */

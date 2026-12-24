@@ -22,7 +22,7 @@ export interface Panneau {
   dire(...repliques: [qui: string, texte: string][]): Promise<void>
   fermer(): void
 }
-export interface OptionsPanneau {
+interface OptionsPanneau {
   /** Ce qu'on fait ; des morceaux (texte et nœuds) pour une phrase à trous. */
   titre: string | (string | Node)[]
   /** La voix de la page, pour `Panneau.dire`. */

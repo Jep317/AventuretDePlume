@@ -73,7 +73,6 @@ const journal: string[] = []
 const noter = (s: string) => { journal.push(s); $('#journal').textContent = journal.slice(-14).join('\n') }
 noter(`Partie : ${JSON.stringify(PARTIE)}`)
 const actions = () => listActions(H, etat, ctx)
-const propose = (m: string) => actions().some((a) => a.type === 'jouer' && a.moment === m)
 const joue = (m: string) => (etat.joues[m] ?? 0) > 0
 const resolu = () => etat.faits['mystere.resolu'] === true
 function jouer(m: string): void {

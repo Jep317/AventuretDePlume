@@ -43,7 +43,7 @@ function auPont(): Etat {
 }
 
 /** À qui l'hirondelle a porté le mot : tout droit à Margot (elle préviendra les deux, là-haut), ou à quelqu'un d'autre. */
-export type MotEnvoye = 'margot' | 'ondine'
+type MotEnvoye = 'margot' | 'ondine'
 /** La partie au début de la nuit : le baromètre vient d'annoncer la tempête, le retour à la poste va commencer. */
 export function partieDeNuit(voie: VoieNuit, mot: MotEnvoye = 'ondine'): Etat {
   const base = auPont()

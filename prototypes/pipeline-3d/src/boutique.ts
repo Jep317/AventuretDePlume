@@ -59,7 +59,7 @@ export function garnir(renderer: WebGLRenderer, racine: Group, fiche: FicheObjet
   }
 }
 
-export interface HoteBoutique {
+interface HoteBoutique {
   fiche: FicheObjet
   racine: Group
   neuf(nom: string): Group

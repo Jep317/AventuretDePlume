@@ -3,8 +3,8 @@
 // son lointain est alors l'île elle-même, sans rien y inventer. Même calcul que surIle (survol-lieux.ts).
 import { hauteur } from './ile-relief'
 
-export interface PlaceIle { en: readonly [number, number]; lacet: number; y: number }
-export interface SurIle {
+interface PlaceIle { en: readonly [number, number]; lacet: number; y: number }
+interface SurIle {
   /** Un point du décor, dans le repère de l'île ; et l'inverse. */
   versIle(x: number, z: number): [number, number]
   depuisIle(x: number, z: number): [number, number]

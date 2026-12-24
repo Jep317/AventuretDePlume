@@ -335,7 +335,7 @@ body:has(.chanson-paroles) #bulle, body:has(.chanson-paroles) #outils, body:has(
 }
 
 /* « Que dit Copeau ? » (jeu 22) : les phrases à droite, Copeau reste en vue à gauche ; téléphone debout : en bas. */
-@media (min-aspect-ratio: 1/1) { .annexe.a-cote-de-lui { margin-right: 0; min-width: 0; width: min(62vw, 640px); } }
+@media (min-aspect-ratio: 1/1) { .annexe.a-cote-de-lui { margin-right: 0; min-width: 0; width: min(54vw, 600px); } }
 @media (max-aspect-ratio: 1/1) { .annexe.a-cote-de-lui { margin-bottom: 0; } }
 
 /* Les lettres du vieil ami, à relire (jeu 10). */
@@ -349,4 +349,5 @@ body:has(.chanson-paroles) #bulle, body:has(.chanson-paroles) #outils, body:has(
 .annexe.carnet-chat .cartes { flex-direction: column; flex-wrap: nowrap; gap: clamp(5px, 1.6vh, 12px); }
 .annexe.carnet-chat .cartes .ligne-carnet { font-size: clamp(28px, 6.8vh, 30px); line-height: 1.2; min-height: 0; padding-block: 4px; border-width: 0 0 2px; border-radius: 0; border-color: #B9CBE0; background: #FFFDF5; }
 .annexe.carnet-chat .cartes .vue { color: #2F7D37; }
+.annexe.carnet-chat .cartes p.ligne-carnet { margin: 0; padding: 14px 20px; text-align: center; color: #3A2A1A; border-style: solid; }
 .annexe.en-bas { margin-bottom: 0; }

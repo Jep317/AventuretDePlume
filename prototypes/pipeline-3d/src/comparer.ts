@@ -21,7 +21,7 @@ export interface Rectangle { centre: Vector3; normale: Vector3; haut: Vector3; l
 /** `entiere` : la loupe montre la chose entière (une montre ouverte : son cadran et son petit mot), pas seulement son premier écrit. */
 /** `changer` : la chose prend l'allure qu'elle a pendant qu'on la compare (une feuille neutre : src/feuille.ts), puis la sienne. */
 export interface AComparer { id: string; racine: Object3D; face: Rectangle; profondeur: number; entiere?: boolean; changer?(compare: boolean): void }
-export type Cote = 0 | 1
+type Cote = 0 | 1
 
 /** Les noms des deux étiquettes vierges qu'un meuble déclare pour servir d'emplacements. */
 export const COTES = ['comparer.gauche', 'comparer.droite'] as const
@@ -77,7 +77,7 @@ export function facteurCommun(tailles: [number, number, number?][], place: [numb
 }
 
 /** Les bords de l'écran pris par la page (points) : la bulle en haut, les deux boutons en bas, les ronds du coin à gauche. */
-export interface Bords { gauche: number; droite: number; haut: number; bas: number }
+interface Bords { gauche: number; droite: number; haut: number; bas: number }
 export function bordsDePage(): Bords {
   const enchaine = document.documentElement.classList.contains('enchaine')     // (src/enchaine.ts)
   return { gauche: enchaine ? 136 : 24, droite: 24, haut: innerHeight <= 480 ? 56 : 76, bas: innerHeight <= 480 ? (enchaine ? 56 : 96) : 124 }
@@ -120,7 +120,7 @@ interface Posee {
   arrivee: (() => void)[]
 }
 
-export interface Demande {
+interface Demande {
   /** Les deux réponses, toujours dans le même ordre d'une question à l'autre. */
   boutons: [Option, Option]
   /** La réponse est-elle bonne ? (le moteur, ou la règle du banc) */
@@ -132,7 +132,7 @@ export interface Demande {
   relances?: Relance[]
   occupe?: () => boolean
 }
-export interface Reponse { id: string; essais: number }
+interface Reponse { id: string; essais: number }
 
 const LOUPE_AU_PLUS = 6, LOUPE_AU_MOINS = 1
 /** De combien la chose passe devant l'autre quand elle est sous la loupe, en part de la distance de l'œil. */

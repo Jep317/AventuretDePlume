@@ -87,8 +87,6 @@ export function piloter(s: Scene): void {
   if (parent !== window) parent.postMessage({ plume: true, scene: true }, '*')
 }
 
-export const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000))
-
 let boite: HTMLDivElement | null = null
 /** Une petite légende posée en bas de l'image, entre les boutons, pendant un geste (les étapes d'Ondine…) ; null : l'enlever.
  *  En haut, c'est la place de la bulle (bulle.css).

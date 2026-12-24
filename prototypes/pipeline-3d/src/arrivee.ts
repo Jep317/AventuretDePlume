@@ -11,7 +11,7 @@
 // « arrivee ») : la page les prend au moteur, dans son ordre, par leur repère (`cle`) ; elle n'écrit aucun texte.
 // Modules communs : src/voix.ts (file de paroles), src/camera.ts (travellings), src/vie.ts (repos vivant, sauts).
 import {
-  CapsuleGeometry, Color, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, Quaternion, Raycaster, SphereGeometry, Vector2, Vector3,
+  Color, Fog, Mesh, Quaternion, Raycaster, Vector2, Vector3,
   type Object3D,
 } from 'three'
 import { listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
@@ -27,7 +27,7 @@ import { depart, ENCHAINE, signalerFin } from './enchaine'
 import { souvenirs } from './souvenirs'
 import { plaque, poser } from './etiquette'
 import { POLICES } from './lire'
-import { entre, lisse } from './gestes'
+import { lisse } from './gestes'
 import { depart as cheminDe, lireLieu, Navigation, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage, type Couche } from './personnage'
 import { monterIle, monterMer } from './ile-monde'
@@ -111,7 +111,6 @@ for (const x of decors) if (x.d.scene === 'mer') x.o.racine.visible = false
 // Les farces du quai (lot F1, src/farces.ts et port-farces.ts) : le crabe, le poisson, la canne… pour le plaisir, quand
 // rien d'autre ne se passe : jamais en mer, pendant une réplique, la lecture de la lettre, un geste, ni dans le noir.
 const farces = monterFarces((id) => T.meubles.get(id) ?? T.objets.get(id), R.monde, lireFarces(DECOR_JSON), { anims: ANIMS_PORT })
-const peint = (c: string) => new MeshStandardMaterial({ color: c, roughness: 0.9 })
 // L'île entière (22/12, src/ile-monde.ts, plan : src/ile-plan.ts) : les vrais lieux du jeu en petit, à leur place. Le bateau
 // met le cap sur le port ; l'origine de l'île est le pont du moulin, à droite du port.
 const ileMonde = await monterIle(await octets(MINIATURES))
@@ -302,7 +301,7 @@ R.monde.add(papiers.groupe)
 
 interface EtatPerso {
   /** un déplacement en cours (sauts) et son instant */
-  trajet: { s: Trajet | null; saut?: { de: Vector3; a: Vector3; f: FormeSaut }; t: number; tenir?: () => void } | null
+  trajet: { s: Trajet | null; saut?: { de: Vector3; a: Vector3; f: FormeSaut }; t: number; tenir?: () => void; /** jusqu'à cet instant, il ne se tourne pas vers où il va */ droit?: number } | null
   lacet: number
   lacetVise: number
   regard: () => Vector3
@@ -402,7 +401,7 @@ function jouerMargot(dt: number): void {
     const a = tr.s.a(tr.t)
     margot.racine.position.copy(a.pos)
     accroupi = a.accroupi
-    M.lacetVise = a.lacet
+    if (tr.t >= (tr.droit ?? 0)) M.lacetVise = a.lacet
     if (a.fini) { M.trajet = null; tr.tenir?.() }
   }
   M.lacet += (M.lacetVise - M.lacet) * Math.min(1, dt * 5)
@@ -610,9 +609,11 @@ async function arriveeAuPort(n: number): Promise<void> {
   encore(n)
   P.regard = () => tete(margot)
   // Margot descend de sa caisse en sautillant vers Plume.
-  const mi = surCaisse.clone().lerp(placeMargot, 0.55)
+  const mi = surCaisse.clone().lerp(placeMargot, 0.85)
   mi.y = 0
-  await deplacer(M, { s: new Sautiller([surCaisse.clone(), mi, placeMargot.clone()], { ...PETIT, hauteur: 0.1 }, 0.08, vieMargot), t: 0 })
+  // Un grand bond loin des caisses, et elle ne se tourne qu'à mi-chemin : pivoter encore sur la caisse passait son aile dans
+  // la haute caisse voisine (Jérémie, 24/12).
+  await deplacer(M, { s: new Sautiller([surCaisse.clone(), mi, placeMargot.clone()], { ...PETIT, hauteur: 0.16, vol: 0.4 }, 0.08, vieMargot), t: 0, droit: PETIT.elan + 0.2 })
   encore(n)
   tourner(M, lacetMargot)
   await attendre(0.3)

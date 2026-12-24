@@ -6,6 +6,7 @@
 //   - la même forme répétée avec la même matière (sapins, fougères) : un semis (InstancedMesh), où l'on ne garde à chaque
 //     image que ceux qui sont dans la vue ;
 //   - des formes différentes de même matière (les planches d'une cabane, les pierres d'un muret) : une seule forme fondue.
+//     Leur couleur unie peut différer : chaque point porte la sienne.
 //     Ce qui bouge d'un bloc (une balançoire, une fougère qui se penche) est fondu aussi, et suit l'objet qui le porte.
 // Rien ne change pour les pages : les vrais objets restent à leur place dans la scène, on les touche, on les cache, on les
 // déplace comme avant ; seul leur dessin est pris en charge. Dès que l'un d'eux bouge, se cache, change de forme ou de
@@ -17,6 +18,8 @@ import {
   type Camera, type Layers, type MeshStandardMaterial, type Scene,
 } from 'three'
 import { versionLocale } from './matrices'
+import { peauxHorsVue } from './peaux'
+import { semisDansLaVue } from './semis'
 
 /** Au moins tant d'objets semblables pour un semis, pour une forme fondue. */
 const MIN_SEMIS = 3, MIN_FONDUE = 3
@@ -31,7 +34,7 @@ const RELEVER = [1, 60, 340], AVANT = 60
 /** Au plus tant de retours au dessin d'origine : ensuite, l'objet reste dessiné seul. */
 const RETOURS = 2
 
-interface Membre { o: Mesh; lot: Lot; geo: BufferGeometry; geoV: number; mat: MeshStandardMaterial; ombre: boolean; de: number; n: number }
+interface Membre { o: Mesh; lot: Lot; geo: BufferGeometry; geoV: number; mat: MeshStandardMaterial; ombre: boolean; porte: boolean; de: number; n: number }
 /** `ancre` : ce qui porte le lot et bouge avec lui ; null : rien ne bouge. */
 interface Lot { mesh: Mesh; ancre: Object3D | null; membres: Membre[]; semis: boolean; spheres: Sphere[]; places: Matrix4[]; vus: Uint8Array; change: boolean }
 /** Un membre, ou ce qui le porte. `fixes` : les membres pour qui il ne doit pas bouger (ceux dont l'ancre est au-dessus). */
@@ -51,6 +54,8 @@ function etatDe(m: MeshStandardMaterial, l: number[]): number[] {
   return l
 }
 /** (sauf la version, le premier nombre) */
+/** Où est la couleur dans cet état. */
+const COULEUR = 11
 const semblable = (a: number[], b: number[]): boolean => { for (let i = 1; i < a.length; i++) if (a[i] !== b[i]) return false; return true }
 
 const arbre = (o: Object3D): boolean => !!o.userData.arbre
@@ -69,8 +74,9 @@ function peutEtrePris(o: Mesh): boolean {
 }
 
 /** Une matière pour le lot : la copie de celle des membres (une page qui change la sienne ne change pas les autres). */
-function copie(m: MeshStandardMaterial, seul: boolean): MeshStandardMaterial {
+function copie(m: MeshStandardMaterial, seul: boolean, couleurs = false): MeshStandardMaterial {
   const c = m.clone() as MeshStandardMaterial & { defines?: Record<string, string> }
+  if (couleurs) { c.vertexColors = true; c.color.setRGB(1, 1, 1) }          // chaque point porte la couleur de sa pièce
   const d = (m as { defines?: Record<string, string> }).defines
   if (d) c.defines = { ...d }
   if (propre(m, 'onBeforeCompile')) {
@@ -82,7 +88,7 @@ function copie(m: MeshStandardMaterial, seul: boolean): MeshStandardMaterial {
 }
 
 /** Une seule forme : celles des membres, chacune à sa place dans l'ancre (le monde, s'il n'y en a pas). */
-function fondre(l: Mesh[], ancre: Object3D | null): { g: BufferGeometry; de: number[]; n: number[] } {
+function fondre(l: Mesh[], ancre: Object3D | null, couleurs = false): { g: BufferGeometry; de: number[]; n: number[] } {
   const g = new BufferGeometry(), noms = Object.keys(l[0].geometry.attributes)
   const total = l.reduce((n, o) => n + o.geometry.attributes.position.count, 0), indices = l.reduce((n, o) => n + (o.geometry.index?.count ?? o.geometry.attributes.position.count), 0)
   const idx = total > 65535 ? new Uint32Array(indices) : new Uint16Array(indices), de: number[] = [], n: number[] = []
@@ -113,6 +119,12 @@ function fondre(l: Mesh[], ancre: Object3D | null): { g: BufferGeometry; de: num
     v0 += c; i0 += m
   }
   for (const { nom, t, a } of sorties) g.setAttribute(nom, new BufferAttribute(a, t))
+  if (couleurs) {
+    const a = new Float32Array(total * 3)
+    let k = 0
+    for (const o of l) { const c = (o.material as MeshStandardMaterial).color; for (let i = o.geometry.attributes.position.count; i--; k += 3) { a[k] = c.r; a[k + 1] = c.g; a[k + 2] = c.b } }
+    g.setAttribute('color', new BufferAttribute(a, 3))
+  }
   g.setIndex(new BufferAttribute(idx, 1))
   g.computeBoundingSphere()
   return { g, de, n }
@@ -127,6 +139,8 @@ export function regrouper(monde: Scene): { ombre<T>(f: () => T): T } {
   let n = 0, vue: Layers | null = null, ombre = false
   /** Dans la vue, un membre ne se dessine pas lui-même ; pour son ombre, pour un toucher, il répond comme avant. */
   const cache = function (this: Layers, l: Layers): boolean { return l === vue && !ombre ? false : (this.mask & l.mask) !== 0 }
+  /** Un membre dont le lot porte aussi l'ombre. */
+  const cachePartout = function (this: Layers, l: Layers): boolean { return l === vue ? false : (this.mask & l.mask) !== 0 }
 
   function rendre(m: Membre): void {
     if (membres.get(m.o) !== m) return
@@ -167,7 +181,7 @@ export function regrouper(monde: Scene): { ombre<T>(f: () => T): T } {
     }
     for (const m of membres.values()) {
       const o = m.o
-      if (o.geometry !== m.geo || (o.material as unknown) !== m.mat || (m.geo.attributes.position as BufferAttribute).version !== m.geoV || o.receiveShadow !== m.ombre || o.layers.mask !== 1 || o.renderOrder !== m.lot.mesh.renderOrder) a.push(m)
+      if (o.geometry !== m.geo || (o.material as unknown) !== m.mat || (m.geo.attributes.position as BufferAttribute).version !== m.geoV || o.receiveShadow !== m.ombre || o.castShadow !== m.porte || o.layers.mask !== 1 || o.renderOrder !== m.lot.mesh.renderOrder) a.push(m)
     }
     if (a.length) { for (const m of a) rendre(m); relever() }
   }
@@ -198,7 +212,17 @@ export function regrouper(monde: Scene): { ombre<T>(f: () => T): T } {
     let neufs = 0
     const numeros = new Map<string, number>(), cles = new Map<Material, string>()
     // Deux matières égales en tout comptent pour une.
-    const cleDe = (m: MeshStandardMaterial): string => {
+    const sansCouleur = new Map<Material, string>()
+    const cleDe = (m: MeshStandardMaterial, couleur = true): string => {
+      if (!couleur && !propre(m, 'onBeforeCompile') && !m.vertexColors && m.color) {
+        let k = sansCouleur.get(m)
+        if (k === undefined) {
+          const e = etatDe(m, [])
+          e.splice(COULEUR, 3)
+          sansCouleur.set(m, (k = `c|${m.type}|${e.slice(1).join()}|${JSON.stringify((m as { defines?: unknown }).defines ?? null)}`))
+        }
+        return k
+      }
       let k = cles.get(m)
       if (k === undefined) {
         const s = propre(m, 'onBeforeCompile') ? m.uuid : `${m.type}|${etatDe(m, []).slice(1).join()}|${JSON.stringify((m as { defines?: unknown }).defines ?? null)}`
@@ -233,7 +257,7 @@ export function regrouper(monde: Scene): { ombre<T>(f: () => T): T } {
       if (!ancre && l.length >= MIN_SEMIS && (arbre(l[0]) || tri > 60)) { enSemis(l); continue }
       if (arbre(l[0]) || tri > TRIANGLES_FONDUS) continue
       const m = l[0].material as MeshStandardMaterial
-      const k = `${ancre?.id ?? 0}|${cleDe(m)}|${l[0].receiveShadow ? 1 : 0}|${l[0].renderOrder}|${Object.keys(g.attributes).sort().map((a) => a + g.attributes[a].itemSize).join()}`
+      const k = `${ancre?.id ?? 0}|${cleDe(m, !!g.attributes.color)}|${l[0].castShadow ? 1 : 0}|${l[0].receiveShadow ? 1 : 0}|${l[0].renderOrder}|${Object.keys(g.attributes).sort().map((a) => a + g.attributes[a].itemSize).join()}`
       fondues.set(k, { ancre, l: [...(fondues.get(k)?.l ?? []), ...l] })
     }
     for (const { ancre, l } of fondues.values()) {
@@ -248,16 +272,18 @@ export function regrouper(monde: Scene): { ombre<T>(f: () => T): T } {
   }
 
   function prendre(l: Mesh[], mesh: Mesh, ancre: Object3D | null, semisDe: boolean, de: number[] = [], nb: number[] = []): Lot {
+    // Ce qui bouge d'un bloc porte aussi son ombre d'un bloc : elle se redessine à chaque image (src/ombres.ts garde les autres).
+    const porte = !!ancre && l.every((o) => o.castShadow && !o.customDepthMaterial && !o.customDistanceMaterial)
     const L: Lot = { mesh, ancre, membres: [], semis: semisDe, spheres: [], places: [], vus: new Uint8Array(l.length), change: true }
     l.forEach((o, i) => {
-      const m: Membre = { o, lot: L, geo: o.geometry, geoV: (o.geometry.attributes.position as BufferAttribute).version, mat: o.material as MeshStandardMaterial, ombre: o.receiveShadow, de: de[i] ?? 0, n: nb[i] ?? 0 }
+      const m: Membre = { o, lot: L, geo: o.geometry, geoV: (o.geometry.attributes.position as BufferAttribute).version, mat: o.material as MeshStandardMaterial, ombre: o.receiveShadow, porte: o.castShadow, de: de[i] ?? 0, n: nb[i] ?? 0 }
       L.membres.push(m)
       membres.set(o, m)
-      ;(o.layers as { test: unknown }).test = cache
+      ;(o.layers as { test: unknown }).test = porte ? cachePartout : cache
       if (semisDe) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); L.spheres.push(o.geometry.boundingSphere!.clone().applyMatrix4(o.matrixWorld)); L.places.push(o.matrixWorld.clone()) }
     })
     mesh.receiveShadow = l[0].receiveShadow
-    mesh.castShadow = false
+    mesh.castShadow = porte
     mesh.renderOrder = l[0].renderOrder
     // Sa place dans le monde est celle de son ancre, recopiée à chaque image.
     mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false
@@ -272,10 +298,13 @@ export function regrouper(monde: Scene): { ombre<T>(f: () => T): T } {
     prendre(l, m, null, true)
   }
   function enFondue(l: Mesh[], ancre: Object3D | null): void {
-    const { g, de, n: nb } = fondre(l, ancre)
-    prendre(l, new Mesh(g, copie(l[0].material as MeshStandardMaterial, false)), ancre, false, de, nb)
+    const c0 = (l[0].material as MeshStandardMaterial).color, couleurs = l.some((o) => !(o.material as MeshStandardMaterial).color?.equals(c0))
+    const { g, de, n: nb } = fondre(l, ancre, couleurs)
+    prendre(l, new Mesh(g, copie(l[0].material as MeshStandardMaterial, false, couleurs)), ancre, false, de, nb)
   }
 
+  const enVue = (l: Layers): boolean => l === vue && !ombre
+  const peaux = peauxHorsVue(monde, enVue), semis = semisDansLaVue(monde, dessin, enVue)
   const cone = new Frustum(), P = new Matrix4()
   /** Un semis ne garde que ceux qui sont dans la vue (la caméra est presque toujours fixe : la liste change rarement). */
   function choisir(camera: Camera): void {
@@ -298,19 +327,21 @@ export function regrouper(monde: Scene): { ombre<T>(f: () => T): T } {
 
   const eteint = new URLSearchParams(location.hash.slice(1)).get('regrouper') === 'non'
   if (!eteint) {
-    monde.onBeforeRender = (_r, _s, camera) => {
+    monde.onBeforeRender = (renderer, _s, camera) => {
       n++
       surveiller()
       if (CHERCHER.includes(n) || n % ENSUITE === 0) chercher()
       else if (RELEVER.includes(n) || (n + AVANT) % ENSUITE === 0) noter()
-      if (!lots.size) return
+      peaux.choisir(camera, n, renderer)
+      vue = camera.layers
+      if (!semis.choisir(camera, n) && !lots.size) return
       choisir(camera)
       for (const L of lots) if (L.ancre) L.mesh.matrixWorld.copy(L.ancre.matrixWorld)
       monde.children.push(dessin)          // le temps de cette image seulement : une page qui parcourt la scène ne le voit pas
-      vue = camera.layers
     }
     monde.onAfterRender = () => {
       vue = null
+      peaux.rendre()
       if (monde.children[monde.children.length - 1] === dessin) monde.children.pop()
       else { const i = monde.children.indexOf(dessin); if (i >= 0) monde.children.splice(i, 1) }
     }

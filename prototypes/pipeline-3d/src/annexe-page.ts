@@ -25,7 +25,7 @@ import './panneau.css'
 import './annexe-page.css'
 
 export interface Replique { qui: string; texte: string; emotion?: Emotion }
-export const params = new URLSearchParams(location.hash.slice(1))
+const params = new URLSearchParams(location.hash.slice(1))
 const CADRE = params.has('cadre') && parent !== window
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   plume: { pitch: 1.1, rate: 1 }, hector: { pitch: 0.8, rate: 0.95 }, lucien: { pitch: 1.05, rate: 0.85 }, milo: { pitch: 1.4, rate: 1.1 }, mila: { pitch: 1.45, rate: 1.1 },
@@ -33,7 +33,7 @@ const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   firmin: { pitch: 0.85, rate: 1 }, brindille: { pitch: 1.3, rate: 1.05 }, copeau: { pitch: 0.6, rate: 0.85 },
 }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const nomDe = (id: string) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? (id === 'plume' ? 'Plume' : id === 'echo' ? 'L’écho' : id)
+const nomDe = (id: string) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? ({ plume: 'Plume', echo: 'L’écho', copeau: 'Copeau' }[id] ?? id)
 
 /** La police des écrits du décor, à charger avant de monter le monde. */
 export async function chargerPolice(): Promise<void> {
@@ -45,7 +45,7 @@ export async function chargerPolice(): Promise<void> {
 /** Le téléphone est debout : l'image est étroite, on recule. */
 export const DEBOUT = innerWidth < innerHeight
 
-export interface OptionsPage extends Omit<OptionsLieu, 'lieu'> {
+interface OptionsPage extends Omit<OptionsLieu, 'lieu'> {
   /** Les mêmes vues, téléphone debout. */
   vuesDebout: Record<string, number[]>
   /** Le jeu (src/annexes.ts). */

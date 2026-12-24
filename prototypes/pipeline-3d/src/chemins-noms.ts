@@ -1,6 +1,6 @@
 // Où mène chaque rond doré, écrit à côté de lui (Jérémie, 24/12, à l'alpage : « Je ne sais pas où vont ces flèches »). Un mot
 // court, toujours là quand le rond se voit. Le même lieu porte le même nom d'où qu'on vienne, sauf dans AUTREMENT.
-export const NOMS: Record<string, string> = {
+const NOMS: Record<string, string> = {
   'village.place': 'La place',
   'village.poste': 'La poste',
   'village.boulangerie': 'La boulangerie',

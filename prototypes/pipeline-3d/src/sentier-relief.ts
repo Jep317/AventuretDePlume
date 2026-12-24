@@ -12,9 +12,9 @@ type P3 = [number, number, number]
 const local = ([x, z, y]: P3): P3 => { const [a, b] = ILE.depuisIle(x, z); return [a, b, y - SENTIER.y] }
 /** Les lignes [x, z, y] dans le repère du décor. */
 export const CHEMIN = MONTEE.map(local)
-export const FAUX = Object.fromEntries(Object.entries(IMPASSES).map(([k, l]) => [k, l.map((c) => c.map(local))])) as Record<Carrefour, P3[][]>
+const FAUX = Object.fromEntries(Object.entries(IMPASSES).map(([k, l]) => [k, l.map((c) => c.map(local))])) as Record<Carrefour, P3[][]>
 export const REPLATS = Object.fromEntries(Object.entries(CARREFOURS).map(([k, i]) => [k, CHEMIN[i]])) as Record<Carrefour, P3>
-export const RAYON = 2.5                   // un replat : sept personnes et la charrette y tiennent
+const RAYON = 2.5                   // un replat : sept personnes et la charrette y tiennent
 export const DEMI = 0.8                    // la demi-largeur du sentier : la charrette (1,2 m) y passe
 export const PONT = { x: ILE.depuisIle(...PONT_ILE.en)[0], z: ILE.depuisIle(...PONT_ILE.en)[1], y: PONT_ILE.y - SENTIER.y, demi: 2.75 }
 
@@ -35,7 +35,7 @@ function fil(l: P3[]): P3[] {
   })
 }
 export const FIL = fil(CHEMIN)
-export const FILS_FAUX = Object.values(FAUX).flat().map(fil)
+const FILS_FAUX = Object.values(FAUX).flat().map(fil)
 const POINTS: P3[] = [FIL, ...FILS_FAUX].flat()
 /** Le sentier le plus proche : sa distance (0 sur un replat) et sa hauteur, celles des lacets voisins fondues entre elles. */
 export function sentier(x: number, z: number): [number, number] {
@@ -67,7 +67,7 @@ export function torrent(x: number, z: number): [number, number] {
 const surLePont = (x: number, z: number, m = 0): boolean => Math.abs(x - PONT.x) < PONT.demi + m && Math.abs(z - PONT.z) < 1 + m
 
 /** La terrasse où tient le gros rocher, au-dessus du torrent. */
-export const SOCLE = { x: 1.9, z: 7.9, y: -4.6, r: 1.7 }
+const SOCLE = { x: 1.9, z: 7.9, y: -4.6, r: 1.7 }
 /** Le terrain. */
 export function hauteur(x: number, z: number): number {
   let y = ILE.hauteur(x, z)

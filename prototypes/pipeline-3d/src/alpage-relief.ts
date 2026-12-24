@@ -11,20 +11,18 @@
 //     Grand Sapin et sa neige, la forêt, l'observatoire, la rivière, la côte et la mer. Ne rien y inventer (24/12).
 import { Color } from 'three'
 import { ALPAGE } from './alpage-place'
-import { matiere, SOMMET as SOMMET_ILE } from './ile-relief'
+import { matiere } from './ile-relief'
 import { lointain, nappe, pente } from './matieres'
 import { adoucir, bruit, doux } from './relief'
 import { surIle } from './sur-ile'
 
-export const FERME = { x: -4.0, z: -3.4 }
-export const ENCLOS = { x: 6.4, z: -6.2, y: 0.85, lx: 7.0, lz: 5.0 }
+const ENCLOS = { x: 6.4, z: -6.2, y: 0.85, lx: 7.0, lz: 5.0 }
 export const ROCHERS = { x: 8.6, z: -12.6 }
 export const ABREUVOIR = { x: 0.35, z: -1.6 }
 // ─── La place sur l'île ──────────────────────────────────────────────────────────────────────────
 const ILE = surIle(ALPAGE)
 export const { versIle, depuisIle } = ILE
 const ile = ILE.hauteur
-export const SOMMET = (([x, z]) => ({ x, z, y: ile(x, z) }))(depuisIle(SOMMET_ILE.x, SOMMET_ILE.z))
 export const MER_Y = -ALPAGE.y
 /** De 0 (le terrain de la ferme) à 1 (l'île). */
 const auLoin = (x: number, z: number): number => doux(24, 44, Math.hypot(x - 1, z + 6))
@@ -49,8 +47,6 @@ export function solDeLAlpage(x: number, z: number): number {
   return pres([[a[0], a[1]], [b[0], b[1]]], x, z)[0] < 0.3 ? Math.max(y, GUE.y) : y
 }
 export const CHEMIN: [number, number][] = [[-1.6, 1.4], [-3.0, 3.6], [-4.8, 5.8], [-6.6, 8.4], [-8.0, 11.6], [-9.8, 15.5], [-12.5, 20]]
-/** Les nuages qui barrent le sentier : leur hauteur. */
-export const NUAGES_Y = 12
 
 const boite = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, m = 2) =>
   Math.min(doux(x0 - m, x0, x), 1 - doux(x1, x1 + m, x), doux(z0 - m, z0, z), 1 - doux(z1, z1 + m, z))

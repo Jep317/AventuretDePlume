@@ -10,7 +10,6 @@ import { Matrix4, Vector3 } from 'three'
 import { profondeur } from '../src/solides'
 const peau = b.peau
 const si = peau.geometry.attributes.skinIndex, sw = peau.geometry.attributes.skinWeight
-const tail = peau.skeleton.bones.indexOf(b.os.tail)
 const inv = new Matrix4()
 const mesurer = () => {
 let pireTout = 0, osPire = ''

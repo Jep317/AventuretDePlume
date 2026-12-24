@@ -12,7 +12,7 @@
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { BoxGeometry, DodecahedronGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three'
-import { begin, leave, listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
+import { begin, listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Action, Condition, Etat, Pas } from '../../../src/adventure/noyau/types'

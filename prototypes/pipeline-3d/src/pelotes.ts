@@ -12,7 +12,7 @@ import { AU_FEMININ, BOUTONS, CHOISIR, COMMANDES, COULEURS, indice, NOTES, NOTES
 import { proposer } from './proposer'
 
 export const JEU = 'pelotes'
-export interface Hote {
+interface Hote {
   dire: Dire
   taire(): void
   /** Plume va à la caisse, sur le quai. */

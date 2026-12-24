@@ -21,7 +21,7 @@ import { dureeSaut, sauter, type FormeSaut } from './vie'
 
 /** Le petit saut de qui porte quelque chose de lourd : bas, le corps qui plie. (Jérémie, 23/12, au radeau : « Animation super
  *  lente » : des sauts de 13 cm et d'une seconde, 22 s par tronc, quatre fois de suite.) */
-export const CHARGE: FormeSaut = { hauteur: 0.045, elan: 0.13, vol: 0.27, recue: 0.13, accroupi: 0.22 }
+const CHARGE: FormeSaut = { hauteur: 0.045, elan: 0.13, vol: 0.27, recue: 0.13, accroupi: 0.22 }
 const PAUSE = 0.02
 /** La longueur d'un de ces sauts (m) ; la vitesse de marche de ceux qui marchent, chargés (m/s). */
 const SAUT = 0.28, MARCHE = 0.62

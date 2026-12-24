@@ -23,8 +23,8 @@ const TIRE = 1.8, POUSSE = 1.3
 const AVANT = 1.14, ENTRE = 2
 const ALLURE = 0.8
 
-export type Provisions = 'charrette' | 'deux-familles' | 'castors'
-export interface Marcheur extends Membre { id: string; lacet: number }
+type Provisions = 'charrette' | 'deux-familles' | 'castors'
+interface Marcheur extends Membre { id: string; lacet: number }
 
 export class Cortege {
   readonly gens = new Map<string, Marcheur>()

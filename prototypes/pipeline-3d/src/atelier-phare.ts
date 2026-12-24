@@ -2,7 +2,7 @@
 // et l'atelier du vieux phare dessous. Le décor seulement ; qui parle et quand est dans passage-machine.ts.
 //   - `monterMachine` : dans le décor du quai (la tournée), vue par tout le monde ; éteinte, trappe fermée ;
 //   - `monterAtelier` : une petite salle à part, sous le quai (un hublot donne sous l'eau).
-import { AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Path, PlaneGeometry, PointLight, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, type Material } from 'three'
+import { AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Path, PlaneGeometry, PointLight, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3 } from 'three'
 import { Don, pose, toile } from './coin-formes'
 import { Lueur } from './lueur'
 import { hexton, type Famille } from './matieres'
@@ -18,7 +18,7 @@ const CUIVRE = () => new MeshStandardMaterial({ color: '#A8653F', roughness: 0.5
 const FER = () => new MeshStandardMaterial({ color: '#4C5358', roughness: 0.6, metalness: 0.3 })
 
 /** Une roue dentée couchée dans le plan xy, de rayon r (dents comprises), épaisse de e, percée au milieu. */
-export function roueDentee(r: number, dents: number, e: number): BufferGeometry {
+function roueDentee(r: number, dents: number, e: number): BufferGeometry {
   const s = new Shape(), creux = r * 0.82
   for (let i = 0; i < dents; i++) {
     const a = (i / dents) * Math.PI * 2, p = (Math.PI * 2) / dents

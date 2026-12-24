@@ -9,7 +9,7 @@ import { Color, DoubleSide, Group, LatheGeometry, Mesh, MeshStandardMaterial, Sp
 
 const ONDES = 4
 /** La vitesse de l'onde sur la roche (m/s) : assez lente pour qu'on la voie partir de la clochette. */
-export const VITESSE = 4.2
+const VITESSE = 4.2
 
 const TETE = /* glsl */ `
 varying vec3 vEcho;

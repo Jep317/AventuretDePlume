@@ -13,16 +13,16 @@ import { bruit, doux } from './relief'
 import { poserRondins, surRondins, type Rondins } from './rondins'
 import { montagnes, SOMMET as SOMMET_RIVIERE } from './riviere-relief'
 
-export const OX = 28
+const OX = 28
 export const VOIE_Z = -0.45
 export const MER = -9
-export const RIVIERE_Y = -7
+const RIVIERE_Y = -7
 /** La lisière (lieu foret.lisiere) : un replat plus haut, à l'est. */
 export const LISIERE = { x: 14.5, z: -4, y: 2.4 }
 /** Le sommet de la montagne du Grand Sapin (la Grande Lanterne), dans le repère de la halte. */
 export const SOMMET = { x: SOMMET_RIVIERE.x - OX, z: SOMMET_RIVIERE.z }
 /** Le chalet de l'alpage (nord-est) et l'observatoire (nord-nord-ouest), vus à la longue-vue. */
-export const ALPAGE = { x: 52, z: -49 }
+const ALPAGE = { x: 52, z: -49 }
 export const OBSERVATOIRE = { x: -6, z: -46 }
 
 /** La rivière du moulin, en bas à l'ouest : son milieu en x pour chaque z. */
@@ -54,7 +54,7 @@ export const CHEMINS: Record<string, [number, number][]> = {
   observatoire: [[2.3, 0.4], [2.7, -1.8], [3.1, -3.6], [2.7, -5.2], [2.5, -7.17], [2.2, -9.2], [1.2, -11.6], [-0.2, -14.4], [-0.6, -18], [-1.6, -22], [-1.4, -25.6], [-3, -28.6], [-2.8, -31.6], [-4.1, -34.4], [-3, -37], [-4.2, -39.4], [-4.6, -41.4]],
 }
 /** Les passerelles de rondins sur le ruisseau (src/rondins.ts) : celle de la forêt, celle de l'observatoire. */
-export const PASSERELLES: Record<'foret' | 'observatoire', Rondins> = {
+const PASSERELLES: Record<'foret' | 'observatoire', Rondins> = {
   foret: { x: 9.5, z: -8.24, lacet: 1.81 },
   observatoire: { x: 2.5, z: -7.17, lacet: 1.64 },
 }
