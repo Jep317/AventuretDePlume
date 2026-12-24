@@ -62,11 +62,12 @@ export class Lecture {
   private avant: Vue | null = null
   constructor(readonly camera: Camera, readonly ecran: { boite: HTMLElement; texte: HTMLElement }) {}
 
-  /** S'approche de l'écrit et le montre en grand (le texte et son style : ceux qu'on a écrits sur l'objet). */
-  async approcher(objet: Objet, nom: string, texte: string, s: Style, duree = 1.4): Promise<void> {
+  /** S'approche de l'écrit et le montre en grand (le texte et son style : ceux qu'on a écrits sur l'objet).
+   *  `marge` : plus petite pour une page pleine de texte, qui doit remplir l'écran pour se lire (l'album du Capitaine). */
+  async approcher(objet: Objet, nom: string, texte: string, s: Style, duree = 1.4, marge = 1.25): Promise<void> {
     this.avant ??= this.camera.vue()
     this.ecran.boite.hidden = true
-    await this.camera.aller(vueDePres(objet, nom, this.camera.R.camera as PerspectiveCamera), duree, { brute: true })
+    await this.camera.aller(vueDePres(objet, nom, this.camera.R.camera as PerspectiveCamera, marge), duree, { brute: true })
     this.ecran.texte.textContent = insecable(texte)
     this.ecran.boite.className = `lecture-pres ${s.matiere} ${s.ecriture}`
     this.ecran.boite.hidden = false
