@@ -5079,8 +5079,7 @@ Les gardiens (Victor, Olga, Bérénice) ne sont écrits qu'à un endroit : `src/
   la vue large (sinon le fond noir et les couloirs voisins se voient). Un cadre rond suit la paroi : `rayonPiece(y)` ET l'écart de côté.
 - **Mamie qui écrit** : ses bras sont courts, le bord de la table est à 0,19 m de sa place « assis », la feuille à 0,30 m, assise
   à 0,108 m, table à 0,32 m (cotes du lot ED3).
-- **Reste** : `galerie.lieu.json` n'a pas encore de sortie vers `grottes.terrier` (à ouvrir avec l'histoire, sinon l'enfant y va trop tôt),
-  ni la poste vers le tunnel ; phrases de `chemins-dits.textes.ts` pour ces deux lieux.
+- **Sorties ouvertes** (JE4, plus bas) : poste vers le tunnel, galerie vers le terrier, et leurs phrases dans `chemins-dits.textes.ts`.
 - *Ce qui a coûté* : raccorder la porte à la paroi irrégulière des grottes. *Mesures* : 5,1 Mo (2,5 gzip), 29 dessins au plus.
 
 ## Le moteur du mystère « Qui écrit en violet ? » (24/12, lot EM) : ce que chaque page doit brancher
@@ -5092,7 +5091,25 @@ Fiches : `src/adventure/histoire/mystere.ts` (rien n'est à récrire dans une pa
 - **Trois chapitres ouverts à la fois** : l'horloge peut se faire avant, pendant ou après l'enquête. Une page cherche d'abord un but du mystère, puis `butDeLHorloge` ; « Aller voir l'horloge » (`enquete.laissee`) fait taire les buts du mystère hors de la poste. Dès que Mamie dit son secret à la fête, l'enquête s'arrête : ni portrait, ni secret à garder, ni but.
 - **Le chapitre d'avant s'arrête tout seul** : au réveil, `trois-pistes` se lance ; `montagne.ts` rend la main quand il l'attend.
 - **Leçons.** Un moment sans effet avant son dernier geste se découpe : le guet en fait cinq, et fermer la page au milieu ne perd rien. Un chapitre qui s'ajoute commence par ENREGISTRER des parties avec les fiches d'avant (`parties-types/mystere/avant-…`) : elles servent aussi de départ aux tests, bien plus vite qu'une partie rejouée. Un état d'élément dans un lieu du prologue ne cite que des faits et des savoirs, jamais un moment.
-- **À faire** : ouvrir `poste` vers le tunnel et `galerie` vers le terrier dans leurs fichiers de lieu (JE4). L'écriture de Bérénice (trois lettres violettes, brouillon) est en grosse imprimerie, choix de Jérémie : `ECRITURE_DE_BERENICE` et `ENCRE_DE_BERENICE` (`gardiens.ts`).
+- **À faire** : l'écriture de Bérénice (trois lettres violettes, brouillon) est en grosse imprimerie, choix de Jérémie : `ECRITURE_DE_BERENICE` et `ENCRE_DE_BERENICE` (`gardiens.ts`).
+
+## Sous la poste, jouable (24/12, lot JE4 du mystère : tableaux 8 et 9)
+`descente.html` (`src/descente.ts`) conduit deux scènes chargées dans des cadres : `descente-souterrain.html` (tunnel, terrier,
+galerie) et `descente-poste.html` (le trou, le secret dit à l'oreille de Barnabé, Margot à la fenêtre). Rien n'est écrit dans
+les pages : les moments viennent de `mystere.ts`. Construire : `PAGES=descente,descente-poste,descente-souterrain npx vite build`.
+- **Essais** : `#pourquoi=0|1` (la page des gardiens déjà lue, ou non : les deux accueils de Mamie), `#berenice=0|1` (elle a guidé
+  Plume aux grottes, ou non), `#poeme=0|1` (le papier bleu est encore à une autre écriture), `#vite`, `#muet`.
+- **Robot** : `CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-descente.cjs [dossier] [--pourquoi 0] [--berenice 0] [--poeme 0]
+  [--taille 915x412] [--doigt] [--tout-droit]` (moins de 2 min ; `--tout-droit` ne va pas voir les grottes).
+- **Commun, ajouté à `lieu-pilote.ts`** : `parLesPoints(pts)` (suivre une ligne à la hauteur de ses points : marches, tunnel en pente)
+  et `bondir(pts)` (un saut par point, pour toute mascotte, même celles qui volent).
+- **Leçons.** Dans un couloir courbe, la caméra suit au mètre, le long de la courbe, et se tient immobile entre deux touchers. Le rond de
+  la corde est À CÔTÉ de Plume, pas plus loin dans le tunnel. Le nom d'un rond ne dit pas ce qu'on va découvrir (« La corde »,
+  pas « Le terrier ») et l'image d'attente non plus (l'escalier, pas Mamie). Une feuille lue de près cache Plume : sa tête
+  passait devant. `.ecran.noir` l'emportait sur `.ecran.attente` (image répétée) : corrigé dans `attente.css`.
+- **Pour la réunion (RE)** : brancher `descente` dans `jouer.ts`, à l'étape `descente` du mystère ; ajouter les trois pages à `PAGES` de
+  `outils/lien.cjs` ; choisir une seule page de poste si JE1 en a fait une ; rejouer la chaîne entière avec le souvenir.
+- *Ce qui a coûté* : les cadrages à deux personnages dans une petite pièce, et la fenêtre de Margot derrière le fauteuil de Barnabé.
 
 ## La poste de l'enquête, jouable (24/12, lot JE1)
 `PAGE=poste-mystere npx vite build` ; robot (2 min) : `node outils/jouer-poste-mystere.cjs [dossier] [--matin | --nom] [--pixel7]`. Page `poste-mystere.html`, `src/poste-mystere.ts`, textes proposés dans `scene/poste-mystere.textes.json`.
