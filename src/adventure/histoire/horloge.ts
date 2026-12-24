@@ -133,7 +133,7 @@ export const ELEMENTS_HORLOGE: Element[] = [
   },
   { id: 'grandes-aiguilles', lieu: TOUR, etats: [{ id: 'a-l-heure', si: reparee }, { id: 'arretees' }], gestes: 'tourner les aiguilles' },
   // La roue que la tempête a fait sauter : tordue, par terre. Seul Boulon sait la redresser.
-  { id: 'vieille-roue', lieu: TOUR, etats: [{ id: 'reprise', si: roueVaut('boulon') }, { id: 'tordue' }] },
+  { id: 'vieille-roue', lieu: TOUR, etats: [{ id: 'absente', si: roueVaut('boulon') }, { id: 'tordue' }] },
   {
     id: 'roues-en-bois',
     lieu: 'riviere.berge-aux-saules',
