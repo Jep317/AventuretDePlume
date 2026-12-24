@@ -3203,6 +3203,12 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   seconde passe avec `ESSAIS=6` en récupère presque tous.
 - *Après chaque lot qui ajoute des répliques* : `npx tsx outils/voix/couverture.ts <mascotte>` dit ce qui manque à chacune
   (la phrase manquante garde la voix de Plume transformée) ; `--copier` reprend ce qu'une autre mascotte a déjà.
+- *Une phrase juste que la transcription écrit autrement* (« Lis-les » entendu « l'îlé », « Lis-le » entendu « l'île », 24/12) :
+  comparer les sons, pas les lettres. Le texte et l'entendu passent par espeak (`espeakng-loader`, `phonemizer-fork`) et
+  l'on compare les phonèmes ; à 0,985 la prise est bonne. Sinon on refait en vain des prises justes. Whisper `small` juge
+  pendant la fabrication, `large-v3-turbo` à la fin (4 s par son) : il entend le « z » en trop de « lise-le », que l'autre
+  manque. Champ `dit` : « Li le », « Li les », « Li la nouvelle » ; mais « Lis bien » et « Li, ma liste » (sinon « l'hymne à
+  liste »). Scripts : `aventure/voix/outils/oreille/` du dossier partagé.
 - *Un mot seul, une dictée* (Barnabé, les colis, 23/12) : demandé seul, un mot de deux syllabes sort mal. Faire dire
   « Écris : mot. Je répète. mot ! » d'une traite, puis couper aux blancs : on a la demande et le mot redit (ralenti × 0,85).
   Une transcription se trompe sur un son de 0,4 s : réécouter les mots mélangés, une dizaine à la suite séparés par un blanc,
