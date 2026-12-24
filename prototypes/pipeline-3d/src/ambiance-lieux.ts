@@ -55,6 +55,9 @@ export const LIEUX_SONORES: Record<string, SonDuLieu> = {
   'foret.murmures@soir': { fond: { ruisseau: 0.42, vent: 0.12, grillon: 0.35 }, semis: [CHOUETTE] },
   'montagne.alpage': { fond: { vent: 0.5 }, semis: TROUPEAU },
   'montagne.observatoire': { fond: { vent: 0.55 }, semis: [TROUPEAU_LOIN] },
+  // La fête (lot FM) : le brouillard étouffe tout ; au sommet, le grand air.
+  'montagne.sentier': { fond: { vent: 0.3 }, semis: [TROUPEAU_LOIN] },
+  'montagne.sommet': { fond: { vent: 0.5 } },
   'montagne.luge': { fond: { glisse: 0.55, vent: 0.35 } },
   'montagne.haut-de-la-luge': { fond: { vent: 0.45 } },
   // La nuit de tempête : la pluie et le vent, jamais plus forts qu'une voix ; le tonnerre suit l'éclair qu'on voit (meteo.ts).

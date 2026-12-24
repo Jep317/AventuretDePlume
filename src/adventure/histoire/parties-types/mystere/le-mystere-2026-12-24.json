@@ -3981,7 +3981,7 @@
     "dans-le-tunnel": 1,
     "chez-mamie-berenice": 1,
     "le-brouillon": 1,
-    "le-secret-de-mamie": 1,
+    "le-secret-du-terrier": 1,
     "la-flute-du-tronc": 1,
     "poser-le-poeme": 1,
     "poeme-de-pepin": 1,
@@ -5660,7 +5660,7 @@
      "n": 88,
      "jour": 5,
      "moment": "matin",
-     "source": "le-secret-de-mamie",
+     "source": "le-secret-du-terrier",
      "evenements": [
       {
        "id": "mystere.resolu"

@@ -6,6 +6,7 @@
 //   const DEPART = etat                              // juste après l'avoir fabriquée, avant toute reprise
 //   souvenirs.retenir(H, DEPART, etat)               // à la fin, juste avant `signalerFin`
 //   souvenirs.retenir(H, DEPART, etat, 'radeau')     // en plus : par où Plume vient de passer la rivière
+//   etat = souvenirs.reposer(H, etat)                // au début d'une page : les vrais choix sur la partie fabriquée
 // Sont gardés : les faits nommés (`libelle`) et ceux marqués `pourLaFete` dans les fiches (src/adventure/histoire), les
 // indices appris, les traversées. Un fait nouveau pour la fête se marque dans sa fiche ; rien n'est à changer ici.
 //
@@ -94,6 +95,14 @@ export class Souvenirs {
     for (const i of fin.sait) if (estIndice(i) && !depart.sait.includes(i) && !s.indices.includes(i)) s.indices.push(i)
     if (traversee && !s.traversees.includes(traversee)) s.traversees.push(traversee)
     this.ecrire(s)
+  }
+  /** Repose le souvenir sur une partie fabriquée par la page : la suite de l'histoire se joue avec les vrais choix de l'enfant.
+   *  Un fait inconnu, ou d'une valeur que sa fiche ne connaît plus, est laissé de côté. Le journal n'est pas touché. */
+  reposer(h: Histoire, etat: Etat): Etat {
+    const s = this.lire(), faits = { ...etat.faits }
+    const permise = (f: FaitDef, v: Valeur) => (f.valeurs === 'nombre' ? typeof v === 'number' : f.valeurs === 'oui-non' ? typeof v === 'boolean' : f.valeurs.includes(String(v)))
+    for (const f of h.faits) { const v = s.faits[f.id]; if (v !== undefined && pourLaFete(f) && permise(f, v)) faits[f.id] = v }
+    return { ...etat, faits, sait: [...new Set([...etat.sait, ...s.indices])] }
   }
   /** Une partie gardée AVANT ce registre : ce que jouer.ts se transmettait suffit à commencer. Sans effet s'il y a déjà un souvenir. */
   completer(transmis: Record<string, string>): void {

@@ -120,4 +120,12 @@ export const MOTS_D_ACTION: Record<string, Decoupage> = {
   Victor: 'v i c-k t o r',
   Olga: 'o l g-dur a',
   Bérénice: 'b e-aigu r e-aigu n i c-s-e muet-e',
+  // La fête (lot FM, 24/12) : les planches des trois carrefours.
+  sapins: 's a p in muet-s',
+  lapins: 'l a p in muet-s',
+  savons: 's a v on muet-s',
+  pont: 'p on muet-t',
+  pot: 'p o muet-t',
+  poche: 'p o ch muet-e',
+  clé: 'c-k l e-aigu',
 }

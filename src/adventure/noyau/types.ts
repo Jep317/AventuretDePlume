@@ -104,6 +104,8 @@ export interface FaitDef {
   libelle?: string
   /** Gardé jusqu'à la fête par les pages 3D (prototypes/pipeline-3d/src/souvenirs.ts) ; un fait nommé l'est toujours. */
   pourLaFete?: true
+  /** Déclaré en attendant le chapitre qui l'écrira : le vérificateur ne demande pas encore qui l'écrit. Sa vraie fiche le remplace. */
+  provisoire?: true
 }
 
 export interface VueDef {
@@ -299,8 +301,9 @@ export type Attendu =
   /** La réponse se donne en remettant l'objet tenu à ce personnage, là où il se trouve. */
   | { type: 'personnage'; valeur: string }
   /** Un mot dicté, pris dans les dictées réussies à deux étoiles. `parmi` : seulement un de ces mots. `impose` :
-   *  l'histoire a besoin de ce mot-là (`parmi[0]`), que sa dictée soit déjà réussie ou non ; le moment reste jouable. */
-  | { type: 'ecrire-mot-dicte'; parmi?: string[]; impose?: true }
+   *  l'histoire a besoin de ce mot-là (`parmi[0]`), que sa dictée soit déjà réussie ou non ; le moment reste jouable.
+   *  `secours` : le mot dicté tant qu'aucun de `parmi` n'est réussi ; le moment reste jouable là aussi. */
+  | { type: 'ecrire-mot-dicte'; parmi?: string[]; impose?: true; secours?: string }
   /** Ce qu'on demande à l'enfant n'est pas encore écrit (jamais inventé pendant le développement). */
   | { type: 'a-ecrire'; quoi: string }
   /** La réponse dépend de l'objet tenu. */

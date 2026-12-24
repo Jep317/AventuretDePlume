@@ -1,35 +1,39 @@
-import type { Histoire } from '../noyau/types'
+import type { Histoire, Lieu } from '../noyau/types'
 import { CARACTERES } from './caracteres'
 import { CAPACITES, CONNAISSANCES, ELEMENTS, FAITS, LIEUX, MELANGES, OBJETS, PERSONNAGES, RECOMPENSES, TEMPS, VUES } from './monde'
 import { CONNAISSANCES_MONTAGNE, DEFIS_MONTAGNE, ELEMENTS_MONTAGNE, FAITS_MONTAGNE, LIEUX_MONTAGNE, MOMENTS_MONTAGNE, OBJETS_MONTAGNE, PERSONNAGES_MONTAGNE, SORTIES_MONTAGNE, VUES_MONTAGNE } from './montagne'
 import { CONNAISSANCES_MYSTERE, DEFIS_MYSTERE, ELEMENTS_MYSTERE, FAITS_MYSTERE, LIEUX_MYSTERE, MOMENTS_MYSTERE, OBJETS_MYSTERE, SORTIES_MYSTERE } from './mystere'
 import { DEFIS_CHANTIER, FAITS_CHANTIER, MOMENTS_CHANTIER } from './chantier'
+import { CONNAISSANCES_FETE, DEFIS_FETE, ELEMENTS_FETE, FAITS_ATTENDUS, FAITS_FETE, LIEUX_FETE, MOMENTS_FETE, OBJETS_FETE, RECOMPENSES_FETE, SORTIES_FETE, VUES_FETE } from './fete'
 import { DEFIS_PONT, MOMENTS_PONT } from './pont'
 import { DEFIS_PROLOGUE, MOMENTS_PROLOGUE } from './prologue'
 import { DEFIS_RIVE_EST, MOMENTS_RIVE_EST } from './rive-est'
 import { CONNAISSANCES_TEMPETE, DEFIS_TEMPETE, ELEMENTS_TEMPETE, FAITS_TEMPETE, MOMENTS_TEMPETE, PERSONNAGES_TEMPETE, VUES_TEMPETE } from './tempete'
 
-/** Les sorties que chaque chapitre ajoute aux lieux d'avant (monde.ts). */
-const SORTIES_AJOUTEES = [SORTIES_MONTAGNE, SORTIES_MYSTERE]
+const faits = [...FAITS, ...FAITS_CHANTIER, ...FAITS_TEMPETE, ...FAITS_MONTAGNE, ...FAITS_MYSTERE, ...FAITS_FETE]
+/** Un chapitre ouvre des sorties dans les lieux d'un autre. */
+const SORTIES_AJOUTEES = [SORTIES_MONTAGNE, SORTIES_MYSTERE, SORTIES_FETE]
+const avecSorties = (l: Lieu): Lieu => ({ ...l, sorties: [...l.sorties, ...SORTIES_AJOUTEES.flatMap((s) => s[l.id] ?? [])] })
 
-/** Les fiches du début de l'aventure : prologue, pont du moulin, rive est, nuit de tempête, « Là-haut » et « Qui écrit en violet ? ». */
+/** Les fiches de l'aventure : prologue, pont du moulin, rive est, nuit de tempête, « Là-haut », « Qui écrit en violet ? », et la fête de la Grande Lanterne. */
 export const AVENTURE: Histoire = {
   id: 'plume-et-la-grande-lanterne',
   depart: { lieu: 'port.quai', jour: 1, moment: 'matin' },
   temps: TEMPS,
   portage: { max: 1, avec: { capacite: 'porter-lourd', max: 2 } },
-  faits: [...FAITS, ...FAITS_CHANTIER, ...FAITS_TEMPETE, ...FAITS_MONTAGNE, ...FAITS_MYSTERE],
-  vues: [...VUES, ...VUES_TEMPETE, ...VUES_MONTAGNE],
-  lieux: [...LIEUX.map((l) => ({ ...l, sorties: [...l.sorties, ...SORTIES_AJOUTEES.flatMap((s) => s[l.id] ?? [])] })), ...LIEUX_MONTAGNE, ...LIEUX_MYSTERE],
-  elements: [...ELEMENTS, ...ELEMENTS_TEMPETE, ...ELEMENTS_MONTAGNE, ...ELEMENTS_MYSTERE],
+  // Les faits que la fête attend d'un autre chapitre : la vraie fiche passe devant dès qu'elle existe.
+  faits: [...faits, ...FAITS_ATTENDUS.filter((a) => !faits.some((f) => f.id === a.id))],
+  vues: [...VUES, ...VUES_TEMPETE, ...VUES_MONTAGNE, ...VUES_FETE],
+  lieux: [...LIEUX, ...LIEUX_MONTAGNE, ...LIEUX_MYSTERE, ...LIEUX_FETE].map(avecSorties),
+  elements: [...ELEMENTS, ...ELEMENTS_TEMPETE, ...ELEMENTS_MONTAGNE, ...ELEMENTS_MYSTERE, ...ELEMENTS_FETE],
   personnages: [...PERSONNAGES, ...PERSONNAGES_TEMPETE, ...PERSONNAGES_MONTAGNE],
-  objets: [...OBJETS, ...OBJETS_MONTAGNE, ...OBJETS_MYSTERE],
-  connaissances: [...CONNAISSANCES, ...CONNAISSANCES_TEMPETE, ...CONNAISSANCES_MONTAGNE, ...CONNAISSANCES_MYSTERE],
+  objets: [...OBJETS, ...OBJETS_MONTAGNE, ...OBJETS_MYSTERE, ...OBJETS_FETE],
+  connaissances: [...CONNAISSANCES, ...CONNAISSANCES_TEMPETE, ...CONNAISSANCES_MONTAGNE, ...CONNAISSANCES_MYSTERE, ...CONNAISSANCES_FETE],
   capacites: CAPACITES,
-  recompenses: RECOMPENSES,
+  recompenses: [...RECOMPENSES, ...RECOMPENSES_FETE],
   melanges: MELANGES,
-  moments: [...MOMENTS_PROLOGUE, ...MOMENTS_PONT, ...MOMENTS_CHANTIER, ...MOMENTS_RIVE_EST, ...MOMENTS_TEMPETE, ...MOMENTS_MONTAGNE, ...MOMENTS_MYSTERE],
-  defis: [...DEFIS_PROLOGUE, ...DEFIS_PONT, ...DEFIS_CHANTIER, ...DEFIS_RIVE_EST, ...DEFIS_TEMPETE, ...DEFIS_MONTAGNE, ...DEFIS_MYSTERE],
+  moments: [...MOMENTS_PROLOGUE, ...MOMENTS_PONT, ...MOMENTS_CHANTIER, ...MOMENTS_RIVE_EST, ...MOMENTS_TEMPETE, ...MOMENTS_MONTAGNE, ...MOMENTS_MYSTERE, ...MOMENTS_FETE],
+  defis: [...DEFIS_PROLOGUE, ...DEFIS_PONT, ...DEFIS_CHANTIER, ...DEFIS_RIVE_EST, ...DEFIS_TEMPETE, ...DEFIS_MONTAGNE, ...DEFIS_MYSTERE, ...DEFIS_FETE],
   caracteres: CARACTERES,
   garanties: [
     { type: 'seul-auteur', evenement: 'riviere.traversee', moment: 'riviere-traversee', libelle: 'seule l’arrivée sur la rive est résout la rivière' },
@@ -50,7 +54,9 @@ export const AVENTURE: Histoire = {
     { type: 'seul-auteur', evenement: 'guet.fait', moment: 'apres-le-guet', libelle: 'seule la nuit de guet ouvre la planche' },
     { type: 'ouvre', moment: 'apres-le-guet', alors: { fait: 'trappe.ouverte' }, libelle: 'après le guet, la planche est ouverte' },
     { type: 'seul-auteur', evenement: 'mystere.devine', moment: 'un-indice-pour-berenice', libelle: 'Bérénice n’est trouvée qu’avec des indices' },
-    { type: 'ouvre', moment: 'le-secret-de-mamie', alors: { fait: 'passage.terrier' }, libelle: 'le secret de Mamie ouvre le passage vers les grottes' },
-    { type: 'seul-auteur', evenement: 'mystere.resolu', moment: 'le-secret-de-mamie', libelle: 'le mystère ne se résout que chez Mamie' },
+    { type: 'ouvre', moment: 'le-secret-du-terrier', alors: { fait: 'passage.terrier' }, libelle: 'le secret de Mamie ouvre le passage vers les grottes' },
+    { type: 'seul-auteur', evenement: 'mystere.resolu', moment: 'le-secret-du-terrier', libelle: 'le mystère ne se résout que chez Mamie' },
+    { type: 'seul-auteur', evenement: 'lanterne.rallumee', moment: 'rallumer-la-lanterne', libelle: 'seul l’appui long de l’enfant rallume la Grande Lanterne' },
+    { type: 'seul-auteur', evenement: 'fete.faite', moment: 'la-carte-postale', libelle: 'seule la carte postale finit la fête' },
   ],
 }

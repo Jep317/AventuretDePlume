@@ -36,6 +36,9 @@ const saitPeutEtre = (i: string): Condition => non(non(sait(i)))
 const COMMENCE: Condition = { joue: 'trois-pistes' }
 const MEUBLE = vrai('meuble.pousse'), GUET = vrai('guet.fait'), DEVINE = vrai('mystere.devine'), RESOLU = vrai('mystere.resolu')
 const auSoir: Condition = { moment: ['soir'] }
+/** À la fête (fete.ts), Mamie dit son secret à tout le monde : après cela, plus personne n'enquête ni ne garde de secret. */
+const SECRET_DIT: Condition = { joue: 'le-secret-de-mamie' }
+const EN_ENQUETE = tous(COMMENCE, non(SECRET_DIT))
 const PEPIN = vrai('pepin.rencontre')
 /** Avant la page des gardiens et avant le terrier, l'enfant ne sait pas pourquoi. */
 const POURQUOI = sait('regle-des-gardiens')
@@ -52,7 +55,7 @@ export const LIEUX_MYSTERE: Lieu[] = [
 ]
 /** Les sorties ajoutées aux lieux d'avant. On ne descend pas sans savoir chez qui l'on va. */
 export const SORTIES_MYSTERE: Record<string, Lieu['sorties']> = {
-  [POSTE]: [{ vers: TUNNEL, si: tous(vrai('trappe.ouverte'), DEVINE) }],
+  [POSTE]: [{ vers: TUNNEL, si: tous(vrai('trappe.ouverte'), DEVINE, { un: [RESOLU, non(SECRET_DIT)] }) }],
   'grottes.galerie': [{ vers: TERRIER, si: vrai('passage.terrier') }],
 }
 
@@ -136,7 +139,7 @@ const comparer = (id: string, m: { lieu: string; sur: string; si: Condition; bon
   lieu: m.lieu,
   fois: 'une',
   ancre: m.sur,
-  si: tous(COMMENCE, m.si),
+  si: tous(EN_ENQUETE, m.si),
   pas: [
     temps(m.montre),
     dit(`MY-comparer.${id}`, 'plume', COMPARER.question, { nom: 'curiosite', force: 1 }, { consigne: true }),
@@ -180,7 +183,7 @@ const piste = (question: 'qui' | 'comment' | 'pourquoi', dits: [si: Condition, t
   lieu: POSTE,
   fois: 'repetable',
   ancre: 'tableau-d-enquete',
-  si: tous(COMMENCE, non(DEVINE)),
+  si: tous(EN_ENQUETE, non(DEVINE)),
   pas: dits.map(([si, texte, emotion], i) => dit(`MY-piste.${question}.${i}`, 'barnabe', texte, emotion ?? BOUGON, { consigne: true, si })),
 })
 const ecrituresAComparer: Condition = { un: [non(sait('gisele-ecartee')), tous(sait('poeme-bleu'), non(sait('poeme-ecarte')))] }
@@ -193,7 +196,7 @@ const devinerAutre = (qui: Exclude<Suspect, 'berenice'>, ecarte: string, scene: 
   lieu: POSTE,
   fois: 'repetable',
   ancre: 'panneau-des-suspects',
-  si: tous(GUET, non(DEVINE), non(sait(ecarte))),
+  si: tous(EN_ENQUETE, GUET, non(DEVINE), non(sait(ecarte))),
   pas: [
     temps(scene),
     dit(`MY-deviner.${qui}`, 'plume', plume, { nom: 'malice', force: 2, nuance: 'imagine la scène, rit' }),
@@ -208,7 +211,7 @@ const dejaEcarte = (qui: Suspect, ecarte: string, texte: string): Moment => ({
   lieu: POSTE,
   fois: 'repetable',
   ancre: 'panneau-des-suspects',
-  si: tous(COMMENCE, non(DEVINE), sait(ecarte)),
+  si: tous(EN_ENQUETE, non(DEVINE), sait(ecarte)),
   pas: [dit(`MY-relire.${qui}`, 'barnabe', texte, BOUGON)],
 })
 /** Sous le portrait de Bérénice : le premier indice qui colle se note, le deuxième suffit. Le même ne compte pas deux fois. */
@@ -475,7 +478,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
     lieu: POSTE,
     fois: 'repetable',
     ancre: 'barnabe',
-    si: tous({ joue: 'le-matin-du-nom' }, non(DEVINE)),
+    si: tous(EN_ENQUETE, { joue: 'le-matin-du-nom' }, non(DEVINE)),
     pas: [
       {
         t: 'choix',
@@ -515,7 +518,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
     lieu: POSTE,
     fois: 'une',
     ancre: 'panneau-des-suspects',
-    si: tous(GUET, non(DEVINE)),
+    si: tous(EN_ENQUETE, GUET, non(DEVINE)),
     pas: [
       temps('Plume avance le portrait de Bérénice'),
       dit('MY28', 'barnabe', 'Bérénice ? Montre-moi deux indices qui parlent d’elle.', { nom: 'curiosite', force: 2, nuance: 'bougon, intéressé' }, { consigne: true }),
@@ -528,7 +531,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
     lieu: POSTE,
     fois: 'repetable',
     ancre: 'panneau-des-suspects',
-    si: tous(vrai('devine.portrait'), non(DEVINE)),
+    si: tous(EN_ENQUETE, vrai('devine.portrait'), non(DEVINE)),
     pas: [
       { t: 'geste', geste: 'glisser', sur: 'panneau-des-suspects', issues: [...COLLE_A_BERENICE, ...Object.keys(NE_COLLE_PAS)].map(issueIndice) },
       dit('MY29', 'barnabe', 'Hmpf. Ça colle. Il m’en faut encore un.', { nom: 'curiosite', force: 2, nuance: 'bougon' }, { consigne: true, si: non(DEVINE) }),
@@ -586,7 +589,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
     ],
   },
   {
-    id: 'le-secret-de-mamie',
+    id: 'le-secret-du-terrier',
     tranche: A,
     lieu: TERRIER,
     fois: 'une',
@@ -632,7 +635,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
     lieu: POSTE,
     fois: 'une',
     auto: true,
-    si: RESOLU,
+    si: tous(RESOLU, non(SECRET_DIT)),
     pas: [
       temps('Plume sort du trou, de la terre plein les plumes, et chuchote à l’oreille de Barnabé'),
       dit('MY44', 'barnabe', 'La gardienne de la Lanterne… sous MA poste ! Hmpf. Je ne dirai rien. Foi de facteur.', { nom: 'fierte', force: 2, nuance: 'ému, à voix basse' }),
@@ -645,7 +648,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
     lieu: POSTE,
     fois: 'une',
     auto: true,
-    si: { joue: 'le-dire-a-barnabe' },
+    si: tous({ joue: 'le-dire-a-barnabe' }, non(SECRET_DIT)),
     pas: [
       temps('Margot passe la tête par la fenêtre'),
       dit('MY45', 'margot', 'Alors ? Alors ? C’est qui ?', { nom: 'curiosite', force: 3 }, { consigne: true }), // FIXE
@@ -657,7 +660,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
     lieu: POSTE,
     fois: 'une',
     ancre: 'fenetre-de-la-poste',
-    si: { joue: 'margot-veut-savoir' },
+    si: tous({ joue: 'margot-veut-savoir' }, non(SECRET_DIT)),
     pas: [
       { t: 'choix', options: [{ id: 'secret', bouton: 'C’est un secret !', effets: [{ mettre: 'secret.garde', a: true }, { evenement: 'secret.garde' }] }] },
       dit('MY46', 'plume', 'C’est un secret !', { nom: 'malice', force: 3 }), // FIXE
@@ -671,7 +674,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
     lieu: POSTE,
     fois: 'une',
     auto: true,
-    si: tous({ joue: 'c-est-un-secret' }, sait('poeme-bleu'), non(PEPIN)),
+    si: tous({ joue: 'c-est-un-secret' }, non(SECRET_DIT), sait('poeme-bleu'), non(PEPIN)),
     pas: [
       temps('Barnabé montre le poème bleu, resté au tableau'),
       dit('MY48', 'barnabe', 'Et celui-là, qui l’a écrit ?', { nom: 'curiosite', force: 2, nuance: 'bougon' }), // FIXE
@@ -751,8 +754,10 @@ export const MOMENTS_MYSTERE: Moment[] = [
 // ─── Les buts, lieu par lieu (redits quand l'enfant tourne en rond) ───
 const AILLEURS = ['village.rue-de-mirabou', 'port.quai', ALBUM, BOULANGERIE]
 const VERS: Record<string, string> = { 'village.rue-de-mirabou': 'village.place', 'port.quai': 'village.place', [ALBUM]: 'port.quai', [BOULANGERIE]: 'village.place', 'village.place': POSTE, [TERRIER]: TUNNEL, [TUNNEL]: POSTE }
+/** Le poème de Pépin peut encore se porter après la fête ; l'enquête, elle, est finie. */
+const BUTS_DU_POEME = ['MB1', 'MB2', 'MB3', 'MB23', 'MB24']
 const but = (cle: string, lieux: string[], si: Condition, texte: string, vers?: string): But[] =>
-  lieux.map((lieu) => ({ lieu, si: tous(COMMENCE, si), ...(vers ?? VERS[lieu] ? { vers: vers ?? VERS[lieu] } : {}), etape: cle, dit: { qui: 'plume', texte, emotion: { nom: 'determination', force: 1 }, consigne: true, cle: lieux.length > 1 ? `${cle}.${lieu}` : cle } }))
+  lieux.map((lieu) => ({ lieu, si: tous(BUTS_DU_POEME.includes(cle) ? COMMENCE : EN_ENQUETE, si), ...(vers ?? VERS[lieu] ? { vers: vers ?? VERS[lieu] } : {}), etape: cle, dit: { qui: 'plume', texte, emotion: { nom: 'determination', force: 1 }, consigne: true, cle: lieux.length > 1 ? `${cle}.${lieu}` : cle } }))
 /** Pépin a choisi : son poème attend Rosalie dans la sacoche. */
 const POEME_A_PORTER: Condition = tous(non({ fait: 'pepin.poeme', vaut: 'aucun' }), { un: [{ possede: 'poeme-bleu' }, { possede: 'poeme-signe' }] })
 const PISTES_FINIES: Condition = tous(sait('rosalie-ecartee'), POURQUOI)

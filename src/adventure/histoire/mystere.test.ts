@@ -6,6 +6,7 @@ import type { Contexte, Etat } from '../noyau/types'
 import { mayBeSpoken } from '../noyau/voix'
 import { sanitizeAdventure } from '../sauvegarde'
 import { AVENTURE as h } from './index'
+import { avancerLaFete } from './fete-partie'
 import { BUTS_MYSTERE, COLLE_A_BERENICE, DEFIS_MYSTERE, MOMENTS_MYSTERE, TABLEAU_MYSTERE } from './mystere'
 import avant from './parties-types/mystere/avant-le-mystere-2026-12-24.json'
 
@@ -330,6 +331,27 @@ describe('aucune voie du pont n’est bloquée, et l’enfant qui touche à tout
     }
     expect([...vus].filter((m) => MOMENTS_MYSTERE.some((x) => x.id === m)).length).toBeGreaterThan(8)
   }, 60000)
+})
+
+describe('du mystère à la fête, dans la même partie', () => {
+  const apresLaFete = (e: Etat) => jusqua(avancerLaFete(h, e, ctxDe(e), (x) => x.faits['fete.faite'] === true && !x.enCours))
+  const ENQUETE = MOMENTS_MYSTERE.map((m) => m.id).filter((id) => /^(comparer|deviner|relire)\.|^(un-indice-pour-berenice|enquete-ou-horloge|le-dire-a-barnabe|margot-veut-savoir|c-est-un-secret|et-celui-la)$/.test(id))
+  const plusDEnquete = (fin: Etat) => {
+    expect(fin.lieu).toBe('village.poste')
+    expect(noms(fin).filter((n) => ENQUETE.includes(n) || n === '→village.sous-la-poste')).toEqual([])
+    expect(BUTS_MYSTERE.find((b) => b.lieu === fin.lieu && evalCondition(h, fin, ctxDe(fin), b.si))).toBeUndefined()
+  }
+  it('sans avoir deviné : la fête se finit, Mamie se dévoile, et l’on ne cherche plus personne', () => {
+    plusDEnquete(apresLaFete(matin(guet(PISTES.meuble(MATINS.owl)))))
+  })
+  it('deviné mais jamais descendu : la fête se finit, et le tunnel ne rejoue pas un secret déjà dit', () => {
+    plusDEnquete(apresLaFete(deviner(matin(guet(PISTES.meuble(MATINS.owl))))))
+  })
+  it('mystère fini : après la fête, le passage vers les grottes reste ouvert', () => {
+    const fin = apresLaFete(aller(descendre(deviner(matin(guet(PISTES.meuble(MATINS.owl))))), 'village.sous-la-poste', 'village.poste'))
+    expect(fin.faits['mystere.resolu']).toBe(true)
+    expect(noms(fin)).toContain('→village.sous-la-poste')
+  })
 })
 
 describe('guider : les buts, et ce qui se dit', () => {
