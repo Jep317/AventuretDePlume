@@ -1,0 +1,77 @@
+{
+ "lieu": "village.gare",
+ "note": "Ce qui sert sur la place de la gare (lot HD1), dans le repère de la rue (scene/rue.decor.json), chargé seulement par la page qui s'y joue : la tournée n'en porte pas le poids.",
+ "decor": [
+  {
+   "id": "gare.table",
+   "objet": "gare_table",
+   "en": [
+    9.9,
+    0.75
+   ],
+   "lacet": -1.75
+  },
+  {
+   "id": "essai.heures",
+   "objet": "ponton_aiguille_heures",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "gare.table",
+   "accroche": "heures",
+   "echelle": 0.83
+  },
+  {
+   "id": "essai.minutes",
+   "objet": "ponton_aiguille_minutes",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "gare.table",
+   "accroche": "minutes",
+   "echelle": 0.83
+  },
+  {
+   "id": "gare.catalogue",
+   "objet": "gare_catalogue",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "gare.guichet",
+   "accroche": "catalogue"
+  },
+  {
+   "id": "colis.1",
+   "objet": "gare_colis",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "gare.quai-colis",
+   "accroche": "colis.1"
+  },
+  {
+   "id": "colis.2",
+   "objet": "gare_colis",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "gare.quai-colis",
+   "accroche": "colis.2"
+  },
+  {
+   "id": "colis.3",
+   "objet": "gare_colis",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "gare.quai-colis",
+   "accroche": "colis.3"
+  }
+ ]
+}

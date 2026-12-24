@@ -1,0 +1,3 @@
+#fondu { position: fixed; inset: 0; background: #1a130d; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 5; }
+#fondu.noir { opacity: 1; }
+#retour-vue { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(64px, calc(56px + env(safe-area-inset-bottom))); z-index: 6; font-size: 18px; padding: 10px 16px; }
