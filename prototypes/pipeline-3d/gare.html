@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>La gare et la tour de l'horloge</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, chapitre de l'horloge détraquée, décor (lot HD1) : la place de la gare où Plume se promène (rue de Mirabou, tour de l'horloge arrêtée, juste ou en retard, guichet et catalogue, table d'Hector et cadran d'essai, quai des colis) et l'intérieur de la tour (escalier, mécanisme, roue qui manque, porte, manivelle, poids, notice).">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <button id="retour-vue" hidden>◀ Revenir</button>
+    <div id="fondu"></div>
+    <div id="barre">
+      <span class="groupe"><button data-lieu="rue">La rue</button><button data-lieu="gare">La gare</button><button data-lieu="tour">La tour</button></span>
+      <span class="groupe"><button data-etat="arretee">Arrêtée</button><button data-etat="juste">Juste</button><button data-etat="lente">En retard</button></span>
+      <span class="groupe" id="gestes"></span>
+    </div>
+    <script type="module" src="/src/gare.ts"></script>
+  </body>
+</html>
