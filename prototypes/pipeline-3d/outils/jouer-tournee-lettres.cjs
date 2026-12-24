@@ -23,7 +23,7 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   await require('./sonde.cjs')(p, 'tournee-lettres')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const url = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#vite=' + val('--vite', '6') + '&muet&calme&sans-annexes'
+  const url = require('./heros.cjs').adresse('tournee', path.resolve(__dirname, '../dist-tournee/tournee.html')) + '#vite=' + val('--vite', '6') + '&muet&calme&sans-annexes'
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
