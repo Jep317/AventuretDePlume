@@ -820,8 +820,8 @@ export const DEFIS_MYSTERE: Defi[] = [
     tranche: A,
     but: 'lire le carnet de commandes et toucher le mot qui dit d’où vient le violet',
     attendu: { type: 'un', parmi: ['tarte', 'mures', 'pattes'], bon: 'mures' },
-    // De toutes petites lettres d'imprimerie : ce n'est pas l'écriture de la lettre violette.
-    consigne: 'imprimerie',
+    // De toutes petites lettres attachées, comme sur le carnet accepté par Jérémie (lot ED3) : ce n'est pas l'écriture de la lettre violette.
+    consigne: 'attachee',
     reponse: 'geste',
     mots: ['tarte', 'mûres', 'pattes'],
     // « û » : aucune source ne l'apporte encore ; Plume lit le carnet avec l'enfant.

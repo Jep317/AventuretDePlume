@@ -1,0 +1,6 @@
+{
+ "nom": "Textes du panneau des suspects (lot ED1), PROPOSÉS, à relire par Jérémie. Tant qu'on ne connaît pas Pépin, le troisième suspect est « le joueur de flûte » (portrait : une flûte) ; le jeu y met ensuite Pépin.",
+ "ecartes": "Écartés",
+ "suspects": { "gisele": "Gisèle", "flute": "Le joueur de flûte", "berenice": "Bérénice", "rosalie": "Rosalie" },
+ "pepin": "Pépin"
+}

@@ -120,6 +120,19 @@ export class LieuPilote {
   }
   poserVue(vue: string): void { const v = this.o.vues[vue]; if (v) this.o.cam.poser(v) }
 
+  private voile: HTMLElement | null = null
+  /** L'image se ferme au noir (`oui`) puis se rouvre : on passe dans un autre coin du même lieu (le terrier, l'atelier). */
+  async noir(oui: boolean): Promise<void> {
+    if (!this.voile) {
+      this.voile = document.createElement('div')
+      this.voile.style.cssText = 'position:fixed;inset:0;background:#0D0906;opacity:0;pointer-events:none;transition:opacity .45s;z-index:5'
+      document.body.append(this.voile)
+      void this.voile.offsetWidth
+    }
+    this.voile.style.opacity = oui ? '1' : '0'
+    await new Promise((f) => setTimeout(f, 480))
+  }
+
   // ─── Marcher ───
   sautiller(pts: Vector3[], pas = 0.4): Promise<void> {
     const auSol = (l: Vector3[]) => l.map((p) => p.setY(this.o.sol(p.x, p.z)))

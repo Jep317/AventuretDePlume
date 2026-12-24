@@ -1,0 +1,32 @@
+{
+ "nom": "La poste de l'enquête (lot ED1, chapitre « Qui écrit en violet ? ») : posé PAR-DESSUS le décor de la poste (poste.decor.json, qui a déjà le vieux meuble et la planche fermée) et le tableau d'enquête (enquete.decor.json, « enquete »)",
+ "regle": "Décor jamais jugé par le contrôle. Repère de la poste (poste.py). États : « matin » (la journée d'enquête) et « guet » (la nuit de guet). Le vieux meuble glisse le long du mur de gauche, de « en » (poste.decor.json) à « meuble.pousse », en trois fois ; src/poste-enquete.ts règle le reste (meuble, planche, terre, empreinte, lettre, lampe, portraits). places : « yeux » = la hauteur des yeux quand on y est caché (chaque mascotte a la sienne : on la lève ou l'enfonce), les bras repliés hors de vue.",
+ "decor": [
+  { "id": "suspects", "objet": "qg_suspects", "en": [-1.6, 2.93], "lacet": 1.5708 },
+  { "id": "portrait.gisele", "objet": "qg_pion", "en": [0, 0], "sur": "suspects", "accroche": "portrait.gisele", "echelle": 1.35 },
+  { "id": "portrait.flute", "objet": "qg_pion", "en": [0, 0], "sur": "suspects", "accroche": "portrait.flute", "echelle": 1.35 },
+  { "id": "portrait.berenice", "objet": "qg_pion", "en": [0, 0], "sur": "suspects", "accroche": "portrait.berenice", "echelle": 1.35 },
+  { "id": "portrait.rosalie", "objet": "qg_pion", "en": [0, 0], "sur": "suspects", "accroche": "portrait.rosalie", "echelle": 1.35 },
+  { "id": "loupe", "objet": "qg_loupe", "en": [0, 0], "sur": "suspects", "accroche": "loupe" },
+  { "id": "trou", "objet": "qg_trou", "en": [0, 0] },
+  { "id": "terre", "objet": "qg_terre_fraiche", "en": [-1.35, 2.655] },
+  { "id": "empreinte", "objet": "qg_empreinte_violette", "en": [-0.86, 2.5], "lacet": 1.3 },
+  { "id": "lettre_violette_3", "objet": "lettre_violette", "en": [-0.86, 2.72], "lacet": 0.5 },
+  { "id": "grand_sac", "objet": "qg_grand_sac", "en": [0.85, 1.75], "lacet": -1.0, "etats": ["guet"] },
+  { "id": "battant.ferme", "objet": "qg_battant", "en": [1.79, -0.555], "lacet": -1.5708, "etats": ["guet"] },
+  { "id": "battant.ouvert", "objet": "qg_battant", "en": [1.77, 0.555], "lacet": 3.0, "etats": ["guet"] },
+  { "id": "dehors.fenetre", "objet": "qg_dehors_guet", "en": [-2.45, -0.35], "lacet": 1.5708, "etats": ["guet"] },
+  { "id": "dehors.porte", "objet": "qg_dehors_guet_porte", "en": [2.12, 0.0], "lacet": -1.5708, "etats": ["guet"] }
+ ],
+ "meuble": { "pousse": [-1.42, 3.24] },
+ "places": {
+  "cachette.sac": { "en": [0.85, 1.75], "yeux": 0.66, "lacet": -1.0 },
+  "cachette.comptoir": { "en": [1.2, -0.98], "yeux": 0.84, "lacet": -0.5 },
+  "cachette.porte": { "en": [1.3, 0.1], "lacet": -0.6 },
+  "pousser.plume": { "en": [-1.28, 2.055], "lacet": 0 },
+  "pousser.barnabe": { "en": [-0.78, 1.755], "lacet": -0.3 },
+  "regarder.plume": { "en": [-0.8, 3.55], "lacet": -2.55 },
+  "descendre": { "en": [-0.95, 2.655], "lacet": -1.5708 },
+  "patte": { "en": [-1.14, 2.655], "lacet": 1.5708 }
+ }
+}

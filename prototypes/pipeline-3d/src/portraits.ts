@@ -7,9 +7,9 @@ import { octets, rendu } from './rendu'
 import { Tableau, type Ressources } from './tableau'
 
 // Les personnages dont on fait le portrait (le nom du modèle). On en ajoute un ici quand il devient un aide.
-const GLB = import.meta.glob('../modele/{ondine,perle,capitaine,rosalie,hector,augustin,lola,firmin,brindille,noisette,moka,margot,barnabe,plume,berenice}/*.glb', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob('../modele/{ondine,perle,capitaine,rosalie,hector,augustin,lola,firmin,brindille,noisette,moka,margot,barnabe,plume,berenice}/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob('../modele/{ondine,perle,capitaine,rosalie,hector,augustin,lola,firmin,brindille,noisette,moka,margot,barnabe,plume,berenice}/*.json', { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob('../modele/{ondine,perle,capitaine,rosalie,hector,augustin,lola,firmin,brindille,noisette,moka,margot,barnabe,plume,berenice,gisele,pepin}/*.glb', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob('../modele/{ondine,perle,capitaine,rosalie,hector,augustin,lola,firmin,brindille,noisette,moka,margot,barnabe,plume,berenice,gisele,pepin}/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob('../modele/{ondine,perle,capitaine,rosalie,hector,augustin,lola,firmin,brindille,noisette,moka,margot,barnabe,plume,berenice,gisele,pepin}/*.json', { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 
 const canvas = document.querySelector<HTMLCanvasElement>('#vue')!

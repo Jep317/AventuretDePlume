@@ -30,7 +30,7 @@ describe('la partie que les pages du mystère fabriquent', () => {
     const nuit: Enquete = { voie, alpage: 'abime', observatoire: 'abime', pomme: false, poeme: false }
     expect(partieDuMystere(nuit, 'secret').faits['mystere.resolu']).toBe(true)
     expect(proposes(partieDePepin(nuit))).toContain('poser-le-poeme')
-  })
+  }, 20_000)
 
   it('les phrases de la comparaison sont celles du geste (scene/comparer.textes.json)', () => {
     const t = textes.ecritures

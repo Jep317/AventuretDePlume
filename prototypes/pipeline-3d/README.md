@@ -2411,12 +2411,38 @@ pleine qui refuse, reposer sur la tablette, lâcher ailleurs, rien qui brille au
   tient (il se décolle et se balance) ; toucher une case l'épingle en arc. Un papier tenu touché sur un papier épinglé =
   sa case (les papiers couvrent leur case). Rien ne décide la bonne case : c'est le moteur.
 - **Le vieux meuble** (`qg_vieux_meuble`) : vieille commode sombre, un pied de travers, sans terre fraîche. Il est dans
-  `enquete.decor.json` sans état ; quand le mystère le fera pousser, le reporter dans `poste.decor.json`.
+  `poste.decor.json` depuis le lot ED1.
 - **Piège** : le mur de gauche s'arrête à z = 3 (`AVANT`) ; une vue qui regarde ce mur depuis l'intérieur voit au-delà
   (le vide crème). Regarder depuis l'avant-droite, vers le fond (vues `enquete`, `meuble`) ; sur Pixel 7 couché, un mince
   bord reste visible à gauche de la vue `enquete`.
 - Poids : page 3,8 Mo (pas de portraits ni de Margot). Limites : Plume ne fait pas de geste vers le tableau ; textes des
   papiers « à écrire » ; titres des cases proposés.
+
+### La poste de l'enquête (lot ED1 du chapitre « Qui écrit en violet ? », 24/12)
+
+Banc `poste-enquete.html` (`PAGE=poste-enquete npx vite build`, `src/poste-enquete-banc.ts`), sans moteur ; robot
+`node outils/jouer-poste-enquete.cjs [dossier] [--pixel7]` : vert à 1280x720 et Pixel 7. Les pages jouables (JE1, JE3, JE4) se
+servent de **`src/poste-enquete.ts`** (`PosteEnquete`) par-dessus poste.decor.json + le tableau d'enquête :
+`pousser(0 à 3)`, `planche('fermee' | 'soulevee' | 'ouverte')`, `montrer({ empreinte, lettre })`, `guet(oui)`, `lampe(oui)`,
+`cacher(mascotte, 'sac' | 'comptoir' | 'porte')`, `placer(mascotte, place)`, `ecarter(suspect, oui)`, `visage(suspect, image, nom)`,
+`toucher(rayon)` (rend un nom, ne décide rien), `ou(nom)`. `vite` = déjà là, pour une reprise. Places et décor :
+`scene/poste-enquete.decor.json` ; noms des suspects (PROPOSÉS) : `scene/poste-enquete.textes.json`.
+
+- **Le vieux meuble et la planche** (`qg_vieux_meuble`, `poste_planche`) sont maintenant dans `poste.decor.json` : ils y sont depuis
+  le premier jour, dans toutes les pages de la poste. Le trou est percé dans le plancher (`poste.py`, `TRAPPE`), sur les joints des
+  planches ; dessous, `qg_trou` (puits, marches, départ du tunnel : la suite est le lot ED2). La planche ne s'ouvre que meuble poussé.
+- **Le panneau des suspects** (`qg_suspects`) : quatre portraits et leurs deux places d'indices (`indice.<id>.1|2`), la rangée des
+  écartés (`ecarte.1-4`), deux feuilles côte à côte (étiquettes `comparer.gauche|droite`, 24 × 20 cm, pour `src/comparer.ts`), la loupe.
+  Le joueur de flûte a une flûte pour portrait (`outils/portrait-flute.cjs`) tant qu'on ne connaît pas Pépin (portrait fait aussi).
+- **Corrigé à la source** : le plancher de la poste était à la même hauteur que le sol commun (`rendu.ts`, -1 mm) ; les deux se
+  battaient et les joints des planches s'effaçaient par plaques. Il est à 0. Les murs de côté vont jusqu'à z = 4,3 (3,0 avant : on
+  voyait le vide au bout du mur de gauche).
+- *Leçon, se cacher* : un sac ou un comptoir plein suffit, le corps le traverse sans se voir ; on règle la hauteur des YEUX
+  (`yeux` dans la place), pas celle des pieds, pour que ça marche avec toutes les mascottes ; les bras, qui dépasseraient,
+  sont repliés à rien tant qu'on y est (`placer` les rend). À essayer avec chaque mascotte au lot jouable JE3.
+- *Leçon, trou dans un sol* : cacher le sol commun (`CircleGeometry`), sinon il bouche le trou.
+- *Propre à la scène* : la terre qui se découvre avec le meuble, la lune et la lampe de la nuit de guet.
+- Limites : personne ne pousse vraiment (gestes au lot ED3) ; pas de bruit de meuble ; Barnabé dort sans pose à lui. Page 4,8 Mo.
 
 ### Le port dans la nuit de tempête (lot TQ de la nuit de tempête, 21/12)
 
@@ -4955,6 +4981,23 @@ Les choix passaient d'une page à l'autre dans l'adresse ; rien ne gardait toute
 - *Un essai* (`#tableau=…`) a un registre à lui, dans la mémoire de la page ouverte. « Recommencer du début » efface, au nouveau départ seulement.
   Une partie d'avant ce registre est complétée à la reprise avec ce que jouer.ts se transmettait ; le reste de son passé n'est pas connu.
 - Robot : `node outils/jouer-souvenirs.cjs [--seulement bateau,grottes,la-haut,efface]` (2 min) ; `jouer-prologue.cjs` vérifie l'arrivée, la tournée et le pont.
+
+## La machine à inventions et la chanson de Pépin (lot JA8, 24/12)
+
+Deux jeux annexes de la forêt des Murmures. *La machine* (`machine*.ts`, `invention.ts`) : trois rouleaux écrivent une phrase, le levier fabrique ce qu'elle dit (216 inventions) ; on invente, ou on lit une commande du village et on devine quoi fabriquer. La préférée va vivre sur la place (`invention-place.ts`). *La chanson* (`chanson*.ts`) : le dernier mot de quatre couplets ; deux mots sur quatre riment et les deux sont bons.
+
+- **Commun, né ici** : `L.noir(oui)` (lieu-pilote.ts), passer dans un autre coin du même lieu, tiré du terrier.
+- **Propre à la scène** : l'atelier et sa terrasse (`ATELIER`, murmures-relief.ts), le panneau « Chez Noisette et Moka », la machine, ses 18 pièces.
+- **Beaucoup d'images, peu de modèles** : 6 objets, 6 actions, 6 accessoires. L'action est un mouvement du groupe, l'accessoire se pose sur une ancre donnée par l'objet. Regarder une planche de toutes les paires avant le jeu : les défauts sont dans les ancres.
+- **Une phrase drôle ne se juge pas** : l'invention fausse sort quand même, on rit, puis on relit la commande. Les aides figent ce qui est juste, sans jamais finir la phrase.
+- **S'ouvre après le mystère** : la chanson attend le fait `mystere.resolu` (`MYSTERE_RESOLU`, chanson.ts) ET `pret: true` (annexes.ts). Le chapitre du mystère pose le fait et met `pret`. D'ici là, seulement `montagne.html#annexe=chanson`.
+- **Pour la fête finale** : `preferee()` (machine.ts) et `paroles()`, `versDe()` (chanson.ts).
+- *Leçon, panneau* : un panneau tient les deux tiers bas du téléphone. Il lui faut sa vue à lui (`mots`), où les personnages sont dans le tiers haut ; la vue du dialogue les met dessous.
+- *Leçon, geste en boucle* : un geste qui a un début et une fin ne se rejoue pas en entier. On reprend entre deux images où la pose est la même (le balancement de la flûte), sinon les bras retombent à chaque tour.
+- *Leçon, panneau de bois* : une pancarte près du sentier remplit l'écran au téléphone, où l'œil avance vers Plume. La poser au-delà de ce que Plume approche, puis regarder à 640x360.
+- *Ce qui a coûté* : les mots écrits sur un cylindre (sens de la matière), la place de l'atelier dans une forêt déjà pleine.
+- Robots : `jouer-annexes-montagne.cjs --jeu machine` et `--jeu chanson`, environ 2 min chacun.
+
 ## Comparer deux choses côte à côte (lot EG du mystère, 24/12)
 
 Geste commun `src/comparer.ts` ; banc `comparer.html` (`src/comparer-banc.ts`, textes proposés dans `scene/comparer.textes.json`).
@@ -5124,6 +5167,22 @@ Objets `horloge_*` (tous dans `atelier/objets/_horloge.py`) : `roue_huit`, `roue
   (3) Un geste contrôlé se joue dans le repère du monde : pour en montrer plusieurs dans une page, décaler les `en` du tableau, pas un groupe autour.
 - Ce qui a coûté le plus : tenir la montre. Resté propre au banc : la table, les vues.
 
+### Lino lit, Barnabé doit rire, la marelle (lot JA7, 24/12) : jeux annexes 8, 11 et 20
+
+Trois jeux tenus par les enfants d'Augustin. Règles et panneaux : `src/lino-lit.ts`, `src/blagues.ts`, `src/marelle.ts` ; textes : `*.textes.ts` à côté ; dessin à la craie : `src/marelle-place.ts`.
+
+- **Lino lit** (`pont.ts`, au bout du pont ; `pont.html#annexe=lino-lit`) : la phrase est écrite, Lino la lit à voix haute et dit parfois un mot pour un autre (`[gâteau|bateau]` : écrit, dit). L'enfant touche ce mot, ou « Bien lu ! ». Trois histoires : 4, 3, puis 2 erreurs. Il se touche dès que la dispute est entendue ; il ne propose de lui-même que quand une voie est finie.
+- **Barnabé doit rire** (la poste, village APRÈS la tempête ; `tournee.html#annexe=blagues`) : trois fins par blague (drôle, sérieuse, sans rapport). Chaque blague trouvée fait entrer quelqu'un, qui rit à sa façon ; la quatrième est pour Barnabé. Deux tournées de quatre.
+- **La marelle** (la place, village APRÈS la tempête ; `tournee.html#annexe=marelle`) : un mot par case, mélangés ; Plume saute dans l'ordre, puis au Ciel. Deux marelles de trois phrases, un seul ordre possible.
+- **Pourquoi après la tempête** : Plume ne rencontre les enfants d'Augustin qu'au pont, après la tournée.
+- **Traces** pour la fête : `lino-lit.histoires`, `blagues.series`, `marelle.finies`.
+- *Leçon, toucher quelqu'un qui bouge* : `nav.montrer` mesure les zones une fois. Quelqu'un qui marche encore quand on rend la main se touche là où il ÉTAIT. Attendre la fin de sa marche avant de finir le jeu.
+- *Leçon, lire au sol* : caméra presque au-dessus, Plume à côté des mots et non devant, craie blanche et grasse (`plein`). À 45°, Plume cachait un rang entier et la craie fine se perdait sur le dallage.
+- *Leçon, sans le son* : ce qui se montre pendant une réplique (le mot trouvé, en vert) disparaît aussitôt si la voix est coupée ; lui donner sa propre durée.
+- *Leçon, la poste* : elle a sa propre liste de jeux proposés, AVANT la question de Barnabé ; un jeu de la poste s'y ajoute aussi.
+- **Bilan** : rien de neuf à rendre commun (panneau, proposer, relancer, inviter ont suffi) ; propre à la scène : la craie et les cadrages ; le plus coûteux : le cadrage de la marelle.
+- Robot : `outils/jouer-ja7.cjs marelle|blagues|lino`.
+
 ## Le moteur de la fête (24/12, lot FM)
 
 Pour les tableaux jouables de la fête (JF1 à JF4). Fiches : `src/adventure/histoire/fete.ts` ; elles disent tout ce qui se joue, une page n'invente ni réplique ni règle.
@@ -5148,3 +5207,4 @@ Pour les tableaux jouables de la fête (JF1 à JF4). Fiches : `src/adventure/his
   du carrefour, sur demande ou quand l'enfant attend trop. Pour toutes les nuits d'après : `lumieresDeLaLanterne(faits)`, puis `couleurDeLanterne`.
 - *Leçons* : un mot dicté choisi dans les dictées réussies a un `secours`, sinon l'enfant qui n'en a aucune reste bloqué ; un fait d'un chapitre pas
   encore écrit se déclare `provisoire`, et la vraie fiche passe devant toute seule.
+

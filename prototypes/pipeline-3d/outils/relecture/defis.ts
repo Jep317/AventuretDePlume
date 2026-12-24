@@ -74,10 +74,15 @@ const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('reves', 'Le rêve de Lucien', 'Écrire un mot qui devient un rêve.', 'j-jardin'),
   J('facades', 'Les couleurs de Lili', 'Lire les consignes et repeindre les façades.', 'j-couleurs'),
   J('souhaits', 'La boîte à souhaits', 'Lire les souhaits et choisir ce que le village construit.', 'j-couleurs', 'tournee', '&apres-tempete'),
+  J('marelle', 'La marelle de Lulu', 'Sauter sur les mots dans l’ordre de la phrase.', 'j-enfants'),
+  J('blagues', 'Barnabé doit rire', 'Lire trois fins et choisir celle qui fait rire.', 'j-enfants'),
+  J('lino-lit', 'Lino lit', 'Suivre la phrase et toucher le mot que Lino a mal lu.', 'j-lino', 'pont'),
   J('pelotes', 'Les pelotes de Gisèle', 'Lire la commande et remplir le panier.', 'j-poste', 'montagne'),
   J('panneaux', 'Les pancartes de Chevrette, à l’alpage', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('panneaux-observatoire', 'Les pancartes de Chevrette, à l’observatoire', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('etoiles', 'Les étoiles d’Anatole', 'Relier les lettres du ciel pour écrire un mot.', 'j-lahaut', 'montagne'),
+  J('machine', 'La machine à inventions', 'Écrire une phrase avec trois rouleaux, puis lire les commandes du village.', 'j-lahaut', 'montagne'),
+  J('chanson', 'La chanson de Pépin (s’ouvrira après le mystère)', 'Choisir les mots qui riment pour finir la chanson.', 'j-lahaut', 'montagne'),
 ] }
 const PASSAGES: Groupe = { titre: 'Les passages secrets', si: 'chacun se joue avec sa mascotte', l: [
   P('pistache', 'tableau=grottes-jeu&seulement&brasero', 'le brasero', 'Allumer le brasero et lire la salle peinte.'),
