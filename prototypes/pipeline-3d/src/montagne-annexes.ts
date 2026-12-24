@@ -10,7 +10,7 @@ import type { Scene } from './pilote'
 import { echarpe } from './echarpe'
 import { JEU as PELOTES, jouerPelotes, laineEnRoute, livrer } from './pelotes'
 import { ANATOLE_PORTE, BOUTONS as MOTS_PELOTES, GISELE_RECOIT, type Couleur } from './pelotes.textes'
-import { JEU as CHANSON, jouerChanson, MYSTERE_RESOLU, type Hote as HoteChanson } from './chanson'
+import { JEU as CHANSON, jouerChanson, PEPIN_RENCONTRE, type Hote as HoteChanson } from './chanson'
 import { JEU as MACHINE, jouerMachine, type Hote as HoteMachine } from './machine'
 import { gagnerSouvenir, saitOuvrir } from './passages'
 import { peutProposer } from './proposer'
@@ -66,10 +66,10 @@ export function annexesIci(o: OuEnEstOn): string[] {
   // La laine : tant qu'on n'est pas monté chez Gisèle, et une fois par journée.
   if (o.lieu === HALTE && !o.joue('mot-de-gisele') && !laineEnRoute()) ids.push(PELOTES)
   if (o.lieu === 'montagne.observatoire' && o.joue('au-telescope')) ids.push(ETOILES)
+  // La chanson de Pépin, dès qu'on l'a rencontré : elle passe avant les écureuils, il est là, sa flûte à la main.
+  if (o.lieu === FORET && o.fait?.(PEPIN_RENCONTRE)) ids.push(CHANSON)
   // Le vieux jardin de l'autre côté du ravin, la piste sous les fougères : une fois le papier bleu ramassé (l'histoire du lieu est finie).
   if (o.lieu === FORET && o.joue('poeme-bleu')) ids.push(MACHINE, ...PASSAGES_FORET)
-  // La chanson de Pépin : seulement après le mystère des lettres violettes (chapitre à venir).
-  if (o.lieu === FORET && o.fait?.(MYSTERE_RESOLU)) ids.push(CHANSON)
   if (melange(o.lieu) && (o.lieu === OBSERVATOIRE || (o.lieu === ALPAGE && o.joue('mot-de-gisele')))) ids.push(PANNEAUX)
   return ids
 }

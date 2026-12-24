@@ -71,7 +71,9 @@ const LIEUX: Record<string, { image: string; nom: string }> = {
   'fete-sommet.html': { image: imageHalte, nom: 'Le sommet' },
   'sentier-jeu.html': { image: imageAlpage, nom: 'Le sentier du sommet' },
 }
-const lieuDe = (t: Tableau) => LIEUX[t.page.split('#')[0]]
+// Pendant l'enquête, on revient au village par la place, pas dans la poste.
+const AU_VILLAGE = { image: imagePosteDehors, nom: 'Au village' }
+const lieuDe = (t: Tableau) => (t.page.startsWith('tournee.html#enquete') ? AU_VILLAGE : LIEUX[t.page.split('#')[0]])
 const TABLEAUX: Tableau[] = [
   { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
   { page: 'tri.html', bouton: 'Aller à la poste ▶', enchaine: true },
@@ -108,6 +110,8 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
   pointDeSuite = null
   if (page.includes('apres-tempete')) { voieRiviere = s?.voie ?? voieRiviere; return montagne() }
   if (s?.vers === 'sentier' || nom === 'preparatifs.html') return MONTEE
+  // Pépin rencontré pendant l'enquête (montagne.html#pepin) : Plume porte son poème au village, la partie la suit.
+  if (nom === 'montagne.html' && s?.vers === 'village') { pointDeSuite = point; return { page: 'tournee.html#enquete', bouton: 'Aller voir Rosalie ▶', titre: 'Au village' } }
   if (nom === 'montagne.html') return null   // le retour à la poste : fin du lien pour l'instant
   if (nom === 'nuit.html') laHaut = (['alpage', 'observatoire', 'pomme'] as const).map((k) => (s?.[k] ? `&${k}=${s[k]}` : '')).join('')
   if (s?.vers === 'rive-est') {

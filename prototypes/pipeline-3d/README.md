@@ -5000,7 +5000,7 @@ Deux jeux annexes de la forêt des Murmures. *La machine* (`machine*.ts`, `inven
 - **Propre à la scène** : l'atelier et sa terrasse (`ATELIER`, murmures-relief.ts), le panneau « Chez Noisette et Moka », la machine, ses 18 pièces.
 - **Beaucoup d'images, peu de modèles** : 6 objets, 6 actions, 6 accessoires. L'action est un mouvement du groupe, l'accessoire se pose sur une ancre donnée par l'objet. Regarder une planche de toutes les paires avant le jeu : les défauts sont dans les ancres.
 - **Une phrase drôle ne se juge pas** : l'invention fausse sort quand même, on rit, puis on relit la commande. Les aides figent ce qui est juste, sans jamais finir la phrase.
-- **S'ouvre après le mystère** : la chanson attend le fait `mystere.resolu` (`MYSTERE_RESOLU`, chanson.ts) ET `pret: true` (annexes.ts). Le chapitre du mystère pose le fait et met `pret`. D'ici là, seulement `montagne.html#annexe=chanson`.
+- **S'ouvre dès la rencontre avec Pépin** : la chanson attend le fait `pepin.rencontre` (`PEPIN_RENCONTRE`, chanson.ts), posé par `poser-le-poeme`. Seule : `montagne.html#annexe=chanson`.
 - **Pour la fête finale** : `preferee()` (machine.ts) et `paroles()`, `versDe()` (chanson.ts).
 - *Leçon, panneau* : un panneau tient les deux tiers bas du téléphone. Il lui faut sa vue à lui (`mots`), où les personnages sont dans le tiers haut ; la vue du dialogue les met dessous.
 - *Leçon, geste en boucle* : un geste qui a un début et une fin ne se rejoue pas en entier. On reprend entre deux images où la pose est la même (le balancement de la flûte), sinon les bras retombent à chaque tour.
@@ -5152,6 +5152,22 @@ Tableaux 4 et 5 du mystère, joués par la page du village : `tournee.html#enque
 - Buts ajoutés : MB25, MB26 (ce qu'il reste à voir) et MB27 (sur le quai).
 - Robot : `node outils/jouer-visites.cjs rosalie|capitaine|poste --pixel7 [--version P1|P3|P5]`, une minute chacun.
 - *Limites* : le soir (Rosalie sur la place) et le poème de Pépin sont à JE5 ; aucun but de l'horloge ici.
+
+## La rencontre avec Pépin, et son poème porté à Rosalie (lot JE5, 24/12)
+
+Pages : `montagne.html#pepin` (la forêt ; dans `jouer.html#tableau=montagne&pepin`, la suite va au village), puis
+`tournee.html#enquete&poeme=signer|sans-nom[&soir]`. Robots : `outils/jouer-pepin.cjs`, `outils/jouer-poeme.cjs`
+(`--voie signer|sans-nom`, `--taille 915x412`) ; le deuxième demande `PAGE=tournee npx vite build`.
+
+- **Commun** : `regarde` dans une vue du lieu (`src/lieu-pilote.ts`), l'endroit que Plume regarde ; les objets de la
+  sacoche qui ne sont pas des lettres (`src/sacoche.ts`) ; `.ecran.noir.attente`, l'image d'attente qui couvre tout.
+- **Propre à la scène** : la feuille bleue dans les pattes de Rosalie (`src/poeme-rosalie.ts`), Pépin et sa souche
+  (`src/montagne-foret.ts`).
+- **Un moment proposé n'a pas toujours sa personne à l'image.** Le moteur doit le savoir : la condition
+  `{ present: 'rosalie' }` est dans la fiche du moment, pas dans la page.
+- **Rosalie a deux raisons d'être touchée** (le poème, son carnet). Le poème passe devant ; le carnet reste sur la table.
+- **Une feuille lue se tient sous le museau**, pas devant : à hauteur des yeux, elle cache le visage. Et l'image se prend
+  de côté quand deux personnages se font face.
 
 ## La foule (24/12, essai de charge de la fête, lot FT)
 

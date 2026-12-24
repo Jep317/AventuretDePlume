@@ -158,6 +158,32 @@
    ]
   },
   {
+   "id": "pepin.souche",
+   "objet": "hutte_souche",
+   "en": [
+    -1.56,
+    -1.63
+   ],
+   "echelle": 0.6
+  },
+  {
+   "id": "pepin.papier",
+   "objet": "qg_poeme_bleu",
+   "en": [
+    -2.9,
+    -2.4
+   ],
+   "echelle": 1.6
+  },
+  {
+   "id": "pepin.plume",
+   "objet": "terrier_plume_oie",
+   "en": [
+    -1.5,
+    -1.6
+   ]
+  },
+  {
    "id": "modele.souche",
    "objet": "hutte_souche",
    "en": [
