@@ -29,10 +29,11 @@ export const params = new URLSearchParams(location.hash.slice(1))
 const CADRE = params.has('cadre') && parent !== window
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   plume: { pitch: 1.1, rate: 1 }, hector: { pitch: 0.8, rate: 0.95 }, lucien: { pitch: 1.05, rate: 0.85 }, milo: { pitch: 1.4, rate: 1.1 }, mila: { pitch: 1.45, rate: 1.1 },
-  augustin: { pitch: 0.95, rate: 0.95 }, perle: { pitch: 1, rate: 0.88 },
+  augustin: { pitch: 0.95, rate: 0.95 }, perle: { pitch: 1, rate: 0.88 }, 'mamie-berenice': { pitch: 0.8, rate: 0.85 }, echo: { pitch: 1.25, rate: 0.8 },
+  firmin: { pitch: 0.85, rate: 1 }, brindille: { pitch: 1.3, rate: 1.05 }, copeau: { pitch: 0.6, rate: 0.85 },
 }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const nomDe = (id: string) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? (id === 'plume' ? 'Plume' : id)
+const nomDe = (id: string) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? (id === 'plume' ? 'Plume' : id === 'echo' ? 'L’écho' : id)
 
 /** La police des écrits du décor, à charger avant de monter le monde. */
 export async function chargerPolice(): Promise<void> {
@@ -42,7 +43,7 @@ export async function chargerPolice(): Promise<void> {
 }
 
 /** Le téléphone est debout : l'image est étroite, on recule. */
-const DEBOUT = innerWidth < innerHeight
+export const DEBOUT = innerWidth < innerHeight
 
 export interface OptionsPage extends Omit<OptionsLieu, 'lieu'> {
   /** Les mêmes vues, téléphone debout. */
@@ -50,6 +51,8 @@ export interface OptionsPage extends Omit<OptionsLieu, 'lieu'> {
   /** Le jeu (src/annexes.ts). */
   jeu: string
   titre: string
+  /** Sous terre, dans une pièce : les vues sont prises telles quelles (reculer ferait passer derrière les murs). */
+  dedans?: boolean
   /** Où Plume se tient en attendant. */
   place: [number, number, number]
 }
@@ -63,6 +66,8 @@ export class PageAnnexe {
   /** La énième partie de ce jeu (0 : la première) : elle choisit les textes. */
   readonly fois: number
   private readonly trajets = new Map<Personnage, { s: Trajet; t: number; tenir: () => void }>()
+  /** Les bruits s'entendent. */
+  readonly sons = !params.has('muet')
   private noir = 1
   private noirVise = 1
   private bulles = 0
@@ -88,14 +93,15 @@ export class PageAnnexe {
   noter(s: string): void { this.journal.push(s) }
 
   // ─── Dire ───
-  async dire(r: Replique, consigne = false): Promise<void> {
+  /** `ecrit` : ce que montre la bulle, quand un mot doit s'écouter seulement. */
+  async dire(r: Replique, consigne = false, ecrit = r.texte): Promise<void> {
     if (this.fini) return
     const { voix } = this
     if (voix.occupee && !(await voix.place())) return
     const moi = ++this.bulles
     $('#bulle').hidden = false
     $('#qui').textContent = nomDe(r.qui) + ' : '
-    $('#dit').textContent = insecable(r.texte)
+    $('#dit').textContent = insecable(ecrit)
     this.noter(`${r.qui} : ${r.texte}`)
     if (voix.saute(r.qui, r.texte, consigne)) { $('#bulle').hidden = true; return }      // l'enfant est passé à la suite
     this.L.parle = r.qui
@@ -157,7 +163,8 @@ export class PageAnnexe {
   async fondu(vers: 0 | 1): Promise<void> { this.noirVise = vers; await this.L.attendre(0.4 * VITE) }
   demarrer(vue: string, partie: () => Promise<boolean>): void {
     this.L.poser(this.o.place)
-    this.L.poserVue(vue)
+    if (this.o.dedans) this.o.cam.poser(this.L.o.vues[vue], true)
+    else this.L.poserVue(vue)
     this.L.demarrer()
     void this.fondu(0).then(partie).then((r) => this.finir(r))
   }
