@@ -38,13 +38,14 @@ export function playOn(h: Histoire, etat: Etat, ctx: Contexte, reponses: string[
 /**
  * Finit ce qui est en cours à l'écran sans connaître les réponses : à chaque
  * geste ou choix, la première réponse possible qui fait avancer. Sert à
- * reprendre une partie enregistrée en plein moment.
+ * reprendre une partie enregistrée en plein moment. `arret` : s'arrête dès que c'est vrai (au tout début d'un moment
+ * automatique, qu'une page veut montrer elle-même).
  */
-export function finishMoment(h: Histoire, etat: Etat, ctx: Contexte): Etat {
+export function finishMoment(h: Histoire, etat: Etat, ctx: Contexte, arret: (e: Etat) => boolean = () => false): Etat {
   let e = etat
   for (let garde = 0; garde < 1000; garde++) {
     const w = waiting(h, e, ctx)
-    if (!w) return e
+    if (!w || arret(e)) return e
     const issues = w.pas.t === 'geste' ? w.pas.issues : []
     // Rien ne fait avancer ici (un refus) : la seule réponse possible arrête le moment sans rien changer.
     const avance = w.reponses.find((r) => !issues.find((o) => o.id === r)?.aide) ?? w.reponses[0]

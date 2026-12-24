@@ -64,5 +64,35 @@ export function partieDuMystere(n: Enquete, jusqua: Etape): Etat {
   return e
 }
 
+// ─── La poste jouable (JE1, src/poste-mystere.ts) ───
+/** La partie au tout début d'un de ses deux matins, avant le premier mot de Barnabé : celui des trois questions, ou celui du
+ *  nom (sans les visites, que l'enfant n'a pas forcément faites : `accorder` rajoute ce dont il se souvient). */
+export function matinALaPoste(n: Enquete, lequel: 'trois-pistes' | 'le-matin-du-nom'): Etat {
+  const arret = (e: Etat) => e.enCours?.moment === lequel
+  const auBord = (e: Etat, moment: string) => finishMoment(H, jouerMoment(e, moment), ctx, arret)
+  if (lequel === 'le-matin-du-nom') return auBord(jouer(partieDuMystere(n, 'matin'), 'pousser-le-meuble', 'guetter-ce-soir', 'se-cacher', 'eteindre-la-lampe'), 'lire-la-troisieme-lettre')
+  let e = partieDuMystere(n, 'soir')
+  for (let a; !arret(e) && (a = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment.startsWith('au-tableau.'))); ) e = finishMoment(H, begin(H, e, ctx, a), ctx, arret)
+  return e
+}
+/** Ce que les souvenirs ont reposé (src/souvenirs.ts : des faits, des indices) a été joué ailleurs : les moments d'où cela vient
+ *  ne se proposent plus. */
+export function accorder(e: Etat): Etat {
+  const joues = { ...e.joues }, fait = (m: string) => { joues[m] ??= 1 }
+  if (e.faits['meuble.pousse']) fait('pousser-le-meuble')
+  for (const [indice, moments] of Object.entries({ 'gisele-ecartee': ['comparer.gisele'], 'poeme-ecarte': ['comparer.poeme'], 'rosalie-ecartee': ['chez-rosalie', 'comparer.rosalie'], 'regle-des-gardiens': ['la-page-des-gardiens'] })) if (e.sait.includes('indice.' + indice)) moments.forEach(fait)
+  for (const i of e.sait) if (e.faits[`enquete.pose.${i.slice(7)}`] === true) fait(`au-tableau.${i.slice(7)}`)
+  return { ...e, joues }
+}
+/** Essai d'une page seule : ce que les autres pages font jouer. Les visites (Rosalie, le Capitaine), puis le retour à la poste. */
+export function lesVisites(e: Etat): Etat {
+  e = siPropose(aller(e, 'village.boulangerie'), 'chez-rosalie', 'comparer.rosalie')
+  e = siPropose(aller(e, 'port.bout-du-quai'), 'la-page-des-gardiens')
+  return aller(e, 'village.poste')
+}
+/** Et la nuit de guet, jusqu'au bord du matin du nom. */
+export const laNuitDeGuet = (e: Etat): Etat =>
+  finishMoment(H, jouerMoment(jouer(e, 'se-cacher', 'eteindre-la-lampe'), 'lire-la-troisieme-lettre'), ctx, (x) => x.enCours?.moment === 'le-matin-du-nom')
+
 /** Pour JE5 : l'enquête commencée, Plume dans la forêt des Murmures, la flûte dans le tronc (le poème à poser devant). */
 export const partieDePepin = (n: Nuit): Etat => aller(partieDuMystere({ ...n, poeme: true }, 'matin'), 'foret.murmures')

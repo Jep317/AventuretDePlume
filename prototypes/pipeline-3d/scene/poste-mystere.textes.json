@@ -1,0 +1,31 @@
+{
+ "nom": "Textes de la poste jouable de l'enquête (lot JE1), PROPOSÉS, à juger en jeu par Jérémie, sans voix. Tout le reste (répliques, questions, aides) vient du moteur (src/adventure/histoire/mystere.ts) ; les papiers écrits par quelqu'un viennent des fiches.",
+ "cartes": {
+  "encre-violette": "La première lettre",
+  "grosses-lettres": "Les grosses lettres",
+  "odeur-de-mure": "L’odeur de mûre",
+  "tache-violette": "La tache violette",
+  "porte-fermee": "La porte fermée",
+  "poeme-bleu": "Le poème bleu",
+  "laine-violette": "La laine violette",
+  "lettres-attachees": "Le mot de Gisèle",
+  "berenice-etoiles": "Bérénice ne voit plus les étoiles",
+  "merci-pour-la-nuit": "Merci pour la nuit",
+  "terre-fraiche": "La terre fraîche",
+  "regle-des-gardiens": "La règle des gardiens",
+  "derniere-gardienne": "La dernière gardienne",
+  "patte-violette": "La patte violette",
+  "clochette": "La clochette"
+ },
+ "papierAttend": "Touche le papier posé sur la tablette, puis choisis sa case.",
+ "papierTenu": "Dans quelle case va ce papier ? Touche-la.",
+ "prendreLaLettre": "Prenons aussi une lettre violette, pour comparer. Touche un autre papier.",
+ "partirAuVillage": "On sort chercher des indices !",
+ "boutons": { "reculer": "◀ Reculer", "village": "Aller au village" },
+ "cartons": {
+  "visites": "Au village, Plume lit le carnet de Rosalie et l’album du Capitaine.",
+  "guet": "La nuit, à la poste… Chut ! On guette.",
+  "horloge": "Plume va voir l’horloge de la gare, puis elle revient.",
+  "fin": "La suite se passe sous la poste…"
+ }
+}
