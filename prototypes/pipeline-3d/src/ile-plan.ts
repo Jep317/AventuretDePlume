@@ -55,13 +55,13 @@ export const CHEMINS: Record<string, P2[]> = {
   // la rive est : les chemins de la halte (CHEMINS, halte-relief.ts), à x + 28
   halte: [[5.6, 0.95], [11, 1], [18, 1], [24, 0.95], [29.8, 0.9], [31.6, -0.3], [34.5, -1.6], [37.5, -2.6], [42.2, -3.2]],
   debarcadere: [[21, 1], [18.5, 3.2], [15.4, 6.4], [12.2, 9.6], [10.6, 11.8], [8.4, 12.8], [5.9, 12.9]],
-  berge: [[12.6, 1], [12.3, -1.5], [10.4, -3.8], [7.5, -6.5], [5, -10.5], [3.2, -15], [2.4, -18.8]],
+  berge: [[12.5, 1], [12.2, -1.5], [10.4, -3.8], [7.5, -6.5], [5, -10.5], [3.2, -15], [2.4, -18.8]],
   plage: [[41.4, -3.1], [43.5, -2], [45, 2], [46.5, 7], [48, 13], [49.6, 22], [48.6, 34], [47, 44], [47, 52]],
-  foret: [[42.2, -3.2], [45, -4.2], [46.4, -6.2], [48.9, -9.0], [49.4, -18.9], [43.4, -24.8], [57.2, -30.3], [47.3, -40.9], [62.5, -47.4], [69.6, -50.3], [74, -51], [80, -47]],
+  foret: [[37.5, -2.6], [38.3, -4.2], [38, -6.2], [37.5, -8.24], [37, -10.3], [37.9, -12.8], [41, -15.4], [45, -17.4], [49.4, -18.9], [43.4, -24.8], [57.2, -30.3], [47.3, -40.9], [62.5, -47.4], [69.6, -50.3], [74, -51], [80, -47]],
   // au bord des parcelles (jardin-monde.ts)
   jardin: [[-22.6, 20.6], [-19.5, 21.4], [-16, 21.4], [-11.3, 21.2]],
   // de la halte à la terrasse (scene/halte.lieu.json, puis CHEMIN d'observatoire-relief.ts)
-  observatoire: [[30.4, 0.8], [30.9, -2.8], [29.2, -5], [28.2, -7.2], [27.8, -12], [27.4, -18], [26.4, -22], [26.6, -25.6], [25, -28.6], [25.2, -31.6], [23.9, -34.4], [25, -37], [23.8, -39.4], [23.4, -41.4]],
+  observatoire: [[30.3, 0.8], [30.7, -1.8], [31.1, -3.6], [30.7, -5.2], [30.5, -7.17], [30.2, -9.2], [29.2, -11.6], [27.8, -14.4], [27.4, -18], [26.4, -22], [26.6, -25.6], [25, -28.6], [25.2, -31.6], [23.9, -34.4], [25, -37], [23.8, -39.4], [23.4, -41.4]],
   sommet: [[80, -52], [74, -62], [66, -70], [70, -80], [58, -86], [62, -95], [51, -102], [47, -111]],
 }
 /** Les petits sentiers, plus étroits que les chemins : leur demi-largeur (m). */
@@ -74,7 +74,7 @@ export const PORT: { h: number; plats: [number, number, number, number][] } = { 
 export const PAVES_CHEMINS = new Set(['port', 'rue'])
 /** Les ruisseaux des décors, de la source au bout : celui du jardin des mots, qui vient
  *  des grottes (src/ruisseau.ts) ; celui de la forêt des
- *  Murmures (src/murmures-relief.ts), qui devient celui de la halte (src/halte-relief.ts) et passe la voie au ponceau. */
+ *  Murmures (src/murmures-relief.ts), qui devient celui de la halte (src/halte-relief.ts) et passe sous le pont de la halte. */
 export const RUISSEAUX: Record<string, P2[]> = {
   jardin: TRACE.map(([x, z]): P2 => [x, z]),
   foret: [[75.0, -70.0], [71.9, -62.5], [68.7, -54.9], [66.2, -48.9], [64.8, -43.5], [63.4, -37.7], [61.8, -31.9], [60.4, -26.0], [58.8, -20.2], [57.0, -14.5], [47.5, -11.5], [44, -9.6], [39, -8.6], [34, -7.4], [28, -7.0], [22, -6.4], [17.5, -4.8], [16, -2.4], [16, -0.45], [15.8, 1.6], [14, 4.4], [10.5, 7.5], [6, 10.5], [3.2, 13]],
@@ -152,6 +152,8 @@ export const BATIMENTS: Pose3[] = [
   { o: 'rue_maison_c', en: [-108, 3], lacet: 0.3 }, { o: 'rue_maison_a', en: [-102, 5.4], lacet: 0.1 }, { o: 'place_maison', en: [-96, 3.4], lacet: -0.1 }, { o: 'rue_maison_b', en: [-104.6, 11.4], lacet: 0.2 }, { o: 'rue_maison_c', en: [-97.6, 11], lacet: -0.15 },
   // la rivière : le moulin, le pont (emporté au milieu, comme au chapitre du pont), la hutte et le barrage
   { o: 'moulin', en: [-8, -3.6], k: 1.2 }, { o: 'pont', en: [0, 0], k: 1, y: PONT_Y }, { o: 'pont_casse', en: [0, 0], k: 1, y: PONT_Y },
+  // les petits ponts de pierre de la voie, sur le ruisseau du jardin et sur celui de la halte (x + 28)
+  { o: 'voie_pont', en: [-19.47, 0], y: 5.82 }, { o: 'halte_pont', en: [16, 0], y: PONT_Y + 0.15 },
   { o: 'hutte', en: [0.7, -22.1], k: 1.7 }, { o: 'grottes_bouche', en: [-20, -27], k: 1.5 },
   // la rive est
   { o: 'halte_quai', en: [33, 0] }, { o: 'halte_abri', en: [29, -2] }, { o: 'plage_debarcadere', en: [43, 57], lacet: O },

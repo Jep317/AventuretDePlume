@@ -6382,5 +6382,19 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "eafc6be0": {
+  "qui": "caramel",
+  "texte": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…",
+  "fichier": "eafc6be0.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie.",
+  "duree": 5.57,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

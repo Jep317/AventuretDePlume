@@ -19,12 +19,12 @@ const OBJETS: Record<string, number> = {
   quai: 500, quai_rive: 600, quai_cabane: 116, quai_barque: 180, quai_phare: 450, ponton_jetee: 350,
   moulin: 800, moulin_roue: 350, pont: 600, pont_casse: 250, hutte: 450, hutte_barrage: 450,
   halte_quai: 200, halte_abri: 144, halte_lanterne: 700, halte_observatoire: 600, alpage_ferme: 800,
-  grottes_bouche: 900, murmures_cabane: 800, plage_debarcadere: 250, train_loco: 450, train_wagon: 250,
+  grottes_bouche: 900, murmures_cabane: 800, plage_debarcadere: 250, train_loco: 450, train_wagon: 250, voie_pont: 900, halte_pont: 1100,
 }
 /** Côté le plus long d'un triangle avant de lire les couleurs (m) : plus petit qu'un point d'écran à 30 m. */
 const MAILLE = 0.22
-/** Un grand sol plat (ou un quai qui porte des maisons) garde plus de triangles : sinon il se bosselle et les maisons fondent. */
-const PLAT = /_sol$|^ponton_quai$/
+/** Un grand sol plat (ou un quai qui porte des maisons, un pont dont l'arche doit rester ronde) garde plus de triangles : sinon il se bosselle et les maisons fondent. */
+const PLAT = /_sol$|^ponton_quai$|^(voie|halte)_pont$/
 
 /** Ce qui n'entre pas dans la miniature : l'eau dessinée sous le quai (l'île a la sienne) ; tout triangle
  *  entièrement sous cette hauteur est laissé. */

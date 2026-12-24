@@ -1,0 +1,1 @@
+{"id":"voie_passage","nom":"Un passage à travers la voie","genre":"objet","images":{"":"voie_passage.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":72,"triangles":108,"os":0,"image":[256,256],"formes":9,"blender":"5.3.1","glb":8788,"png":1287,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.706}}

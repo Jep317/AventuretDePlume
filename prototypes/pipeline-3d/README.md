@@ -1871,7 +1871,7 @@ Page `halte.html` (`src/halte.ts`), décor `scene/halte.decor.json`, relief `src
 (riviere.rive-est) et `scene/lisiere.lieu.json` (foret.lisiere), dans le MÊME repère et la même page (la lisière est à l'est,
 2,4 m plus haut). Repère des objets : `atelier/objets/_halte.py` (voie le long de x, axe z = -0,45, butoir en x = 1,5 ; quai AU
 NORD de la voie, entre la voie et la montagne, pour que la caméra du sud voie le quai, la voie et la montagne derrière).
-Objets `halte_*` (quai, abri, butoir, ponceau, poteau à quatre bras, longue-vue + tube, station du professeur + aiguille,
+Objets `halte_*` (quai, abri, butoir, pont, poteau à quatre bras, longue-vue + tube, station du professeur + aiguille,
 Grande Lanterne, alpage, observatoire) et `lisiere_*` (grand chêne, sortie du haut des grottes avec crochet et accroche
 `corde`). Robot : `node outils/jouer-halte.cjs [--taille 915x412]` (écrits posés, quatre états du baromètre, regard au loin
 joué en entier, retour de la caméra) : OK en 1280x720 et 915x412. Page : 2,9 Mo (1,3 Mo gzip).
@@ -1899,7 +1899,7 @@ joué en entier, retour de la caméra) : OK en 1280x720 et 915x412. Page : 2,9 M
   riviere-relief.ts (le même lointain des deux côtés, la halte en x = +28 du repère de la rive ouest) ; la Grande Lanterne
   posée au vrai sommet (`sommet()`, le relief a du bruit) ; `halte_lanterne` pourra remplacer la tour simple de
   riviere-monde.ts (2e usage).
-- *Propre à la scène* : la clairière, le ruisseau et son ponceau, les lointains (alpage, observatoire), les cadrages.
+- *Propre à la scène* : la clairière, le ruisseau et son pont, les lointains (alpage, observatoire), les cadrages.
 - *Ce qui a coûté le plus* : les lignes de visée de la longue-vue (cinq passes) ; ensuite l'œil dans le tube.
 - *Limites* : la voie s'arrête au bord de la vallée à l'ouest (le pont est hors de la page) ; l'observatoire se voit par
   son dôme (sa colline cache le bas) ; le nom de la halte n'existe pas dans les fiches (étiquette vide) ; Plume ne fait
@@ -2218,7 +2218,7 @@ Page `rive-est.html` (`src/rive-est.ts`), branchée sur le moteur de la rive est
 - **Le panneau du butoir** (« Fin de la ligne… », case des fiches) manquait au modèle : corrigé à la source
   (`atelier/objets/halte_butoir.py` : piquet, planche, étiquette et zone `panneau`). `bpy` s'installe ici en 2 min.
 - **Le chemin de berge vers la passerelle** (amont) est ajouté à `halte.lieu.json` (`riviere.hutte`) et à
-  `CHEMINS.passerelle` : il quitte la voie après le ponceau et descend vers la rivière, au nord-ouest.
+  `CHEMINS.passerelle` : il passe la voie après le pont (`voie_passage`) et descend vers la rivière, au nord-ouest.
 - Propres à la page (à rendre communs s'ils reviennent) : les zones au sol des fichiers de lieu posées sur le relief
   (`surLeSol`) ; les étiquettes d'un objet changées en zones à toucher (les mots du baromètre) ; le ciel qui passe au
   soir (le banc : `attendre` jusqu'au soir) ; Margot qui arrive et repart en volant (`EnVol`).
@@ -4812,3 +4812,28 @@ Jérémie : « Le temps est long » entre Lola, à la lucarne, et Lili. Lili ne 
 silence. Dès que la caméra est à la lucarne, elle est en bas du passage et finit son chemin (`liliArrive`, `src/pont.ts`) : 0,9 s.
 - Un trajet que la caméra ne montre pas se fait pendant la réplique d'avant ; l'étape suivante attend seulement qu'il soit fini.
 - Si l'enfant coupe les répliques, la caméra va aussitôt à celui qui arrive : on le voit finir son chemin, jamais un plan vide.
+## Les petits ponts de la voie (24/12, Jérémie devant l'ancien ponceau : « pas un vrai pont ça »)
+
+Un ouvrage qu'on regarde d'en haut ne se lit comme un pont que si l'on voit **l'eau passer dessous** : il faut du vide.
+L'ancien ponceau avait une voûte peinte, 85 cm sous des rails, dans un fossé de 55 cm : de la caméra du jeu, une bande de
+ballast. Ce qui compte, dans l'ordre : creuser et élargir le ruisseau autour de l'ouvrage (`presDuPont`, halte-relief.ts),
+une vraie arche (claveaux en saillie), des parapets et quatre dés qui dépassent, rien de haut devant la face aval.
+
+- *Commun* : `atelier/objets/_pont_voute.py` (`pont_voute(o, z0, z1)`), dont sortent `voie_pont` (la voie seule, près du
+  moulin) et `halte_pont` (la voie et le passage des piétons, comme au pont du moulin) ; `voie_passage`, des planches là où un
+  sentier coupe la voie.
+- *Corrigé à la source* : les tronçons de voie de la halte étaient posés chacun à la hauteur du terrain sous leur milieu ; le
+  dernier tombait de 1,5 m et la voie s'arrêtait en l'air. La voie est de niveau, c'est le terrain qui la suit (`remblai`).
+- *Carte de l'île* : les ruisseaux passent sous la voie, les vrais rails suivent la pente ; une arche se garde ronde en
+  miniature avec l'écart serré (`PLAT`, outils/miniatures.ts).
+
+## Un sentier passe l'eau sur quelque chose (24/12)
+Jérémie : « pour aller à l'alpage il traverse le bloc de rocher et traverse le ruisseau comme ça ? », puis « il passe à travers le pont ».
+- **Le sol d'un lieu, c'est où l'on pose le pied**, pas le terrain : un pont, un gué doivent être dans la fonction `sol` du lieu
+  (`solDeLaHalte`, `solDesMurmures`, `solDeLAlpage`). Donner `hauteur` à `LieuPilote` fait marcher dans le lit du ruisseau, sous les planches.
+- **La passerelle de rondins est commune** (`src/rondins.ts`, deuxième usage) : `poserRondins` l'appuie sur ses deux rives (penchée s'il le
+  faut), `surRondins` donne le dessus des planches, `genePlanches` écarte les rochers semés. Halte : `PASSERELLES` (halte-relief.ts).
+- **Un chemin où l'on marche se voit** : les départs vers la forêt et vers l'observatoire sont dans `CHEMINS` (terre battue, arbres écartés).
+- **Une chose loin de l'attente a son chemin** : `par` d'une `Chose` (lieu-pilote.ts) ; on en revient de même. Sans lui, on va tout droit
+  (vers Chevrette, elle passait à travers le muret de l'enclos).
+- **Essai** : `src/chemins-eau.test.ts` refuse un chemin de la montée qui met les pieds dans l'eau. Lieu nouveau avec un ruisseau : une ligne dans `LIEUX`.
