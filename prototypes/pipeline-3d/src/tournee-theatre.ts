@@ -4,6 +4,7 @@ import { affichesDehors, type AffichesDehors } from './theatre-objets'
 import { DETOUR, ENTRER, PLACE_PLUME, PRES_PORTE, Theatre, VUE_PORTE_THEATRE, VUE_SCENE } from './theatre-scene'
 import type { Piece as Histoire } from './theatre.textes'
 import { Vector3 } from 'three'
+import { enRoute } from './envolee'
 import { jalonner } from './navigation'
 import { BOULANGERIE, type Decor, PLACE, VITE, type PageTournee } from './tournee-page'
 
@@ -80,8 +81,10 @@ export function monterTheatre(page: PageTournee) {
   }
   /** On entre : Plume passe la porte, le noir, puis la salle, son rideau fermé ; Hector et Lucien y sont déjà. */
   async function entrerAuTheatre(n: number): Promise<void> {
-    page.viePlume.retenue.set('battre', 0)          // entre Hector et Lucien, les ailes repliées (Jérémie, 24/12)
-    void page.sautiller(jalonner([page.plume.racine.position.clone().setY(0), ...ENTRER.map(([x, z]) => new Vector3(x, 0, z))], 0.4))
+    // Entre Hector et Lucien, les ailes repliées (Jérémie, 24/12) : à pied, car un vol les ouvre malgré `retenue`.
+    page.viePlume.retenue.set('battre', 0)
+    const chemin = jalonner([page.plume.racine.position.clone().setY(0), ...ENTRER.map(([x, z]) => new Vector3(x, 0, z))], 0.4)
+    page.trajet = { s: enRoute(chemin, page.plume, page.viePlume, { vole: false }), t: 0, tenir: () => {} }
     await page.attendre(Math.min(page.trajet!.s.duree, 2))
     page.encore(n)
     await page.fondu(1)
