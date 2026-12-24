@@ -23,7 +23,7 @@ let laPage
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const ctx = await b.newContext(mobile ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = (laPage = await ctx.newPage())
-  p.setDefaultTimeout(60000)
+  p.setDefaultTimeout(180000)   // la place met plus d’une minute à s’afficher sans carte graphique
   await require('./sonde.cjs')(p, `jardin-${partie}`)
   await require('./heros.cjs').choisir(p)
   const fautes = []
