@@ -4601,8 +4601,8 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - **Une étiquette dit où mène chaque flèche** (Jérémie, 24/12, à l'alpage : « Je ne sais pas où vont ces flèches »). Un mot court est
   collé au rond (`src/chemins-noms.ts`, dessin et placement dans `reperes.ts`), visible quand le rond l'est, au doigt comme à la souris ; il
   se touche aussi. Il se met dessous, sinon dessus, à droite ou à gauche, pour ne couvrir ni un rond, ni un autre mot, ni un bouton.
-  Un lieu nouveau = son nom dans `NOMS` (essai : `src/chemins.test.ts`). Rien d'écrit pour la poste et le moulin sur la place (l'enseigne et
-  le poteau le disent juste au-dessus), ni, à la halte de la rive est, les mots des bras du poteau : c'est ce que l'enfant doit lire.
+  Un lieu nouveau = son nom dans `NOMS` (essai : `src/chemins.test.ts`). Rien d'écrit sur la place (le poteau et les
+  enseignes suffisent : choix de Jérémie, 24/12), ni, à la halte de la rive est, les mots des bras du poteau : c'est ce que l'enfant doit lire.
 - *La flèche suit le chemin là où est le rond* (`sensDuChemin`, navigation.ts), pas sa dernière étape : un sentier de montagne tourne, et
   dans la forêt la flèche de l'alpage montrait la gauche alors que le sentier part à droite.
   Sur une porte, elle se dessine à son seuil et relevée : à hauteur d'œil, « tout droit » se voyait comme « à droite » (l'entrée des grottes).
