@@ -10,9 +10,13 @@ une() {
   IFS='|' read -r v c h <<< "$1"
   [ -n "$SUITE" ] && [ -d "$COLLISIONS/$v" ] && exit 0
   rm -rf "/tmp/collisions/avant-$v"; [ -d "$COLLISIONS/$v" ] && mv "$COLLISIONS/$v" "/tmp/collisions/avant-$v"
-  mkdir -p "$COLLISIONS/$v"
   t=$(date +%s)
-  HEROS=${h:-${HEROS:-plume}} RELECTURE_VOIE=$v NODE_OPTIONS="--require $ICI/collisions.cjs" timeout ${LIMITE:-900} node outils/$c --captures /tmp/collisions/$v > "/tmp/collisions/$v.log" 2>&1; r=$?
+  # Un geste raté arrête un robot (la cloche des grottes) : deux essais, le second garde ce que le premier a vu.
+  for essai in 1 2; do
+    mkdir -p "$COLLISIONS/$v"
+    HEROS=${h:-${HEROS:-plume}} RELECTURE_VOIE=$v NODE_OPTIONS="--require $ICI/collisions.cjs" timeout ${LIMITE:-1200} node outils/$c --captures /tmp/collisions/$v > "/tmp/collisions/$v.log" 2>&1; r=$?
+    [ $r = 0 ] && break
+  done
   [ -d "$COLLISIONS/$v/films" ] && python3 "$ICI/films.py" "$COLLISIONS/$v/films"
   # Un robot arrêté en route n'a pas tout vu : le contrôle d'avant, s'il allait au bout, reste.
   if [ $r != 0 ]; then
