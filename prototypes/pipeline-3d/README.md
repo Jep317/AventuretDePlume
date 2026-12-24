@@ -2411,12 +2411,38 @@ pleine qui refuse, reposer sur la tablette, lâcher ailleurs, rien qui brille au
   tient (il se décolle et se balance) ; toucher une case l'épingle en arc. Un papier tenu touché sur un papier épinglé =
   sa case (les papiers couvrent leur case). Rien ne décide la bonne case : c'est le moteur.
 - **Le vieux meuble** (`qg_vieux_meuble`) : vieille commode sombre, un pied de travers, sans terre fraîche. Il est dans
-  `enquete.decor.json` sans état ; quand le mystère le fera pousser, le reporter dans `poste.decor.json`.
+  `poste.decor.json` depuis le lot ED1.
 - **Piège** : le mur de gauche s'arrête à z = 3 (`AVANT`) ; une vue qui regarde ce mur depuis l'intérieur voit au-delà
   (le vide crème). Regarder depuis l'avant-droite, vers le fond (vues `enquete`, `meuble`) ; sur Pixel 7 couché, un mince
   bord reste visible à gauche de la vue `enquete`.
 - Poids : page 3,8 Mo (pas de portraits ni de Margot). Limites : Plume ne fait pas de geste vers le tableau ; textes des
   papiers « à écrire » ; titres des cases proposés.
+
+### La poste de l'enquête (lot ED1 du chapitre « Qui écrit en violet ? », 24/12)
+
+Banc `poste-enquete.html` (`PAGE=poste-enquete npx vite build`, `src/poste-enquete-banc.ts`), sans moteur ; robot
+`node outils/jouer-poste-enquete.cjs [dossier] [--pixel7]` : vert à 1280x720 et Pixel 7. Les pages jouables (JE1, JE3, JE4) se
+servent de **`src/poste-enquete.ts`** (`PosteEnquete`) par-dessus poste.decor.json + le tableau d'enquête :
+`pousser(0 à 3)`, `planche('fermee' | 'soulevee' | 'ouverte')`, `montrer({ empreinte, lettre })`, `guet(oui)`, `lampe(oui)`,
+`cacher(mascotte, 'sac' | 'comptoir' | 'porte')`, `placer(mascotte, place)`, `ecarter(suspect, oui)`, `visage(suspect, image, nom)`,
+`toucher(rayon)` (rend un nom, ne décide rien), `ou(nom)`. `vite` = déjà là, pour une reprise. Places et décor :
+`scene/poste-enquete.decor.json` ; noms des suspects (PROPOSÉS) : `scene/poste-enquete.textes.json`.
+
+- **Le vieux meuble et la planche** (`qg_vieux_meuble`, `poste_planche`) sont maintenant dans `poste.decor.json` : ils y sont depuis
+  le premier jour, dans toutes les pages de la poste. Le trou est percé dans le plancher (`poste.py`, `TRAPPE`), sur les joints des
+  planches ; dessous, `qg_trou` (puits, marches, départ du tunnel : la suite est le lot ED2). La planche ne s'ouvre que meuble poussé.
+- **Le panneau des suspects** (`qg_suspects`) : quatre portraits et leurs deux places d'indices (`indice.<id>.1|2`), la rangée des
+  écartés (`ecarte.1-4`), deux feuilles côte à côte (étiquettes `comparer.gauche|droite`, 24 × 20 cm, pour `src/comparer.ts`), la loupe.
+  Le joueur de flûte a une flûte pour portrait (`outils/portrait-flute.cjs`) tant qu'on ne connaît pas Pépin (portrait fait aussi).
+- **Corrigé à la source** : le plancher de la poste était à la même hauteur que le sol commun (`rendu.ts`, -1 mm) ; les deux se
+  battaient et les joints des planches s'effaçaient par plaques. Il est à 0. Les murs de côté vont jusqu'à z = 4,3 (3,0 avant : on
+  voyait le vide au bout du mur de gauche).
+- *Leçon, se cacher* : un sac ou un comptoir plein suffit, le corps le traverse sans se voir ; on règle la hauteur des YEUX
+  (`yeux` dans la place), pas celle des pieds, pour que ça marche avec toutes les mascottes ; les bras, qui dépasseraient,
+  sont repliés à rien tant qu'on y est (`placer` les rend). À essayer avec chaque mascotte au lot jouable JE3.
+- *Leçon, trou dans un sol* : cacher le sol commun (`CircleGeometry`), sinon il bouche le trou.
+- *Propre à la scène* : la terre qui se découvre avec le meuble, la lune et la lampe de la nuit de guet.
+- Limites : personne ne pousse vraiment (gestes au lot ED3) ; pas de bruit de meuble ; Barnabé dort sans pose à lui. Page 4,8 Mo.
 
 ### Le port dans la nuit de tempête (lot TQ de la nuit de tempête, 21/12)
 
