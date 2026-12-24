@@ -5,8 +5,8 @@
 //   - derrière, les prés montent vers le nord et l'est, de plus en plus raides ; les rochers de Chevrette au-dessus de
 //     l'enclos ; le sentier du sommet monte en lacets et se perd dans les nuages ; la montagne du Grand Sapin au fond,
 //     et la Grande Lanterne sur son sommet, au-dessus des nuages ;
-//   - le RUISSEAU descend de la montagne entre la cour et l'enclos, tombe dans l'abreuvoir, puis dévale la pente vers
-//     le sud-est par petites chutes ;
+//   - le RUISSEAU descend de la montagne entre la cour et l'enclos, passe à droite de l'abreuvoir (une rigole y
+//     puise, le trop-plein y retourne), puis dévale la pente vers le sud-est par petites chutes ;
 //   - au sud, la pente descend vers la forêt des Murmures (le chemin part au sud-ouest), et très loin, la mer.
 import { Color } from 'three'
 import { lointain, nappe, pente, ton } from './matieres'
@@ -15,16 +15,19 @@ import { bruit, doux } from './relief'
 export const FERME = { x: -4.0, z: -3.4 }
 export const ENCLOS = { x: 6.4, z: -6.2, y: 0.85, lx: 7.0, lz: 5.0 }
 export const ROCHERS = { x: 8.6, z: -12.6 }
-export const ABREUVOIR = { x: 1.65, z: -1.6 }
+export const ABREUVOIR = { x: 0.35, z: -1.6 }
 export const SOMMET = { x: 2, z: -84, y: 58 }
 export const MER_Y = -34
 /** Les bords de la terrasse de l'enclos (le muret est sur le devant et le côté gauche). */
 export const TERRASSE = { x0: ENCLOS.x - ENCLOS.lx / 2 - 0.5, x1: ENCLOS.x + ENCLOS.lx / 2 + 0.6, z0: ENCLOS.z - ENCLOS.lz / 2 - 0.6, z1: ENCLOS.z + ENCLOS.lz / 2 + 0.5 }
 
-/** Le ruisseau au-dessus de l'abreuvoir : de la montagne jusqu'au bec, [x, z]. */
-export const RUISSEAU_HAUT: [number, number][] = [[3.5, -44], [1.0, -36], [2.6, -28], [1.2, -21], [2.4, -15], [1.6, -10], [2.1, -6.5], [1.9, -4.4], [ABREUVOIR.x, -3.1]]
-/** Le ruisseau sous l'abreuvoir : du trop-plein vers le sud-est, en bas de la pente. */
-export const RUISSEAU_BAS: [number, number][] = [[ABREUVOIR.x, -0.55], [1.9, 0.6], [2.7, 2.2], [3.9, 4.0], [5.0, 6.3], [6.6, 9.0], [8.4, 12.4], [10.8, 16.5], [13.5, 21.5], [16, 28], [19, 36]]
+/** La retenue où la rigole de l'abreuvoir prend l'eau : z du début et de la fin, hauteur de l'eau (atelier/objets/
+ *  alpage_abreuvoir.py : PRISE et « retenue »). */
+export const RETENUE = { z0: -7.15, z1: -6.72, y: 1.1 }
+/** Le ruisseau, de la montagne jusqu'à côté de l'abreuvoir, [x, z]. RUISSEAU_BAS le continue : une seule eau. */
+export const RUISSEAU_HAUT: [number, number][] = [[3.5, -44], [1.0, -36], [2.6, -28], [1.2, -21], [2.4, -15], [1.6, -10], [1.8, -8.2], [1.83, -7.5], [1.85, RETENUE.z0], [1.88, RETENUE.z1], [1.92, -6.4], [1.95, -5.4], [1.95, -4.4], [1.95, -3.1]]
+/** Le ruisseau à côté de l'abreuvoir (il reçoit le trop-plein), puis vers le sud-est, en bas de la pente. */
+export const RUISSEAU_BAS: [number, number][] = [[1.95, -3.1], [1.95, -1.6], [1.95, -0.4], [2.05, 0.7], [2.7, 2.2], [3.9, 4.0], [5.0, 6.3], [6.6, 9.0], [8.4, 12.4], [10.8, 16.5], [13.5, 21.5], [16, 28], [19, 36]]
 /** Le sentier du sommet : de la cour, en lacets, jusque dans les nuages. */
 export const SENTIER: [number, number][] = [[-1.4, -3.9], [-1.2, -6.2], [-0.2, -8.0], [-3.2, -10.6], [-0.4, -13.8], [-4.0, -17.0], [-1.0, -20.6], [-4.6, -24.4], [-1.6, -28.4], [-4.4, -32.4], [-2.2, -36.6], [-3.4, -41]]
 /** Le chemin de la forêt des Murmures : de la cour vers le sud-ouest, il descend dans les arbres. */
@@ -81,10 +84,8 @@ export function hauteur(x: number, z: number): number {
   const pied = boite(x, z, T.x0 - 0.2, T.x1 + 0.4, T.z1 + 0.05, T.z1 + 1.6, 0.8) * (1 - t)
   y = y * (1 - pied) + Math.min(y, 0.05) * pied
   // le lit du ruisseau, au-dessus et au-dessous de l'abreuvoir
-  for (const lig of [RUISSEAU_HAUT, RUISSEAU_BAS]) {
-    const [d] = pres(lig, x, z)
-    if (d < 0.7 && !(t > 0.5)) y -= 0.22 * (1 - (d / 0.7) ** 2)
-  }
+  const d = Math.min(pres(RUISSEAU_HAUT, x, z)[0], pres(RUISSEAU_BAS, x, z)[0])
+  if (d < 0.7 && !(t > 0.5)) y -= 0.22 * (1 - (d / 0.7) ** 2)
   return y
 }
 /** Les couleurs du terrain (charte des matières, README § 9 : nappes douces prises dans la palette). */
