@@ -7,6 +7,7 @@
 //   - le cadran d'essai : la montre d'Hector reste à côté, un bouton la fait revoir de près autant qu'on veut.
 import { Raycaster, Vector2, Vector3 } from 'three'
 import { MONTRES } from '../../../src/adventure/histoire/horloge'
+import type { Aiguilles } from './aiguilles'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { aComparer, bordsDePage, Comparer, emplacementsDe, vueEnFace, type Rectangle } from './comparer'
 import { mainVers } from './deux-mains'
@@ -16,6 +17,7 @@ import { BOUTONS, VOIR_L_AUTRE, VOIR_UNE_MONTRE } from './horloge.textes'
 import { placeDe, type Chose } from './lieu-pilote'
 import { ecrire, type Style } from './lire'
 import { Montre } from './montres'
+import type { Objet } from './tableau'
 
 type Qui = 'hector' | 'capitaine'
 /** Où elles attendent, sur le bord plat de la table (repère de la table) ; et leur côté quand on les compare. */
@@ -24,6 +26,22 @@ const COTE = { capitaine: 0, hector: 1 } as const
 const MOT: Record<Qui, { objet: string; style: Style }> = {
   hector: { objet: 'montre.hector.couvercle', style: { matiere: 'papier', ecriture: 'attachee' } },
   capitaine: { objet: 'montre.capitaine.mot', style: { matiere: 'papier', ecriture: 'imprimerie' } },
+}
+
+/** L'enfant tourne les aiguilles d'un cadran, autant qu'il veut ; un bouton fait revoir la montre d'Hector (`revoir`, qui
+ *  ramène aussi devant le cadran). Rend l'heure mise (« 09:00 »). Le cadran d'essai, puis celui de la tour (horloge-sonne.ts). */
+export async function mettreALHeure({ L, R }: MondeHorloge, cadran: Aiguilles, revoir: () => Promise<void>, apresMidi: boolean): Promise<string> {
+  const lacher = cadran.saisir(R.renderer.domElement, R.camera, R.orbit)
+  for (;;) {
+    const fait = L.voila(BOUTONS.heure).then(() => 'fait')
+    const quoi = await Promise.race([fait, montrerBoutons([{ id: 'revoir', texte: BOUTONS.relire }])])
+    if (quoi === 'fait') break
+    document.querySelector<HTMLElement>('#voila-pilote')!.hidden = true
+    await revoir()
+  }
+  cacherBoutons()
+  lacher()
+  return cadran.valeur(apresMidi)
 }
 
 export function tableauxDeLHeure(M: MondeHorloge): Tableaux {
@@ -111,15 +129,25 @@ export function tableauxDeLHeure(M: MondeHorloge): Tableaux {
 
   // ─── Hector agite sa montre, Rosalie porte son pain ───
   let agite = 0, court = false
-  const pain = M.dehors('pain.brule'), fumee = new Fumee(R.monde, 14, ...FUMEE_NOIRE)
-  pain.racine.scale.setScalar(1.35)
+  const pain = M.dehors('pain.brule'), dore = M.dehors('pain.dore'), fumee = new Fumee(R.monde, 14, ...FUMEE_NOIRE)
+  for (const p of [pain, dore]) p.racine.scale.setScalar(1.35)
+  dore.racine.visible = false
   let bouffee = 0
-  function porterLePain(): void {
+  function porterLePain(pain: Objet): void {
     const b = rosalie.b, x = b.fiche.ancres.corps, devantElle = (x.centre?.[2] ?? 0) + (x.rayons?.[2] ?? 0.25) + 0.13
     pain.racine.position.copy(b.versMonde(new Vector3(0, 0.62, devantElle)))
     pain.racine.quaternion.copy(b.racine.quaternion)
     pain.racine.updateMatrixWorld(true)
     for (const [c, s] of [['L', 1], ['R', -1]] as const) mainVers(b, c, pain.racine.localToWorld(new Vector3(s * 0.08, 0, 0.02)), new Vector3(0, 1, 0), new Vector3(-s * 0.25, 0, 1), 1)
+  }
+  async function arriverAvec(p: Objet, d: number): Promise<void> {
+    rosalie.poser(3.4, 1.0, 1.4)
+    pain.racine.visible = p === pain
+    dore.racine.visible = p === dore
+    rosalie.b.racine.visible = true
+    void M.large(1.2)
+    await rosalie.aller([[6.4, 3.0], [8.4, 5.9], [ELLE[0], ELLE[1]]], ELLE[2])
+    await L.voir(faceA(rosalie.b.racine.position, d), 1)
   }
   async function courir(): Promise<void> {
     court = true
@@ -182,14 +210,9 @@ export function tableauxDeLHeure(M: MondeHorloge): Tableaux {
         await hector.aller([ICI], -1.6)
         await L.voir(faceA(hector.b.racine.position, 2.6), 1)
       },
-      'Rosalie arrive avec un pain tout noir': async () => {
-        rosalie.poser(3.4, 1.0, 1.4)
-        rosalie.b.racine.visible = pain.racine.visible = true
-        void M.large(1.2)
-        await rosalie.aller([[6.4, 3.0], [8.4, 5.9], [ELLE[0], ELLE[1]]], ELLE[2])
-        await L.voir(faceA(rosalie.b.racine.position, 2.5), 1)
-        void vieR().jouer('non', 0.5)
-      },
+      'Rosalie arrive avec un pain tout noir': async () => { await arriverAvec(pain, 2.5); void vieR().jouer('non', 0.5) },
+      // Le même chemin, à la fin du chapitre : l'horloge a sonné juste.
+      'Rosalie arrive avec un pain tout doré': async () => { await arriverAvec(dore, 3.3); void vieR().jouer('oui') },
       'sur la table, deux montres': async () => { montrer(2); M.pres(true); await L.voir(vueTable(), 1.2); await L.attendre(0.8) },
       'Plume rend la montre du Capitaine': async () => {
         await comparer.reprendre('capitaine', vueCadran())
@@ -222,18 +245,7 @@ export function tableauxDeLHeure(M: MondeHorloge): Tableaux {
       async 'cadran-d-essai'(texte) {
         M.pres(true)
         await L.voir(vueCadran(), 1)
-        const lacher = gare.essai.saisir(R.renderer.domElement, R.camera, R.orbit)
-        for (;;) {
-          const fait = L.voila(BOUTONS.heure).then(() => 'fait')
-          const quoi = await Promise.race([fait, montrerBoutons([{ id: 'revoir', texte: BOUTONS.relire }])])
-          if (quoi === 'fait') break
-          document.querySelector<HTMLElement>('#voila-pilote')!.hidden = true
-          await voir('hector', texte)
-          await L.voir(vueCadran(), 0.8)
-        }
-        cacherBoutons()
-        lacher()
-        return gare.essai.valeur(false)
+        return mettreALHeure(M, gare.essai, async () => { await voir('hector', texte); await L.voir(vueCadran(), 0.8) }, false)
       },
     },
     image(_t, dt) {
@@ -243,7 +255,7 @@ export function tableauxDeLHeure(M: MondeHorloge): Tableaux {
       montres.capitaine.aiguilles.image(_t)
     },
     apres(t) {
-      if (rosalie.b.racine.visible) porterLePain()
+      if (rosalie.b.racine.visible) porterLePain(dore.racine.visible ? dore : pain)
       if (M.brandir.objet.racine.visible && hector.b.racine.visible) M.brandir.tenir(agite, agite * Math.sin(t * 2 * Math.PI * 2.4))
     },
     robot: {

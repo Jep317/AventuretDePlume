@@ -5456,7 +5456,7 @@ l'alpage, la sortie `montagne.sentier` ne s'ouvre que quand le moteur le dit, le
 `PAGES=horloge,horloge-gare,horloge-riviere npx vite build`, puis `node outils/jouer-horloge.cjs --facon augustin|ecureuils|commande|boulon [--erreur] [--taille 915x412]` (Boulon : `HEROS=boulon`, et `apercus/prologue/mascottes` copié dans `dist-lien/`). Dans l'adresse : `#depuis=roue` (l'heure vraie est trouvée), `#de=dino` (Augustin peut donner sa roue), `#de=owl` (il ne peut pas).
 
 - **Où** : la tour, le guichet, le train et les colis dans `src/horloge-roue.ts` (page de la gare) ; le moulin et la berge dans `horloge-riviere.html` (`src/horloge-riviere.ts`), qui reçoit `etatDeLaRiviere` et non l'état du moteur : la rivière est celle que l'enfant a laissée au chapitre du pont.
-- **Pour JH3** : `OBJET_DE_LA_ROUE[horloge.roue]` donne l'objet à poser sur l'axe. La page s'arrête à `la-roue-dans-la-tour` (`fini`, horloge.ts) ; `mecanisme` est déjà une chose à toucher.
+- `OBJET_DE_LA_ROUE[horloge.roue]` donne l'objet à poser sur l'axe. `#jusque=roue` arrête la page à `la-roue-dans-la-tour`.
 - **L'établi des écureuils** (`berge_etabli`) : trois accroches pour les roues, une petite machine à essayer. L'erreur se voit (la roue coince, ou saute) avant d'être dite ; rien ne juge avant l'essai.
 - **Trois choses pareilles à distinguer en lisant** : même forme, même taille, même papier (`_gare.py`, `dans_un_colis`) ; la bonne n'est jamais la première ; ce qu'il y a dedans ne dépasse qu'après le choix.
 - **Payer sans être corrigé par le panneau** : `composerSomme({ poser, sansArreter, nomBourse })` rend la somme posée, le moteur juge ; la bourse porte un nom, ce ne sont pas les gemmes de l'enfant.
@@ -5503,3 +5503,25 @@ Mêmes page et robot que le sommet : `fete-sommet.html#etoile` commence à l'heu
 - *Ce qui a coûté* : voir celui qui parle au milieu de vingt-six invités.
 - *Reste* : la cadence sur un vrai téléphone (`#danse&pepin&fps`), les voix. Pas fait : la pièce de théâtre rejouée sur l'estrade (elle est dite,
   pas montrée), les façades peintes vues de nuit, l'invention de Boulon portée par la mascotte.
+
+## Remonter l'horloge et la faire sonner (lot JH3)
+
+Même construction et même robot que la roue (dans l'adresse, `#depuis=tour` : Plume rapporte la roue ; `&de=dino` celle d'Augustin, `&de=owl` celle en bois) ; il va maintenant jusqu'à la lettre d'Anatole (`--roue` : il s'arrête avant). `--erreur` fait aussi les gestes dans le désordre et deux heures fausses.
+
+- **Où** : `src/horloge-sonne.ts` (tour, puis gare), objets dans `scene/horloge-sonne.decor.json` ; Rosalie et son pain dans `src/horloge-heure.ts`. `src/horloge.ts` va au bout du chapitre et appelle `fini()` ; les 30 gemmes et la fin de journée sont pour RH.
+- **Devenu commun** : `Mouvements` et `mettreALHeure` (cadran à régler, avec « Revoir la montre »), aux deux endroits où l'on met une heure ; `arrive()` d'un tableau, appelé quand Plume est arrivée (un cadrage posé avant est effacé par l'arrivée).
+- **L'état de l'horloge ailleurs** : `src/horloge-partout.ts` lit les souvenirs (avant la tempête : juste ; après : arrêtée ; réparée : juste, ou en retard avec la roue de bois). La rue et le quai du petit train règlent leurs aiguilles avec ; réparée, elle sonne une fois par demi-journée en arrivant dans la rue ou sur la place. Aujourd'hui la vue de départ de la rue tourne le dos à la tour : on l'y entend, on ne la voit pas.
+- **Le désordre ne punit pas** : un geste trop tôt fait bouger la pièce un peu, puis on relit la notice. La notice reste lisible à tout moment et rien ne montre le geste suivant.
+- **Un geste tenu** : `Maintenir` pour le doigt, `Tourner` pour la patte ; la caméra se met du côté de la manivelle, sinon le corps de la mascotte la cache (essayé avec quatre mascottes).
+- **Un papier dans un bec** : le poser d'après le volume `bec` de la fiche, au repos, puis l'attacher à l'os de la tête. Le chercher par un rayon le met à l'intérieur du crâne.
+- **Attendre une aiguille** : attendre la fin du mouvement lui-même (`bouger`), jamais une durée à côté : en lecture rapide les deux n'ont pas la même horloge.
+- **Un oiseau arrive du ciel**, du côté dégagé de l'image : de l'autre côté il traversait la façade.
+- **Bilan** : propre à la scène, les trois gestes, la montée d'Hector et le départ du train. Le plus long a été, encore, le cadrage au téléphone ; jouer une scène seule en photos (`scene.regler`, puis `scene.temps`) a évité de rejouer tout le chapitre.
+
+## Le chapitre de l'horloge réuni à l'histoire (lot RH, 24/12)
+
+- **La partie fabriquée suit la rivière de l'enfant** : enchaînée, `horloge.html` part de la partie-type de SA voie (`partieDeLaVoie`, `src/horloge-partie.ts`). `souvenirs.reposer` ne rend que les faits ; ce qui se mesure en nuits (« le barrage est fermé depuis une nuit », la roue de rechange d'Augustin) vient de la partie-type. Avant, elle était prise d'après la mascotte : Augustin offrait sa roue à qui avait réparé le pont. Toute page de chapitre a la même question à se poser.
+- **Fin de journée** : `finDeJournee({ jour: 'horloge' })`, 30 gemmes. Une journée qui ne met rien de neuf dans le carnet de la fête ne l'ouvre plus.
+- **Images** : `src/attente/gare.webp` (l'attente) et `fin-horloge.webp`. Une image de fin de journée se cadre avec son sujet à droite : le coffre cache le milieu.
+- **Voies de relecture** : `horlogeMoulin`, `Berge`, `Train`, `Boulon` s'arrêtent avec la roue (`--roue`) ; `horlogeSonne` et `horlogeSonneBois` jouent la fin.
+- **Bilan du chapitre**. Généralisé : `page-moteur.ts`, `comparer.ts`, `Mouvements`, les buts dits par le moteur. Propre à la scène : montres, roues, manivelle. Le plus coûteux : les cadrages au téléphone. Méthode : à la réunion, jouer la page AVEC les choix d'une autre partie que celle de l'essai ; c'est là que la faute d'Augustin s'est vue.

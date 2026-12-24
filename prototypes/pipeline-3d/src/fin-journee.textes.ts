@@ -4,7 +4,7 @@
 import type { Emotion } from '../../../src/adventure/noyau/emotions'
 import type { Trouvaille } from './carnet'
 
-export type Journee = 'tournee' | 'nuit' | 'la-haut'
+export type Journee = 'tournee' | 'nuit' | 'la-haut' | 'horloge'
 interface Replique { qui: 'plume'; texte: string; emotion: Emotion }
 const plume = (texte: string, nom: Emotion['nom'], force: Emotion['force']): Replique => ({ qui: 'plume', texte, emotion: { nom, force } })
 
@@ -12,6 +12,8 @@ export const FIN_DE: Record<Journee, Replique> = {
   tournee: plume('Quelle première journée ! On fait une belle équipe, toi et moi.', 'joie', 2),
   nuit: plume('Quelle nuit ! Toute l’île a travaillé ensemble.', 'joie', 2),
   'la-haut': plume('J’ai vu la Grande Lanterne de tout près ! Quelle belle journée !', 'joie', 3),
+  // Chapitre de l'horloge (lot RH), acceptée par Jérémie le 24/12 ; pas encore de voix.
+  horloge: plume('L’horloge sonne de nouveau, grâce à nous ! On l’entend dans toute l’île.', 'joie', 3),
 }
 export const GEMMES_POUR_TOI = plume('Regarde ! Des gemmes, pour toi !', 'joie', 3)
 export const LA_CASQUETTE = plume('La casquette de Barnabé ! Elle t’attend aussi dans le vestiaire.', 'joie', 2)
