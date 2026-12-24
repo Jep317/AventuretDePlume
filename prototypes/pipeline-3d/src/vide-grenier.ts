@@ -92,7 +92,7 @@ const P = new PageAnnexe({
   jeu: 'vide-grenier', titre: 'Le vide-grenier', place: ATTENTE, R, cam: new Camera(R), plume: T.persos.get('plume')!, autres: persos,
   sol: hauteur, M: (id) => T.meubles.get(id), image: (t) => monde.image(t),
   vues: { large: [X0 + 0.9, 2.3, Z0 + 6.6, X0 + 0.1, 0.95, Z0 - 0.4], table: [X0 + 0.3, 1.75, Z0 + 3.7, X0 - 0.05, 0.72, Z0 - 0.1] },
-  vuesDebout: { large: [X0 + 0.5, 2.6, Z0 + 8.6, X0 + 0.1, 0.9, Z0 - 0.4], table: [X0 + 0.2, 3.2, Z0 + 7.6, X0, 0.5, Z0 - 0.1] },
+  vuesDebout: { large: [X0 + 0.75, 2.9, Z0 + 7.4, X0 + 0.6, 0.75, Z0 - 0.4], table: [X0 + 0.2, 3.2, Z0 + 7.6, X0, 0.5, Z0 - 0.1] },
   choses: Object.fromEntries(aVendre.map((a) => [a.mot, { objets: [`a-vendre.${a.mot}`] }])),
 })
 const { L } = P
