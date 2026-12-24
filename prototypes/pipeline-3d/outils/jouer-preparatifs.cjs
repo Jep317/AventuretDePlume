@@ -35,10 +35,12 @@ const fs = require('fs')
     const toucher = async ([x, y]) => { if (doigt) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y) }
     /** Toucher `id` dans l'image, là où il est (la caméra peut encore bouger : on attend qu'il s'arrête). */
     const surImage = async (id) => {
-      let avant = null
-      for (let k = 0; k < 60; k++) {
+      // Quatre mesures pareilles : sur une machine chargée, deux mesures peuvent tomber sur la même image.
+      let avant = null, pareil = 0
+      for (let k = 0; k < 90; k++) {
         const ou = await p.evaluate((x) => window.preparatifs.scene()?.ou?.(x) ?? null, id)
-        if (ou && avant && Math.hypot(ou[0] - avant[0], ou[1] - avant[1]) < 1) return toucher(ou)
+        pareil = ou && avant && Math.hypot(ou[0] - avant[0], ou[1] - avant[1]) < 1 ? pareil + 1 : 0
+        if (pareil >= 4) return toucher(ou)
         avant = ou
         await p.waitForTimeout(200)
       }
