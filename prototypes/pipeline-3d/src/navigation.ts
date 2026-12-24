@@ -35,6 +35,8 @@ export interface Zone { centre: [number, number, number]; taille: [number, numbe
 export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; chemin?: [number, number][]; picto?: string; devant?: boolean
   /** Un chemin que son `vers` ne dit pas (l'entrée des grottes, la passerelle) : il a son rond doré. */
   repere?: boolean
+  /** Son rond doré se tient au-dessus de la chose et la montre du haut (la pierre où poser la pomme). */
+  dessus?: boolean
   /** Où poser son rond doré [x, y, z], quand sa porte est derrière autre chose (un panneau à lire) ; sinon : sur elle. */
   rond?: [number, number, number]
   /** À la place du rond debout, le même couché à plat sur le sol (devant une porte qu'un panneau cache). */
@@ -438,7 +440,8 @@ export class Navigation {
         // Le rond est au sol du chemin quand il y en a un, sinon sur la première chose (une porte).
         const z = c.plats[0] ?? c.zones[0], ch = t.chemin
         const p = this.centre(z)
-        if (p) {
+        if (p && t.dessus) this.reperes.poser(t.vers, () => this.centre(z)!.add(new Vector3(0, 0.35, 0)), p.clone())
+        else if (p) {
           // La flèche suit la fin du chemin ; sans chemin déclaré, elle s'éloigne de la place de Plume.
           const f = ch?.length ? sol(ch[ch.length - 1]) : null, a = ch && ch.length > 1 ? sol(ch[ch.length - 2]) : null
           const sens = f && a ? f.clone().sub(a) : p.clone().sub(new Vector3(lieu.plume[0], 0, lieu.plume[1])).setY(0)

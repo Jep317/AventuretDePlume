@@ -384,6 +384,20 @@ export const MOMENTS_MONTAGNE: Moment[] = [
       { t: 'dit', qui: 'plume', si: { possede: 'lettre.anatole' }, texte: 'Il reste la lettre du professeur.', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'MO20' },
     ],
   },
+  // La pomme de Lucie, reçue la première journée, est encore dans la sacoche : Plume dit d'où elle vient et pour qui elle est
+  // (Jérémie, 24/12). Quand tout le reste est fini, c'est « la-pomme-pas-oubliee » qui le dit.
+  {
+    id: 'la-pomme-de-lucie',
+    tranche: A,
+    lieu: 'montagne.alpage',
+    fois: 'une',
+    auto: true,
+    si: { tous: [{ joue: 'mot-de-gisele' }, { possede: 'pomme' }, { non: { joue: 'au-telescope' } }] },
+    pas: [
+      { t: 'dit', qui: 'plume', texte: 'J’ai aussi une pomme ! Lucie me l’a donnée pendant ma tournée au village.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, cle: 'MO32' },
+      { t: 'dit', qui: 'plume', texte: 'Elle fera plaisir à Chevrette. Touche la pomme dans ma sacoche.', emotion: { nom: 'joie', force: 1 }, consigne: true, cle: 'MO33' },
+    ],
+  },
   // A3 : Chevrette et la pomme de Lucie (rien ne punit : les deux suites sont jolies).
   {
     id: 'la-pomme-de-chevrette',
@@ -555,13 +569,24 @@ export const MOMENTS_MONTAGNE: Moment[] = [
   {
     id: 'la-pomme-pas-oubliee',
     tranche: A,
-    lieu: ['foret.murmures', 'montagne.alpage', 'montagne.observatoire'],
+    lieu: 'montagne.alpage',
     fois: 'une',
     auto: true,
     si: { tous: [{ joue: 'au-telescope' }, { joue: 'mot-de-gisele' }, { possede: 'pomme' }] },
     pas: [
-      { t: 'dit', si: { lieu: 'montagne.alpage' }, qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16a' },
-      { t: 'dit', si: { non: { lieu: 'montagne.alpage' } }, qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16b' },
+      { t: 'dit', qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16a' },
+    ],
+  },
+  // Ailleurs, elle y retourne ; arrivée à l'alpage, le moment d'au-dessus dit quoi y faire.
+  {
+    id: 'la-pomme-pas-oubliee.ailleurs',
+    tranche: A,
+    lieu: ['foret.murmures', 'montagne.observatoire'],
+    fois: 'une',
+    auto: true,
+    si: { tous: [{ joue: 'au-telescope' }, { joue: 'mot-de-gisele' }, { possede: 'pomme' }] },
+    pas: [
+      { t: 'dit', qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16b' },
     ],
   },
   {

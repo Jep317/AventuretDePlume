@@ -210,6 +210,27 @@ describe('Là-haut : le retour attend la pomme de Chevrette (Jérémie, 22/12)',
   })
 })
 
+describe('Là-haut : Plume dit d’où vient la pomme de Lucie et pour qui elle est (Jérémie, 24/12)', () => {
+  const chezGisele = () => aller(geste(jouer(versLaHalte(MATIN_A), 'deux-chemins'), 'alpage'), 'montagne.alpage')
+  const lettre = (e: Etat) => faire(faire(e, 'livrer.gisele', 'donnee'), 'mot-de-gisele', 'lu')
+  it('le mot de Gisèle lu, la pomme encore là : elle le dit une fois', () => {
+    expect(lettre(chezGisele()).joues['la-pomme-de-lucie']).toBe(1)
+  })
+  it('pomme déjà donnée, ou jamais reçue : elle n’en parle pas, et la journée finit', () => {
+    expect(lettre(faire(chezGisele(), 'la-pomme-de-chevrette', 'posee')).joues['la-pomme-de-lucie']).toBeUndefined()
+    const e = chezGisele(), sans = lettre({ ...e, sacoche: e.sacoche.filter((o) => o !== 'pomme') })
+    expect(sans.joues['la-pomme-de-lucie']).toBeUndefined()
+    expect(observatoire(aller(sans, 'montagne.observatoire')).joues['retour-de-la-montagne']).toBe(1)
+  })
+  it('oubliée jusqu’à l’observatoire : elle dit d’y retourner, puis, à l’alpage, où la poser', () => {
+    let e = observatoire(aller(lettre(chezGisele()), 'montagne.observatoire'))
+    expect([e.joues['la-pomme-pas-oubliee.ailleurs'], e.joues['la-pomme-pas-oubliee']]).toEqual([1, undefined])
+    e = aller(e, 'montagne.alpage')
+    expect(e.joues['la-pomme-pas-oubliee']).toBe(1)
+    expect(faire(e, 'la-pomme-de-chevrette', 'posee').joues['retour-de-la-montagne']).toBe(1)
+  })
+})
+
 describe('Là-haut : aucune voie du pont ne bloque', () => {
   const finir = (matin: Etat) => observatoire(aller(alpage(aller(geste(jouer(versLaHalte(matin), 'deux-chemins'), 'alpage'), 'montagne.alpage')), 'montagne.observatoire'))
   it('voie A (le pont d’Augustin)', () => expect(finir(MATIN_A).joues['retour-de-la-montagne']).toBe(1))

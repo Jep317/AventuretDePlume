@@ -101,7 +101,7 @@ const VUES: Record<string, number[]> = {
   ferme: [1.7, 2.0, 5.0, -3.2, 1.1, -3.0],
   enclos: [1.2, 3.2, 2.6, 6.6, 0.9, -6.6],
   rochers: [r0.x - 1.2, r0.y + 4.2, r0.z + 1.4, r0.x + 0.4, r0.y + 4.1, r0.z - 4.0],
-  pierre: [r0.x - 2.1, r0.y + 1.5, r0.z + 2.7, r0.x - 0.6, r0.y + 1.15, r0.z - 0.4],
+  pierre: [r0.x - 2.4, r0.y + 1.7, r0.z + 3.3, r0.x - 0.6, r0.y + 0.85, r0.z - 0.4],
   perchoir: [r0.x - 2.5, r0.y + 1.6, r0.z + 3.6, r0.x - 0.4, r0.y + 1.6, r0.z - 0.9],
   sommet: [0.5, 1.8, 3.0, 0.5 + (M('lanterne').position.x - 0.5) * 0.4, 1.8 + (M('lanterne').position.y + 1 - 1.8) * 0.4, 3.0 + (M('lanterne').position.z - 3.0) * 0.4],
   pancartes: [-1.0, 5.0, 7.6, -1.2, 0.2, -2.6],
@@ -116,7 +116,10 @@ const L = new LieuPilote({
   choses: {
     gisele: { objets: ['perso:gisele', 'ferme#porte'], place: PLACES.ferme },
     'annexe:panneaux': { objets: ['perso:gisele', 'ferme#porte', ...pancartes.noms], place: PLACES.ferme },
-    'pierre-plate': { objets: ['rochers#pomme'], place: PLACES.rochers },
+    // La pomme choisie dans la sacoche : la pierre où la poser (son rond doré dit où toucher), ou Chevrette elle-même.
+    'pierre-plate': { objets: ['rochers#pomme', 'perso:chevrette'], place: PLACES.rochers, repere: true, dessus: true },
+    // Pas encore choisie : toucher Chevrette vaut toucher la pomme (la page du moteur dit alors quoi en faire).
+    chevrette: { objets: ['perso:chevrette', 'rochers#pomme'] },
   },
   image(t, dt) {
     W.image(t, dt)
@@ -253,7 +256,7 @@ L.piloter({
   async toucher(ids) {
     void L.voir(ids.includes('pierre-plate') ? vuePierre() : ids.includes('gisele') ? 'ferme' : 'jeu', 1.4)
     // vers l'observatoire, la page du moteur demande d'abord comment (planer, ou le sentier)
-    return L.toucher(ids, (id) => id !== 'montagne.observatoire')
+    return L.toucher(ids, (id) => id !== 'montagne.observatoire' && id !== 'chevrette')
   },
   // ─── Le jeu annexe des pancartes (src/panneaux.ts ; la page de la montée le joue) ───
   async rejoindre() { void L.voir('gisele', 1.4); await L.allerA(PLACES.ferme) },

@@ -4705,3 +4705,19 @@ Jérémie, au radeau : « Animation super lente ». Un tronc prenait 19 à 22 s,
 - Encore accroupi, on ne marche pas (les genoux entrent dans le ventre) : un saut à ras de terre.
 - Banc : `scene/porter-tronc.json` (Pistache). Il n'est pas « propre », ni avant ni après : en prenant un objet posé par terre, les mains
   restent courtes et la tête touche le tronc un court instant. À reprendre à part, comme `porter-planche`.
+
+## Ce que la sacoche garde longtemps : dire d'où ça vient et à quoi ça sert (24/12, la pomme de Lucie)
+
+Jérémie, à l'alpage, devant une pomme sur un papier crème : « Je ne comprends pas d'où vient cette lettre et pourquoi ça montre
+ça quand je clique ». Lucie l'avait donnée la première journée ; rien ne le rappelait.
+
+- *Un objet n'est pas une enveloppe* (`OBJETS`, src/sacoche.ts) : un rond, son image, son nom dessous. Un autre objet à donner
+  un jour = une ligne de plus.
+- *Le toucher répond par la voix et par l'image* : Plume dit d'où vient la pomme (une fois), pour qui elle est et où la poser ;
+  l'image montre Chevrette et la pierre plate, seule chose ouverte, avec un rond doré au-dessus (`repere` et `dessus` d'une
+  `Chose`, src/lieu-pilote.ts). Seulement pour guider, jamais sur une réponse à trouver. Toucher Chevrette vaut toucher la pomme.
+- *Le moteur le rappelle aussi* : le mot de Gisèle lu, `la-pomme-de-lucie` (MO32, MO33). Oubliée jusqu'à l'observatoire, MO16b
+  dit d'y retourner, et MO16a, à l'arrivée, où la poser (la relance redisait « Je retourne à l'alpage »… à l'alpage).
+- *Un détour fini, on redit le but d'avant* : sinon la relance redit de toucher une pomme déjà donnée.
+- *Piège* : deux `dire` à la suite dans un même `voix.libre` se bloquent (le second attend la fin du tout) : un `libre` chacun.
+- *Robot* : `outils/jouer-pomme.cjs [--chevrette] [--rappel] [--doigt --taille 915x412]`, environ 30 s.

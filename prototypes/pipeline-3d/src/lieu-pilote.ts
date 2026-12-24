@@ -29,7 +29,8 @@ export const VITE = new URLSearchParams(location.hash.slice(1)).has('vite') ? 6 
 export type Place = [number, number, number]
 
 /** Une chose qui se touche (un id que la page du moteur ouvre) : ses objets (`id#zone`) ou ses zones, où Plume va. */
-export interface Chose { objets?: string[]; zones?: Zone[]; place?: Place }
+/** `repere` : son rond doré, comme un chemin (seulement pour guider, jamais sur une réponse à trouver) ; `dessus` : au-dessus d'elle, la flèche vers le bas. */
+export interface Chose { objets?: string[]; zones?: Zone[]; place?: Place; repere?: boolean; dessus?: boolean }
 
 export interface OptionsLieu {
   R: Rendu
@@ -152,7 +153,7 @@ export class LieuPilote {
       const s = this.o.lieu.touchables.find((t) => t.vers === id)
       if (s) return [s]
       const c = this.o.choses[id]
-      return c ? [{ vers: id, objets: c.objets, zones: c.zones }] : []
+      return c ? [{ vers: id, objets: c.objets, zones: c.zones, repere: c.repere, dessus: c.dessus }] : []
     })
   }
   /** L'enfant touche l'un des `ids` ouverts ; Plume y va, sauf si `aller` dit non (la place de la chose, ou le chemin de la sortie), puis rend l'id. */
