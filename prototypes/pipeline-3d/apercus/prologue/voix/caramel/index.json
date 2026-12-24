@@ -7030,5 +7030,19 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "0ca6434a": {
+  "qui": "caramel",
+  "texte": "Je vais remettre les morceaux dans l’ordre !",
+  "fichier": "0ca6434a.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre !",
+  "duree": 2.67,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

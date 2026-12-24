@@ -6951,5 +6951,19 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "9e2bfbfa": {
+  "qui": "pistache",
+  "texte": "Je vais remettre les morceaux dans l’ordre !",
+  "fichier": "9e2bfbfa.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.02,
+  "exag": 0.73,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

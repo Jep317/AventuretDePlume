@@ -6989,5 +6989,19 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "329464c6": {
+  "qui": "rubis",
+  "texte": "Je vais remettre les morceaux dans l’ordre !",
+  "fichier": "329464c6.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 2.27,
+  "exag": 0.73,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
