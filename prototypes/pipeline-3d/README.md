@@ -1472,6 +1472,11 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   `src/boutons.ts` (`montrerBoutons(options)` : gros boutons écrits en bas, `#choix-ecrit button[data-choix]` pour
   les robots ; un toucher dans l'image qui vaut une option appelle `cacherBoutons()`). Premier usage du bouton : le
   bateau (qui conduit, resté à part) ; la fin de tournée garde aussi les siens (avec la question écrite).
+- **Une consigne ne suit pas Plume** (24/12, Jérémie) : « L'alpage ou l'observatoire ? » se redisait toutes les 30 s dans la
+  forêt, une fois le chemin choisi, et pendant la marche. Dans `montagne.ts`, la consigne s'efface en changeant de lieu ;
+  la relance dit alors le but qui reste (`but()`), sinon les chemins d'ici. Dans un cadre, `toucher` n'est tenu qu'à
+  l'arrivée : la relance regarde si le lieu a encore la main (`etat().pret`), et `Cadres` signale les touchers. Pas de
+  `voix.libre` autour d'une liste de répliques (elle s'attend elle-même). Robot : `outils/jouer-relances-montagne.cjs`.
 - **Où c'est branché** : pont (après chaque voie, Plume reste au bout du pont et dit le but ; boutons « Prendre le
   chemin de la forêt » / « Revenir au moulin » ; au carrefour : lequel aider, puis grenier, passe ou berge ; le chemin
   du village confirmé par deux boutons) ; tournée (le choix du soir en boutons, la porte et la lune restent) ; halte

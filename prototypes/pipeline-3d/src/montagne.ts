@@ -54,7 +54,8 @@ import { partieDeLaHaut, proposes, type Nuit } from './montagne-partie'
 import { ctx, H, type VoieNuit } from './nuit-partie'
 import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHaut, lePassage, PASSAGES_FORET, passageAPresenter, registre, remarquerIci, souffle } from './montagne-annexes'
 import { respirer } from './proposer'
-import { Cadres, type Scene } from './pilote'
+import { Cadres, quand, type Scene } from './pilote'
+import { DELAIS, relancer } from './relance'
 import { DEJA_DONNEE, PLUS_HAUT } from './poteau.textes'
 import { octets } from './rendu'
 import { remplirSacoche } from './sacoche'
@@ -139,7 +140,9 @@ const PAPIERS: { id: string; indice: string; ecriture: 'attachee' | 'imprimerie'
 const posee = (indice: string) => indice === 'indice.porte-fermee' || etat.faits[`enquete.pose.${indice.slice(7)}`] === true
 const auTableau = () => PAPIERS.filter((p) => posee(p.indice) || etat.sait.includes(p.indice))
   .map((p) => ({ id: p.id, texte: p.texte(), ecriture: p.ecriture, epingle: posee(p.indice) ? TABLEAU[p.indice].question : null }))
-const cadres = new Cadres($('#scene'), VITE ? '&vite' : '')
+/** Le lieu est dans un cadre : ses touchers remettent les relances à zéro. */
+let remettreAZero = () => {}
+const cadres = new Cadres($('#scene'), VITE ? '&vite' : '', () => remettreAZero())
 let scene: Scene | null = null
 let pageCourante = ''
 let lieuMontre = ''
@@ -332,6 +335,8 @@ async function derouler(): Promise<void> {
 /** Après un pas : le moteur a pu changer de lieu (le retour), ou le soir est venu. */
 async function apres(avant: { lieu: string; moment: string }): Promise<void> {
   if (etat.lieu !== avant.lieu) {
+    // La consigne était celle du lieu quitté : « L'alpage ou l'observatoire ? » ne monte pas avec Plume dans la forêt.
+    voix.consigne = null
     if (PAGES[etat.lieu]) await montrerLieu(etat.lieu, avant.lieu)
     else { noir(null); pageCourante = ''; lieuMontre = etat.lieu }
   } else if (etat.moment !== avant.moment && PAGES[etat.lieu]) await scene?.regler(reglage(etat.lieu))
@@ -349,8 +354,26 @@ async function jouerAnnexe(jeu: string, lieu = etat.lieu): Promise<void> {
   respirer()
   attente = 'occupe'
 }
+/** Une réplique des fiches, par sa clé. */
+const replique = (cle: string) => H.moments.flatMap((m) => m.pas).flatMap((p) => (p.t === 'dit' && p.cle === cle ? [{ qui: p.qui, texte: p.texte }] : []))[0]
+/** Ce qu'il y a à faire : la consigne du lieu ; sinon le but de la journée, d'après les lettres qui restent (les deux
+ *  chemins ne se demandent qu'à la halte, là où on les choisit) ; null : il ne reste qu'à dire les chemins. */
+function but(): { qui: string; texte: string } | null {
+  if (voix.consigne) return voix.consigne
+  const [gisele, anatole] = [etat.sacoche.includes('lettre.gisele'), etat.sacoche.includes('lettre.anatole')]
+  if (gisele && anatole) return etat.lieu === 'riviere.rive-est' ? replique('MO17') : null
+  return anatole ? replique('MO20') : gisele ? replique('MO25') : null
+}
 /** Après un détour, le but de la journée est redit. */
-async function redire(): Promise<void> { const c = voix.consigne; if (c) await dire(c.qui, c.texte, true) }
+async function redire(): Promise<void> { const c = but(); if (c) await dire(c.qui, c.texte, true) }
+/** Le but redit pendant que l'enfant a la main : il se tait dès qu'il choisit (seulement une réplique à la fois : une
+ *  liste comme celle des chemins s'attendrait elle-même). */
+const relance = (): Promise<void> => { const d = redire(); voix.libre(d); return d }
+/** Les relances d'une attente (src/relance.ts : deux au plus, jamais pendant une parole ni une marche ; un toucher
+ *  remet le compte à zéro et les coupe). `marche` : Plume est déjà partie, l'attente n'est tenue qu'à l'arrivée. */
+function relancerIci(attendu: Promise<unknown>, marche: () => boolean, dires: (() => Promise<void>)[]): void {
+  remettreAZero = relancer(attendu, dires.map((dire, i) => ({ apres: VITE ? 4 : DELAIS[i], dire })), () => !!voix.parle || !$('#bulle').hidden || marche())
+}
 /** Un habitant propose son jeu de lui-même (une seule fois) ; vrai s'il l'a fait. */
 async function proposerAnnexe(): Promise<boolean> {
   const jeu = PAGES[etat.lieu] && lieuMontre === etat.lieu ? annexeProposee(ouEnEstOn()) : null
@@ -390,13 +413,16 @@ async function attendreToucher(ids: string[]): Promise<string | null> {
   ouvertsIci = ids
   attente = 'toucher'
   noter(`ouvert : ${ids.join(', ')}`)
-  const relance = setInterval(() => { const c = voix.consigne; if (c && !voix.parle) void voix.dire(c.qui, c.texte) }, (VITE ? 4 : 30) * 1000)
-  const la = scene
-  if (!etat.enCours) void direLesChemins({ lieu: etat.lieu, ouverts: () => (attente === 'toucher' && ouvertsIci === ids ? ids : []), parler: (v) => la?.parlerChemin?.(v), dire: (qui, texte) => dire(qui, texte) })
+  const la = scene!
+  const touche = Promise.race([la.toucher!(ids), new Promise<null>((ok) => (relancerToucher = () => ok(null)))])
+  // Dès le toucher, Plume se met en route et `touche` n'est tenue qu'à l'arrivée : on ne lui dit plus où aller.
+  const aLaMain = () => attente === 'toucher' && ouvertsIci === ids && !!(la.etat?.() as { pret?: boolean } | undefined)?.pret
+  const chemins = (relance: boolean) => direLesChemins({ lieu: etat.lieu, ouverts: () => (aLaMain() ? ids : []), parler: (v) => la.parlerChemin?.(v), dire: (qui, texte) => dire(qui, texte) }, relance)
+  if (!etat.enCours) void quand(() => aLaMain() || attente !== 'toucher' || ouvertsIci !== ids).then(() => chemins(false))
+  relancerIci(touche, () => !aLaMain(), [() => (but() ? relance() : chemins(true)), () => chemins(true)])
   try {
-    return await Promise.race([scene!.toucher!(ids), new Promise<null>((ok) => (relancerToucher = () => ok(null)))])
+    return await touche
   } finally {
-    clearInterval(relance)
     relancerToucher = null
     attente = 'occupe'
   }
@@ -412,9 +438,9 @@ async function demander(autres: () => { id: string; bouton: string }[] = () => [
   for (;;) {
     const plus = autres()
     attente = 'choix'
-    const relance = image && setInterval(() => { const c = voix.consigne; if (c && !voix.parle) void voix.dire(c.qui, c.texte) }, (VITE ? 4 : 30) * 1000)
-    const touche = await choisir([...options, ...plus], image && (() => scene!.toucher!(Object.keys(image))))
-    clearInterval(relance)
+    const choix = choisir([...options, ...plus], image && (() => scene!.toucher!(Object.keys(image))))
+    if (image) relancerIci(choix, () => false, [relance, relance])
+    const touche = await choix
     attente = 'occupe'
     const id = image?.[touche] ?? touche
     noter(`Plume choisit : ${id}${id === touche ? '' : ` (en touchant ${touche})`}`)
@@ -583,7 +609,7 @@ function pleinEcran(): void {
 }
 $('#plein').hidden = !peutPlein
 $('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
-$('#rejoue-consigne').onclick = () => { const c = voix.consigne; if (c) void voix.dire(c.qui, c.texte) }
+$('#rejoue-consigne').onclick = () => { const c = but(); if (c) void voix.dire(c.qui, c.texte) }
 // Ce qu'on entend (src/ambiance-lieux.ts) : le lieu montré ; les patins seulement quand la luge glisse.
 const glisse = () => (scene?.etat?.() as { phase?: string } | undefined)?.phase === 'glisse'
 const son = new SonDesLieux({
