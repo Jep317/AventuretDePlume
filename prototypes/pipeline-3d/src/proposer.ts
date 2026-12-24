@@ -2,7 +2,7 @@
 // (« Je t'aide » / « Une autre fois »). Dire non ne coûte rien : on le retrouve en allant lui parler. Un habitant ne
 // propose DE LUI-MÊME qu'une fois par jeu (le registre s'en souvient d'une page à l'autre) : l'histoire n'est pas
 // coupée deux fois par la même question.
-import { annexes, jeuDe, REPIT, SANS_ANNEXES } from './annexes'
+import { annexes, disponible, jeuDe, REPIT, SANS_ANNEXES } from './annexes'
 import { montrerBoutons } from './boutons'
 import type { Dire } from './panneau'
 import { DELAIS, relancer } from './relance'
@@ -15,7 +15,7 @@ export const respirer = () => { derniere = performance.now() / 1000 }
 
 /** L'habitant peut-il proposer ce jeu de lui-même, maintenant ? (jamais réussi, jamais proposé, pas juste après un autre
  *  jeu, pas un robot). Le jeu reste là entre-temps : on peut toujours aller lui parler. */
-export const peutProposer = (id: string) => !SANS_ANNEXES && performance.now() / 1000 - derniere > REPIT && !!jeuDe(id).pret && !annexes.aReussi(id) && !annexes.vu(`propose.${id}`)
+export const peutProposer = (id: string) => !SANS_ANNEXES && performance.now() / 1000 - derniere > REPIT && disponible(id) && !annexes.aReussi(id) && !annexes.vu(`propose.${id}`)
 
 export interface Proposition {
   jeu: string

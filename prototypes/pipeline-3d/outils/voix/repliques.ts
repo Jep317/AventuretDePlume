@@ -24,6 +24,8 @@ import * as SOUHAITS from '../../src/souhaits.textes'
 import * as LINO_LIT from '../../src/lino-lit.textes'
 import * as BLAGUES from '../../src/blagues.textes'
 import * as MARELLE from '../../src/marelle.textes'
+import * as REPORTER from '../../src/reporter.textes'
+import * as PHOTOS from '../../src/photos-capitaine.textes'
 import * as TROUVES from '../../src/objets-trouves.textes'
 import * as CARTE from '../../src/carte-postale.textes'
 import * as DROLE from '../../src/drole.textes'
@@ -61,7 +63,7 @@ import { reglageVoix, type Emotion } from '../../../../src/adventure/noyau/emoti
   // Les répliques dites hors des moments (arrivées dans un lieu, indices) : tout ce que les fiches exportent.
   for (const m of [PROLOGUE, PONT, CHANTIER, RIVE, TEMPETE]) fouiller(Object.values(m))
   // Les jeux annexes (hors du moteur) : le socle, puis un fichier de textes par jeu.
-  for (const m of [SOCLE_ANNEXES, FIN_JOURNEE, MOT_DOUX, ETOILES, PANNEAUX, PELOTES, THEATRE, ATTENTE, GOUTER, ARDOISE, TROUVES, CARTE, FACADES, SOUHAITS, LINO_LIT, BLAGUES, MARELLE, POTEAU, POMME, DROLE, PASSAGES, COURRIER, COLIS, JARDIN, REVES, BATEAU, BATEAU_PAPIER, CHEF_DE_HALTE, VIDE_GRENIER, BAIN, REGLER_HEURE, CHEMINS_DITS, MONTEE_BALANCOIRE, MATIN, MACHINE, CHANSON]) fouiller(Object.values(m))
+  for (const m of [SOCLE_ANNEXES, FIN_JOURNEE, MOT_DOUX, ETOILES, PANNEAUX, PELOTES, THEATRE, ATTENTE, GOUTER, ARDOISE, TROUVES, CARTE, FACADES, SOUHAITS, REPORTER, PHOTOS, LINO_LIT, BLAGUES, MARELLE, POTEAU, POMME, DROLE, PASSAGES, COURRIER, COLIS, JARDIN, REVES, BATEAU, BATEAU_PAPIER, CHEF_DE_HALTE, VIDE_GRENIER, BAIN, REGLER_HEURE, CHEMINS_DITS, MONTEE_BALANCOIRE, MATIN, MACHINE, CHANSON]) fouiller(Object.values(m))
   const lignes = [...vu.values()].map((l) => ({ ...l, reglage: reglageVoix(car.get(l.qui), l.emotion), timbre: car.get(l.qui)?.voix.timbre }))
   writeFileSync(sortie, JSON.stringify({ lignes, caracteres: CARACTERES.map((c) => ({ id: c.id, nom: (c as { nom?: string }).nom, voix: c.voix })) }, null, 1))
 }

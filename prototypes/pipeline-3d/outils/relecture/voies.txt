@@ -56,6 +56,11 @@ lino|jouer-ja7.cjs lino --taille 915x412
 chefDeHalte|jouer-ja10.cjs chef-de-halte --lent
 videGrenier|jouer-ja10.cjs vide-grenier --lent
 heureDuBain|jouer-ja10.cjs heure-du-bain --lent
+gazetteVrai|jouer-gazette.cjs vrai --pixel7
+gazetteMargot|jouer-gazette.cjs margot --pixel7
+gazetteFaux|jouer-gazette.cjs faux --pixel7
+album|jouer-gazette.cjs album --pixel7
+albumSuite|jouer-gazette.cjs suite --pixel7
 horloge|jouer-passages.cjs horloge|rubis
 ravin|jouer-passages.cjs ravin|caramel
 cristaux|jouer-passages.cjs cristaux|paillette
