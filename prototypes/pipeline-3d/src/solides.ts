@@ -181,3 +181,40 @@ export function solidesSous(racines: Object3D[]): { mesh: Mesh; morceaux: Morcea
   return out
 }
 export const opaque = (m: Material | Material[]): boolean => [m].flat().every((x) => x.visible !== false && !(x.transparent && x.opacity < 0.9) && x.colorWrite !== false)
+
+// ─── Loin de tout solide, rien à mesurer (24/12, « l'aventure plus fluide ») ─────────────────────────────────────────
+const boites = new WeakMap<Object3D, { place: Float64Array; de: Morceau[]; box: Box3[] }>()
+/** La boîte de chaque morceau d'un solide dans le monde, gardée tant qu'il ne bouge pas. */
+function boitesDansLeMonde(s: { mesh: Object3D; morceaux: Morceau[] }): Box3[] {
+  const e = s.mesh.matrixWorld.elements
+  let b = boites.get(s.mesh)
+  if (b && b.de === s.morceaux) {
+    let pareil = true
+    for (let i = 0; pareil && i < 16; i++) if (b.place[i] !== e[i]) pareil = false
+    if (pareil) return b.box
+  } else boites.set(s.mesh, (b = { place: new Float64Array(16), de: s.morceaux, box: s.morceaux.map(() => new Box3()) }))
+  b.place.set(e)
+  s.morceaux.forEach((m, i) => b.box[i].copy(m.box).applyMatrix4(s.mesh.matrixWorld))
+  return b.box
+}
+/** Un os, et jusqu'où s'éloignent de lui les points de peau qu'il porte (mètres du modèle). */
+export interface Portee { os: Object3D; r: number }
+/** Ce que des points de peau peuvent toucher : les solides, réduits à leurs morceaux à portée d'un de leurs os. Un morceau
+ *  écarté ne pouvait rien donner à `profondeur` : le résultat ne change pas, et souvent il ne reste rien à mesurer. */
+export function solidesProches(solides: { mesh: Object3D; morceaux: Morceau[] }[], portees: Portee[]): { mesh: Object3D; morceaux: Morceau[] }[] {
+  const boules = portees.map(({ os, r }) => { const e = os.matrixWorld.elements, R = r * os.matrixWorld.getMaxScaleOnAxis() + 0.01; return [e[12], e[13], e[14], R * R] })
+  const out: { mesh: Object3D; morceaux: Morceau[] }[] = []
+  for (const s of solides) {
+    const B = boitesDansLeMonde(s)
+    let l: Morceau[] | null = null
+    for (let i = 0; i < B.length; i++) {
+      const { min, max } = B[i]
+      for (const p of boules) {
+        const x = Math.max(min.x - p[0], 0, p[0] - max.x), y = Math.max(min.y - p[1], 0, p[1] - max.y), z = Math.max(min.z - p[2], 0, p[2] - max.z)
+        if (x * x + y * y + z * z <= p[3]) { (l ??= []).push(s.morceaux[i]); break }
+      }
+    }
+    if (l) out.push({ mesh: s.mesh, morceaux: l })
+  }
+  return out
+}

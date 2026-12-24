@@ -1092,6 +1092,26 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
   pixel par point sur un écran qui en a 2,6. Écran dense (2 et plus) et petit : 1,5 → 1,25 → 1, puis les ombres simples, et
   c'est tout. Coût mesuré sans carte graphique, dans la rue, ombres simples : une image à 1 coûte 20 % de plus qu'à 0,75.
 
+- **Toute l'aventure plus légère à dessiner, à image égale** (24/12, « Oui sans dégradation »). Sur le téléphone de Jérémie, c'est le
+  processeur qui retient (plus de la moitié d'une image à envoyer le décor, le reste aux poses), pas la carte graphique :
+  baisser la finesse n'y ferait rien. Quatre communs, branchés par `rendu.ts` sur toutes les pages, rien à appeler :
+  - `matrices.ts` : la place d'un objet n'est recalculée que s'il a bougé (identique au bit près) ;
+  - `ombres.ts` : l'ombre de ce qui ne bouge pas est gardée ; à chaque image, seul ce qui bouge est redessiné par-dessus ;
+  - `regrouper.ts` : les pièces immobiles de même matière partent en une seule commande, et un objet qui bouge, se cache ou change de
+    couleur reprend son dessin à lui à cette image même. `#regrouper=non` dans l'adresse l'éteint, pour comparer ;
+  - `solidesProches` (`solides.ts`) : la queue et les bras de Plume ne sont mesurés qu'aux pièces à leur portée. L'eau, elle,
+    se dessine en une passe (`forceSinglePass`).
+- **Commandes envoyées par image, avant → après** : forêt 1 584 → 415, pont 374 → 170, tempête au barrage 220 → 154, ponton 233 → 113,
+  bain 164 → 71, danse de la fête 62 → 54 (là, ce sont les poses et l'ombre qui gagnent). Détail dans POIDS.md.
+- **Contrôle** : `outils/fluidite-exacte.cjs` dessine la même image avec et sans, au même instant. 25 tableaux : au plus 35 pixels
+  sur 204 800 qui diffèrent nettement, au bord de petites choses lointaines. À relancer sur un tableau neuf ou une matière neuve.
+- **Pièges** : (1) ne jamais écrire dans `matrixWorld` ; une matrice écrite à la main demande `matrixAutoUpdate = false` ;
+  (2) `monde.onBeforeRender` et `onAfterRender` sont pris ; (3) une matière avec son propre dessin (`onBeforeCompile`) n'est pas
+  regroupée, et c'est voulu : la météo remplace le dessin des arbres pour les plier, et ce dessin-là, répété, les mettait tous au
+  même point (vu au ponton, à la boulangerie de nuit et au barrage : c'est la comparaison d'images qui l'a montré) ;
+  (4) `dist-fete-sommet`, `dist-pont`… peuvent être des raccourcis vers `apercus/prologue` : `PAGE=… npx vite build` vide alors
+  tout le lien. Regarder `ls -l dist-*` avant, et supprimer le raccourci.
+
 ### Barnabé assis, la patte plâtrée (21/12, « il doit avoir un plâtre et être assis »)
 
 - **Commun, le geste s'asseoir** (`Personnage.asseoir`) : le bassin descend jusqu'à ce que le bas des volumes
