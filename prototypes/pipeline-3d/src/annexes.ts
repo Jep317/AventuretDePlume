@@ -57,7 +57,7 @@ export const JEUX: readonly JeuAnnexe[] = [
   { id: 'gazette', numero: 5, titre: 'La gazette', page: 'place', ou: 'Margot cherche un reporter.', pret: true },
   { id: 'souhaits', numero: 13, titre: 'Les souhaits', page: 'place', ou: 'Il y a une boîte sur la place.', pret: true },
   { id: 'marelle', numero: 20, titre: 'La marelle', page: 'place', ou: 'Les petits mulots sautent sur la place.', pret: true },
-  { id: 'siestes', numero: 21, titre: 'Les siestes', page: 'place', ou: 'Où dort le chat ?' },
+  { id: 'siestes', numero: 21, titre: 'Les siestes', page: 'place', ou: 'Où dort le chat ?', pret: true },
   { id: 'ardoise', numero: 28, titre: 'L’ardoise', page: 'place', ou: 'Lis l’ardoise de l’auberge.', pret: true },
   { id: 'jardin', numero: 6, titre: 'Le jardin', page: 'poste', ou: 'Va au jardin, sur le chemin du moulin.', pret: true },
   { id: 'blagues', numero: 11, titre: 'La blague', page: 'poste', ou: 'Lino veut me faire rire. Hmpf.', pret: true },

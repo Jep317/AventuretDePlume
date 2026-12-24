@@ -102,6 +102,7 @@ import journalRue from './attente/journal-rue.webp'
 import { jouerPhotos, JEU as PHOTOS_CAPITAINE } from './photos-capitaine'
 import { JEU as BOUTEILLES, EN_MER, jouerBouteilles, LesBouteilles, lues as lettresLues, relireLesLettres, resteUneLettre } from './bouteilles'
 import { ENCORE_UNE, RELIRE } from './bouteilles.textes'
+import { boutonCarnet, bancVide, enCours as siestesEnCours, JEU as SIESTES, LeChat, LIRE_LE_CARNET, lireSonCarnet, ouvrirLeCarnet, petitCarnet, TOUCHER as CHAT_QUI_DORT, trouverLeChat } from './siestes'
 import { AlbumDuCapitaine, pageDesGardiens } from './album-du-capitaine'
 import { GARDIENS } from '../../../src/adventure/histoire/gardiens'
 import photoVictor from './attente/photo-victor.webp'
@@ -861,7 +862,7 @@ function attendreToucher(): Promise<Touchable> {
 }
 let ouvertsVus: string[] = []
 /** Un objet ou une personne du lieu, invités compris. */
-const objetIci = (nom: string): ObjetLieu | undefined => { const g = nom.startsWith('perso:') ? decor?.gens.get(nom.slice(6)) : undefined; return g ? { racine: g.b.racine } : decor!.objet(nom) }
+const objetIci = (nom: string): ObjetLieu | undefined => { if (nom === 'chat.sieste') return leChat.objet(nom); if (nom === 'carnet.chat') return { racine: sonCarnet }; const g = nom.startsWith('perso:') ? decor?.gens.get(nom.slice(6)) : undefined; return g ? { racine: g.b.racine } : decor!.objet(nom) }
 function montrerTout(): void {
   const ici0 = ici
   // Une seule lettre à donner ici : elle est déjà choisie.
@@ -1020,6 +1021,8 @@ function annexesATrouver(o: { vers: Set<string>; plus: Touchable[] }): { vers: S
   if (gazetteOuverte()) plus(`annexe:${GAZETTE}`, 'perso:margot')
   if (bouteilleLa()) plus(`annexe:${BOUTEILLES}`, 'bouteille')
   if (etat.lieu === 'port.bout-du-quai' && !etat.enCours && lettresLues()) plus('annexe:lettres', 'bouteilles')
+  if (siestesOuvertes()) plus(`annexe:${SIESTES}`, 'chat'), Object.assign(o.plus.at(-1)!, { objets: ['chat', 'carnet.chat'], devant: true })
+  if (leChat.la && !COURRIER && (!etat.enCours || waiting(H, etat, seance.ctx)?.pas.t === 'choix')) { o.vers.add(CHAT_QUI_DORT.vers); o.plus.push(CHAT_QUI_DORT) }
   if (photosOuvertes()) plus(`annexe:${PHOTOS_CAPITAINE}`, 'album.ferme')
   // Hector est devant la porte de l'auberge (dormir) : `devant`.
   if (ardoiseOuverte() && aTable.size) {
@@ -1054,6 +1057,8 @@ async function jouerAnnexe(n: number, quoi: string): Promise<void> {
   if (quoi === GAZETTE) return jouerLaGazette(n)
   if (quoi === PHOTOS_CAPITAINE) return jouerLesPhotos(n)
   if (quoi === BOUTEILLES) return repecherLaBouteille(n)
+  if (quoi === SIESTES) return chercherLeChat(n)
+  if (LIRE_LE_CARNET.endsWith(quoi)) { await suspendre(ouvrirLeCarnet(hoteSiestes(n))); return encore(n) }
   if (quoi === 'lettres') {
     await direAnnexe(n, RELIRE.qui, RELIRE.texte)
     await suspendre(relireLesLettres({ dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }), lireEnsemble: (texte) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) } }))
@@ -1575,6 +1580,7 @@ function devantDe(id: string): Vector3 {
 }
 const seRejouir = (id: string) => void (id === 'plume' ? viePlume : decor?.gens.get(id)?.vie)?.jouer('joie')
 const boutonPanier = $<HTMLButtonElement>('#panier')
+if (!COURRIER) boutonCarnet(() => { if (!pret || !touche || aLu) return; const f = touche; touche = null; pret = false; f({ vers: LIRE_LE_CARNET }) })
 function majPanier(): void {
   const k = panier().length
   boutonPanier.hidden = !k
@@ -2275,6 +2281,45 @@ async function jouerLesPhotos(n: number): Promise<void> {
   noter(fait ? 'une page de l’album a ses légendes' : 'l’album du Capitaine : une autre fois')
   await revenirEnVue(n)
 }
+// ─── Les siestes du chat (jeu 21) : son carnet est sur le banc de la place, il dort dans toute l'île ───
+const leChat = new LeChat(R), sonCarnet = petitCarnet()
+const siestesOuvertes = () => !COURRIER && etat.lieu === 'village.place' && !etat.enCours && !auMatin && !auDodo() && !bancVide() && disponible(SIESTES) && !annexes.aReussi(SIESTES)
+const lesBouts = ['chat', 'chat.tete', 'chat.pattes', 'chat.queue']
+async function installerLeChat(): Promise<void> {
+  if (COURRIER) return
+  await leChat.installer(decor!.groupe, etat.lieu)
+  if (etat.lieu !== 'village.place') return
+  const la = !bancVide(), chat = decor!.objet('chat')!.racine
+  for (const x of lesBouts) { const o = decor!.objet(x); if (o) o.racine.visible = la }
+  chat.parent!.add(sonCarnet)
+  sonCarnet.position.copy(chat.position).add(new Vector3(0.72, 0, 0.04))
+  sonCarnet.rotation.y = 0.35
+  sonCarnet.visible = la && !SANS_ANNEXES && !siestesEnCours() && !annexes.aReussi(SIESTES) && disponible(SIESTES)
+}
+const hoteSiestes = (n: number) => ({
+  dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }),
+  taire: () => voix.couper(),
+  lireEnsemble: (texte: string) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) },
+  noter,
+  approcher: () => {
+    if (etat.lieu !== 'village.place') return suspendre(cam.aller(leChat.vue(R.camera.position), 1.1, { brute: true }))
+    const p = decor!.objet('chat')!.racine.getWorldPosition(new Vector3())
+    return suspendre(cam.aller([p.x + 1.1, p.y + 0.95, p.z + 2.1, p.x + 0.35, p.y - 0.3, p.z], 1.1))
+  },
+  partir: () => suspendre((async () => {
+    sonCarnet.visible = false
+    await fondu(1)
+    await installerLeChat()
+    await fondu(0)
+    encore(n)
+  })()),
+})
+async function chercherLeChat(n: number): Promise<void> {
+  const fait = await suspendre(etat.lieu === 'village.place' ? lireSonCarnet(hoteSiestes(n)) : trouverLeChat(etat.lieu, hoteSiestes(n)))
+  encore(n)
+  noter(fait ? 'une sieste de plus' : 'le chat : une autre fois')
+  await revenirEnVue(n)
+}
 // ─── Les bouteilles à la mer (jeu 10) ───
 const bouteillesOuvertes = () => !COURRIER && !APRES && etat.lieu === 'port.bout-du-quai' && !etat.enCours && !auMatin && !auDodo() && !!etat.joues['remettre.l8'] && disponible(BOUTEILLES)
 const bouteilleLa = () => !!bouteilles?.aLEau && bouteillesOuvertes()
@@ -2615,6 +2660,7 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   await installerAnnexes(lieu)
   await installerMargot()
   installerBouteille()
+  await installerLeChat()
   await installerMilo()
   if (COURRIER) {
     petitsMots.neuf ??= await chargerObjets(R, res, (c) => PNG['../modele/' + c], GATEAUX)
@@ -3512,7 +3558,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     }
     // Un jeu annexe proposé de lui-même, une seule fois : Barnabé présente l'album, Mila a une idée.
     const voulu = params.get('annexe') ?? ''          // celui qu'on est venu essayer passe devant
-    const propose = ([[FACADES, facadesOuvert], [MOT_DOUX, motDouxOuvert], [GOUTER, gouterOuvert], [THEATRE, theatreOuvert], [ARDOISE, ardoiseOuverte], [JEU_JARDIN, grainesOuvertes], [REVES, revesOuverts], [SOUHAITS, souhaitsOuverts], [BLAGUES, blaguesOuvertes], [MARELLE, marelleOuverte], [GAZETTE, gazetteOuverte], [PHOTOS_CAPITAINE, photosOuvertes], [BOUTEILLES, bouteilleLa]] as const).filter(([jeu, ouvert]) => ouvert() && peutProposer(jeu)).map(([jeu]) => jeu)
+    const propose = ([[FACADES, facadesOuvert], [MOT_DOUX, motDouxOuvert], [GOUTER, gouterOuvert], [THEATRE, theatreOuvert], [ARDOISE, ardoiseOuverte], [JEU_JARDIN, grainesOuvertes], [REVES, revesOuverts], [SOUHAITS, souhaitsOuverts], [BLAGUES, blaguesOuvertes], [MARELLE, marelleOuverte], [GAZETTE, gazetteOuverte], [PHOTOS_CAPITAINE, photosOuvertes], [BOUTEILLES, bouteilleLa], [SIESTES, () => siestesOuvertes() && !siestesEnCours()]] as const).filter(([jeu, ouvert]) => ouvert() && peutProposer(jeu)).map(([jeu]) => jeu)
     // (`#annexe=bateau-papier` : tout de suite au bord du ruisseau.)
     if (voulu === BATEAU_PAPIER && !essaye) { essaye = true; await jouerAnnexe(n, `${JEU_JARDIN}:bateau`); respirer(); continue }
     const annexe = SANS_ANNEXES || COURRIER || auDodo() ? null : albumAPresenter() ? 'album' : propose.find((jeu) => jeu === voulu) ?? propose[0]
@@ -4290,7 +4336,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
     while (waiting(H, etat, seance.ctx)?.pas.t === 'dit') etat = step(H, etat, seance.ctx)
     etat = step(H, etat, seance.ctx, 'pas-encore')
     const ou = params.get('annexe')
-    for (const vers of ['village.place', ...(ou === ARDOISE || ou === THEATRE || ou === SOUHAITS || ou === MARELLE || ou === GAZETTE ? [] : ou === JEU_JARDIN || ou === BATEAU_PAPIER || ou === PHOTOS_CAPITAINE || ou === BOUTEILLES ? ['port.quai', 'port.bout-du-quai'] : [ou === GOUTER ? 'village.boulangerie' : ou === TROUVES || ou === CARTE || ou === BLAGUES ? 'village.poste' : 'village.rue-de-mirabou'])]) if (etat.lieu !== vers) etat = play(H, etat, seance.ctx, { type: 'aller', vers })
+    for (const vers of ['village.place', ...(ou === ARDOISE || ou === THEATRE || ou === SOUHAITS || ou === MARELLE || ou === GAZETTE || ou === SIESTES ? [] : ou === JEU_JARDIN || ou === BATEAU_PAPIER || ou === PHOTOS_CAPITAINE || ou === BOUTEILLES ? ['port.quai', 'port.bout-du-quai'] : [ou === GOUTER ? 'village.boulangerie' : ou === TROUVES || ou === CARTE || ou === BLAGUES ? 'village.poste' : 'village.rue-de-mirabou'])]) if (etat.lieu !== vers) etat = play(H, etat, seance.ctx, { type: 'aller', vers })
     // Chez Rosalie, sa recette lui est rendue.
     // Au bout du quai, le Capitaine a eu sa lettre.
     for (const moment of ou === GOUTER ? ['lettre-de-la-fenetre', 'remettre.recette'] : ou === JEU_JARDIN || ou === BATEAU_PAPIER || ou === PHOTOS_CAPITAINE || ou === BOUTEILLES ? ['lettre-du-filet', 'remettre.l8'] : []) {
@@ -4439,7 +4485,9 @@ canvas.addEventListener('pointerup', (e) => {
   versRayon(e)
   // Une boîte lue de près, une lettre en main : la toucher l'y glisse.
   if (lue) { if (rayon.intersectObject(decor!.objet(`boite.${lue}`)!.racine, true).length) glisserIci(); return }
-  const bete = vieOuverte() ? autourDeNous()?.vie.toucher(rayon, true) : null
+  // (Tant que son carnet se lit, le chat du banc ouvre son jeu : src/siestes.ts.)
+  const auChat = pret && !!touche && siestesOuvertes() && rayon.intersectObjects([decor!.objet('chat')!.racine, sonCarnet], true).length > 0
+  const bete = vieOuverte() && !auChat ? autourDeNous()?.vie.toucher(rayon, true) : null
   if (bete) { noter(`pour le plaisir : ${bete}`); return }
   let t = pret && touche ? nav.toucher(rayon) : null
   // Une boîte aux lettres à lire CACHÉE par son habitant (Hector devant la sienne) : le doigt sur l'habitant lui parle ;
@@ -4563,6 +4611,7 @@ function image(dt: number): void {
     vivre(g.b, g.vie, { t: horloge, plus: bas > 0.001 ? [{ nom: 'accroupir', u: bas }] : [], regard: (id === 'barnabe' ? surElle : null) ?? theatre?.regard(id) ?? tete(plume), ecoute: !!voix.parle || sceneCasquette, humeur: theatre?.humeur(id) ?? humeurs.get(id) ?? { content: 0.4 }, bouche: voix.bouche(id) })
   }
   bouteilles?.image(horloge)
+  leChat.image(horloge)
   // L'album ouvert à côté de lui : sa main passe sur son genou, pas devant la page (geste du lot ED3).
   if (albumPhotos?.ouvert && decor === decors.get('quai')) {
     const c = decor!.gens.get('capitaine')?.b

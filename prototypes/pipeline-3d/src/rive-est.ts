@@ -20,6 +20,7 @@ import { cacherBoutons, montrerBoutons } from './boutons'
 import { ecrireMot } from './ecrire'
 import { panneauOuvert } from './panneau'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
+import { boutonCarnet, JEU as SIESTES, LeChat, LIRE_LE_CARNET, ouvrirLeCarnet, TOUCHER as CHAT_QUI_DORT, trouverLeChat } from './siestes'
 import { boutonDuJeu, jeuDemande, jouerAPart, type JeuAPart } from './jeux-a-part'
 import { annexes, SANS_ANNEXES } from './annexes'
 import { SIFFLE } from './chef-de-halte.textes'
@@ -146,6 +147,7 @@ const LIEUX: Record<string, DeclLieu> = { 'riviere.rive-est': surLeSol(LIEU_HALT
 /** Une étiquette de la station devient une zone de l'objet (on touche le mot que montre l'aiguille). */
 const zonesStation = Object.fromEntries((M('station').fiche.etiquettes ?? []).filter((e) => e.nom.startsWith('mot.')).map((e) => [e.nom, { centre: e.centre as [number, number, number], demi: [e.largeur / 2 + 0.012, e.hauteur / 2 + 0.012, 0.03] as [number, number, number] }]))
 function objet(nom: string): ObjetLieu | undefined {
+  if (nom === 'chat.sieste') return leChat.objet(nom)
   if (nom === 'perso:margot') return { racine: margotB.racine }
   const o = W.T.meubles.get(nom) ?? W.T.objets.get(nom)
   if (!o) return undefined
@@ -508,6 +510,16 @@ function casesTouchables(m: string, g: Geste): Touchable[] {
   if (g.sur === 'hirondelle') return [{ vers: `case:${m}:envoyee`, objets: ['hirondelle', 'nid'] }]
   return casesOf(H, g).map((c) => ({ vers: `case:${m}:${c.id}`, objets: [objetDe[g.sur](c.id)] }))
 }
+// ─── Le chat qui dort (jeu annexe 21, src/siestes.ts) ───
+const leChat = new LeChat(R)
+const hoteSiestes = {
+  dire: Object.assign((qui: string, texte: string) => dire(qui, texte), { couper: () => voix.couper() }),
+  taire: () => voix.couper(),
+  lireEnsemble: (texte: string) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) },
+  noter,
+  approcher: () => cam.aller(leChat.vue(R.camera.position), 1.1, { brute: true }),
+}
+boutonCarnet(() => touche?.({ vers: LIRE_LE_CARNET }))
 /** Ce que le moteur ouvre maintenant, dans le lieu montré. */
 function ouverts(): Touchable[] {
   const w = waiting(H, etat, ctx)
@@ -524,6 +536,7 @@ function ouverts(): Touchable[] {
   if (joue('poteau-de-l-est') && !choisie) for (const b of bras) t.push({ vers: `bras:${b.id}`, objets: [`poteau#bras.${b.id}`] })
   if (propose('le-barometre')) t.push({ vers: 'jouer:le-barometre', objets: ['station#cadran', 'station#mot'] })
   if (joue('a-la-halte') && etat.moment !== 'soir' && actions().some((a) => a.type === 'attendre' && a.jusqua === 'soir')) t.push({ vers: 'attendre:soir', objets: ['banc'] })
+  if (joue('a-la-halte') && leChat.la) t.push(CHAT_QUI_DORT)
   // Le petit train au butoir (22/12) : on peut le prendre quand on veut (src/prendre-train.ts).
   if (joue('a-la-halte') && train.visible && garesOuvertes(H, etat, ctx).includes('rive-est')) t.push({ vers: 'train', objets: ['train'] })
   return t
@@ -687,6 +700,7 @@ async function carrefour(): Promise<void> {
     if (annoncee()) return finir('La nuit de tempête… à suivre !')
     const g = guide()
     if (g.but && !dits.has(g.but)) { dits.add(g.but); voix.libre(dire('plume', g.but, true)) }
+    await leChat.installer(R.monde, montre)
     const attente = attendreToucher()
     const choix = choixIci()
     // Une lettre en main : la relance parle de son adresse, quoi que l'on ait dit avant.
@@ -733,7 +747,9 @@ async function carrefour(): Promise<void> {
       tourner(M('poteau').racine.position)
       void vies.get(plume)!.jouer('pencher')
       await dire('plume', (lettresIci().length ? CHOISIR : PAS_CE_SOIR).texte)
-    } else if (t.startsWith('annexe:')) {
+    } else if (t === LIRE_LE_CARNET) await ouvrirLeCarnet(hoteSiestes)
+    else if (t === `annexe:${SIESTES}`) await trouverLeChat(montre, hoteSiestes)
+    else if (t.startsWith('annexe:')) {
       if (await jouerAPart(t.slice(7) as JeuAPart, dire)) saluee = true
     } else if (t === 'train') {
       // Un tour en train : cette page n'a que la rive est à montrer ; aux autres gares, le train fait une escale.
@@ -879,6 +895,7 @@ const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parl
 function image(dt: number): void {
   son.image(dt)
   horloge += dt
+  leChat.image(horloge)
   const prets = attentes.filter((a) => horloge >= a.fin)
   attentes = attentes.filter((a) => horloge < a.fin)
   for (const a of prets) a.tenir()
@@ -926,6 +943,7 @@ R.renderer.setAnimationLoop(() => {
 // Pour le robot (outils/jouer-rive-est.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { rive: unknown } }
 window.rive = {
+  chat: () => leChat.groupe.getWorldPosition(new Vector3()).toArray(),
   etat: () => ({
     arrivee: ARRIVEE, montre, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit button')).map((b) => b.dataset.choix),
     joues: { ...etat.joues }, sait: [...etat.sait], sacoche: [...etat.sacoche], choisie, lettres: Array.from(document.querySelectorAll<HTMLElement>('#sacoche .enveloppe')).map((b) => b.dataset.lettre),

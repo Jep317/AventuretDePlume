@@ -342,3 +342,11 @@ body:has(.chanson-paroles) #bulle, body:has(.chanson-paroles) #outils, body:has(
 .lettre-lue { margin: 0; padding: clamp(10px, 4vh, 26px) clamp(16px, 4vw, 40px); background: #FDF6DF; border: 1px solid #D8B565; border-radius: 6px; font-size: clamp(28px, 7.4vh, 36px); line-height: 1.4; white-space: pre-line; }
 .annexe.lettres .annexe-boutons { align-items: center; }
 .annexe.phrase.grande .etiquette { font-size: clamp(28px, 7.2vh, 34px); }
+
+/* Les siestes du chat (jeu 21) : le carnet et son bouton, à portée de main dans chaque lieu. */
+#carnet-chat { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); z-index: 4; min-height: 48px; padding: 4px 14px; font: bold 18px 'Andika', sans-serif; border: 2px solid #9A4632; border-radius: 14px; background: #FFF4DC; color: #3A2A1A; cursor: pointer; }
+#carnet-chat[hidden], .annexe-ouverte #carnet-chat, .en-boutique #carnet-chat, body:has(#choix-ecrit:not([hidden])) #carnet-chat, body:has(.lecture-pres:not([hidden])) #carnet-chat, body:has(#fin:not([hidden])) #carnet-chat { display: none; }
+.annexe.carnet-chat .cartes { flex-direction: column; flex-wrap: nowrap; gap: clamp(5px, 1.6vh, 12px); }
+.annexe.carnet-chat .cartes .ligne-carnet { font-size: clamp(28px, 6.8vh, 30px); line-height: 1.2; min-height: 0; padding-block: 4px; border-width: 0 0 2px; border-radius: 0; border-color: #B9CBE0; background: #FFFDF5; }
+.annexe.carnet-chat .cartes .vue { color: #2F7D37; }
+.annexe.en-bas { margin-bottom: 0; }
