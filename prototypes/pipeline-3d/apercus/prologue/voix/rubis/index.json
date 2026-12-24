@@ -6332,5 +6332,75 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "47601033": {
+  "qui": "rubis",
+  "texte": "Je tiens la corde ! Touche le poteau pour faire un tour, et la corde pour tirer.",
+  "fichier": "47601033.mp3",
+  "sim": 1.0,
+  "entendu": "Je tiens la corde, touche le poteau pour faire un tour et la corde pour tirer.",
+  "duree": 4.32,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "74806c00": {
+  "qui": "rubis",
+  "texte": "Oh là là, quel sac de nœuds ! Relis le mot d’Ondine, puis on recommence depuis le début !",
+  "fichier": "74806c00.mp3",
+  "sim": 0.83,
+  "entendu": "Oh lala, quel sac de noeud !  Relis le mot d'ondine, puis on recommence depuis le début !",
+  "duree": 4.41,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "6762a4d6": {
+  "qui": "rubis",
+  "texte": "Ondine a écrit comment faire le nœud. Lis bien, dans l’ordre !",
+  "fichier": "6762a4d6.mp3",
+  "sim": 0.88,
+  "entendu": "Ondine a écrit comment faire le nœud.  Libyen dans l'ordre.",
+  "duree": 3.53,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "2659d76c": {
+  "qui": "rubis",
+  "texte": "Oups, le nœud a glissé ! On relit le mot d’Ondine, et on recommence depuis le début.",
+  "fichier": "2659d76c.mp3",
+  "sim": 1.0,
+  "entendu": "Oups ! Le nœud a glissé ! On relit le mot d'ondine et on recommence depuis le début !",
+  "duree": 4.95,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "f90697fa": {
+  "qui": "rubis",
+  "texte": "Relis bien le mot d’Ondine : il dit comment faire le nœud !",
+  "fichier": "f90697fa.mp3",
+  "sim": 1.0,
+  "entendu": "Relis bien le mot d'ondine, il dit comment faire le nœud.",
+  "duree": 3.06,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

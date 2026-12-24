@@ -6294,5 +6294,75 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "7bcb399f": {
+  "qui": "pistache",
+  "texte": "Je tiens la corde ! Touche le poteau pour faire un tour, et la corde pour tirer.",
+  "fichier": "7bcb399f.mp3",
+  "sim": 1.0,
+  "entendu": "Je tiens la corde, touche le poteau pour faire un tour et la corde pour tirer.",
+  "duree": 3.99,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "1b467c4c": {
+  "qui": "pistache",
+  "texte": "Oh là là, quel sac de nœuds ! Relis le mot d’Ondine, puis on recommence depuis le début !",
+  "fichier": "1b467c4c.mp3",
+  "sim": 0.86,
+  "entendu": "Oh là là, telle sac de noeuf, relis le mot d'ondine, puis on recommence depuis le début.",
+  "duree": 5.11,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "df0c349a": {
+  "qui": "pistache",
+  "texte": "Ondine a écrit comment faire le nœud. Lis bien, dans l’ordre !",
+  "fichier": "df0c349a.mp3",
+  "sim": 0.75,
+  "entendu": "Ondine a écrit comment faire le noeud.  Libien dans l'ordre.",
+  "duree": 3.3,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "9777bb68": {
+  "qui": "pistache",
+  "texte": "Oups, le nœud a glissé ! On relit le mot d’Ondine, et on recommence depuis le début.",
+  "fichier": "9777bb68.mp3",
+  "sim": 1.0,
+  "entendu": "Oups, le nœud a glissé ! On relit le mot d'ondine et on recommence depuis le début.",
+  "duree": 4.61,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "8107335e": {
+  "qui": "pistache",
+  "texte": "Relis bien le mot d’Ondine : il dit comment faire le nœud !",
+  "fichier": "8107335e.mp3",
+  "sim": 0.96,
+  "entendu": "Relis bien le mot d'ondine, il se dit comment faire le nœud.",
+  "duree": 2.79,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

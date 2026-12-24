@@ -16806,5 +16806,75 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "22eaf113": {
+  "qui": "plume",
+  "texte": "Je tiens la corde ! Touche le poteau pour faire un tour, et la corde pour tirer.",
+  "fichier": "22eaf113.mp3",
+  "sim": 1.0,
+  "entendu": "Je tiens la corde, touche le poteau pour faire un tour et la corde pour tirer.",
+  "duree": 4.12,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "14153020": {
+  "qui": "plume",
+  "texte": "Oh là là, quel sac de nœuds ! Relis le mot d’Ondine, puis on recommence depuis le début !",
+  "fichier": "14153020.mp3",
+  "sim": 0.94,
+  "entendu": "Oh là là ! Quel sac de nœud !  Relis le mot d'ondine, puis on recommence depuis le début.",
+  "duree": 5.48,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "0fff03b6": {
+  "qui": "plume",
+  "texte": "Ondine a écrit comment faire le nœud. Lis bien, dans l’ordre !",
+  "fichier": "0fff03b6.mp3",
+  "sim": 0.78,
+  "entendu": "Andine a écrit « Comment faire le nœud ? »  Libien dans l'ordre.",
+  "duree": 3.62,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "1deda00c": {
+  "qui": "plume",
+  "texte": "Oups, le nœud a glissé ! On relit le mot d’Ondine, et on recommence depuis le début.",
+  "fichier": "1deda00c.mp3",
+  "sim": 0.94,
+  "entendu": "Oub, le nœud a glissé. On relit le mot d'ondine et on recommence depuis le début.",
+  "duree": 4.67,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "58bd9f5a": {
+  "qui": "plume",
+  "texte": "Relis bien le mot d’Ondine : il dit comment faire le nœud !",
+  "fichier": "58bd9f5a.mp3",
+  "sim": 0.88,
+  "entendu": "Relis bien le mot d'ondine, il dit comment faire le noeud.",
+  "duree": 2.89,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

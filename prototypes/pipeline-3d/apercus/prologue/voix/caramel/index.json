@@ -6382,5 +6382,55 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "7d6512ef": {
+  "qui": "caramel",
+  "texte": "Je tiens la corde ! Touche le poteau pour faire un tour, et la corde pour tirer.",
+  "fichier": "7d6512ef.mp3",
+  "sim": 1.0,
+  "entendu": "Je tiens la corde, touche le poteau pour faire un tour et la corde pour tirer.",
+  "exag": 0.95,
+  "cfg": 0.3,
+  "duree": 5.49
+ },
+ "7cdfc6dc": {
+  "qui": "caramel",
+  "texte": "Oh là là, quel sac de nœuds ! Relis le mot d’Ondine, puis on recommence depuis le début !",
+  "fichier": "7cdfc6dc.mp3",
+  "sim": 1.0,
+  "entendu": "Oh là là ! Quel sac de nœud ! Relis le mot d'ondine, puis on recommence depuis le début !",
+  "exag": 0.95,
+  "cfg": 0.3,
+  "duree": 6.65
+ },
+ "7cd1548a": {
+  "qui": "caramel",
+  "texte": "Ondine a écrit comment faire le nœud. Lis bien, dans l’ordre !",
+  "fichier": "7cd1548a.mp3",
+  "sim": 0.96,
+  "entendu": "Pondine a écrit comment faire le nœud, les biens dans l'ordre.",
+  "exag": 0.95,
+  "cfg": 0.3,
+  "duree": 4.58
+ },
+ "6390c0f8": {
+  "qui": "caramel",
+  "texte": "Oups, le nœud a glissé ! On relit le mot d’Ondine, et on recommence depuis le début.",
+  "fichier": "6390c0f8.mp3",
+  "sim": 0.92,
+  "entendu": "Le noeud est glissé, on relie le mot d'ondine et on recommence depuis le début.",
+  "exag": 0.95,
+  "cfg": 0.3,
+  "duree": 5.22
+ },
+ "ce42be0e": {
+  "qui": "caramel",
+  "texte": "Relis bien le mot d’Ondine : il dit comment faire le nœud !",
+  "fichier": "ce42be0e.mp3",
+  "sim": 0.95,
+  "entendu": "Relis bien le mot « don » digne, il dit comment faire le « ne ».",
+  "exag": 0.95,
+  "cfg": 0.3,
+  "duree": 4.42
  }
 }
