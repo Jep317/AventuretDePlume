@@ -1112,6 +1112,20 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
   (4) `dist-fete-sommet`, `dist-pont`… peuvent être des raccourcis vers `apercus/prologue` : `PAGE=… npx vite build` vide alors
   tout le lien. Regarder `ls -l dist-*` avant, et supprimer le raccourci.
 
+- **Deuxième lot : ce que le téléphone a dit** (24/12, après 15 images par seconde au pont, 21 à la danse, 22 en forêt). Les bancs d'ici, sans
+  carte graphique, se trompaient de coupable. `outils/lien-prive.cjs … --mesure` pose un bouton « Mesurer »
+  (`outils/mesure-telephone.js`) : la même vue sans les personnages, sans le décor, avec moitié moins de triangles, sans rien
+  dessiner… et un tableau à photographier. Au pont : 66 ms par image, 41 sans les personnages, 62 sans le décor, 19 sans rien dessiner. **Commencer
+  par là avant d'optimiser.** Trois communs de plus, rien à appeler :
+  - `peaux.ts` : un personnage hors de l'image n'est pas dessiné (jugé sur la pose du moment), et chacun l'est à la finesse de l'écran :
+    `outils/alleger.ts` range dans chaque modèle jusqu'à quatre listes de triangles plus courtes sur les mêmes points, avec leur
+    écart au modèle entier ; on prend la plus courte dont l'écart reste sous 0,4 point de l'écran. `#niveaux=non` l'éteint. Les mascottes
+    livrées à côté des pages ont leurs listes en relançant `npx tsx outils/mascottes.ts` ;
+  - `semis.ts` : un semis immobile (InstancedMesh d'une page) ne dessine que les plants de la vue ;
+  - les poses : dans une foule, le corps n'est remis à jour en entier qu'une fois par image, et ce que les queues évitent est gardé tant que rien ne bouge.
+- **Triangles par image, avant → après** (écran du téléphone) : pont 1 340 000 → 450 000, forêt 1 040 000 → 720 000, danse 637 000 → environ 420 000. `fluidite-exacte.cjs`
+  compare avec `#niveaux=non` (le reste doit être exact) ; les niveaux se jugent à l'œil, agrandis.
+
 ### Une page d'essai privée, quand githack ne s'ouvre pas (24/12)
 
 Le lien githack est resté sur son titre blanc chez Jérémie, au téléphone et à l'ordinateur, sur la version du jour comme sur celle d'avant ; servies d'ici,
