@@ -47,6 +47,9 @@ export const LIEUX_SONORES: Record<string, SonDuLieu> = {
   'foret.plage-est': { fond: { mer: 0.55 }, semis: [MOUETTES] },
   'grottes.entree': { fond: { vent: 0.2, grotte: 0.5 }, semis: [{ ...GOUTTES, chaque: [7, 15], volume: 0.2 }] },
   'grottes.galerie': { fond: { grotte: 0.85 }, semis: [GOUTTES], dedans: true },
+  // Sous la poste (chapitre du mystère) : la terre étouffe tout ; chez Mamie, un petit feu et une pendule.
+  'village.sous-la-poste': { fond: { grotte: 0.35 }, semis: [{ ...GOUTTES, chaque: [9, 18], volume: 0.2 }], dedans: true },
+  'grottes.terrier': { fond: { feu: 0.35, pendule: 0.2 }, dedans: true },
   // Là-haut.
   'foret.murmures': { fond: { ruisseau: 0.42, vent: 0.12 }, semis: [MERLES] },
   'foret.murmures@soir': { fond: { ruisseau: 0.42, vent: 0.12, grillon: 0.35 }, semis: [CHOUETTE] },

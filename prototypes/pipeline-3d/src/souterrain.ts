@@ -7,6 +7,7 @@ import { DirectionalLight } from 'three'
 import { Camera } from './camera'
 import { ajouter, lire, placer } from './decor'
 import { GARDIENS } from '../../../src/adventure/histoire/gardiens'
+import { DEFIS_MYSTERE } from '../../../src/adventure/histoire/mystere'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { le_long } from './grottes-relief'
@@ -47,8 +48,7 @@ const M = (id: string): Objet => { const o = T.meubles.get(id); if (!o) throw ne
 const plume = T.persos.get('plume')!, mamie = T.persos.get('berenice')!
 const tunnel = monterTunnel(R, M, plume.racine), terrier = monterTerrier(R, M, D_TERRIER)
 R.monde.add(tunnel.groupe, terrier.groupe)
-// Texte accepté par Jérémie (chapitre 1, « Brouillon de Mamie ») : dans le jeu il viendra des fiches (défi brouillon-de-mamie).
-terrier.brouillon('Viens à Mirabou. On a besoin de toi.')
+terrier.brouillon(DEFIS_MYSTERE.find((d) => d.id === 'brouillon-de-mamie')!.versions.P1!.texte!)
 const cam = new Camera(R)
 
 type Lieu = 'tunnel' | 'terrier'

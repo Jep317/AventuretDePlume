@@ -260,9 +260,11 @@ describe('prêt pour l’écran : les fiches du prologue et du pont', () => {
     const e = suivre(start(h, newGame(h, 'owl', 1), ctx), PROLOGUE.slice(0, 3))
     const s = sceneOf(h, e, ctx)
     expect([s.lieu, s.personnages]).toEqual(['village.poste', ['barnabe']])
+    // Lot EM : ce qui sert à l'enquête et au guet (mystere.ts), pas encore là pendant la tournée.
+    const ENQUETE_RANGEE = [['panneau-des-suspects', 'absent', 4], ['loupe', 'rangee', 2], ['planche', 'cachee', 0], ['cachettes', 'rien', 0], ['lampe', 'allumee', 0], ['lettre-du-guet', 'absente', 0]]
     // Lot MM : le tableau d'enquête (absent jusqu'au matin d'après la tempête), le vieux meuble, la 2e lettre violette.
     // Lot TM : le grand plan de l'île (rangé jusqu'à la nuit de tempête) et la porte, d'où l'on part pendant les veilles.
-    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['tiroir-du-casier', 'ferme', 0], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 3], ['porte-de-la-poste', 'porte', 0], ['fenetre-de-la-poste', 'fenetre', 0], ['tableau-d-enquete', 'absent', 3], ['vieux-meuble', 'vieux-meuble', 0], ['lettre-par-terre', 'absente', 0]])
+    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['tiroir-du-casier', 'ferme', 0], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 3], ['porte-de-la-poste', 'porte', 0], ['fenetre-de-la-poste', 'fenetre', 0], ['tableau-d-enquete', 'absent', 3], ['vieux-meuble', 'vieux-meuble', 0], ['lettre-par-terre', 'absente', 0], ...ENQUETE_RANGEE])
     expect(s.moments).toEqual([{ id: 'trier.l1', ancre: 'casier-de-tri' }, { id: 'colis-de-milo', ancre: 'barnabe' }])
     expect(s.sorties).toEqual([{ vers: 'village.place' }])
   })
