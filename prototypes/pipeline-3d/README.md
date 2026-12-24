@@ -4705,3 +4705,13 @@ Jérémie, au radeau : « Animation super lente ». Un tronc prenait 19 à 22 s,
 - Encore accroupi, on ne marche pas (les genoux entrent dans le ventre) : un saut à ras de terre.
 - Banc : `scene/porter-tronc.json` (Pistache). Il n'est pas « propre », ni avant ni après : en prenant un objet posé par terre, les mains
   restent courtes et la tête touche le tronc un court instant. À reprendre à part, comme `porter-planche`.
+## Un sentier passe l'eau sur quelque chose (24/12)
+Jérémie : « pour aller à l'alpage il traverse le bloc de rocher et traverse le ruisseau comme ça ? », puis « il passe à travers le pont ».
+- **Le sol d'un lieu, c'est où l'on pose le pied**, pas le terrain : un pont, un gué doivent être dans la fonction `sol` du lieu
+  (`solDeLaHalte`, `solDesMurmures`, `solDeLAlpage`). Donner `hauteur` à `LieuPilote` fait marcher dans le lit du ruisseau, sous les planches.
+- **La passerelle de rondins est commune** (`src/rondins.ts`, deuxième usage) : `poserRondins` l'appuie sur ses deux rives (penchée s'il le
+  faut), `surRondins` donne le dessus des planches, `genePlanches` écarte les rochers semés. Halte : `PASSERELLES` (halte-relief.ts).
+- **Un chemin où l'on marche se voit** : les départs vers la forêt et vers l'observatoire sont dans `CHEMINS` (terre battue, arbres écartés).
+- **Une chose loin de l'attente a son chemin** : `par` d'une `Chose` (lieu-pilote.ts) ; on en revient de même. Sans lui, on va tout droit
+  (vers Chevrette, elle passait à travers le muret de l'enclos).
+- **Essai** : `src/chemins-eau.test.ts` refuse un chemin de la montée qui met les pieds dans l'eau. Lieu nouveau avec un ruisseau : une ligne dans `LIEUX`.

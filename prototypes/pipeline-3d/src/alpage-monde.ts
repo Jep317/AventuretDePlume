@@ -5,14 +5,14 @@
 // barrent le sentier du sommet et s'accrochent à la montagne ; la Grande Lanterne au-dessus, qui vacille faiblement.
 // Deux états du matin (`etat`) : « matin-protege » et « matin-abime » (scene/alpage.decor.json, champ « etats »).
 // Rien ici ne connaît l'histoire ni les boutons d'une page. Les bêtes de Gisèle ne sont pas là (question en attente).
-import { AdditiveBlending, CanvasTexture, Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
+import { AdditiveBlending, CanvasTexture, Color, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
 import { ajouter, lire, montrer, placer, type Pose } from './decor'
 import { nature as details } from './details'
 import { Eau, coulerTout } from './eau'
 import { hexton } from './matieres'
 import { separerArbres, varier } from './arbres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { ABREUVOIR, CHEMIN, MER_Y, ROCHERS, RUISSEAU_BAS, RUISSEAU_HAUT, SENTIER, TERRASSE, hauteur, pres, teinte } from './alpage-relief'
+import { ABREUVOIR, CHEMIN, GUE, MER_Y, ROCHERS, RUISSEAU_BAS, RUISSEAU_HAUT, SENTIER, TERRASSE, hauteur, pres, teinte } from './alpage-relief'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import FICHIER from '../scene/alpage.decor.json'
@@ -111,7 +111,14 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
     ...semer(30, -8.6, 1.1, -4.2, 2.6, (x, z) => (Math.abs(x + 4) > 2.4 || z > -1) && Math.hypot(x + 0.4, z - 0.4) > 1.2, 37).map(([x, z], i) => [x, z, 0.03 + (i % 4) * 0.012] as [number, number, number]),
   ], hauteur, hexton('pierre', 2.1)))
   // le gué : trois pierres plates dans le ruisseau du bas, là où passe le chemin vers les rochers (par l'est de l'enclos)
-  groupe.add(rochers([[1.7, 0.75, 0.24], [2.05, 0.95, 0.22], [2.4, 1.1, 0.24]], (x, z) => hauteur(x, z) + 0.05, hexton('pierre', 2.4)))
+  GUE.pierres.forEach(([x, z, r], i) => {
+    const p = new Mesh(new CylinderGeometry(r, r * 1.15, 0.36, 8), new MeshStandardMaterial({ color: hexton('pierre', 2.3 + 0.15 * (i % 2)), flatShading: true, roughness: 0.9 }))
+    p.position.set(x, GUE.y - 0.18, z)
+    p.rotation.y = i * 1.3
+    p.scale.z = 0.88
+    p.castShadow = p.receiveShadow = true
+    groupe.add(p)
+  })
   // la forêt : les Murmures en bas au sud-ouest (épaisse), des sapins épars sur les pentes ; au loin, des forêts simples
   const arbres = new Group()
   groupe.add(arbres)
