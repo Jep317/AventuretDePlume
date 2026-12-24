@@ -5420,6 +5420,8 @@ Trois jeux tenus par les enfants d'Augustin. Règles et panneaux : `src/lino-lit
 - **Un jeu dans plusieurs pages.** Il ne tient que par le registre des annexes (`siestes` : les jours trouvés). Le module apporte tout,
   son chat compris (son propre `import.meta.glob`) ; une page n'a que trois choses à faire : `installer` à l'arrivée, ouvrir
   `TOUCHER`, et le bouton du carnet. Une page nouvelle = une ligne dans `COINS`.
+- **Le but avant la lecture.** Le carnet s'ouvrait en entier avant la première question : long, et sans raison de lire (Jérémie,
+  24/12). Un écrit long ne s'ouvre qu'une fois le but dit, et un morceau à la fois : ici, une phrase = le prochain endroit à chercher.
 - **Un indice vaut pour tous les lieux.** « Près du petit train » était vrai aussi au moulin, où le train s'arrête : relire chaque
   phrase FAUSSE dans chaque lieu, pas seulement la bonne.
 - **Lire en regardant.** Quand la réponse est dans le décor, le panneau se range en bas (`.annexe.en-bas`) et l'image vise plus bas :

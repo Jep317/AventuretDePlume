@@ -1,5 +1,5 @@
 // Le robot des siestes du chat (jeu annexe 21, lot JA11), dans les trois pages construites, au doigt :
-//   premiere : (tournée) on dit « une autre fois », on touche le chat, le carnet, une mauvaise phrase, la bonne ; le banc est vide ;
+//   premiere : (tournée) on dit « une autre fois », on touche le chat, le carnet, une mauvaise phrase, la bonne ; le carnet donne l'indice suivant ; le banc est vide ;
 //              le carnet se relit par son bouton ;
 //   pain     : (tournée, registre préparé) la boulangerie ;
 //   poste, rue : (tournée, registre préparé) la poste (pendant que Barnabé attend la réponse), la rue de Mirabou ;
@@ -57,6 +57,7 @@ let rater
     await toucher('annexe:siestes')
     await choisir(jour, seTromper)
     await dit(`sieste trouvée : ${jour}`)
+    if (jour !== 'samedi') { await p.waitForSelector('.carnet-chat p.ligne-carnet'); await capture(`${jour}-indice-suivant`); await p.click('.annexe .vert') }
   }
   const choisir = async (jour, seTromper) => {
     await p.waitForSelector('.carnet-chat [data-mot]')
@@ -79,13 +80,15 @@ let rater
     const joues = (await etat()).joues.join()
     await p.click('[data-choix="annexe-non"]'); await dit('une autre fois')
     await toucher('annexe:siestes'); await p.waitForSelector('[data-choix="annexe-oui"]'); await p.waitForTimeout(400); await p.click('[data-choix="annexe-oui"]')
-    await p.waitForSelector('.carnet-chat'); await p.waitForTimeout(300); await capture('carnet')
-    await p.click('.carnet-chat [aria-label="Page d’après"]'); await capture('carnet-suite')
-    await p.click('.annexe-ouverte .annexe >> text=Fermer')
-    await choisir('dimanche', true); await dit('sieste trouvée : dimanche'); await dit('une sieste de plus')
+    // Le but, puis tout de suite la question : trois phrases, pas le carnet entier.
+    await choisir('dimanche', true); await dit('sieste trouvée : dimanche')
+    await p.waitForSelector('.carnet-chat p.ligne-carnet >> text=Lundi'); await p.waitForTimeout(300); await capture('carnet-indice')
+    for (let k = 0; k < 4; k++) await p.click('.carnet-chat [aria-label="Page d’après"]')
+    await p.waitForSelector('.carnet-chat >> text=plus loin'); await capture('carnet-plus-loin')
+    await p.click('.annexe .vert'); await dit('une sieste de plus')
     await p.waitForFunction(() => window.tournee.etat().pret); await p.waitForTimeout(700); await capture('banc-vide')
     verif(!(await etat()).ouverts.includes('annexe:siestes'), 'le chat est encore sur le banc')
-    await p.click('#carnet-chat'); await p.waitForSelector('.carnet-chat .vue'); await capture('relu'); await p.click('.annexe-ouverte .annexe >> text=Fermer')
+    await p.click('#carnet-chat'); await p.waitForSelector('.carnet-chat p.ligne-carnet'); await p.click('.carnet-chat [aria-label="Page d’avant"]'); await p.waitForSelector('.carnet-chat .vue'); await capture('relu'); await p.click('.annexe .vert')
     verif((await etat()).joues.join() === joues, 'le jeu a fait avancer l’histoire')
     verif((await traces()).join() === 'dimanche', 'registre : ' + (await traces()))
   } else if (partie === 'pain') {
@@ -104,7 +107,7 @@ let rater
   else if (partie === 'halte') {
     await p.waitForFunction(() => { if (window.rive?.etat().pret) return true; document.querySelector('#lecture-pres:not([hidden]) #j-ai-lu')?.click(); return false }, null, { polling: 300 }); await p.waitForTimeout(1200)
     await trouver('samedi'); await p.waitForSelector('.carnet-chat >> text=Aujourd’hui'); await capture('derniere-ligne')
-    await p.click('.annexe-ouverte .annexe >> text=Fermer'); await p.waitForSelector('.annexe.gagne'); await capture('timbre'); await p.click('.annexe .vert')
+    await p.click('.annexe .vert'); await p.waitForSelector('.annexe.gagne'); await capture('timbre'); await p.click('.annexe .vert')
     verif((await traces()).length === 7, 'registre'); await p.waitForTimeout(300)
     verif(!(await p.isVisible('#carnet-chat')), 'le bouton du carnet reste')
   } else {

@@ -349,4 +349,5 @@ body:has(.chanson-paroles) #bulle, body:has(.chanson-paroles) #outils, body:has(
 .annexe.carnet-chat .cartes { flex-direction: column; flex-wrap: nowrap; gap: clamp(5px, 1.6vh, 12px); }
 .annexe.carnet-chat .cartes .ligne-carnet { font-size: clamp(28px, 6.8vh, 30px); line-height: 1.2; min-height: 0; padding-block: 4px; border-width: 0 0 2px; border-radius: 0; border-color: #B9CBE0; background: #FFFDF5; }
 .annexe.carnet-chat .cartes .vue { color: #2F7D37; }
+.annexe.carnet-chat .cartes p.ligne-carnet { margin: 0; padding: 14px 20px; text-align: center; color: #3A2A1A; border-style: solid; }
 .annexe.en-bas { margin-bottom: 0; }
