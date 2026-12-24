@@ -6338,5 +6338,34 @@
    "force": 3,
    "nuance": "émerveillée"
   }
+ },
+ "674ad4df": {
+  "qui": "pistache",
+  "texte": "C’est trop haut pour moi ! Il faut quelqu’un qui attrape tout, même en haut.",
+  "fichier": "674ad4df.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop haut pour moi.  Il faut quelqu'un qui attrape tout, même en haut.",
+  "duree": 3.15,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, cherche une idée"
+  }
+ },
+ "624a2340": {
+  "qui": "pistache",
+  "texte": "Un volet claque ! Touche-le, je vais essayer de l’attraper.",
+  "fichier": "624a2340.mp3",
+  "sim": 1.0,
+  "entendu": "Un volet claque.  Touche-le, je vais essayer de l'attraper.",
+  "duree": 3.59,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
  }
 }

@@ -6264,5 +6264,34 @@
    "force": 3,
    "nuance": "émerveillée"
   }
+ },
+ "e5b642ad": {
+  "qui": "paillette",
+  "texte": "Un volet claque ! Touche-le, je vais essayer de l’attraper.",
+  "fichier": "e5b642ad.mp3",
+  "sim": 1.0,
+  "entendu": "Un volet claque.  Touche-le, je vais essayer de l'attraper.",
+  "duree": 4.09,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "5c4eeca8": {
+  "qui": "paillette",
+  "texte": "C’est trop haut pour moi ! Il faut quelqu’un qui attrape tout, même en haut.",
+  "fichier": "5c4eeca8.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop haut pour moi.  Il faut quelqu'un qui attrape tout, même en haut.",
+  "duree": 4.34,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, cherche une idée"
+  }
  }
 }

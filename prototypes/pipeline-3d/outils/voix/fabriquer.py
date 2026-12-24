@@ -86,7 +86,7 @@ libc = ctypes.CDLL('libc.so.6')
 for i, l in enumerate(lignes):
     qui, texte = l['qui'], l['texte']; k = cle(qui, texte)
     if N > 1:
-        if RELAIS == 0: sys.exit(3)
+        if RELAIS == 0: sys.stdout.flush(); os._exit(3)   # sys.exit se bloque dans un ouvrier (fils de calcul hérités du fork)
         if not prendre(k): continue
         RELAIS -= 1
     gc.collect(); libc.malloc_trim(0)   # rend la mémoire de la réplique d'avant : sinon un ouvrier grossit jusqu'à être arrêté
@@ -132,3 +132,4 @@ for i, l in enumerate(lignes):
     json.dump(man, open(man_p, 'w'), ensure_ascii=False, indent=1)
     print(f'{i+1}/{len(lignes)} {qui} sim={sim:.2f} {time.time()-t0:.0f}s | {texte} || {lu.strip()}', flush=True)
 print('FINI', flush=True)
+if N > 1: os._exit(0)
