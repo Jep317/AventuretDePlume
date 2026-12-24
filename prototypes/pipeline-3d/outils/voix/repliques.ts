@@ -7,6 +7,7 @@ import * as PONT from '../../../../src/adventure/histoire/pont'
 import * as CHANTIER from '../../../../src/adventure/histoire/chantier'
 import * as RIVE from '../../../../src/adventure/histoire/rive-est'
 import * as TEMPETE from '../../../../src/adventure/histoire/tempete'
+import * as FETE from '../../../../src/adventure/histoire/fete'
 import * as SOCLE_ANNEXES from '../../src/annexes.textes'
 import * as FIN_JOURNEE from '../../src/fin-journee.textes'
 import * as MOT_DOUX from '../../src/mot-doux.textes'
@@ -57,7 +58,7 @@ import { reglageVoix, type Emotion } from '../../../../src/adventure/noyau/emoti
   }
   fouiller(AVENTURE)
   // Les répliques dites hors des moments (arrivées dans un lieu, indices) : tout ce que les fiches exportent.
-  for (const m of [PROLOGUE, PONT, CHANTIER, RIVE, TEMPETE]) fouiller(Object.values(m))
+  for (const m of [PROLOGUE, PONT, CHANTIER, RIVE, TEMPETE, FETE]) fouiller(Object.values(m))
   // Les jeux annexes (hors du moteur) : le socle, puis un fichier de textes par jeu.
   for (const m of [SOCLE_ANNEXES, FIN_JOURNEE, MOT_DOUX, ETOILES, PANNEAUX, PELOTES, THEATRE, ATTENTE, GOUTER, ARDOISE, TROUVES, CARTE, FACADES, SOUHAITS, LINO_LIT, BLAGUES, MARELLE, POTEAU, POMME, DROLE, PASSAGES, COURRIER, COLIS, JARDIN, REVES, BATEAU, BATEAU_PAPIER, CHEMINS_DITS, MONTEE_BALANCOIRE, MATIN, PREPARATIFS, SOMMET, MACHINE, CHANSON]) fouiller(Object.values(m))
   const lignes = [...vu.values()].map((l) => ({ ...l, reglage: reglageVoix(car.get(l.qui), l.emotion), timbre: car.get(l.qui)?.voix.timbre }))

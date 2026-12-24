@@ -88,7 +88,7 @@ const fs = require('fs')
   await p.evaluate(() => document.querySelector('#j-ai-lu').click())
   await attendre(() => window.feteSommet.etat().don > 0.05, 'le passage'); await image('passage'); await attendre(() => window.feteSommet.etat().don === 1, 'la lampe et la clochette dans les ailes'); await passer(0.15); await image('clochette')
   await attendre(() => window.feteSommet.etat().vue === 'tous', 'tout le monde applaudit'); await passer(0.7); await image('tous')
-  verifier((await etat()).sacoche.includes('clochette-des-gardiens'), 'la clochette est dans la sacoche')
+  await attendre(() => window.feteSommet.etat().sacoche.includes('clochette-des-gardiens'), 'la clochette est dans la sacoche')
   }
   // ─── Tableaux 7 à 9 ───
   const jusque = (a, quoi) => attendre((a) => window.feteSommet.etat().attente === a, quoi, a)
