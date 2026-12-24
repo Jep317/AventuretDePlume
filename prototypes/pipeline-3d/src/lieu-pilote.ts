@@ -72,7 +72,7 @@ function boites(): { boite: HTMLElement; texte: HTMLElement; avec: HTMLButtonEle
   const st = document.createElement('style')
   // (petit écran : à droite des ronds du coin, comme les choix écrits de src/boutons.ts)
   st.textContent = '@media (max-height: 480px) and (max-width: 760px) { .enchaine body.en-boutique #lecture-pres { left: 236px !important; transform: none !important; } .enchaine body #choix-ecrit { left: 236px; right: 60px; } } #lecture-pres .boutons { display: flex; gap: 10px; justify-content: flex-end; } #lecture-pres .boutons button { font-size: 18px; padding: 8px 14px; } #lecture-pres .vert { background: #5c9a4a; border-color: #4b8239; color: #fff; } ' +
-    '#voila-pilote { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 7; font-size: 20px; padding: 10px 18px; border-radius: 12px; background: #5c9a4a; color: #fff; border: 0; box-shadow: 0 2px 8px rgba(40,25,10,.3); } #voila-pilote[hidden] { display: none; }'
+    '#voila-pilote { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 7; font-size: 20px; padding: 10px 18px; border-radius: 12px; background: #5c9a4a; color: #fff; border: 0; box-shadow: 0 2px 8px rgba(40,25,10,.3); } #voila-pilote[hidden] { display: none; } .enchaine #voila-pilote { right: calc(72px + env(safe-area-inset-right)); }'
   document.head.append(st)
   return { boite: d, texte: d.querySelector('#ecrit')!, avec: d.querySelector('#lire-ensemble')!, lu: d.querySelector('#j-ai-lu')! }
 }

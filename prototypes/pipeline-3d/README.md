@@ -5159,3 +5159,14 @@ Le décor du chapitre « L'horloge détraquée » : Plume se promène rue de Mir
   le petit cadran du mécanisme est à l'endroit. (2) `rendu` garde l'œil à 12 m au plus de ce qu'il vise (`R.orbit.maxDistance`) : un
   plan large plus lointain est rapproché sans rien dire, et des chemins sortent de l'image ; le mettre à 22 dehors, comme le village.
 
+## Le chapitre de l'horloge, jouable (lot JH1)
+
+`PAGES=horloge,horloge-gare npx vite build` puis `node outils/jouer-horloge.cjs [--erreur] [--doigt --taille 915x412] [--moment apres-midi]`.
+
+- **`horloge.html` tient le moteur**, `horloge-gare.html` montre la rue, la gare et la tour (un seul monde). Ce que la page du moteur a de commun avec la nuit et la montée est dans `src/page-moteur.ts` (écran noir, bulle, voix, récit, boutons, relances) : la prochaine page de chapitre part de là. `nuit.ts` et `montagne.ts` gardent leur copie tant qu'on n'y touche pas.
+- **Ajouter un tableau** : un fichier qui rend un `Tableaux` (`src/horloge-monde.ts`) : ce qui se touche porte le nom de l'ANCRE du moment ; `temps` se trouve par le début du texte, `lire` par le défi, `gestes` par l'ancre. Un geste rend une issue, une valeur (« 09:00 ») ou l'élément d'un ordre : `horloge.ts` demande au moteur. Aucune page ne juge.
+- **Relances** : jamais écrites dans une page, `butDeLHorloge` les donne. Une relance pendant un geste redit la dernière consigne.
+- **Enchaîner** : quand le tableau suivant est au même endroit (la montre choisie, puis le cadran d'à côté), `ENCHAINER` le lance sans revenir au plan large. Sinon l'enfant retombe sur la place sans savoir quoi toucher.
+- **Comparer deux objets** (deuxième usage de `comparer.ts`) : `entiere: true` met la chose entière sous la loupe, pas son premier écrit ; `poser(x, cote)` donne une place fixe à chacune, quel que soit l'ordre où l'enfant les prend ; on peut en reprendre une seule (`reprendre`) et garder l'autre sous les yeux pour la suite.
+- **Tenir un objet dans un lieu piloté** : `OptionsLieu.apres`, appelé après les corps ; avant eux, `vivre` remettrait les bras.
+- **Coût** : les cadrages. Une vue se règle sur les photos du robot, ordinateur et téléphone côte à côte.

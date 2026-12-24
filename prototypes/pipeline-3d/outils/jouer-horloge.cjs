@@ -21,7 +21,7 @@ const fs = require('fs')
   let n = 0
   const fin = async (code, dit) => { console.log(dit); await b.close(); serveur.close(); process.exit(code) }
   try {
-    await p.goto(`http://localhost:${serveur.address().port}/horloge.html#muet&vite&sans-relance&moment=${opt('--moment', 'matin')}`)
+    await p.goto(`http://localhost:${serveur.address().port}/horloge.html#muet&vite&sans-relance&moment=${opt('--moment', 'matin')}`moment=${opt('--moment', 'matin')}${args.includes('--heros') ? '&heros=' + opt('--heros') : ''}`)
     await p.waitForFunction(() => window.horloge, null, { timeout: 60000 })
     const etat = () => p.evaluate(() => window.horloge.etat())
     const cadre = async () => { const e = await etat(); return p.frames().find((f) => e.page && f.url().includes(`/${e.page}`)) }

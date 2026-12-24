@@ -125,7 +125,7 @@ export class PageMoteur {
   /** Ce que raconte un pas « temps » : écrit en petit, sans voix, pendant que le lieu le met en scène. */
   async raconter(montre: string, jouer?: () => Promise<void>): Promise<void> {
     this.noter(`(${montre})`)
-    const phrase = montre.charAt(0).toUpperCase() + montre.slice(1).replace(/\s*;\s*/g, '. ').replace(/[.!…]?$/, (m) => m || '.')
+    const phrase = montre.charAt(0).toUpperCase() + montre.slice(1).replace(/\s*;\s*(.)/g, (_, c: string) => `. ${c.toUpperCase()}`).replace(/[.!…]?$/, (m) => m || '.')
     if (!$('#carte').hidden) { $('#recit-noir').textContent = phrase; return this.attendre(2.4) }
     $('#recit').textContent = phrase
     $('#recit').hidden = false
