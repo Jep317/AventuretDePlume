@@ -159,6 +159,9 @@ bassin est multiplié par `k`, la longueur des jambes), refabriquer, puis
 pièces portées, et doit sortir « propre ». Les réglages qui dépendent du corps (un bras court ne se
 lève pas comme un bras long) vont dans `p.aisance`, pas dans le mouvement.
 
+Un geste qui n'a besoin d'aucun réglage par personnage peut aussi s'apprendre dans la page, sans rien refabriquer :
+`Personnage.apprendre` (voir « Les gestes de la fête »).
+
 Dans le jeu, `personnage.mouvoir(t, couches)` pose le repos puis ajoute des couches
 (`{nom, t}` pour un geste, `{nom, u}` pour une pose dosée). Les mains qui TOUCHENT quelque chose ne
 sont jamais dans un mouvement : elles sont posées ensuite par cinématique inverse
@@ -4459,6 +4462,31 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   (`souhaits-place.ts`, `jambe`) : la cheville se calcule depuis la hanche (cuisse à plat devant, mollet qui pend en avant), jamais
   depuis le pied au repos, sinon les petits corps ronds ont l'air debout ; les mains se posent après `vivre` (`tenir`).
 
+### La gazette de Margot et l'album du Capitaine (lot JA9, 24/12) : jeux annexes 5 et 17
+
+- **Ce que c'est.** Sur la place, Margot attend un reporter, posée sur la fontaine : l'enfant regarde une image du village et
+  choisit un titre parmi trois (le vrai, celui de Margot, qui exagère, un faux tout proche). Tous s'impriment ; le lendemain
+  on félicite Plume, ou le village arrive une casserole sur la tête et l'on imprime un rectificatif. Le journal reste au
+  panneau, et se relit. Au bout du quai, les vieilles photos du Capitaine ont perdu leur légende : trois à lire, une à coller.
+- **Où.** `src/reporter.ts` + `reporter.textes.ts` + `reporter-place.ts` (casseroles, une du panneau) ;
+  `src/photos-capitaine.ts` + `photos-capitaine.textes.ts`, dans l'album de l'histoire (`album-du-capitaine.ts`,
+  `montrerPhoto`). Les noms des gardiens viennent de `gardiens.ts` seulement.
+- **Un jeu qui attend l'histoire.** `apres` dans le catalogue (`annexes.ts`) : une clé d'`annexes.voir`. Tant qu'elle n'est pas
+  vue, le jeu ne se propose pas, l'album de timbres dit « bientôt », et ici l'objet n'est pas posé. L'album du Capitaine attend
+  `PAGE_DES_GARDIENS_LUE` : le lot JE2 l'écrit en montrant la page des gardiens. `#annexe=album-capitaine` l'ouvre à l'essai.
+  Pour le mystère : `clochetteLue()` (photos-capitaine.ts) dit si la légende de la clochette a été lue.
+- **Une image et des textes à lire.** `choisirCarte({ image, ecartees, note })` : l'image à gauche, les textes à droite, 28
+  points au téléphone couché ; debout, l'image passe au-dessus. Le panneau ne juge rien : c'est le jeu.
+- **Refaire les images.** `PAGE=photos-capitaine npx vite build && node outils/photos-capitaine.cjs [id…]` (un petit studio :
+  vrais modèles, et deux silhouettes simples pour les gardiens disparus, passées en brun) ;
+  `PAGE=tournee npx vite build && node outils/photos-gazette.cjs [id…]` (prises dans la vraie page, sans la mascotte).
+- **Vérifier.** `node outils/jouer-gazette.cjs vrai|margot|faux|album|suite [--pixel7]` ; `src/annexes-ja9.test.ts`.
+- **Leçons.** (1) Laisser choisir la bêtise, et la jouer : un mauvais titre n'est pas refusé, il a une suite drôle, puis on le
+  corrige en relisant. (2) Un titre faux doit différer du vrai par un mot de la fin, sinon il s'écarte sans lire. (3) Un acteur
+  de passage qui s'installe (Margot) regarde trop : Plume ne la fixe que lorsqu'elle parle (`perchee`).
+- **Bilan.** Devenu commun : l'image à côté des cartes, `apres`, `accrocher` et `dessusDeTete` (poser une chose sur une tête).
+  Propre à la scène : les casseroles, le studio des photos. Le plus coûteux : les dix images.
+
 ## L'île vue du dessus, à survoler (22/12) : contrôler que les décors se raccordent
 
 Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa vraie place et à sa vraie taille sur l'île de `ile-plan.ts`.
@@ -4860,15 +4888,6 @@ Accord de Jérémie : « Ondine conduit » ou « Perle conduit » change quelque
 - *Essayer* : `bateau.html#abord` commence à la marée haute ; `nuit.html#matin&conduit=perle`. Robots : `jouer-bateau.cjs
   --conduit`, `jouer-nuit.cjs --conduit`, `jouer-suite.cjs`.
 
-## Porter, d'un bon pas (23/12)
-Jérémie, au radeau : « Animation super lente ». Un tronc prenait 19 à 22 s, quatre fois de suite : des sauts de 13 cm et d'une seconde.
-- **À la source, pas dans la page** : `src/porter.ts` règle son allure (`CHARGE`, `SAUT`, `MARCHE`, `RYTHME`, `DEMI_TOUR`). Un tronc : 7 à 8 s ;
-  une planche du pont d'essai : 5 s. Le « 1,6 fois plus vite » de la page du pont est retiré.
-- Chargés aussi, seuls les petits oiseaux sautillent ; les autres marchent (`marcher`), et l'objet suit leur bassin (sinon le menton entre dedans).
-- Le chemin est une courbe lue sans mémoire (`Trajet`) : on se tourne peu à peu, sans à-coup aux points de passage.
-- Encore accroupi, on ne marche pas (les genoux entrent dans le ventre) : un saut à ras de terre.
-- Banc : `scene/porter-tronc.json` (Pistache). Il n'est pas « propre », ni avant ni après : en prenant un objet posé par terre, les mains
-  restent courtes et la tête touche le tronc un court instant. À reprendre à part, comme `porter-planche`.
 ## L'eau qui se comprend (24/12)
 Jérémie, à l'abreuvoir de l'alpage : « On dirait que la prise d'eau est en hauteur. Et c'est quoi ? » La rigole restait à niveau, donc
 commençait au-dessus du ruisseau, et le bac était un tronc plein avec une bande d'eau dessus, vu par le petit bout.
@@ -4928,15 +4947,6 @@ Jérémie : « pour aller à l'alpage il traverse le bloc de rocher et traverse 
 - **Une chose loin de l'attente a son chemin** : `par` d'une `Chose` (lieu-pilote.ts) ; on en revient de même. Sans lui, on va tout droit
   (vers Chevrette, elle passait à travers le muret de l'enclos).
 - **Essai** : `src/chemins-eau.test.ts` refuse un chemin de la montée qui met les pieds dans l'eau. Lieu nouveau avec un ruisseau : une ligne dans `LIEUX`.
-## L'eau qui se comprend (24/12)
-Jérémie, à l'abreuvoir de l'alpage : « On dirait que la prise d'eau est en hauteur. Et c'est quoi ? » La rigole restait à niveau, donc
-commençait au-dessus du ruisseau, et le bac était un tronc plein avec une bande d'eau dessus, vu par le petit bout.
-- **On suit l'eau** : le ruisseau continue à côté ; une planche entre deux pierres le retient ; la rigole y puise à la hauteur de l'eau et
-  DESCEND ; le trop-plein retourne au ruisseau. Une prise d'eau ne se fait jamais plus haute que l'eau qu'elle prend.
-- **Un contenant se montre par son long côté, vraiment creux** (quatre parois et un fond), l'eau presque à ras bord ; quelqu'un qui s'en
-  sert (la brebis) dit à quoi il sert mieux qu'un mot.
-- Les hauteurs de la prise sont dans `RETENUE` (`src/alpage-relief.ts`) et `PRISE` (`alpage_abreuvoir.py`) : à changer ensemble, avec la
-  pente du pré à cet endroit. *Piège* : deux tracés qui se suivent creusaient deux fois leur lit au raccord ; on prend le plus proche.
 ## Ce que la sacoche garde longtemps : dire d'où ça vient et à quoi ça sert (24/12, la pomme de Lucie)
 
 Jérémie, à l'alpage, devant une pomme sur un papier crème : « Je ne comprends pas d'où vient cette lettre et pourquoi ça montre
@@ -5081,7 +5091,7 @@ Fiches : `src/adventure/histoire/mystere.ts` (rien n'est à récrire dans une pa
 - **Trois chapitres ouverts à la fois** : l'horloge peut se faire avant, pendant ou après l'enquête. Une page cherche d'abord un but du mystère, puis `butDeLHorloge` ; « Aller voir l'horloge » (`enquete.laissee`) fait taire les buts du mystère hors de la poste. Dès que Mamie dit son secret à la fête, l'enquête s'arrête : ni portrait, ni secret à garder, ni but.
 - **Le chapitre d'avant s'arrête tout seul** : au réveil, `trois-pistes` se lance ; `montagne.ts` rend la main quand il l'attend.
 - **Leçons.** Un moment sans effet avant son dernier geste se découpe : le guet en fait cinq, et fermer la page au milieu ne perd rien. Un chapitre qui s'ajoute commence par ENREGISTRER des parties avec les fiches d'avant (`parties-types/mystere/avant-…`) : elles servent aussi de départ aux tests, bien plus vite qu'une partie rejouée. Un état d'élément dans un lieu du prologue ne cite que des faits et des savoirs, jamais un moment.
-- **À faire** : l'écriture de Bérénice est en imprimerie (`ECRITURE_DE_BERENICE`), alors que les lettres violettes 1 et 2 se montrent encore en attaché : à accorder avant JE1, sinon « Gisèle attache ses lettres » n'écarte personne.
+- **À faire** : l'écriture de Bérénice (trois lettres violettes, brouillon) est en grosse imprimerie, choix de Jérémie : `ECRITURE_DE_BERENICE` et `ENCRE_DE_BERENICE` (`gardiens.ts`).
 
 ## Sous la poste, jouable (24/12, lot JE4 du mystère : tableaux 8 et 9)
 `descente.html` (`src/descente.ts`) conduit deux scènes chargées dans des cadres : `descente-souterrain.html` (tunnel, terrier,
@@ -5122,11 +5132,12 @@ L'album du Capitaine, la tarte et le carnet de Rosalie, et six gestes. Rien n'es
 ## La foule (24/12, essai de charge de la fête, lot FT)
 
 La fête réunit une vingtaine d'habitants dans un décor ouvert ; aucun tableau n'en montrait plus de onze à la fois. Banc :
-`FOULE_BRUTE=1 PAGES=foule npx vite build` puis `node outils/foule.cjs regle|tout-leger|legers|brute [20,29] [--image dossier]`
+`FOULE_BRUTE=1 PAGES=foule npx vite build` puis `node outils/foule.cjs regle|tout-leger|figee|fete|legers|brute [20,29] [--image dossier]`
 (873 × 393, finesse 1 ; décor de l'observatoire). Chiffres : `POIDS.md`, « La foule ».
 
 - **La règle commune (`src/foule.ts`, `Foule`)** :
   - quatre modèles entiers au plus à la fois (`PREMIERS`) : ceux qu'on voit de près ou qui parlent, avec leur ombre portée ;
+    aucun dans une vue large (voir la mesure au téléphone, plus bas) ;
   - tous les autres en **modèle léger** : 8 000 triangles au lieu de 31 000 à 54 000 (13 400 pour Pépin, ses piquants ne se simplifient pas
     plus), image 1024 × 512. Même fiche, même squelette, mêmes mouvements, même visage. La page le demande en lisant le même fichier
     avec `?leger` au lieu de `?inline` dans son `import.meta.glob` ; il est fabriqué à la construction (`outils/alleger.ts`,
@@ -5135,14 +5146,30 @@ La fête réunit une vingtaine d'habitants dans un décor ouvert ; aucun tableau
   - un geste partagé (`ensemble('joie')`) part avec un petit retard propre à chacun : jamais tous d'un bloc.
 - **Ce que la mesure écarte** : figer les personnages lointains, ou les animer une image sur trois. Les poses de vingt-neuf
   personnages coûtent 1,3 ms par image sur le banc ; tout le coût est dans le dessin. L'arrivée par groupes n'est donc pas une obligation
-  technique : elle reste un choix de mise en scène, et le premier recours si le téléphone peine.
+  technique : elle reste un choix de mise en scène.
 - **Limite du modèle léger** : passé un tiers de la hauteur de l'image, la bouche se déforme (Barnabé montre les dents, Pépin
   aussi). Un gros plan demande le modèle entier. Dans une vue large où personne n'est de près, tout le monde peut être léger.
 - **Le décor compte autant que la foule** : celui de l'observatoire prend à lui seul la moitié du dessin (576 000 triangles vus,
   289 000 de plus pour les ombres). Un décor qui reçoit la foule vise la moitié : ce qui est loin ne porte pas d'ombre, moins d'arbres au loin.
-- *Propre à l'essai* : `foule.html` et `src/foule-essai.ts` (les places, les quatre mesures au téléphone).
-- **Pas prouvé** : la cadence sur un vrai téléphone. Le banc n'a pas de carte graphique ; il dit seulement que vingt-neuf habitants
-  selon la règle coûtent un peu moins que le tableau du pont d'aujourd'hui. L'essai au téléphone donne les images par seconde.
+- *Propre à l'essai* : `foule.html` et `src/foule-essai.ts` (les places, les mesures au téléphone).
+- **Mesuré sur le vrai téléphone (24/12, 9 h 12, Redmi Note 11, finesse 1)** : le décor seul 30 images par seconde ; dix habitants
+  18, vingt 17, vingt-neuf 15 (règle ci-dessus). Trop lent, mais **réduire la foule n'y change presque rien** : de dix à vingt, on perd
+  une image. Ce qui coûte, ce sont les quatre modèles entiers et le décor avec ses ombres refaites à chaque image. Le téléphone suit à
+  peu près le nombre total de triangles dessinés, ombres comprises. Les poses y coûtent environ 0,6 ms par habitant (le banc en
+  voyait dix fois moins) : pas le frein ici, mais à compter.
+- **D'où, pour une vue large** : tout le monde léger (`premier: false`), et `foule.figerOmbres(R.renderer)` : les ombres du décor sont
+  dessinées une seule fois, chaque personnage n'a que sa tache. Si un meuble ou le soleil bouge : `renderer.shadowMap.needsUpdate = true`.
+  Avec un décor à moitié moins semé, vingt habitants passent de 1 331 000 à 551 000 triangles (banc : 305 → 188 ms).
+- **Seconde mesure au téléphone (24/12, 9 h 34), vingt habitants** : 17 images par seconde avec quatre entiers, 22 tous légers, 22 avec
+  les ombres figées (mais 20 au pire au lieu de 17), 23 avec un décor à moitié semé ; toujours 23 avec deux entiers, et avec vingt-neuf
+  habitants. **La règle retenue pour une vue large** : ombres figées, deux entiers au plus, et jusqu'à vingt-neuf habitants.
+- **Ce qui retient la suite n'est plus la carte graphique mais le processeur** : 27 ms de calcul par image, dont environ 16 pour envoyer
+  le décor (appels de dessin, objets de la scène) et 11 pour les vingt poses. Alléger encore les triangles n'apporte plus rien. Pistes, par ordre :
+  moins d'objets et de matières différentes dans le décor ; les poses, où plus d'un tiers du temps part à recalculer les mêmes matrices
+  plusieurs fois par image (`updateMatrixWorld` dans `personnage.ts`, `vivre`), un gain pour toute l'aventure ; en dernier,
+  n'animer la foule qu'une image sur deux (à cette cadence, cela se verrait).
+- **Pas encore prouvé** : la cadence dans le vrai décor du sommet, à mesurer au téléphone quand la fête sera jouable. Au banc, il
+  s'envoie en 1,7 ms contre 2,4 pour celui de cet essai.
 
 ## Les objets de la fête (lot FD3, 24/12)
 
@@ -5164,6 +5191,53 @@ Vingt-trois objets `fete_*` (`atelier/objets/_fete.py`), et ce qui les fait bril
 - *Lampes* : `new Flamme(objet, 0)` luit sans lampe. Une seule vraie lampe par lieu : elles coûtent cher au téléphone.
 - *Ce qui a coûté le plus* : régler ensemble le siège, le plâtre, le repose-pied et le castor de devant (sa gourde touchait le pied).
 - *Pas fait* : la charrette et la chaise n'avancent pas encore avec leurs porteurs (lots de jeu JF) ; pas essayé sur un vrai téléphone.
+
+- **S'en servir** : `new Comparer(cam, emplacementsDe(meuble))` (étiquettes vierges `comparer.gauche` et `comparer.droite`, sur le même
+  mur) ; `poser(aComparer(objet, 'texte'))` deux fois ; `demander({ boutons, juger, aides, relances })` ; `ranger()`. La page appelle
+  `image(dt)` AVANT `cam.image(dt)`, et `toucher(rayon)` à chaque toucher. Elle cesse de placer elle-même ce qui est posé.
+- **Le même facteur pour les deux**, côte à côte comme à la loupe : sinon « grosses lettres » et « petites lettres » se ressemblent.
+  Une chose épaisse se mesure à son devant, plus près de l'œil (un réveil débordait de sa place).
+- **La loupe grossit la chose, pas la caméra** : la caméra ne bouge plus une fois en face. Elle est réglée sur la plus petite des
+  deux écritures (28 points au moins), et la plus grande peut dépasser l'image.
+- **Qui écrit comment** : `Style` (src/lire.ts) reçoit `encre` et `haut` (la taille des lettres, en mètres). Sans `haut`, un mot court
+  remplit sa feuille : le poème de Pépin sortait aussi gros que la lettre violette. Une écriture « toute petite » fait environ la
+  moitié d'une grosse (7,5 mm contre 16 au plus) ; plus petite, la loupe coupe la grosse au téléphone.
+- **Les aides** viennent une par une après une réponse qui ne va pas, et disent quoi regarder ; la dernière se répète. `juger` est
+  à la page (le moteur) : le geste ne connaît pas la bonne réponse, donc ne peut pas la montrer.
+- *Pièges* : la caméra commune reste toujours un peu au-dessus de l'horizontale (`maxPolarAngle`), ce qui penche une image prise à
+  30 cm : le geste la libère, puis la rend. Un mur que la fenêtre rase laisse les papiers gris : une lampe à la place de l'œil, la
+  même pour les deux.
+- *Pas fait* : la voix (la page dit les phrases) ; les personnages ne s'effacent pas s'ils sont entre l'œil et le mur (`ChoixDePres` le
+  fait : à mettre en commun si un tableau en a besoin).
+
+## Les gestes de la fête (lot FP, 24/12)
+
+Six gestes que tout le monde sait faire, sur le modèle entier comme sur le léger, dans `src/gestes-fete.ts`. Banc : `fete-gestes.html`
+(`PAGES=fete-gestes npx vite build`, puis `node outils/vues-gestes-fete.cjs <dossier>`), vingt habitants selon la règle de la foule : dans la
+vue large du banc tout le monde est en modèle léger (la règle en permet deux entiers), les quatre entiers ne servent que de près.
+
+- **S'en servir** : `apprendreFete(b)` une fois au montage, puis :
+  - `danser`, `chanter`, `parler-a-tous` (Mamie au sommet), `flute-scene` (Pépin sur l'estrade) sont des boucles : `vie.tenir(nom, 1)`,
+    puis 0 ; toute la foule : `foule.tenir(nom, 1, { sauf })`. Elles suivent l'heure de la page, donc la même mesure pour tous
+    (`TEMPS` : un temps, 0,5 s) ; `vie.mesure.allure` les cale sur une musique, `vie.mesure.decalage = 0.5` met un voisin à l'inverse de l'autre ;
+  - `applaudir` est un geste : `foule.ensemble('applaudir')`, à relancer toutes les trois secondes ;
+  - `verre` est une pose : 0,5 le verre devant soi, 1 le verre levé. `new Gobelet(b, objet)` met `fete_gobelet` dans la main ; son `image()`
+    s'appelle après `foule.image()`. Le montrer seulement quand la pose est à 0,5 ou plus (avant, il est couché) ;
+  - la bouche du chœur, sans voix enregistrée : `boucheChant` ; le regard de celui qui parle à tous : `regardATous`.
+- **Commun** : `Personnage.apprendre` ajoute un mouvement à un personnage dans la page. Les images clés sont posées une fois sur son corps, avec ses
+  propres outils (`emprunter` une pose déjà réglée par l'atelier, `poserMain`, `fermer`), puis il se joue comme les autres ; il peut aussi lever
+  les pieds. Rien à refabriquer : refaire une quarantaine de modèles aurait pris une heure et changé tous les fichiers. `b.sait(nom)` dit s'il l'a.
+  `Vivant.tenir` accepte désormais une boucle.
+- **Applaudir** ne se règle pas à la main : `frappe` cherche, pour chaque corps, où les mains se rapprochent le plus sans que les bras entrent
+  dans le ventre. Un oiseau tout rond ne peut pas joindre les ailes : Plume et les mascottes les rapprochent seulement. Qui avait déjà le geste
+  de l'atelier (Gisèle, Moka, les enfants) garde le sien. Pépin, sa flûte en main, n'applaudit pas.
+- **Essai** : `npx tsx --import ./outils/sans-css.mjs outils/gestes-fete.ts <noms>` : chaque geste image par image sur la peau, plus le verre qui
+  penche. Trente-neuf personnages, aucune traversée.
+- *Piège* : la paume vers nous et les doigts vers le milieu du corps mettent le pouce EN BAS : le verre était à l'envers. L'image ne le
+  montrait pas de loin, la mesure du penché l'a dit.
+- *Propre au banc* : le pré, l'estrade en caisses. Le vrai sommet est le lot FD1.
+- *Pas fait* : danser à deux, boire, caler la danse sur l'air de Pépin (lot JF4) ; assis, on danse du buste et des bras seulement ; pas
+  essayé sur un vrai téléphone.
 
 ## Les petits objets de l'horloge : une montre dans la main, une manivelle, une clé (lot HD2, 24/12)
 Objets `horloge_*` (tous dans `atelier/objets/_horloge.py`) : `roue_huit`, `roue_dix`, `roue_douze` (écureuils), `roue_neuve`,
@@ -5200,6 +5274,25 @@ Trois jeux tenus par les enfants d'Augustin. Règles et panneaux : `src/lino-lit
 - **Bilan** : rien de neuf à rendre commun (panneau, proposer, relancer, inviter ont suffi) ; propre à la scène : la craie et les cadrages ; le plus coûteux : le cadrage de la marelle.
 - Robot : `outils/jouer-ja7.cjs marelle|blagues|lino`.
 
+## Trois petits jeux dans leur propre page : la halte, le vide-grenier, le bain (24/12, lot JA10, jeux 14, 16 et 26)
+
+- **Où.** `chef-de-halte.html` (depuis la halte, quand le petit train est là), `vide-grenier.html` (depuis le pont, une fois la
+  dispute passée), `heure-du-bain.html` (depuis la crique, ou quand Perle a conduit). Le tableau reste ouvert dessous.
+- **Rendu commun, à la deuxième fois.** `src/ouvrir-page.ts` : ouvrir un jeu par-dessus un tableau et reprendre la main (venu du
+  petit train). `src/annexe-page.ts` (`PageAnnexe`) : décor, voix, marche, timbre, retour, vues couchées et debout, robot.
+  `src/regler-heure.ts` : lire une heure écrite et la mettre sur une pancarte, avec trois aides. Un jeu de plus = ses textes, son
+  décor et sa partie.
+- **Resté propre à la scène.** Les wagons et leurs noms, la mer qui monte, la table d'Augustin.
+- **Une heure se règle comme une annonce** (leçon de la pancarte « Prochain départ ») : la mer ne vient pas parce qu'on tourne
+  l'aiguille, elle vient parce que c'est écrit dans le carnet. Une autre heure ne punit pas : on relit.
+- **La trace se voit.** Le train siffle au retour, l'objet gardé est au balcon de l'auberge (`src/objet-garde.ts`), les coquillages
+  sont sur le débarcadère.
+- **Piège : la distance de la caméra.** `rendu()` l'arrête à 7. Une vue plus reculée est raccourcie SANS RIEN DIRE : debout, un
+  coquillage sortait de l'image et la partie ne pouvait plus finir. `PageAnnexe` la porte à 60. Le robot échoue maintenant tout de
+  suite quand ce qu'il doit toucher est hors de l'image, au lieu d'attendre sans fin.
+- **Robots.** `outils/jouer-ja10.cjs <jeu> [--taille 412x915] [--fois n]` ; le jouer aussi DEBOUT, c'est là que le défaut était.
+- **Ce qui a coûté le plus.** Le cadrage debout, puis trouver un endroit visible pour la trace.
+
 ## Le moteur de la fête (24/12, lot FM)
 
 Pour les tableaux jouables de la fête (JF1 à JF4). Fiches : `src/adventure/histoire/fete.ts` ; elles disent tout ce qui se joue, une page n'invente ni réplique ni règle.
@@ -5224,4 +5317,71 @@ Pour les tableaux jouables de la fête (JF1 à JF4). Fiches : `src/adventure/his
   du carrefour, sur demande ou quand l'enfant attend trop. Pour toutes les nuits d'après : `lumieresDeLaLanterne(faits)`, puis `couleurDeLanterne`.
 - *Leçons* : un mot dicté choisi dans les dictées réussies a un `secours`, sinon l'enfant qui n'en a aucune reste bloqué ; un fait d'un chapitre pas
   encore écrit se déclare `provisoire`, et la vraie fiche passe devant toute seule.
+
+## La gare et la tour de l'horloge (lot HD1, 24/12)
+
+Le décor du chapitre « L'horloge détraquée » : Plume se promène rue de Mirabou ↔ place de la gare ↔ tour. Page d'essai :
+`PAGE=gare npx vite build`, `gare.html` (`#lieu=rue|gare|tour`) ; robot : `outils/jouer-gare.cjs` (`MOBILE=1` : téléphone).
+
+- **Pour les pages de jeu** (JH1 à JH3) : `src/gare-monde.ts`. `GrandeHorloge.regler('arretee' | 'juste' | 'lente', heure)`
+  (arrêtée : 11 h 30 ; en retard : dix minutes) ; `monterGare` (cadran d'essai, porte de la tour, colis présents ou non) ;
+  `monterTour` (`roue`, `manivelle`, `porte`, `remonter`, `vieilleRoue`, `regler`, `entrer`). Les engrenages tournent l'un par
+  l'autre, un cran à chaque battement du balancier, et seulement si une roue est posée.
+- **Fichiers** : `scene/gare.lieu.json` et `scene/tour.lieu.json` (`village.gare`, `village.tour-de-l-horloge`), sortie vers la
+  gare dans `scene/rue.lieu.json`. Le guichet et le quai des colis sont dans le décor de la rue (on les voit de loin) ; la
+  table, le catalogue et les colis sont dans `scene/gare.decor.json`, même repère, chargé par la seule page qui s'y joue.
+- **Pas encore ouvert dans le jeu** : la sortie existe, mais le moteur (lot HM) doit l'ouvrir. La tournée ne montre donc rien de plus.
+- **Déplacer la tour** : `gare.tour` dans `scene/rue.decor.json` et `scene/train.decor.json`, `TOUR_HORLOGE` dans `src/ile-plan.ts` ;
+  un essai (`src/survol.test.ts`) refuse que les trois ne disent pas la même chose.
+- **Atelier** : tout est dans `atelier/objets/_gare.py`. Le pas des dents (`MODULE`) est celui des roues du lot HD2 : une roue de
+  douze dents tombe dans les creux des voisines. La même fonction `roue` fait la grande roue, le pignon et la vieille roue (tordue ou droite).
+- **Leçons** : (1) le grand cadran vu de l'intérieur n'a pas d'aiguilles : elles se liraient à l'envers, et l'enfant apprend l'heure ;
+  le petit cadran du mécanisme est à l'endroit. (2) `rendu` garde l'œil à 12 m au plus de ce qu'il vise (`R.orbit.maxDistance`) : un
+  plan large plus lointain est rapproché sans rien dire, et des chemins sortent de l'image ; le mettre à 22 dehors, comme le village.
+
+## Le sommet de la fête (24/12, lot FD1 de la fête)
+
+`PAGE=sommet npx vite build` ; robot : `node outils/jouer-sommet.cjs [--taille 915x412]`. Lieu `montagne.sommet`, décor seul :
+`src/sommet-monde.ts` (`monterSommet`), `src/sommet-relief.ts`, `src/sommet-place.ts` (où il est sur l'île), objets `sommet_*`.
+
+- **Pour la page de la fête (lots JF)** : `brouillard(k, duree)`, `ciel` (0 jour, 1 soir, 2 nuit), `fenetres(k)` (les maisons de
+  l'île s'allument une à une, 6 s en tout), `cristal(oui)`, `allumer(k, [couleur, couleur2?])`, `porte(k)`, `emplacements()`
+  (24 accroches `deco.*` : galerie, mâts, estrade, table), `sol(x, z)` (les marches comprises). L'objet choisi (lentille,
+  miroir, bocal) se pose sur l'accroche `lumiere` de la Lanterne. Règle gravée : étiquette `regle`, texte des fiches.
+- **Un décor à l'échelle 1 posé sur l'île** (deuxième usage après l'alpage) : `src/sur-ile.ts`, `surIle({ en, lacet, y })`. Ici le
+  lointain n'est pas refait : c'est l'île de la traversée (`monterIle`) à l'échelle 1, avec un `trou` là où le décor pose son sol
+  (les deux se recouvrent d'un mètre et demi, le bord du décor s'enfonce de 50 cm : pas de jour entre les deux).
+- **Le brouillard** : `Crepuscule.brouiller(k, duree)`, option `brouillard: [pres, loin]` ; il se mêle au ciel de l'heure. Une
+  lueur posée hors de la brume (`fog: false`) doit baisser avec lui, sinon elle flotte dans le blanc.
+- **La Lanterne rallumée** : `HaloLanterne.allumer(k, couleur)` et `feu`, pour tous les lieux où on la voit au loin (JF4). Une
+  lueur rose AJOUTÉE au bleu de la nuit devient violette (couleur gardée pour l'histoire) : elle est posée (`NormalBlending`).
+- **La foule** : 289 000 triangles au plus sans personne, ombres comprises (limite 300 000, vérifiée par le robot). Rien du
+  lointain ne porte d'ombre. Ce qui pèse : l'île (150 000), les nuages, le plateau.
+- **La carte à survoler** : un bâtiment du plan remplacé par un objet d'un AUTRE nom (halte_lanterne par sommet_lanterne) se voit
+  en double ; l'ajouter à `remplaces` (`src/survol.ts`). Une cage à barreaux garde plus de triangles (`outils/miniatures.ts`).
+- *Propre au lieu* : les marches, la mer de nuages (trouée au-dessus du village), les fenêtres. *Ce qui a coûté* : la vue. Depuis
+  la cour, le bord cache l'île ; il faut une vue à part au bord sud (« L'île en bas »).
+- *Mesures* : 3,4 Mo (1,6 gzip). *Reste* : le sentier (`montagne.sentier`, lot FD2), un vrai téléphone.
+
+## Le sentier du sommet (24/12, lot FD2 de la fête)
+
+`PAGE=sentier npx vite build` ; robot : `node outils/jouer-sentier.cjs [--taille 915x412] [--vues rocher:1,pont:0.5]` (vue :
+brouillard). Lieu `montagne.sentier`, décor seul : `src/sentier-monde.ts` (`monterSentier`), `src/sentier-relief.ts`,
+`src/sentier-place.ts` (la montée, sur l'île), objets `sentier_*`, places et caméras dans `scene/sentier.lieu.json`.
+
+- **Pour la page de la montée (lot JF2)** : `mots(carrefour, { gauche, milieu, droite })` écrit les trois planches à la même
+  taille (null : vierges), `perchoir(carrefour)` dit où se pose Chevrette, `ciel.brouiller(k, duree)`, `sonner()`, `sol(x, z)`
+  (le pont compris). Dans le lieu, `bon` est la planche du chemin des gardiens : elle est FIXE (sapins à gauche, pont à droite,
+  cloche tout droit), parce que le décor montre ensuite les sapins, le pont, la cloche. L'alpage n'a pas encore de sortie vers ici.
+- **Un chemin décrit une fois** : `MONTEE` (x, z, hauteur) sert au relief du décor, au plan de l'île et à la carte. Un essai
+  vérifie que le pont est là où le sentier croise le torrent et que les carrefours du lieu sont ceux du plan.
+- **Le décor peut donner la réponse** : du premier carrefour on voyait les sapins, du deuxième le pont, du troisième la cloche. Le
+  brouillard ne suffit pas (il se lève) : la caméra tourne le dos à ce qu'il faut lire, le gros rocher cache le pont, et aucun
+  sapin n'est planté à moins de 14,5 m de la caméra du premier carrefour. À regarder brouillard LEVÉ (`rocher:0`).
+- **Des lacets serrés sur une montagne raide** : une pente prise au plus proche du chemin fait des murs entre deux lacets ; c'est
+  bien ici (un ravin), à condition de ne pas peindre la terre battue sur le mur et d'enfoncer les arbres selon la pente.
+- *Réutilisé* : `surIle` (l'alpage s'en sert maintenant aussi), `_pont_voute.py`, la cloche des grottes, `Crepuscule`, `ecrire`.
+  *Propre au lieu* : le rocher à chapeau, le portique, le panneau à trois planches. *Ce qui a coûté* : les cadrages.
+- *Mesures* : 4,7 Mo (2,3 gzip), 205 000 triangles au plus sans la troupe ; mots à 20 points de haut au moins à 915x412.
+  *Reste* : un vrai téléphone, la charrette et la foule en vrai, le geste (JF2).
 

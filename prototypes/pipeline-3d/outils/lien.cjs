@@ -13,10 +13,10 @@ const path = require('node:path')
 const fs = require('node:fs')
 
 const PAGES = [
-  'jouer', 'arrivee', 'tri', 'tournee', 'pont', 'train', 'rive-est',
+  'jouer', 'arrivee', 'tri', 'tournee', 'pont', 'train', 'vide-grenier', 'rive-est', 'chef-de-halte',
   'nuit', 'qg', 'ponton', 'boulangerie-nuit', 'tempete-barrage', 'enquete',
   'montagne', 'montagne-halte', 'montagne-foret', 'montagne-alpage', 'montagne-observatoire', 'montagne-luge',
-  'grottes-jeu', 'bateau',
+  'grottes-jeu', 'bateau', 'heure-du-bain',
   'vestiaire',
 ]
 const args = process.argv.slice(2)

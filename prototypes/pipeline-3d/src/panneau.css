@@ -311,3 +311,25 @@ body:has(.chanson-paroles) #bulle, body:has(.chanson-paroles) #outils, body:has(
 /* La marelle (jeu 20) : la phrase qu'on saute, au bord de l'image. */
 .marelle-phrase { width: min(300px, 32vw); }
 @media (max-width: 640px) and (orientation: portrait) { .annexe .blague-carte { width: 100%; min-height: 60px; } .marelle-phrase { width: calc(100vw - 90px); } }
+
+/* Une image à regarder, et des textes à lire à côté (src/cartes.ts, `image`) : la gazette de Margot, l'album du Capitaine.
+   Un texte à lire fait 28 points au moins sur un téléphone couché. */
+.annexe:is(.avec-image, .une) { width: min(1000px, calc(100vw - 16px)); }
+.annexe:is(.avec-image, .une) .annexe-corps { flex-direction: row; align-items: center; justify-content: center; gap: 16px; min-height: 0; }
+.image-a-lire { flex: 0 1 40%; align-self: stretch; min-height: min(56vh, 380px); border: 5px solid #FFFDF6; border-radius: 6px; box-shadow: 0 2px 6px rgba(50, 30, 10, 0.3); background: center / cover #C9B48C; }
+.legendes .image-a-lire { flex-basis: 36%; }
+.a-cote { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: clamp(8px, 2.6vh, 18px); }
+.avec-image .cartes { flex-direction: column; flex-wrap: nowrap; gap: clamp(6px, 1.8vh, 12px); }
+.annexe:is(.titres, .legendes) .cartes button { width: 100%; padding: 2px 14px; font-size: clamp(28px, 6.8vh, 32px); line-height: 1.16; text-align: left; border-width: 3px; }
+.annexe .titre-journal { background: #FFFDF6; border-color: #8C8478; border-radius: 4px; }
+.annexe .legende-photo { background: #FBEFD2; border-color: #B98552; border-radius: 4px; }
+.annexe:is(.titres, .legendes) .cartes button.choisi { border-color: #2B5C8A; background: #E8F1FA; box-shadow: 0 0 0 2px #2B5C8A; }
+.annexe .cartes button:disabled { opacity: 0.38; }
+.une-numero, .une-titre, .une-rectificatif { margin: 0; text-align: center; }
+.une-numero { font-size: clamp(18px, 4.6vh, 24px); color: #6B5540; }
+.une-titre { font-size: clamp(32px, 9vh, 48px); line-height: 1.15; font-weight: bold; }
+.une-rectificatif { padding-top: 6px; border-top: 2px solid #8C8478; font-size: clamp(28px, 6.8vh, 32px); line-height: 1.2; }
+@media (orientation: portrait) {
+  .annexe:is(.avec-image, .une) .annexe-corps { flex-direction: column; align-items: stretch; }
+  .image-a-lire { flex: none; min-height: 0; height: 32vh; }
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Le sommet de la fête</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, chapitre de la fête, décor : le sommet de la montagne du Grand Sapin au-dessus des nuages, la Grande Lanterne vue de près (cristal fendu, porte, place de la lumière, règle gravée), l'estrade, la grande table, les emplacements de décoration, toute l'île en bas ; brouillard, soir, nuit allumée.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <style>#barre.plie > :not(#plier) { display: none }</style>
+    <div id="barre">
+      <button id="plier">Outils</button>
+      <span class="groupe" id="etats"></span>
+      <span class="groupe" id="vues"></span>
+      <span class="groupe" id="lumieres"><b>Lumière</b></span>
+      <span class="groupe"><button id="porte">Porte</button><button id="places">Décorations</button><button id="plume">Plume</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/sommet.ts"></script>
+  </body>
+</html>

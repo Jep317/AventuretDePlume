@@ -18,6 +18,7 @@
 // La voix et les bulles sont ici (le premier toucher de l'enfant sur cette page permet la voix) ; les lieux ne parlent pas.
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont ; défaut A), #muet, #vite (temps courts, pour le robot).
 // Les répliques, étiquettes et récits viennent des fiches (PROPOSÉS, à relire) ; ce qui manque est « à écrire ».
+import { ECRITURE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
 import './andika'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
@@ -143,7 +144,7 @@ const lettre2 = () => textToShow(H, etat, 'lettre-violette-2', VERSION) ?? textT
 function reglageEnquete(): Record<string, unknown> {
   const t = lettre2()
   return {
-    moment: 'matin', tableau: !!etat.faits['enquete.ouverte'], texte: t?.texte ?? 'à écrire', ecriture: 'attachee',
+    moment: 'matin', tableau: !!etat.faits['enquete.ouverte'], texte: t?.texte ?? 'à écrire', ecriture: ECRITURE_DE_BERENICE,
     lettre: etat.sait.includes('indice.porte-fermee') ? 'ramassee' : 'par-terre',
     epinglee: etat.faits['enquete.pose.porte-fermee'] ? 'comment' : null,
   }

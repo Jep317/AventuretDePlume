@@ -276,6 +276,14 @@ def couvert():
     return o
 
 
+def gobelet():
+    """Le gobelet du couvert, seul : celui qu'on lève (src/gestes-fete.ts, `Gobelet`) ; origine sous le fond."""
+    o, K = objet('gobelet', 'Un gobelet', 256, lisse=True)
+    o.forme(Cy('gobelet', None, V(0, 0, 0), V(0, 0.075, 0), 0.026, 0.034, couleur=K['or_'], cotes=14))
+    o.forme(Cy('jus', None, V(0, 0.07, 0), V(0, 0.0762, 0), 0.029, couleur=K['fraise'], cotes=14))
+    return o
+
+
 def corbeille():
     """La corbeille : des petits pains ronds et des fruits."""
     o, K = objet('corbeille', 'La corbeille de pains et de fruits', 256, lisse=True)

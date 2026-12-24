@@ -4,6 +4,8 @@
 // seulement le passage du repère d'un lieu à celui de l'île, et D'OÙ il vient (`sur`) : c'est ce qui dit si l'on peut y croire.
 // Lu aussi par outils/miniatures.ts (dans Node) : pas de three ici.
 import { ALPAGE } from './alpage-place'
+import { SENTIER } from './sentier-place'
+import { PLATEAU } from './sommet-place'
 
 export type P2 = [number, number]
 export interface EntreeDecor { objet: string; en?: P2; y?: number; lacet?: number; echelle?: number; scene?: string; id?: string; sur?: string; accroche?: string; etats?: string[] }
@@ -43,7 +45,7 @@ export const RUE_DANS_PLACE = { en: [-1.1, -14.4] as P2, lacet: Q }
 
 export const DECORS: DecorPose[] = [
   { id: 'place', nom: 'Place de Mirabou', fichiers: ['place.decor'], en: PLACE, lacet: S, sur: 'cale', pourquoi: 'poste, auberge, boulangerie et fontaine du plan (moyenne des quatre)', plat: { en: [0, -1.5], r: 9 } },
-  { id: 'rue', nom: 'Rue de la Gare', fichiers: ['rue.decor'], en: [PLACE[0] + RUE_DANS_PLACE.en[0], PLACE[1] + RUE_DANS_PLACE.en[1]], lacet: RUE_DANS_PLACE.lacet, sur: 'exact', pourquoi: 'scene/village.json la place par rapport à la place du village', plat: { en: [4.5, 3], r: 14 }, sauf: (e) => /^(train_|voie_ferree|petit_train)/.test(e.objet) },
+  { id: 'rue', nom: 'Rue de la Gare', fichiers: ['rue.decor', 'gare.decor'], en: [PLACE[0] + RUE_DANS_PLACE.en[0], PLACE[1] + RUE_DANS_PLACE.en[1]], lacet: RUE_DANS_PLACE.lacet, sur: 'exact', pourquoi: 'scene/village.json la place par rapport à la place du village', plat: { en: [4.5, 3], r: 14 }, sauf: (e) => /^(train_|gare_tour|voie_ferree|petit_train)/.test(e.objet) },
   { id: 'quai', nom: 'Quai', fichiers: ['quai', 'quai.decor'], en: [-52, 52], lacet: N, sur: 'cale', pourquoi: 'le quai du plan ; dans le jeu la mer est du côté -z', quai: 1.1 },
   { id: 'ponton', nom: 'Ponton', fichiers: ['ponton', 'ponton.decor'], en: [-41, 54.2], lacet: -Q, sur: 'cale', pourquoi: 'la jetée du plan ; son quai de pierre commence au bout du quai de bois, au même bord', quai: 1.1 },
   { id: 'jardin', nom: 'Jardin des mots', fichiers: ['jardin.decor'], en: [-14, 20], lacet: S, sur: 'cale', pourquoi: 'le jardin du plan, au bord du chemin du moulin ; son ruisseau rejoint la rivière', plat: { en: [0, 0], r: 4 } },
@@ -57,6 +59,8 @@ export const DECORS: DecorPose[] = [
   { id: 'murmures', nom: 'Forêt des Murmures', fichiers: ['murmures.decor'], en: [50, -22], lacet: -0.2, sur: 'cale', pourquoi: 'la cabane et les lacets du plan', etat: 'habitee' },
   { id: 'observatoire', nom: 'Observatoire', fichiers: ['observatoire.decor'], en: [22, -46], lacet: S, sur: 'exact', pourquoi: "src/observatoire-relief.ts : posé où la halte le voit" },
   { id: 'alpage', nom: 'Alpage de Gisèle', fichiers: ['alpage.decor'], en: ALPAGE.en, lacet: ALPAGE.lacet, sur: 'exact', pourquoi: "src/alpage-relief.ts : son lointain est le relief de l'île, vu de cette place", etat: 'matin-protege' },
+  { id: 'sentier', nom: 'Sentier du sommet', fichiers: ['sentier.decor'], en: SENTIER.en, lacet: SENTIER.lacet, sur: 'exact', pourquoi: "src/sentier-place.ts : la montée est taillée dans le relief de l'île" },
+  { id: 'sommet', nom: 'Sommet de la fête', fichiers: ['sommet.decor'], en: PLATEAU.en, lacet: PLATEAU.lacet, sur: 'exact', pourquoi: "src/sommet-relief.ts : son lointain est le relief de l'île, vu de cette place" },
 ]
 export const parId = (id: string): DecorPose => DECORS.find((d) => d.id === id)!
 
