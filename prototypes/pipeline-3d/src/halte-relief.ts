@@ -10,6 +10,7 @@
 import { Color } from 'three'
 import { lointain, nappe, pente, ton } from './matieres'
 import { bruit, doux } from './relief'
+import { poserRondins, surRondins, type Rondins } from './rondins'
 import { montagnes, SOMMET as SOMMET_RIVIERE } from './riviere-relief'
 
 export const OX = 28
@@ -46,6 +47,16 @@ export const CHEMINS: Record<string, [number, number][]> = {
   plage: [[15.5, -2], [17, 2], [18.5, 7], [20, 13], [22, 22], [24, 34]],
   // Lot JR : le chemin de berge vers la passerelle des castors (amont), après le pont, par-dessus la voie (voie_passage), en descendant vers la rivière.
   passerelle: [[-15.5, 0.9], [-15.8, -1.5], [-17.5, -3.2], [-20.5, -6.5], [-23.5, -10.5], [-26, -15], [-28, -20]],
+  // 24/12 : le sentier de la forêt (vers l'alpage) quitte celui de la lisière avant le grand chêne et les rochers des
+  // grottes, passe le ruisseau sur des rondins et monte vers les arbres ; celui de l'observatoire part entre la rampe
+  // du quai et le poteau, passe l'eau de même, puis monte en lacets (les mêmes que CHEMIN, observatoire-relief.ts).
+  foret: [[9.5, -2.6], [10.3, -4.2], [10.0, -6.2], [9.5, -8.24], [9.0, -10.3], [9.9, -12.8], [13, -15.4], [17, -17.4], [21.4, -18.9], [24, -24]],
+  observatoire: [[2.3, 0.4], [2.7, -1.8], [3.1, -3.6], [2.7, -5.2], [2.5, -7.17], [2.2, -9.2], [1.2, -11.6], [-0.2, -14.4], [-0.6, -18], [-1.6, -22], [-1.4, -25.6], [-3, -28.6], [-2.8, -31.6], [-4.1, -34.4], [-3, -37], [-4.2, -39.4], [-4.6, -41.4]],
+}
+/** Les passerelles de rondins sur le ruisseau (src/rondins.ts) : celle de la forêt, celle de l'observatoire. */
+export const PASSERELLES: Record<'foret' | 'observatoire', Rondins> = {
+  foret: { x: 9.5, z: -8.24, lacet: 1.81 },
+  observatoire: { x: 2.5, z: -7.17, lacet: 1.64 },
 }
 function distSegment(x: number, z: number, a: [number, number], b: [number, number]): [number, number] {
   const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz
@@ -119,6 +130,12 @@ export const largeurRuisseau = (x: number, z: number): number => LARGEUR_RUISSEA
 /** Le remblai de la voie à l'ouest du pont : au bord de la vallée, elle reste de niveau jusqu'à son dernier rail. */
 const remblai = (x: number, z: number): number => x > PONT.x ? -Infinity : -0.02 - 0.72 * Math.max(0, Math.hypot(Math.max(0, Math.abs(z - 0.2) - 1.9), 2.2 * Math.max(0, -22.8 - x)) - 0.4 * bruit(x, z, 2))
 
+/** Le milieu de chaque passerelle et la hauteur de ses rives : celle du sol en moyenne, au moins 35 cm au-dessus de l'eau. */
+const RIVES: [number, number, number][] = Object.values(PASSERELLES).map((p) => {
+  const c = Math.cos(p.lacet) * 1.8, s = -Math.sin(p.lacet) * 1.8
+  return [p.x, p.z, Math.max((sol(p.x - c, p.z - s) + sol(p.x + c, p.z + s)) / 2, niveauRuisseau(distLigne(p.x, p.z, RUISSEAU)[1]) + 0.35)]
+})
+
 /** Le vrai sommet près d'un point (le plus haut du terrain à `r` mètres autour) : la Grande Lanterne y est posée. */
 export function sommet(x0: number, z0: number, r = 25): { x: number; z: number; y: number } {
   let b = { x: x0, z: z0, y: -Infinity }
@@ -129,6 +146,8 @@ export function sommet(x0: number, z0: number, r = 25): { x: number; z: number; 
 /** La hauteur du terrain partout : le sol, entaillé par la rivière en bas et par le ruisseau. */
 export function hauteur(x: number, z: number): number {
   let y = sol(x, z)
+  // de part et d'autre d'une passerelle, les deux rives se rapprochent d'une même hauteur
+  for (const [px, pz, h] of RIVES) { const d = Math.hypot(x - px, z - pz); if (d < 3.6) y += (h - y) * 0.7 * (1 - doux(1.9, 3.6, d)) }
   // la rivière, dans la vallée
   const dr = Math.abs(x - riviereX(z)), demi = riviereLargeur(z) / 2, nr = riviereNiveau(z)
   if (dr < demi) y = Math.min(y, nr - 0.1 - 0.7 * (1 - (dr / demi) ** 2))
@@ -162,6 +181,9 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
   return lointain(k, Math.hypot(x, z - 10))
 }
 
+/** Les passerelles entre leurs rives. */
+export const RONDINS = { foret: poserRondins(PASSERELLES.foret, hauteur), observatoire: poserRondins(PASSERELLES.observatoire, hauteur) }
+
 /** Le quai de la halte, et le sol où Plume pose les pieds (le quai, sa rampe à l'est, sinon le terrain) : commun à la
  *  rive est et au lendemain de la tempête. */
 export const QUAI = { x0: -5, x1: 1, z0: -2.6, z1: -1.0, y: 0.32 }
@@ -169,5 +191,5 @@ export function solDeLaHalte(x: number, z: number): number {
   if (x >= QUAI.x0 && x <= QUAI.x1 && z >= QUAI.z0 && z <= QUAI.z1) return QUAI.y
   if (x > QUAI.x1 && x < 2.2 && z > -2.2 && z < -1.3) return QUAI.y * (1 - (x - QUAI.x1) / 1.2) + Math.max(0, hauteur(x, z)) * ((x - QUAI.x1) / 1.2)
   if (Math.abs(x - PONT.x) < PONT.demi && z > PONT.z0 - 0.1 && z < PONT.z1 + 0.1) return PONT.y          // le passage des piétons, sur le pont
-  return hauteur(x, z)
+  return surRondins(Object.values(RONDINS), x, z, hauteur(x, z))
 }

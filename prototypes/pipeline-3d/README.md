@@ -4720,3 +4720,14 @@ une vraie arche (claveaux en saillie), des parapets et quatre dés qui dépassen
   dernier tombait de 1,5 m et la voie s'arrêtait en l'air. La voie est de niveau, c'est le terrain qui la suit (`remblai`).
 - *Carte de l'île* : les ruisseaux passent sous la voie, les vrais rails suivent la pente ; une arche se garde ronde en
   miniature avec l'écart serré (`PLAT`, outils/miniatures.ts).
+
+## Un sentier passe l'eau sur quelque chose (24/12)
+Jérémie : « pour aller à l'alpage il traverse le bloc de rocher et traverse le ruisseau comme ça ? », puis « il passe à travers le pont ».
+- **Le sol d'un lieu, c'est où l'on pose le pied**, pas le terrain : un pont, un gué doivent être dans la fonction `sol` du lieu
+  (`solDeLaHalte`, `solDesMurmures`, `solDeLAlpage`). Donner `hauteur` à `LieuPilote` fait marcher dans le lit du ruisseau, sous les planches.
+- **La passerelle de rondins est commune** (`src/rondins.ts`, deuxième usage) : `poserRondins` l'appuie sur ses deux rives (penchée s'il le
+  faut), `surRondins` donne le dessus des planches, `genePlanches` écarte les rochers semés. Halte : `PASSERELLES` (halte-relief.ts).
+- **Un chemin où l'on marche se voit** : les départs vers la forêt et vers l'observatoire sont dans `CHEMINS` (terre battue, arbres écartés).
+- **Une chose loin de l'attente a son chemin** : `par` d'une `Chose` (lieu-pilote.ts) ; on en revient de même. Sans lui, on va tout droit
+  (vers Chevrette, elle passait à travers le muret de l'enclos).
+- **Essai** : `src/chemins-eau.test.ts` refuse un chemin de la montée qui met les pieds dans l'eau. Lieu nouveau avec un ruisseau : une ligne dans `LIEUX`.

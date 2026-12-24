@@ -11,7 +11,7 @@ import { nature as details } from './details'
 import { HaloLanterne } from './grande-lanterne'
 import { hexton } from './matieres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, largeurRuisseau, LISIERE, MER, niveauRuisseau, PONT, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, VOIE_Z } from './halte-relief'
+import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, largeurRuisseau, LISIERE, MER, niveauRuisseau, PONT, RONDINS, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, VOIE_Z } from './halte-relief'
 import { TrainVivant } from './train-vif'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -65,6 +65,8 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   // Tout est posé sur le terrain (ce qui est accroché suit son porteur).
   // La voie et son pont, eux, sont de niveau (y = 0) : le terrain se creuse dessous.
   for (const p of poses) if (!p.d.sur && !/^(voie_|halte_pont$)/.test(p.d.objet)) { p.o.position.y += hauteur(p.d.en[0], p.d.en[1]); p.y = p.o.position.y }
+  // Les passerelles de rondins s'appuient sur leurs deux rives (src/rondins.ts).
+  for (const [nom, r] of Object.entries(RONDINS)) { const p = poses.find((q) => q.d.id === `rondins.${nom}`)!; p.o.position.y = p.y = r.y; p.o.racine.rotation.set(0, r.lacet, r.pente, 'YXZ') }
   await R.habiller(T, png)
   const M = (id: string) => T.meubles.get(id)!
   const farces = monterFarces((id) => T.meubles.get(id), M('quai').racine.parent!, lireFarces(FICHIER))
