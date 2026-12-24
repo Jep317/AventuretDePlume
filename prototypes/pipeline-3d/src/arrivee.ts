@@ -23,6 +23,7 @@ import { HISTOIRE as H, openSession, type Seance } from '../../../src/adventure/
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera, type Vue } from './camera'
 import { depart, ENCHAINE, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import { plaque, poser } from './etiquette'
 import { entre, lisse } from './gestes'
 import { depart as cheminDe, lireLieu, Navigation, type ObjetLieu, type Touchable } from './navigation'
@@ -917,7 +918,7 @@ async function finir(n: number): Promise<void> {
   son.fond({}, 1.5)
   if (noir < 1) { await fondu(1); encore(n) }
   etape = 'fin'
-  if (ENCHAINE) return signalerFin()
+  if (ENCHAINE) { souvenirs.retenir(H, seance.etat, etat); return signalerFin() }
   $('#fin-texte').textContent = "L'arrivée est jouée. La suite est à la poste."
   $<HTMLAnchorElement>('#vers-poste').href = POSTE
   $('#fin').hidden = false

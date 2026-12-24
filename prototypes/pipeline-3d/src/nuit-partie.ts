@@ -18,6 +18,12 @@ export const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
 export type VoieNuit = 'A' | 'B' | 'passe' | 'aucune'
 export const VOIES: Record<VoieNuit, string> = { A: 'augustin', B: 'firmin', passe: 'partagee', aucune: 'aucune' }
 
+/** La voie d'après l'adresse, sinon d'après le souvenir de la partie (src/souvenirs.ts), sinon A. */
+export const voieDeLaNuit = (adresse: string | null, souvenir: string | null): VoieNuit => {
+  const l = Object.keys(VOIES) as VoieNuit[]
+  return l.find((v) => v === adresse) ?? l.find((v) => VOIES[v] === souvenir) ?? 'A'
+}
+
 const enAttente = (e: Etat) => { const w = waiting(H, e, ctx); return !!w && !['geste', 'choix'].includes(w.pas.t) }
 /** Avance tant que le moteur n'attend pas l'enfant (sans rien montrer). */
 export function filer(e: Etat): Etat { while (enAttente(e)) e = step(H, e, ctx); return e }

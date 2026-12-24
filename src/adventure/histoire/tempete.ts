@@ -114,7 +114,7 @@ export const FAITS_TEMPETE: FaitDef[] = [
   // À qui l'hirondelle a porté le mot de Plume (« aucun » : pas de mot, ou une partie d'avant le 22/12 au soir).
   { id: 'tempete.mot', valeurs: ['aucun', 'margot', 'ondine', 'rosalie'], depart: 'aucun', definitif: ['margot', 'ondine', 'rosalie'] },
   // Le passé ne change plus : figés au matin.
-  ...POSTES.map((p): FaitDef => ({ id: bilan(p), valeurs: ['aucun', 'protege', 'abime'], depart: 'aucun', definitif: ['protege', 'abime'] })),
+  ...POSTES.map((p): FaitDef => ({ id: bilan(p), valeurs: ['aucun', 'protege', 'abime'], depart: 'aucun', definitif: ['protege', 'abime'], pourLaFete: true })),
   // Figé au matin : les deux fâchés ont travaillé ensemble, avec Plume venue à leur poste (réconciliations, Q4).
   { id: 'tempete.voisins-ensemble', valeurs: 'oui-non', depart: false, definitif: [true], libelle: 'Augustin et Firmin ont travaillé ensemble pendant la tempête' },
   // (Nuit à dix aides, avant le 22/12 : Perle n'est plus une aide ; le fait reste pour les parties enregistrées.)

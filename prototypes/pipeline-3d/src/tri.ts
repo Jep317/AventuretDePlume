@@ -44,6 +44,7 @@ import { montrerVers, PETIT, Sautiller, tourner, Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import './page.css'
 import { depart, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import './tri.css'
 import './arrivee.css'
@@ -722,7 +723,7 @@ function finir(n: number): void {
   $('#enveloppe').hidden = true
   $('#reentendre').hidden = true
   const fini = Object.keys(etat.joues).filter((m) => m.startsWith('trier.')).length
-  if (ENCHAINE) { void attendre(1.2).then(() => fondu(1)).then(() => { if (n === partie) signalerFin() }); return }
+  if (ENCHAINE) { void attendre(1.2).then(() => fondu(1)).then(() => { if (n === partie) { souvenirs.retenir(H, seance.etat, etat); signalerFin() } }); return }
   $('#fin-texte').textContent = `Les ${fini} lettres sont triées. La suite (Margot qui passe avec son mot, les lettres envolées) n'est pas encore en 3D.`
   $('#fin').hidden = false
   noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')}`)

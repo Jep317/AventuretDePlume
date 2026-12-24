@@ -4938,6 +4938,23 @@ Dans la forêt des Murmures, une balançoire à contrepoids monte Plume jusqu'au
 - *Leçon, image* : ce qui doit se voir au croisement (Moka la tête en bas) commande la place du reste : la fourche est au tiers du trajet, pas au milieu, et la perche est derrière le panier.
 - Robot : `jouer-montagne.cjs --montee balancoire` (défaut) ou `sentier` ; un toucher pendant la montée doit la faire tourner.
 
+## Le souvenir de la partie, du premier choix jusqu'à la fête (24/12, lot S0)
+
+Les choix passaient d'une page à l'autre dans l'adresse ; rien ne gardait toute la partie, que la fête devra relire.
+
+- *Où* : `src/souvenirs.ts`, clé `plume.aventure.souvenirs.essai` (une par mascotte), à part de `plume.save`, de la reprise et des jeux annexes.
+- *Écrire* : `const DEPART = etat` juste après avoir fabriqué la partie, puis `souvenirs.retenir(H, DEPART, etat)` juste avant `signalerFin`
+  (en plus, par où Plume passe la rivière : `'radeau'`). Un essai refuse un tableau qui l'oublie (`souvenirs.test.ts`).
+- *Garder un fait de plus* : `pourLaFete: true` dans sa fiche, rien d'autre à changer. Un fait nommé (`libelle`) et un indice appris le sont toujours.
+- *Reposer* : `etat = souvenirs.reposer(H, etat)` au début d'une page, sur la partie qu'elle a fabriquée : la suite se joue avec les vrais choix.
+- *Relire* : `souvenirs.voie()`, `bilan('port')`, `traversees()`, `conductrice()`, `mamieAGuide()`, `chevrette()`, `lumiere()`, `indices()`,
+  `invites()`, `fait(id)` ; null ou vide : on ne sait pas. L'adresse passe devant : jouer.ts la donne encore, les robots forcent par elle.
+- **Leçon : une page suppose plus qu'elle ne sait.** Elle fabrique sa partie (la rive est fait toujours conduire Perle) : garder son état
+  tel quel aurait gardé des choix que l'enfant n'a pas faits. On garde la différence entre la partie fabriquée et la partie finie. Une page qui
+  fait encore un pas supposé en arrivant le compte dans son départ (`arrivee`, rive-est-depart.ts).
+- *Un essai* (`#tableau=…`) a un registre à lui, dans la mémoire de la page ouverte. « Recommencer du début » efface, au nouveau départ seulement.
+  Une partie d'avant ce registre est complétée à la reprise avec ce que jouer.ts se transmettait ; le reste de son passé n'est pas connu.
+- Robot : `node outils/jouer-souvenirs.cjs [--seulement bateau,grottes,la-haut,efface]` (2 min) ; `jouer-prologue.cjs` vérifie l'arrivée, la tournée et le pont.
 ## Comparer deux choses côte à côte (lot EG du mystère, 24/12)
 
 Geste commun `src/comparer.ts` ; banc `comparer.html` (`src/comparer-banc.ts`, textes proposés dans `scene/comparer.textes.json`).
@@ -5069,3 +5086,28 @@ Objets `horloge_*` (tous dans `atelier/objets/_horloge.py`) : `roue_huit`, `roue
   l'écart ne bouge pas en changeant le geste, c'est le volume. (2) Les mains fines ne pincent que 5 mm : une montre se tient à plat dans la paume.
   (3) Un geste contrôlé se joue dans le repère du monde : pour en montrer plusieurs dans une page, décaler les `en` du tableau, pas un groupe autour.
 - Ce qui a coûté le plus : tenir la montre. Resté propre au banc : la table, les vues.
+
+## Le moteur de la fête (24/12, lot FM)
+
+Pour les tableaux jouables de la fête (JF1 à JF4). Fiches : `src/adventure/histoire/fete.ts` ; elles disent tout ce qui se joue, une page n'invente ni réplique ni règle.
+
+- *Où en est la fête* : un seul fait, `fete.etape` : a-venir, demandee, pas-encore, preparatifs (poste puis place), montee (sentier), sommet, allumee, faite.
+- *Commencer une page au milieu* : fabriquer la partie, `souvenirs.reposer(H, etat)`, puis `avancerLaFete(H, etat, ctx, but, reponses)`
+  (`fete-partie.ts`), par exemple `but = (e) => e.lieu === 'montagne.sommet'`, `reponses = { 'choisir-la-lumiere': 'miroir' }`.
+- *Ce que la page montre* : `composerFete(souvenirsDeLaFete())` (src/fete-souvenirs.ts) : invités et leur place, menu, lumières, musique, décor,
+  horloge, révélation, « parce que ». Pure ; un souvenir absent ou illisible = on fait sans.
+- *Les « parce que »* : huit au plus. Ceux de l'histoire sont des moments, `parce-que.<id>`, dans le même ordre ; ceux de `PARCE_QUE_DES_JEUX`
+  n'ont pas de moment : la page les dit elle-même (le moteur ne dépend jamais d'un jeu annexe).
+
+| Lieu | Moments, dans l'ordre (en italique : tout seuls) | Éléments à toucher |
+|---|---|---|
+| village.poste | *la-fete-approche*, preparer-la-fete, *ce-qui-reste*, on-y-va-quand-meme, *le-grand-jour*, revoir-le-carnet, carton.soir / cadeau / place, *les-cartons-s-envolent* ; *le-lendemain-de-la-fete* | carnet-ouvert, cartons-d-invitation, carte-affichee |
+| village.place | *sur-la-place*, choisir-la-lumiere, une-autre-lumiere, charger.vaisselle / musique / decorations, *il-reste-la-lumiere*, *il-reste-les-caisses*, *tout-est-charge*, partir-au-sommet | lumieres-au-choix, chargement |
+| montagne.sentier | *au-pied-du-sentier*, qui-marche-devant, carrefour.rocher / pont / cloche, demander-de-l-aide.(le même), *chevrette-sur-le-panneau*, *au-dessus-des-nuages* | panneau.rocher / pont / cloche, tete-du-cortege |
+| montagne.sommet | *au-sommet*, decorer (six fois au plus), dresser-la-table, tout-est-pret, *le-secret-de-mamie*, la-regle-des-gardiens, *le-ciel-s-assombrit*, est-ce-l-heure.trop-tot puis .pile, la-premiere-etoile, poser-la-lumiere, rallumer-la-lanterne, *la-lanterne-brille*, parce-que.*, la-carte-postale | places-a-decorer, grande-table, regle-gravee, cadran-du-soir, ciel-du-soir, grande-lanterne, invites |
+
+- *Ce qui est pour la page* : le cadran montre `CADRANS_DU_SOIR` (l'horloge si elle est juste, sinon la montre d'Anatole : état de `cadran-du-soir`) ;
+  la phrase autour du mot dicté est dans `CARTONS` ; les planches vont de gauche à droite comme dans `CARREFOURS` ; `demander-de-l-aide` est la relance
+  du carrefour, sur demande ou quand l'enfant attend trop. Pour toutes les nuits d'après : `lumieresDeLaLanterne(faits)`, puis `couleurDeLanterne`.
+- *Leçons* : un mot dicté choisi dans les dictées réussies a un `secours`, sinon l'enfant qui n'en a aucune reste bloqué ; un fait d'un chapitre pas
+  encore écrit se déclare `provisoire`, et la vraie fiche passe devant toute seule.
