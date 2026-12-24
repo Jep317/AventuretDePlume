@@ -4945,7 +4945,7 @@ Robot : `PAGE=comparer npx vite build`, puis `node outils/jouer-comparer.cjs [do
 banc compare aussi des réveils, comme le fera l'horloge détraquée.
 
 - **S'en servir** : `new Comparer(cam, emplacementsDe(meuble))` (étiquettes vierges `comparer.gauche` et `comparer.droite`, sur le même
-  mur) ; `poser(aComparer(objet, 'texte'))` deux fois ; `demander({ boutons, juger, aides, relances })` ; `ranger()`. La page appelle
+  mur) ; `poser(ecritAComparer(...))` pour un écrit, `poser(aComparer(objet, 'cadran'))` pour une montre, deux fois ; `demander({ boutons, juger, aides, relances })` ; `ranger()`. La page appelle
   `image(dt)` AVANT `cam.image(dt)`, et `toucher(rayon)` à chaque toucher. Elle cesse de placer elle-même ce qui est posé.
 - **Le même facteur pour les deux**, côte à côte comme à la loupe : sinon « grosses lettres » et « petites lettres » se ressemblent.
   Une chose épaisse se mesure à son devant, plus près de l'œil (un réveil débordait de sa place).
@@ -4954,6 +4954,10 @@ banc compare aussi des réveils, comme le fera l'horloge détraquée.
 - **Qui écrit comment** : `Style` (src/lire.ts) reçoit `encre` et `haut` (la taille des lettres, en mètres). Sans `haut`, un mot court
   remplit sa feuille : le poème de Pépin sortait aussi gros que la lettre violette. Une écriture « toute petite » fait environ la
   moitié d'une grosse (7,5 mm contre 16 au plus) ; plus petite, la loupe coupe la grosse au téléphone.
+- **Deux écrits se comparent sur la même feuille** (`ecritAComparer`, `src/feuille.ts` ; Jérémie, 24/12) : la lettre violette a un bord
+  violet et le poème un papier bleu, on répondait donc à la couleur. Le temps de comparer, chaque écrit passe sur une feuille neutre
+  (même taille, sans bord, même encre) ; seules restent la main et les mots. Le papier d'avant revient avec `ranger`. Pour une montre,
+  `aComparer` suffit, mais la même question se pose : ce qui n'est pas l'heure ne doit pas donner la réponse. Le crochet est `changer`.
 - **Les aides** viennent une par une après une réponse qui ne va pas, et disent quoi regarder ; la dernière se répète. `juger` est
   à la page (le moteur) : le geste ne connaît pas la bonne réponse, donc ne peut pas la montrer.
 - *Pièges* : la caméra commune reste toujours un peu au-dessus de l'horizontale (`maxPolarAngle`), ce qui penche une image prise à
