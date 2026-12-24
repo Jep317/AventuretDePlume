@@ -5317,6 +5317,23 @@ Pour les tableaux jouables de la fête (JF1 à JF4). Fiches : `src/adventure/his
 - *Leçons* : un mot dicté choisi dans les dictées réussies a un `secours`, sinon l'enfant qui n'en a aucune reste bloqué ; un fait d'un chapitre pas
   encore écrit se déclare `provisoire`, et la vraie fiche passe devant toute seule.
 
+
+
+
+## La nuit de guet (lot JE3, tableau 6 de « Qui écrit en violet ? »)
+
+`guet.html`, `src/guet.ts` ; boutons des cachettes : `src/guet.textes.ts` ; toutes les autres phrases viennent de `mystere.ts`. Aperçu : `PAGE=guet npx vite build`.
+Dans l'adresse : `#version=P3`, `clochette=0` (l'enfant n'a pas fait les grottes), `muet`, `vite`, `sans-relance`.
+
+- **Ce qu'elle joue** : `se-cacher`, `eteindre-la-lampe`, `la-patte-violette`, `lire-la-troisieme-lettre`, `apres-le-guet`, puis elle signale sa fin. Le matin (`le-matin-du-nom`) est à la page de la poste (JE1).
+- **Trois cachettes, un choix libre** : bouton écrit et rond doré du même nom, toutes justes. Les trois se règlent par `PosteEnquete.cacher` (hauteur prise sur les yeux) ; la page n'ajoute que le bond pour y entrer et en sortir.
+- **La nuit s'éclaire** : la pénombre commune suffit pour le décor, pas pour l'histoire. Un pinceau de lune sur la planche montre la patte ; une lueur froide au milieu de la pièce rend les visages. Les deux montent quand la lampe s'éteint.
+- **La lettre se lit au téléphone** : `gestes-pont.css` cache le texte d'écran sous 500 px de haut, et la feuille au sol reste trop petite. La page remet le texte, à 30 points, encre violette. `surLaFeuille` (`src/lire.ts`) : l'encre seule sur une feuille déjà teintée, sans rectangle crème.
+- **Filmer une action au sol** : la caméra devant, basse, dans l'axe de la pièce ; on voit d'un coup le trou, la patte et Barnabé qui ronfle. De côté, la planche ouverte se présentait par la tranche et semblait disparaître.
+- **Robot pas à pas** : `node outils/jouer-guet.cjs [dossier] --cachette sac|comptoir|porte [--image] [--pixel7] [--version P3] [--sans-clochette]`. La page se fige (`window.guet.figer()`) et le robot avance son temps (`avancer(s)`), une image dessinée par pas : une minute au lieu de plus de deux. À reprendre pour les prochains robots.
+- **Reste pour la réunion du chapitre** : ajouter `guet` à `jouer.ts` (page, lieu, image d'attente) et à `outils/lien.cjs`, la reprise d'une vraie partie enchaînée, les 25 gemmes de la fin de journée, les voix (après l'avis de Jérémie sur les phrases).
+- **Propre à la scène** : les « Z », le bond, la lune. Rien n'en a été rendu commun : aucun autre tableau n'en a besoin.
+
 ## La gare et la tour de l'horloge (lot HD1, 24/12)
 
 Le décor du chapitre « L'horloge détraquée » : Plume se promène rue de Mirabou ↔ place de la gare ↔ tour. Page d'essai :
@@ -5525,3 +5542,4 @@ Même construction et même robot que la roue (dans l'adresse, `#depuis=tour` : 
 - **Images** : `src/attente/gare.webp` (l'attente) et `fin-horloge.webp`. Une image de fin de journée se cadre avec son sujet à droite : le coffre cache le milieu.
 - **Voies de relecture** : `horlogeMoulin`, `Berge`, `Train`, `Boulon` s'arrêtent avec la roue (`--roue`) ; `horlogeSonne` et `horlogeSonneBois` jouent la fin.
 - **Bilan du chapitre**. Généralisé : `page-moteur.ts`, `comparer.ts`, `Mouvements`, les buts dits par le moteur. Propre à la scène : montres, roues, manivelle. Le plus coûteux : les cadrages au téléphone. Méthode : à la réunion, jouer la page AVEC les choix d'une autre partie que celle de l'essai ; c'est là que la faute d'Augustin s'est vue.
+
