@@ -1,6 +1,6 @@
 // Jeu annexe 25, la commande de Gisèle (la halte, le lendemain de la tempête ; lot JA2). Une caisse de laine attend sur le
 // quai avec sa commande : trois nombres écrits en lettres, un par couleur. L'enfant les lit et prend le bon nombre de
-// pelotes, par paniers de dix et une par une (src/payer.ts, avec d'autres paquets). Puis il choisit la couleur d'une
+// pelotes de la bonne couleur, par paniers de dix et une par une (src/payer.ts, avec d'autres paquets et des variétés). Puis il choisit la couleur d'une
 // écharpe et pour qui : Gisèle la tricote quand Plume arrive à l'alpage, et l'habitant la porte ensuite partout
 // (src/echarpe.ts). Les textes : pelotes.textes.ts ; les gestes : la page (Hote).
 import { annexes } from './annexes'
@@ -8,7 +8,7 @@ import { gagnerTimbre } from './album'
 import { echarpe, TRACE_ECHARPE, type Echarpe } from './echarpe'
 import { bouton, element, ouvrirPanneau, type Dire } from './panneau'
 import { composerSomme, type Unites } from './payer'
-import { AU_FEMININ, BOUTONS, CHOISIR, COMMANDES, COULEURS, indice, NOTES, PARTIE, PLUS_TARD, POUR, PRETE, PROPOSER, REGLE, REPROPOSER, type Couleur } from './pelotes.textes'
+import { AU_FEMININ, BOUTONS, CHOISIR, COMMANDES, COULEURS, indice, NOTES, NOTES_COULEUR, PARTIE, PLUS_TARD, POUR, PRETE, PROPOSER, REGLE, REPROPOSER, type Couleur } from './pelotes.textes'
 import { proposer } from './proposer'
 
 export const JEU = 'pelotes'
@@ -17,8 +17,8 @@ export interface Hote {
   taire(): void
   /** Plume va à la caisse, sur le quai. */
   approcher(): Promise<void>
-  /** Combien de couleurs sont prêtes dans le panier de la commande (le décor le montre). */
-  remplir(combien: number): void
+  /** Les couleurs déjà prêtes dans le panier de la commande (le décor le montre). */
+  remplir(couleurs: readonly Couleur[]): void
   revenir(): Promise<void>
 }
 
@@ -28,7 +28,8 @@ const PANIER = `${[[6, 3], [17, 0], [28, 3], [2, 11], [12, 9], [22, 9], [32, 11]
 const LAINE: Unites = {
   sortes: [10, 1],
   dessin: (v) => `<svg viewBox="0 0 48 52" aria-hidden="true">${v === 1 ? PELOTE : PANIER}</svg><b>${v === 1 ? '' : v}</b>`,
-  nom: (v) => (v === 1 ? 'une pelote' : `panier de ${v} pelotes`),
+  nom: (v, id) => { const c = COULEURS.find((x) => x.id === id)!; return v === 1 ? `une pelote ${AU_FEMININ[c.id]}` : `panier de ${v} pelotes ${c.des}` },
+  varietes: { liste: COULEURS, ...NOTES_COULEUR },
   total: (n) => `Total : ${n} pelotes`,
   notes: NOTES,
 }
@@ -36,12 +37,11 @@ const LAINE: Unites = {
 /** Une commande : les trois lignes, l'une après l'autre ; faux si l'enfant a arrêté. */
 async function preparer(commande: (typeof COMMANDES)[number], h: Hote): Promise<boolean> {
   for (const [k, c] of commande.entries()) {
-    const couleur = COULEURS[k]
-    const mot = element('span', 'commande', `${c.lettres} pelotes ${couleur.des}`)
-    mot.style.setProperty('--laine', couleur.teinte)
+    // La couleur se LIT : rien sur le mot ne la montre.
+    const mot = element('span', 'commande', `${c.lettres} pelotes ${COULEURS.find((x) => x.id === c.couleur)!.des}`)
     if (!k && !annexes.vu('pelotes.regle')) { void h.dire(REGLE.qui, REGLE.texte); annexes.voir('pelotes.regle') }
-    if (!(await composerSomme({ titre: 'Lis la commande de Gisèle.', cible: c.n, comptoir: [mot], unites: LAINE, indice: indice(c), classe: `laine laine-${couleur.id}`, dire: h.dire }))) return false
-    h.remplir(k + 1)
+    if (!(await composerSomme({ titre: 'Lis la commande de Gisèle.', cible: c.n, comptoir: [mot], unites: LAINE, variete: c.couleur, indice: indice(c), classe: 'laine', dire: h.dire }))) return false
+    h.remplir(commande.slice(0, k + 1).map((x) => x.couleur))
   }
   return true
 }
@@ -83,7 +83,7 @@ export async function jouerPelotes(h: Hote): Promise<boolean> {
   const deja = annexes.vu(`propose.${JEU}`)
   if (!(await proposer({ jeu: JEU, qui: 'plume', repliques: (deja ? REPROPOSER : PROPOSER).map((r) => r.texte), dire: h.dire, taire: () => h.taire(), approcher: () => h.approcher(), oui: BOUTONS.oui, non: BOUTONS.non }))
     || !(await preparer(COMMANDES[fois % COMMANDES.length], h))) {
-    h.remplir(0)
+    h.remplir([])
     await dire(PLUS_TARD)
     await h.revenir()
     return false

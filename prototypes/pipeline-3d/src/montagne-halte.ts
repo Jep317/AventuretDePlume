@@ -10,7 +10,7 @@ import { monterHalte } from './halte-monde'
 import { LieuPilote, type Place } from './lieu-pilote'
 import { ecrire } from './lire'
 import type { DeclLieu } from './navigation'
-import { COULEURS } from './pelotes.textes'
+import { COULEURS, type Couleur } from './pelotes.textes'
 import { octets, rendu } from './rendu'
 import type { Objet, Ressources } from './tableau'
 import LIEU_HALTE from '../scene/halte.lieu.json'
@@ -102,7 +102,7 @@ L.piloter({
   toucher: (ids: string[]) => L.toucher(ids, false),
   cesser: () => L.cesser(),
   async rejoindre() { void L.voir('laine', 1.8); await L.allerA(LAINE, RAMPE) },
-  remplir(combien: number) { commande.forEach((g, i) => { g.visible = i < combien }) },
+  remplir(couleurs: readonly Couleur[]) { commande.forEach((g, i) => { g.visible = couleurs.includes(COULEURS[i].id) }) },
   async revenir() { void L.voir('carrefour', 1.8); await L.allerA(LIEU_HALTE.plume as Place, [...RAMPE].reverse()) },
   /** Plume part par le chemin choisi aux boutons (le lieu suivant n'est pas dans cette page). */
   async partir(vers: string) {

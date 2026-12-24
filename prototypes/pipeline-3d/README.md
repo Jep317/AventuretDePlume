@@ -3529,6 +3529,8 @@ Trois jeux annexes « là-haut », joués par la page de la montée (`montagne.t
   allument eux-mêmes les étoiles et les constellations trouvées. Donner `cap` (le pan de ciel ouvert) si la vue du soir est
   étroite. Une vue qui lève les yeux demande `R.orbit.maxPolarAngle` plus grand, sinon l'orbite la rabat sans rien dire.
 - *Compter autre chose que des gemmes* : `composerSomme({ unites })` (`payer.ts`) : quels paquets, leur dessin, leurs notes.
+  `unites.varietes` (24/12) : les paquets existent en plusieurs couleurs et l'enfant peut prendre la mauvaise ; la couleur
+  ne se montre alors nulle part ailleurs que dans les mots à lire.
 - *Écrire autrement qu'au clavier* : `aDire` et `peindreCases` (`ecrire.ts`) donnent la correction et les aides à tout
   jeu qui fait écrire un mot des dictées.
 - *Un habit gagné* : `src/echarpe.ts`, posé par `Tableau.monter` sur tous les personnages : aucune page à changer. Un pan

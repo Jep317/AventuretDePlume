@@ -9,7 +9,7 @@ import { ALPAGE, jouerPanneaux, JEU as PANNEAUX, melange, OBSERVATOIRE, remarque
 import type { Scene } from './pilote'
 import { echarpe } from './echarpe'
 import { JEU as PELOTES, jouerPelotes, laineEnRoute, livrer } from './pelotes'
-import { ANATOLE_PORTE, BOUTONS as MOTS_PELOTES, GISELE_RECOIT } from './pelotes.textes'
+import { ANATOLE_PORTE, BOUTONS as MOTS_PELOTES, GISELE_RECOIT, type Couleur } from './pelotes.textes'
 import { gagnerSouvenir, saitOuvrir } from './passages'
 import { peutProposer } from './proposer'
 
@@ -24,7 +24,7 @@ interface SceneAnnexes extends Scene {
   ecrirePancartes(textes: Record<string, string>): void
   rire?(): Promise<void>
   /** La caisse de laine de la halte : combien de couleurs sont prêtes. */
-  remplir(combien: number): void
+  remplir(couleurs: readonly Couleur[]): void
   revenir(): Promise<void>
 }
 const HALTE = 'riviere.rive-est'
@@ -90,7 +90,7 @@ export const finDeJournee = () => { if (laineEnRoute()) livrer() }
 export async function jouerLaHaut(jeu: string, lieu: string, scene: Scene, dire: Dire, taire: () => void): Promise<void> {
   const s = scene as SceneAnnexes
   if (jeu === ETOILES) await jouerEtoiles({ dire, taire, approcher: () => s.rejoindre(), lever: () => s.ciel(true), montrer: (mots, neuve) => s.constellations(mots, neuve), revenir: () => s.ciel(false) })
-  if (jeu === PELOTES) await jouerPelotes({ dire, taire, approcher: () => s.rejoindre(), remplir: (n) => s.remplir(n), revenir: () => s.revenir() })
+  if (jeu === PELOTES) await jouerPelotes({ dire, taire, approcher: () => s.rejoindre(), remplir: (c) => s.remplir(c), revenir: () => s.revenir() })
   if (jeu === PANNEAUX) await jouerPanneaux(lieu, { dire, taire, approcher: () => (lieu === ALPAGE ? s.rejoindre() : Promise.resolve()), montrer: () => s.pancartes(true), ancres: async () => s.ancres(), ecrire: (t) => s.ecrirePancartes(t), rire: async () => { await s.rire?.() }, revenir: () => s.pancartes(false) })
 }
 
