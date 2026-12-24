@@ -23,7 +23,7 @@ export interface PageJeu {
 
 /** L'enfant veut-il faire le geste de sa mascotte ? `objets` : l'endroit, qui se touche aussi. */
 export async function veutOuvrir(p: PageJeu, o: { objets: string[]; faire: string; continuer: string; relance: { qui: string; texte: string } }): Promise<boolean> {
-  const boutons = montrerBoutons([{ id: 'ouvrir', texte: o.faire }, { id: 'continuer', texte: o.continuer }])
+  const boutons = montrerBoutons([{ id: 'ouvrir', texte: o.faire, vers: ['passage'] }, { id: 'continuer', texte: o.continuer }])
   const image = p.toucher([{ vers: 'passage', objets: o.objets, devant: true }])
   const choix = Promise.race([boutons, image.then(() => 'ouvrir')])
   relancer(choix, [{ apres: DELAIS[0], dire: () => p.dire(o.relance) }], () => p.occupee())

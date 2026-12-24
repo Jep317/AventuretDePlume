@@ -26,6 +26,8 @@ export const NOMS: Record<string, string> = {
 }
 /** Dans ce lieu-ci, un autre nom ; null : rien d'écrit. */
 const AUTREMENT: Record<string, Record<string, string | null>> = {
+  // L'enseigne POSTE et le bras MOULIN sont écrits juste au-dessus de leur rond.
+  'village.place': { 'port.quai': 'Le port', 'village.poste': null, 'riviere.rive-ouest': null },
   'port.quai': { 'village.place': 'Le village' },
   'riviere.rive-ouest': { 'village.place': 'Le village' },
   'grottes.galerie': { 'grottes.entree': 'L’entrée', 'foret.lisiere': 'La sortie' },
@@ -33,11 +35,8 @@ const AUTREMENT: Record<string, Record<string, string | null>> = {
   // À la halte, l'enfant lit une adresse et cherche le bon bras du poteau : aucun de ses mots n'est redit ici.
   'riviere.rive-est': { 'riviere.rive-ouest': 'Le pont', 'foret.lisiere': 'La lisière', 'foret.murmures': null, 'montagne.alpage': null, 'montagne.observatoire': null },
 }
-/** Les lieux dont le décor écrit déjà où va chaque chemin, au-dessus de son rond (le poteau de la place). */
-const DEJA_ECRIT = new Set(['village.place'])
 
 export function nomDuChemin(lieu: string, vers: string): string | null {
-  if (DEJA_ECRIT.has(lieu)) return null
   const cle = vers.replace(/^aller:/, ''), ici = AUTREMENT[lieu]
   return ici && cle in ici ? ici[cle] : NOMS[cle] ?? null
 }

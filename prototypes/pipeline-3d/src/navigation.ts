@@ -14,6 +14,7 @@
 // Rien de propre à un lieu : tout est dans les fichiers de lieu. Ne dépend pas d'une page (le robot, la tournée, les
 // tableaux de la tournée s'en servent).
 import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type PerspectiveCamera, type Object3D, type Raycaster } from 'three'
+import { designees, direSurvol } from './liens-boutons'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { nomDuChemin } from './chemins-noms'
 import { Reperes, type RondAuSol } from './reperes'
@@ -36,6 +37,8 @@ export interface Zone { centre: [number, number, number]; taille: [number, numbe
 export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; chemin?: [number, number][]; picto?: string; devant?: boolean
   /** Un chemin que son `vers` ne dit pas (l'entrée des grottes, la passerelle) : il a son rond doré. */
   repere?: boolean
+  /** Ce que dit l'étiquette de son rond, quand la page le sait mieux que src/chemins-noms.ts. */
+  nom?: string
   /** Où poser son rond doré [x, y, z], quand sa porte est derrière autre chose (un panneau à lire) ; sinon : sur elle. */
   rond?: [number, number, number]
   /** À la place du rond debout, le même couché à plat sur le sol (devant une porte qu'un panneau cache). */
@@ -470,7 +473,7 @@ export class Navigation {
           const ici = this.groupe.worldToLocal(p.clone()), rondIci = t.rond ? new Vector3(...t.rond) : ici
           const sens = (ch && ch.length > 1 ? sensDuChemin(ch, rondIci) : null) ?? ici.sub(new Vector3(lieu.plume[0], 0, lieu.plume[1])).setY(0)
           const rond = t.rond && this.groupe.localToWorld(new Vector3(...t.rond))
-          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, sens.length() ? (rond ?? p).clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null, !!rond, t.auSol, nomDuChemin(lieu.lieu, t.vers))
+          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, sens.length() ? (rond ?? p).clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null, !!rond, t.auSol, t.nom ?? nomDuChemin(lieu.lieu, t.vers))
         }
       }
     }
@@ -539,6 +542,12 @@ export class Navigation {
     const vers = this.reperes.sous(((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight, auDoigt())
     return vers === null ? null : this.cibles.find((c) => c.t.vers === vers)?.t ?? null
   }
+  /** Le chemin dont l'étiquette est sous le doigt : après les farces (elle en couvre parfois une), d'où `aCote` et pas `toucher`. */
+  private surLEtiquette(rayon: Raycaster): Touchable | null {
+    if (!rayon.camera) return null
+    const p = rayon.ray.at(1, new Vector3()).project(rayon.camera), vers = this.reperes.sousLEtiquette(((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight)
+    return vers === null ? null : this.cibles.find((c) => c.t.vers === vers)?.t ?? null
+  }
   /** Plume parle de ce chemin : son rond sautille (null : elle a fini). Rien si le chemin n'est pas ouvert. */
   parler(vers: string | null): void { this.reperes.parler(vers) }
 
@@ -548,6 +557,8 @@ export class Navigation {
    * dernier, quand ni l'utile ni une farce n'est juste sous le doigt. Rien à la souris, qui voit ce qu'elle survole.
    */
   aCote(rayon: Raycaster, marge = 24): Touchable | null {
+    const nomme = this.surLEtiquette(rayon)
+    if (nomme) return nomme
     if (dernierPointeur === 'mouse' || !rayon.camera) return null
     const p = rayon.ray.at(1, new Vector3()).project(rayon.camera), ici = { x: (p.x * innerWidth) / 2, y: (p.y * innerHeight) / 2 }
     let mieux: { d: number; t: Touchable } | null = null
@@ -603,7 +614,7 @@ export class Navigation {
    * page mette le curseur main. Jamais appelé au doigt sur un écran tactile.
    */
   survoler(rayon: Raycaster | null): Touchable | null {
-    const t = rayon ? this.toucher(rayon) : null
+    const t = rayon ? this.toucher(rayon) ?? this.surLEtiquette(rayon) : null
     this.survolee = t ? this.cibles.find((c) => c.t === t) ?? null : null
     return t
   }
@@ -617,10 +628,14 @@ export class Navigation {
    *  `camera` : celle de la page, sans elle pas de ronds). */
   image(t = 0, camera?: Camera): void {
     this.reperes.survole = this.survolee?.t.vers ?? null
+    direSurvol(this.reperes.survole)
+    // Le bouton survolé montre sa flèche ; s'il n'a pas de flèche dans l'image, la chose elle-même s'éclaire.
+    const d = designees(), liees = d.length ? this.cibles.filter((c) => d.includes(c.t.vers)) : [], fleches = liees.filter((c) => estChemin(c.t))
+    this.reperes.designes = fleches.map((c) => c.t.vers)
     if (camera) this.reperes.image(t, camera as PerspectiveCamera, auDoigt())
     const tout = performance.now() < this.tout ? 0.2 + 0.12 * Math.sin(performance.now() / 160) : 0
     for (const c of this.cibles) {
-      const on = c === this.survolee
+      const on = c === this.survolee || (!fleches.length && liees.includes(c))
       // Un chemin a son rond : le sol ne s'éclaire pas en plus (Jérémie, 23/12 : « Bizarre les doubles cercles »).
       for (const l of c.lueurs) l.visible = on && !(estChemin(c.t) && l.geometry instanceof CylinderGeometry)
       const k = Math.max(on ? 0.16 : 0, tout)

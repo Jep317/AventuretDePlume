@@ -267,7 +267,7 @@ let touche: ((t: Touchable) => void) | null = null
 let pret = false
 const objetLieu = (nom: string): ObjetLieu | undefined => { const c = galerie.salle.objets[nom] ?? galerie.cristaux.objets[nom]; if (c) return c; const o = T.meubles.get(nom); return o && { racine: o.racine, zones: o.fiche.zones } }
 function attendreToucher(touchables: Touchable[]): Promise<Touchable> {
-  const decl: DeclLieu = { lieu: ici, titre: 'Les grottes', vue: VUES.large, plume: [0, 0, 0], touchables }
+  const decl: DeclLieu = { lieu: ici, titre: 'Les grottes', vue: VUES.large, /* d'où partent les flèches : devant la bouche, elle entre */ plume: ici === 'grottes.entree' ? [0, 1, 0] : [0, 0, 0], touchables }
   nav.montrer(decl, new Set(touchables.map((t) => t.vers)), objetLieu)
   pret = true
   return new Promise((r) => (touche = (t) => { nav.cacher(); pret = false; touche = null; r(t) }))

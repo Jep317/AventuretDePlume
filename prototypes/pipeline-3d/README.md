@@ -4518,9 +4518,21 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - *Plume dit ses chemins* (`src/chemins-dits.ts`, textes dans `src/chemins-dits.textes.ts`) : à l'arrivée s'il y en a deux au moins, une
   fois par lieu, et en dernière relance ; le rond du chemin nommé sautille (`nav.parler(vers)`). Un toucher arrête la liste. Un
   nouveau lieu = ses phrases dans ce fichier. Rien pendant le prologue (son but est dit par `prologue.ts`), ni avant la dispute du pont.
+- **Une étiquette dit où mène chaque flèche** (Jérémie, 24/12, à l'alpage : « Je ne sais pas où vont ces flèches »). Un mot court est
+  collé au rond (`src/chemins-noms.ts`, dessin et placement dans `reperes.ts`), visible quand le rond l'est, au doigt comme à la souris ; il
+  se touche aussi. Il se met dessous, sinon dessus, à droite ou à gauche, pour ne couvrir ni un rond, ni un autre mot, ni un bouton.
+  Un lieu nouveau = son nom dans `NOMS` (essai : `src/chemins.test.ts`). Rien d'écrit pour la poste et le moulin sur la place (l'enseigne et
+  le poteau le disent juste au-dessus), ni, à la halte de la rive est, les mots des bras du poteau : c'est ce que l'enfant doit lire.
+- *La flèche suit le chemin là où est le rond* (`sensDuChemin`, navigation.ts), pas sa dernière étape : un sentier de montagne tourne, et
+  dans la forêt la flèche de l'alpage montrait la gauche alors que le sentier part à droite.
 - *À la souris, un seul rond* (Jérémie, 23/12 : « Bizarre les doubles cercles ») : survoler un chemin fait grossir son rond (`survole`,
   reperes.ts), qui se montre même entre deux battements. Le sol ne s'éclaire plus : dans la rue, le fichier de lieu et le décor déclarent
   chacun leur bout de chemin, d'où deux flaques claires. Les deux se touchent toujours ; une porte ou un panneau s'éclaire encore.
+- *Un bouton écrit et sa flèche vont ensemble* (Jérémie, 24/12, la halte ; `src/liens-boutons.ts`), à la souris : sur le bouton, le
+  rond de son chemin se montre, seul (`designes`, reperes.ts) ; sur la flèche, ou sur ce qui vaut le même choix, le bouton s'éclaire.
+  Un bouton de `montrerBoutons` est relié tout seul si son id est le `vers` de la chose (ou `option:<id>`) ; sinon, `vers: […]`. Une
+  page qui dessine ses propres boutons appelle `relier(bouton, vers)`. Sans rond dans l'image, la chose elle-même s'éclaire. Entre
+  deux pages (montagne.html et son lieu) : `designer` et `surSurvol` de src/pilote.ts. Robot : outils/jouer-boutons-fleches.cjs.
 - *Leçon robot* : à la souris les ronds vont et viennent ; les lire dans le même `waitForFunction` qui les attend.
 
 - **Des boutons sur l'image ne couvrent rien de touchable** (`#choix.en-bas`, `src/nuit.css`). À la halte, au téléphone, les

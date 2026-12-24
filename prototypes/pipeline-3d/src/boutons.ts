@@ -1,6 +1,7 @@
 // Des boutons écrits pour un vrai choix (règle de Jérémie, 22/12) : quitter un tableau, sauter du temps, choisir
 // entre deux suites. Une rangée de gros boutons en bas de l'image, au-dessus de tout ; le texte vient des fiches
 // quand il y en a (option.bouton). Premier usage : le bateau (qui conduit) ; commun depuis le pont et la poste.
+import { designer, relier } from './liens-boutons'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 
 const STYLE = `
@@ -40,7 +41,8 @@ function monter(): HTMLDivElement {
   return boite
 }
 
-export interface Option { id: string; texte: string }
+/** `vers` : ce qui, dans l'image, vaut ce bouton (src/liens-boutons.ts), quand ce n'est ni son id ni `option:<id>`. */
+export interface Option { id: string; texte: string; vers?: string[] }
 
 /**
  * Montre les boutons ; la promesse rend l'id touché. `cacherBoutons()` les retire sans choix (la page a reçu un toucher
@@ -51,7 +53,7 @@ export function montrerBoutons(options: Option[]): Promise<string | null> {
   fermer?.(null)
   b.innerHTML = ''
   return new Promise((rendre) => {
-    fermer = (id) => { b.hidden = true; b.innerHTML = ''; fermer = null; rendre(id) }
+    fermer = (id) => { designer([]); b.hidden = true; b.innerHTML = ''; fermer = null; rendre(id) }
     for (const o of options) {
       const e = document.createElement('button')
       e.type = 'button'
@@ -59,6 +61,7 @@ export function montrerBoutons(options: Option[]): Promise<string | null> {
       e.textContent = o.texte
       e.onclick = (ev) => { ev.stopPropagation(); signalerAgi(); fermer?.(o.id) }
       b.append(e)
+      relier(e, o.vers ?? [o.id, `option:${o.id}`])
     }
     b.hidden = false
     donnerLaMain()
