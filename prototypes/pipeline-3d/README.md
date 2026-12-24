@@ -4986,3 +4986,24 @@ La fête réunit une vingtaine d'habitants dans un décor ouvert ; aucun tableau
 - *Propre à l'essai* : `foule.html` et `src/foule-essai.ts` (les places, les quatre mesures au téléphone).
 - **Pas prouvé** : la cadence sur un vrai téléphone. Le banc n'a pas de carte graphique ; il dit seulement que vingt-neuf habitants
   selon la règle coûtent un peu moins que le tableau du pont d'aujourd'hui. L'essai au téléphone donne les images par seconde.
+
+## Les objets de la fête (lot FD3, 24/12)
+
+Vingt-trois objets `fete_*` (`atelier/objets/_fete.py`), et ce qui les fait briller ou rouler (`src/fete-objets.ts`). Banc :
+`PAGE=fete npx vite build` ; images et mesures : `node outils/vues-fete.cjs dist-fete/fete.html <dossier>` (`TEL=1` au téléphone).
+
+- **S'en servir** : tout se pose par `sur` + `accroche` (src/decor.ts). Charrette (avance vers +x) : `roue.0-3`, `caisse.0-3`, `gateau`,
+  place assise `barnabe`, prises `place.0-3` et `tirer.R/L`. Chaise à porteurs (avance vers +z) : places `barnabe`, `porteur.avant`,
+  `porteur.arriere`, prises `avant.L/R` et `arriere.L/R`. Table : `couvert.0-7`, `gateau`, `tarte`, `corbeille`, `plat.0-1`,
+  `bouquet.0-1`. Les trois lumières ont les mêmes prises (`porter.L/R`) et la même zone (`lumiere`).
+- **Rien n'est écrit dessus** : étiquettes vierges (`nom` des caisses, `texte` de la banderole et des cartons, `image` des cadres).
+- **Déjà là, donc pas refait** : la clochette (`clochette()`, src/echo.ts) et la vieille lanterne (`terrier_vieille_lanterne`) des
+  gardiens ; la tarte violette est `boulangerie_tarte_mures` (lot ED3), le banc la pose sur la table dès qu'elle est dans la branche.
+- **Commun** : une place assise peut avoir un plancher (`place(…, assise=, y=)`) : on s'assoit dans ce qui n'est pas au sol.
+  `Etincelles` dessine tous les points de lumière d'un coup ; `halo()` (src/lueur.ts) est leur seule texture.
+- **Propre à la fête** : `couleurDeLanterne` (une ou deux lumières, l'ordre ne compte pas), `Bocal`, `Flamme`, `rouler`, `encadrer`.
+- *Piège* : `maille` est une FINESSE, pas une taille : plus grand, plus de triangles. Le cadre de fleurs est passé de 6 000 à 24 000
+  en voulant l'alléger ; `outils/vues-fete.cjs` donne les triangles de chaque objet.
+- *Lampes* : `new Flamme(objet, 0)` luit sans lampe. Une seule vraie lampe par lieu : elles coûtent cher au téléphone.
+- *Ce qui a coûté le plus* : régler ensemble le siège, le plâtre, le repose-pied et le castor de devant (sa gourde touchait le pied).
+- *Pas fait* : la charrette et la chaise n'avancent pas encore avec leurs porteurs (lots de jeu JF) ; pas essayé sur un vrai téléphone.
