@@ -32,11 +32,11 @@ export function ouvrirPage<T>(o: { id: string; titre: string; adresse: string; l
   })
 }
 
-/** Un jeu annexe qui a sa page à lui (`<id>.html`, src/annexe-page.ts) ; rend vrai s'il est réussi, faux si l'enfant a arrêté. */
-export function ouvrirJeu(id: string, titre: string): Promise<boolean> {
+/** Un jeu annexe qui a sa page à lui (`<page>.html`, src/annexe-page.ts) ; rend vrai s'il est réussi, faux si l'enfant a arrêté. */
+export function ouvrirJeu(id: string, titre: string, page = id): Promise<boolean> {
   const p = new URLSearchParams(location.hash.slice(1))
   return ouvrirPage({
-    id: 'cadre-jeu', titre, adresse: `${id}.html#cadre${p.has('vite') ? '&vite' : ''}${p.has('muet') ? '&muet' : ''}`,
+    id: 'cadre-jeu', titre, adresse: `${page}.html#cadre${p.has('vite') ? '&vite' : ''}${p.has('muet') ? '&muet' : ''}`,
     lire: (m) => { const x = m as { annexe?: string; reussi?: boolean } | null; return x?.annexe === id ? !!x.reussi : undefined },
   })
 }

@@ -2529,8 +2529,8 @@ async function carrefour(): Promise<string> {
   void voir(porte ? 'carrefour-dos' : est ? 'carrefour-est' : propose('la-dispute') ? 'appels' : 'carrefour', 1.6)
   noter(`le carrefour : ${t.map((x) => x.vers).join(', ')}`)
   // Le guidage : chemin de l'est ouvert, le but redit et un bouton ; sinon, qui aider, puis la piste qui reste.
-  // Le petit train, et le vide-grenier d'Augustin (jeu annexe 16) une fois qu'il sait qui l'aide.
-  const train = [...(trainPossible() ? [{ id: 'train', texte: BOUTON_TRAIN }] : []), ...boutonDuJeu('vide-grenier', !propose('la-dispute') && voie() !== 'aucune')]
+  // Le petit train, le vide-grenier d'Augustin et les « Hm. » de Copeau (jeux annexes 16 et 22) une fois qu'il sait qui l'aide.
+  const train = [...(trainPossible() ? [{ id: 'train', texte: BOUTON_TRAIN }] : []), ...boutonDuJeu('vide-grenier', !propose('la-dispute') && voie() !== 'aucune'), ...boutonDuJeu('copeau', !propose('la-dispute') && voie() !== 'aucune')]
   const direChemins = () => (propose('la-dispute') ? Promise.resolve() : chemins(true))
   // Ses choix de chemins, dits dès qu'elle a la main (d'abord la dispute : avant elle, il n'y a qu'un but).
   if (!propose('la-dispute')) setTimeout(() => void chemins(), 0)
@@ -2707,6 +2707,7 @@ async function rive(): Promise<void> {
     if (v === 'chemin:est') return finir()
     if (v === 'train') { if (await auTrain()) return finir(true); continue }
     if (v === 'annexe:vide-grenier') { await jouerAPart('vide-grenier', dire); continue }
+    if (v === 'annexe:copeau') { await jouerAPart('copeau', dire); continue }
     if (v === 'dos:firmin') await surLeDosDeFirmin()
     else if (v === 'passage:rocher') await auRocher(false)
     else if (v === `annexe:${LINO_LIT}`) await linoLit()
@@ -2926,7 +2927,7 @@ async function reprendre(plus: Record<string, unknown>): Promise<void> {
   return rive()
 }
 async function partie(reprise: Point | null): Promise<void> {
-  if (jeuDemande('vide-grenier')) await jouerAPart('vide-grenier', dire)
+  for (const id of ['vide-grenier', 'copeau'] as const) if (jeuDemande(id)) await jouerAPart(id, dire)
   const repris = relireEtat(H, reprise)
   if (repris) { etat = repris; return reprendre(reprise!.plus) }
   if (APRES_TEMPETE) return apresLaNuit()

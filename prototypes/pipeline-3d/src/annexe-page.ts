@@ -51,8 +51,8 @@ export interface OptionsPage extends Omit<OptionsLieu, 'lieu'> {
   /** Le jeu (src/annexes.ts). */
   jeu: string
   titre: string
-  /** Sous terre, dans une pièce : les vues sont prises telles quelles (reculer ferait passer derrière les murs). */
-  dedans?: boolean
+  /** La première vue aussi est prise telle quelle (sous terre, reculer ferait passer derrière les murs). */
+  telles?: boolean
   /** Où Plume se tient en attendant. */
   place: [number, number, number]
 }
@@ -90,6 +90,8 @@ export class PageAnnexe {
     addEventListener('unhandledrejection', (e) => this.noter('Erreur : ' + String((e.reason as Error)?.message ?? e.reason)))
   }
 
+  /** L'enfant a arrêté. */
+  get arretee(): boolean { return this.fini }
   noter(s: string): void { this.journal.push(s) }
 
   // ─── Dire ───
@@ -163,7 +165,7 @@ export class PageAnnexe {
   async fondu(vers: 0 | 1): Promise<void> { this.noirVise = vers; await this.L.attendre(0.4 * VITE) }
   demarrer(vue: string, partie: () => Promise<boolean>): void {
     this.L.poser(this.o.place)
-    if (this.o.dedans) this.o.cam.poser(this.L.o.vues[vue], true)
+    if (this.o.telles) this.o.cam.poser(this.L.o.vues[vue], true)
     else this.L.poserVue(vue)
     this.L.demarrer()
     void this.fondu(0).then(partie).then((r) => this.finir(r))

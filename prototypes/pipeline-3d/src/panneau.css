@@ -333,3 +333,7 @@ body:has(.chanson-paroles) #bulle, body:has(.chanson-paroles) #outils, body:has(
   .annexe:is(.avec-image, .une) .annexe-corps { flex-direction: column; align-items: stretch; }
   .image-a-lire { flex: none; min-height: 0; height: 32vh; }
 }
+
+/* « Que dit Copeau ? » (jeu 22) : les phrases à droite, Copeau reste en vue à gauche ; téléphone debout : en bas. */
+@media (min-aspect-ratio: 1/1) { .annexe.a-cote-de-lui { margin-right: 0; min-width: 0; width: min(62vw, 640px); } }
+@media (max-aspect-ratio: 1/1) { .annexe.a-cote-de-lui { margin-bottom: 0; } }

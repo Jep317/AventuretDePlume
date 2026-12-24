@@ -57,7 +57,7 @@ const echo = new Echo(plume.racine)
 for (const l of [G.groupe, P3.groupe]) echo.brancher(l)
 
 const P = new PageAnnexe({
-  jeu: 'echo', titre: 'L’écho farceur', dedans: true, place: [-0.2, -7.9, 2.9], R, cam: new Camera(R), plume, autres: { [MAMIE]: mamie }, sol, M: (id) => T.meubles.get(id),
+  jeu: 'echo', titre: 'L’écho farceur', telles: true, place: [-0.2, -7.9, 2.9], R, cam: new Camera(R), plume, autres: { [MAMIE]: mamie }, sol, M: (id) => T.meubles.get(id),
   image: (t, dt) => { G.image(t, dt); echo.image(dt); P3.image(dt) },
   vues: { large: [0.45, 1.55, -5.3, 0.35, 0.75, -9.2], plaques: [0.44, 1.5, -7.1, 0.44, 0.98, -9.7] },
   vuesDebout: { large: [0.4, 1.5, -5.6, 0.35, 0.95, -9.2], plaques: [0.42, 1.5, -6.5, 0.34, 1.12, -9.6] },

@@ -700,7 +700,8 @@ async function carrefour(): Promise<void> {
     if (!choix.length && !choisie && !waiting(H, etat, ctx) && !lettresIci().length) { void chemins(); relances.push(() => chemins(true)) }
     relancerEnfant(attente, relances.map((dire, k) => ({ apres: DELAIS[Math.min(k, DELAIS.length - 1)], dire })), occupe)
     // Les jeux annexes d'ici : le chef de halte quand le train est à quai, le bain de Perle au chemin de la crique.
-    const jeux = [...boutonDuJeu('chef-de-halte', ouverts().some((x) => x.vers === 'train')), ...boutonDuJeu('heure-du-bain', montre === 'foret.lisiere' && ouverts().some((x) => x.vers === 'foret.plage-est'))]
+    // (L'écho farceur, une fois que Mamie Bérénice en a parlé.)
+    const jeux = [...boutonDuJeu('echo', montre === 'foret.lisiere' && annexes.vu('propose.echo')), ...boutonDuJeu('chef-de-halte', ouverts().some((x) => x.vers === 'train')), ...boutonDuJeu('heure-du-bain', montre === 'foret.lisiere' && ouverts().some((x) => x.vers === 'foret.plage-est'))]
     const boutons = [...(choix.length ? choix.map((c) => ({ id: c.vers, texte: c.bouton ?? BOUTON_TRAIN })) : ouverts().some((x) => x.vers === 'train') ? [{ id: 'train', texte: BOUTON_TRAIN }] : []), ...jeux]
     if (boutons.length) {
       montrerChoix = () => { if (choisie || pres.ouvert) cacherBoutons(); else void montrerBoutons(boutons).then((id) => { if (id) touche?.({ vers: id }) }) }
@@ -797,7 +798,7 @@ const INTERTITRES: Record<Arrivee, string> = {
   crique: 'Perle conduit le bateau le long de la côte.',
 }
 async function partie(reprise: Point | null): Promise<void> {
-  for (const id of ['chef-de-halte', 'heure-du-bain'] as const) if (jeuDemande(id)) await jouerAPart(id, dire)
+  for (const id of ['chef-de-halte', 'heure-du-bain', 'echo'] as const) if (jeuDemande(id)) await jouerAPart(id, dire)
   // Une partie reprise (src/reprise.ts) : Plume est déjà à la halte, ou à la lisière.
   const repris = relireEtat(H, reprise)
   if (repris && (repris.lieu === 'riviere.rive-est' || repris.lieu === 'foret.lisiere')) {
