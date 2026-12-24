@@ -15,6 +15,8 @@ import { GAUGE_ERROR, GAUGE_GAIN, GEMS_FOR, MASTERY_DELTA, MASTERY_MAX, clamp, e
  */
 export const SAVE_KEY = 'plume.save'
 export const SAVE_VERSION = 2
+/** Copie d'une sauvegarde que le jeu n'a pas su lire, telle quelle (récupérable dans l'espace parent). */
+export const UNREADABLE_KEY = 'plume.save.illisible'
 
 export interface Settings {
   volume: number // 0..1, voix et effets
@@ -133,7 +135,7 @@ export function emptyProgress(): DicteeProgress {
   return { gauge: 0, challengeUnlocked: false, bestStars: 0, challengesDone: 0, words: {} }
 }
 
-/** Vérifie et complète des données importées ou chargées (tolérant aux versions futures/anciennes). */
+/** Texte comparé sans tenir compte des accents, des apostrophes ni des espaces. */
 const looseText = (t: string) =>
   t
     .normalize('NFD')
@@ -143,6 +145,7 @@ const looseText = (t: string) =>
     .trim()
 const sameText = (a: string, b: string) => looseText(a) === looseText(b)
 
+/** Vérifie et complète des données importées ou chargées (tolérant aux versions futures/anciennes). */
 export function sanitize(raw: unknown): SaveData {
   const base = defaultSave()
   if (!raw || typeof raw !== 'object') throw new Error('Données invalides')
@@ -257,14 +260,62 @@ export function sanitize(raw: unknown): SaveData {
   }
 }
 
-function load(): SaveData {
+/**
+ * Lit un fichier choisi par le parent. `sanitize` complète tout ce qui manque : sans ce contrôle, un fichier
+ * étranger au jeu passerait pour une partie neuve et remplacerait la vraie.
+ */
+export function readSaveFile(text: string): SaveData {
+  let raw: unknown
   try {
-    const s = localStorage.getItem(SAVE_KEY)
-    if (s) return sanitize(JSON.parse(s))
+    raw = JSON.parse(text)
+  } catch {
+    throw new Error('ce fichier est abîmé ou n’est pas une sauvegarde.')
+  }
+  const r = raw as Partial<SaveData> | null
+  // Présents dans tous les exports depuis la première version du jeu.
+  if (!r || typeof r !== 'object' || typeof r.version !== 'number' || typeof r.gems !== 'number' || !Array.isArray(r.dictees))
+    throw new Error('ce fichier n’est pas une sauvegarde des aventures de Plume.')
+  return sanitize(r)
+}
+
+/** Faux quand l'ancienne sauvegarde, illisible, n'a pas pu être mise de côté : on n'écrit alors rien par-dessus. */
+let canPersist = true
+
+function load(): SaveData {
+  let text: string | null = null
+  try {
+    text = localStorage.getItem(SAVE_KEY)
+    if (text) return sanitize(JSON.parse(text))
   } catch (e) {
     console.warn('Sauvegarde illisible, nouvelle partie', e)
+    if (text) canPersist = setAside(text)
   }
   return defaultSave()
+}
+
+/** Garde une sauvegarde illisible à part, à la suite de celles déjà gardées. Renvoie false si le navigateur refuse. */
+function setAside(text: string): boolean {
+  try {
+    const kept = unreadableSaves()
+    if (!kept.includes(text)) localStorage.setItem(UNREADABLE_KEY, JSON.stringify([...kept, text]))
+    return true
+  } catch (e) {
+    console.warn('Impossible de mettre la sauvegarde de côté', e)
+    return false
+  }
+}
+
+/** Les sauvegardes illisibles mises de côté, telles qu'elles étaient (la plus ancienne d'abord). */
+export function unreadableSaves(): string[] {
+  let text: string | null = null
+  try {
+    text = localStorage.getItem(UNREADABLE_KEY)
+    const list: unknown = JSON.parse(text ?? '[]')
+    if (Array.isArray(list)) return list.filter((x): x is string => typeof x === 'string')
+  } catch {
+    /* liste elle-même abîmée : gardée en entier, comme une seule copie */
+  }
+  return text ? [text] : []
 }
 
 // ─── Store minimal ─────────────────────────────────────────────────
@@ -272,6 +323,7 @@ let state: SaveData = load()
 const listeners = new Set<() => void>()
 
 function persist() {
+  if (!canPersist) return
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(state))
   } catch (e) {
@@ -771,6 +823,7 @@ export function resetDictee(id: string) {
 }
 
 export function resetAll(keepDictees: boolean) {
+  canPersist = true // choix du parent, confirmé
   setState((s) => {
     const fresh = defaultSave()
     return keepDictees ? { ...fresh, dictees: s.dictees, settings: s.settings } : fresh
@@ -778,6 +831,7 @@ export function resetAll(keepDictees: boolean) {
 }
 
 export function replaceAll(data: SaveData) {
+  canPersist = true // choix du parent, confirmé
   setState(() => data)
 }
 

@@ -17,12 +17,13 @@ import {
   deleteDictee,
   getState,
   progressOf,
+  readSaveFile,
   replaceAll,
   resetAll,
   resetDictee,
-  sanitize,
   saveDictee,
   statsOf,
+  unreadableSaves,
   updateSettings,
   useSave,
 } from '../state/store'
@@ -638,23 +639,25 @@ function DataTab() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
-  const exportJson = () => {
-    const data = JSON.stringify(getState(), null, 2)
+  const [unreadable] = useState(unreadableSaves)
+
+  const download = (data: string, name: string) => {
     const blob = new Blob([data], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `plume-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `${name}-${new Date().toISOString().slice(0, 10)}.json`
     document.body.appendChild(a)
     a.click()
     a.remove()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     setMsg({ ok: true, text: 'Fichier de sauvegarde téléchargé.' })
   }
+  const exportJson = () => download(JSON.stringify(getState(), null, 2), 'plume-sauvegarde')
 
   const importJson = async (f: File) => {
     try {
-      const data = sanitize(JSON.parse(await f.text()))
+      const data = readSaveFile(await f.text())
       if (!confirm(`Remplacer les données actuelles par celles du fichier (${data.dictees.length} dictée(s)) ?`)) return
       replaceAll(data)
       setMsg({ ok: true, text: 'Données importées.' })
@@ -692,6 +695,22 @@ function DataTab() {
         </div>
         {msg && <p className={msg.ok ? 'ok-text' : 'error-text'}>{msg.text}</p>}
       </section>
+      {unreadable.length > 0 && (
+        <section className="pcard">
+          <h2>Ancienne sauvegarde abîmée</h2>
+          <p className="muted">
+            Le jeu n’a pas réussi à lire une ancienne sauvegarde et a commencé une nouvelle partie. L’ancienne n’est pas perdue : elle est
+            gardée ici telle quelle. Téléchargez-la pour la faire réparer.
+          </p>
+          <div className="row">
+            {unreadable.map((text, i) => (
+              <button key={i} type="button" className="pbtn" onClick={() => download(text, `plume-sauvegarde-abimee-${i + 1}`)}>
+                Télécharger l’ancienne sauvegarde{unreadable.length > 1 ? ` n° ${i + 1}` : ''}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       <section className="pcard">
         <h2>Réinitialiser</h2>
         <div className="row">

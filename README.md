@@ -18,9 +18,9 @@ La progression est enregistrée dans le navigateur de l'appareil. L'espace paren
    - 1re erreur : « Presque ! Tu peux essayer encore. »
    - 2e erreur : les lettres justes du début restent en vert, la case à corriger devient orange.
    - Erreurs suivantes (ou bouton ampoule) : indices écrits pour le mot, puis révélation lettre par lettre. L'enfant finit toujours le mot.
-3. La **jauge** se remplit (plus vite sans aide, jamais remise à zéro). Pleine, elle débloque le **défi final**.
+3. La **jauge** se remplit (plus vite sans aide ; elle repart de zéro quand on refait l'entraînement). Pleine, elle débloque le **défi final**.
 4. **Défi** : tous les mots dans le désordre, sans indice, deux essais par mot, réécoute illimitée, sans chronomètre.
-   3 étoiles = tout juste du premier coup ; 2 étoiles = plus de la moitié réussie ; 1 étoile = défi terminé.
+   3 étoiles = aucun mot manqué (réussir au deuxième essai compte) ; 2 étoiles = un seul mot manqué ; 1 étoile = plusieurs mots manqués ; aucune étoile si tous le sont.
 5. Gemmes, coffres, badges et accessoires pour Plume (chapeau, écharpe, lunettes, sac à dos), tous gagnés en jouant.
 
 ## Espace parent
@@ -61,7 +61,7 @@ Ajouter une dictée ne demande pas de modifier le moteur : passer par l'espace p
 
 La carte est calculée à partir des données, sans placement à la main (`src/map/layout.ts`) :
 
-- **Îles** empilées de bas en haut, dans l'ordre de `ISLANDS` (`src/map/islands.tsx`) : l'île des dictées, puis l'île des syllabes.
+- **Îles** empilées de bas en haut, dans l'ordre de `ISLANDS` (`src/map/islands.tsx`) : l'île des dictées, l'île de la lecture, puis l'île des syllabes (cachée tant qu'elle n'a pas d'activité).
 - Sur chaque île, un **chemin principal** sinueux, une étape par rangée, dans l'ordre chronologique (`number`).
   Un ajout se place en haut du chemin : les étapes déjà connues ne bougent pas.
 - Une activité avec `branchOf: '<id>'` forme une **branche facultative** en cul-de-sac depuis cette activité (ex. `d7-plus`, liste de mots en plus de la dictée 7).
