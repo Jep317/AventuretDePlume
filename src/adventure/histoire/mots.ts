@@ -132,4 +132,12 @@ export const MOTS_D_ACTION: Record<string, Decoupage> = {
   'Roue d’horloge': 'r ou muet-e d muet-h o r l o g-doux muet-e',
   'Roue de vélo': 'r ou muet-e d e v e-aigu l o',
   'Roue de moulin': 'r ou muet-e d e m ou l in',
+  // La fête (lot FM, 24/12) : les planches des trois carrefours.
+  sapins: 's a p in muet-s',
+  lapins: 'l a p in muet-s',
+  savons: 's a v on muet-s',
+  pont: 'p on muet-t',
+  pot: 'p o muet-t',
+  poche: 'p o ch muet-e',
+  clé: 'c-k l e-aigu',
 }

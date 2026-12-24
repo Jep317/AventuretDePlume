@@ -64,7 +64,7 @@ export const FAITS_HORLOGE: FaitDef[] = [
   { id: 'heure.vraie', valeurs: 'oui-non', depart: false, definitif: [true], pourLaFete: true },
   // L'heure de la première étoile est connue (la réponse d'Anatole est lue).
   { id: 'fete.heure', valeurs: 'oui-non', depart: false, definitif: [true], pourLaFete: true },
-  // L'enfant est parti préparer la fête sans réparer : à écrire là où la fête commence (LAISSER_L_HORLOGE, plus bas).
+  // L'enfant est parti préparer la fête sans réparer (LAISSER_L_HORLOGE, plus bas).
   { id: 'horloge.laissee', valeurs: 'oui-non', depart: false, definitif: [true], pourLaFete: true },
   // Chez qui l'enfant a choisi d'aller, le dernier choix : il sert à lui redire le but, jamais à fermer une autre façon.
   { id: 'horloge.facon', valeurs: ['aucune', ...FACONS], depart: 'aucune' },
@@ -73,7 +73,7 @@ export const FAITS_HORLOGE: FaitDef[] = [
   // Combien des trois gestes de la notice sont faits.
   { id: 'horloge.remontage', valeurs: 'nombre', depart: 0 },
 ]
-/** Pour la fête, là où sa journée commence : sans effet si l'horloge marche. Elle reste à réparer après, si l'enfant le veut. */
+/** Joué par la fête, là où elle commence (COMMENCER, fete.ts) : sans effet si l'horloge marche. Elle reste à réparer après, si l'enfant le veut. */
 export const LAISSER_L_HORLOGE: Effet[] = [{ si: { fait: 'horloge.etat', vaut: 'arretee' }, alors: [{ mettre: 'horloge.laissee', a: true }] }]
 
 /** Ce que montre le cadran, partout où l'on voit la tour : elle marche jusqu'à la tempête. */
@@ -524,7 +524,8 @@ export const MOMENTS_HORLOGE: Moment[] = [
     lieu: GARE,
     fois: 'une',
     auto: true,
-    si: { joue: 'mirabou-a-l-heure' },
+    // Horloge réparée après la fête : la réponse n'a plus de sens, le chapitre finit au pain doré.
+    si: { tous: [{ joue: 'mirabou-a-l-heure' }, { non: { fait: 'fete.faite' } }] },
     pas: [
       { t: 'temps', montre: 'Margot se pose sur la barrière du quai, une lettre dans le bec' },
       { t: 'dit', qui: 'margot', texte: 'Courrier, courrier ! Le professeur a répondu à Hector !', emotion: e('enthousiasme', 3), cle: 'HO38' },

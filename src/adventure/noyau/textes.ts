@@ -76,7 +76,7 @@ const dictated = (h: Histoire, etat: Etat): string[] => h.defis.filter((d) => is
 /**
  * Le mot que ce défi fait écrire : celui déjà dicté dans la partie s'il y en a
  * un (il ne change plus), sinon le moins sûr des mots de l'enfant qui n'a pas
- * encore été dicté. `null` : le défi ne dicte rien, ou aucun mot n'est connu.
+ * encore été dicté, sinon le mot de secours du défi. `null` : le défi ne dicte rien, ou aucun mot n'est connu.
  */
 export function wordToDictate(h: Histoire, etat: Etat, ctx: Contexte, defi: string): string | null {
   const d = indexOf(h).defis.get(defi)
@@ -88,7 +88,7 @@ export function wordToDictate(h: Histoire, etat: Etat, ctx: Contexte, defi: stri
   const parmi = d.attendu.type === 'ecrire-mot-dicte' ? d.attendu.parmi : undefined
   const mots = (ctx.dictables ?? []).filter((m) => !parmi || parmi.includes(m))
   const deja = dictated(h, etat)
-  return mots.find((m) => !deja.includes(m)) ?? mots[0] ?? null
+  return mots.find((m) => !deja.includes(m)) ?? mots[0] ?? (d.attendu.type === 'ecrire-mot-dicte' ? d.attendu.secours : undefined) ?? null
 }
 
 /** Le mot déjà dicté pour ce défi dans cette partie (`null` : aucun). */

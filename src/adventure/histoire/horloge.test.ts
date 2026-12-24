@@ -3,7 +3,10 @@ import { begin, listActions, play, step, waiting } from '../noyau/actions'
 import { issueForValue, issueInOrder, type Geste } from '../noyau/gestes'
 import { factValue, hasCapacity, viewValue } from '../noyau/etat'
 import type { Contexte, Etat } from '../noyau/types'
-import { BUTS_HORLOGE, butDeLHorloge, DEFIS_HORLOGE, FACONS, GESTES_DE_LA_NOTICE, LAISSER_L_HORLOGE, MOMENTS_HORLOGE, type Facon } from './horloge'
+import { finishMoment } from '../noyau/robot'
+import { MOMENTS_FETE } from './fete'
+import { avancerLaFete } from './fete-partie'
+import { BUTS_HORLOGE, butDeLHorloge, DEFIS_HORLOGE, FACONS, GESTES_DE_LA_NOTICE, MOMENTS_HORLOGE, type Facon } from './horloge'
 import { allerA, contexte, suivreLesButs } from './horloge-joueur'
 import { AVENTURE as h } from './index'
 import avant from './parties-types/horloge/avant-l-horloge-2026-12-24.json'
@@ -189,8 +192,8 @@ describe('l’horloge laissée : le chapitre est facultatif', () => {
     expect([gare(tot), gare(e)]).toEqual([false, true])
   })
 
-  it('rien, hors du chapitre, ne dépend de l’horloge', () => {
-    const autres = h.moments.filter((m) => !MOMENTS_HORLOGE.includes(m))
+  it('rien, hors du chapitre et de la fête, ne dépend de l’horloge', () => {
+    const autres = h.moments.filter((m) => !MOMENTS_HORLOGE.includes(m) && !MOMENTS_FETE.includes(m))
     expect(autres.filter((m) => /"(fait|vue|mettre|ajouter)":"(horloge\.[a-z-]+|heure\.vraie|fete\.heure)"/.test(JSON.stringify([m.si, m.quand, m.pas]))).map((m) => m.id)).toEqual([])
   })
 
@@ -203,10 +206,21 @@ describe('l’horloge laissée : le chapitre est facultatif', () => {
     })
   }
 
-  it('partir préparer la fête sans réparer se retient, sans rien fermer ; réparée, rien ne s’écrit', () => {
-    expect(LAISSER_L_HORLOGE).toEqual([{ si: { fait: 'horloge.etat', vaut: 'arretee' }, alors: [{ mettre: 'horloge.laissee', a: true }] }])
+  it('partir préparer la fête sans réparer se retient ; réparée, rien ne s’écrit', () => {
     const ctx = contexte('dino')
-    const laissee: Etat = { ...depart('dino'), faits: { ...PARTIES.dino.faits, 'horloge.laissee': true } }
-    expect(suivreLesButs(laissee, ctx, 'ecureuils').faits['horloge.etat']).toBe('lente')
+    /** La fête commencée au matin, à la poste ; Barnabé demande une fois si l'on part quand même. */
+    const commencer = (e: Etat) => {
+      let x = avancerLaFete(h, { ...e, lieu: 'village.poste', moment: 'matin', faits: { ...e.faits, 'guet.fait': true } }, ctx, (y) => y.faits['fete.etape'] === 'preparatifs')
+      x = finishMoment(h, x, ctx)
+      return x
+    }
+    expect(factValue(h, commencer(depart('dino')), 'horloge.laissee')).toBe(true)
+    expect(factValue(h, commencer(suivreLesButs(depart('dino'), ctx, 'augustin')), 'horloge.laissee')).toBe(false)
+  })
+
+  it('réparée après la fête : le chapitre finit au pain doré, sans la réponse d’Anatole', () => {
+    const apres = depart('dino')
+    const e = suivreLesButs({ ...apres, faits: { ...apres.faits, 'horloge.laissee': true, 'fete.faite': true } }, contexte('dino'), 'ecureuils')
+    expect([e.faits['horloge.etat'], e.joues['mirabou-a-l-heure'], e.joues['la-reponse-d-anatole']]).toEqual(['lente', 1, undefined])
   })
 })

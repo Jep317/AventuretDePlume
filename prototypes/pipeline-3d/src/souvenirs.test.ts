@@ -54,6 +54,17 @@ describe('le souvenir de la partie', () => {
     expect(s.conductrice()).toBe('ondine')
   })
 
+  it('se repose sur une partie fabriquée, sans ce que les fiches ne connaissent pas', () => {
+    const m = memoire(), s = new Souvenirs(m, memoire())
+    s.retenir(H, neuve, avec(neuve, { chevrette: 'clochette', 'fete.invite.gisele': true }, ['indice.odeur-de-mure']))
+    const brut = JSON.parse(m.getItem(CLE_SOUVENIRS)!)
+    m.setItem(CLE_SOUVENIRS, JSON.stringify({ ...brut, faits: { ...brut.faits, 'fait.disparu': true, 'fete.lumiere': 'mauve', 'barrage.crans': 4 } }))
+    const e = s.reposer(H, avec(neuve, { chevrette: 'au-sommet', prologue: 'fini' }))
+    expect([e.faits.chevrette, e.faits['fete.invite.gisele'], e.faits.prologue, e.faits['fete.lumiere'], 'fait.disparu' in e.faits, e.faits['barrage.crans']]).toEqual(['clochette', true, 'fini', 'aucune', false, neuve.faits['barrage.crans']])
+    expect(e.sait).toContain('indice.odeur-de-mure')
+    expect(neuve.sait).not.toContain('indice.odeur-de-mure')
+  })
+
   it('une voie jamais choisie devient « aucune » une fois la rivière passée', () => {
     const s = new Souvenirs(memoire(), memoire())
     s.retenir(H, neuve, neuve, 'radeau')

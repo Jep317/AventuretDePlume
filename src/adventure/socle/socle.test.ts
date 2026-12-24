@@ -252,11 +252,18 @@ describe('socle : le tableau des seuils du document, mot par mot', () => {
     [['dix dents'], 'd7-plus', 'l26-1c'],
     [['huit dents'], null, 'l26-1c'],
     [['Pose', 'gemmes', 'Roue d’horloge'], null, null],
+    // La fête (lot FM, 24/12) : les planches des trois carrefours.
+    [['pont'], 'd3', 'l26-1b'],
+    [['pot'], 'd3', 'l26-1a'],
+    [['savons'], 'd7', 'l26-1a'],
+    [['sapins', 'lapins'], 'd7', 'l26-1b'],
+    [['poche'], 'd6', 'l26-1b'],
+    [['clé'], 'd2', 'l26-1c'],
   ]
 
-  it('le tableau couvre les 100 mots du lexique (97 mots d’action et 3 prénoms particuliers)', () => {
+  it('le tableau couvre les 107 mots du lexique (104 mots d’action et 3 prénoms particuliers)', () => {
     expect(tri(tableau.flatMap(([mots]) => mots))).toEqual(tri(Object.keys(MOTS_D_ACTION)))
-    expect(Object.keys(MOTS_D_ACTION)).toHaveLength(100)
+    expect(Object.keys(MOTS_D_ACTION)).toHaveLength(107)
   })
 
   for (const [mots, dictee, lecture] of tableau) {
@@ -372,9 +379,9 @@ describe('les mots d’action des fiches, contrôlés avec le socle', () => {
     expect(verifyWords(AVENTURE, MOTS_D_ACTION)).toEqual([])
   })
 
-  it('chaque mot du lexique sert dans un défi, sauf « cloche »', () => {
+  it('chaque mot du lexique sert dans un défi', () => {
     const utilises = new Set(AVENTURE.defis.flatMap((d) => d.mots ?? []).map(plain))
-    expect(Object.keys(MOTS_D_ACTION).filter((m) => !utilises.has(plain(m)))).toEqual(['cloche'])
+    expect(Object.keys(MOTS_D_ACTION).filter((m) => !utilises.has(plain(m)))).toEqual([])
   })
 
   const abime = (f: (h: typeof AVENTURE, lexique: Record<string, string>) => void) => {
