@@ -2,13 +2,6 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-<script>(()=>{const m=location.hostname.endsWith('githack.com')&&/^\/([^/]+)\/([^/]+)\/([0-9a-f]{40})\/(.*\/)?[^/]*$/.exec(location.pathname);
-const B=m?'https://cdn.jsdelivr.net/gh/'+m[1]+'/'+m[2]+'@'+m[3]+'/'+(m[4]||''):'';
-const la=u=>B&&typeof u==='string'&&!/^([a-z][a-z0-9+.-]*:|\/|#|$)/i.test(u)&&!/\.html([?#]|$)/.test(u)?B+u.replace(/^\.\//,''):u;
-window.plumeEcrire=t=>document.write(t.replace(/(src|href)="([^"]+)"/g,(_,a,u)=>a+'="'+la(u)+'"'));
-if(!B)return;
-const lire=window.fetch;window.fetch=(u,o)=>lire.call(window,la(u),o);
-for(const [C,a] of [[HTMLMediaElement,'src'],[HTMLImageElement,'src'],[HTMLLinkElement,'href']]){const d=Object.getOwnPropertyDescriptor(C.prototype,a);Object.defineProperty(C.prototype,a,{...d,set(v){d.set.call(this,la(v))}})}})()</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Nuit de tempête en 3D : le barrage et la hutte des castors</title>
     <meta name="claude:search" content="Aventure de Plume en 3D, nuit de tempête, lot TH : le barrage et la hutte des castors la nuit, en crue (eau haute, brune, rapide, branches emportées), pluie, vent, éclairs ; grosse branche coincée que Firmin et Copeau dégagent à deux pendant que Plume tient la lanterne ; berge rongée et pierres à caler ; voies A (hutte menacée), B (grand barrage qui tient ou cède), passe, C/D/E (barrage bas avec passe) ; le matin d'après (laisse de crue, flaques, hutte éboulée ou fagots échoués).">
@@ -26,9 +19,124 @@ for(const [C,a] of [[HTMLMediaElement,'src'],[HTMLImageElement,'src'],[HTMLLinkE
   <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
   <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`,(document.querySelector("#tout")??document.body).append(s),f=s.querySelector("#pause-ii"),g=s.querySelector("#pause-voile"),y=s.querySelector("#pause-reprise");for(const e of["pointerdown","pointerup","pointermove","mousedown","click"])s.addEventListener(e,t=>{t.stopPropagation(),e==="mousedown"&&t.preventDefault()});f.onclick=()=>{P=document.activeElement,L.figer(),f.classList.remove("vu"),g.hidden=!1,document.documentElement.classList.add("en-pause"),y.focus({preventScroll:!0})},y.onclick=()=>{g.hidden=!0,document.documentElement.classList.remove("en-pause"),P?.focus({preventScroll:!0}),L.repartir()}}const O=e=>e.getClientRects().length>0,W=()=>Array.from(document.querySelectorAll("#carte button, #barre")).some(O),L={get fige(){return r},figer(){z(),H(e=>e.figer())},repartir(){K(),H(e=>e.repartir())},montrer(){if(r||W())return;s||N(),f.classList.add("vu"),o.sansDelai(x);const e=()=>{f.matches(":hover")&&matchMedia("(hover: hover)").matches?x=o.delai(e,1e3):f.classList.remove("vu")};x=o.delai(e,2800)}};A.plumePause=L;let l=A;try{for(;l.parent!==l&&l.parent.plumePause;)l=l.parent}catch{}l.plumePause.fige&&z();const j=e=>{(e.type==="pointerdown"||e.pointerType==="mouse")&&l.plumePause.montrer()};addEventListener("pointerdown",j,!0);addEventListener("pointermove",j,!0);for(const e of["keydown","keyup"])addEventListener(e,t=>{r&&!s?.contains(t.target)&&!t.target.closest?.("#maison, #plein")&&(t.stopImmediatePropagation(),t.preventDefault())},!0);})();
 </script>
+    <script type="module" crossorigin src="./assets/tempete-barrage-CAW85JPf.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="modulepreload" crossorigin href="./assets/heros-textes-BB1W93D5.js">
+    <link rel="modulepreload" crossorigin href="./assets/panneau-UjpTE8AM.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-PPVm8Dsz.js">
+    <link rel="modulepreload" crossorigin href="./assets/rendu-4mM5cjT_.js">
+    <link rel="modulepreload" crossorigin href="./assets/relance-v1yrlYJt.js">
+    <link rel="modulepreload" crossorigin href="./assets/proposer-BUxg045f.js">
+    <link rel="modulepreload" crossorigin href="./assets/tableau-oKVKjnWy.js">
+    <link rel="modulepreload" crossorigin href="./assets/horloge-o7fpcatv.js">
+    <link rel="modulepreload" crossorigin href="./assets/monde-Z7Dpn3Tn.js">
+    <link rel="modulepreload" crossorigin href="./assets/gardiens-4DyWDZ5O.js">
+    <link rel="modulepreload" crossorigin href="./assets/fete-BXz4SR7s.js">
+    <link rel="modulepreload" crossorigin href="./assets/index-CIjrU9Ww.js">
+    <link rel="modulepreload" crossorigin href="./assets/eau-6_LbUFzN.js">
+    <link rel="modulepreload" crossorigin href="./assets/decor-Co3uROIf.js">
+    <link rel="modulepreload" crossorigin href="./assets/details-BRdz_1eo.js">
+    <link rel="modulepreload" crossorigin href="./assets/relief-Bk1A-hJx.js">
+    <link rel="modulepreload" crossorigin href="./assets/hutte.decor-DFPhu4kS.js">
+    <link rel="modulepreload" crossorigin href="./assets/hutte-monde-BrNnLXL4.js">
+    <link rel="modulepreload" crossorigin href="./assets/firmin-Dxw0jq4H.js">
+    <link rel="modulepreload" crossorigin href="./assets/grenier_lanterne-BsANq4l3.js">
+    <link rel="modulepreload" crossorigin href="./assets/hutte_bouleau-8Bt44gAw.js">
+    <link rel="modulepreload" crossorigin href="./assets/hutte_buisson-CBuSptNs.js">
+    <link rel="modulepreload" crossorigin href="./assets/hutte_fleurs-BNfkP-Pl.js">
+    <link rel="modulepreload" crossorigin href="./assets/hutte_fougere-FDrvsGnZ.js">
+    <link rel="modulepreload" crossorigin href="./assets/hutte_saule-B9AYmWKT.js">
+    <link rel="modulepreload" crossorigin href="./assets/hutte_roseaux-DKKqb9ZN.js">
+    <link rel="modulepreload" crossorigin href="./assets/hutte_sapin-C7_pM8O1.js">
+    <link rel="modulepreload" crossorigin href="./assets/hutte_souche-Cz2gP76P.js">
+    <link rel="modulepreload" crossorigin href="./assets/place_papillon-C-Kzv8f0.js">
+    <link rel="modulepreload" crossorigin href="./assets/tempete_branche-eEz_pD7y.js">
+    <link rel="modulepreload" crossorigin href="./assets/tempete_debris-BJeWimi_.js">
+    <link rel="modulepreload" crossorigin href="./assets/village_arbre-BrTEI-zk.js">
+    <link rel="modulepreload" crossorigin href="./assets/marche-COJO1oln.js">
+    <link rel="modulepreload" crossorigin href="./assets/copeau-CilMnCpn.js">
+    <link rel="modulepreload" crossorigin href="./assets/firmin-D2FzSfVm.js">
+    <link rel="modulepreload" crossorigin href="./assets/andika-latin-400-normal-IK954c-2.js">
+    <link rel="modulepreload" crossorigin href="./assets/andika-C6l_sPO6.js">
+    <link rel="modulepreload" crossorigin href="./assets/camera-C9s6LGnE.js">
+    <link rel="modulepreload" crossorigin href="./assets/lueur-DJn73jmQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/fete-objets-BdevzFQE.js">
+    <link rel="modulepreload" crossorigin href="./assets/souvenirs-CpCyWGzy.js">
+    <link rel="modulepreload" crossorigin href="./assets/lanterne-rallumee-DW5p3xOx.js">
+    <link rel="modulepreload" crossorigin href="./assets/grande-lanterne-DPoZEXOY.js">
+    <link rel="modulepreload" crossorigin href="./assets/penombre-ZfA_WuyQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/ambiance-BSjpntHu.js">
+    <link rel="modulepreload" crossorigin href="./assets/etoiles.figures-IlnDfoZU.js">
+    <link rel="modulepreload" crossorigin href="./assets/constellations-B9noK0jK.js">
+    <link rel="modulepreload" crossorigin href="./assets/augustin-CxPB-C3q.js">
+    <link rel="modulepreload" crossorigin href="./assets/berenice-mZIa3m3_.js">
+    <link rel="modulepreload" crossorigin href="./assets/capitaine-Dw0RlYbI.js">
+    <link rel="modulepreload" crossorigin href="./assets/hector-CBwrkRut.js">
+    <link rel="modulepreload" crossorigin href="./assets/berenice_nuit-C8rhze1Q.js">
+    <link rel="modulepreload" crossorigin href="./assets/augustin--YLtvzWi.js">
+    <link rel="modulepreload" crossorigin href="./assets/capitaine-BfgTKmFq.js">
+    <link rel="modulepreload" crossorigin href="./assets/hector-CCWUlkl8.js">
+    <link rel="modulepreload" crossorigin href="./assets/bouche-CTxGBdZo.js">
+    <link rel="modulepreload" crossorigin href="./assets/equipe-nuit-BenD7fHF.js">
+    <link rel="modulepreload" crossorigin href="./assets/lire-CgEaGnOm.js">
+    <link rel="modulepreload" crossorigin href="./assets/poser-B0HqOT5t.js">
+    <link rel="modulepreload" crossorigin href="./assets/pilote-S3m3RkJH.js">
+    <link rel="stylesheet" crossorigin href="./assets/panneau-DzBlfFFG.css">
+    <link rel="stylesheet" crossorigin href="./assets/page-CwUHV8yl.css">
     <script>(function(){var c={"plume":"owl","pistache":"dragon","boulon":"robot","gribouille":"dino","roussette":"fox","rubis":"robin","caramel":"rabbit","paillette":"unicorn"},h,s;try{h=(/[#&]heros=(\w+)/.exec(top.location.hash+'&'+location.hash)||[])[1]}catch(e){}if(!h)try{s=JSON.parse(localStorage.getItem('plume.save')).companion;for(var m in c)if(c[m]===s)h=m}catch(e){}(h&&h!=='plume'&&c[h]?['./mascottes/'+h+'.glb','./mascottes/'+h+'.webp']:["./assets/plume-D6irlQJ6.glbz","./assets/plume-DUjZOhtU.webp"]).forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as=/webp$/.test(f)?'image':'fetch';l.crossOrigin='anonymous';l.href=f;document.head.append(l)})})()</script>
-  <script>plumeEcrire("<script type=\"module\" crossorigin src=\"./assets/tempete-barrage-CAW85JPf.js\"><\/script><link rel=\"modulepreload\" crossorigin href=\"./assets/modulepreload-polyfill-B5Qt9EMX.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/heros-textes-BB1W93D5.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/panneau-UjpTE8AM.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/preload-helper-PPVm8Dsz.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/rendu-4mM5cjT_.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/relance-v1yrlYJt.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/proposer-BUxg045f.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/tableau-oKVKjnWy.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/horloge-o7fpcatv.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/monde-Z7Dpn3Tn.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/gardiens-4DyWDZ5O.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/fete-BXz4SR7s.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/index-CIjrU9Ww.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/eau-6_LbUFzN.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/decor-Co3uROIf.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/details-BRdz_1eo.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/relief-Bk1A-hJx.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/hutte.decor-DFPhu4kS.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/hutte-monde-BrNnLXL4.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/firmin-Dxw0jq4H.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/grenier_lanterne-BsANq4l3.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/hutte_bouleau-8Bt44gAw.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/hutte_buisson-CBuSptNs.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/hutte_fleurs-BNfkP-Pl.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/hutte_fougere-FDrvsGnZ.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/hutte_saule-B9AYmWKT.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/hutte_roseaux-DKKqb9ZN.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/hutte_sapin-C7_pM8O1.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/hutte_souche-Cz2gP76P.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/place_papillon-C-Kzv8f0.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/tempete_branche-eEz_pD7y.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/tempete_debris-BJeWimi_.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/village_arbre-BrTEI-zk.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/marche-COJO1oln.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/copeau-CilMnCpn.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/firmin-D2FzSfVm.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/andika-latin-400-normal-IK954c-2.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/andika-C6l_sPO6.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/camera-C9s6LGnE.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/lueur-DJn73jmQ.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/fete-objets-BdevzFQE.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/souvenirs-CpCyWGzy.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/lanterne-rallumee-DW5p3xOx.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/grande-lanterne-DPoZEXOY.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/penombre-ZfA_WuyQ.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/ambiance-BSjpntHu.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/etoiles.figures-IlnDfoZU.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/constellations-B9noK0jK.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/augustin-CxPB-C3q.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/berenice-mZIa3m3_.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/capitaine-Dw0RlYbI.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/hector-CBwrkRut.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/berenice_nuit-C8rhze1Q.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/augustin--YLtvzWi.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/capitaine-BfgTKmFq.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/hector-CCWUlkl8.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/bouche-CTxGBdZo.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/equipe-nuit-BenD7fHF.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/lire-CgEaGnOm.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/poser-B0HqOT5t.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/pilote-S3m3RkJH.js\"><link rel=\"stylesheet\" crossorigin href=\"./assets/panneau-DzBlfFFG.css\"><link rel=\"stylesheet\" crossorigin href=\"./assets/page-CwUHV8yl.css\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/tempete_calage-B-FQz-Su.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/tempete_eboulis-DhIZeSGv.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/tempete_epaves-S9NSkvIK.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/tempete_laisse-BdCZIuRV.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/copeau-DhsrC3TT.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/barrage_boue-yd38A3bD.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/barrage_chemin-CmNGnpR9.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/barrage_chemin_moitie-CiDuzQeX.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/barrage_pierre-CyYkMBnu.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/barrage_poutre-Cm6srg-V.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/barrage_rang_boue-DJSpLFtk.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/barrage_rang_fagots-CyKKuMoc.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/barrage_rang_pierres-CwVl1j_R.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte-BTjtlNGG.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_barrage-D4TAJFEA.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_canard-CO1usUNR.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_champignons-CO95c0da.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_cran-9raospHy.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_cran_bout-WvfhaPr-.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_fagot-BPSZl4h2.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_lointain-D1ZpqAga.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_martin-B1maq9wj.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_nenuphars-CVYXeASK.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_passe-CxxREyam.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_rive-DaENzY35.glbz\"><link rel=\"preload\" as=\"image\" crossorigin=\"\" href=\"./assets/copeau-BuZQ7b9b.webp\"><link rel=\"preload\" as=\"image\" crossorigin=\"\" href=\"./assets/barrage_pierre-CyU3TCfJ.webp\"><link rel=\"preload\" as=\"image\" crossorigin=\"\" href=\"./assets/barrage_rang_pierres-BiHtQtBs.webp\"><link rel=\"preload\" as=\"image\" crossorigin=\"\" href=\"./assets/hutte-DSXs6r0W.webp\"><link rel=\"preload\" as=\"image\" crossorigin=\"\" href=\"./assets/hutte_barrage-BhPgRD-S.webp\"><link rel=\"preload\" as=\"image\" crossorigin=\"\" href=\"./assets/hutte_lointain-C8JThaCi.webp\"><link rel=\"preload\" as=\"image\" crossorigin=\"\" href=\"./assets/hutte_rive-Dz3byGg3.webp\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/firmin-XxKmwqke.glbz\"><link rel=\"preload\" as=\"image\" crossorigin=\"\" href=\"./assets/firmin-C2bLjxQ-.webp\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/grenier_lanterne-Bg8RhKPs.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_bouleau-DW3edFru.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_buisson-CuJB7QEJ.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_fleurs-DCOwWK9h.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_fougere-DuBT1V5V.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_saule-Dcocf1xA.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_roseaux-233lpRDq.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hutte_souche-ui_wjLid.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/tempete_branche-DtBUw27I.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/village_arbre-CuKWgw6O.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/augustin-1rVRnscy.glbz\"><link rel=\"preload\" as=\"image\" crossorigin=\"\" href=\"./assets/augustin-DUb7yNa8.webp\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/berenice-BJ02-qjA.glbz\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/capitaine-DF66UOg3.glbz\"><link rel=\"preload\" as=\"image\" crossorigin=\"\" href=\"./assets/capitaine-GtR_kWVb.webp\"><link rel=\"preload\" as=\"fetch\" crossorigin=\"\" href=\"./assets/hector-DBatX6ky.glbz\"><link rel=\"preload\" as=\"image\" crossorigin=\"\" href=\"./assets/hector-CVh8tHHk.webp\"><link rel=\"preload\" as=\"image\" crossorigin=\"\" href=\"./assets/berenice_nuit-D652I1zV.webp\">")</script>
-</head>
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/tempete_calage-B-FQz-Su.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/tempete_eboulis-DhIZeSGv.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/tempete_epaves-S9NSkvIK.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/tempete_laisse-BdCZIuRV.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/copeau-DhsrC3TT.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/barrage_boue-yd38A3bD.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/barrage_chemin-CmNGnpR9.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/barrage_chemin_moitie-CiDuzQeX.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/barrage_pierre-CyYkMBnu.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/barrage_poutre-Cm6srg-V.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/barrage_rang_boue-DJSpLFtk.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/barrage_rang_fagots-CyKKuMoc.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/barrage_rang_pierres-CwVl1j_R.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte-BTjtlNGG.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_barrage-D4TAJFEA.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_canard-CO1usUNR.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_champignons-CO95c0da.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_cran-9raospHy.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_cran_bout-WvfhaPr-.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_fagot-BPSZl4h2.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_lointain-D1ZpqAga.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_martin-B1maq9wj.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_nenuphars-CVYXeASK.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_passe-CxxREyam.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_rive-DaENzY35.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/copeau-BuZQ7b9b.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/barrage_pierre-CyU3TCfJ.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/barrage_rang_pierres-BiHtQtBs.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/hutte-DSXs6r0W.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/hutte_barrage-BhPgRD-S.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/hutte_lointain-C8JThaCi.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/hutte_rive-Dz3byGg3.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/firmin-XxKmwqke.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/firmin-C2bLjxQ-.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/grenier_lanterne-Bg8RhKPs.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_bouleau-DW3edFru.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_buisson-CuJB7QEJ.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_fleurs-DCOwWK9h.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_fougere-DuBT1V5V.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_saule-Dcocf1xA.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_roseaux-233lpRDq.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_souche-ui_wjLid.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/tempete_branche-DtBUw27I.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/village_arbre-CuKWgw6O.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/augustin-1rVRnscy.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/augustin-DUb7yNa8.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/berenice-BJ02-qjA.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/capitaine-DF66UOg3.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/capitaine-GtR_kWVb.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hector-DBatX6ky.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/hector-CVh8tHHk.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/berenice_nuit-D652I1zV.webp">
+  </head>
   <body>
     <canvas id="vue"></canvas>
     <div id="haut"><span id="quoi"></span></div>

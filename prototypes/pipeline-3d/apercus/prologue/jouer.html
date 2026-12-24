@@ -2,13 +2,6 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-<script>(()=>{const m=location.hostname.endsWith('githack.com')&&/^\/([^/]+)\/([^/]+)\/([0-9a-f]{40})\/(.*\/)?[^/]*$/.exec(location.pathname);
-const B=m?'https://cdn.jsdelivr.net/gh/'+m[1]+'/'+m[2]+'@'+m[3]+'/'+(m[4]||''):'';
-const la=u=>B&&typeof u==='string'&&!/^([a-z][a-z0-9+.-]*:|\/|#|$)/i.test(u)&&!/\.html([?#]|$)/.test(u)?B+u.replace(/^\.\//,''):u;
-window.plumeEcrire=t=>document.write(t.replace(/(src|href)="([^"]+)"/g,(_,a,u)=>a+'="'+la(u)+'"'));
-if(!B)return;
-const lire=window.fetch;window.fetch=(u,o)=>lire.call(window,la(u),o);
-for(const [C,a] of [[HTMLMediaElement,'src'],[HTMLImageElement,'src'],[HTMLLinkElement,'href']]){const d=Object.getOwnPropertyDescriptor(C.prototype,a);Object.defineProperty(C.prototype,a,{...d,set(v){d.set.call(this,la(v))}})}})()</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -29,8 +22,36 @@ for(const [C,a] of [[HTMLMediaElement,'src'],[HTMLImageElement,'src'],[HTMLLinkE
   <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
   <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`,(document.querySelector("#tout")??document.body).append(s),f=s.querySelector("#pause-ii"),g=s.querySelector("#pause-voile"),y=s.querySelector("#pause-reprise");for(const e of["pointerdown","pointerup","pointermove","mousedown","click"])s.addEventListener(e,t=>{t.stopPropagation(),e==="mousedown"&&t.preventDefault()});f.onclick=()=>{P=document.activeElement,L.figer(),f.classList.remove("vu"),g.hidden=!1,document.documentElement.classList.add("en-pause"),y.focus({preventScroll:!0})},y.onclick=()=>{g.hidden=!0,document.documentElement.classList.remove("en-pause"),P?.focus({preventScroll:!0}),L.repartir()}}const O=e=>e.getClientRects().length>0,W=()=>Array.from(document.querySelectorAll("#carte button, #barre")).some(O),L={get fige(){return r},figer(){z(),H(e=>e.figer())},repartir(){K(),H(e=>e.repartir())},montrer(){if(r||W())return;s||N(),f.classList.add("vu"),o.sansDelai(x);const e=()=>{f.matches(":hover")&&matchMedia("(hover: hover)").matches?x=o.delai(e,1e3):f.classList.remove("vu")};x=o.delai(e,2800)}};A.plumePause=L;let l=A;try{for(;l.parent!==l&&l.parent.plumePause;)l=l.parent}catch{}l.plumePause.fige&&z();const j=e=>{(e.type==="pointerdown"||e.pointerType==="mouse")&&l.plumePause.montrer()};addEventListener("pointerdown",j,!0);addEventListener("pointermove",j,!0);for(const e of["keydown","keyup"])addEventListener(e,t=>{r&&!s?.contains(t.target)&&!t.target.closest?.("#maison, #plein")&&(t.stopImmediatePropagation(),t.preventDefault())},!0);})();
 </script>
-  <script>plumeEcrire("<script type=\"module\" crossorigin src=\"./assets/jouer-Dof37tOh.js\"><\/script><link rel=\"modulepreload\" crossorigin href=\"./assets/modulepreload-polyfill-B5Qt9EMX.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/preload-helper-PPVm8Dsz.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/andika-latin-400-normal-IK954c-2.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/andika-C6l_sPO6.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/heros-textes-BB1W93D5.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/attente-CVeAejpO.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/fin-suite-d6KPHaQr.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/poste-dehors-Bo1eVJG3.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/poste-nuit-Cdpotow5.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/poste-matin-zN_iMh5-.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/gare-DHXSZ6HI.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/souterrain-B6KlkwNG.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/ponton-DGSB-ooC.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/fin-journee--jZmPK_5.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/ambiance-BSjpntHu.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/carnet-t-ZipzKR.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/panneau-UjpTE8AM.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/payer-C3SVYrsA.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/coffre-DD0G9fdY.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/fin-journee-CP25sRWm.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/bouche-CTxGBdZo.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/voix-Dx7878fH.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/souvenirs-CpCyWGzy.js\"><link rel=\"modulepreload\" crossorigin href=\"./assets/reprise-BCqgIxt0.js\"><link rel=\"stylesheet\" crossorigin href=\"./assets/attente-CPBz4PMH.css\"><link rel=\"stylesheet\" crossorigin href=\"./assets/fin-journee-bPsSWuWo.css\"><link rel=\"stylesheet\" crossorigin href=\"./assets/panneau-DzBlfFFG.css\"><link rel=\"stylesheet\" crossorigin href=\"./assets/jouer-DJhUAY_w.css\">")</script>
-</head>
+    <script type="module" crossorigin src="./assets/jouer-Dof37tOh.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-PPVm8Dsz.js">
+    <link rel="modulepreload" crossorigin href="./assets/andika-latin-400-normal-IK954c-2.js">
+    <link rel="modulepreload" crossorigin href="./assets/andika-C6l_sPO6.js">
+    <link rel="modulepreload" crossorigin href="./assets/heros-textes-BB1W93D5.js">
+    <link rel="modulepreload" crossorigin href="./assets/attente-CVeAejpO.js">
+    <link rel="modulepreload" crossorigin href="./assets/fin-suite-d6KPHaQr.js">
+    <link rel="modulepreload" crossorigin href="./assets/poste-dehors-Bo1eVJG3.js">
+    <link rel="modulepreload" crossorigin href="./assets/poste-nuit-Cdpotow5.js">
+    <link rel="modulepreload" crossorigin href="./assets/poste-matin-zN_iMh5-.js">
+    <link rel="modulepreload" crossorigin href="./assets/gare-DHXSZ6HI.js">
+    <link rel="modulepreload" crossorigin href="./assets/souterrain-B6KlkwNG.js">
+    <link rel="modulepreload" crossorigin href="./assets/ponton-DGSB-ooC.js">
+    <link rel="modulepreload" crossorigin href="./assets/fin-journee--jZmPK_5.js">
+    <link rel="modulepreload" crossorigin href="./assets/ambiance-BSjpntHu.js">
+    <link rel="modulepreload" crossorigin href="./assets/carnet-t-ZipzKR.js">
+    <link rel="modulepreload" crossorigin href="./assets/panneau-UjpTE8AM.js">
+    <link rel="modulepreload" crossorigin href="./assets/payer-C3SVYrsA.js">
+    <link rel="modulepreload" crossorigin href="./assets/coffre-DD0G9fdY.js">
+    <link rel="modulepreload" crossorigin href="./assets/fin-journee-CP25sRWm.js">
+    <link rel="modulepreload" crossorigin href="./assets/bouche-CTxGBdZo.js">
+    <link rel="modulepreload" crossorigin href="./assets/voix-Dx7878fH.js">
+    <link rel="modulepreload" crossorigin href="./assets/souvenirs-CpCyWGzy.js">
+    <link rel="modulepreload" crossorigin href="./assets/reprise-BCqgIxt0.js">
+    <link rel="stylesheet" crossorigin href="./assets/attente-CPBz4PMH.css">
+    <link rel="stylesheet" crossorigin href="./assets/fin-journee-bPsSWuWo.css">
+    <link rel="stylesheet" crossorigin href="./assets/panneau-DzBlfFFG.css">
+    <link rel="stylesheet" crossorigin href="./assets/jouer-DJhUAY_w.css">
+  </head>
   <body>
     <div id="tout">
     <div id="scene"></div>
