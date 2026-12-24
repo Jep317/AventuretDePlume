@@ -2090,7 +2090,7 @@ async function devantLaMaison(n: number, h: Habitant): Promise<void> {
   // Devant les boîtes aux lettres et le coin de la poste, qui avancent sur le trottoir ; et l'on change de maison par la
   // rue, Lili côté maisons, Plume côté rue : au ras des façades, elles traversaient les boîtes (Jérémie, 24/12).
   const Z = -1.0, RUE_LILI = -0.3, RUE_PLUME = 0.55
-  const X = h === 'mila' ? p.x : p.x - 0.95          // chez Mila, à gauche, c'est le mur de la poste
+  const X = h === 'mila' ? p.x - 0.08 : p.x - 0.95          // chez Mila, à gauche, c'est le mur de la poste
   presX = null
   void cam.aller([p.x + 2 * k.x, 1.75, 2.0, p.x + 2 * k.x, 1.5 + k.y, p.z], 1.6)
   const de = plume.racine.position.clone().setY(0), lili = decor!.gens.get('lili')!.b, dl = lili.racine.position.clone().setY(0)
