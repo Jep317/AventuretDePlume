@@ -18,7 +18,8 @@ import { DELAIS, relancer } from './relance'
 import { octets, rendu } from './rendu'
 import { placer } from './decor'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
-import { accrocheMonde, Fumee, Roues } from './train-vif'
+import { Fumee } from './fumee'
+import { accrocheMonde, Roues } from './train-vif'
 import { mettreTenue, tenueDeLHistoire } from './vestiaire'
 
 const GLB = import.meta.glob(['../modele/{plume,hector,lucien,milo,mila}/{plume,hector,lucien,milo,mila}.glb', '../modele/objets/{train_loco,train_wagon,ponton_pancarte,ponton_aiguille_heures,ponton_aiguille_minutes,halte_*,murmures_rondins,lisiere_*,voie_*,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.glb', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
