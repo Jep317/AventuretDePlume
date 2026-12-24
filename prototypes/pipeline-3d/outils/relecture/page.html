@@ -99,6 +99,12 @@ section.bloc>h3 small{font:400 14px Andika,sans-serif;color:var(--doux);display:
 .niveau{font-size:13.5px;color:var(--doux);display:block;margin-top:8px}
 .choix span{display:inline-block;border:2px solid var(--mer);border-radius:18px;padding:3px 12px;margin:3px 4px 0 0}
 .film{width:min(100%,300px);aspect-ratio:2.22;object-fit:cover;border-radius:9px;margin-top:6px;display:block}
+.films{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;margin-top:8px;max-width:860px}
+.films figure{margin:0}.films img{display:block;width:100%;aspect-ratio:2.22;object-fit:cover;border-radius:9px;background:var(--trait)}.films figcaption{font-size:13.5px;color:var(--doux);margin-top:2px}
+.collision{padding:16px 0}.collision.tolere .films{opacity:.55}
+.trier{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.trier button{flex:1;max-width:220px;border:2px solid var(--trait);background:var(--bg);font-weight:700}
+.trier [aria-pressed=true]{background:var(--mer);border-color:var(--mer);color:#fff}.trier .corriger[aria-pressed=true]{background:var(--corail);border-color:var(--corail);color:var(--surcorail)}
+.collision input{width:100%;min-height:44px;border:2px solid var(--trait);border-radius:10px;background:var(--bg);padding:6px 10px;font-size:16px;margin-top:8px}
 .demande{background:var(--case);border-radius:14px;padding:12px;margin-top:8px;display:grid;gap:10px}
 .demande textarea{width:100%;min-height:84px;border:2px solid var(--trait);border-radius:10px;background:var(--bg);padding:10px;font-size:16px;resize:vertical}
 .puces{display:flex;flex-wrap:wrap;gap:6px}
@@ -299,8 +305,8 @@ async function envoyer(cles, b, etat) {
 const laCase = (id) => D.cases.find((c) => c.id === id)
 const lien = (id) => '#t-' + id
 function tuile(c, resume = true) {
-  const n = c.blocs.reduce((s, b) => s + b.l.filter((x) => x.k === 'v').length, 0), m = Object.keys(brouillons).filter((k) => plein(brouillons[k]) && brouillons[k].tableau === c.titre).length, v = compter(c)
-  return el('a', { className: 'tuile', href: lien(c.id) }, c.vignette ? el('img', { alt: '', src: 'data:image/webp;base64,' + c.vignette }) : el('div', { className: 'vide' }, 'Textes et voix'), v.reste ? el('em', { className: 'synthese', style: 'font-style:normal' }, direReste(v)) : null, el('b', {}, c.titre), el('span', {}, resume ? c.resume : `${n} répliques`, m ? ` · ${m} à modifier` : '', v.reste || !v.tout ? '' : el('small', { style: 'display:block;font-size:inherit;margin-top:3px' }, direFaites(v))))
+  const n = c.blocs.reduce((s, b) => s + b.l.filter((x) => x.k === 'v').length, 0), m = Object.keys(brouillons).filter((k) => plein(brouillons[k]) && brouillons[k].tableau === c.titre).length, v = compter(c), chocs = D.collisions.l.filter((x) => x.c === c.id && rangee(x) === 'trier').length
+  return el('a', { className: 'tuile', href: lien(c.id) }, c.vignette ? el('img', { alt: '', src: 'data:image/webp;base64,' + c.vignette }) : el('div', { className: 'vide' }, 'Textes et voix'), v.reste ? el('em', { className: 'synthese', style: 'font-style:normal' }, direReste(v)) : null, el('b', {}, c.titre), el('span', {}, resume ? c.resume : `${n} répliques`, m ? ` · ${m} à modifier` : '', chocs ? ` · ${chocs > 1 ? chocs + ' collisions' : 'une collision'} à trier` : '', v.reste || !v.tout ? '' : el('small', { style: 'display:block;font-size:inherit;margin-top:3px' }, direFaites(v))))
 }
 function chemin(ch) {
   const cases = D.cases.filter((c) => c.ch === ch.id), rang = new Map(D.cases.map((c, i) => [c.id, i])), vus = new Set(), sortie = []
@@ -349,7 +355,7 @@ function chercher(q, res) {
 }
 
 // ─── Les jeux et défis, chacun joué seul ───
-const onglets = (la) => el('nav', { className: 'onglets', ariaLabel: 'Vues de la page' }, [['', 'L’histoire'], ['jeux', 'Jeux et défis']].map(([h, t]) => el('a', { href: '#' + h, 'aria-current': h === la ? 'page' : null }, t)))
+const onglets = (la) => el('nav', { className: 'onglets', ariaLabel: 'Vues de la page' }, [['', 'L’histoire'], ['jeux', 'Jeux et défis'], ['collisions', 'Collisions']].map(([h, t]) => el('a', { href: '#' + h, 'aria-current': h === la ? 'page' : null }, t)))
 const enJeu = (essai, h) => `https://raw.githack.com/Jep317/AventuretDePlume/${D.etoile}/prototypes/pipeline-3d/apercus/prologue/jouer.html#${essai}${h === 'plume' ? '' : '&heros=' + h}`
 const boutonJouer = (d) => el('a', { className: 'jouer', href: enJeu(d.essai, d.heros ?? heros), target: '_blank', rel: 'noopener', ariaLabel: 'Jouer : ' + d.titre }, 'Jouer')
 function vueJeux() {
@@ -362,6 +368,66 @@ function vueJeux() {
         el('div', { className: 'bas' }, el('a', { href: lien(c.id) }, 'Relire le tableau'), modifier({ genre: 'c', case: c, titre: `Le jeu « ${d.titre} »`, repere: `défi ${d.essai.replace(/&(sans-annexes|seulement|annexes=neuf|jeu)(?=&|$)/g, '')}, tableau ${c.id}` }, e)))
       return e
     })))]
+}
+
+// ─── Les collisions ───
+/** Le tri de Jérémie : repère → {choix: 'corriger' | 'tolere', cm (la profondeur acceptée), mot, envoyee}. Dans la base de la page. */
+let tris = garde.lire('tris', {}), filtre = 'trier'
+const cm = (x) => String(x).replace('.', ',') + ' cm', jour = (t) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
+/** Une collision tolérée revient à trier si elle s'est aggravée de plus d'un centimètre. */
+const aggravee = (x) => tris[x.id]?.choix === 'tolere' && x.cm > tris[x.id].cm + 1
+const rangee = (x) => (!tris[x.id] || aggravee(x) ? 'trier' : tris[x.id].choix)
+const collisionsDe = (c) => D.collisions.l.filter((x) => x.c === c.id || x.aussi?.includes(c.id))
+// Un film ne tourne que s'il est près de l'écran : le téléphone n'en garde que quelques-uns.
+const cinema = new IntersectionObserver((l) => { for (const { target: i, isIntersecting: la } of l) if (la) montrer(i, i.ref); else i.removeAttribute('src') }, { rootMargin: '200px' })
+const film = (ref, texte) => { const i = el('img', { alt: texte }); i.ref = ref; i.dataset.ref = ref.join(); cinema.observe(i); return el('figure', {}, i, el('figcaption', {}, texte)) }
+async function garderTri(x, t) {
+  if (t) tris[x.id] = t; else delete tris[x.id]
+  garde.ecrire('tris', tris)
+  const db = await prise('db')
+  if (!db) throw new Error('sans base')
+  await (t ? db.doc('collisions/' + x.id).set(t) : db.doc('collisions/' + x.id).delete())
+}
+function carte(x, c, change = () => {}) {
+  const e = el('div', { className: 'el collision' }), note = el('small', { role: 'status' }), mot = el('input', { id: 'mot-' + x.id, ariaLabel: 'Un mot pour la correction (facultatif)', placeholder: 'Un mot pour la correction (facultatif)', value: tris[x.id]?.mot ?? '' })
+  const ailleurs = [x.c, ...(x.aussi ?? [])].filter((y) => y !== c.id), revenue = aggravee(x)
+  const garder = (t) => garderTri(x, t).then(() => { note.textContent = '' }, () => { note.textContent = 'Gardé sur cet appareil seulement : la mémoire de la page ne répond pas.' })
+  const boutons = [['corriger', 'À corriger'], ['tolere', 'Je tolère']].map(([k, t]) => el('button', { type: 'button', className: k, onclick: () => { const deja = tris[x.id]?.choix === k && !aggravee(x); garder(deja ? null : { choix: k, cm: x.cm, titre: x.n, t: Date.now(), ...(mot.value.trim() ? { mot: mot.value.trim() } : {}) }); dire() } }, t))
+  const dire = () => { const r = rangee(x); boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.className === r))); e.classList.toggle('tolere', r === 'tolere'); mot.hidden = r !== 'corriger'; change() }
+  mot.onchange = () => garder({ ...tris[x.id], mot: mot.value.trim() })
+  const t = tris[x.id]
+  e.append(...[el('span', { className: 'qui' }, x.n), el('br'), el('small', {}, [`Entre de ${cm(x.cm)}`, `dure ${x.s < 1 ? 'moins d’une seconde' : x.s > 20 ? 'longtemps' : Math.round(x.s) + ' s'}`, x.h ? `vue avec ${nomDe('plume', x.h)}` : ''].filter(Boolean).join(', ') + '. ', ailleurs.length ? ['Aussi dans : ', ailleurs.flatMap((y, i) => [i ? ', ' : '', el('a', { href: lien(y), style: 'color:inherit' }, laCase(y).titre)]), '.'] : null),
+    revenue ? el('div', {}, el('span', { className: 'synthese' }, `⚠ Tolérée à ${cm(t.cm)}, elle s’est aggravée`)) : null,
+    t?.envoyee ? el('small', { style: 'display:block' }, `Correction demandée le ${jour(t.envoyee)}${D.collisions.vus[x.c]?.t > t.envoyee ? ', encore là au dernier contrôle' : ''}.`) : null,
+    x.v ? el('div', { className: 'films' }, film(x.v, 'Comme l’enfant la voit'), film(x.d, 'De près, au ralenti')) : el('small', { style: 'display:block' }, 'Pas de film : la scène s’est arrêtée juste après.'),
+    el('div', { style: 'margin-top:6px' }, el('small', {}, 'Piste : ' + x.p)), el('div', { className: 'trier' }, boutons), mot, note].filter(Boolean))
+  dire()
+  return e
+}
+const controle = (c) => { const v = D.collisions.vus[c.id]; return v ? `Contrôlé le ${jour(v.t)}, ${v.s > 90 ? Math.round(v.s / 60) + ' min' : v.s + ' s'} de jeu` : 'Pas encore contrôlé' }
+function vueCollisions() {
+  const { l, parties } = D.collisions, nb = (k) => l.filter((x) => rangee(x) === k).length, etat = el('p', { role: 'status', className: 'note' })
+  const FILTRES = [['trier', 'À trier'], ['corriger', 'À corriger'], ['tolere', 'Tolérées']]
+  const puces = FILTRES.map(([k]) => el('button', { type: 'button', ariaPressed: String(k === filtre), onclick: () => { filtre = k; afficher(true); scrollTo(0, 0) } }))
+  const envoi = el('button', { type: 'button', className: 'envoyer', hidden: true, onclick: async () => {
+    const la = l.filter((x) => rangee(x) === 'corriger' && !tris[x.id].envoyee), cles = la.map((x) => `collision ${x.id} : ${x.r}`)
+    la.forEach((x, i) => { brouillons[cles[i]] = { titre: `Collision : ${x.n} (${cm(x.cm)})`, genre: 'm', mots: tris[x.id].mot ?? '', puces: ['Corriger cette collision', x.p.replace(/\.$/, '')], heros: x.h ?? 'plume', tableau: laCase(x.c).titre } })
+    const parti = await envoyer(cles, envoi, etat)
+    for (const k of cles) delete brouillons[k]
+    garderBrouillons()
+    if (parti) { for (const x of la) await garderTri(x, { ...tris[x.id], envoyee: Date.now() }).catch(() => {}); compte() }
+  } })
+  const compte = () => { puces.forEach((b, i) => { b.textContent = `${FILTRES[i][1]} (${nb(FILTRES[i][0])})` }); const n = l.filter((x) => rangee(x) === 'corriger' && !tris[x.id].envoyee).length; envoi.hidden = !n; envoi.textContent = n > 1 ? `Faire corriger les ${n}` : 'Faire corriger celle-là' }
+  compte()
+  const vus = D.cases.filter((c) => D.collisions.vus[c.id]), jamais = D.cases.filter((c) => !D.collisions.vus[c.id] && c.vues.length), nettes = vus.filter((c) => !collisionsDe(c).length)
+  const titres = (t, cs) => (cs.length ? el('details', { style: 'margin-top:18px' }, el('summary', { style: 'min-height:44px;font-weight:700;cursor:pointer' }, `${t} (${cs.length})`), el('div', { className: 'liens' }, cs.map((c) => el('a', { href: lien(c.id) }, c.titre)))) : null)
+  const montrees = l.filter((x) => rangee(x) === filtre), finies = parties.filter((x) => tris[x.id]?.choix === 'corriger')
+  return [onglets('collisions'), el('p', { className: 'note' }, `Un personnage entre dans une chose ou dans quelqu’un, et cela se voit. ${vus.length} tableaux contrôlés sur ${vus.length + jamais.length}. Rien n’est corrigé avant ton choix.`),
+    el('div', { className: 'puces', style: 'margin-top:12px' }, puces), el('div', { className: 'actions', style: 'margin-top:12px' }, envoi), etat,
+    montrees.length ? null : el('p', { style: 'margin:18px 0' }, filtre === 'trier' ? '✓ Tout est trié.' : 'Aucune pour l’instant.'),
+    ...D.cases.map((c) => { const la = montrees.filter((x) => x.c === c.id); return la.length ? el('section', { className: 'bloc', style: 'scroll-margin-top:80px' }, el('h3', {}, el('a', { href: lien(c.id), style: 'color:inherit' }, c.titre), el('small', {}, `${controle(c)}, ${la.length > 1 ? la.length + ' collisions' : 'une collision'}`)), la.map((x) => carte(x, c, compte))) : null }).filter(Boolean),
+    ...(filtre === 'corriger' && finies.length ? [el('section', { className: 'bloc' }, el('h3', {}, 'Corrigées : plus vues au dernier contrôle'), finies.map((x) => el('p', { className: 'note' }, '✓ ' + x.n)))] : []),
+    titres('Tableaux contrôlés, sans collision', nettes), titres('Tableaux pas encore contrôlés', jamais)].filter(Boolean)
 }
 
 // ─── Un tableau ───
@@ -454,10 +520,12 @@ function vueTableau(c) {
     e.append(el('div', { className: 'ligne' }, boutonSon((b) => jouer(`sons/${s.f}.mp3`, 1, b)), el('div', {}, el('span', { className: 'qui' }, s.n), el('br'), el('small', {}, `${s.g}, volume ${Math.round(s.v * 100)} % dans le jeu`)), modifier({ genre: 's', case: c, titre: `Son : ${s.n} (${s.g.toLowerCase()})`, repere: `son ${s.f}, tableau ${c.id}` }, e)))
     return e
   })))
+  const chocs = collisionsDe(c)
+  corps.append(el('section', { className: 'bloc', id: 'bloc-collisions' }, el('h3', {}, 'Collisions', el('small', {}, controle(c) + (chocs.length || !D.collisions.vus[c.id] ? '' : ', aucune collision vue'))), chocs.map((x) => carte(x, c))))
   const essai = c.essai ? enJeu(c.essai, h) : null, aJouer = c.id === 'courrier' ? [] : D.jeux.flatMap((g) => g.l).filter((d) => d.tableau === c.id)
   const outils = el('div', { className: 'rang' }, el('label', {}, fond, 'Avec le fond sonore'), essai ? el('a', { href: essai, target: '_blank', rel: 'noopener', style: 'color:inherit' }, 'Voir en jeu') : null, aJouer.length || c.id === 'courrier' ? el('a', { href: '#jeux', style: 'color:inherit' }, 'Jeux et défis') : null),
     seuls = aJouer.length ? el('div', { className: 'rang', style: 'margin:8px 0 12px' }, aJouer.map((d) => { const b = boutonJouer(d); b.textContent = 'Jouer : ' + d.titre; return b })) : null
-  const sauts = el('div', { className: 'sauts' }, c.farces.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-farces').scrollIntoView() } }, 'Animations') : null, c.sons.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-sons').scrollIntoView() } }, 'Musiques et bruitages') : null)
+  const sauts = el('div', { className: 'sauts' }, chocs.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-collisions').scrollIntoView() } }, `Collisions (${chocs.length})`) : null, c.farces.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-farces').scrollIntoView() } }, 'Animations') : null, c.sons.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-sons').scrollIntoView() } }, 'Musiques et bruitages') : null)
   rep.append(el('div', { className: 'rang' }, vueLa ? el('span', {}, el('span', {}, 'Cette vue '), modifier({ genre: 'i', case: c, titre: 'Vue de la caméra', get repere() { return `image de la caméra, tableau ${c.id}` } }, rep)) : null))
   const tete = el('div', { className: 'tete' }, el('h1', {}, c.titre), el('p', { style: 'margin:6px 0' }, c.resume), h !== heros ? el('p', { className: 'note' }, `Ce passage se joue seulement avec ${nomDe('plume', h)}.`) : h !== 'plume' && c.ch !== 'passages' && !c.vuesDe[h] && lesVues.length ? el('p', { className: 'note' }, `Textes et voix de ${nomDe('plume', h)}. Les images montrent Plume.`) : null)
   const surTableau = el('div', { className: 'rang' }, el('span', {}, 'Tout ce tableau'))
@@ -490,12 +558,12 @@ function afficher(memeEndroit) {
   if (!memeEndroit && ici != null) places[ici] = scrollY
   arreter(); couperFonds()
   const c = veut.startsWith('t-') && laCase(veut.slice(2))
-  ici = c ? veut : ['demandes', 'jeux'].includes(veut) ? veut : ''
+  ici = c ? veut : ['demandes', 'jeux', 'collisions'].includes(veut) ? veut : ''
   $('#titre').hidden = !!ici
   $('#retour').hidden = !ici
-  vue.replaceChildren(...(c ? vueTableau(c) : ici === 'jeux' ? vueJeux() : ici ? vueDemandes() : vueChemin()))
+  vue.replaceChildren(...(c ? vueTableau(c) : ici === 'jeux' ? vueJeux() : ici === 'collisions' ? vueCollisions() : ici ? vueDemandes() : vueChemin()))
   dessinerPanier()
-  if (!memeEndroit) scrollTo(0, ici && ici !== 'jeux' ? 0 : places[ici] ?? 0)
+  if (!memeEndroit) scrollTo(0, ici && !['jeux', 'collisions'].includes(ici) ? 0 : places[ici] ?? 0)
 }
 $('#retour').onclick = () => { location.hash = '' }
 $('#voir-panier').onclick = () => { location.hash = 'demandes' }
@@ -506,6 +574,14 @@ fetch('donnees.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
   $('#etat').remove()
   dessinerMascottes()
   afficher()
+  // Le tri des collisions, fait d'ici ou d'un autre appareil. On ne redessine que si l'on n'est pas en train de trier.
+  prise('db').then((db) => db?.collection('collisions').onSnapshot((s) => {
+    if (s.metadata?.fromCache && !s.docs.length) return
+    const la = Object.fromEntries(s.docs.map((x) => [x.id, x.data()])), memes = JSON.stringify(Object.entries(la).sort()) === JSON.stringify(Object.entries(tris).sort())
+    tris = la
+    garde.ecrire('tris', tris)
+    if (!memes && ici === 'collisions' && !document.activeElement?.closest('.collision')) afficher(true)
+  })).catch(() => {})
   // Les demandes déjà envoyées, d'ici ou d'un autre appareil, et où elles en sont.
   prise('db').then((db) => db?.collection('demandes').onSnapshot((s) => {
     const la = s.docs.map((x) => x.data()).filter((x) => x?.id && Array.isArray(x.titres) && !String(x.message).startsWith('ESSAI'))

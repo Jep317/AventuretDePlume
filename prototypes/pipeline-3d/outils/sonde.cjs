@@ -17,9 +17,10 @@ module.exports = async function sonde(page, robot) {
     const r = JSON.parse(json)
     fs.writeFileSync(`${dossier}/${robot}--${r.page.replace(/\.html$/, '')}--${r.id}.json`, JSON.stringify({ robot, ...r }, null, 1))
   })
-  // L'image d'une grosse traversée à son pire (un rond rouge sur le point) : dossier/images/<robot>--<qui>--<dans>.jpg
+  // Le film d'une grosse traversée vue (src/sonde-film.ts) : ici, seulement l'image du contact, `photo` du relevé.
   fs.mkdirSync(`${dossier}/images`, { recursive: true })
   await page.exposeFunction('__sondeVoir', (cle, image) => {
-    fs.writeFileSync(`${dossier}/images/${robot}--${cle.replace(/[^\w.À-ÿ-]+/g, '--')}.jpg`, Buffer.from(image.slice(image.indexOf(',') + 1), 'base64'))
+    const m = /^(.+)\/([vd])\d+c@/.exec(cle)
+    if (m) fs.writeFileSync(`${dossier}/images/${robot}--${m[1]}${m[2] === 'd' ? '-pres' : ''}.webp`, Buffer.from(image.slice(image.indexOf(',') + 1), 'base64'))
   })
 }

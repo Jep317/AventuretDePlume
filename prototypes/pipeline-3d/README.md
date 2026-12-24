@@ -293,6 +293,15 @@ npx tsx outils/sonde-essai.ts                                  # l'essai de la g
 `SONDE_PART=0.4` : la sonde ne prend que 40 % du temps. Elle relit moins d'images, mais les longs robots (la nuit,
 « Là-haut », le courrier) gardent leur allure et vont au bout. Une traversée d'une seule image peut alors lui échapper.
 
+**Le pas fin (24 décembre).** Jérémie : « on trouve encore énormément de collisions, même après les passages ». Mesuré : un robot
+joue 4 à 8 fois trop vite et la page dessine sans carte graphique, 2,5 à 5 images par seconde ; la sonde ne regardait donc
+qu'une image par seconde de jeu, et un petit saut passait entre deux. Désormais `outils/relecture/collisions.sh <dossier> <voie…>`
+avance de 0,1 s de jeu par image et ne dessine pas : dix images par seconde de jeu, pour le même temps de calcul, et un film de
+chaque collision vue. Le résultat se trie dans l'onglet « Collisions » (« La page de relecture »). `SONDE=` reste l'essai rapide.
+- Une chose de moins de 3 cm (planche, panneau) ne peut pas cacher 1,5 cm de peau : on mesure alors de combien le membre
+  ressort des deux côtés (`transpercer`, `src/solides.ts`).
+- Deux traversées à plus de 60 cm l'une de l'autre dans le même décor sont deux lignes, plus une seule.
+
 Un robot ne mesure un écran qu'une fois ses animations finies (`getAnimations`, outils/fin-journee-robot.cjs) : un dessin
 agrandi un instant pendant qu'il se colle faisait dire, de temps en temps, que le carnet débordait.
 À la main : `#sonde` dans l'adresse d'une page, puis `sonde.rapport()` dans la console. Chaque ligne dit qui (et
@@ -4855,6 +4864,17 @@ animations au toucher ; « Modifier » ouvre un fil. RÈGLE : elle est toujours 
   d'après `apercus/prologue/voix/**/index.json`. Un jeu du village compte les voix de son seul fichier `*.textes.ts` (`module` dans
   `defis.ts` ; `TEXTES` si le fichier porte un autre nom) ; un défi de l'histoire, celles de tout son tableau.
   Hors du compte : « Lire avec Plume », toujours en voix de synthèse.
+- COLLISIONS (demande de Jérémie du 24/12) : l'onglet « Collisions » montre, tableau par tableau, chaque personnage qui entre dans
+  une chose ou dans quelqu'un et que l'enfant voit, avec un film (une seconde avant, une seconde après, et de près au ralenti).
+  Jérémie choisit « À corriger » ou « Je tolère » ; RIEN ne se corrige avant. « Faire corriger » envoie les siennes dans un fil.
+  - `maj.sh <voie…>` contrôle aussi les collisions des voies rejouées ; `maj.sh --collisions [voie…]` ne fait que cela.
+  - `collisions.cjs` se charge avant n'importe quel robot : l'horloge de la page avance de 0,1 s de jeu par image et rien n'est
+    dessiné, sauf les films (`src/sonde-film.ts`) et une image sur quarante. `films.py` monte les images, `collisions.ts` range.
+  - Le tri est dans la base de la page (collection `collisions`, clé = repère). Le repère d'une collision (lieu, qui, dans quoi,
+    endroit à 80 cm près) ne change pas d'un contrôle à l'autre : `collisions/registre.json` dans les relevés. Tolérée, elle ne
+    revient que si elle s'aggrave de plus d'un centimètre ; à corriger et plus vue, elle est dite corrigée.
+  - Une main dans l'objet qu'elle porte ou pousse n'est pas une collision (`porte`). Le nom d'une chose : table `CHOSES`.
+  - Un film coûte dix secondes de calcul : la page s'arrête pendant ce temps, donc les délais des robots sont allongés.
 
 Ce que ce travail apprend :
 - Un robot qui ouvre `dist-<page>/` se contente du lien (`apercus/prologue`) : `jouer.sh` pose un raccourci et l'enlève. En
