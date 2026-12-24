@@ -232,7 +232,7 @@ const porter = (facon: 'sans-nom' | 'signe', objet: string, montre: string, effe
   tranche: A,
   lieu: [BOULANGERIE, 'village.place'],
   fois: 'une',
-  si: tous({ possede: objet }, { fait: 'pepin.poeme', vaut: facon }),
+  si: tous({ possede: objet }, { fait: 'pepin.poeme', vaut: facon }, { present: 'rosalie' }),
   pas: [
     { t: 'geste', geste: 'glisser', sur: 'rosalie', objet, issues: [{ id: 'donne', montre, effets: [{ retirer: objet }, ...effets, { evenement: 'poeme.livre', avec: { facon } }] }] },
     ...suite,
@@ -772,9 +772,9 @@ export const MOMENTS_MYSTERE: Moment[] = [
 const AILLEURS = ['village.rue-de-mirabou', 'port.quai', ALBUM, BOULANGERIE]
 const VERS: Record<string, string> = { 'village.rue-de-mirabou': 'village.place', 'port.quai': 'village.place', [ALBUM]: 'port.quai', [BOULANGERIE]: 'village.place', 'village.place': POSTE, [TERRIER]: TUNNEL, [TUNNEL]: POSTE }
 /** Le poème de Pépin peut encore se porter après la fête ; l'enquête, elle, est finie. */
-const BUTS_DU_POEME = ['MB1', 'MB2', 'MB3', 'MB23', 'MB24']
+const BUTS_DU_POEME = ['MB1', 'MB2', 'MB3', 'MB23', 'MB24', 'MB28']
 const but = (cle: string, lieux: string[], si: Condition, texte: string, vers?: string): But[] =>
-  lieux.map((lieu) => ({ lieu, si: tous(BUTS_DU_POEME.includes(cle) ? COMMENCE : EN_ENQUETE, si), ...(vers ?? VERS[lieu] ? { vers: vers ?? VERS[lieu] } : {}), etape: cle, dit: { qui: 'plume', texte, emotion: { nom: 'determination', force: 1 }, consigne: true, cle: lieux.length > 1 ? `${cle}.${lieu}` : cle } }))
+  lieux.map((lieu) => ({ lieu, si: tous(BUTS_DU_POEME.includes(cle.split('.')[0]) ? COMMENCE : EN_ENQUETE, si), ...(vers ?? VERS[lieu] ? { vers: vers ?? VERS[lieu] } : {}), etape: cle, dit: { qui: 'plume', texte, emotion: { nom: 'determination', force: 1 }, consigne: true, cle: lieux.length > 1 ? `${cle}.${lieu}` : cle } }))
 /** Pépin a choisi : son poème attend Rosalie dans la sacoche. */
 const POEME_A_PORTER: Condition = tous(non({ fait: 'pepin.poeme', vaut: 'aucun' }), { un: [{ possede: 'poeme-bleu' }, { possede: 'poeme-signe' }] })
 /** Un seul but à la fois : le premier dont la condition est vraie, dans le lieu où l'on est. PROPOSÉS. */
@@ -784,6 +784,8 @@ export const BUTS_MYSTERE: But[] = [
   ...but('MB23', ['village.place'], tous(POEME_A_PORTER, non(auSoir)), 'Rosalie est à la boulangerie. Je lui porte le poème.', BOULANGERIE),
   ...but('MB24', ['village.place'], tous(POEME_A_PORTER, auSoir), 'Rosalie est là ! Donne-lui le poème, dans ma sacoche.'),
   ...but('MB2', [MURMURES], tous({ joue: 'poser-le-poeme' }, { fait: 'pepin.poeme', vaut: 'aucun' }), 'Pépin nous attend. On l’aide comment ?'),
+  // Revenu écouter le joueur de flûte sans avoir vu son poème (PROPOSÉ, lot RE).
+  ...but('MB30', [MURMURES], tous(non(PEPIN), non(sait('poeme-bleu'))), 'Il y a un papier bleu par terre, sur le sentier. Touche-le.'),
   ...but('MB3', [MURMURES], tous(non(PEPIN), { possede: 'poeme-bleu' }), 'Pose le poème bleu devant le tronc creux.'),
   // Le jour de l'enquête.
   ...but('MB4', [BOULANGERIE], tous(non(DEVINE), { present: 'rosalie' }, non({ joue: 'chez-rosalie' })), 'Le carnet de Rosalie est ouvert. Touche-le, on va le lire.'),
@@ -810,6 +812,8 @@ export const BUTS_MYSTERE: But[] = [
   // Une fois le passage ouvert, il mène à la forêt de Pépin, et il en ramène.
   ...([[POSTE, TUNNEL], [TUNNEL, TERRIER], [TERRIER, 'grottes.galerie'], ['grottes.galerie', 'foret.lisiere'], ['foret.lisiere', MURMURES]] as const).flatMap(([de, vers]) => but(`MB21.${de}`, [de], tous({ joue: 'et-celui-la' }, non(PEPIN)), 'Le passage de Mamie mène jusqu’à la forêt des Murmures.', vers)),
   ...([[MURMURES, 'foret.lisiere'], ['foret.lisiere', 'grottes.galerie'], ['grottes.galerie', TERRIER], [TERRIER, TUNNEL], [TUNNEL, POSTE], [POSTE, 'village.place']] as const).flatMap(([de, vers]) => but(`MB22.${de}`, [de], tous(RESOLU, POEME_A_PORTER), 'Je porte le poème à Rosalie, au village.', vers)),
+  // Le passage de Mamie n'est pas encore ouvert : par la halte et le pont, comme à l'aller.
+  ...([[MURMURES, 'foret.lisiere'], ['foret.lisiere', 'riviere.rive-est'], ['riviere.rive-est', 'riviere.rive-ouest'], ['riviere.rive-ouest', 'village.place']] as const).flatMap(([de, vers]) => but(`MB28.${de}`, [de], tous(non(RESOLU), POEME_A_PORTER), 'Je porte le poème à Rosalie, au village.', vers)),
 ]
 
 // ─── Les défis ───

@@ -17,8 +17,10 @@ if (ENCHAINE) { document.documentElement.classList.add('enchaine'); suivreLeCoin
 const vers = (m: Record<string, unknown>) => { if (parent !== window) parent.postMessage({ plume: true, ...m }, '*') }
 
 /** Le tableau est fini : la page qui l'enchaîne passe au suivant. `suite` dit comment il a fini (la page qui enchaîne
- *  choisit le tableau d'après : par exemple le pont dit par où Plume a traversé et la voie de la rivière). */
-export function signalerFin(suite?: Record<string, string>): void { eteindreIci(() => vers({ fin: true, suite })) }
+ *  choisit le tableau d'après : par exemple le pont dit par où Plume a traversé et la voie de la rivière). `etat` : la partie
+ *  elle-même, quand le tableau d'après continue la même journée (l'enquête : poste, village, guet, tunnel) ; il la reçoit de
+ *  `depart()`, comme une partie reprise, même au bord d'un moment qui commence. */
+export function signalerFin(suite?: Record<string, string>, etat?: Etat): void { eteindreIci(() => vers({ fin: true, suite, etat })) }
 
 /** Il y a quelque chose à voir (seulement après `depart(true)`). */
 export function signalerVu(): void { vers({ vu: true }) }

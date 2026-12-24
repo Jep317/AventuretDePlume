@@ -1,7 +1,8 @@
 // Le lien ★ après le pont (lot TR) : vérifie l'enchaînement de jouer.html sans rejouer chaque tableau. Chaque tableau
 // est chargé, puis on fait comme s'il finissait (le message de fin qu'il enverrait) et on regarde le tableau suivant :
 // pont → rive-est (arrivée, voie) → nuit (voie de la rivière) → matin à la rivière (si voisins ensemble et voie aucune) ;
-// pont → grottes → pont (ou rive est) et pont → bateau (lot CR7) ; grottes-jeu → rive-est#arrivee=grottes ; bateau → rive-est#arrivee=crique. Les tableaux doivent charger sans erreur.
+// pont → grottes → pont (ou rive est) et pont → bateau (lot CR7) ; grottes-jeu → rive-est#arrivee=grottes ; bateau → rive-est#arrivee=crique ;
+// montagne → l'enquête (poste, village, guet, tunnel, forêt, horloge) → la fête (lot RE). Les tableaux doivent charger sans erreur.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-suite.cjs [dossier, défaut apercus/prologue] [--fete : la fin de l'histoire seulement]
 const { chromium } = require('playwright')
 const path = require('node:path')
@@ -30,8 +31,8 @@ const racine = path.resolve(process.argv[2] ?? path.join(__dirname, '../apercus/
     await p.close()
   }
   if (!process.argv.includes('--fete')) {
-  await essai('tableau=pont', [['pont.html', { vers: 'rive-est', arrivee: 'radeau', voie: 'aucune', plan: '1' }], ['rive-est.html#arrivee=radeau', { vers: 'nuit' }], ['nuit.html#voie=aucune', { ensemble: '1', alpage: 'abime', observatoire: 'protege', pomme: '0' }], ['pont.html#apres-tempete=plan', { vers: 'rive-est', arrivee: 'pont', voie: 'partagee' }], ['montagne.html#voie=passe&alpage=abime&observatoire=protege&pomme=0', undefined], [null, 'fin']])
-  await essai('tableau=pont', [['pont.html', { vers: 'rive-est', arrivee: 'pont', voie: 'augustin', plan: '' }], ['rive-est.html#arrivee=pont', { vers: 'nuit' }], ['nuit.html#voie=A', { ensemble: '1' }], ['montagne.html#voie=A', undefined], [null, 'fin']])
+  await essai('tableau=pont', [['pont.html', { vers: 'rive-est', arrivee: 'radeau', voie: 'aucune', plan: '1' }], ['rive-est.html#arrivee=radeau', { vers: 'nuit' }], ['nuit.html#voie=aucune', { ensemble: '1', alpage: 'abime', observatoire: 'protege', pomme: '0' }], ['pont.html#apres-tempete=plan', { vers: 'rive-est', arrivee: 'pont', voie: 'partagee' }], ['montagne.html#voie=passe&alpage=abime&observatoire=protege&pomme=0', undefined], ['poste-mystere.html', { vers: 'village' }], ['tournee.html#enquete', { vers: 'poste' }], ['poste-mystere.html', { vers: 'guet' }], ['guet.html', { vers: 'poste' }], ['poste-mystere.html', { vers: 'tunnel' }], ['descente.html', { vers: 'foret' }], ['montagne.html#pepin', { vers: 'village' }], ['tournee.html#enquete', { vers: 'fete' }], ['preparatifs.html', undefined]])
+  await essai('tableau=pont', [['pont.html', { vers: 'rive-est', arrivee: 'pont', voie: 'augustin', plan: '' }], ['rive-est.html#arrivee=pont', { vers: 'nuit' }], ['nuit.html#voie=A', { ensemble: '1' }], ['montagne.html#voie=A', undefined], ['poste-mystere.html', { vers: 'horloge' }], ['horloge.html', { horloge: 'juste' }], ['poste-mystere.html', { vers: 'fete' }], ['preparatifs.html', undefined]])
   await essai('tableau=grottes-jeu', [['grottes-jeu.html', undefined], ['rive-est.html#arrivee=grottes', undefined], [null, 'fin']])
   await essai('tableau=bateau', [['bateau.html', undefined], ['rive-est.html#arrivee=crique', undefined], [null, 'fin']])
   // Lot CR7 : le pont mène aux grottes et au port ; des grottes on revient au pont, ou Bérénice est connue pour la nuit.

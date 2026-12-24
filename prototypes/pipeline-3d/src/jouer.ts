@@ -19,6 +19,13 @@ import plumePosteNuit from './attente/poste-nuit.webp'
 import sansPosteNuit from './attente/mascottes/poste-nuit.webp'
 import plumePoste from './attente/poste.webp'
 import sansPoste from './attente/mascottes/poste.webp'
+import plumePosteMatin from './attente/poste-matin.webp'
+import sansPosteMatin from './attente/mascottes/poste-matin.webp'
+import plumeGare from './attente/gare.webp'
+import sansGare from './attente/mascottes/gare.webp'
+import plumeForet from './attente/foret.webp'
+import sansForet from './attente/mascottes/foret.webp'
+import imageSouterrain from './attente/souterrain.webp'
 import plumeRiveEst from './attente/rive-est.webp'
 import sansRiveEst from './attente/mascottes/rive-est.webp'
 import plumeBateau from './attente/ponton.webp'
@@ -28,7 +35,6 @@ import sansGrottes from './attente/mascottes/grottes.webp'
 import plumeSuite from './attente/fin-suite.webp'
 import sansSuite from './attente/mascottes/fin-suite.webp'
 import { oublierLesJournees } from './fin-journee'
-import { A_SUIVRE } from './fin-journee.textes'
 import { PHRASE_LONGUE, phraseVers } from './attente.textes'
 import { ambianceVoulue, garderAmbiance } from './ambiance'
 import { lireDAvance, suspendre } from './avance'
@@ -47,6 +53,9 @@ const imagePont = selonLeHeros(plumePont, sansPont)
 const imagePosteDehors = selonLeHeros(plumePosteDehors, sansPosteDehors)
 const imagePosteNuit = selonLeHeros(plumePosteNuit, sansPosteNuit)
 const imagePoste = selonLeHeros(plumePoste, sansPoste)
+const imagePosteMatin = selonLeHeros(plumePosteMatin, sansPosteMatin)
+const imageGare = selonLeHeros(plumeGare, sansGare)
+const imageForet = selonLeHeros(plumeForet, sansForet)
 const imageRiveEst = selonLeHeros(plumeRiveEst, sansRiveEst)
 
 // `enchaine` : le tableau d'avant finit par un toucher de l'enfant DANS L'IMAGE (l'arrivée : il touche le panneau ou la
@@ -65,13 +74,20 @@ const LIEUX: Record<string, { image: string; nom: string }> = {
   'grottes-jeu.html': { image: imageGrottes, nom: 'Vers les grottes…' },
   'bateau.html': { image: imageBateau, nom: 'Au port, le lendemain matin…' },
   'montagne.html': { image: imageHalte, nom: 'La journée là-haut' },
+  'poste-mystere.html': { image: imagePosteMatin, nom: 'À la poste' },
+  'descente.html': { image: imageSouterrain, nom: 'Sous la poste' },
   'preparatifs.html': { image: imagePosteDehors, nom: 'La fête de la Grande Lanterne' },
   'guet.html': { image: imagePosteDehors, nom: 'La nuit de guet' },
-  'horloge.html': { image: imagePosteDehors, nom: 'L’horloge détraquée' },
+  'horloge.html': { image: imageGare, nom: 'L’horloge détraquée' },
   'fete-sommet.html': { image: imageHalte, nom: 'Le sommet' },
   'sentier-jeu.html': { image: imageAlpage, nom: 'Le sentier du sommet' },
 }
-const lieuDe = (t: Tableau) => LIEUX[t.page.split('#')[0]]
+// Pendant l'enquête, on revient au village par la place, pas dans la poste ; et dans la forêt, pas à la halte.
+const LIEUX_ENQUETE: typeof LIEUX = {
+  'tournee.html#enquete': { image: imagePosteDehors, nom: 'Au village' },
+  'montagne.html#pepin': { image: imageForet, nom: 'Dans la forêt des Murmures' },
+}
+const lieuDe = (t: Tableau) => LIEUX_ENQUETE[t.page] ?? LIEUX[t.page.split('#')[0]]
 const TABLEAUX: Tableau[] = [
   { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
   { page: 'tri.html', bouton: 'Aller à la poste ▶', enchaine: true },
@@ -85,6 +101,7 @@ const TABLEAUX: Tableau[] = [
 // (pont.html#apres-tempete) ; puis la journée là-haut (montagne.html, réunion 2) selon ce que la nuit a laissé à
 // l'alpage et à l'observatoire. Du pont, on va aussi aux grottes (grottes-jeu) et au bateau des loutres (bateau), qui
 // finissent à la rive est ; des grottes, on peut revenir au pont, repris là où on l'avait laissé (lot CR7).
+// Après la journée là-haut : l'enquête (lot RE, plus bas), puis la fête.
 const VOIE_NUIT: Record<string, string> = { augustin: 'A', firmin: 'B', partagee: 'passe', aucune: 'aucune' }
 let voieRiviere = 'aucune'
 let avecPlan = false
@@ -101,18 +118,50 @@ let pontQuitte: { page: string; point: Point | null } | null = null
 /** Le point avec lequel part le tableau que `suite` vient de choisir (null : il commence à son début). */
 let pointDeSuite: Point | null = null
 const montagne = (): Tableau => ({ page: `montagne.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}${laHaut}`, bouton: 'Monter là-haut ▶', titre: 'La journée là-haut' })
+// ─── L'enquête, « Qui écrit en violet ? » (lot RE) : une journée libre entre plusieurs pages ───
+// La poste (poste-mystere.html) en est le centre. Chaque page finit par `vers` (où va Plume) et passe la partie ENTIÈRE à la
+// suivante (`signalerFin(suite, etat)`), qui la reçoit comme une partie reprise. Pas de bouton entre elles : l'enfant vient
+// de choisir où aller. Seuls le début du chapitre et la fête en ont un.
+const LA_POSTE: Tableau = { page: 'poste-mystere.html', bouton: 'Mener l’enquête ▶', titre: 'Qui écrit en violet ?' }
+const LA_FETE: Tableau = { page: 'preparatifs.html', bouton: 'Préparer la fête ▶', titre: 'La fête de la Grande Lanterne' }
+const VERS_ENQUETE: Record<string, Tableau> = {
+  poste: { page: LA_POSTE.page, bouton: 'Aller à la poste ▶', enchaine: true },
+  village: { page: 'tournee.html#enquete', bouton: 'Aller au village ▶', enchaine: true },
+  guet: { page: 'guet.html', bouton: 'Guetter ▶', enchaine: true },
+  tunnel: { page: 'descente.html', bouton: 'Descendre ▶', enchaine: true },
+  foret: { page: 'montagne.html#pepin', bouton: 'Aller dans la forêt ▶', enchaine: true },
+  horloge: { page: 'horloge.html', bouton: 'Aller voir l’horloge ▶', enchaine: true },
+  fete: LA_FETE,
+}
+const deLEnquete = (page: string) => /^(poste-mystere|guet|descente)\.html|#(enquete|pepin)/.test(page)
+/** L'enquête quittée pour l'horloge (une autre histoire, sa propre partie) : on y revient sans rien perdre. */
+let enqueteQuittee: Point | null = null
 /** La montée de la fête (lot JF2) : la page lit les choix de l'enfant dans ses souvenirs (src/souvenirs.ts). */
 const MONTEE: Tableau = { page: 'sentier-jeu.html', bouton: 'Monter au sommet ▶' }
 /** Le lendemain de la fête (lot JF4) : la carte postale au mur de la poste ; puis l'île est à l'enfant. */
 const LENDEMAIN: Tableau = { page: 'preparatifs.html#lendemain', bouton: 'Rentrer à la poste ▶', titre: 'Le lendemain de la fête' }
-function suite(page: string, s: Record<string, string> | undefined): Tableau | null {
+function suite(page: string, s: Record<string, string> | undefined, etat?: unknown): Tableau | null {
   const nom = page.split('#')[0]
   pointDeSuite = null
+  if (deLEnquete(page)) {
+    const t = VERS_ENQUETE[s?.vers ?? '']
+    if (!t) return null
+    const passe = { etat, plus: {} }
+    // La fête et l'horloge fabriquent leur partie d'après les souvenirs (src/souvenirs.ts).
+    if (s!.vers === 'horloge') enqueteQuittee = estPoint(passe) ? passe : null
+    else if (t !== LA_FETE && estPoint(passe)) pointDeSuite = passe
+    return t
+  }
+  if (nom === 'horloge.html') {              // sans partie quittée, la poste se rouvre d'après les souvenirs
+    pointDeSuite = enqueteQuittee
+    enqueteQuittee = null
+    return VERS_ENQUETE.poste
+  }
   if (page.includes('apres-tempete')) { voieRiviere = s?.voie ?? voieRiviere; return montagne() }
   if (s?.vers === 'lendemain') return LENDEMAIN
   if (s?.vers === 'fin') return null         // toute l'histoire est jouée
   if (s?.vers === 'sentier' || nom === 'preparatifs.html') return MONTEE
-  if (nom === 'montagne.html') return null   // le retour à la poste : fin du lien pour l'instant
+  if (nom === 'montagne.html') return LA_POSTE   // le soir de « Là-haut », un bruit sous le plancher : l'enquête commence
   if (nom === 'nuit.html') laHaut = (['alpage', 'observatoire', 'pomme'] as const).map((k) => (s?.[k] ? `&${k}=${s[k]}` : '')).join('')
   if (s?.vers === 'rive-est') {
     voieRiviere = s.voie ?? 'aucune'
@@ -147,11 +196,11 @@ let liste: Tableau[] = [...TABLEAUX]
 // ─── Reprendre où l'on en était (lot CR2, src/reprise.ts) ─────────────────────────────────────────────────────
 // Gardé : le tableau en cours (dès qu'il part), ce que les tableaux se transmettent, et le dernier point de reprise que le
 // tableau a envoyé. `#tableau=…` (un essai) ne lit ni n'écrit rien : il ne remplace pas la partie de l'enfant.
-const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-est.html', 'nuit.html', 'montagne.html', 'grottes-jeu.html', 'bateau.html', 'preparatifs.html', 'sentier-jeu.html', 'fete-sommet.html']
+const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-est.html', 'nuit.html', 'montagne.html', 'grottes-jeu.html', 'bateau.html', 'poste-mystere.html', 'guet.html', 'descente.html', 'horloge.html', 'preparatifs.html', 'sentier-jeu.html', 'fete-sommet.html']
 let point: Point | null = null
 /** Le navigateur peut refuser tout stockage (réglages, cadre d'un autre site) : on joue alors sans reprise. */
 const stockage = (() => { try { return localStorage } catch { return null } })()
-const garderPartie = () => { if (village) return; if (courrier) { if (stockage) ecrireReprise(stockage, { tableau: COURRIER, transmis: {}, point }, CLE_COURRIER) } else if (!demande && stockage) ecrireReprise(stockage, { tableau: liste[rang], transmis: { voie: voieRiviere, plan: avecPlan ? '1' : '', laHaut, berenice: berenice ? '1' : '', conduit: conductrice, pontQuitte: pontQuitte ? JSON.stringify(pontQuitte) : '' }, point }) }
+const garderPartie = () => { if (village) return; if (courrier) { if (stockage) ecrireReprise(stockage, { tableau: COURRIER, transmis: {}, point }, CLE_COURRIER) } else if (!demande && stockage) ecrireReprise(stockage, { tableau: liste[rang], transmis: { voie: voieRiviere, plan: avecPlan ? '1' : '', laHaut, berenice: berenice ? '1' : '', conduit: conductrice, pontQuitte: pontQuitte ? JSON.stringify(pontQuitte) : '', enqueteQuittee: enqueteQuittee ? JSON.stringify(enqueteQuittee) : '' }, point }) }
 
 // ─── Le courrier du jour : des journées à part, dans la page de la tournée ────────────────────────────────────
 // Proposé quand la tournée du village est faite (l'enfant connaît les habitants) ; `#courrier` l'ouvre tout de suite.
@@ -161,7 +210,7 @@ let courrier = false
 /** Le village après la tempête (jeux annexes, lot JA6) : une promenade à part, elle aussi ; rien n'en est gardé. Proposée
  *  quand la nuit de tempête est passée ; `#apres-tempete` seul l'ouvre tout de suite. */
 const VILLAGE: Tableau = { page: 'tournee.html#apres-tempete', bouton: '🎨 Entrer ▶', titre: 'Le village après la tempête' }
-const tempetePassee = (page: string) => page.startsWith('montagne.html') || page.includes('apres-tempete')
+const tempetePassee = (page: string) => /^(montagne|horloge|preparatifs|sentier-jeu|fete-sommet)\.html|#apres-tempete/.test(page) || deLEnquete(page)
 let village = false
 function ouvrirVillage(touche: boolean): void {
   village = true
@@ -172,7 +221,7 @@ function ouvrirVillage(touche: boolean): void {
   if (touche) { $('#aller').hidden = true; pleinEcran() }
 }
 const boutonVillage: [string, () => void] = ['🎨 Se promener au village', () => ouvrirVillage(true)]
-const tourneeFaite = (page: string) => !['arrivee.html', 'tri.html', 'tournee.html'].includes(page.split('#')[0])
+const tourneeFaite = (page: string) => deLEnquete(page) || !['arrivee.html', 'tri.html', 'tournee.html'].includes(page.split('#')[0])
 /** `touche` : l'enfant vient de toucher un bouton de cette page, le tableau peut partir seul (sa voix est permise). */
 function ouvrirCourrier(touche: boolean): void {
   courrier = true
@@ -199,6 +248,7 @@ function neuve(): void {
   berenice = false
   conductrice = ''
   pontQuitte = null
+  enqueteQuittee = null
   ecran(TITRE)
   charger(0)
 }
@@ -292,7 +342,7 @@ function ecran(titre: string | null, quitter = false): void {
 
 addEventListener('message', (e) => {
   if (e.source !== cadre?.contentWindow) return
-  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean; suite?: Record<string, string>; point?: unknown; vu?: boolean; attendVu?: boolean; ambiance?: boolean }
+  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean; suite?: Record<string, string>; etat?: unknown; point?: unknown; vu?: boolean; attendVu?: boolean; ambiance?: boolean }
   if (!m?.plume) return
   if (estPoint(m.point)) { point = m.point; garderPartie(); if (defiFini?.(m.point.etat)) return defiFait() }
   if (m.vu && enRoute) montrer()
@@ -308,7 +358,7 @@ addEventListener('message', (e) => {
   }
   if (m.fin && courrier) { cadre?.remove(); cadre = null; ecran('À bientôt pour le courrier !', true); return }
   if (m.fin) {
-    if (rang + 1 >= liste.length && !params.has('seulement') && !params.has('depart')) { const t = suite(liste[rang].page, m.suite); if (t) liste.push(t) }
+    if (rang + 1 >= liste.length && !params.has('seulement') && !params.has('depart')) { const t = suite(liste[rang].page, m.suite, m.etat); if (t) liste.push(t) }
     if (rang + 1 < liste.length) {
       charger(rang + 1, pointDeSuite)
       garderPartie()
@@ -317,7 +367,7 @@ addEventListener('message', (e) => {
       if (seul) $('#aller').hidden = true
       enChemin(true)
     }
-    else { const la = liste[rang].page.startsWith('montagne.html'), toutFini = m.suite?.vers === 'fin'; cadre?.remove(); cadre = null; ecran(params.has('depart') ? 'C’est fini !' : toutFini ? 'L’île est à toi !' : la ? A_SUIVRE : 'À suivre !', true); if ((la || toutFini) && !params.has('depart')) boutonsDuBas([boutonCourrier, boutonVillage]) }
+    else { const la = tempetePassee(liste[rang].page), toutFini = m.suite?.vers === 'fin'; cadre?.remove(); cadre = null; ecran(params.has('depart') ? 'C’est fini !' : toutFini ? 'L’île est à toi !' : 'À suivre !', true); if (la && !params.has('depart')) boutonsDuBas([boutonCourrier, boutonVillage]) }
   }
 })
 
@@ -366,13 +416,15 @@ $('#maison').onclick = () => location.assign(MAISON)
 
 // `#tableau=pont` : commencer à ce tableau (pour essayer le dernier sans rejouer tout le prologue).
 // Les tableaux d'après le pont : `#tableau=rive-est&arrivee=radeau`, `#tableau=nuit&voie=B`, `#tableau=montagne`, `#tableau=grottes-jeu`,
-// `#tableau=preparatifs&voie=B` (la fête), `#tableau=bateau`, `#tableau=guet`, `#tableau=horloge`, `#tableau=sentier-jeu&voie=B`, `#tableau=fete-sommet&voie=B&devine` (le reste de l'adresse est passé au tableau).
+// `#tableau=preparatifs&voie=B` (la fête), `#tableau=bateau`, `#tableau=poste-mystere` (l'enquête ; `&etape=nom` : le matin du nom), `#tableau=guet`, `#tableau=descente`, `#tableau=horloge`, `#tableau=sentier-jeu&voie=B`, `#tableau=fete-sommet&voie=B&devine` (le reste de l'adresse est passé au tableau).
+// `#tableau=montagne&pepin`, `#tableau=tournee&enquete[&poeme=signer]` : l'enquête, dans ces deux pages.
 let depart = Math.max(0, TABLEAUX.findIndex((t) => t.page === `${demande}.html`))
-if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagne', 'preparatifs', 'grottes-jeu', 'bateau', 'guet', 'horloge', 'sentier-jeu', 'fete-sommet'].includes(demande)) {
+if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagne', 'preparatifs', 'grottes-jeu', 'bateau', 'poste-mystere', 'guet', 'descente', 'horloge', 'sentier-jeu', 'fete-sommet'].includes(demande)) {
   liste = [...TABLEAUX, { page: `${demande}.html`, bouton: 'Commencer ▶' }]
   depart = liste.length - 1
   if (demande === 'nuit') voieRiviere = Object.entries(VOIE_NUIT).find(([, v]) => v === params.get('voie'))?.[0] ?? 'augustin'
 }
+for (const [t, quoi] of [['montagne', 'pepin'], ['tournee', 'enquete']]) if (demande === t && params.has(quoi)) { liste = [...liste]; liste[depart] = { page: `${t}.html#${quoi}`, bouton: 'Commencer ▶' } }
 // `&seulement` : rien que ce tableau, puis « À suivre » (essayer une mascotte sur un tableau, src/heros.ts).
 if (params.has('seulement')) { liste = [liste[depart]]; depart = 0 }
 
@@ -396,6 +448,9 @@ function relirePont(v: string | undefined): typeof pontQuitte {
     return p && typeof p.page === 'string' && p.page.split('#')[0] === 'pont.html' ? { page: p.page, point: estPoint(p.point) ? p.point : null } : null
   } catch { return null }
 }
+function relirePoint(v: string | undefined): Point | null {
+  try { const p: unknown = JSON.parse(v || 'null'); return estPoint(p) ? p : null } catch { return null }
+}
 /** Une partie gardée : « Reprendre » ou « Recommencer du début » (confirmé : un toucher de trop n'efface pas la partie,
  *  qui n'est remplacée qu'au départ du nouveau premier tableau). Le tableau gardé se charge pendant ce temps. */
 function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): void {
@@ -405,6 +460,7 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
   berenice = g.transmis.berenice === '1'
   conductrice = estConductrice(g.transmis.conduit)
   pontQuitte = relirePont(g.transmis.pontQuitte)
+  enqueteQuittee = relirePoint(g.transmis.enqueteQuittee)
   souvenirs.completer(g.transmis)
   const i = TABLEAUX.findIndex((t) => t.page === g.tableau.page)
   if (i < 0) liste = [...TABLEAUX, g.tableau]

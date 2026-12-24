@@ -181,9 +181,11 @@ import { remplirSacoche } from './sacoche'
 import './page.css'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin, signalerVu } from './enchaine'
 import { souvenirs } from './souvenirs'
-import { partieDuMystere } from './mystere-partie'
+import { partieDuMystere, partieDuPoeme } from './mystere-partie'
 import { ctx as CTX, voieDeLaNuit } from './nuit-partie'
-import { PLUME_ROSALIE, Visites, VISITES } from './visites-enquete'
+import { PLUME_ROSALIE, Visites, VISITES, VUE_ROSALIE, type Hote } from './visites-enquete'
+import { PoemeDeRosalie, POEMES } from './poeme-rosalie'
+import { musiqueIci } from './ambiance'
 import { BUTS_MYSTERE } from '../../../src/adventure/histoire/mystere'
 import type { Point } from './reprise'
 import './tri.css'
@@ -191,9 +193,9 @@ import './arrivee.css'
 import './gestes-pont.css'
 
 // Les habitants de la tournée (lots F et G) : ceux qui sont fabriqués entrent dans la page.
-const GLB = import.meta.glob(['../modele/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,lino,lulu,ane,cheval,chien}/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,lino,lulu,ane,cheval,chien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.glb', '../modele/objets/{qg_vieux_meuble,table_basse,lettre_violette}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/objets/boulangerie.masque.png', '../modele/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,lino,lulu,ane,cheval,chien}/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,lino,lulu,ane,cheval,chien}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/margot/margot.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.png', '../modele/objets/{qg_vieux_meuble,table_basse,lettre_violette}.png', '../modele/rosalie/rosalie_mures.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,lino,lulu,ane,cheval,chien}/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,lino,lulu,ane,cheval,chien}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/margot/margot.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.json', '../modele/objets/{qg_vieux_meuble,table_basse,lettre_violette}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,lino,lulu,ane,cheval,chien}/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,lino,lulu,ane,cheval,chien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.glb', '../modele/objets/{qg_vieux_meuble,table_basse,lettre_violette,qg_poeme_bleu}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/objets/boulangerie.masque.png', '../modele/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,lino,lulu,ane,cheval,chien}/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,lino,lulu,ane,cheval,chien}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/margot/margot.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.png', '../modele/objets/{qg_vieux_meuble,table_basse,lettre_violette,qg_poeme_bleu}.png', '../modele/rosalie/rosalie_mures.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,lino,lulu,ane,cheval,chien}/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,lino,lulu,ane,cheval,chien}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/margot/margot.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.json', '../modele/objets/{qg_vieux_meuble,table_basse,lettre_violette,qg_poeme_bleu}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 // Le ponton du port : la tournée garde son ponton provisoire, dans le décor du quai (scene/tournee/ponton.lieu.json) ;
 // le vrai ponton du lot RP (scene/ponton.lieu.json) est monté par la page du bateau (bateau.html, lot JE) et, ici, par les
 // journées de courrier (src/courrier-ponton.ts).
@@ -687,7 +689,7 @@ function ambiance(d: Decor, decl: DeclLieu): void {
   cam.ouvrir(decl.angle ?? null)
   if (decl.angle === undefined) R.camera.fov = decl.fov ?? 32
   R.camera.updateProjectionMatrix()
-  if (COURRIER || crepuscule || auDodo()) lumiereDuSoir(d.interieur)
+  if (COURRIER || crepuscule || auDodo() || (ENQUETE && etat.moment === 'soir')) lumiereDuSoir(d.interieur)
 }
 /** Les journées de courrier ont un soir (`passerLHeure`), le prologue aussi (l'heure d'aller à l'auberge) : le ciel et les lumières baissent ; dedans, les lumières seules. */
 let crepuscule: Crepuscule | null = null
@@ -840,7 +842,8 @@ function ouverts(): { vers: Set<string>; plus: Touchable[] } {
     if (a.type === 'aller' && (!soir || etat.lieu !== 'village.place') && (!ENQUETE || EN_VILLE.includes(a.vers))) vers.add(a.vers)
     if (a.type === 'dormir' && !COURRIER && !APRES && !ENQUETE && !soir) vers.add('dormir')
     if (ENQUETE && a.type === 'jouer') {
-      const objets = VISITES[a.moment], vers1 = `jouer:${a.moment}`
+      // Le poème de Pépin passe devant : Rosalie le reçoit d'abord, son carnet reste à toucher.
+      const objets = POEMES[a.moment] ? ['perso:rosalie'] : poemeADonner() ? VISITES[a.moment]?.filter((o) => o !== 'perso:rosalie') : VISITES[a.moment], vers1 = `jouer:${a.moment}`
       if (objets) { plus.push({ vers: vers1, objets }); vers.add(vers1) }
       continue
     }
@@ -865,8 +868,14 @@ function ouverts(): { vers: Set<string>; plus: Touchable[] } {
   }
   return { vers, plus }
 }
+/** Le poème de Pépin, quand Rosalie est là pour le recevoir : le moment qui le lui donne. */
+function poemeADonner(): string | null {
+  if (!ENQUETE || etat.enCours) return null
+  return listActions(H, etat, seance.ctx).flatMap((a) => (a.type === 'jouer' && POEMES[a.moment] ? [a.moment] : []))[0] ?? null
+}
 /** Les lettres de la sacoche qu'on peut donner ICI (un moment proposé les demande). */
 function aDonnerIci(): string[] {
+  if (ENQUETE) return poemeADonner() ? Object.values(POEMES).filter((o) => etat.sacoche.includes(o)) : []
   const out: string[] = []
   if (APRES || ENQUETE) return out
   for (const a of listActions(H, etat, seance.ctx)) {
@@ -1938,7 +1947,8 @@ async function mettreATable(): Promise<void> {
 }
 /** Le soir du prologue, Rosalie est sur la place (fiches) : on peut encore lui rendre sa recette si on ne l'a pas fait. */
 async function rosalieLeSoir(): Promise<void> {
-  if (!auDodo() || !decor || ici.lieu !== 'village.place' || !etat.sacoche.includes('lettre-recette')) return
+  // (Pendant l'enquête aussi, quand Plume lui rapporte le poème de Pépin.)
+  if (!decor || ici.lieu !== 'village.place' || !(ENQUETE ? etat.moment === 'soir' && poemeADonner() : auDodo() && etat.sacoche.includes('lettre-recette'))) return
   inviter('rosalie', await decorDe('village.boulangerie'), decor, new Vector3(4.3, 0, -2.7), -0.5)
 }
 /** Plume va jusqu'à elle ; l'image s'approche de la porte. */
@@ -2575,7 +2585,7 @@ function sacoche(): void {
     })
   }
   // Le nom sur l'enveloppe, en lettres attachées (les fiches ne l'écrivent que pour les lettres de la rue).
-  remplirSacoche($('#sacoche'), etat.sacoche.filter((o) => !ENQUETE && o.startsWith('lettre') && !AUTRE_RIVE.includes(o)), choisie, (l) => textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte, (l) => {
+  remplirSacoche($('#sacoche'), etat.sacoche.filter((o) => (ENQUETE ? !!poemeADonner() && Object.values(POEMES).includes(o) : o.startsWith('lettre') && !AUTRE_RIVE.includes(o))), choisie, (l) => textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte, (l) => {
     choisie = choisie === l ? null : l
     largeVoulu = false
     if (pret) montrerTout()
@@ -3746,7 +3756,11 @@ const PLUS_TARD = { qui: 'plume', texte: 'Plus tard ! D’abord, on cherche qui 
 /** Une partie d'essai (ou sans point de reprise) : les trois questions sont au tableau de la poste, Plume est sur la place. */
 function enqueteCommencee(): Etat {
   const bilan = (lieu: 'alpage' | 'observatoire') => souvenirs.bilan(lieu) ?? 'protege'
-  const e = partieDuMystere({ voie: voieDeLaNuit(params.get('voie'), souvenirs.voie()), alpage: bilan('alpage'), observatoire: bilan('observatoire'), pomme: true, poeme: true }, 'matin')
+  const nuit = { voie: voieDeLaNuit(params.get('voie'), souvenirs.voie()), alpage: bilan('alpage'), observatoire: bilan('observatoire'), pomme: true, poeme: true }
+  // `&poeme=signer|sans-nom` (`&soir`) : Plume revient de chez Pépin, le poème dans la sacoche (lot JE5).
+  const poeme = params.get('poeme')
+  if (poeme) return partieDuPoeme(nuit, poeme === 'sans-nom' ? 'sans-nom' : 'signer', params.has('soir'))
+  const e = partieDuMystere(nuit, 'matin')
   return e.lieu === 'village.place' ? e : play(H, e, CTX, { type: 'aller', vers: 'village.place' })
 }
 async function lEnquete(n: number): Promise<void> {
@@ -3774,7 +3788,12 @@ async function lEnquete(n: number): Promise<void> {
     noter(`touché : ${t.vers}`)
     if (t.vers.startsWith('lire:')) { await lireBoite(n, t.vers.slice(5)); continue }
     if (t.vers.startsWith('annexe:')) { await jouerAnnexe(n, t.vers.slice(7)); continue }
-    if (t.vers.startsWith('jouer:')) { await visiter(n, t.vers.slice(6)); continue }
+    if (t.vers.startsWith('jouer:')) {
+      await visiter(n, t.vers.slice(6))
+      // Le secret gardé, Pépin rencontré et son poème donné : il n'y a plus rien à chercher, la journée est finie.
+      if (POEMES[t.vers.slice(6)] && etat.joues['c-est-un-secret'] && !etat.enCours) return finDeLEnquete(n, depart0)
+      continue
+    }
     const attendu = butIci()?.vers, de = etat.lieu
     await partir(n, t)
     etat = aller(etat, { type: 'aller', vers: t.vers })
@@ -3782,7 +3801,7 @@ async function lEnquete(n: number): Promise<void> {
     if (etat.lieu === 'village.poste') {
       souvenirs.retenir(H, depart0, etat)
       garderPartie()
-      if (ENCHAINE) return signalerFin({ vers: 'poste' })
+      if (ENCHAINE) return signalerFin({ vers: 'poste' }, etat)
       // Seule, la page n'a pas la poste de l'enquête : on ressort sur la place.
       noter('la poste : la page de l’enquête (poste-mystere) prend la suite')
       etat = aller(etat, { type: 'aller', vers: 'village.place' })
@@ -3793,15 +3812,38 @@ async function lEnquete(n: number): Promise<void> {
     await direArrivee(n)
   }
 }
+// Le poème de Pépin (lot JE5, src/poeme-rosalie.ts).
+const poeme = new PoemeDeRosalie()
+let papierBleu: Group | null = null
+async function donnerLePoeme(h: Hote): Promise<void> {
+  papierBleu ??= (await chargerObjets(R, res, (c) => PNG['../modele/' + c], ['qg_poeme_bleu']))('qg_poeme_bleu')
+  const laPlace = ici.lieu === 'village.place', r = decor!.gens.get('rosalie')!.b.racine.position
+  await poeme.jouer(h, {
+    papier: papierBleu, volants,
+    vue: laPlace ? [r.x - 2.3, 1.4, r.z + 2.5, r.x + 0.15, 0.72, r.z + 0.4] : VUE_ROSALIE,
+    plume: laPlace ? [r.x + 0.5, r.z + 1.15] : PLUME_ROSALIE,
+    flute: (oui) => musiqueIci(oui ? 'flute-pepin' : null, 0.22, 1.2),
+  })
+}
 /** Un moment de l'enquête, du premier mot au dernier. */
+async function finDeLEnquete(n: number, depart0: Etat): Promise<void> {
+  voix.couper()
+  await finDeJournee({ jour: 'enquete', etat, dire: (q, t) => voix.dire(q, t), vite: VITE > 1, muet: params.has('muet') })
+  encore(n)
+  souvenirs.retenir(H, depart0, etat)
+  if (ENCHAINE) return signalerFin({ vers: 'fete' })
+  noter('l’enquête est finie : les préparatifs de la fête prennent la suite')
+}
 async function visiter(n: number, moment: string): Promise<void> {
   voix.couper()
+  choisie = null
   etat = begin(H, etat, seance.ctx, listActions(H, etat, seance.ctx).find((a) => a.type === 'jouer' && a.moment === moment)!)
+  if (POEMES[moment]) sacoche()
   noter(`le moment « ${moment} » commence`)
   const garde = <X>(p: Promise<X>): Promise<X> => p.then((x) => { encore(n); return x })
   visites.voirLeCapitaine = () => garde(versLeCapitaine(n))
   let dernier = false
-  await visites.jouer({
+  const hote: Hote = {
     cam, version: VERSION, plume,
     attente: () => waiting(H, etat, seance.ctx),
     avancer: (issue) => { etat = step(H, etat, seance.ctx, issue); majDecor() },
@@ -3817,7 +3859,9 @@ async function visiter(n: number, moment: string): Promise<void> {
       lacet = Math.atan2(vers[0] - la.x, vers[1] - la.z)
     },
     gens: (id) => decor?.gens.get(id),
-  }, albumPhotos)
+  }
+  if (POEMES[moment]) await donnerLePoeme(hote)
+  else await visites.jouer(hote, albumPhotos)
   encore(n)
   if (moment === 'la-page-des-gardiens') annexes.voir(PAGE_DES_GARDIENS_LUE)          // l'album du Capitaine est ouvert (jeu 17)
   noter(`le moment « ${moment} » est fini`)
@@ -4739,11 +4783,12 @@ function image(dt: number): void {
   for (const [id, g] of [...(decor?.gens ?? []), ...(ici.lieu === BOULANGERIE ? decors.get('place')!.gens : [])]) {
     g.vie.image(dt)
     const bas = marcher(id, g.b, dt)
-    vivre(g.b, g.vie, { t: horloge, plus: bas > 0.001 ? [{ nom: 'accroupir', u: bas }] : [], regard: (id === 'barnabe' ? surElle : null) ?? theatre?.regard(id) ?? tete(plume), ecoute: !!voix.parle || sceneCasquette, humeur: theatre?.humeur(id) ?? humeurs.get(id) ?? { content: 0.4 }, bouche: voix.bouche(id) })
+    vivre(g.b, g.vie, { t: horloge, plus: bas > 0.001 ? [{ nom: 'accroupir', u: bas }] : [], regard: (id === 'barnabe' ? surElle : id === 'rosalie' ? poeme.regarde() : null) ?? theatre?.regard(id) ?? tete(plume), ecoute: !!voix.parle || sceneCasquette, humeur: theatre?.humeur(id) ?? humeurs.get(id) ?? { content: 0.4 }, bouche: voix.bouche(id) })
   }
   bouteilles?.image(horloge)
   leChat.image(horloge)
   visites.apres(dt)
+  poeme.apres(dt)
   // L'album ouvert à côté de lui : sa main passe sur son genou, pas devant la page (geste du lot ED3).
   if (albumPhotos?.ouvert && decor === decors.get('quai')) {
     const c = decor!.gens.get('capitaine')?.b

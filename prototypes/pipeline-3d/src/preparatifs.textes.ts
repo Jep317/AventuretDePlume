@@ -3,7 +3,7 @@
 // outils/voix/repliques.ts lit ce fichier pour les enregistrer.
 import type { Emotion } from '../../../src/adventure/noyau/emotions'
 interface Replique { qui: string; texte: string; emotion: Emotion }
-const plume = (texte: string, nom: Emotion['nom'], force: Emotion['force']): Replique => ({ qui: 'plume', texte, emotion: { nom, force } })
+const plume = (texte: string, nom: Emotion['nom'], force: Emotion['force']): Replique & { qui: 'plume' } => ({ qui: 'plume', texte, emotion: { nom, force } })
 
 /** La caisse est dans ses ailes : où elle va. */
 export const POSE_LA = { charrette: plume('Hop ! Je la porte jusqu’à la charrette !', 'joie', 2), castors: plume('Hop ! Je la porte jusqu’au brancard des castors !', 'joie', 2) }

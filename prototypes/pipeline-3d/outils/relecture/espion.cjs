@@ -13,7 +13,7 @@ const FARCES = !process.env.RELECTURE_SANS_FARCES
 function guetter() {
   if (window.__guet) return
   window.__guet = true
-  const API = ['arrivee', 'tri', 'tournee', 'pont', 'riveEst', 'rive', 'grottes', 'bateau', 'nuit', 'montagne', 'train', 'annexePage', 'preparatifs', 'feteSommet', 'horloge', 'guet', 'essai']
+  const API = ['arrivee', 'tri', 'tournee', 'pont', 'riveEst', 'rive', 'grottes', 'bateau', 'nuit', 'montagne', 'train', 'annexePage', 'preparatifs', 'feteSommet', 'horloge', 'guet', 'mystere', 'descente', 'essai']
   const page = () => location.pathname.split('/').pop().replace('.html', '')
   const vu = (e) => !!e && !e.closest('[hidden]') && e.getClientRects().length > 0
   const texte = (e) => (e?.textContent ?? '').replace(/\s+/g, ' ').trim()

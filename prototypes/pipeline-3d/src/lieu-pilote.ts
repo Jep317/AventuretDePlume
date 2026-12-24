@@ -24,7 +24,7 @@ import { PILOTEE, piloter, type Paroles, type Scene } from './pilote'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 import { avance, enRoute, solidesDuLieu, type Trajet } from './envolee'
-import { Vivant, vivre } from './vie'
+import { GRAND, Sautiller, Vivant, vivre, type FormeSaut } from './vie'
 
 export const VITE = new URLSearchParams(location.hash.slice(1)).has('vite') ? 6 : 1
 export type Place = [number, number, number]
@@ -150,6 +150,15 @@ export class LieuPilote {
     const j = auSol(contourner(auSol(jalonner([this.plume.racine.position.clone(), ...pts], pas)), solidesDuLieu(this.o.R.monde), 0.3, this.o.sol))
     return new Promise((tenir) => (this.trajet = { s: enRoute(j, this.plume, this.vies.get(this.plume)!, { vole: true, pause: 0.03 / VITE }), t: 0, tenir }))
   }
+  /** Par ces points tels quels, à leur propre hauteur (une galerie qui descend) : elle ne vole pas et ne contourne rien. */
+  parLesPoints(pts: Vector3[]): Promise<void> {
+    return this.suivreTrajet(enRoute(jalonner([this.plume.racine.position.clone(), ...pts]), this.plume, this.vies.get(this.plume)!, { vole: false, pause: 0.03 / VITE }))
+  }
+  /** Des bonds, un par point (une marche, un trou où l'on saute) : oiseau ou pas, tout le monde saute. */
+  bondir(pts: Vector3[], f: FormeSaut = GRAND): Promise<void> {
+    return this.suivreTrajet(new Sautiller([this.plume.racine.position.clone(), ...pts], f, 0.06, this.vies.get(this.plume)!))
+  }
+  private suivreTrajet(s: Trajet): Promise<void> { return new Promise((tenir) => (this.trajet = { s, t: 0, tenir })) }
   async allerA([x, z, l]: Place, par: [number, number][] = []): Promise<void> {
     if (this.plume.racine.position.distanceTo(this.auSol(x, z)) > 0.05) await this.sautiller([...this.revenir(), ...par.map(([a, b]) => this.auSol(a, b)), this.auSol(x, z)])
     this.lacet = l

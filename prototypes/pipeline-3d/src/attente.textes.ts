@@ -20,5 +20,6 @@ export const PHRASE_LONGUE = plume('Encore un tout petit instant…')
 /** La phrase de la page `page` (son adresse, avec ce qui suit le dièse). */
 export function phraseVers(page: string): { qui: string; texte: string } | null {
   const [fichier, reste = ''] = page.split('#')
+  if (reste === 'enquete' || reste === 'pepin') return null   // l'enquête va et vient entre ses pages : rien à redire à chaque fois
   return (reste.split('&')[0].split('=')[0] === 'apres-tempete' ? PHRASES_ATTENTE[`${fichier}#apres-tempete`] : null) ?? PHRASES_ATTENTE[fichier] ?? null
 }

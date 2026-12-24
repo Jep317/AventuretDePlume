@@ -93,6 +93,11 @@ preparatifsB|jouer-preparatifs.cjs apercus/prologue --voie B --plus etape=place 
 monteeA|jouer-montee.cjs --voie A --chevrette echappee --erreur --aide --taille 915x412 --doigt
 monteeB|jouer-montee.cjs --voie B --devant gisele --taille 915x412 --doigt
 monteeP|jouer-montee.cjs --voie passe --devant mascotte --aide --taille 915x412 --doigt
+posteMystere|jouer-poste-mystere.cjs --pixel7 --matin
+posteNom|jouer-poste-mystere.cjs --pixel7 --nom
+descente|jouer-descente.cjs apercus/prologue --porte --taille 915x412 --doigt
+pepin|jouer-pepin.cjs
+poeme|jouer-poeme.cjs --taille 915x412
 guet|jouer-guet.cjs --image
 guetM|jouer-guet.cjs --cachette comptoir --pixel7 --version P3
 horlogeHeure|jouer-horloge.cjs apercus/prologue --erreur --taille 915x412 --doigt --jusque heure

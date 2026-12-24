@@ -11,6 +11,7 @@ import { PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
 import { apresLaTempete, reconcilier } from '../src/apres-tempete'
 import { partieDeLHorloge } from '../src/horloge-partie'
 import { partieDeLaHaut } from '../src/montagne-partie'
+import { aller as allerE, partieDePepin, partieDuMystere, partieDuPoeme } from '../src/mystere-partie'
 import { auDernierGeste, cheminVers, filer, H as HN, ctx as cn, jouerMoment, partieDeNuit } from '../src/nuit-partie'
 import { depart } from '../src/rive-est-depart'
 
@@ -141,6 +142,19 @@ for (const x of ['foret.murmures', 'montagne.alpage', 'montagne.observatoire']) 
   try { garder(`montagne-${x.split('.')[1]}`, 'montagne.html#voie=A&alpage=protege&observatoire=protege&pomme=1', lieu(x), { montre: x, attente: 'toucher' }, {}, { voie: 'augustin' }) }
   catch (f) { console.error(`(${x} : ${String(f)})`) }
 }
+
+// L'enquête (lot RE) : le premier matin à la poste, au village, le matin du nom, le trou ouvert, chez Mamie, chez Pépin, son
+// poème porté. Les mêmes parties servent à rejouer la chaîne entière (outils/jouer-mystere.cjs).
+const NUIT = { voie: 'A', alpage: 'protege', observatoire: 'protege', pomme: true, poeme: true } as const
+const POSTE = 'poste-mystere.html'
+garder('mystere-matin', POSTE, partieDuMystere(NUIT, 'matin'), { lieu: 'village.poste', main: true })
+garder('mystere-village', 'tournee.html#enquete', allerE(partieDuMystere(NUIT, 'matin'), 'village.place'), { lieu: 'village.place', pret: true })
+garder('mystere-nom', POSTE, partieDuMystere(NUIT, 'nom'), { lieu: 'village.poste', main: true })
+garder('mystere-nom-sans-poeme', POSTE, partieDuMystere({ ...NUIT, poeme: false }, 'nom'), { lieu: 'village.poste', main: true })
+garder('mystere-trou', POSTE, partieDuMystere(NUIT, 'descente'), { lieu: 'village.poste', main: true, vue: 'large' })
+garder('mystere-terrier', 'descente.html', partieDuMystere(NUIT, 'secret'), { lieu: 'grottes.terrier', attente: 'toucher' })
+garder('mystere-pepin', 'montagne.html#pepin', partieDePepin(NUIT), { montre: 'foret.murmures', attente: 'toucher' })
+garder('mystere-poeme', 'tournee.html#enquete', partieDuPoeme(NUIT, 'signer'), { lieu: 'village.place', pret: true })
 
 // L'horloge détraquée : la notice lue, on cherche la roue ; puis deux gestes de la notice faits, dans la tour.
 const O = partieDeLHorloge('dino', null, 'tour'), tour = filer(begin(HN, O, cn, { type: 'aller', vers: 'village.tour-de-l-horloge' }))

@@ -172,7 +172,7 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   planter(M('modele.fougere').racine, semer(130, -16, 16, -40, 12, (x, z) => sousBois(x, z, 0.5) && distLigne(x, z, CHEMIN)[0] < 4.5, 68), 0.8, 1.5)
   planter(M('modele.buisson').racine, semer(26, -16, 16, -40, 10, (x, z) => sousBois(x, z, 0.8) && !devant(x, z), 69), 0.7, 1.1)
   planter(M('modele.souche').racine, [[-8.6, -2.6], [6.4, -12.8], [-7.8, -20.6], [2.6, 1.6]], 0.7, 0.85)
-  for (const id of ['modele.grand', 'modele.chene', 'modele.sapin', 'modele.bouleau', 'modele.fougere', 'modele.buisson', 'modele.souche']) M(id).racine.visible = false
+  for (const id of ['modele.grand', 'modele.chene', 'modele.sapin', 'modele.bouleau', 'modele.fougere', 'modele.buisson', 'modele.souche', 'pepin.souche', 'pepin.papier', 'pepin.plume']) M(id).racine.visible = false      // (les trois derniers : la page les montre quand Pépin signe)
 
   const monte = new BalancoireMonte(hauteur)
   R.monde.add(monte.groupe)

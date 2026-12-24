@@ -22,6 +22,8 @@ export const TROUVAILLES = {
   rose: { case: 'lumiere', jour: 'la-haut' },               // la lumière rose des miroirs entiers
   guirlande: { case: 'lumiere', jour: 'la-haut' },          // les éclats des miroirs, en guirlande
   poeme: { case: 'musique', jour: 'la-haut', piste: true }, // le poème bleu signé d'une note
+  tarte: { case: 'gateau', jour: 'enquete' },               // la tarte aux mûres promise par Rosalie (l'enquête)
+  pepin: { case: 'musique', jour: 'enquete' },              // Pépin rencontré, son poème signé ou non
 } as const satisfies Record<string, { case: Case; jour: Journee; piste?: boolean }>
 export type Trouvaille = keyof typeof TROUVAILLES
 export const estTrouvaille = (x: unknown): x is Trouvaille => typeof x === 'string' && Object.hasOwn(TROUVAILLES, x)
@@ -31,11 +33,12 @@ export function trouvaillesDe(jour: Journee, e: Etat): Trouvaille[] {
   const oui = (f: string) => e.faits[f] === true
   const l: [Trouvaille, boolean][] = jour === 'tournee' ? [['recette', oui('rosalie.a-retrouve-sa-recette')], ['amis', true]]
     : jour === 'nuit' ? [['ile', true]]
+    : jour === 'enquete' ? [['tarte', oui('rosalie.tarte-offerte')], ['pepin', oui('pepin.rencontre')]]
     : jour === 'horloge' ? []
     : [['rose', e.faits['fete.lumiere'] === 'rose'], ['guirlande', e.faits['fete.lumiere'] === 'guirlande'], ['lait', oui('gisele.promet-le-lait')], ['poeme', e.sait.includes('indice.poeme-bleu')], ['gisele', oui('fete.invite.gisele')]]
   return l.filter(([, v]) => v).map(([t]) => t)
 }
-const ORDRE: Journee[] = ['tournee', 'nuit', 'la-haut', 'horloge']
+const ORDRE: Journee[] = ['tournee', 'nuit', 'la-haut', 'enquete', 'horloge']
 /** Ce que les journées d'AVANT ont laissé dans la trace. Le reste vient d'une autre partie (une page rouverte par un lien
  *  direct, une journée rejouée) : une case ne doit pas se remplir pour ce que l'enfant n'a pas fait. */
 export const desJoursDAvant = (jour: Journee, l: Trouvaille[]): Trouvaille[] => l.filter((t) => ORDRE.indexOf(TROUVAILLES[t].jour) < ORDRE.indexOf(jour))
