@@ -152,8 +152,9 @@ function ombre(x: number, y: number, z: number): number {
   for (let s = 3; s < 60; s *= 1.25) o = Math.max(o, Math.min(1, (hauteur(x + SOLEIL[0] * s, z + SOLEIL[2] * s) - y - SOLEIL[1] * s) / (0.06 * s + 0.6)))
   return o
 }
-/** Les couleurs : celles de la rive ouest et de la halte (charte des matières), et l'ombre des reliefs. */
-export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
+/** Les matières du sol : celles de la rive ouest et de la halte (charte des matières), sans ombre peinte (un décor qui a son
+ *  propre soleil les reprend telles quelles : l'alpage). */
+export function matiere(x: number, y: number, z: number, p: number, b: number): Color {
   const large = bruit(x + 40, z - 13, 18)
   let c: Color
   const dr = Math.abs(x - centre(z))
@@ -172,7 +173,11 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
     else if (voie(x, z)[0] < 1.4) c = nappe('pierre', b, 1.8, 2.3)
     else c.lerp(ton('sapin', 1.1), 0.62 * bois(x, z) * (1 - doux(0.9, 1.4, p)))        // le sol des bois est sombre
   }
+  return c
+}
+/** Les couleurs de l'île vue de loin : les matières, et l'ombre des reliefs. */
+export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
   const o = ombre(x, y, z)
-  return c.multiplyScalar(1 - 0.42 * o).lerp(ton('eau', 0), 0.1 * o)
+  return matiere(x, y, z, p, b).multiplyScalar(1 - 0.42 * o).lerp(ton('eau', 0), 0.1 * o)
 }
 export { SOMMET }
