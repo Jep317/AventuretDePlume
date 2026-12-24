@@ -4961,7 +4961,7 @@ Robot : `PAGE=comparer npx vite build`, puis `node outils/jouer-comparer.cjs [do
 banc compare aussi des réveils, comme le fera l'horloge détraquée.
 
 - **S'en servir** : `new Comparer(cam, emplacementsDe(meuble))` (étiquettes vierges `comparer.gauche` et `comparer.droite`, sur le même
-  mur) ; `poser(aComparer(objet, 'texte'))` deux fois ; `demander({ boutons, juger, aides, relances })` ; `ranger()`. La page appelle
+  mur) ; `poser(ecritAComparer(...))` pour un écrit, `poser(aComparer(objet, 'cadran'))` pour une montre, deux fois ; `demander({ boutons, juger, aides, relances })` ; `ranger()`. La page appelle
   `image(dt)` AVANT `cam.image(dt)`, et `toucher(rayon)` à chaque toucher. Elle cesse de placer elle-même ce qui est posé.
 - **Le même facteur pour les deux**, côte à côte comme à la loupe : sinon « grosses lettres » et « petites lettres » se ressemblent.
   Une chose épaisse se mesure à son devant, plus près de l'œil (un réveil débordait de sa place).
@@ -4970,6 +4970,10 @@ banc compare aussi des réveils, comme le fera l'horloge détraquée.
 - **Qui écrit comment** : `Style` (src/lire.ts) reçoit `encre` et `haut` (la taille des lettres, en mètres). Sans `haut`, un mot court
   remplit sa feuille : le poème de Pépin sortait aussi gros que la lettre violette. Une écriture « toute petite » fait environ la
   moitié d'une grosse (7,5 mm contre 16 au plus) ; plus petite, la loupe coupe la grosse au téléphone.
+- **Deux écrits se comparent sur la même feuille** (`ecritAComparer`, `src/feuille.ts` ; Jérémie, 24/12) : la lettre violette a un bord
+  violet et le poème un papier bleu, on répondait donc à la couleur. Le temps de comparer, chaque écrit passe sur une feuille neutre
+  (même taille, sans bord, même encre) ; seules restent la main et les mots. Le papier d'avant revient avec `ranger`. Pour une montre,
+  `aComparer` suffit, mais la même question se pose : ce qui n'est pas l'heure ne doit pas donner la réponse. Le crochet est `changer`.
 - **Les aides** viennent une par une après une réponse qui ne va pas, et disent quoi regarder ; la dernière se répète. `juger` est
   à la page (le moteur) : le geste ne connaît pas la bonne réponse, donc ne peut pas la montrer.
 - *Pièges* : la caméra commune reste toujours un peu au-dessus de l'horizontale (`maxPolarAngle`), ce qui penche une image prise à
@@ -5008,3 +5012,85 @@ Fiches : `src/adventure/histoire/mystere.ts` (rien n'est à récrire dans une pa
 - **Le chapitre d'avant s'arrête tout seul** : au réveil, `trois-pistes` se lance ; `montagne.ts` rend la main quand il l'attend.
 - **Leçons.** Un moment sans effet avant son dernier geste se découpe : le guet en fait cinq, et fermer la page au milieu ne perd rien. Un chapitre qui s'ajoute commence par ENREGISTRER des parties avec les fiches d'avant (`parties-types/mystere/avant-…`) : elles servent aussi de départ aux tests, bien plus vite qu'une partie rejouée. Un état d'élément dans un lieu du prologue ne cite que des faits et des savoirs, jamais un moment.
 - **À faire** : ouvrir `poste` vers le tunnel et `galerie` vers le terrier dans leurs fichiers de lieu (JE4). L'écriture de Bérénice est en imprimerie (`ECRITURE_DE_BERENICE`), alors que les lettres violettes 1 et 2 se montrent encore en attaché : à accorder avant JE1, sinon « Gisèle attache ses lettres » n'écarte personne.
+## Le mystère : petits objets et gestes (lot ED3, 24/12)
+
+L'album du Capitaine, la tarte et le carnet de Rosalie, et six gestes. Rien n'est encore branché dans le jeu. Deux bancs d'essai :
+`PAGE=mystere-objets npx vite build` (l'album au bout du quai) et `PAGE=mystere-gestes npx vite build` (`#scene=mamie | patte | pepin | cachette | meuble | boulangerie`).
+
+- **Aucun personnage refabriqué** : les gestes se jouent après `vivre()`, les couleurs sont des images repeintes. Ils valent donc aussi pour les sept mascottes, sans les reprendre.
+- `src/album-du-capitaine.ts` : fermé ou ouvert, écrire une page, savoir laquelle est touchée. Place : `scene/album.decor.json`. Les noms des gardiens viennent de `src/adventure/histoire/gardiens.ts`, seul endroit.
+- `src/ecrire-plume.ts` : `new EcrireALaPlume(b, plume)`, puis `ecrire(feuille(objet, 'texte', lignes), u, t, k)` ; `devoiler(plaque, u)` découvre un nom derrière le bec. Assise ou debout.
+- `src/patte.ts` : le bras seul qui sort de la planche (`PatteQuiSort`, environ 7 s, `MOMENTS` pour les bruits). C'est le bras de Bérénice dont on ne garde que les triangles, avec l'image `berenice_patte.png`. *Leçon* : sa manche étoilée la trahissait tout de suite ; elle est devenue du pelage.
+- `src/rougir.ts` : les joues roses de n'importe qui (`new Rougir(b).dose = 1`, une fois après `habiller`). La couleur se calcule sur la place AU REPOS de chaque point : elle suit toutes les grimaces.
+- `src/pousser.ts` : `pousser` (mains à plat, petits pas plantés), `pousserDeLaBequille`. *Leçon* : la tête de Plume est aussi large que ses bras sont longs ; penché, son bec entre dans le meuble. Il pousse droit, un peu accroupi, et regarde de côté.
+- `src/se-cacher.ts` : `sac`, `comptoir`, `porte`, avec `guette` pour sortir la tête. Un sac doit faire au moins 0,56 m de haut.
+- `outils/peau-violette.py` : teinte la peau des mains d'après les os qui la portent (`rosalie_mures`, `berenice_encre`, `berenice_patte`). À relancer si l'atelier refait ces personnages.
+- *Lire une page pleine de texte* : `Lecture.approcher(…, marge)` ; à 1,06 au lieu de 1,25, et penchée de 47° (au-delà de 45°, on la lit de face), la page la plus longue tient 31 points à 915 × 412 au lieu de 21.
+- Cotes pour écrire assise (Mamie) : assise 0,108 m, table 0,32 m, bord à 0,19 m d'elle, feuille à 0,30 m.
+- Robot (1 min) : `CHROMIUM=… node outils/jouer-mystere-objets.cjs`. Il lit l'album et le carnet dans leurs trois longueurs, et mesure de combien les mains manquent leur but (8 mm au plus).
+- *Limites* : les mains et les meubles ne sont pas passés au contrôle des traversées ; Barnabé pousse d'une seule main (l'autre bras ne fait pas le tour de son ventre).
+
+## La foule (24/12, essai de charge de la fête, lot FT)
+
+La fête réunit une vingtaine d'habitants dans un décor ouvert ; aucun tableau n'en montrait plus de onze à la fois. Banc :
+`FOULE_BRUTE=1 PAGES=foule npx vite build` puis `node outils/foule.cjs regle|tout-leger|legers|brute [20,29] [--image dossier]`
+(873 × 393, finesse 1 ; décor de l'observatoire). Chiffres : `POIDS.md`, « La foule ».
+
+- **La règle commune (`src/foule.ts`, `Foule`)** :
+  - quatre modèles entiers au plus à la fois (`PREMIERS`) : ceux qu'on voit de près ou qui parlent, avec leur ombre portée ;
+  - tous les autres en **modèle léger** : 8 000 triangles au lieu de 31 000 à 54 000 (13 400 pour Pépin, ses piquants ne se simplifient pas
+    plus), image 1024 × 512. Même fiche, même squelette, mêmes mouvements, même visage. La page le demande en lisant le même fichier
+    avec `?leger` au lieu de `?inline` dans son `import.meta.glob` ; il est fabriqué à la construction (`outils/alleger.ts`,
+    `legerDeFoule`), rien de plus à garder dans `modele/`, jamais de modèle en retard sur l'autre ;
+  - une tache d'ombre au sol au lieu d'une ombre portée, et pas de recherche d'obstacles (`obstacles`) ;
+  - un geste partagé (`ensemble('joie')`) part avec un petit retard propre à chacun : jamais tous d'un bloc.
+- **Ce que la mesure écarte** : figer les personnages lointains, ou les animer une image sur trois. Les poses de vingt-neuf
+  personnages coûtent 1,3 ms par image sur le banc ; tout le coût est dans le dessin. L'arrivée par groupes n'est donc pas une obligation
+  technique : elle reste un choix de mise en scène, et le premier recours si le téléphone peine.
+- **Limite du modèle léger** : passé un tiers de la hauteur de l'image, la bouche se déforme (Barnabé montre les dents, Pépin
+  aussi). Un gros plan demande le modèle entier. Dans une vue large où personne n'est de près, tout le monde peut être léger.
+- **Le décor compte autant que la foule** : celui de l'observatoire prend à lui seul la moitié du dessin (576 000 triangles vus,
+  289 000 de plus pour les ombres). Un décor qui reçoit la foule vise la moitié : ce qui est loin ne porte pas d'ombre, moins d'arbres au loin.
+- *Propre à l'essai* : `foule.html` et `src/foule-essai.ts` (les places, les quatre mesures au téléphone).
+- **Pas prouvé** : la cadence sur un vrai téléphone. Le banc n'a pas de carte graphique ; il dit seulement que vingt-neuf habitants
+  selon la règle coûtent un peu moins que le tableau du pont d'aujourd'hui. L'essai au téléphone donne les images par seconde.
+
+## Les objets de la fête (lot FD3, 24/12)
+
+Vingt-trois objets `fete_*` (`atelier/objets/_fete.py`), et ce qui les fait briller ou rouler (`src/fete-objets.ts`). Banc :
+`PAGE=fete npx vite build` ; images et mesures : `node outils/vues-fete.cjs dist-fete/fete.html <dossier>` (`TEL=1` au téléphone).
+
+- **S'en servir** : tout se pose par `sur` + `accroche` (src/decor.ts). Charrette (avance vers +x) : `roue.0-3`, `caisse.0-3`, `gateau`,
+  place assise `barnabe`, prises `place.0-3` et `tirer.R/L`. Chaise à porteurs (avance vers +z) : places `barnabe`, `porteur.avant`,
+  `porteur.arriere`, prises `avant.L/R` et `arriere.L/R`. Table : `couvert.0-7`, `gateau`, `tarte`, `corbeille`, `plat.0-1`,
+  `bouquet.0-1`. Les trois lumières ont les mêmes prises (`porter.L/R`) et la même zone (`lumiere`).
+- **Rien n'est écrit dessus** : étiquettes vierges (`nom` des caisses, `texte` de la banderole et des cartons, `image` des cadres).
+- **Déjà là, donc pas refait** : la clochette (`clochette()`, src/echo.ts) et la vieille lanterne (`terrier_vieille_lanterne`) des
+  gardiens ; la tarte violette est `boulangerie_tarte_mures` (lot ED3), le banc la pose sur la table dès qu'elle est dans la branche.
+- **Commun** : une place assise peut avoir un plancher (`place(…, assise=, y=)`) : on s'assoit dans ce qui n'est pas au sol.
+  `Etincelles` dessine tous les points de lumière d'un coup ; `halo()` (src/lueur.ts) est leur seule texture.
+- **Propre à la fête** : `couleurDeLanterne` (une ou deux lumières, l'ordre ne compte pas), `Bocal`, `Flamme`, `rouler`, `encadrer`.
+- *Piège* : `maille` est une FINESSE, pas une taille : plus grand, plus de triangles. Le cadre de fleurs est passé de 6 000 à 24 000
+  en voulant l'alléger ; `outils/vues-fete.cjs` donne les triangles de chaque objet.
+- *Lampes* : `new Flamme(objet, 0)` luit sans lampe. Une seule vraie lampe par lieu : elles coûtent cher au téléphone.
+- *Ce qui a coûté le plus* : régler ensemble le siège, le plâtre, le repose-pied et le castor de devant (sa gourde touchait le pied).
+- *Pas fait* : la charrette et la chaise n'avancent pas encore avec leurs porteurs (lots de jeu JF) ; pas essayé sur un vrai téléphone.
+
+## Les petits objets de l'horloge : une montre dans la main, une manivelle, une clé (lot HD2, 24/12)
+Objets `horloge_*` (tous dans `atelier/objets/_horloge.py`) : `roue_huit`, `roue_dix`, `roue_douze` (écureuils), `roue_neuve`,
+`roue_de_rechange` (moulin), `etiquette`, `montre_hector` + `montre_couvercle`, `montre_capitaine`, `manivelle`, `cle`, `bourse`,
+`pain_brule`, `pain_dore`. Banc : `horloge-objets.html`. Textes (acceptés) : `scene/horloge.textes.json`. Rien n'est branché.
+- **Les roues ont toutes le même diamètre**, exprès : la bonne se trouve en lisant ou en comptant les dents, pas à la taille. Trou carré.
+- **Une montre au jeu** (`src/montres.ts`) : `pieces(id, couvercle)` donne les entrées de décor, `new Montre(T, id, minutes)` écrit les
+  chiffres, met l'heure, `mot(...)` écrit dans le couvercle, `ouvrir(0..1)` l'ouvre. Dessous : `src/aiguilles.ts`. Hector 600 ou 300, Capitaine 180.
+- **Tourner** (`src/tourner.ts`, geste `tourner`) : une main sur la boule d'une chose qui déclare `info['tourne']` ; `tours` (manivelle) ou
+  `crans` (clé). Au jeu : `angle(a)` puis `poserMain(a)`, d'après l'appui de l'enfant. Hauteurs essayées, propres : axe à 0,44 m pour Plume, 0,35 m pour Boulon,
+  à 0,25 à 0,32 m du côté de la main et 0,36 à 0,42 m devant.
+- **Brandir** (`src/brandir.ts`, geste `brandir`) : une chose posée dans la main ouverte, levée et agitée ; prise `paume` à plat (`approche`).
+- **La fumée** est commune (`src/fumee.ts`, née sur le petit train) : `monter(...)` pour une cheminée, `FUMEE_NOIRE` pour un four oublié. La
+  boulangerie déclare l'accroche « cheminee », le pain brûlé « fumee ».
+- Leçons. (1) Un CYLINDRE surveillé est lu comme une CAPSULE : un disque plat de 47 mm devient une boule de 47 mm, et le contrôle voit la main
+  dedans quoi qu'on fasse. Une chose plate se surveille par une plaque (`Bo`). J'ai changé trois fois de prise avant de regarder le volume : quand
+  l'écart ne bouge pas en changeant le geste, c'est le volume. (2) Les mains fines ne pincent que 5 mm : une montre se tient à plat dans la paume.
+  (3) Un geste contrôlé se joue dans le repère du monde : pour en montrer plusieurs dans une page, décaler les `en` du tableau, pas un groupe autour.
+- Ce qui a coûté le plus : tenir la montre. Resté propre au banc : la table, les vues.

@@ -21,6 +21,8 @@ import { choisir, juger, type Jugement, type Recherche } from '../src/juger'
 import { DonnerGlisser } from '../src/donner'
 import { SortirMontrer } from '../src/sortir'
 import { Tenir } from '../src/tenir'
+import { Tourner } from '../src/tourner'
+import { Brandir } from '../src/brandir'
 import { PorterPoser } from '../src/porter'
 import { PLAN, PrendreMontrer, type Plan } from '../src/prise'
 import { Releve, Tableau, type DefTableau } from '../src/tableau'
@@ -28,7 +30,7 @@ import { disque, racine } from './ressources'
 
 export interface Bilan extends Omit<Jugement, 'bin' | 'releve'> {
   nom: string
-  choix: PrendreMontrer['choix'] | DonnerGlisser['choix'] | SortirMontrer['choix'] | Tenir['choix'] | PorterPoser['choix']
+  choix: PrendreMontrer['choix'] | DonnerGlisser['choix'] | SortirMontrer['choix'] | Tenir['choix'] | PorterPoser['choix'] | Tourner['choix'] | Brandir['choix']
   recherche: Recherche | null
   volumes: { figes: number; endroitsFiges: number; stricts: number; endroitsStricts: number }
   saut: number
@@ -54,9 +56,9 @@ export async function controler(def: DefTableau, o: { plan?: Plan; dir?: string;
   const T = await Tableau.monter(def, disque, true)
   const controle = new Controle(T, new Releve(T))
   const fait = def.geste?.fait
-  const deux = fait === 'donner-glisser' || fait === 'sortir-montrer' || fait === 'tenir' || fait === 'porter-poser'
-  // Ces gestes n'ont pas encore de plan à chercher : tout s'y déduit des fiches (voir src/donner.ts, src/sortir.ts, src/tenir.ts, src/porter.ts).
-  const geste: PrendreMontrer | DonnerGlisser | SortirMontrer | Tenir | PorterPoser = fait === 'porter-poser' ? new PorterPoser(T) : fait === 'donner-glisser' ? new DonnerGlisser(T, {}, { toutes: T.meubles.get(def.geste!.dans ?? '')?.fiche.prises.filter((p) => p.genre === 'fente').map((p) => p.nom) }) : fait === 'sortir-montrer' ? new SortirMontrer(T) : fait === 'tenir' ? new Tenir(T) : new PrendreMontrer(T)
+  const deux = fait === 'donner-glisser' || fait === 'sortir-montrer' || fait === 'tenir' || fait === 'porter-poser' || fait === 'tourner' || fait === 'brandir'
+  // Ces gestes n'ont pas encore de plan à chercher : tout s'y déduit des fiches (voir src/donner.ts, src/sortir.ts, src/tenir.ts, src/porter.ts, src/tourner.ts, src/brandir.ts).
+  const geste: PrendreMontrer | DonnerGlisser | SortirMontrer | Tenir | PorterPoser | Tourner | Brandir = fait === 'tourner' ? new Tourner(T) : fait === 'brandir' ? new Brandir(T) : fait === 'porter-poser' ? new PorterPoser(T) : fait === 'donner-glisser' ? new DonnerGlisser(T, {}, { toutes: T.meubles.get(def.geste!.dans ?? '')?.fiche.prises.filter((p) => p.genre === 'fente').map((p) => p.nom) }) : fait === 'sortir-montrer' ? new SortirMontrer(T) : fait === 'tenir' ? new Tenir(T) : new PrendreMontrer(T)
   let recherche: Recherche | null = null
   let plan = o.plan ?? (deux ? PLAN : undefined)
   if (!plan && geste instanceof PrendreMontrer) {
@@ -74,7 +76,7 @@ export async function controler(def: DefTableau, o: { plan?: Plan; dir?: string;
   const ch = geste.choix
   dire(def.nom)
   dire(`Tableau rejoué : ${j.images} images, ${j.points} points de peau, ${controle.NV} volumes (${((performance.now() - t0) / 1000).toFixed(1)} s de calcul, sans navigateur).`)
-  if (ch && 'penche' in ch) dire(`Décidé par le geste : penché à ${Math.round(ch.penche * 100)} %, bras déplié à ${Math.round(ch.portee * 100)} %, doigts fermés à ${ch.fermeture.doigts.map((g) => Math.round(g * 100)).join(', ')} %, pouce à ${Math.round(ch.fermeture.pouce * 100)} %${plan.avance ? `, personnage ${plan.avance > 0 ? 'avancé' : 'reculé'} de ${cm(Math.abs(plan.avance))}` : ''}.`)
+  if (geste instanceof PrendreMontrer && geste.choix) dire(`Décidé par le geste : penché à ${Math.round(geste.choix.penche * 100)} %, bras déplié à ${Math.round(geste.choix.portee * 100)} %, doigts fermés à ${geste.choix.fermeture.doigts.map((g) => Math.round(g * 100)).join(', ')} %, pouce à ${Math.round(geste.choix.fermeture.pouce * 100)} %${plan.avance ? `, personnage ${plan.avance > 0 ? 'avancé' : 'reculé'} de ${cm(Math.abs(plan.avance))}` : ''}.`)
   else dire(`Décidé par le geste : ${JSON.stringify(ch)}`)
   dire('\n── 1. Les volumes, jugés par le contrôle commun du banc d\'essai ──')
   let sortie = ''

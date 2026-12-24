@@ -18,7 +18,8 @@ import type { Objet } from './tableau'
 /** Un rectangle tourné quelque part : la face d'une chose (dans son repère) ou un emplacement (dans le monde), en mètres. */
 export interface Rectangle { centre: Vector3; normale: Vector3; haut: Vector3; largeur: number; hauteur: number }
 /** `profondeur` : l'épaisseur de la chose (une feuille : rien ; un réveil : ce qui vient vers l'œil paraît plus grand). */
-export interface AComparer { id: string; racine: Object3D; face: Rectangle; profondeur: number }
+/** `changer` : la chose prend l'allure qu'elle a pendant qu'on la compare (une feuille neutre : src/feuille.ts), puis la sienne. */
+export interface AComparer { id: string; racine: Object3D; face: Rectangle; profondeur: number; changer?(compare: boolean): void }
 export type Cote = 0 | 1
 
 /** Les noms des deux étiquettes vierges qu'un meuble déclare pour servir d'emplacements. */
@@ -177,6 +178,7 @@ export class Comparer {
     const de = lire(r)
     const p: Posee = { x, cote, chez, taille: de.s, de, vers: de, t: 0, arc: 0.1, part: false, arrivee: [] }
     this.posees.push(p)
+    x.changer?.(true)
     this.viser()
     const arrivee = this.attendre(p)
     if (la.length) await Promise.all([arrivee, this.approcher()])
@@ -256,6 +258,7 @@ export class Comparer {
         r.position.copy(p.chez.p)
         r.quaternion.copy(p.chez.q)
         r.scale.copy(p.chez.e)
+        p.x.changer?.(false)
       }
       for (const f of p.arrivee.splice(0)) f()
     }
@@ -353,9 +356,9 @@ export class Comparer {
 /** Largeur, hauteur et épaisseur d'une chose posée, à `k` fois sa vraie taille. */
 const taille = (p: Posee, k: number): [number, number, number] => [p.x.face.largeur * p.taille * k, p.x.face.hauteur * p.taille * k, p.x.profondeur * p.taille * k]
 const lire = (r: Object3D): Pose => ({ p: r.position.clone(), q: r.quaternion.clone(), s: r.scale.x })
-/** Les plaques écrites d'une chose (etiquette.ts). */
+/** Les plaques écrites d'une chose (etiquette.ts), celles qu'on voit. */
 function ecritDe(x: AComparer): Mesh[] {
   const l: Mesh[] = []
-  x.racine.traverse((o) => { if ((o.userData.ecrit as { texte?: string } | undefined)?.texte) l.push(o as Mesh) })
+  x.racine.traverseVisible((o) => { if ((o.userData.ecrit as { texte?: string } | undefined)?.texte) l.push(o as Mesh) })
   return l
 }
