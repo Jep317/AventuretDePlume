@@ -16311,5 +16311,105 @@
   "exag": 0.71,
   "cfg": 0.52,
   "emotion": null
+ },
+ "e8f066c1": {
+  "qui": "perle",
+  "texte": "Règle la pancarte : à quelle heure on peut partir ?",
+  "fichier": "e8f066c1.mp3",
+  "sim": 1.0,
+  "entendu": "Règle la pancarte, à quelle heure on peut partir ?",
+  "duree": 3.29,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "aacf4ae3": {
+  "qui": "perle",
+  "texte": "À cette heure-là, il n’y aura pas assez d’eau. Relis le panneau !",
+  "fichier": "aacf4ae3.mp3",
+  "sim": 1.0,
+  "entendu": "À cette heure-là, il n'y aura pas assez d'eau, relis le panneau.",
+  "duree": 3.78,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "index qui fait non"
+  }
+ },
+ "a1dcacc5": {
+  "qui": "perle",
+  "texte": "Il est 4 heures, et le bateau flotte ! Qui va conduire ?",
+  "fichier": "a1dcacc5.mp3",
+  "sim": 0.93,
+  "entendu": "Il est 4 heures et le bateau flotte qui va conduire.",
+  "duree": 3.97,
+  "exag": 0.75,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "2590c3a4": {
+  "qui": "perle",
+  "texte": "Lis le panneau : il dit à quelle heure la mer sera haute.",
+  "fichier": "2590c3a4.mp3",
+  "sim": 1.0,
+  "entendu": "Lis le panneau, il dit à quelle heure la mer sera haute.",
+  "duree": 3.84,
+  "exag": 0.63,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "02106cf8": {
+  "qui": "perle",
+  "texte": "Il n’y a pas assez d’eau pour partir ! Il faut attendre la marée haute.",
+  "fichier": "02106cf8.mp3",
+  "sim": 1.0,
+  "entendu": "Il n'y a pas assez d'eau pour partir, il faut attendre la marée haute.",
+  "duree": 3.82,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "index qui fait non"
+  }
+ },
+ "45ca664c": {
+  "qui": "perle",
+  "texte": "Oui ! À 4 heures, la mer sera haute. On s’assoit et on attend.",
+  "fichier": "45ca664c.mp3",
+  "sim": 0.89,
+  "entendu": "Oui, à 4h, la mer sera haute. On s'assoit et on attend.",
+  "duree": 4.72,
+  "exag": 0.75,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "63fb5760": {
+  "qui": "perle",
+  "texte": "Tourne la grande aiguille, puis touche le bouton vert.",
+  "fichier": "63fb5760.mp3",
+  "sim": 1.0,
+  "entendu": "tourne la grande aiguille puis touche le bouton vert.",
+  "duree": 3.45,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }
