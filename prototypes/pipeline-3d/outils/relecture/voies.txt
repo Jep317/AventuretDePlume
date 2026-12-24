@@ -65,3 +65,6 @@ brasero|jouer-grottes.cjs --voie D --pixel7|pistache
 courrierM|jouer-courrier.cjs --matin
 courrierD|jouer-courrier.cjs --demain
 courrierE|jouer-courrier.cjs --mots colis-d1,colis-d6,colis-d10,d1-1,d9-3
+monteeA|jouer-montee.cjs --voie A --chevrette echappee --erreur --aide --taille 915x412 --doigt
+monteeB|jouer-montee.cjs --voie B --devant gisele --taille 915x412 --doigt
+monteeP|jouer-montee.cjs --voie passe --devant mascotte --aide --taille 915x412 --doigt

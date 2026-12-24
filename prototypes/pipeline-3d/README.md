@@ -5266,6 +5266,24 @@ brouillard). Lieu `montagne.sentier`, décor seul : `src/sentier-monde.ts` (`mon
 - *Mesures* : 4,7 Mo (2,3 gzip), 205 000 triangles au plus sans la troupe ; mots à 20 points de haut au moins à 915x412.
   *Reste* : un vrai téléphone, la charrette et la foule en vrai, le geste (JF2).
 
+## La montée au sommet, jouée (24/12, lot JF2 de la fête)
+`sentier-jeu.html` (src/sentier-jeu.ts) : le tableau 4, de l'arrivée au pied du sentier jusqu'à la mer de nuages. Elle finit par
+`signalerFin({ vers: 'sommet' })`, sans jouer `au-sommet` (page suivante). On y vient par `{ vers: 'sentier' }` (jouer.ts) ; à
+l'alpage, la sortie `montagne.sentier` ne s'ouvre que quand le moteur le dit, le jour de la fête.
+- **Essai** : `#voie=A|B|passe|aucune&chevrette=echappee&carrefour=2&devant=gisele|margot|mascotte`. La partie est fabriquée par le
+  moteur (src/sentier-partie.ts) ; les vrais choix de l'enfant passent par-dessus (`souvenirs.reposer`). Robot :
+  `outils/jouer-montee.cjs` (`--erreur --aide --doigt --captures`).
+- **Généralisé** : `Cortege` (src/cortege.ts), des personnages qui marchent en file avec une charrette tirée ou une chaise à
+  porteurs, Barnabé assis dessus, les mains aux barres. `LieuPilote` accepte `tete(id)` : la mascotte regarde qui parle, même
+  si elle n'est pas du décor.
+- **Resté propre** : les trois cadrages de passage, la mer de nuages, le brouillard qui se lève sur la bonne chose.
+- **Leçon, une chose portée à deux en pente** : on la pose ENTRE les deux porteurs et on lui donne LEUR pente ; la distance
+  entre eux est celle de la chose penchée (× le cosinus), sinon les barres s'éloignent des mains quand la pente change. Une
+  chose tirée prend 0,7 de la pente vers celui qui la tire.
+- **Leçon, une sortie se regarde dans le cadrage du jeu** : posée sur son vrai chemin, celle du sentier était derrière une
+  pancarte. Le rond va là où il se VOIT ; le chemin, lui, reste le vrai.
+- **Ce qui a coûté** : les cadrages (le cortège fait six mètres, il cache le panneau) et l'accord des mains et des barres.
+
 ## Le sommet joué et le secret de Mamie (24/12, lot JF3 de la fête)
 
 `PAGE=fete-sommet npx vite build` ; robot : `node outils/jouer-fete-sommet.cjs [--taille 915x412] [--images dossier] [--adresse "voie=B&devine"]`

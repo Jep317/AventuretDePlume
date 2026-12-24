@@ -63,6 +63,7 @@ export const CHEMINS: Record<string, Record<string, { qui: string; texte: string
   'montagne.alpage': {
     'foret.murmures': plume('Par là, je redescends dans la forêt.'),
     'montagne.observatoire': plume('Par ici, je vais à l’observatoire.'),
+    'montagne.sentier': plume('Et là, le sentier monte vers le sommet.'),
   },
   'montagne.observatoire': {
     'riviere.rive-est': plume('L’escalier redescend vers la halte.'),

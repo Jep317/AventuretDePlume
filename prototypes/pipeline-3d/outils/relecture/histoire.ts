@@ -39,7 +39,7 @@ export const CHAPITRES: { id: string; titre: string; aCote?: true }[] = [
   { id: 'rive', titre: '3. La rive est' },
   { id: 'nuit', titre: '4. La nuit de tempête' },
   { id: 'lahaut', titre: '5. Là-haut' },
-  { id: 'fete', titre: '7. La fête de la Grande Lanterne' },
+  { id: 'fete', titre: '8. La fête de la Grande Lanterne' },
   { id: 'courrier', titre: 'Le courrier du jour', aCote: true },
   { id: 'passages', titre: 'Le passage de chaque mascotte', aCote: true },
   { id: 'jeux', titre: 'Les jeux à côté', aCote: true },
@@ -101,7 +101,8 @@ export const CASES: Case[] = [
   { id: 'observatoire', chapitre: 'lahaut', titre: 'L’observatoire d’Anatole', resume: 'Réveiller le professeur, lui donner sa lettre, regarder la Lanterne.', moments: /^(a-l-observatoire|reveiller-anatole|anatole-se-reveille|livrer\.anatole|au-telescope)$/, vu: [{ page: /^montagne(-observatoire)?$/, lieu: /observatoire/ }], sons: ['montagne.observatoire'], farces: ['observatoire'], essai: 'tableau=montagne', suites: [{ vers: 'crete', si: 'par la crête' }, { vers: 'retour', si: 'les deux lettres sont données' }] },
   { id: 'retour', chapitre: 'lahaut', titre: 'Le retour à la poste', resume: 'Les nouveaux indices, puis un bruit sous le plancher. À suivre.', moments: /^(retour-de-la-montagne|de-retour-a-la-poste|bruit-sous-le-plancher|mot-pour-rosalie)$/, vu: [{ page: /^montagne$/ }], sons: ['village.poste'], musiques: ['musique-soir'], essai: 'tableau=montagne' },
 
-  // ─── 7. La fête (lot JF3 : le sommet ; les préparatifs, la montée et l'étoile viennent avec leurs lots) ───
+  // ─── 8. La fête (les autres tableaux arrivent avec leurs lots) ───
+  { id: 'montee', chapitre: 'fete', titre: 'La montée au sommet', resume: 'Trois carrefours dans les nuages. La lettre de Mamie Bérénice dit le bon chemin ; Margot, Gisèle ou la mascotte marche devant.', moments: /^(au-pied-du-sentier|qui-marche-devant|carrefour\.|demander-de-l-aide\.|chevrette-sur-le-panneau|au-dessus-des-nuages)/, vu: [{ page: /^sentier-jeu$/ }], sons: ['montagne.sentier'], essai: 'tableau=sentier-jeu', suites: [{ vers: 'sommet' }] },
   { id: 'sommet', chapitre: 'fete', titre: 'Le sommet : décorer et dresser la table', resume: 'Le brouillard se lève, tous les invités arrivent. L’enfant décore comme il veut, dresse la grande table et dit quand c’est prêt.', moments: /^(au-sommet|decorer|dresser-la-table|tout-est-pret)$/, textes: ['fete-sommet'], vu: [{ page: /^fete-sommet$/, etape: /^(large|decor|arrivee|ile|table|barnabe)$/ }], sons: ['montagne.sommet'], essai: 'tableau=fete-sommet', suites: [{ vers: 'secret' }] },
   { id: 'secret', chapitre: 'fete', titre: 'Le secret de Mamie Bérénice', resume: 'Le soir tombe. Mamie dit qui elle est, l’enfant lit la règle gravée, elle lui confie la lampe et la clochette.', moments: /^(le-secret-de-mamie|la-regle-des-gardiens)$/, vu: [{ page: /^fete-sommet$/ }], sons: ['montagne.sommet'], essai: 'tableau=fete-sommet&secret' },
 

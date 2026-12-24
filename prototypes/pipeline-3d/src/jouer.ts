@@ -8,7 +8,9 @@ import './andika'
 import './jouer.css'
 import { attendreLieu, patienter, plusAttendre, selonLeHeros } from './attente'
 import plumeHalte from './attente/halte.webp'
+import plumeAlpage from './attente/alpage.webp'
 import sansHalte from './attente/mascottes/halte.webp'
+import sansAlpage from './attente/mascottes/alpage.webp'
 import plumePont from './attente/pont.webp'
 import sansPont from './attente/mascottes/pont.webp'
 import plumePosteDehors from './attente/poste-dehors.webp'
@@ -40,6 +42,7 @@ const imageBateau = selonLeHeros(plumeBateau, sansBateau)
 const imageGrottes = selonLeHeros(plumeGrottes, sansGrottes)
 const imageSuite = selonLeHeros(plumeSuite, sansSuite)
 const imageHalte = selonLeHeros(plumeHalte, sansHalte)
+const imageAlpage = selonLeHeros(plumeAlpage, sansAlpage)
 const imagePont = selonLeHeros(plumePont, sansPont)
 const imagePosteDehors = selonLeHeros(plumePosteDehors, sansPosteDehors)
 const imagePosteNuit = selonLeHeros(plumePosteNuit, sansPosteNuit)
@@ -63,6 +66,7 @@ const LIEUX: Record<string, { image: string; nom: string }> = {
   'bateau.html': { image: imageBateau, nom: 'Au port, le lendemain matin…' },
   'montagne.html': { image: imageHalte, nom: 'La journée là-haut' },
   'fete-sommet.html': { image: imageHalte, nom: 'Le sommet' },
+  'sentier-jeu.html': { image: imageAlpage, nom: 'Le sentier du sommet' },
 }
 const lieuDe = (t: Tableau) => LIEUX[t.page.split('#')[0]]
 const TABLEAUX: Tableau[] = [
@@ -94,10 +98,13 @@ let pontQuitte: { page: string; point: Point | null } | null = null
 /** Le point avec lequel part le tableau que `suite` vient de choisir (null : il commence à son début). */
 let pointDeSuite: Point | null = null
 const montagne = (): Tableau => ({ page: `montagne.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}${laHaut}`, bouton: 'Monter là-haut ▶', titre: 'La journée là-haut' })
+/** La montée de la fête (lot JF2) : la page lit les choix de l'enfant dans ses souvenirs (src/souvenirs.ts). */
+const MONTEE: Tableau = { page: 'sentier-jeu.html', bouton: 'Monter au sommet ▶' }
 function suite(page: string, s: Record<string, string> | undefined): Tableau | null {
   const nom = page.split('#')[0]
   pointDeSuite = null
   if (page.includes('apres-tempete')) { voieRiviere = s?.voie ?? voieRiviere; return montagne() }
+  if (s?.vers === 'sentier') return MONTEE
   if (nom === 'montagne.html') return null   // le retour à la poste : fin du lien pour l'instant
   if (nom === 'nuit.html') laHaut = (['alpage', 'observatoire', 'pomme'] as const).map((k) => (s?.[k] ? `&${k}=${s[k]}` : '')).join('')
   if (s?.vers === 'rive-est') {
@@ -133,7 +140,7 @@ let liste: Tableau[] = [...TABLEAUX]
 // ─── Reprendre où l'on en était (lot CR2, src/reprise.ts) ─────────────────────────────────────────────────────
 // Gardé : le tableau en cours (dès qu'il part), ce que les tableaux se transmettent, et le dernier point de reprise que le
 // tableau a envoyé. `#tableau=…` (un essai) ne lit ni n'écrit rien : il ne remplace pas la partie de l'enfant.
-const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-est.html', 'nuit.html', 'montagne.html', 'grottes-jeu.html', 'bateau.html', 'fete-sommet.html']
+const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-est.html', 'nuit.html', 'montagne.html', 'grottes-jeu.html', 'bateau.html', 'sentier-jeu.html', 'fete-sommet.html']
 let point: Point | null = null
 /** Le navigateur peut refuser tout stockage (réglages, cadre d'un autre site) : on joue alors sans reprise. */
 const stockage = (() => { try { return localStorage } catch { return null } })()
@@ -352,9 +359,9 @@ $('#maison').onclick = () => location.assign(MAISON)
 
 // `#tableau=pont` : commencer à ce tableau (pour essayer le dernier sans rejouer tout le prologue).
 // Les tableaux d'après le pont : `#tableau=rive-est&arrivee=radeau`, `#tableau=nuit&voie=B`, `#tableau=montagne`, `#tableau=grottes-jeu`,
-// `#tableau=fete-sommet&voie=B&devine` (la fête), `#tableau=bateau` (le reste de l'adresse est passé au tableau).
+// `#tableau=bateau`, `#tableau=sentier-jeu&voie=B`, `#tableau=fete-sommet&voie=B&devine` (le reste de l'adresse est passé au tableau).
 let depart = Math.max(0, TABLEAUX.findIndex((t) => t.page === `${demande}.html`))
-if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagne', 'grottes-jeu', 'bateau', 'fete-sommet'].includes(demande)) {
+if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagne', 'grottes-jeu', 'bateau', 'sentier-jeu', 'fete-sommet'].includes(demande)) {
   liste = [...TABLEAUX, { page: `${demande}.html`, bouton: 'Commencer ▶' }]
   depart = liste.length - 1
   if (demande === 'nuit') voieRiviere = Object.entries(VOIE_NUIT).find(([, v]) => v === params.get('voie'))?.[0] ?? 'augustin'
