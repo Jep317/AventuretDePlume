@@ -165,7 +165,7 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
   planter(M('modele.buisson').racine, [[-9.4, -2.6], [-9.0, 0.4], [0.2, -5.6], [-0.4, 3.2], [10.6, -1.1]], 0.7, 1.0)
   planter(M('modele.fougere').racine, [[-6.6, -3.0], [-9.3, -1.4], [2.6, -2.6], [11.0, -4.2], [-1.2, -4.6]], 0.8, 1.1)
   planter(M('modele.fleurs').racine, semer(28, -12, 16, -16, 12, (x, z) => libre(x, z) && !devant(x, z) && hauteur(x, z) < 4, 31), 0.8, 1.2)
-  planter(M('modele.fleurs').racine, [[-8.0, 1.8], [0.4, -3.8], [3.0, 2.4]], 0.7, 0.9)
+  planter(M('modele.fleurs').racine, [[-8.0, 1.8], [0.4, -3.8], [4.1, 2.2]], 0.7, 0.9)
   planter(M('modele.souche').racine, [[-9.8, 2.2]], 0.9, 0.9)
   for (const id of ['modele.sapin', 'modele.arbre', 'modele.buisson', 'modele.fougere', 'modele.fleurs', 'modele.bouleau', 'modele.souche', 'modele.nuage']) M(id).racine.visible = false
   // l'herbe haute des prés (plus rase dans la cour et sur la terrasse broutée)
