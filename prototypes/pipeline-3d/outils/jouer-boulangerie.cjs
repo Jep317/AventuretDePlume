@@ -122,7 +122,7 @@ jouerAnnexe({ nom: 'boulangerie', parties: ['gouter', 'offrir', 'acheter', 'ardo
     // (Le théâtre, sur la même place, se proposerait : on l'a déjà entendu.)
     await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.theatre'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
     // (La boîte à souhaits, sur la même place, se proposerait : on l'a déjà entendue.)
-    await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.souhaits', 'propose.gazette'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
+    await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.souhaits', 'propose.gazette', 'propose.siestes'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
     await p.goto('about:blank'); await p.goto(adresse('ardoise')); e = await pret()
     verif(e.ouverts.includes('annexe:table:milo') && !e.boutons.length, 'l’ardoise ne se touche plus, ou est proposée encore')
     await toucher('annexe:table:milo'); await p.waitForSelector('[data-choix="annexe-oui"]'); verif((await etat()).lieu === 'village.place', 'on a quitté la place'); await capture('retour'); await choix('annexe-non'); await pret()

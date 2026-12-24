@@ -64,6 +64,13 @@ function jouerAnnexe({ nom, parties, page = 'tournee', taille = '960x540', doigt
     const plumeSeVoit = async () => { const v = await p.evaluate((g) => window[g].plume(), g); verif(Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95, 'Plume hors de l’image') }
     /** Le jeu est fini : l'histoire n'a pas bougé d'un pas, et Plume se voit. */
     const vueFin = async (joues) => {
+      // Un autre jeu du même lieu peut se proposer aussitôt : on dit non.
+      for (;;) {
+        await p.waitForFunction((g) => { const e = window[g].etat(); return e.pret || e.boutons.includes('annexe-non') }, g)
+        if (!(await etat()).boutons.includes('annexe-non')) break
+        await choix('annexe-non')
+        await p.waitForFunction((g) => !window[g].etat().boutons.includes('annexe-non'), g)
+      }
       const e = await pret()
       verif(e.joues.filter((j) => !aPart.includes(j)).join() === joues, 'le jeu annexe a fait avancer l’histoire')
       await p.waitForTimeout(500)
