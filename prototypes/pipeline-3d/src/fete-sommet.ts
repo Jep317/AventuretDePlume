@@ -58,6 +58,7 @@ import './page.css'
 import './jouer.css'
 import './nuit.css'
 import './gestes-pont.css'
+import './fete-sommet.css'
 
 type Fichiers = Record<string, string>
 const GLB = import.meta.glob(['../modele/{plume,barnabe,berenice}/{plume,barnabe,berenice}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{sommet_*,place_banc,hutte_buisson,hutte_fleurs,boulangerie_tarte_mures,gourmandise_*}.glb', '../modele/objets/{fete_guirlande_*,fete_lampe,fete_flamme,fete_bouquet,fete_banderole,fete_couvert,fete_gateau,fete_corbeille,fete_charrette,fete_roue,fete_caisse_*,fete_chaise_porteurs,fete_carton,fete_cadre_*,fete_gobelet,fete_lentille,fete_miroir,fete_lucioles,gare_tour,horloge_montre_hector,ponton_aiguille_*}.glb'], { query: '?inline', import: 'default', eager: true }) as Fichiers

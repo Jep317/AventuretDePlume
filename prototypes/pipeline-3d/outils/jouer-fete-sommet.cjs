@@ -145,7 +145,11 @@ const fs = require('fs')
   }
   e = await etat()
   verifier(e.soiree.amis.every((a) => a.dit), 'chacun a dit son « parce que »')
-  await p.mouse.click(...await p.evaluate(() => window.feteSommet.ou('ami.margot')))
+  // Vers la photo : le bouton écrit, ou Margot elle-même (adresses « danse »).
+  verifier(await p.evaluate(() => !!document.querySelector('[data-choix="photo"]')), 'le bouton « Faire la photo »')
+  await image('faire-la-photo')
+  if (adresse.includes('danse')) await p.mouse.click(...await p.evaluate(() => window.feteSommet.ou('ami.margot')))
+  else await p.evaluate(() => document.querySelector('[data-choix="photo"]').click())
   await jusque('cadre', 'le choix du cadre'); await passer(0.6); await image('cadres')
   e = await etat()
   verifier(e.soiree.photo > 8000, `la photo est prise (${Math.round(e.soiree.photo / 1024)} Ko)`)
