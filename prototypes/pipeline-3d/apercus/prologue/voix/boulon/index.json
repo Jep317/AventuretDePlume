@@ -6125,5 +6125,19 @@
   "exag": 0.85,
   "cfg": 0.3,
   "emotion": null
+ },
+ "6ec18310": {
+  "qui": "boulon",
+  "texte": "Si tu ne te souviens plus du plan, touche ici : on peut le relire !",
+  "fichier": "6ec18310.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan, touche ici, on peut le relire.",
+  "duree": 4.13,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

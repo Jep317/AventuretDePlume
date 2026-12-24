@@ -6189,5 +6189,19 @@
   "exag": 0.71,
   "cfg": 0.45,
   "emotion": null
+ },
+ "25c24d1f": {
+  "qui": "gribouille",
+  "texte": "Si tu ne te souviens plus du plan, touche ici : on peut le relire !",
+  "fichier": "25c24d1f.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan, touche ici, on peut le relire.",
+  "duree": 4.56,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

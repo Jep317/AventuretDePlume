@@ -6070,5 +6070,19 @@
   "exag": 0.81,
   "cfg": 0.35,
   "emotion": null
+ },
+ "74437294": {
+  "qui": "pistache",
+  "texte": "Si tu ne te souviens plus du plan, touche ici : on peut le relire !",
+  "fichier": "74437294.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan, touche ici, on peut le relire.",
+  "duree": 3.26,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }
