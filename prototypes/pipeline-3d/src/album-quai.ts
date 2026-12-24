@@ -1,6 +1,6 @@
 // Banc d'essai de l'album du Capitaine (lot ED3 du mystère, 24/12) : au bout du quai, sur la moitié libre de son banc.
 // On touche l'album fermé : il s'ouvre à la page des gardiens ; on la touche : elle se lit de près (src/lire.ts).
-// Le jeu annexe 17 (JA9) reprend le même objet : `poserAlbum` ne sait rien de cette page-ci.
+// Le jeu annexe 17 (JA9) reprend le même objet : `AlbumDuCapitaine` ne sait rien de cette page-ci.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Color, Fog, Raycaster, Vector2, Vector3 } from 'three'
 import { AlbumDuCapitaine, MARGE_PAGE, pageDesGardiens } from './album-du-capitaine'

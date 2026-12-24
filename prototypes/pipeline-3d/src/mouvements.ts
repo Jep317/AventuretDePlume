@@ -14,6 +14,7 @@ import { rochers, semer, touffes } from './relief'
 import { octets, rendu } from './rendu'
 import { Tableau, type Ressources } from './tableau'
 import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
+import { lisse } from './courbes'
 
 const GLB = import.meta.glob('../modele/{plume,firmin,mila,rosalie}/*.glb', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob('../modele/{plume,firmin,mila,rosalie}/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -88,7 +89,6 @@ const POMMES = new Map<string, Mesh>(Object.keys(QUI).map((id) => {
   R.monde.add(m)
   return [id, m]
 }))
-const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 const OU: [number, number, number][] = [[0.25, -0.5, 0.82], [0.75, 0.25, 0.6], [0.1, 0.05, 1], [0.35, -0.8, 0.5]]
 const CYCLE = 3.4
 function tendre(id: string, e: Etat, dt: number): void {

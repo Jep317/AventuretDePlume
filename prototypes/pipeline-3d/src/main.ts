@@ -14,6 +14,7 @@ import { Piece, type Fiche, type FichePiece, Personnage } from './personnage'
 import { PLAN, PrendreMontrer, type Plan } from './prise'
 import { Releve, Tableau, type DefTableau, type FicheObjet, type Ressources } from './tableau'
 import './page.css'
+import { lisse } from './courbes'
 
 // ─── Les fichiers de l'atelier, rangés dans la page ──────────────────────────────────────────────
 const GLB = import.meta.glob('../modele/**/*.glb', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -397,7 +398,6 @@ function mouvementSuite(t: number): { m: Mvt; t: number } {
   }
   return { m: L[L.length - 1], t: dureeDe(L[L.length - 1]) }
 }
-const lisse = (x: number) => { const k = Math.min(Math.max(x, 0), 1); return k * k * (3 - 2 * k) }
 // « Suit du regard » : comme quelqu'un qui regarde autour de lui. Le regard saute d'un point à
 // l'autre (en un quart de seconde), s'y pose un moment, et les points restent à distance de
 // conversation (2 tailles devant), un peu à gauche, à droite, en haut, en bas.

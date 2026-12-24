@@ -1,6 +1,6 @@
 // Les objets du quai du port (scene/quai.json), posés : le décor, les caisses, le bateau des loutres
 // (sans les loutres : seule Margot est autorisée, et elle vit dans son propre fil), la lettre violette
-// posée sur une caisse. Plume est là pour l'échelle. Pas encore de geste : c'est l'atelier qu'on regarde.
+// posée sur une caisse. Plume est là pour l'échelle. Page d'atelier, sans geste : l'arrivée jouée est dans arrivee.ts.
 // Le texte de la lettre vient des fiches de l'histoire (défi lettre-violette-1) ; il est écrit par le jeu
 // sur l'étiquette vierge que l'atelier a déclarée (fiche.etiquettes, « texte »).
 import { BoxGeometry, CapsuleGeometry, Color, Fog, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, SphereGeometry, Vector3 } from 'three'

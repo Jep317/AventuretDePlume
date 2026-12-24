@@ -155,7 +155,7 @@ export class Cortege {
     this.tenir(id, caisse, { L: 'porter.L', R: 'porter.R' }, 0.35)
   }
 
-  /** `regards` : ce que chacun regarde ; à appeler à chaque image. */
+  /** `regard` : ce que chacun regarde ; à appeler à chaque image. */
   image(t: number, dt: number, regard: (id: string) => Vector3, bouche: (id: string) => number): void {
     for (const [id, tr] of this.trajets) {
       const g = this.gens.get(id)!

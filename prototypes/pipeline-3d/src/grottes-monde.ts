@@ -22,6 +22,7 @@ import { OUVERTURE, monterSallePeinte, type SallePeinte } from './salle-peinte'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 import FICHIER_ENTREE from '../scene/grottes-entree.decor.json'
+import { hasardEn } from './courbes'
 
 const doucement = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
@@ -305,15 +306,14 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   // ─── Les détails de la roche : stalactites, stalagmites, éboulis, flaques, racines, une goutte qui tombe ─────
   const roche = new MeshStandardMaterial({ color: '#8A8274', flatShading: true, roughness: 0.85 })
   const calcaire = new MeshStandardMaterial({ color: '#B9B0A0', flatShading: true, roughness: 0.6 })
-  const hasard = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v) }
   const pointe = new ConeGeometry(1, 1, 6)
   const stal: [keyof typeof CHEMINS, number, number][] = []
-  for (const [ch, n, r] of [['entree', 34, 1.05], ['sortie', 22, 1.0], ['salle', 22, 1.1]] as const) for (let i = 0; i < n; i++) stal.push([ch, (i + hasard(i, 1)) / n, r])
+  for (const [ch, n, r] of [['entree', 34, 1.05], ['sortie', 22, 1.0], ['salle', 22, 1.1]] as const) for (let i = 0; i < n; i++) stal.push([ch, (i + hasardEn(i, 1)) / n, r])
   stal.forEach(([ch, u, r], i) => {
     const haut = i % 3 !== 2                                   // deux sur trois pendent de la voûte, un sur trois monte du sol
     if (!haut && ch === 'entree' && u > 0.88) return              // le passage vers les deux galeries reste libre (sonde, 22/12)
-    const p = haut ? surParoi(CHEMINS[ch], r, u, Math.PI / 2 + (hasard(i, 2) - 0.5) * 1.3, 0.9) : auSol(CHEMINS[ch], r, u, hasard(i, 3) > 0.5 ? 1 : -1, 0.85)
-    const lg = 0.15 + hasard(i, 4) * 0.4, la = 0.04 + hasard(i, 5) * 0.05
+    const p = haut ? surParoi(CHEMINS[ch], r, u, Math.PI / 2 + (hasardEn(i, 2) - 0.5) * 1.3, 0.9) : auSol(CHEMINS[ch], r, u, hasardEn(i, 3) > 0.5 ? 1 : -1, 0.85)
+    const lg = 0.15 + hasardEn(i, 4) * 0.4, la = 0.04 + hasardEn(i, 5) * 0.05
     const m = new Mesh(pointe, i % 4 ? roche : calcaire)
     m.scale.set(la, lg, la)
     m.position.copy(p).setY(haut ? p.y - lg / 2 + 0.12 : p.y + lg / 2 - 0.03)
@@ -323,13 +323,13 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   // les éboulis au pied des parois
   const caillou = new DodecahedronGeometry(1, 0)
   for (let i = 0; i < 70; i++) {
-    const ch = (['entree', 'entree', 'sortie', 'salle'] as const)[i % 4], u = hasard(i, 7)
-    const p = auSol(CHEMINS[ch], 1.0, u, hasard(i, 8) > 0.5 ? 1 : -1, 0.7 + hasard(i, 6) * 0.2)
-    const t = 0.04 + hasard(i, 9) * 0.1
+    const ch = (['entree', 'entree', 'sortie', 'salle'] as const)[i % 4], u = hasardEn(i, 7)
+    const p = auSol(CHEMINS[ch], 1.0, u, hasardEn(i, 8) > 0.5 ? 1 : -1, 0.7 + hasardEn(i, 6) * 0.2)
+    const t = 0.04 + hasardEn(i, 9) * 0.1
     const m = new Mesh(caillou, roche)
     m.scale.set(t, t * 0.7, t * 1.1)
     m.position.copy(p).setY(p.y + t * 0.3)
-    m.rotation.set(hasard(i, 10) * 3, hasard(i, 11) * 3, 0)
+    m.rotation.set(hasardEn(i, 10) * 3, hasardEn(i, 11) * 3, 0)
     groupe.add(m)
   }
   // deux flaques où tombe une goutte (l'eau qui suinte de la voûte)
@@ -353,11 +353,11 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   // des racines qui percent la voûte près de l'entrée (on est sous la colline)
   const racine = new MeshStandardMaterial({ color: '#5A4430', roughness: 0.9 })
   for (let i = 0; i < 9; i++) {
-    const p = surParoi(CHEMINS.entree, 1.05, 0.04 + hasard(i, 12) * 0.22, Math.PI / 2 + (hasard(i, 13) - 0.5) * 1.4, 0.92)
-    const lg = 0.25 + hasard(i, 14) * 0.4
+    const p = surParoi(CHEMINS.entree, 1.05, 0.04 + hasardEn(i, 12) * 0.22, Math.PI / 2 + (hasardEn(i, 13) - 0.5) * 1.4, 0.92)
+    const lg = 0.25 + hasardEn(i, 14) * 0.4
     const m = new Mesh(new CylinderGeometry(0.004, 0.012, lg, 5), racine)
     m.position.copy(p).setY(p.y - lg / 2 + 0.05)
-    m.rotation.z = (hasard(i, 15) - 0.5) * 0.5
+    m.rotation.z = (hasardEn(i, 15) - 0.5) * 0.5
     groupe.add(m)
   }
 

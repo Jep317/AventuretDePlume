@@ -21,8 +21,7 @@
 // Le moteur de l'histoire (src/adventure) dit où l'on est et ce qui est ouvert (monde.ts : sorties) ; la page lui
 // renvoie ce que l'enfant a touché. Ce qui touche à la navigation est commun (src/navigation.ts) ; chaque lieu est
 // décrit par son fichier (scene/<lieu>.lieu.json : plan large, place de Plume, chemins) ; ce qui se touche vient de son
-// décor quand il le dit (scene/place.decor.json, rue.decor.json : les sorties du lot H). Décors des lots A, B, H, I ;
-// les habitants de la tournée ne sont pas encore là (lots F, G).
+// décor quand il le dit (scene/place.decor.json, rue.decor.json : les sorties du lot H). Décors des lots A, B, H, I.
 // « Le soir » : le moteur va jusqu'à la fin du prologue (la casquette, à la poste) ; puis il est l'heure de dormir :
 // l'enfant sort et trouve l'auberge sur la place, où Rosalie l'accueille.
 // LES JEUX ANNEXES (facultatifs, lot JA0) : Mila propose le mot doux dans la rue (src/mot-doux.ts), l'album de timbres

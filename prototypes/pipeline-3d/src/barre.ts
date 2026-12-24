@@ -2,7 +2,7 @@
 // de la main gauche ; elle montre l'île, acquiesce, salue ; Plume, sur le pont avant, sursaute, se réjouit,
 // s'incline, salue ; chacune parle à son tour (bouche à son rythme) et regarde l'autre. Le geste est `tenir`
 // (src/tenir.ts), joué tel que le contrôle l'a jugé ; la page n'y ajoute que la mer et le roulis du tout.
-// Aucune réplique n'est écrite ici : les mots viendront du lot C, après la relecture de Jérémie.
+// Page d'atelier : aucune réplique ici ; la traversée jouée est dans arrivee.ts.
 import { BoxGeometry, CapsuleGeometry, CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, Vector3 } from 'three'
 import { $, params } from './page'
 import { octets, rendu } from './rendu'

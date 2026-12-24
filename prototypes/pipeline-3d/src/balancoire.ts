@@ -4,10 +4,10 @@
 import { BufferAttribute, CatmullRomCurve3, Color, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, TubeGeometry, Vector3, type BufferGeometry } from 'three'
 import { ton, type Famille } from './matieres'
 import type { Personnage } from './personnage'
+import { hasardDe as alea } from './courbes'
+export { hasardDe as alea, lisse } from './courbes'
 
 const HAUT = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0)
-export const lisse = (u: number) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v) }
-export const alea = (i: number) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s) }
 
 /** Du crochet, sur la liane, jusqu'au sol du personnage assis dessous (ses pieds). */
 export const PEND = 1.32

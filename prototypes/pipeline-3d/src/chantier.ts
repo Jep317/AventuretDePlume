@@ -22,6 +22,7 @@ import type { Objet, Ressources } from './tableau'
 import { Durees } from './temps-page'
 import { Vivant, vivre } from './vie'
 import './page.css'
+import { lisseBrut } from './courbes'
 
 const GLB = import.meta.glob(['../modele/{plume,firmin,brindille,copeau}/{plume,firmin,brindille,copeau}.glb', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,pont_planche}.glb', '../modele/objets/{hutte,barrage}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/{plume,firmin,brindille,copeau}/{plume,firmin,brindille,copeau}.png', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,pont_planche}.png', '../modele/objets/{hutte,barrage}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -91,7 +92,6 @@ const DEPART = new Map([...gens.values()].map(({ b }) => [b, { p: b.racine.posit
 // ─── Le temps de la page : des glissements (chose, nageur) tenus par l'horloge ─────────────────────
 let horloge = 0
 const taches = new Durees()
-const lisse = (u: number) => u * u * (3 - 2 * u)
 /** Joue `f(u)` de u = 0 à 1 en `d` secondes. */
 const { pendant } = taches
 const attendre = (d: number) => pendant(d, () => {})
@@ -101,13 +101,13 @@ async function nager(b: Personnage, x: number, z: number, d = 1.6, fond = 'nager
   const de = b.racine.position.clone(), a = new Vector3(x, eau(), z)
   tourner(b, a)
   fonds.set(b, fond)
-  await pendant(d, (u) => b.racine.position.lerpVectors(de, a, lisse(u)))
+  await pendant(d, (u) => b.racine.position.lerpVectors(de, a, lisseBrut(u)))
 }
 /** Une chose qui glisse (position et tour) jusqu'à une pose. */
 async function glisser(o: Objet, a: Vector3, q: Quaternion, d: number, saut = 0): Promise<void> {
   const de = o.position.clone(), q0 = o.tour.clone()
   await pendant(d, (u) => {
-    const k = lisse(u)
+    const k = lisseBrut(u)
     o.position.lerpVectors(de, a, k)
     o.position.y += Math.sin(k * Math.PI) * saut
     o.tour.slerpQuaternions(q0, q, k)
@@ -164,7 +164,7 @@ async function repecher(): Promise<void> {
   const de = brindille.racine.position.clone(), a = new Vector3(-2.35, eau(), 1.15)
   tourner(brindille, a)
   fonds.set(brindille, 'pousser')
-  await pendant(2.0, (u) => { brindille.racine.position.lerpVectors(de, a, lisse(u)); suivre(u) })
+  await pendant(2.0, (u) => { brindille.racine.position.lerpVectors(de, a, lisseBrut(u)); suivre(u) })
   fonds.set(brindille, 'nager')
   await glisser(o, new Vector3(-2.95, HU.sol(-2.95, 1.25), 1.25), lacet(0.4), 0.8, 0.12)
   void geste('plume', 'joie')
@@ -235,7 +235,7 @@ async function poser(chose: Chose, place: PlaceChantier): Promise<void> {
     const q0 = o.tour.clone(), q1 = lacet(0), p0 = o.position.clone(), p1 = a.clone().setY(eau() - 0.16).setX(0)
     fonds.set(brindille, 'pousser')
     await pendant(4.0, (u) => {
-      const k = lisse(u)
+      const k = lisseBrut(u)
       o.position.lerpVectors(p0, p1, k)
       o.tour.slerpQuaternions(q0, q1, k)
       const derriere = o.position.clone().add(new Vector3(0, 0, 0.45))
@@ -251,7 +251,7 @@ async function poser(chose: Chose, place: PlaceChantier): Promise<void> {
     tourner(brindille, b.clone().setZ(BZ))
     fonds.set(brindille, 'pousser')
     await pendant(2.8, (u) => {
-      brindille.racine.position.lerpVectors(de, b, lisse(u))
+      brindille.racine.position.lerpVectors(de, b, lisseBrut(u))
       o.position.copy(brindille.racine.position).add(new Vector3(0, -0.06, -0.42))
     })
   }

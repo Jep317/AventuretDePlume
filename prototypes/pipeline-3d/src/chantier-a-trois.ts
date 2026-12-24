@@ -10,6 +10,7 @@ import { HUTTE } from './barrage'
 import { Eau } from './eau'
 import type { Personnage } from './personnage'
 import type { Objet } from './tableau'
+import { lisseBrut } from './courbes'
 
 interface Morceau {
   id: string
@@ -60,7 +61,6 @@ interface OutilsChantierATrois {
   brindille: Personnage
   copeau: Personnage
 }
-const lisse = (u: number) => u * u * (3 - 2 * u)
 const lacetQ = (a: number) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), a)
 const DROIT = new Quaternion()
 
@@ -155,7 +155,7 @@ export class ChantierATrois {
     for (const b of [brindille, copeau]) this.o.fond(b, 'pousser')
     const de = [brindille, copeau].map((b) => b.racine.position.clone())
     await this.o.pendant(1.7, (u) => {
-      const k = lisse(u), c = c0.clone().lerp(devant, k), q = q0.clone().slerp(DROIT, k)
+      const k = lisseBrut(u), c = c0.clone().lerp(devant, k), q = q0.clone().slerp(DROIT, k)
       if (P.m.sec) c.y += 0.7 * Math.sin(Math.PI * k)
       P.o.tour.copy(q)
       P.o.position.copy(this.origine(P, c, q))
@@ -165,8 +165,8 @@ export class ChantierATrois {
     for (let coup = 0; coup < 3; coup++) {
       this.o.hisse()
       await this.o.pendant(0.65, (u) => {
-        const t = (coup + lisse(Math.min(1, u * 1.5))) / 3
-        const c = devant.clone().lerp(but, lisse(Math.max(0, (t - 0.45) / 0.55)))
+        const t = (coup + lisseBrut(Math.min(1, u * 1.5))) / 3
+        const c = devant.clone().lerp(but, lisseBrut(Math.max(0, (t - 0.45) / 0.55)))
         c.y = devant.y + (but.y + 0.12 - devant.y) * Math.min(1, t * 1.7) - 0.12 * Math.max(0, (t - 0.85) / 0.15)
         P.o.position.copy(this.origine(P, c, DROIT))
         for (const b of [brindille, copeau]) b.racine.position.y = this.o.eau() + 0.14 * Math.sin(Math.PI * Math.min(1, u * 1.2))

@@ -19,14 +19,14 @@ import { passage, porteBois, type PorteBois } from './porte-bois'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 import { AXE, OUVERTURES, PIECE, RACINE, TROU, TUNNEL_JEU, cordeTunnel, enRond, hauteurPiece, piece, rayonPiece, rayonTunnel, terre } from './souterrain-relief'
+import { hasardEn } from './courbes'
 
-const hasard = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v) }
 const VIOLET = '#6A3C9C'
 
 /** Des racines qui sortent de la terre et pendent : chacune part de `p`, vers `dir`, et retombe ; une seule forme pour toutes. */
 function racines(liste: { p: Vector3; dir: Vector3; long: number; gros: number }[]): Mesh {
   const g = liste.map(({ p, dir, long, gros }, i) => {
-    const cote = new Vector3(hasard(i, 21) - 0.5, 0, hasard(i, 22) - 0.5)
+    const cote = new Vector3(hasardEn(i, 21) - 0.5, 0, hasardEn(i, 22) - 0.5)
     const c = new CatmullRomCurve3([0, 0.35, 0.7, 1].map((k) => p.clone().addScaledVector(dir, long * k * 0.7).addScaledVector(cote, long * 0.5 * k * k).add(new Vector3(0, -long * 0.75 * k * k, 0))))
     const t = new TubeGeometry(c, 7, gros, 5, false), a = t.getAttribute('position')
     // effilée : chaque anneau se resserre vers son centre
@@ -76,13 +76,13 @@ export function monterTunnel(R: Rendu, M: (id: string) => Objet, plume: Object3D
 
   // ─── Racines, cailloux ───────────────────────────────────────────────────────────────────────────
   groupe.add(racines(Array.from({ length: 34 }, (_, i) => {
-    const u = 0.14 + 0.82 * ((i + hasard(i, 1)) / 34), a = Math.PI / 2 + (hasard(i, 2) - 0.5) * 2.2, { p, droite } = le_long(TUNNEL_JEU, u), r = rayonTunnel(u) * 0.98
+    const u = 0.14 + 0.82 * ((i + hasardEn(i, 1)) / 34), a = Math.PI / 2 + (hasardEn(i, 2) - 0.5) * 2.2, { p, droite } = le_long(TUNNEL_JEU, u), r = rayonTunnel(u) * 0.98
     const dir = droite.clone().multiplyScalar(-Math.cos(a)).add(new Vector3(0, -0.3, 0))
-    return { p: p.clone().addScaledVector(droite, Math.cos(a) * r).setY(p.y + AXE + Math.sin(a) * r * 1.05), dir, long: 0.2 + hasard(i, 4) * 0.3, gros: 0.012 + hasard(i, 5) * 0.012 }
+    return { p: p.clone().addScaledVector(droite, Math.cos(a) * r).setY(p.y + AXE + Math.sin(a) * r * 1.05), dir, long: 0.2 + hasardEn(i, 4) * 0.3, gros: 0.012 + hasardEn(i, 5) * 0.012 }
   })))
   groupe.add(cailloux(Array.from({ length: 44 }, (_, i) => {
-    const u = 0.1 + 0.86 * hasard(i, 7), { p, droite } = le_long(TUNNEL_JEU, u)
-    return [p.clone().addScaledVector(droite, (hasard(i, 8) > 0.5 ? 1 : -1) * rayonTunnel(u) * (0.6 + hasard(i, 6) * 0.2)), 0.03 + hasard(i, 9) * 0.06]
+    const u = 0.1 + 0.86 * hasardEn(i, 7), { p, droite } = le_long(TUNNEL_JEU, u)
+    return [p.clone().addScaledVector(droite, (hasardEn(i, 8) > 0.5 ? 1 : -1) * rayonTunnel(u) * (0.6 + hasardEn(i, 6) * 0.2)), 0.03 + hasardEn(i, 9) * 0.06]
   })))
 
   // ─── La corde-guide, ses pitons, les traces de patte ─────────────────────────────────────────────
@@ -175,8 +175,8 @@ export function monterTerrier(R: Rendu, M: (id: string) => Objet, decor: Decor[]
   // ─── Les racines de la voûte et des parois (rien devant les portraits, les étagères, les ouvertures) ─
   const portraits = GARDIENS.map((g) => decor.find((d) => d.id === `portrait.${g.id}`)).flatMap((d) => (d ? [Math.atan2(-d.en[1], d.en[0])] : []))
   const libre = (a: number) => ![op.angle, ot.angle].some((o) => Math.cos(a - o) > 0.93) && !portraits.some((o) => Math.cos(a - o) > 0.975)
-  groupe.add(racines(Array.from({ length: 46 }, (_, i) => ({ a: hasard(i, 31) * Math.PI, y: 1.45 + hasard(i, 32) * 0.6, i })).filter(({ a }) => libre(a)).map(({ a, y, i }) => ({
-    p: enRond(a, rayonPiece(y) * 0.99, y), dir: enRond(a, -1), long: 0.18 + hasard(i, 33) * 0.3, gros: 0.012 + hasard(i, 34) * 0.014,
+  groupe.add(racines(Array.from({ length: 46 }, (_, i) => ({ a: hasardEn(i, 31) * Math.PI, y: 1.45 + hasardEn(i, 32) * 0.6, i })).filter(({ a }) => libre(a)).map(({ a, y, i }) => ({
+    p: enRond(a, rayonPiece(y) * 0.99, y), dir: enRond(a, -1), long: 0.18 + hasardEn(i, 33) * 0.3, gros: 0.012 + hasardEn(i, 34) * 0.014,
   }))))
   // de grosses racines qui courent sur la voûte, comme des poutres
   for (const a of [0.95, 1.75, 2.45]) {
@@ -185,7 +185,7 @@ export function monterTerrier(R: Rendu, M: (id: string) => Objet, decor: Decor[]
     m.receiveShadow = true
     groupe.add(m)
   }
-  groupe.add(cailloux(Array.from({ length: 30 }, (_, i) => ({ a: hasard(i, 41) * Math.PI * 2, i })).filter(({ a }) => libre(a)).map(({ a, i }): [Vector3, number] => { const p = enRond(a, PIECE.r - 0.25 - hasard(i, 42) * 0.2); return [p.setY(hauteurPiece(p.x, p.z)), 0.03 + hasard(i, 43) * 0.05] })))
+  groupe.add(cailloux(Array.from({ length: 30 }, (_, i) => ({ a: hasardEn(i, 41) * Math.PI * 2, i })).filter(({ a }) => libre(a)).map(({ a, i }): [Vector3, number] => { const p = enRond(a, PIECE.r - 0.25 - hasardEn(i, 42) * 0.2); return [p.setY(hauteurPiece(p.x, p.z)), 0.03 + hasardEn(i, 43) * 0.05] })))
   // chaque portrait contre la terre, tourné vers le milieu
   for (const id of ['portrait.blaireau', 'portrait.olga']) {
     const o = M(id), a = Math.atan2(-o.position.z, o.position.x), y = o.position.y

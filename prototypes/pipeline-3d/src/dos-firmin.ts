@@ -8,9 +8,9 @@ import {
   Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Points, PointsMaterial, Quaternion, RingGeometry, SphereGeometry, SRGBColorSpace, Vector3, type Object3D,
 } from 'three'
 import type { Personnage } from './personnage'
+import { lisse } from './courbes'
 
 export type Bord = 'ouest' | 'est'
-const lisse = (u: number) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v) }
 const HAUT = new Vector3(0, 1, 0)
 
 /** Où Plume s'assoit sur Firmin qui nage (repère de Firmin : la surface de l'eau à y = 0, il avance vers +z). */

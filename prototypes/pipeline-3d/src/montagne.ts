@@ -3,7 +3,7 @@
 // (scène pilotée, src/pilote.ts ; lieux de plein air, src/lieu-pilote.ts) :
 //   - la halte de la rive est et la lisière (montagne-halte.html) : la consigne du chapitre, deux boutons écrits
 //     « Vers l'alpage » / « Vers l'observatoire » ;
-//   - la forêt des Murmures (montagne-foret.html) : la flûte, la boule à piquants (Pépin provisoire), le poème bleu ;
+//   - la forêt des Murmures (montagne-foret.html) : la flûte, la boule à piquants (Pépin), le poème bleu ;
 //   - l'alpage (montagne-alpage.html) : Gisèle, la lettre de Rosalie, son mot, la pomme de Chevrette ;
 //   - l'observatoire (montagne-observatoire.html) : attendre le soir, le mot de la porte, le réveil, Anatole, la
 //     lettre d'Hector, le télescope ;

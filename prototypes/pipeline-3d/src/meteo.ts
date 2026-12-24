@@ -20,6 +20,7 @@ import { CielEtoile } from './constellations'
 import type { Eau } from './eau'
 import type { Pose } from './decor'
 import type { Rendu } from './rendu'
+import { lisse } from './courbes'
 
 interface Temps {
   /** 0 le jour, 1 la nuit noire (une lune derrière les nuages). */
@@ -52,7 +53,6 @@ const SOUPLE: Record<string, { s: number; pend?: boolean }> = {
   quai_filet: { s: 1, pend: true }, quai_filet_lettre: { s: 0.6, pend: true }, poste_plante: { s: 0.6 },
 }
 
-const lisse = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u) }
 function hasard(graine: number): () => number {
   let s = graine >>> 0
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)

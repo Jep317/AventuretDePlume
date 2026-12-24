@@ -10,6 +10,7 @@ import { hexton } from './matieres'
 import type { ObjetLieu } from './navigation'
 import { bruitDe, CHARBON, CRAIE, JAUNE, main, OCRE, peindre, ROUGE, tache, trait, type Dessin } from './peinture-roche'
 import type { Objet } from './tableau'
+import { doux } from './relief'
 
 /** Où la salle s'ouvre : sur la paroi droite de la première galerie, juste avant le carrefour. */
 export const OUVERTURE = { z: -9.1, demi: 0.72, haut: 1.62 }
@@ -94,7 +95,6 @@ export function monterSallePeinte(galerieGroupe: Group): SallePeinte {
   const point = (x: number, z: number, y = 0) => groupe.localToWorld(new Vector3(x, y, z))
 
   // ─── La roche : la salle, les pierres autour de l'ouverture ────────────────────────────────────────────────────
-  const doux = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
   const roche = galerie([new Vector3(0, 0, -0.98), new Vector3(0, 0, -2), new Vector3(0, 0, -3.3), new Vector3(0, 0, -FOND)], (k) => (k > 0.97 ? 0.004 : 0.86 + 0.75 * doux(0.05, 0.45, k)), { graine: 130, teinte: '#8C7F6C' })
   groupe.add(roche)
   const pierre = new MeshStandardMaterial({ color: '#7C7264', flatShading: true, roughness: 0.92 }), caillou = new DodecahedronGeometry(1, 0)

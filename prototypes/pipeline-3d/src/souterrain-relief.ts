@@ -4,7 +4,7 @@
 // le même nord que l'île (-z) : la porte des grottes à l'ouest (-x), le tunnel de la poste à l'est (+x).
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, DoubleSide, Mesh, MeshStandardMaterial, Vector3 } from 'three'
 import { le_long } from './grottes-relief'
-import { bruit } from './relief'
+import { bruit, doux } from './relief'
 import { nappe } from './matieres'
 
 /** Les teintes du trou de la poste (qg_trou, lot ED1) : le tunnel en est la suite. */
@@ -21,7 +21,6 @@ export function terre(c: Color, _p: Vector3, y: number, nb: number, fin: number)
 // ─── Le tunnel ───────────────────────────────────────────────────────────────────────────────────
 export const AXE = 0.78
 export const TUNNEL_JEU = [[0, 0, 1.0], [0, 0, 0], [0.12, -0.05, -1.4], [0.4, -0.2, -3.2], [-0.2, -0.4, -5.6], [-0.95, -0.5, -8.0], [-0.7, -0.52, -10.2], [0.5, -0.5, -11.8], [2.0, -0.45, -12.6]].map(([x, y, z]) => new Vector3(x, y, z))
-const doux = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 /** Son rayon : large sous la poste, plus étroit ensuite ; les deux bouts se ferment. */
 export const rayonTunnel = (u: number) => (u < 0.004 || u > 0.996 ? 0.004 : 0.8 + 0.08 * (1 - doux(0.08, 0.2, u)) + 0.08 * Math.sin(u * 23))
 /** Le trou de la voûte sous la planche de la poste (l'objet terrier_trappe en cache les bords). */

@@ -5,7 +5,8 @@
 //   - la crique (foret.plage-est) : débarcadère contre les rochers, bateau amarré ou qui accoste, chemin vers la lisière.
 // La mer monte et descend avec l'heure (eau.ts, Maree : basse à 10 h 30, haute à 16 h) : à marée basse le bateau est
 // posé sur le sable et l'échelle est découverte, mouillée et verte d'algues ; à marée haute, il flotte.
-// Plume est là pour l'échelle ; Ondine et Perle viendront du lot des personnages (« Places » montre où).
+// Page d'atelier, et la page du nœud pendant la tempête : le voyage des loutres est dans bateau.ts. Plume est là pour
+// l'échelle ; « Places » montre où Ondine et Perle se tiennent.
 import { CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, PointLight, Vector3, type DirectionalLight, type MeshStandardMaterial, type PerspectiveCamera } from 'three'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { AVENTURE } from '../../../src/adventure/histoire'

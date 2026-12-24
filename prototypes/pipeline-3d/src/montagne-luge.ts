@@ -18,6 +18,7 @@ import type { Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
 import './page.css'
 import './luge.css'
+import { lisseBrut } from './courbes'
 
 const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{luge,halte_lanterne,rue_maison_a,rue_maison_b,rue_maison_c,place_poste}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/rue_maison_{a,b,c}.masque.png', '../modele/objets/{luge,halte_lanterne,rue_maison_a,rue_maison_b,rue_maison_c,place_poste}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -41,7 +42,6 @@ let C = new Course()
 let horloge = 0, phase: 'attente' | 'glisse' | 'arrivee' = 'attente', depuis = 0, choc = -1, penche = 0, tangage = -0.3, parle = false
 let recul = 0                              // 0 : la caméra est devant, on voit Plume et la Lanterne ; 1 : elle suit la luge
 const oeil = new Vector3(), visee = new Vector3()
-const lisse = (k: number) => k * k * (3 - 2 * k)
 const Y = new Vector3(0, 1, 0)
 
 /** Où est la luge à cet instant (sa piste, ses sauts). */
@@ -83,7 +83,7 @@ function camera(p: Vector3, dt: number, tout: boolean): void {
   if (C.envol !== null) derriere.y = Math.max(derriere.y, p.y + 1.1)
   derriere.y = Math.max(derriere.y, hauteur(derriere.x, derriere.z) + 1.0)
   const but = devant.add(new Vector3(0, 0.5, 0)).lerp(p.clone().addScaledVector(d, 2), envol * 0.85)
-  const k = lisse(Math.min(1, recul))
+  const k = lisseBrut(Math.min(1, recul))
   if (k < 1) {
     // le départ : de face, d'en bas, la Grande Lanterne au-dessus de Plume ; puis la caméra tourne autour d'elle
     const f = p.clone().addScaledVector(d, 2.7 * etroit).add(new Vector3(0.7, 0.3, 0))
@@ -93,7 +93,7 @@ function camera(p: Vector3, dt: number, tout: boolean): void {
   }
   if (phase === 'arrivee') {
     // l'arrivée : tout près derrière elle, le village allumé et la mer devant
-    const m = lisse(Math.min(1, depuis / 2.4)), cote = new Vector3(-d.z, 0, d.x)
+    const m = lisseBrut(Math.min(1, depuis / 2.4)), cote = new Vector3(-d.z, 0, d.x)
     derriere.lerp(p.clone().addScaledVector(d, -2.3 * etroit).addScaledVector(cote, etroit > 1.4 ? 0.5 : 1.15).add(new Vector3(0, 1.05, 0)), m)
     but.lerp(p.clone().addScaledVector(d, 14).add(new Vector3(0, 0.95, 0)), m)
   }

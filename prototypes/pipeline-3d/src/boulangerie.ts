@@ -1,7 +1,7 @@
-// La boulangerie de Rosalie, vue de la rue (lot I de la tournée, tableau T4 à venir) : la maison
+// La boulangerie de Rosalie, vue de la rue (lot I de la tournée) : la maison
 // (boulangerie.py) posée par scene/boulangerie.json avec la lettre sur le rebord de la fenêtre de la
 // cuisine, et la rue autour (boulangerie_*.py et objets du quai réutilisés, scene/boulangerie.decor.json).
-// Plume est là pour l'échelle ; Rosalie n'existe pas encore (lot G) : « Places » montre où elle se tiendra.
+// Plume est là pour l'échelle ; « Places » montre où Rosalie se tient. Page d'atelier : le jeu est dans tournee.ts.
 // Le nom de la boutique n'est pas peint : le bandeau est une étiquette vierge (« enseigne ») que le jeu remplira.
 import { CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three'
 import { Camera } from './camera'
@@ -34,7 +34,7 @@ const cam = new Camera(R)
 const maison = T.meubles.get('boulangerie')!
 const plume = T.persos.get('plume')!
 
-// ─── Les places déclarées par la maison (Rosalie viendra avec le lot G) ─────────────────────────
+// ─── Les places déclarées par la maison (où Rosalie se tient) ────────────────────────────────
 const places = new Group()
 places.visible = false
 R.monde.add(places)

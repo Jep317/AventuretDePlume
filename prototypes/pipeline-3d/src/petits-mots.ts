@@ -19,6 +19,7 @@
 import { DoubleSide, SplineCurve, BoxGeometry, CanvasTexture, CatmullRomCurve3, ConeGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, SphereGeometry, LatheGeometry, Vector2, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
 import { jouerSon, type Son } from './farces'
 import type { ObjetLieu } from './navigation'
+import { lisse } from './courbes'
 
 /** Ce que la page prête d'un décor monté. */
 interface DecorPrete { groupe: Group; objet(nom: string): ObjetLieu | undefined }
@@ -39,7 +40,6 @@ const SAC_DE_L_ANE = new Vector3(-1.32, 0, 0.02)       // contre lui (repère du
 const AU_LARGE = new Vector3(2.6, 0, -6.5), A_QUAI = new Vector3(2.9, 0, -2.9)      // le voilier (repère du quai)
 const DEVANT_LA_PORTE = new Vector3(2.35, 0, -1.6)  // le cadeau (repère de la rue)
 const AU_BOUT = new Vector3(-4.12, 0.02, 0.72)        // les lunettes (repère du quai)
-const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 
 interface Oiseau { o: Object3D; repos: Vector3; phase: number }
 

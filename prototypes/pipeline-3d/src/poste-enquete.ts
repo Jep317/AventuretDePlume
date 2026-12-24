@@ -19,6 +19,7 @@ import type { Rendu } from './rendu'
 import type { Objet, Tableau } from './tableau'
 import SCENE from '../scene/poste-enquete.decor.json'
 import TEXTES from '../scene/poste-enquete.textes.json'
+import { lisseBrut } from './courbes'
 
 export type EtatPlanche = 'fermee' | 'soulevee' | 'ouverte'
 export type Cachette = 'sac' | 'comptoir' | 'porte'
@@ -37,7 +38,6 @@ const CARTON: Style = { matiere: 'papier', ecriture: 'imprimerie' }
 /** Le comptoir de la poste (atelier/objets/poste.py) est plein et presque contre le mur : personne ne tient derrière. La nuit
  *  de guet, il est avancé d'autant, avec la plante posée à côté (Jérémie, 24/12 : Plume était DANS le meuble). */
 const COMPTOIR = { min: [0.58, -0.01, -1.1], max: [1.52, 0.77, -0.56], avance: 0.4, avec: ['plante', 'coccinelle'] }
-const doux = (u: number) => u * u * (3 - 2 * u)
 
 /** Une valeur qui va vers sa cible en `duree` secondes, en douceur. */
 class Glisse {
@@ -54,7 +54,7 @@ class Glisse {
   image(dt: number, duree: number): void {
     if (this.t >= 1) return
     this.t = Math.min(1, this.t + dt / duree)
-    this.valeur = this.de + (this.vers - this.de) * doux(this.t)
+    this.valeur = this.de + (this.vers - this.de) * lisseBrut(this.t)
   }
   get arrive(): boolean { return this.t >= 1 }
 }
@@ -292,7 +292,7 @@ export class PosteEnquete {
     this.lune.intensity = this.nuit ? 0.6 + 0.7 * (1 - f) : 0
     for (const p of this.portraits.values()) if (p.t < 1) {
       p.t = Math.min(1, p.t + dt / 0.7)
-      p.o.position.lerpVectors(p.de, p.vers, doux(p.t))
+      p.o.position.lerpVectors(p.de, p.vers, lisseBrut(p.t))
       p.o.position.z += Math.sin(Math.PI * p.t) * 0.06
     }
   }

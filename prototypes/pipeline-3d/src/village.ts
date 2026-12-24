@@ -22,6 +22,7 @@ import { separerArbres } from './arbres'
 import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import './page.css'
+import { lisse } from './courbes'
 
 const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{place,rue,village,ile,auberge}_*.glb', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{place,rue,village,ile,auberge}_*.png', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -198,7 +199,6 @@ let voirHabitants = false
 // Chaque petite bête a son état : le moineau qui s'envole (depuis), le chat qui lève la tête (depuis).
 const depuis = new Map<string, number>()
 const TOILETTE = 7          // secondes : se redresser, faire sa toilette, se recoucher
-const lisse = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u) }
 const drapeaux = new Map<string, number>()          // boîte → instant où son drapeau a été levé (ou baissé : négatif)
 let horloge = 0
 const tFarces = new Map<Lieu, number>()

@@ -31,6 +31,7 @@ import { Vivant, vivre } from './vie'
 import { signalerAgi } from './passer'
 import { aideDuGeste, aLEcran, PILOTEE, piloter, surObjets } from './pilote'
 import './page.css'
+import { lisseBrut } from './courbes'
 
 const GLB = import.meta.glob(['../modele/{plume,firmin,copeau}/{plume,firmin,copeau}.glb', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,grenier_lanterne}.glb', '../modele/objets/{hutte,barrage,tempete}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/{plume,firmin,copeau}/{plume,firmin,copeau}.png', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,grenier_lanterne}.png', '../modele/objets/{hutte,barrage,tempete}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -108,7 +109,6 @@ const eauEn = (z: number) => (z < BZ ? HU.barrage.niveauLac : HU.barrage.niveauA
 // ─── Le temps de la page ─────────────────────────────────────────────────────────────────────────────
 let horloge = 0
 const taches = new Durees()
-const lisse = (u: number) => u * u * (3 - 2 * u)
 const { pendant } = taches
 const Y = new Vector3(0, 1, 0)
 const lacet = (a: number) => new Quaternion().setFromAxisAngle(Y, a)
@@ -209,7 +209,7 @@ let occupe = false
 async function tirer(): Promise<void> {
   if (tiree >= 1) { tiree = 0; placerBranche(0); return }
   for (const c of [firmin, copeau]) nageurs.set(c, 'pousser')
-  await pendant(5.5, (u) => { tiree = lisse(u); placerBranche(tiree) })
+  await pendant(5.5, (u) => { tiree = lisseBrut(u); placerBranche(tiree) })
   for (const c of [firmin, copeau]) nageurs.set(c, 'nager')
   void gens.get('firmin')!.vie.jouer('queue')
 }
@@ -226,7 +226,7 @@ async function caler(place: string): Promise<void> {
   const a = M('calage').priseMonde(place).centre, q = lacet(Math.random() * 0.6 - 0.3)
   tourner(plume, a)
   await pendant(1.4, (u) => {
-    const k = lisse(u)
+    const k = lisseBrut(u)
     o.position.lerpVectors(de, a, k)
     o.position.y += Math.sin(k * Math.PI) * 0.25
     o.tour.slerpQuaternions(q0, q, k)
@@ -467,9 +467,9 @@ if (PILOTEE) {
       await toucherLanterne()
       appel = false
       aideDuGeste(null)
-      await pendant(0.9, (u) => { lanterne.leve = lisse(u) })
-      await pendant(1.2, (u) => R.cadrer(VUES.branche[0].map((x, i) => x + (VUES.tirage[0][i] - x) * lisse(u))))   // on voit enfin la branche, avant qu'elle bouge
-      await pendant(4, (u) => { tiree = lisse(u); placerBranche(tiree) })
+      await pendant(0.9, (u) => { lanterne.leve = lisseBrut(u) })
+      await pendant(1.2, (u) => R.cadrer(VUES.branche[0].map((x, i) => x + (VUES.tirage[0][i] - x) * lisseBrut(u))))   // on voit enfin la branche, avant qu'elle bouge
+      await pendant(4, (u) => { tiree = lisseBrut(u); placerBranche(tiree) })
       for (const c of [firmin, copeau]) nageurs.set(c, 'nager')
       void gens.get('firmin')!.vie.jouer('queue')
       void gens.get('copeau')!.vie.jouer('queue')
