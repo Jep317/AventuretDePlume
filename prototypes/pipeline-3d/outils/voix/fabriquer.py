@@ -23,7 +23,7 @@ PRETS = {}   # (qui, exagération) -> référence déjà analysée : elle ne se 
 def preparer(qui, ex):
     # L'intonation vient de la référence du personnage ; le timbre, d'une autre référence si le réglage en nomme une.
     if (qui, ex) in PRETS: tts.conds = PRETS[qui, ex]; return
-    tts.prepare_conditionals(reference(qui), exaggeration=ex)
+    tts.prepare_conditionals(reference(VOIX[qui].get('voix', qui)), exaggeration=ex)   # `voix` : la voix d'un autre (l'écho a celle de Mamie)
     nom = VOIX[qui].get('timbre')
     if nom:
         son, sr = ta.load(reference(nom)); son = ta.functional.resample(son, sr, tts.sr)[0, :10 * tts.sr].numpy()

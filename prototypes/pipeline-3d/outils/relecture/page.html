@@ -373,7 +373,12 @@ function vueJeux() {
 
 // ─── Les collisions ───
 /** Le tri de Jérémie : repère → {choix: 'corriger' | 'tolere', cm (la profondeur acceptée), mot, envoyee}. Dans la base de la page. */
-let tris = garde.lire('tris', {}), filtre = 'trier'
+let tris = garde.lire('tris', {}), filtre = 'trier', taille = garde.lire('taille', 'grosses'), qui = garde.lire('quiCollisions', 'plume')
+/** Les plus grosses d'abord : c'est ce que l'enfant voit. */
+const TAILLES = [['grosses', '10 cm et plus', (x) => x.cm >= 10], ['moyennes', '5 à 10 cm', (x) => x.cm >= 5 && x.cm < 10], ['petites', 'Moins de 5 cm', (x) => x.cm < 5]]
+const QUI = [['plume', 'Avec Plume', (x) => x.m], ['autres', 'Entre les autres', (x) => !x.m]]
+/** Ce qui vient d'être toléré d'un coup, pour pouvoir revenir en arrière. */
+let dUnCoup = []
 const cm = (x) => String(x).replace('.', ',') + ' cm', jour = (t) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
 /** Une collision tolérée revient à trier si elle s'est aggravée de plus d'un centimètre. */
 const aggravee = (x) => tris[x.id]?.choix === 'tolere' && x.cm > tris[x.id].cm + 1
@@ -410,6 +415,9 @@ function vueCollisions() {
   const { l, parties } = D.collisions, nb = (k) => l.filter((x) => rangee(x) === k).length, etat = el('p', { role: 'status', className: 'note' })
   const FILTRES = [['trier', 'À trier'], ['corriger', 'À corriger'], ['tolere', 'Tolérées']]
   const puces = FILTRES.map(([k]) => el('button', { type: 'button', ariaPressed: String(k === filtre), onclick: () => { filtre = k; afficher(true); scrollTo(0, 0) } }))
+  const garde2 = (L, k) => L.find((x) => x[0] === k)[2], choisies = (k) => l.filter((x) => rangee(x) === k && (k !== 'trier' || (garde2(TAILLES, taille)(x) && garde2(QUI, qui)(x))))
+  const rang = (L, ici, faire, autre) => L.map(([k, t, f]) => el('button', { type: 'button', ariaPressed: String(k === ici), onclick: () => { faire(k); dUnCoup = []; afficher(true) } }, `${t} (${l.filter((x) => rangee(x) === 'trier' && f(x) && autre(x)).length})`))
+  const tries = filtre === 'trier' ? el('div', { className: 'puces', style: 'margin-top:8px' }, [...rang(QUI, qui, (k) => { qui = k; garde.ecrire('quiCollisions', k) }, () => true), ...rang(TAILLES, taille, (k) => { taille = k; garde.ecrire('taille', k) }, garde2(QUI, qui))]) : null
   const envoi = el('button', { type: 'button', className: 'envoyer', hidden: true, onclick: async () => {
     const la = l.filter((x) => rangee(x) === 'corriger' && !tris[x.id].envoyee), cles = la.map((x) => `collision ${x.id} : ${x.r}`)
     la.forEach((x, i) => { brouillons[cles[i]] = { titre: `Collision : ${x.n} (${cm(x.cm)})`, genre: 'm', mots: tris[x.id].mot ?? '', puces: ['Corriger cette collision', x.p.replace(/\.$/, '')], heros: x.h ?? 'plume', tableau: laCase(x.c).titre } })
@@ -422,10 +430,19 @@ function vueCollisions() {
   compte()
   const vus = D.cases.filter((c) => D.collisions.vus[c.id]), jamais = D.cases.filter((c) => !D.collisions.vus[c.id] && c.vues.length && !c.heros), attendent = D.cases.filter((c) => !D.collisions.vus[c.id] && c.heros), nettes = vus.filter((c) => !collisionsDe(c).length)
   const titres = (t, cs) => (cs.length ? el('details', { style: 'margin-top:18px' }, el('summary', { style: 'min-height:44px;font-weight:700;cursor:pointer' }, `${t} (${cs.length})`), el('div', { className: 'liens' }, cs.map((c) => el('a', { href: lien(c.id) }, c.titre)))) : null)
-  const montrees = l.filter((x) => rangee(x) === filtre), finies = parties.filter((x) => tris[x.id]?.choix === 'corriger')
+  const montrees = choisies(filtre), finies = parties.filter((x) => tris[x.id]?.choix === 'corriger')
+  const tolerer = filtre === 'trier' && (montrees.length > 1 || dUnCoup.length) ? el('button', { type: 'button', onclick: async (e) => {
+    const b = e.currentTarget, retour = dUnCoup.length, la = retour ? dUnCoup : montrees
+    b.disabled = true
+    const faits = await Promise.allSettled(la.map((x) => garderTri(x, retour ? null : { choix: 'tolere', cm: x.cm, titre: x.n, t: Date.now() })))
+    dUnCoup = retour ? [] : la
+    afficher(true)
+    if (faits.some((f) => f.status === 'rejected')) { const p = document.querySelector('#etat-collisions'); if (p) p.textContent = 'Gardé sur cet appareil seulement : la mémoire de la page ne répond pas.' }
+  } }, dUnCoup.length ? `Annuler : remettre les ${dUnCoup.length} à trier` : `Tolérer les ${montrees.length} montrées ici`) : null
+  etat.id = 'etat-collisions'
   return [onglets('collisions'), el('p', { className: 'note' }, `Un personnage entre dans une chose ou dans quelqu’un, et cela se voit. ${vus.length} tableaux contrôlés sur ${vus.length + jamais.length}, avec Plume. Rien n’est corrigé avant ton choix.`),
-    el('div', { className: 'puces', style: 'margin-top:12px' }, puces), el('div', { className: 'actions', style: 'margin-top:12px' }, envoi), etat,
-    montrees.length ? null : el('p', { style: 'margin:18px 0' }, filtre === 'trier' ? '✓ Tout est trié.' : 'Aucune pour l’instant.'),
+    el('div', { className: 'puces', style: 'margin-top:12px' }, puces), tries, el('div', { className: 'actions', style: 'margin-top:12px' }, [envoi, tolerer].filter(Boolean)), etat,
+    montrees.length ? null : el('p', { style: 'margin:18px 0' }, filtre === 'trier' ? (l.some((x) => rangee(x) === 'trier') ? '✓ Tout est trié dans cette taille. Touche une autre taille.' : '✓ Tout est trié.') : 'Aucune pour l’instant.'),
     ...D.cases.map((c) => { const la = montrees.filter((x) => x.c === c.id); return la.length ? el('section', { className: 'bloc', style: 'scroll-margin-top:80px' }, el('h3', {}, el('a', { href: lien(c.id), style: 'color:inherit' }, c.titre), el('small', {}, `${controle(c)}, ${la.length > 1 ? la.length + ' collisions' : 'une collision'}`)), la.map((x) => carte(x, c, compte))) : null }).filter(Boolean),
     ...(filtre === 'corriger' && finies.length ? [el('section', { className: 'bloc' }, el('h3', {}, 'Corrigées : plus vues au dernier contrôle'), finies.map((x) => el('p', { className: 'note' }, '✓ ' + x.n)))] : []),
     titres('Tableaux contrôlés, sans collision', nettes), titres('Tableaux pas encore contrôlés', jamais), titres('Passages des autres mascottes, après ton accord', attendent)].filter(Boolean)

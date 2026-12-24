@@ -73,6 +73,7 @@ let laPage
 
   if (partie === 'recroiser') {
     await require('./bateau-papier.cjs').lancer(p)
+    await require('./autres-jeux.cjs').refuser(p)
     await ouvrir('muet&calme&firmin&vite=2')
     await pret()
     await attendre(() => window.pont.etat().papier)

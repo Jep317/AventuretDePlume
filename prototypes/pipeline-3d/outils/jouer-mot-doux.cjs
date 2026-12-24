@@ -18,6 +18,7 @@ let laPage
   const b = await lancerNavigateur()
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  await require('./autres-jeux.cjs').refuser(p, ['mot-doux', 'reves'])
   laPage = p
   p.setDefaultTimeout(40000)
   await require('./sonde.cjs')(p, 'mot-doux')

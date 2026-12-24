@@ -19,6 +19,7 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   const b = await lancerNavigateur()
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  await require('./autres-jeux.cjs').refuser(p)
   await require('./sonde.cjs')(p, 'tournee-lettres')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))

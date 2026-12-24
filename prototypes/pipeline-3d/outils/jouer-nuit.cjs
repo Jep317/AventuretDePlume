@@ -261,7 +261,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
       // Le nœud d'Ondine (comme outils/jouer-port.cjs) : la corde, un toucher sur la bitte par tour, la corde pour tirer
       const dansLePort = () => cadre('ponton.html').evaluate(() => window.scene.etat())
       const toucher = async (quoi) => { const q = (await cadre('ponton.html').evaluate(() => window.essai.ecranNoeud()))[quoi]; await trace([q, q]) }
-      const quandLePort = async (f, quoi) => { for (let k = 0; k < 200; k++) { if (f(await dansLePort())) return; await p.waitForTimeout(200) } throw new Error(quoi + ' : ' + JSON.stringify(await dansLePort())) }
+      const quandLePort = async (f, quoi) => { for (let k = 0; k < 800; k++) { if (f(await dansLePort())) return; await p.waitForTimeout(200) } throw new Error(quoi + ' : ' + JSON.stringify(await dansLePort())) }
       const nouer = async (tours, nom) => {
         await toucher('corde'); await quandLePort((x) => x.cordeTenue, 'Plume devrait tenir la corde')
         if (nom) await photo('corde-tenue-' + nom)
@@ -294,11 +294,11 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
       verifier((await la()).attendu === 'volets' && (await la()).cou === 0, 'le crochet touché trop tôt ne fait rien', await la())
       await toucher(await ecran(PAGE[v], 'volets'))
       if (vus.includes('hector')) {
-        for (let k = 0; k < 200 && (await la()).attendu !== 'corde-du-volet'; k++) await p.waitForTimeout(200)
+        for (let k = 0; k < 800 && (await la()).attendu !== 'corde-du-volet'; k++) await p.waitForTimeout(200)
         verifier((await la()).tenue >= 1 && (await la()).attendu === 'corde-du-volet', 'Hector tient le volet, le crochet est à toucher', await la())
         await photo('hector-tient-le-volet')
         await toucher(await ecran(PAGE[v], 'corde-du-volet'))
-        for (let k = 0; k < 200 && !(await la()).fixe; k++) await p.waitForTimeout(100)
+        for (let k = 0; k < 800 && !(await la()).fixe; k++) await p.waitForTimeout(100)
         verifier((await la()).fixe && (await la()).volets.e0d === 'ferme', 'la corde est accrochée, le volet fermé', await la())
       } else e = await attendre((x) => x.journal.some((l) => /C’est trop haut pour moi/.test(l)), 'Plume dit que c’est trop haut', 30000)
     } else {

@@ -152,7 +152,8 @@ const fs = require('fs')
   else await p.evaluate(() => document.querySelector('[data-choix="photo"]').click())
   await jusque('cadre', 'le choix du cadre'); await passer(0.6); await image('cadres')
   e = await etat()
-  verifier(e.soiree.photo > 8000, `la photo est prise (${Math.round(e.soiree.photo / 1024)} Ko)`)
+  // Au pas fin (outils/relecture/collisions.cjs), presque rien n'est dessiné : la photo est vide.
+  verifier(process.env.COLLISIONS || e.soiree.photo > 8000, `la photo est prise (${Math.round(e.soiree.photo / 1024)} Ko)`)
   const gemmes = e.gemmes
   await cliquer('#choix-ecrit [data-choix="etoiles"]')
   await passer(1.5); await image('photo')

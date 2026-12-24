@@ -14,9 +14,10 @@ const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
  * immobile : de combien une chose peut encore bouger quand on la touche (points : une bouteille flotte) ;
  * degage : un bouton peut couvrir le milieu, on touche plus haut, comme un doigt ;
  * aPart : les moments de l'histoire qui peuvent se jouer d'eux-mêmes pendant le jeu, à ne pas compter ;
+ * siens : les jeux annexes qu'il vient jouer ; les autres, s'ils se proposent en chemin, sont refusés (autres-jeux.cjs) ;
  * approcher(p, k) : la chose n'est pas à l'image ; faire un pas vers elle (essai k) ou rendre false quand on ne peut pas.
  */
-function jouerAnnexe({ nom, parties, page = 'tournee', taille = '960x540', doigt = false, patience = 90000, immobile = 1, degage = false, aPart = [], approcher }, jouer) {
+function jouerAnnexe({ nom, parties, page = 'tournee', taille = '960x540', doigt = false, patience = 90000, immobile = 1, degage = false, aPart = [], siens, approcher }, jouer) {
   const partie = args[0]
   if (!parties.includes(partie)) throw new Error(`${parties.join(', ')} ?`)
   const g = typeof page === 'function' ? page(partie) : page
@@ -26,6 +27,7 @@ function jouerAnnexe({ nom, parties, page = 'tournee', taille = '960x540', doigt
   void (async () => {
     const b = await lancerNavigateur()
     const p = await (await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width, height }, hasTouch: doigt })).newPage()
+    if (siens) await require('./autres-jeux.cjs').refuser(p, siens)
     await heros.choisir(p)
     p.setDefaultTimeout(patience)
     await require('./sonde.cjs')(p, `${nom}-${partie}`)
@@ -64,13 +66,6 @@ function jouerAnnexe({ nom, parties, page = 'tournee', taille = '960x540', doigt
     const plumeSeVoit = async () => { const v = await p.evaluate((g) => window[g].plume(), g); verif(Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95, 'Plume hors de l’image') }
     /** Le jeu est fini : l'histoire n'a pas bougé d'un pas, et Plume se voit. */
     const vueFin = async (joues) => {
-      // Un autre jeu du même lieu peut se proposer aussitôt : on dit non.
-      for (;;) {
-        await p.waitForFunction((g) => { const e = window[g].etat(); return e.pret || e.boutons.includes('annexe-non') }, g)
-        if (!(await etat()).boutons.includes('annexe-non')) break
-        await choix('annexe-non')
-        await p.waitForFunction((g) => !window[g].etat().boutons.includes('annexe-non'), g)
-      }
       const e = await pret()
       verif(e.joues.filter((j) => !aPart.includes(j)).join() === joues, 'le jeu annexe a fait avancer l’histoire')
       await p.waitForTimeout(500)

@@ -9,7 +9,7 @@
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-gazette.cjs vrai|margot|faux|album|suite [--captures dossier] [--taille 960x540 | --pixel7] [--vite 8] [--lien]
 const { jouerAnnexe } = require('./robot-annexe.cjs')
 
-jouerAnnexe({ nom: 'gazette', parties: ['vrai', 'margot', 'faux', 'album', 'suite'] }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
+jouerAnnexe({ nom: 'gazette', parties: ['vrai', 'margot', 'faux', 'album', 'suite'], siens: ['gazette', 'album-capitaine'] }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
   /** Tout ce qui se lit dans le panneau tient dans l'écran, et fait 28 points au moins. */
   const lisible = async (sel) => {
     const m = await p.$$eval(sel, (l) => l.map((x) => { const r = x.getBoundingClientRect(); return { t: x.textContent, taille: parseFloat(getComputedStyle(x).fontSize), ok: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && x.scrollHeight <= x.clientHeight + 14 } }))

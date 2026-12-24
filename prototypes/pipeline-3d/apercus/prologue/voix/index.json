@@ -18657,5 +18657,1906 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "c43df395": {
+  "qui": "mamie-berenice",
+  "texte": "Hier, j’ai crié trois phrases dans ma grotte. L’écho me les renvoie de travers !",
+  "fichier": "c43df395.mp3",
+  "sim": 0.99,
+  "entendu": "Hier, j'écris les trois phrases dans ma grotte, les comme les renvois de travers.",
+  "duree": 4.14,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "502386b9": {
+  "qui": "mamie-berenice",
+  "texte": "Il change un mot, le coquin. Retrouve mon vrai mot sur les plaques.",
+  "fichier": "502386b9.mp3",
+  "sim": 1.0,
+  "entendu": "Il change un mot, le coquin, retrouve mon vrai mot sur les plaques.",
+  "duree": 3.56,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b7dd32a8": {
+  "qui": "mamie-berenice",
+  "texte": "Il l’a dit sans se tromper ! Il est apprivoisé. Il s’en souviendra.",
+  "fichier": "b7dd32a8.mp3",
+  "sim": 1.0,
+  "entendu": "Il l'a dit sans se tromper, il est apprivoisé, il s'en souviendra.",
+  "duree": 4.17,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "d1fde520": {
+  "qui": "mamie-berenice",
+  "texte": "Hum… Mets ce mot dans la phrase. Ça ne va pas, hein ?",
+  "fichier": "d1fde520.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, mets ce mot dans la phrase, ça ne va pas, hein ?",
+  "duree": 2.97,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "12047e23": {
+  "qui": "mamie-berenice",
+  "texte": "Oui ! Voilà ma phrase.",
+  "fichier": "12047e23.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, voilà ma phrase.",
+  "duree": 1.29,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fc842ba5": {
+  "qui": "mamie-berenice",
+  "texte": "C’est bien mon mot !",
+  "fichier": "fc842ba5.mp3",
+  "sim": 1.0,
+  "entendu": "C'est bien mon mot.",
+  "duree": 0.96,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "a0c2acae": {
+  "qui": "mamie-berenice",
+  "texte": "Tu as l’oreille fine.",
+  "fichier": "a0c2acae.mp3",
+  "sim": 1.0,
+  "entendu": "Tu as l'oreille fine.",
+  "duree": 0.93,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b5d3713b": {
+  "qui": "plume",
+  "texte": "Écoute bien l’écho, puis touche le vrai mot.",
+  "fichier": "b5d3713b.mp3",
+  "sim": 0.94,
+  "entendu": "Écoute bien les cours, puis touche le vrai mot.",
+  "duree": 2.07,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b1760892": {
+  "qui": "mamie-berenice",
+  "texte": "Il ne peut plus te tromper. Crie-lui ton nom, pour voir !",
+  "fichier": "b1760892.mp3",
+  "sim": 0.99,
+  "entendu": "Il ne peut plus te tromper. Créis-lui ton nom pour voir.",
+  "duree": 3.04,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "d4fc9dd3": {
+  "qui": "mamie-berenice",
+  "texte": "L’écho change seulement le début du mot. La fin, elle est juste.",
+  "fichier": "d4fc9dd3.mp3",
+  "sim": 1.0,
+  "entendu": "L'écho change seulement le début du mot. La fin, elle est juste.",
+  "duree": 3.67,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "9803ffdf": {
+  "qui": "plume",
+  "texte": "Ohé, l’écho ! Je m’appelle Plume !",
+  "fichier": "9803ffdf.mp3",
+  "sim": 1.0,
+  "entendu": "Oh et l'écho, je m'appelle Plume.",
+  "duree": 2.01,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "f0fecfa5": {
+  "qui": "mamie-berenice",
+  "texte": "Ah, ça, c’est ce que l’écho a dit ! Moi, j’avais dit autre chose.",
+  "fichier": "f0fecfa5.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, ça, c'est ce que l'Écho a dit. Moi, j'avais dit autre chose.",
+  "duree": 3.46,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "6b70fe38": {
+  "qui": "mamie-berenice",
+  "texte": "Rosalie met du beurre sur le pain.",
+  "fichier": "6b70fe38.mp3",
+  "sim": 1.0,
+  "entendu": "Rosalie met du beurre sur le pain.",
+  "duree": 1.51,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "43772ae2": {
+  "qui": "mamie-berenice",
+  "texte": "Le chat dort sur le toit de la maison.",
+  "fichier": "43772ae2.mp3",
+  "sim": 1.0,
+  "entendu": "Le chat d'or sur le toit de la maison.",
+  "duree": 2.02,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e6b27cd0": {
+  "qui": "mamie-berenice",
+  "texte": "Le lapin mange des choux.",
+  "fichier": "e6b27cd0.mp3",
+  "sim": 1.0,
+  "entendu": "Le lapin mange des choux.",
+  "duree": 1.28,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "bff47712": {
+  "qui": "mamie-berenice",
+  "texte": "La poule a pondu un œuf.",
+  "fichier": "bff47712.mp3",
+  "sim": 1.0,
+  "entendu": "La poule a pondu un œuf.",
+  "duree": 1.21,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "6440ba64": {
+  "qui": "mamie-berenice",
+  "texte": "Je lèche une glace à la fraise.",
+  "fichier": "6440ba64.mp3",
+  "sim": 1.0,
+  "entendu": "Je lèche une glace à la fraise.",
+  "duree": 1.64,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e016c694": {
+  "qui": "mamie-berenice",
+  "texte": "Je bois un verre d’eau fraîche.",
+  "fichier": "e016c694.mp3",
+  "sim": 1.0,
+  "entendu": "Je bois un verre d'eau fraîche.",
+  "duree": 1.17,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "93be860b": {
+  "qui": "mamie-berenice",
+  "texte": "Firmin coupe du bois avec ses dents.",
+  "fichier": "93be860b.mp3",
+  "sim": 1.0,
+  "entendu": "Firmin coupe du bois avec ses dents.",
+  "duree": 1.59,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b9c683af": {
+  "qui": "mamie-berenice",
+  "texte": "Je me brosse les dents avant de dormir.",
+  "fichier": "b9c683af.mp3",
+  "sim": 1.0,
+  "entendu": "Je me brosse les dents avant de dormir.",
+  "duree": 1.97,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b84144b3": {
+  "qui": "mamie-berenice",
+  "texte": "Lucie croque une poire bien mûre.",
+  "fichier": "b84144b3.mp3",
+  "sim": 1.0,
+  "entendu": "Lucie croque une poire bien mûre.",
+  "duree": 1.54,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "4ae6a314": {
+  "qui": "mamie-berenice",
+  "texte": "Avant de partir… Tu veux entendre mon écho ? Il fait des farces.",
+  "fichier": "4ae6a314.mp3",
+  "sim": 1.0,
+  "entendu": "Avant de partir, tu veux entendre mon écho ? Il fait des farces.",
+  "duree": 3.45,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "9e5a00a7": {
+  "qui": "plume",
+  "texte": "Je demande à l’écho de répéter. Écoute !",
+  "fichier": "9e5a00a7.mp3",
+  "sim": 1.0,
+  "entendu": "Je demande à l'écho de répéter.  Écoute.",
+  "duree": 2.07,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ea3d0961": {
+  "qui": "plume",
+  "texte": "L’écho connaît mon nom, maintenant !",
+  "fichier": "ea3d0961.mp3",
+  "sim": 0.72,
+  "entendu": "L'éco-connais-mono, macho-no.",
+  "duree": 1.77,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fff259a7": {
+  "qui": "echo",
+  "texte": "Plume… Plume… Plume…",
+  "fichier": "fff259a7.mp3",
+  "sim": 1.0,
+  "entendu": "Plume, plume, plume.",
+  "duree": 1.69,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "19b487f8": {
+  "qui": "echo",
+  "texte": "Rosalie met du beurre sur le bain.",
+  "fichier": "19b487f8.mp3",
+  "sim": 1.0,
+  "entendu": "Rosalie met du beurre sur le bain.",
+  "duree": 1.4,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "76cb7081": {
+  "qui": "echo",
+  "texte": "Le chat dort sur le doigt de la maison.",
+  "fichier": "76cb7081.mp3",
+  "sim": 1.0,
+  "entendu": "Le chat dort sur le doigt de la maison.",
+  "duree": 1.76,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "8667611f": {
+  "qui": "echo",
+  "texte": "Le lapin mange des joues.",
+  "fichier": "8667611f.mp3",
+  "sim": 0.89,
+  "entendu": "Le lapin mange des jours.",
+  "duree": 1.22,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e7534bfa": {
+  "qui": "echo",
+  "texte": "La boule a pondu un œuf.",
+  "fichier": "e7534bfa.mp3",
+  "sim": 1.0,
+  "entendu": "La boule a pondu un neuf.",
+  "duree": 1.2,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fa198e7b": {
+  "qui": "echo",
+  "texte": "Je lèche une classe à la fraise.",
+  "fichier": "fa198e7b.mp3",
+  "sim": 0.94,
+  "entendu": "Je laisse une classe à la fraise.",
+  "duree": 1.52,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "5fa94ba9": {
+  "qui": "echo",
+  "texte": "Je bois un fer d’eau fraîche.",
+  "fichier": "5fa94ba9.mp3",
+  "sim": 1.0,
+  "entendu": "Je bois un fer d'eau fraîche.",
+  "duree": 1.3,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "7f77c79b": {
+  "qui": "echo",
+  "texte": "Firmin coupe du pois avec ses dents.",
+  "fichier": "7f77c79b.mp3",
+  "sim": 1.0,
+  "entendu": "Firmin coupe du poids avec ses dents.",
+  "duree": 1.7,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "ef0b9bbe": {
+  "qui": "echo",
+  "texte": "Je me brosse les temps avant de dormir.",
+  "fichier": "ef0b9bbe.mp3",
+  "sim": 1.0,
+  "entendu": "Je me brosse les temps avant de dormir.",
+  "duree": 2.03,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f444bfa7": {
+  "qui": "echo",
+  "texte": "Lucie croque une boire bien mûre.",
+  "fichier": "f444bfa7.mp3",
+  "sim": 1.0,
+  "entendu": "Lucie croque une boire bien mûre.",
+  "duree": 3.18,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "58ef020c": {
+  "qui": "pepin",
+  "texte": "beau… mouton.",
+  "fichier": "58ef020c.mp3",
+  "sim": 1.0,
+  "entendu": "beau, mouton,",
+  "duree": 1.64,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "9eb085fe": {
+  "qui": "pepin",
+  "texte": "beau… oiseau.",
+  "fichier": "9eb085fe.mp3",
+  "sim": 1.0,
+  "entendu": "beau, oiseau,",
+  "duree": 1.66,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "0dfb070a": {
+  "qui": "pepin",
+  "texte": "beau… renard.",
+  "fichier": "0dfb070a.mp3",
+  "sim": 1.0,
+  "entendu": "beau, renard,",
+  "duree": 1.7,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "5e8c5251": {
+  "qui": "pepin",
+  "texte": "beau… chapeau.",
+  "fichier": "5e8c5251.mp3",
+  "sim": 1.0,
+  "entendu": "beau, chapeau,",
+  "duree": 1.73,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "cfc3c734": {
+  "qui": "pepin",
+  "texte": "sapin… lapin.",
+  "fichier": "cfc3c734.mp3",
+  "sim": 1.0,
+  "entendu": "sapin, lapin,",
+  "duree": 1.9,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "a33f1cd2": {
+  "qui": "pepin",
+  "texte": "sapin… gâteau.",
+  "fichier": "a33f1cd2.mp3",
+  "sim": 1.0,
+  "entendu": "sapin, gâteau,",
+  "duree": 1.87,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "cc4b24c6": {
+  "qui": "pepin",
+  "texte": "sapin… pain.",
+  "fichier": "cc4b24c6.mp3",
+  "sim": 1.0,
+  "entendu": "sapin, pin,",
+  "duree": 1.58,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "7a885339": {
+  "qui": "pepin",
+  "texte": "sapin… cheval.",
+  "fichier": "7a885339.mp3",
+  "sim": 1.0,
+  "entendu": "sapin, cheval,",
+  "duree": 2.05,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "de1f3c75": {
+  "qui": "pepin",
+  "texte": "blanc… cochon.",
+  "fichier": "de1f3c75.mp3",
+  "sim": 1.0,
+  "entendu": "blanc, cochon,",
+  "duree": 1.71,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "f6aaea1e": {
+  "qui": "pepin",
+  "texte": "blanc… hibou.",
+  "fichier": "f6aaea1e.mp3",
+  "sim": 1.0,
+  "entendu": "blanc, hibou,",
+  "duree": 1.64,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "48b6df42": {
+  "qui": "pepin",
+  "texte": "blanc… éléphant.",
+  "fichier": "48b6df42.mp3",
+  "sim": 1.0,
+  "entendu": "blanc, éléphant,",
+  "duree": 1.79,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "812a3c6a": {
+  "qui": "pepin",
+  "texte": "blanc… serpent.",
+  "fichier": "812a3c6a.mp3",
+  "sim": 1.0,
+  "entendu": "blanc, serpent,",
+  "duree": 1.76,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "feb7a2f4": {
+  "qui": "pepin",
+  "texte": "chanson… poisson.",
+  "fichier": "feb7a2f4.mp3",
+  "sim": 1.0,
+  "entendu": "chansons, poissons,",
+  "duree": 1.79,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "dd3e3c0c": {
+  "qui": "pepin",
+  "texte": "chanson… cadeau.",
+  "fichier": "dd3e3c0c.mp3",
+  "sim": 1.0,
+  "entendu": "chansons, cadeaux,",
+  "duree": 1.77,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "560ddd81": {
+  "qui": "pepin",
+  "texte": "chanson… bonbon.",
+  "fichier": "560ddd81.mp3",
+  "sim": 1.0,
+  "entendu": "chansons, bonbons,",
+  "duree": 1.81,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "d3bdda9f": {
+  "qui": "pepin",
+  "texte": "chanson… gâteau.",
+  "fichier": "d3bdda9f.mp3",
+  "sim": 1.0,
+  "entendu": "chansons, gâteau,",
+  "duree": 1.78,
+  "exag": 0.5,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement, les deux mots bien séparés"
+  }
+ },
+ "26caff69": {
+  "qui": "pepin",
+  "texte": "Merci… Je la jouerai encore. Même devant du monde. Peut-être.",
+  "fichier": "26caff69.mp3",
+  "sim": 0.99,
+  "entendu": "Merci, je le jouerai encore. Même devant du monde. Peut-être.",
+  "duree": 4.18,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "timide et fier"
+  }
+ },
+ "c2ae8620": {
+  "qui": "pepin",
+  "texte": "Je la joue en entier. Ne me regarde pas trop, d’accord ?",
+  "fichier": "c2ae8620.mp3",
+  "sim": 0.98,
+  "entendu": "Je l'ajoute en entier, ne me regarde pas trop d'accord ?",
+  "duree": 3.52,
+  "exag": 0.48,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "timide et content"
+  }
+ },
+ "cc6899df": {
+  "qui": "pepin",
+  "texte": "Ma flûte grince. Ça ne finit pas pareil.",
+  "fichier": "cc6899df.mp3",
+  "sim": 1.0,
+  "entendu": "Ma flûte grince. Ça ne finit pas pareil.",
+  "duree": 2.87,
+  "exag": 0.45,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "f9d4ab39": {
+  "qui": "pepin",
+  "texte": "Touche le haut-parleur. On écoute les deux mots.",
+  "fichier": "f9d4ab39.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le haut par l'heure, on écoute les deux mots.",
+  "duree": 3.77,
+  "exag": 0.45,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "bfa1ff62": {
+  "qui": "pepin",
+  "texte": "J’enlève un mot qui ne rime pas. Relis les autres !",
+  "fichier": "bfa1ff62.mp3",
+  "sim": 0.96,
+  "entendu": "J'enlève un mot qui ne rigne pas. Relis les autres.",
+  "duree": 3.0,
+  "exag": 0.45,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "e665af68": {
+  "qui": "pepin",
+  "texte": "D’accord. Je vais jouer tout doucement en t’attendant.",
+  "fichier": "e665af68.mp3",
+  "sim": 1.0,
+  "entendu": "D'accord. Je vais jouer tout doucement en t'attendant.",
+  "duree": 3.26,
+  "exag": 0.45,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "timide"
+  }
+ },
+ "5d897e9a": {
+  "qui": "pepin",
+  "texte": "Dans la forêt, il fait très beau.",
+  "fichier": "5d897e9a.mp3",
+  "sim": 1.0,
+  "entendu": "Dans la forêt il fait très beau.",
+  "duree": 2.0,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chantonne"
+  }
+ },
+ "f3b8f329": {
+  "qui": "pepin",
+  "texte": "Le vent s’endort dans le sapin.",
+  "fichier": "f3b8f329.mp3",
+  "sim": 1.0,
+  "entendu": "Le vent s'endort dans le sapin.",
+  "duree": 1.85,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chantonne"
+  }
+ },
+ "61af2d99": {
+  "qui": "pepin",
+  "texte": "La lune a mis son manteau blanc.",
+  "fichier": "61af2d99.mp3",
+  "sim": 1.0,
+  "entendu": "La lune a mis son manteau blanc.",
+  "duree": 1.58,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chantonne"
+  }
+ },
+ "48b9a645": {
+  "qui": "pepin",
+  "texte": "Viens à la fête, ma chanson !",
+  "fichier": "48b9a645.mp3",
+  "sim": 1.0,
+  "entendu": "Viens à la fête ma chanson",
+  "duree": 1.73,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chantonne"
+  }
+ },
+ "3213a2dc": {
+  "qui": "pepin",
+  "texte": "Oh… C’est toi, Plume ? Tu peux rester. Je me cache moins, maintenant.",
+  "fichier": "3213a2dc.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, c'est toi, Plume. Tu peux rester. Je me cache moins maintenant.",
+  "duree": 4.19,
+  "exag": 0.48,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "timide, tout bas"
+  }
+ },
+ "359c514e": {
+  "qui": "pepin",
+  "texte": "Oh… C’est toi, Pistache ? Tu peux rester. Je me cache moins, maintenant.",
+  "fichier": "359c514e.mp3",
+  "sim": 1.0,
+  "entendu": "Oh c'est toi Pistache ? Tu peux rester, je me cache moins maintenant.",
+  "duree": 4.78,
+  "exag": 0.48,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "timide, tout bas"
+  }
+ },
+ "5907878e": {
+  "qui": "pepin",
+  "texte": "Oh… C’est toi, Boulon ? Tu peux rester. Je me cache moins, maintenant.",
+  "fichier": "5907878e.mp3",
+  "sim": 0.99,
+  "entendu": "Oh, c'est toi Boulot. Tu peux rester. Je me cache moins maintenant.",
+  "duree": 4.43,
+  "exag": 0.48,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "timide, tout bas"
+  }
+ },
+ "1e98e57b": {
+  "qui": "pepin",
+  "texte": "Oh… C’est toi, Gribouille ? Tu peux rester. Je me cache moins, maintenant.",
+  "fichier": "1e98e57b.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, c'est toi Gribouille ? Tu peux rester. Je me cache moins maintenant.",
+  "duree": 4.75,
+  "exag": 0.48,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "timide, tout bas"
+  }
+ },
+ "b080905d": {
+  "qui": "pepin",
+  "texte": "Oh… C’est toi, Roussette ? Tu peux rester. Je me cache moins, maintenant.",
+  "fichier": "b080905d.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, c'est toi, Roussette. Tu peux rester. Je me cache moins, maintenant.",
+  "duree": 4.84,
+  "exag": 0.48,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "timide, tout bas"
+  }
+ },
+ "0e89817c": {
+  "qui": "pepin",
+  "texte": "Oh… C’est toi, Rubis ? Tu peux rester. Je me cache moins, maintenant.",
+  "fichier": "0e89817c.mp3",
+  "sim": 0.97,
+  "entendu": "Oh c'est toi Rumi, tu peux rester, je me cache moins maintenant.",
+  "duree": 3.72,
+  "exag": 0.48,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "timide, tout bas"
+  }
+ },
+ "8ed1ed38": {
+  "qui": "pepin",
+  "texte": "Oh… C’est toi, Caramel ? Tu peux rester. Je me cache moins, maintenant.",
+  "fichier": "8ed1ed38.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, c'est toi, Caramel. Tu peux rester. Je me cache moins maintenant.",
+  "duree": 4.72,
+  "exag": 0.48,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "timide, tout bas"
+  }
+ },
+ "d62c9713": {
+  "qui": "pepin",
+  "texte": "Oh… C’est toi, Paillette ? Tu peux rester. Je me cache moins, maintenant.",
+  "fichier": "d62c9713.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, c'est toi Paillette. Tu peux rester. Je me cache moins maintenant.",
+  "duree": 5.32,
+  "exag": 0.48,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "timide, tout bas"
+  }
+ },
+ "39e3de33": {
+  "qui": "pepin",
+  "texte": "J’ai un air de flûte, mais il me manque des mots. Tu m’aides à finir ma chanson ?",
+  "fichier": "39e3de33.mp3",
+  "sim": 0.98,
+  "entendu": "J'ai un air de fuite mais il me manque des mots. Tu m'aides à finir ma chanson ?",
+  "duree": 4.38,
+  "exag": 0.48,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "timide"
+  }
+ },
+ "823ab5cd": {
+  "qui": "pepin",
+  "texte": "Choisis un mot qui finit par le même son. Alors, ma chanson rime !",
+  "fichier": "823ab5cd.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis un mot qui finit par le même son.  Alors, ma chanson rime.",
+  "duree": 4.62,
+  "exag": 0.48,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b462de3f": {
+  "qui": "pepin",
+  "texte": "Tu reviens pour ma chanson ? On peut changer des mots.",
+  "fichier": "b462de3f.mp3",
+  "sim": 1.0,
+  "entendu": "Tu reviens pour ma chanson ? On peut changer des mots ?",
+  "duree": 3.41,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "timide"
+  }
+ },
+ "7d669714": {
+  "qui": "pepin",
+  "texte": "Oh oui ! Ça rime !",
+  "fichier": "7d669714.mp3",
+  "sim": 1.0,
+  "entendu": "Oh oui, ça rime.",
+  "duree": 2.46,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "d2fcad18": {
+  "qui": "pepin",
+  "texte": "C’est joli, dans ma flûte !",
+  "fichier": "d2fcad18.mp3",
+  "sim": 1.0,
+  "entendu": "C'est joli dans ma flûte !",
+  "duree": 2.0,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "df2c47df": {
+  "qui": "pepin",
+  "texte": "Je n’y aurais jamais pensé.",
+  "fichier": "df2c47df.mp3",
+  "sim": 1.0,
+  "entendu": "Je n'y aurais jamais pensé.",
+  "duree": 1.48,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "4b4d24e7": {
+  "qui": "pepin",
+  "texte": "Et voilà la fin. Elle est toute à nous !",
+  "fichier": "4b4d24e7.mp3",
+  "sim": 1.0,
+  "entendu": "Et voilà la fin. Elle est toute à nous.",
+  "duree": 2.22,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "f5038053": {
+  "qui": "pepin",
+  "texte": "Je joue un air pour un oiseau.",
+  "fichier": "f5038053.mp3",
+  "sim": 0.94,
+  "entendu": "Je joue en air pour un oiseau.",
+  "duree": 1.76,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chantonne"
+  }
+ },
+ "32a23cde": {
+  "qui": "pepin",
+  "texte": "Je joue un air pour un chapeau.",
+  "fichier": "32a23cde.mp3",
+  "sim": 1.0,
+  "entendu": "Je joue un air pour un chapeau.",
+  "duree": 1.56,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chantonne"
+  }
+ },
+ "1509d38f": {
+  "qui": "pepin",
+  "texte": "Il rêve d’un petit lapin.",
+  "fichier": "1509d38f.mp3",
+  "sim": 1.0,
+  "entendu": "Il rêve d'un petit lapin.",
+  "duree": 1.67,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chantonne"
+  }
+ },
+ "19ae3693": {
+  "qui": "pepin",
+  "texte": "Il rêve d’un petit pain.",
+  "fichier": "19ae3693.mp3",
+  "sim": 1.0,
+  "entendu": "Il rêve d'un petit pain.",
+  "duree": 1.51,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chantonne"
+  }
+ },
+ "50476c19": {
+  "qui": "pepin",
+  "texte": "Elle danse avec un éléphant.",
+  "fichier": "50476c19.mp3",
+  "sim": 1.0,
+  "entendu": "Elle danse avec un éléphant.",
+  "duree": 1.99,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chantonne"
+  }
+ },
+ "cffb18b7": {
+  "qui": "pepin",
+  "texte": "Elle danse avec un serpent.",
+  "fichier": "cffb18b7.mp3",
+  "sim": 1.0,
+  "entendu": "Elle danse avec un serpent.",
+  "duree": 1.45,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chantonne"
+  }
+ },
+ "28a360f8": {
+  "qui": "pepin",
+  "texte": "Je t’ai gardé un gros bonbon.",
+  "fichier": "28a360f8.mp3",
+  "sim": 1.0,
+  "entendu": "Je t'ai gardé un gros bonbon.",
+  "duree": 1.64,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chantonne"
+  }
+ },
+ "4e62e12b": {
+  "qui": "pepin",
+  "texte": "Je t’ai gardé un gros poisson.",
+  "fichier": "4e62e12b.mp3",
+  "sim": 1.0,
+  "entendu": "je t'ai gardé un gros poisson",
+  "duree": 1.79,
+  "exag": 0.55,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chantonne"
+  }
+ },
+ "c18e886f": {
+  "qui": "moka",
+  "texte": "Reviens vite ! La machine a encore plein d’idées !",
+  "fichier": "c18e886f.mp3",
+  "sim": 1.0,
+  "entendu": "Reviens vite, la machine a encore plein d'idées.",
+  "duree": 3.2,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "4b7b82ad": {
+  "qui": "moka",
+  "texte": "Elle est vivante ! Elle est vivante !",
+  "fichier": "4b7b82ad.mp3",
+  "sim": 1.0,
+  "entendu": "Elle est vivante, elle est vivante.",
+  "duree": 2.65,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "b1f5222f": {
+  "qui": "noisette",
+  "texte": "Je le note dans mon carnet : ça marche.",
+  "fichier": "b1f5222f.mp3",
+  "sim": 1.0,
+  "entendu": "Je le note dans mon carnet, ça marche.",
+  "duree": 2.32,
+  "exag": 0.56,
+  "cfg": 0.6,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "8b223a1f": {
+  "qui": "moka",
+  "texte": "On la porte au village ! Tu la verras sur la place.",
+  "fichier": "8b223a1f.mp3",
+  "sim": 1.0,
+  "entendu": "On la porte au village. Tu la verras sur la place.",
+  "duree": 3.42,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b9b4593e": {
+  "qui": "noisette",
+  "texte": "C’est tout à fait la commande ! Elle part ce soir.",
+  "fichier": "b9b4593e.mp3",
+  "sim": 1.0,
+  "entendu": "C'est tout à fait la commande. Elle part ce soir.",
+  "duree": 2.77,
+  "exag": 0.61,
+  "cfg": 0.6,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "5a030875": {
+  "qui": "moka",
+  "texte": "Bravo ! Je l’emballe ! Enfin, si elle veut bien.",
+  "fichier": "5a030875.mp3",
+  "sim": 1.0,
+  "entendu": "bravo, je l'emballe, enfin si elle veut bien.",
+  "duree": 3.85,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "85463121": {
+  "qui": "moka",
+  "texte": "Choisis les mots que tu veux !",
+  "fichier": "85463121.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis les mots que tu veux.",
+  "duree": 1.71,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0eb7ea9c": {
+  "qui": "noisette",
+  "texte": "Lis la commande, et devine ce qu’il faut fabriquer.",
+  "fichier": "0eb7ea9c.mp3",
+  "sim": 1.0,
+  "entendu": "lis, la commande et devine ce qu'il faut fabriquer.",
+  "duree": 3.34,
+  "exag": 0.56,
+  "cfg": 0.6,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d8c6c9f5": {
+  "qui": "noisette",
+  "texte": "Un bateau…",
+  "fichier": "d8c6c9f5.mp3",
+  "sim": 1.0,
+  "entendu": "Un bateau ?",
+  "duree": 0.61,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "aa7afc0c": {
+  "qui": "noisette",
+  "texte": "Un lit…",
+  "fichier": "aa7afc0c.mp3",
+  "sim": 1.0,
+  "entendu": "Un lit,",
+  "duree": 0.56,
+  "exag": 0.65,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "be62ede7": {
+  "qui": "noisette",
+  "texte": "Un téléphone…",
+  "fichier": "be62ede7.mp3",
+  "sim": 1.0,
+  "entendu": "Un téléphone ?",
+  "duree": 0.88,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "56213b2d": {
+  "qui": "noisette",
+  "texte": "Une auto…",
+  "fichier": "56213b2d.mp3",
+  "sim": 1.0,
+  "entendu": "une auto,",
+  "duree": 0.64,
+  "exag": 0.65,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "029e07b5": {
+  "qui": "noisette",
+  "texte": "Un ballon…",
+  "fichier": "029e07b5.mp3",
+  "sim": 1.0,
+  "entendu": "Un ballon.",
+  "duree": 0.62,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "330a3ade": {
+  "qui": "noisette",
+  "texte": "Un cadeau…",
+  "fichier": "330a3ade.mp3",
+  "sim": 1.0,
+  "entendu": "Un cadeau ?",
+  "duree": 0.65,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "620f8c73": {
+  "qui": "moka",
+  "texte": "qui chante…",
+  "fichier": "620f8c73.mp3",
+  "sim": 1.0,
+  "entendu": "qui chante,",
+  "duree": 0.76,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "c09f562a": {
+  "qui": "moka",
+  "texte": "qui vole…",
+  "fichier": "c09f562a.mp3",
+  "sim": 1.0,
+  "entendu": "qui vole,",
+  "duree": 0.88,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "a0aa153c": {
+  "qui": "moka",
+  "texte": "qui brille…",
+  "fichier": "a0aa153c.mp3",
+  "sim": 1.0,
+  "entendu": "qui brille",
+  "duree": 0.82,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "86c802af": {
+  "qui": "moka",
+  "texte": "qui danse…",
+  "fichier": "86c802af.mp3",
+  "sim": 1.0,
+  "entendu": "qui danse,",
+  "duree": 1.0,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "d377ad12": {
+  "qui": "moka",
+  "texte": "qui saute…",
+  "fichier": "d377ad12.mp3",
+  "sim": 1.0,
+  "entendu": "qui saute,",
+  "duree": 0.75,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "77394be6": {
+  "qui": "moka",
+  "texte": "qui ronfle…",
+  "fichier": "77394be6.mp3",
+  "sim": 1.0,
+  "entendu": "qui ronfle,",
+  "duree": 0.75,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "2ea5f63c": {
+  "qui": "noisette",
+  "texte": "avec des lunettes !",
+  "fichier": "2ea5f63c.mp3",
+  "sim": 1.0,
+  "entendu": "avec des lunettes",
+  "duree": 1.0,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "00276bc6": {
+  "qui": "noisette",
+  "texte": "avec un chapeau !",
+  "fichier": "00276bc6.mp3",
+  "sim": 1.0,
+  "entendu": "Avec un chapeau.",
+  "duree": 0.81,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "2da415d1": {
+  "qui": "noisette",
+  "texte": "avec une moustache !",
+  "fichier": "2da415d1.mp3",
+  "sim": 1.0,
+  "entendu": "Avec une moustache.",
+  "duree": 1.07,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "81fcdd25": {
+  "qui": "noisette",
+  "texte": "avec des roulettes !",
+  "fichier": "81fcdd25.mp3",
+  "sim": 1.0,
+  "entendu": "Avec des roulettes.",
+  "duree": 0.98,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "6e92de9e": {
+  "qui": "noisette",
+  "texte": "avec un parapluie !",
+  "fichier": "6e92de9e.mp3",
+  "sim": 1.0,
+  "entendu": "avec un parapluie.",
+  "duree": 0.98,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "14dd41e2": {
+  "qui": "noisette",
+  "texte": "avec une écharpe !",
+  "fichier": "14dd41e2.mp3",
+  "sim": 1.0,
+  "entendu": "Avec une écharpe.",
+  "duree": 0.99,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "7f17e93e": {
+  "qui": "noisette",
+  "texte": "Toutes les commandes sont prêtes ! Maintenant, on invente !",
+  "fichier": "7f17e93e.mp3",
+  "sim": 1.0,
+  "entendu": "Toutes les commandes sont prêtes. Maintenant, on invente.",
+  "duree": 2.57,
+  "exag": 0.61,
+  "cfg": 0.6,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "a25c62ee": {
+  "qui": "noisette",
+  "texte": "D’accord ! La machine ne s’envolera pas. Enfin, je crois.",
+  "fichier": "a25c62ee.mp3",
+  "sim": 1.0,
+  "entendu": "D'accord. La machine ne s'envolera pas. Enfin, je crois.",
+  "duree": 2.98,
+  "exag": 0.63,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b02507b0": {
+  "qui": "noisette",
+  "texte": "Ohé, Plume ! Notre machine marche ! Elle fabrique ce qu’on lui écrit.",
+  "fichier": "b02507b0.mp3",
+  "sim": 0.99,
+  "entendu": "Oh, et plus notre machine marche, elle fabrique ce qu'on lui écrit.",
+  "duree": 4.32,
+  "exag": 0.75,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "694f59be": {
+  "qui": "noisette",
+  "texte": "Ohé, Pistache ! Notre machine marche ! Elle fabrique ce qu’on lui écrit.",
+  "fichier": "694f59be.mp3",
+  "sim": 1.0,
+  "entendu": "Oh ! Hé ! Pistache ! Notre machine marche, elle fabrique ce qu'on lui écrit.",
+  "duree": 5.24,
+  "exag": 0.75,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "262c64be": {
+  "qui": "noisette",
+  "texte": "Ohé, Boulon ! Notre machine marche ! Elle fabrique ce qu’on lui écrit.",
+  "fichier": "262c64be.mp3",
+  "sim": 0.99,
+  "entendu": "Oh ouais ! Boulon, notre machine marche ! Elle fabrique ce qu'on lui écrit !",
+  "duree": 5.67,
+  "exag": 0.75,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "46c4c183": {
+  "qui": "noisette",
+  "texte": "Ohé, Gribouille ! Notre machine marche ! Elle fabrique ce qu’on lui écrit.",
+  "fichier": "46c4c183.mp3",
+  "sim": 0.99,
+  "entendu": "Oh, Gris Bouille, notre machine marche, elle fabrique ce qu'on lui écrit.",
+  "duree": 5.0,
+  "exag": 0.75,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "eafc21d9": {
+  "qui": "noisette",
+  "texte": "Ohé, Roussette ! Notre machine marche ! Elle fabrique ce qu’on lui écrit.",
+  "fichier": "eafc21d9.mp3",
+  "sim": 0.99,
+  "entendu": "Oh et Rousset, notre machine marche, elle fabrique ce qu'on lui écrit.",
+  "duree": 4.65,
+  "exag": 0.75,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "80978470": {
+  "qui": "noisette",
+  "texte": "Ohé, Rubis ! Notre machine marche ! Elle fabrique ce qu’on lui écrit.",
+  "fichier": "80978470.mp3",
+  "sim": 0.86,
+  "entendu": "Oui Ruby, notre machine marche, elle favorit que ce qu'on lui écrit.",
+  "duree": 4.42,
+  "exag": 0.75,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "e7fdc3f4": {
+  "qui": "noisette",
+  "texte": "Ohé, Caramel ! Notre machine marche ! Elle fabrique ce qu’on lui écrit.",
+  "fichier": "e7fdc3f4.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, et Caramel, notre machine marche, elle fabrique ce qu'on lui écrit.",
+  "duree": 5.05,
+  "exag": 0.75,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "9645a15b": {
+  "qui": "noisette",
+  "texte": "Ohé, Paillette ! Notre machine marche ! Elle fabrique ce qu’on lui écrit.",
+  "fichier": "9645a15b.mp3",
+  "sim": 1.0,
+  "entendu": "Ohé, paillettes, notre machine marche, elle fabrique ce qu'on lui écrit.",
+  "duree": 4.68,
+  "exag": 0.75,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "ceb20532": {
+  "qui": "noisette",
+  "texte": "Tu viens l’essayer avec nous ?",
+  "fichier": "ceb20532.mp3",
+  "sim": 1.0,
+  "entendu": "Tu viens l'essayer avec nous ?",
+  "duree": 2.12,
+  "exag": 0.56,
+  "cfg": 0.6,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cd5ba100": {
+  "qui": "noisette",
+  "texte": "On a des commandes du village ! Que veux-tu faire ?",
+  "fichier": "cd5ba100.mp3",
+  "sim": 1.0,
+  "entendu": "On a des commandes du village. Que veux-tu faire ?",
+  "duree": 2.6,
+  "exag": 0.56,
+  "cfg": 0.6,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a5514c9c": {
+  "qui": "noisette",
+  "texte": "Tourne les trois rouleaux pour écrire une phrase. Puis tire le levier !",
+  "fichier": "a5514c9c.mp3",
+  "sim": 1.0,
+  "entendu": "Tourne les trois rouleaux pour écrire une phrase, puis tire le levier.",
+  "duree": 3.57,
+  "exag": 0.63,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "ce9833e5": {
+  "qui": "noisette",
+  "texte": "La machine est encore chaude ! Tu viens inventer ?",
+  "fichier": "ce9833e5.mp3",
+  "sim": 1.0,
+  "entendu": "La machine est encore chaude. Tu viens inventer ?",
+  "duree": 2.77,
+  "exag": 0.63,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "3e8be83a": {
+  "qui": "moka",
+  "texte": "Ha ha ! Encore ! Encore !",
+  "fichier": "3e8be83a.mp3",
+  "sim": 1.0,
+  "entendu": "Ha, ha, encore, encore !",
+  "duree": 2.86,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "fcf295de": {
+  "qui": "noisette",
+  "texte": "Exactement comme sur mon dessin !",
+  "fichier": "fcf295de.mp3",
+  "sim": 1.0,
+  "entendu": "Exactement comme sur mon dessin.",
+  "duree": 1.52,
+  "exag": 0.56,
+  "cfg": 0.6,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "c8ca0cb1": {
+  "qui": "moka",
+  "texte": "Celle-là, je veux dormir avec !",
+  "fichier": "c8ca0cb1.mp3",
+  "sim": 0.97,
+  "entendu": "C'est là que je veux dormir avec.",
+  "duree": 2.43,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2a3f6af0": {
+  "qui": "noisette",
+  "texte": "Il ne manque pas un boulon. Bravo, la machine !",
+  "fichier": "2a3f6af0.mp3",
+  "sim": 0.89,
+  "entendu": "et ne m'ont pas un boulon. Bravo, la machine !",
+  "duree": 2.48,
+  "exag": 0.56,
+  "cfg": 0.6,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "d91e8444": {
+  "qui": "plume",
+  "texte": "C’est drôle ! Mais ce n’est pas la commande. Relis-la !",
+  "fichier": "d91e8444.mp3",
+  "sim": 0.98,
+  "entendu": "C'est drôle, mais ce n'est pas la commande, Rolila.",
+  "duree": 2.48,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "ef58f84b": {
+  "qui": "plume",
+  "texte": "Ce qui va bien ne bouge plus.",
+  "fichier": "ef58f84b.mp3",
+  "sim": 1.0,
+  "entendu": "Ce qui va bien ne bouge plus.",
+  "duree": 1.47,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "42e5bcae": {
+  "qui": "plume",
+  "texte": "Relis la première ligne. Que faut-il fabriquer ?",
+  "fichier": "42e5bcae.mp3",
+  "sim": 1.0,
+  "entendu": "Relis la première ligne, que faut-il fabriquer ?",
+  "duree": 2.87,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "5b354ba5": {
+  "qui": "plume",
+  "texte": "Relis la deuxième ligne. Que doit-il faire ?",
+  "fichier": "5b354ba5.mp3",
+  "sim": 0.98,
+  "entendu": "Roli, la deuxième ligne. Que doit-il faire ?",
+  "duree": 2.42,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "078cf74b": {
+  "qui": "plume",
+  "texte": "Relis la troisième ligne. Qu’est-ce qu’il lui faut en plus ?",
+  "fichier": "078cf74b.mp3",
+  "sim": 1.0,
+  "entendu": "Relis la troisième ligne. Qu'est-ce qu'il lui faut en plus ?",
+  "duree": 3.16,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "1ddb3b78": {
+  "qui": "plume",
+  "texte": "Je tourne un rouleau pour t’aider. À toi de finir !",
+  "fichier": "1ddb3b78.mp3",
+  "sim": 0.95,
+  "entendu": "Je tourne à rouleau pour t'aider. A toi de finir.",
+  "duree": 2.21,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "373f7337": {
+  "qui": "plume",
+  "texte": "J’enlève des mots qui ne vont pas. Relis bien !",
+  "fichier": "373f7337.mp3",
+  "sim": 0.98,
+  "entendu": "J'enlève des mots qui ne vont pas. Rolie bien !",
+  "duree": 2.44,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "a867f546": {
+  "qui": "plume",
+  "texte": "Bravo, Pépin ! C’est la plus belle chanson de la forêt !",
+  "fichier": "a867f546.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo au Pépin, c'est la plus belle chanson de la forêt.",
+  "duree": 2.77,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }

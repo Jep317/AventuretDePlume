@@ -12,7 +12,7 @@
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-couleurs.cjs facades|enseigne|rosalie|souhaits|kiosque|table [--captures dossier] [--taille 960x540 | --pixel7] [--vite 8] [--lien]
 const { jouerAnnexe } = require('./robot-annexe.cjs')
 
-jouerAnnexe({ nom: 'couleurs', parties: ['facades', 'enseigne', 'rosalie', 'souhaits', 'kiosque', 'table'] }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
+jouerAnnexe({ nom: 'couleurs', parties: ['facades', 'enseigne', 'rosalie', 'souhaits', 'kiosque', 'table'], siens: ['facades', 'souhaits'] }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
   const carte = async (id, verbe) => { await p.click(`.annexe [data-mot="${id}"]`); if (verbe) await capture(verbe); await p.click('.annexe .vert') }
   /** Peint les trois rôles, avec les boutons du panneau ; vérifie que tout tient dans l'écran et que rien ne se touche en petit. */
   const peindre = async (pots, nom) => {

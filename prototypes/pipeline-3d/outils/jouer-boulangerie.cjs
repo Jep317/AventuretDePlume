@@ -19,7 +19,7 @@ async function longerLaRue(p, k) {
   return true
 }
 
-jouerAnnexe({ nom: 'boulangerie', parties: ['gouter', 'offrir', 'acheter', 'ardoise'], patience: 60000, degage: true, approcher: longerLaRue }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
+jouerAnnexe({ nom: 'boulangerie', parties: ['gouter', 'offrir', 'acheter', 'ardoise'], siens: ['boulangerie', 'ardoise'], patience: 60000, degage: true, approcher: longerLaRue }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
   const zone = async (z) => { await toucher('dedans#' + z); await p.waitForTimeout(150) }
   const note = (x) => p.waitForFunction((x) => document.querySelector('.billet-note')?.textContent.includes(x), x)
   const payer = async (sacs, nom) => { await p.waitForSelector('.annexe.payer'); for (const s of sacs) await p.click(`.reserve [data-sac="${s}"]`); if (nom) await capture(nom); await p.click('.annexe .vert'); await p.waitForSelector('.comptoir.juste'); await p.click('.annexe .vert') }

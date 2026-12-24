@@ -6869,5 +6869,166 @@
    "nom": "curiosite",
    "force": 2
   }
+ },
+ "a25a7c17": {
+  "qui": "caramel",
+  "texte": "Écoute bien l’écho, puis touche le vrai mot.",
+  "fichier": "a25a7c17.mp3",
+  "sim": 1.0,
+  "entendu": "Écoute bien l'écho, puis touche le vrai mot.",
+  "duree": 2.72,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fe6dd677": {
+  "qui": "caramel",
+  "texte": "Ohé, l’écho ! Je m’appelle Caramel !",
+  "fichier": "fe6dd677.mp3",
+  "sim": 1.0,
+  "entendu": "Oh ! Hé ! Les cours ! Je m'appelle Caramelle !",
+  "duree": 4.37,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "90cbcb8b": {
+  "qui": "caramel",
+  "texte": "Je demande à l’écho de répéter. Écoute !",
+  "fichier": "90cbcb8b.mp3",
+  "sim": 1.0,
+  "entendu": "Je demande à l'écoute de répéter. Écoute!",
+  "duree": 3.03,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "138de64d": {
+  "qui": "caramel",
+  "texte": "L’écho connaît mon nom, maintenant !",
+  "fichier": "138de64d.mp3",
+  "sim": 1.0,
+  "entendu": "L'écho connaît mon nom maintenant.",
+  "duree": 1.77,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "ad48b4ab": {
+  "qui": "echo",
+  "texte": "Caramel… Caramel… Caramel…",
+  "fichier": "ad48b4ab.mp3",
+  "sim": 1.0,
+  "entendu": "Caramel ! Caramel ! Caramel !",
+  "duree": 2.71,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f4503ed8": {
+  "qui": "caramel",
+  "texte": "C’est drôle ! Mais ce n’est pas la commande. Relis-la !",
+  "fichier": "f4503ed8.mp3",
+  "sim": 1.0,
+  "entendu": "C'est drôle, mais ce n'est pas la commande, relis-là !",
+  "duree": 3.82,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "083b5007": {
+  "qui": "caramel",
+  "texte": "Ce qui va bien ne bouge plus.",
+  "fichier": "083b5007.mp3",
+  "sim": 0.88,
+  "entendu": "Ah, ce qu'il y a bien, ne bouge plus !",
+  "duree": 3.21,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d0ffa022": {
+  "qui": "caramel",
+  "texte": "Relis la première ligne. Que faut-il fabriquer ?",
+  "fichier": "d0ffa022.mp3",
+  "sim": 1.0,
+  "entendu": "Relis la première ligne, que faut-il fabriquer ?",
+  "duree": 3.02,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "eb44c991": {
+  "qui": "caramel",
+  "texte": "Relis la deuxième ligne. Que doit-il faire ?",
+  "fichier": "eb44c991.mp3",
+  "sim": 0.96,
+  "entendu": "Revis la deuxième ligne, que doit-il faire ?",
+  "duree": 2.92,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "af384337": {
+  "qui": "caramel",
+  "texte": "Relis la troisième ligne. Qu’est-ce qu’il lui faut en plus ?",
+  "fichier": "af384337.mp3",
+  "sim": 0.97,
+  "entendu": "Relis de la troisième ligne, qu'est-ce que lui faut en plus?",
+  "duree": 2.71,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "5ea3ab5c": {
+  "qui": "caramel",
+  "texte": "Je tourne un rouleau pour t’aider. À toi de finir !",
+  "fichier": "5ea3ab5c.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne un rouleau pour t'aider, à toi de finir.",
+  "duree": 2.91,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "ce6b52f3": {
+  "qui": "caramel",
+  "texte": "J’enlève des mots qui ne vont pas. Relis bien !",
+  "fichier": "ce6b52f3.mp3",
+  "sim": 1.0,
+  "entendu": "J'enlève des mots qui ne vont pas.  Relis bien.",
+  "duree": 2.93,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "05e5824a": {
+  "qui": "caramel",
+  "texte": "Bravo, Pépin ! C’est la plus belle chanson de la forêt !",
+  "fichier": "05e5824a.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo au Pépin, c'est la plus belle chanson de la forêt.",
+  "duree": 2.97,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }
