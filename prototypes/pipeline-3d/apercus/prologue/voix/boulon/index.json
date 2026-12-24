@@ -6349,5 +6349,34 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "277d3654": {
+  "qui": "boulon",
+  "texte": "Un volet claque ! Touche-le, je vais essayer de l’attraper.",
+  "fichier": "277d3654.mp3",
+  "sim": 1.0,
+  "entendu": "Un volet claque, touche-le, je vais essayer de l'attraper.",
+  "duree": 2.95,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "bcea14ab": {
+  "qui": "boulon",
+  "texte": "C’est trop haut pour moi ! Il faut quelqu’un qui attrape tout, même en haut.",
+  "fichier": "bcea14ab.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop haut pour moi. Il faut quelqu'un qui attrape tout, même en haut.",
+  "duree": 4.02,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, cherche une idée"
+  }
  }
 }

@@ -16906,5 +16906,79 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "38634f8d": {
+  "qui": "hector",
+  "texte": "Moi, j’attrape tout ! Touche le volet qui claque.",
+  "fichier": "38634f8d.mp3",
+  "sim": 1.0,
+  "entendu": "Moi, j'attrape tout, touche le volet qui claque.",
+  "duree": 2.52,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "digne, trempé"
+  }
+ },
+ "746777bc": {
+  "qui": "plume",
+  "texte": "Un volet claque ! Touche-le, je vais essayer de l’attraper.",
+  "fichier": "746777bc.mp3",
+  "sim": 1.0,
+  "entendu": "Un volet claque, touche-le, je vais essayer de l'attraper.",
+  "duree": 2.95,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "67ce0db7": {
+  "qui": "mamie-berenice",
+  "texte": "Écoute… Ça grince, là-haut !",
+  "fichier": "67ce0db7.mp3",
+  "sim": 0.8,
+  "entendu": "Écoute sa grince là-haut.",
+  "duree": 1.83,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "écoute, la main en cornet"
+  }
+ },
+ "96a133e3": {
+  "qui": "plume",
+  "texte": "C’est trop haut pour moi ! Il faut quelqu’un qui attrape tout, même en haut.",
+  "fichier": "96a133e3.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop haut pour moi. Il faut quelqu'un qui attrape tout, même en haut.",
+  "duree": 3.42,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, cherche une idée"
+  }
+ },
+ "d46b5e39": {
+  "qui": "hector",
+  "texte": "Mais si je le lâche, il repart ! Touche le crochet pour attacher la corde.",
+  "fichier": "d46b5e39.mp3",
+  "sim": 1.0,
+  "entendu": "Mais si je le lâche, il repart.  Touche le crochet pour attacher la corde.",
+  "duree": 3.77,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "il tient bon, pressé"
+  }
  }
 }

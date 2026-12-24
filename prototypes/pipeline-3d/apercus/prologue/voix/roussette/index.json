@@ -6332,5 +6332,34 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "135fa5bf": {
+  "qui": "roussette",
+  "texte": "Un volet claque ! Touche-le, je vais essayer de l’attraper.",
+  "fichier": "135fa5bf.mp3",
+  "sim": 1.0,
+  "entendu": "Un volet claque, touche-le, je vais essayer de l'attraper.",
+  "duree": 4.59,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "a146fae2": {
+  "qui": "roussette",
+  "texte": "C’est trop haut pour moi ! Il faut quelqu’un qui attrape tout, même en haut.",
+  "fichier": "a146fae2.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop haut pour moi, il faut quelqu'un qui attrape tout, même en haut.",
+  "duree": 3.94,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, cherche une idée"
+  }
  }
 }
