@@ -5094,6 +5094,15 @@ Fiches : `src/adventure/histoire/mystere.ts` (rien n'est à récrire dans une pa
 - **Leçons.** Un moment sans effet avant son dernier geste se découpe : le guet en fait cinq, et fermer la page au milieu ne perd rien. Un chapitre qui s'ajoute commence par ENREGISTRER des parties avec les fiches d'avant (`parties-types/mystere/avant-…`) : elles servent aussi de départ aux tests, bien plus vite qu'une partie rejouée. Un état d'élément dans un lieu du prologue ne cite que des faits et des savoirs, jamais un moment.
 - **À faire** : ouvrir `poste` vers le tunnel et `galerie` vers le terrier dans leurs fichiers de lieu (JE4). L'écriture de Bérénice (trois lettres violettes, brouillon) est en grosse imprimerie, choix de Jérémie : `ECRITURE_DE_BERENICE` et `ENCRE_DE_BERENICE` (`gardiens.ts`).
 
+## La poste de l'enquête, jouable (24/12, lot JE1)
+`PAGE=poste-mystere npx vite build` ; robot (2 min) : `node outils/jouer-poste-mystere.cjs [dossier] [--matin | --nom] [--pixel7]`. Page `poste-mystere.html`, `src/poste-mystere.ts`, textes proposés dans `scene/poste-mystere.textes.json`.
+- **Brancher la page (lot RE)** : enchaînée, elle rend `souvenirs.retenir` puis `signalerFin({ vers })` avec `village` (visites, ou l'horloge si `enquete.laissee`), `guet` ou `tunnel`. Elle se rouvre au bon moment d'après la partie seule : `guet.fait` donne le matin du nom, un indice rapporté du village donne la suite. Seule, elle joue les visites et le guet par le moteur, derrière un carton noir. Adresse d'essai : `etape=nom`, `poeme=0`, `version=P1|P3|P5`, `vite`, `muet`, `sans-relance`.
+- **Commun maintenant** : `src/papiers-enquete.ts` (`Papiers` : une case garde ses papiers rangés, la tablette attend, on glisse ou on touche), pris à `enquete.ts`, qui s'en sert aussi. `matinALaPoste`, `accorder`, `lesVisites`, `laNuitDeGuet` (`src/mystere-partie.ts`) fabriquent la partie de départ d'un essai. `finishMoment(…, arret)` du robot du moteur s'arrête à un geste.
+- **Propre à la scène** : les vues, le rêve de chaque suspect (trois petites scènes), les trois poussées du meuble.
+- **Leçons.** Une aide qui parle d'un papier dit aussi où le poser, sinon l'enfant touche le papier et attend. Un papier gagné ailleurs doit se poser AU RETOUR, sous les yeux de l'enfant, jamais apparaître déjà rangé. Après une réponse, la vue revient seule en arrière : on ne laisse pas un « Reculer » à trouver. Plus de trois papiers dans une case : deux colonnes, plus petits, et on les lit de près.
+- *Ce qui a coûté le plus* : les cadrages (titres coupés, têtes cachées par le meuble, barre d'essai sur les papiers).
+- *Pas fait* : aucune voix (répliques à juger par Jérémie d'abord) ; pas branché dans `jouer.ts` ni dans `outils/lien.cjs` ; pas essayé sur un vrai téléphone.
+
 ## Le mystère : petits objets et gestes (lot ED3, 24/12)
 
 L'album du Capitaine, la tarte et le carnet de Rosalie, et six gestes. Rien n'est encore branché dans le jeu. Deux bancs d'essai :
