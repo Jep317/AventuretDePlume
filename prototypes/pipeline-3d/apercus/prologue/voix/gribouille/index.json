@@ -6769,5 +6769,47 @@
   "exag": 0.59,
   "cfg": 0.45,
   "emotion": null
+ },
+ "989430f2": {
+  "qui": "gribouille",
+  "texte": "Tu as une lettre pour ce nom ? Touche la lettre, puis touche la boîte.",
+  "fichier": "989430f2.mp3",
+  "sim": 1.0,
+  "entendu": "Tu as une lettre pour ce nom, touche la lettre, puis touche la boîte.",
+  "duree": 3.58,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "e1cf2365": {
+  "qui": "gribouille",
+  "texte": "Touche une boîte pour lire son nom.",
+  "fichier": "e1cf2365.mp3",
+  "sim": 1.0,
+  "entendu": "touche une boîte pour lire son nom.",
+  "duree": 1.77,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "9df76175": {
+  "qui": "gribouille",
+  "texte": "Maintenant, touche la bonne boîte.",
+  "fichier": "9df76175.mp3",
+  "sim": 1.0,
+  "entendu": "Maintenant, touche la bonne boîte.",
+  "duree": 2.23,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  }
 }

@@ -17634,5 +17634,47 @@
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": null
+ },
+ "48afea98": {
+  "qui": "plume",
+  "texte": "Maintenant, touche la bonne boîte.",
+  "fichier": "48afea98.mp3",
+  "sim": 1.0,
+  "entendu": "Maintenant, touche la bonne boîte.",
+  "duree": 1.81,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "484c6e3a": {
+  "qui": "plume",
+  "texte": "Touche une boîte pour lire son nom.",
+  "fichier": "484c6e3a.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une boîte pour lire son nom.",
+  "duree": 1.67,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "d104af1f": {
+  "qui": "plume",
+  "texte": "Tu as une lettre pour ce nom ? Touche la lettre, puis touche la boîte.",
+  "fichier": "d104af1f.mp3",
+  "sim": 1.0,
+  "entendu": "Tu as une lettre pour ce nom, touche la lettre, puis touche la boîte.",
+  "duree": 2.86,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  }
 }

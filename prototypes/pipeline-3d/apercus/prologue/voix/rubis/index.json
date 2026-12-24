@@ -6688,5 +6688,47 @@
   "exag": 0.7,
   "cfg": 0.35,
   "emotion": null
+ },
+ "58a632bf": {
+  "qui": "rubis",
+  "texte": "Tu as une lettre pour ce nom ? Touche la lettre, puis touche la boîte.",
+  "fichier": "58a632bf.mp3",
+  "sim": 1.0,
+  "entendu": "Tu as une lettre pour ce nom, touche la lettre puis touche la boîte.",
+  "duree": 3.98,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "d324be9a": {
+  "qui": "rubis",
+  "texte": "Touche une boîte pour lire son nom.",
+  "fichier": "d324be9a.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une boîte pour lire son nom.",
+  "duree": 1.57,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "c4f3ec78": {
+  "qui": "rubis",
+  "texte": "Maintenant, touche la bonne boîte.",
+  "fichier": "c4f3ec78.mp3",
+  "sim": 1.0,
+  "entendu": "Maintenant, touche la bonne boîte!",
+  "duree": 1.66,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  }
 }
