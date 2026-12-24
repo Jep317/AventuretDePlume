@@ -56,6 +56,7 @@ import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHau
 import { respirer } from './proposer'
 import { Cadres, quand, type Scene } from './pilote'
 import { DELAIS, relancer } from './relance'
+import { direSurvol, relier } from './liens-boutons'
 import { DEJA_DONNEE, PLUS_HAUT } from './poteau.textes'
 import { octets } from './rendu'
 import { remplirSacoche } from './sacoche'
@@ -251,9 +252,10 @@ async function temps(montre: string): Promise<void> {
 }
 /** `image` : ce qui se touche dans l'image et vaut un choix (rend l'id touché) ; le premier des deux gagne. */
 preterOuverture(() => !$('#choix').hidden)
-function choisir(options: { id: string; bouton: string }[], image?: () => Promise<string>): Promise<string> {
+function choisir(options: { id: string; bouton: string }[], image?: () => Promise<string>, valent: Record<string, string> = {}): Promise<string> {
   return new Promise((rendre) => {
-    const ok = (id: string) => { signalerAgi(); $('#choix').hidden = true; if (image) scene?.cesser?.(); rendre(id) }
+    const la = scene
+    const ok = (id: string) => { signalerAgi(); $('#choix').hidden = true; la?.designer?.([]); la?.surSurvol?.(null); direSurvol(null); if (image) scene?.cesser?.(); rendre(id) }
     void image?.().then(ok)
     const boite = $('#choix')
     boite.innerHTML = ''
@@ -265,7 +267,9 @@ function choisir(options: { id: string; bouton: string }[], image?: () => Promis
       b.dataset.id = o.id
       b.onclick = () => ok(o.id)
       boite.append(b)
+      if (image) relier(b, Object.keys(valent).filter((v) => valent[v] === o.id), (vers) => la?.designer?.(vers))
     }
+    if (image) la?.surSurvol?.(direSurvol)
     boite.hidden = false
     donnerLaMain()
   })
@@ -438,7 +442,7 @@ async function demander(autres: () => { id: string; bouton: string }[] = () => [
   for (;;) {
     const plus = autres()
     attente = 'choix'
-    const choix = choisir([...options, ...plus], image && (() => scene!.toucher!(Object.keys(image))))
+    const choix = choisir([...options, ...plus], image && (() => scene!.toucher!(Object.keys(image))), image)
     if (image) relancerIci(choix, () => false, [relance, relance])
     const touche = await choix
     attente = 'occupe'

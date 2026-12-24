@@ -14,6 +14,7 @@
 // Rien de propre à un lieu : tout est dans les fichiers de lieu. Ne dépend pas d'une page (le robot, la tournée, les
 // tableaux de la tournée s'en servent).
 import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type PerspectiveCamera, type Object3D, type Raycaster } from 'three'
+import { designees, direSurvol } from './liens-boutons'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Reperes, type RondAuSol } from './reperes'
 import type { Morceau } from './solides'
@@ -595,10 +596,14 @@ export class Navigation {
    *  `camera` : celle de la page, sans elle pas de ronds). */
   image(t = 0, camera?: Camera): void {
     this.reperes.survole = this.survolee?.t.vers ?? null
+    direSurvol(this.reperes.survole)
+    // Le bouton survolé montre sa flèche ; s'il n'a pas de flèche dans l'image, la chose elle-même s'éclaire.
+    const d = designees(), liees = d.length ? this.cibles.filter((c) => d.includes(c.t.vers)) : [], fleches = liees.filter((c) => estChemin(c.t))
+    this.reperes.designes = fleches.map((c) => c.t.vers)
     if (camera) this.reperes.image(t, camera as PerspectiveCamera, auDoigt())
     const tout = performance.now() < this.tout ? 0.2 + 0.12 * Math.sin(performance.now() / 160) : 0
     for (const c of this.cibles) {
-      const on = c === this.survolee
+      const on = c === this.survolee || (!fleches.length && liees.includes(c))
       // Un chemin a son rond : le sol ne s'éclaire pas en plus (Jérémie, 23/12 : « Bizarre les doubles cercles »).
       for (const l of c.lueurs) l.visible = on && !(estChemin(c.t) && l.geometry instanceof CylinderGeometry)
       const k = Math.max(c.t.vers === this.eclairee ? 0.22 : on ? 0.16 : 0, tout)

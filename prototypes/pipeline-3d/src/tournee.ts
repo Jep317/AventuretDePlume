@@ -45,6 +45,7 @@ import { FERMES } from './chemins-dits.textes'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
+import { designer, relier } from './liens-boutons'
 import { annexes, SANS_ANNEXES } from './annexes'
 import { ouvrirAlbum, VU_ALBUM } from './album'
 import { PRESENTATION } from './annexes.textes'
@@ -2396,6 +2397,7 @@ function boutonsDuChoix(w: ReturnType<typeof waiting>): void {
   const question = document.createElement('p')
   const ecrit = question.appendChild(document.createElement('span'))
   ecrit.textContent = 'Ta tournée est finie ?'
+  designer([])
   el.replaceChildren(question, ...choix.options.filter((op) => w.reponses.includes(op.id)).map((op) => {
     const b = document.createElement('button')
     b.textContent = op.bouton
@@ -2406,8 +2408,10 @@ function boutonsDuChoix(w: ReturnType<typeof waiting>): void {
       touche = null
       pret = false
       el.hidden = true
+      designer([])
       f({ vers: 'option:' + op.id })
     }
+    relier(b, [`option:${op.id}`])
     return b
   }))
 }

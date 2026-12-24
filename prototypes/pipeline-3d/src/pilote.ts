@@ -48,6 +48,10 @@ export interface Scene {
   toucher?(ids: string[]): Promise<string>
   /** Plume parle de ce chemin : son rond doré sautille (null : elle a fini). */
   parlerChemin?(vers: string | null): void
+  /** Le bouton écrit survolé (page du moteur) désigne ces choses : leur flèche se montre (src/liens-boutons.ts). */
+  designer?(vers: readonly string[]): void
+  /** La page du moteur écoute ce que la souris survole dans l'image, pour éclairer le bouton qui vaut la même chose. */
+  surSurvol?(f: ((vers: string | null) => void) | null): void
   /** Oublier le toucher attendu (l'enfant a pris un bouton écrit). */
   cesser?(): void
   /** Lire de près l'écrit de `sur` (le texte vient des fiches) ; tenu quand l'enfant a touché « J'ai lu ». */

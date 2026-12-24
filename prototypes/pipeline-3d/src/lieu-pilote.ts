@@ -15,6 +15,7 @@ import { boucheEnCours } from './bouche'
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { Camera } from './camera'
 import { Lecture, type Style } from './lire'
+import { designer, surSurvol } from './liens-boutons'
 import { insecable } from './etiquette'
 import { Navigation, contourner, jalonner, type DeclLieu, type ObjetLieu, type Touchable, type Zone } from './navigation'
 import { Personnage } from './personnage'
@@ -299,8 +300,11 @@ export class LieuPilote {
       arriver: (depuis: string | null) => this.arriver(depuis),
       toucher: (ids: string[]) => this.toucher(ids),
       parle: (qui: string | null) => { this.parle = qui; if (qui === 'plume') void this.vies.get(this.plume)!.jouer('oui', 0.7) },
+      designer,
+      surSurvol,
       parlerChemin: (vers: string | null) => this.nav.parler(vers),
       ou: (id: string) => this.ou(id),
+      ronds: () => this.nav.reperes.vus,      // pour le robot : les flèches qu'on voit
       // Pour le robot : la boucle arrêtée, il avance le temps lui-même et ne dessine que ce qu'il regarde.
       figer: () => this.o.R.renderer.setAnimationLoop(null),
       avancer: (dt: number) => this.image(dt),

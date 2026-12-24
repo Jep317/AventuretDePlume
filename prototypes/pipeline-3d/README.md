@@ -4567,6 +4567,11 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - *À la souris, un seul rond* (Jérémie, 23/12 : « Bizarre les doubles cercles ») : survoler un chemin fait grossir son rond (`survole`,
   reperes.ts), qui se montre même entre deux battements. Le sol ne s'éclaire plus : dans la rue, le fichier de lieu et le décor déclarent
   chacun leur bout de chemin, d'où deux flaques claires. Les deux se touchent toujours ; une porte ou un panneau s'éclaire encore.
+- *Un bouton écrit et sa flèche vont ensemble* (Jérémie, 24/12, la halte ; `src/liens-boutons.ts`), à la souris : sur le bouton, le
+  rond de son chemin se montre, seul (`designes`, reperes.ts) ; sur la flèche, ou sur ce qui vaut le même choix, le bouton s'éclaire.
+  Un bouton de `montrerBoutons` est relié tout seul si son id est le `vers` de la chose (ou `option:<id>`) ; sinon, `vers: […]`. Une
+  page qui dessine ses propres boutons appelle `relier(bouton, vers)`. Sans rond dans l'image, la chose elle-même s'éclaire. Entre
+  deux pages (montagne.html et son lieu) : `designer` et `surSurvol` de src/pilote.ts. Robot : outils/jouer-boutons-fleches.cjs.
 - *Leçon robot* : à la souris les ronds vont et viennent ; les lire dans le même `waitForFunction` qui les attend.
 
 - **Des boutons sur l'image ne couvrent rien de touchable** (`#choix.en-bas`, `src/nuit.css`). À la halte, au téléphone, les
