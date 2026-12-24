@@ -4,4 +4,4 @@ dist/
 *.blend1
 *.npz
 __pycache__/
-dist-*/
+dist-*

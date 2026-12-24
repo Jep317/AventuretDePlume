@@ -287,7 +287,7 @@ export const OBJETS_FETE: Objet[] = [
   { id: 'clochette-des-gardiens', nom: 'la clochette des gardiens', encombrant: false, usage: 'Mamie Bérénice l’a confiée à Plume' },
   { id: 'carte-postale-de-la-fete', nom: 'la carte postale de la fête', encombrant: false, usage: 'gardée dans le carnet, et affichée à la poste' },
 ]
-export const RECOMPENSES_FETE: Recompense[] = [{ id: 'fete-de-la-lanterne', gemmes: 50, coffres: 1, objets: ['carte-postale-de-la-fete'], uneFois: true }]
+export const RECOMPENSES_FETE: Recompense[] = [{ id: 'fete-de-la-lanterne', gemmes: 100, coffres: 1, objets: ['carte-postale-de-la-fete'], uneFois: true }]
 export const CONNAISSANCES_FETE = ['regle-des-gardiens.gravee']
 
 // ─── Les éléments ───────────────────────────────────────────────────

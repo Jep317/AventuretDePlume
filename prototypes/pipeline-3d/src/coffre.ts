@@ -35,8 +35,11 @@ export async function ouvrirLeCoffre({ ecran, scene, bourse, compte, vite, son, 
   const dit = Promise.resolve(dire())
   await attendre(0.5)
   const de = b.getBoundingClientRect(), vers = bourse.getBoundingClientRect()
-  await Promise.all(Array.from({ length: n }, async (_, i) => {
-    await attendre(i * Math.min(0.16, 2 / n))
+  // Quarante gemmes à l'image au plus : au-delà, les notes se couvrent et le téléphone peine ; le compte, lui, monte jusqu'à n.
+  const vols = Math.min(n, 40)
+  let arrivees = 0
+  await Promise.all(Array.from({ length: vols }, async (_, i) => {
+    await attendre(i * Math.min(0.16, 2 / vols))
     const g = element('i', 'fj-gemme')
     g.innerHTML = GEMME
     const x0 = de.left + de.width / 2, y0 = de.top + de.height * 0.35
@@ -49,7 +52,7 @@ export async function ouvrirLeCoffre({ ecran, scene, bourse, compte, vite, son, 
       { transform: `translate(${x1}px, ${y1}px) scale(0.6)` },
     ], { duration: 1500 * (vite ? 0.1 : 1), fill: 'both' }).finished.catch(() => {})
     g.remove()
-    compte.textContent = String(Math.min(avant + n, Number(compte.textContent) + 1))
+    compte.textContent = String(avant + Math.round((++arrivees * n) / vols))
     son(880 + (i % 5) * 110, 0)
     bourse.classList.remove('gagne')
     void bourse.offsetWidth
