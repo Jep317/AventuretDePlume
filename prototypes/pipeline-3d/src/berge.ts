@@ -133,7 +133,7 @@ function mettre(e: EtatRadeau, a: Attache = radeau.attache): void {
   emplacements.occupes.clear()
   for (let k = 1; k <= Math.min(4, ETATS_RADEAU.indexOf(e)); k++) emplacements.occupes.add(`place.${placeDuRang(k)}`)
   emplacements.allumer(ETATS_RADEAU.indexOf(e) < 4 ? emplacements.places.map((p) => p.nom).filter((n) => !emplacements.occupes.has(n)) : [])
-  M('corde').racine.visible = a === 'corde' && ETATS_RADEAU.indexOf(e) < 5
+  M('corde').racine.visible = a === 'corde' && ETATS_RADEAU.indexOf(e) < ETATS_RADEAU.indexOf('attache')
   placerPlume()
   pousse.armer(e === 'attache')
   tenir.armer(e === 'troncs-4' && a === 'lianes')
@@ -143,7 +143,7 @@ function mettre(e: EtatRadeau, a: Attache = radeau.attache): void {
 }
 const DIT: Record<EtatRadeau, string> = {
   vide: 'Le chantier vide : deux rondins sur la grève, les quatre troncs au tas, le plan des écureuils. Touche un emplacement pour y poser un tronc.',
-  'troncs-1': 'Un tronc posé sur le chantier.', 'troncs-2': 'Deux troncs posés.', 'troncs-3': 'Trois troncs posés.',
+  'troncs-1': 'Un tronc posé sur le chantier.', 'troncs-2': 'Deux troncs posés.', 'troncs-3': 'Trois troncs posés.', 'troncs-5': 'Un de trop.',
   'troncs-4': 'Les quatre troncs côte à côte. Avec les lianes : garde le doigt sur les lianes pendant que les écureuils tressent.',
   attache: 'Attaché (deux tours à chaque bout). Garde le doigt sur le radeau pour le pousser jusqu\'à l\'eau.',
   'a-l-eau': 'Le radeau flotte : le courant le fait dériver un peu vers l\'aval, puis il accoste au débarcadère de la rive est.',
@@ -238,7 +238,7 @@ function cadrer(nom: string): void {
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
 }
 document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => cadrer(b.dataset.vue!)))
-const NOMS_ETATS: Record<EtatRadeau, string> = { vide: 'Vide', 'troncs-1': '1', 'troncs-2': '2', 'troncs-3': '3', 'troncs-4': '4', attache: 'Attaché', 'a-l-eau': 'À l\'eau', 'au-ponton': 'Amarré' }
+const NOMS_ETATS: Record<EtatRadeau, string> = { vide: 'Vide', 'troncs-1': '1', 'troncs-2': '2', 'troncs-3': '3', 'troncs-4': '4', 'troncs-5': '5', attache: 'Attaché', 'a-l-eau': 'À l\'eau', 'au-ponton': 'Amarré' }
 $('#etats').innerHTML = ETATS_RADEAU.map((e) => `<button data-etat="${e}">${NOMS_ETATS[e]}</button>`).join('')
 document.querySelectorAll<HTMLButtonElement>('[data-etat]').forEach((b) => (b.onclick = () => mettre(b.dataset.etat as EtatRadeau)))
 document.querySelectorAll<HTMLButtonElement>('[data-attache]').forEach((b) => (b.onclick = () => mettre(radeau.etat, b.dataset.attache as Attache)))

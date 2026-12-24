@@ -330,7 +330,7 @@ function bulle(picto: string): Sprite {
   return s
 }
 
-interface Cible { t: Touchable; zones: Mesh[]; lueurs: Mesh[]; mats: MeshStandardMaterial[]; bulles: Sprite[]; plats: Mesh[] }
+interface Cible { t: Touchable; formes: Object3D[]; boites: Mesh[]; justes: Box3[]; zones: Mesh[]; lueurs: Mesh[]; mats: MeshStandardMaterial[]; bulles: Sprite[]; plats: Mesh[] }
 
 /** Le doigt ou la souris : le dernier pointeur posé (la marge du doigt, `aCote`). */
 let dernierPointeur = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'
@@ -364,7 +364,7 @@ export class Navigation {
     this.ranger()
     for (const t of lieu.touchables) {
       if (!ouverts.has(t.vers)) continue
-      const c: Cible = { t, zones: [], lueurs: [], mats: [], bulles: [], plats: [] }
+      const c: Cible = { t, formes: [], boites: [], justes: [], zones: [], lueurs: [], mats: [], bulles: [], plats: [] }
       const boites: Mesh[] = []
       for (const z of t.zones ?? []) {
         const zone = new Mesh(new BoxGeometry(...z.taille), this.invisible)
@@ -423,6 +423,8 @@ export class Navigation {
         }
         // On le touche par sa boîte, un peu agrandie : un objet mince (un bras de poteau) se touche facilement du doigt.
         const b = new Box3().setFromObject(o).expandByScalar(0.06)
+        // À la souris, qui vise juste, une grande chose ne garde presque pas de marge (24/12 : le tronc s'éclairait sous lui).
+        c.justes.push(new Box3().setFromObject(o).expandByScalar(Math.max(...b.getSize(new Vector3()).toArray()) > 0.6 ? 0.015 : 0.2))
         // Une petite chose (une lettre coincée) : au moins 30 cm de côté, pour le doigt, sans plus.
         const s = b.getSize(new Vector3()), m = b.getCenter(new Vector3())
         b.setFromCenterAndSize(m, s.max(new Vector3(0.3, 0.3, 0.3)))
@@ -430,6 +432,8 @@ export class Navigation {
         b.getCenter(zone.position)
         this.groupe.add(zone)
         boites.push(zone)
+        c.boites.push(zone)
+        c.formes.push(o)
         o.traverse((x) => { const m = (x as Mesh).material as MeshStandardMaterial | undefined; if ((x as Mesh).isMesh && m?.isMeshStandardMaterial) c.mats.push(m) })
       }
       c.zones = [...c.zones, ...boites]          // le doigt et le robot visent la première chose déclarée (les zones du lieu d'abord)
@@ -488,16 +492,28 @@ export class Navigation {
    */
   toucher(rayon: Raycaster): Touchable | null {
     let mieux: { v: number; d: number; t: Touchable } | null = null
-    const m = new Vector3()
+    const m = new Vector3(), toutes: { c: Cible; v: number; angle: number }[] = []
     for (const c of this.cibles) {
-      const h = rayon.intersectObjects(c.zones, false)[0]
+      const h = rayon.intersectObjects(c.zones, false).find((x) => {
+        const juste = dernierPointeur === 'mouse' ? c.justes[c.boites.indexOf(x.object as Mesh)] : undefined
+        return !juste || rayon.ray.intersectsBox(juste)
+      })
       if (!h) continue
       const z = h.object as Mesh
       z.geometry.computeBoundingBox()
       const t = z.geometry.boundingBox!.getSize(new Vector3()).multiply(z.getWorldScale(new Vector3()))
       const v = c.t.devant ? 0 : Math.max(t.x, 0.05) * Math.max(t.y, 0.05) * Math.max(t.z, 0.05)
       const d = c.t.devant ? z.localToWorld(z.geometry.boundingBox!.getCenter(m)).sub(rayon.ray.origin).angleTo(rayon.ray.direction) : h.distance
+      if (c.formes.length && !c.t.devant) toutes.push({ c, v, angle: z.localToWorld(z.geometry.boundingBox!.getCenter(m)).sub(rayon.ray.origin).angleTo(rayon.ray.direction) })
       if (!mieux || v < mieux.v - 1e-6 || (Math.abs(v - mieux.v) <= 1e-6 && d < mieux.d)) mieux = { v, d, t: c.t }
+    }
+    // Des choses pareilles et serrées (un tas de troncs, 24/12) : leurs boîtes agrandies se chevauchent. Celle que l'on VOIT sous
+    // la flèche gagne ; juste à côté de toutes, celle dont le milieu est le plus près.
+    const serrees = toutes.filter((x) => x.v <= mieux!.v * 1.5)
+    if (mieux && !mieux.t.devant && serrees.length > 1) {
+      const formes = serrees.flatMap((x) => { const h = rayon.intersectObjects(x.c.formes, true)[0]; return h ? [{ d: h.distance, t: x.c.t }] : [] })
+      const pres = formes.length ? formes : serrees.map((x) => ({ d: x.angle, t: x.c.t }))
+      mieux.t = pres.reduce((a, b) => (b.d < a.d ? b : a)).t
     }
     // Un rond doré sous le doigt : on voulait ce chemin, même si une grande chose est derrière lui. Une petite chose (une
     // lettre) ou une personne touchée tout juste garde le sien.

@@ -202,8 +202,8 @@ describe('parties types, jouées par le moteur', () => {
     expect(e.sacoche).toContain('corde')
     e = suivre(e, [...va('riviere.rive-ouest', 'riviere.berge-aux-saules'), j('berge-aux-saules')])
     const peut = (m: string) => listActions(h, e, ctx).some((a) => a.type === 'jouer' && a.moment === m)
-    // Le plan demande trois troncs : ni deux, ni quatre (on en reprend un).
-    for (const n of [1, 2, 3, 4]) { e = suivre(e, [j('poser-un-tronc', 'pose')]); expect(peut('attacher-avec-la-corde'), `${n} troncs`).toBe(n === 3) }
+    // Le plan demande quatre troncs : ni trois, ni cinq (on en reprend un).
+    for (const n of [1, 2, 3, 4, 5]) { e = suivre(e, [j('poser-un-tronc', 'pose')]); expect(peut('attacher-avec-la-corde'), `${n} troncs`).toBe(n === 4) }
     expect(peut('poser-un-tronc')).toBe(false)
     e = suivre(e, [j('reprendre-un-tronc', 'repris')])
     expect(listActions(h, e, ctx).some((a) => a.type === 'jouer' && a.moment === 'attacher-avec-des-lianes')).toBe(false)
