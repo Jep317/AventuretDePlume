@@ -12,8 +12,10 @@ export const insecable = (texte: string): string => texte.replace(/« /g, '«\u0
 /** Le texte sur une plaque de l × h mètres. `famille` : les autres mots parmi lesquels l'enfant choisit : tous écrits à la
  *  même taille (sinon un mot court, plus gros, se remarque avant d'être lu). `lignes` : jusqu'à combien de lignes il peut passer (1 : un nom). `effet` (lire de
  *  près, lot PE) : `craie`, un trait poudreux ; `grave`, un creux (le bord clair en bas, l'ombre en haut).
- *  `plein` : un nom à déchiffrer de loin sur une petite étiquette : l'encre en remplit la hauteur, le trait est plus gras. */
-export function plaque(renderer: WebGLRenderer, texte: string, police: string, l: number, h: number, encre: string, fond: string | null, lignes = 1, effet?: 'craie' | 'grave', famille: string[] = [], plein = false): Mesh {
+ *  `plein` : un nom à déchiffrer de loin sur une petite étiquette : l'encre en remplit la hauteur, le trait est plus gras.
+ *  `haut` : la taille de l'écriture de celui qui écrit (du haut d'un « l » au bas d'un « p », en mètres), au plus ; sinon, la
+ *  plus grande qui tient. */
+export function plaque(renderer: WebGLRenderer, texte: string, police: string, l: number, h: number, encre: string, fond: string | null, lignes = 1, effet?: 'craie' | 'grave', famille: string[] = [], plein = false, haut = Infinity): Mesh {
   const px = lignes > 1 ? 1024 : 512, py = Math.round((px * h) / l)
   const c = document.createElement('canvas')
   c.width = px
@@ -47,8 +49,14 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
   // La hauteur d'un mot (du haut d'un « l » au bas d'un « p »), pour savoir s'il se lit à l'écran (src/lisible.ts).
   let hautMot = 0
   const mesurer = () => { const m = g.measureText('lp'); hautMot = ((m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) * h) / py }
+  // La plus grande police (px) permise par `haut`.
+  const auPlus = () => {
+    g.font = `100px '${police}'`
+    const m = g.measureText('lp')
+    return (100 * haut * py) / h / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent)
+  }
   if (lignes <= 1) {
-    let taille = py * 0.78
+    let taille = Math.min(py * 0.78, auPlus())
     do {
       g.font = `${taille}px '${police}'`
       taille *= 0.94
@@ -90,7 +98,7 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
     const inter = paragraphes.length > 1 ? 1.28 : 1.5
     // Les lignes ne se touchent jamais : le pas laisse passer la plus longue queue (« g ») au-dessus du plus haut trait (« l »,
     // « Ê ») de la ligne d'après. L'écriture attachée en demande bien plus que l'imprimerie (Jérémie, 22/12, le baromètre).
-    let taille = py * 0.6, rangs: string[] = [], pas = 0, monte = 0, descend = 0
+    let taille = Math.min(py * 0.6, auPlus()), rangs: string[] = [], pas = 0, monte = 0, descend = 0
     for (; taille > 6; taille *= 0.94) {
       g.font = `${taille}px '${police}'`
       rangs = []

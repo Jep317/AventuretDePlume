@@ -4937,3 +4937,27 @@ Dans la forêt des Murmures, une balançoire à contrepoids monte Plume jusqu'au
 - *Leçon, caméra* : `cam.figee` arrête aussi le suivi de Plume au téléphone (`suivre`), pas seulement le repos. Sans cela, sous 480 px de haut, l'œil avançait tout seul dans les fougères. Regarder TOUJOURS une nouvelle vue à moins de 480 px de haut et au-dessus : ce ne sont pas les mêmes images.
 - *Leçon, image* : ce qui doit se voir au croisement (Moka la tête en bas) commande la place du reste : la fourche est au tiers du trajet, pas au milieu, et la perche est derrière le panier.
 - Robot : `jouer-montagne.cjs --montee balancoire` (défaut) ou `sentier` ; un toucher pendant la montée doit la faire tourner.
+
+## Comparer deux choses côte à côte (lot EG du mystère, 24/12)
+
+Geste commun `src/comparer.ts` ; banc `comparer.html` (`src/comparer-banc.ts`, textes proposés dans `scene/comparer.textes.json`).
+Robot : `PAGE=comparer npx vite build`, puis `node outils/jouer-comparer.cjs [dossier] [--pixel7]`. Il ne sait rien des lettres : le
+banc compare aussi des réveils, comme le fera l'horloge détraquée.
+
+- **S'en servir** : `new Comparer(cam, emplacementsDe(meuble))` (étiquettes vierges `comparer.gauche` et `comparer.droite`, sur le même
+  mur) ; `poser(aComparer(objet, 'texte'))` deux fois ; `demander({ boutons, juger, aides, relances })` ; `ranger()`. La page appelle
+  `image(dt)` AVANT `cam.image(dt)`, et `toucher(rayon)` à chaque toucher. Elle cesse de placer elle-même ce qui est posé.
+- **Le même facteur pour les deux**, côte à côte comme à la loupe : sinon « grosses lettres » et « petites lettres » se ressemblent.
+  Une chose épaisse se mesure à son devant, plus près de l'œil (un réveil débordait de sa place).
+- **La loupe grossit la chose, pas la caméra** : la caméra ne bouge plus une fois en face. Elle est réglée sur la plus petite des
+  deux écritures (28 points au moins), et la plus grande peut dépasser l'image.
+- **Qui écrit comment** : `Style` (src/lire.ts) reçoit `encre` et `haut` (la taille des lettres, en mètres). Sans `haut`, un mot court
+  remplit sa feuille : le poème de Pépin sortait aussi gros que la lettre violette. Une écriture « toute petite » fait environ la
+  moitié d'une grosse (7,5 mm contre 16 au plus) ; plus petite, la loupe coupe la grosse au téléphone.
+- **Les aides** viennent une par une après une réponse qui ne va pas, et disent quoi regarder ; la dernière se répète. `juger` est
+  à la page (le moteur) : le geste ne connaît pas la bonne réponse, donc ne peut pas la montrer.
+- *Pièges* : la caméra commune reste toujours un peu au-dessus de l'horizontale (`maxPolarAngle`), ce qui penche une image prise à
+  30 cm : le geste la libère, puis la rend. Un mur que la fenêtre rase laisse les papiers gris : une lampe à la place de l'œil, la
+  même pour les deux.
+- *Pas fait* : la voix (la page dit les phrases) ; les personnages ne s'effacent pas s'ils sont entre l'œil et le mur (`ChoixDePres` le
+  fait : à mettre en commun si un tableau en a besoin).
