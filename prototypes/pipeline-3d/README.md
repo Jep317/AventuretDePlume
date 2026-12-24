@@ -5113,6 +5113,20 @@ L'album du Capitaine, la tarte et le carnet de Rosalie, et six gestes. Rien n'es
 - Robot (1 min) : `CHROMIUM=… node outils/jouer-mystere-objets.cjs`. Il lit l'album et le carnet dans leurs trois longueurs, et mesure de combien les mains manquent leur but (8 mm au plus).
 - *Limites* : les mains et les meubles ne sont pas passés au contrôle des traversées ; Barnabé pousse d'une seule main (l'autre bras ne fait pas le tour de son ventre).
 
+## Les visites de l'enquête, et toucher un mot sur la page (lot JE2, 24/12)
+
+Tableaux 4 et 5 du mystère, joués par la page du village : `tournee.html#enquete` (`src/visites-enquete.ts`). Rosalie tient sa table dehors (`scene/visites.decor.json`), le Capitaine ouvre son album au bout du quai.
+
+- **Toucher un mot** (`src/toucher-mot.ts`) : `plaque` et `ecrire`, sur plusieurs lignes, notent où est chaque mot (`userData.mots`) ; `motSous(rayon, plaque)` rend celui qu'on touche, `souligner` le marque un instant, bon ou pas. TOUS les mots se touchent pareil. Un mot que le défi ne connaît pas (`issueDuMot` rend null) fait seulement redire la consigne : ce n'est ni une erreur, ni une aide.
+- **La bulle dans la marge** : pendant qu'une page se lit (`body.lit-une-page`), la bulle va à droite de la page. Au milieu, elle couvrait la première ligne.
+- **S'approcher d'un tout petit objet** : `orbit.minDistance` arrête la caméra avant la page (le carnet restait à 19 points au lieu de 49). La baisser le temps de la lecture, puis la remettre, comme `Comparer`.
+- **Comparer dehors** : `new Comparer(cam, places, bordsDePage, 0.8, 0)`. Le dernier nombre éteint sa lampe : avec le soleil, les feuilles sortaient toutes blanches. Les places peuvent être deux `Rectangle` calculés, sans étiquettes sur un meuble.
+- **Le passage de main avec la poste** : entrer à la poste garde le point (Plume à la poste) puis `signalerFin({ vers: 'poste' })` ; la page de la poste rend `{ vers: 'village' }`, l'état sur la place. `jouer.ts` reste à écrire à la réunion. Où l'on va pendant l'enquête : `EN_VILLE` (src/tournee.ts) ; un autre chemin répond « Plus tard ! ».
+- **Un jeu annexe qui sert l'histoire** passe par un petit moment du moteur que la page joue (`la-clochette-de-l-album`), jamais par un fait écrit à la main : le vérificateur le refuse, et il a raison.
+- Buts ajoutés : MB25, MB26 (ce qu'il reste à voir) et MB27 (sur le quai).
+- Robot : `node outils/jouer-visites.cjs rosalie|capitaine|poste --pixel7 [--version P1|P3|P5]`, une minute chacun.
+- *Limites* : le soir (Rosalie sur la place) et le poème de Pépin sont à JE5 ; aucun but de l'horloge ici.
+
 ## La foule (24/12, essai de charge de la fête, lot FT)
 
 La fête réunit une vingtaine d'habitants dans un décor ouvert ; aucun tableau n'en montrait plus de onze à la fois. Banc :
