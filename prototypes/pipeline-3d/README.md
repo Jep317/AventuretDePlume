@@ -2973,16 +2973,15 @@ Page d'essai `alpage.html` (`src/alpage.ts`), lieu `montagne.alpage`. Ce que la 
   tenue par deux murets de pierres sèches (des niveaux sans plaine plate) ; au-dessus, les rochers de Chevrette ; le
   sentier du sommet monte en lacets et entre dans un banc de nuages ; la montagne du Grand Sapin et la Grande Lanterne
   (`halte_lanterne` réutilisée, sur un petit replat du sommet) au-dessus d'une ceinture de nuages ; la forêt des
-  Murmures en bas au sud-ouest, la mer au loin. Le ruisseau descend de la montagne, entre dans un **chéneau** de bois qui
-  reste à niveau pendant que le sol descend, tombe dans l'abreuvoir, repart par le trop-plein en petites chutes ; un gué
-  de trois pierres plates là où passe le chemin des rochers.
+  Murmures en bas au sud-ouest, la mer au loin. Le ruisseau descend de la montagne et longe l'enclos sans s'interrompre ;
+  une **rigole** y puise et remplit l'abreuvoir (voir « L'eau qui se comprend », à la fin) ; un gué de trois pierres plates là où passe le chemin des rochers.
 - **Objets** : `alpage_ferme` (chalet pierre et bois, balcon, lauzes, étable accolée, fenil, bûches ; étiquette vierge
   `nom`, zone `porte`, places `gisele`, `plume`), `alpage_etable_porte` (fermée / ouverte par le lacet de deux entrées du
   décor à états), `alpage_enclos` / `alpage_enclos_couche` (commun `_enclos.py` : clôture debout ou à moitié couchée,
   barrière arrachée), `alpage_muret_devant` / `alpage_muret_cote` (commun `_muret.py`), `alpage_rochers` (trois blocs
   étagés ; places `chevrette.bas`, `chevrette.haut` (avec `y`), `chevrette.cache`, `plume` ; prise `place` + zone
   `pomme` pour `poser.ts` sur une des trois pierres plates pareilles : rien ne désigne), `alpage_abreuvoir` (accroches
-  `prise`, `bec`, `trop-plein`), `alpage_banc` (place `gisele` assise, panier à laine vide), `alpage_bidons` (bidons à
+  `prise`, `bec`, `bac`, `trop-plein`, `rejet`), `alpage_brebis` (elle boit, matin protégé seulement), `alpage_banc` (place `gisele` assise, panier à laine vide), `alpage_bidons` (bidons à
   lait, charrette à bras), `alpage_panneau` (étiquettes vierges `sommet` et `ferme`). Matin abîmé : `tempete_branche` et
   `tempete_debris` réutilisés.
 - *Piège trouvé* : `Math.max(y, montagnes(x, z) + …)` avec `montagnes` = 0 hors des pics **remontait tout le terrain du
@@ -4837,3 +4836,12 @@ Jérémie : « pour aller à l'alpage il traverse le bloc de rocher et traverse 
 - **Une chose loin de l'attente a son chemin** : `par` d'une `Chose` (lieu-pilote.ts) ; on en revient de même. Sans lui, on va tout droit
   (vers Chevrette, elle passait à travers le muret de l'enclos).
 - **Essai** : `src/chemins-eau.test.ts` refuse un chemin de la montée qui met les pieds dans l'eau. Lieu nouveau avec un ruisseau : une ligne dans `LIEUX`.
+## L'eau qui se comprend (24/12)
+Jérémie, à l'abreuvoir de l'alpage : « On dirait que la prise d'eau est en hauteur. Et c'est quoi ? » La rigole restait à niveau, donc
+commençait au-dessus du ruisseau, et le bac était un tronc plein avec une bande d'eau dessus, vu par le petit bout.
+- **On suit l'eau** : le ruisseau continue à côté ; une planche entre deux pierres le retient ; la rigole y puise à la hauteur de l'eau et
+  DESCEND ; le trop-plein retourne au ruisseau. Une prise d'eau ne se fait jamais plus haute que l'eau qu'elle prend.
+- **Un contenant se montre par son long côté, vraiment creux** (quatre parois et un fond), l'eau presque à ras bord ; quelqu'un qui s'en
+  sert (la brebis) dit à quoi il sert mieux qu'un mot.
+- Les hauteurs de la prise sont dans `RETENUE` (`src/alpage-relief.ts`) et `PRISE` (`alpage_abreuvoir.py`) : à changer ensemble, avec la
+  pente du pré à cet endroit. *Piège* : deux tracés qui se suivent creusaient deux fois leur lit au raccord ; on prend le plus proche.

@@ -91,7 +91,7 @@ async function bondirSur(pl: Place & { y?: number }, d?: number, h?: number): Pr
 }
 
 // Les pancartes que Chevrette mélange (jeu annexe 24) : chacune devant ce dont elle parle.
-const pancartes = new Pancartes(R, 'montagne.alpage', { etable: [-8.3, -1.7, 0.4], ferme: [-4.5, -0.9, 0.15], abreuvoir: [0.4, -0.3, 0], enclos: [5.0, -2.9, -0.25] }, hauteur)
+const pancartes = new Pancartes(R, 'montagne.alpage', { etable: [-8.3, -1.7, 0.4], ferme: [-4.5, -0.9, 0.15], abreuvoir: [-1.3, -1.1, 0.1], enclos: [5.0, -2.9, -0.25] }, hauteur)
 
 const r0 = rochers.position, f0 = ferme.position
 const VUES: Record<string, number[]> = {
