@@ -330,6 +330,8 @@ chaque collision vue. Le résultat se trie dans l'onglet « Collisions » (« La
 - Un lieu piloté (`LieuPilote.sautiller`) écarte Plume de ceux qui sont là, comme la tournée ; le but, lui, ne bouge pas. Pour un
   jeu avec quelqu'un d'une rangée serrée, c'est lui qui vient au bout de la rangée (Lino, au pont) : Plume n'y entre pas.
 - Deux qui partent du même sentier : le premier a de l'avance (le sommet). Une porte étroite se passe à pied (`parLesPoints`).
+- `vie.retenue.set('battre', 0)` ne replie pas les ailes d'un VOL : dans un passage étroit, aller à pied (`enRoute(…, { vole: false })`).
+- Déplacer un habitant peut le mettre derrière une pancarte ou une flèche, qui ne se touche plus : rejouer le robot du lieu jusqu'au bout.
 - Leçons du 24/12 : pour changer de maison dans la rue, passer par la chaussée, jamais au ras des boîtes ; ne pas pivoter sur une caisse à côté d'une autre.
 
 Un robot ne mesure un écran qu'une fois ses animations finies (`getAnimations`, outils/fin-journee-robot.cjs) : un dessin
