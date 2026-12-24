@@ -16,6 +16,7 @@ import { Camera } from './camera'
 import { aComparer, Comparer, COTES, emplacementsDe, type AComparer } from './comparer'
 import { ajouter, animer, lire, montrer, placer, type Decor } from './decor'
 import { ecrire, type Style } from './lire'
+import { ecritAComparer } from './feuille'
 import { DELAIS } from './relance'
 import { octets, rendu } from './rendu'
 import { Objet, Tableau, type DefTableau, type FicheObjet, type Ressources } from './tableau'
@@ -115,6 +116,7 @@ function planche(): Objet {
 const C = new Comparer(cam, emplacementsDe(planche()))
 
 // ─── Jouer ───
+const ECRITS = PAPIERS.map((p) => ecritAComparer(R.renderer, M(p.id), 'texte', p.texte, MAINS[p.main]))
 const VUE = [-0.35, 1.2, 2.72, -1.6, 0.98, 2.28]
 let quoi: Quoi = params.get('quoi') === 'reveils' ? 'reveils' : 'ecritures'
 let choses: AComparer[] = []
@@ -135,7 +137,7 @@ async function choisir(q: Quoi): Promise<void> {
   quoi = q
   for (const p of PAPIERS) M(p.id).racine.visible = q === 'ecritures'
   for (const id of Object.keys(HEURES)) M(id).racine.visible = q === 'reveils'
-  choses = q === 'ecritures' ? PAPIERS.map((p) => aComparer(M(p.id), 'texte')) : Object.keys(HEURES).map((id) => aComparer(M(id), 'cadran'))
+  choses = q === 'ecritures' ? ECRITS : Object.keys(HEURES).map((id) => aComparer(M(id), 'cadran'))
   document.querySelectorAll<HTMLButtonElement>('[data-quoi]').forEach((b) => b.classList.toggle('actif', b.dataset.quoi === q))
   bulle(TEXTES.choisir[q])
   occupe = false
@@ -221,6 +223,19 @@ window.comparer = {
     const xs = p.map((s) => ((s.x + 1) / 2) * innerWidth), ys = p.map((s) => ((1 - s.y) / 2) * innerHeight)
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
   },
+  /** Ce qu'on voit des papiers posés : combien de morceaux, la taille de la feuille, son fond et son encre (le plus clair, le plus foncé). */
+  feuilles: () => C.ids.flatMap((id) => {
+    const x = choses.find((y) => y.id === id)
+    if (!x) return []
+    const vus: Mesh[] = []
+    x.racine.traverseVisible((m) => { if ((m as Mesh).isMesh) vus.push(m as Mesh) })
+    const c = (vus[0]!.material as MeshStandardMaterial).map!.image as HTMLCanvasElement
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data
+    let clair = [0, 0, 0], fonce = [255, 255, 255]
+    const somme = (v: number[]) => v[0]! + v[1]! + v[2]!
+    for (let k = 0; k < d.length; k += 4) { const v = [d[k]!, d[k + 1]!, d[k + 2]!]; if (somme(v) > somme(clair)) clair = v; if (somme(v) < somme(fonce)) fonce = v }
+    return [{ morceaux: vus.length, largeur: x.face.largeur, hauteur: x.face.hauteur, clair, fonce }]
+  }),
   /** Où sont toutes les choses, pour vérifier que tout revient à sa place. */
   places: () => choses.map((x) => [x.id, x.racine.parent?.name, ...x.racine.position.toArray(), ...x.racine.quaternion.toArray(), x.racine.scale.x].map((v) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v))),
 }

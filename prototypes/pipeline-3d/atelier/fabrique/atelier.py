@@ -600,7 +600,7 @@ def renseignements(o):
             r['teintes'] = i['teintes']            # ce que le jeu peut repeindre (l'image « masque ») : la couleur de chaque rôle
         if i.get('places'):
             r['places'] = i['places']
-        for k in ('zones', 'accroches'):
+        for k in ('zones', 'accroches', 'tourne', 'cadran', 'dents'):   # tourne : src/tourner.ts ; cadran : src/montres.ts
             if i.get(k):
                 r[k] = i[k]
     if 'souples' in i:

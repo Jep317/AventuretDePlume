@@ -1,0 +1,76 @@
+{
+ "lieu": "village.sous-la-poste",
+ "titre": "Le tunnel de Mamie Bérénice, sous la poste : les trois marches et la planche derrière, la corde tachée de violet, la lueur du terrier au bout",
+ "decor": "sous-la-poste",
+ "vue": [
+  0.12,
+  1.0,
+  -0.75,
+  0.15,
+  0.5,
+  -4.2
+ ],
+ "fov": 62,
+ "plume": [
+  0.1,
+  -1.5,
+  3.1416
+ ],
+ "touchables": [
+  {
+   "vers": "grottes.terrier",
+   "zones": [
+    {
+     "centre": [
+      0.3,
+      0.0,
+      -3.2
+     ],
+     "taille": [
+      0.9,
+      0.06,
+      1.2
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     0.1,
+     -1.5
+    ],
+    [
+     0.4,
+     -3.2
+    ],
+    [
+     -0.2,
+     -5.6
+    ],
+    [
+     -0.95,
+     -8.0
+    ]
+   ]
+  },
+  {
+   "vers": "village.poste",
+   "objets": [
+    "marches#marches"
+   ],
+   "chemin": [
+    [
+     0.1,
+     -1.5
+    ],
+    [
+     0,
+     -0.5
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  }
+ ]
+}

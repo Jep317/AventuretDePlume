@@ -1,0 +1,264 @@
+{
+ "lieu": "grottes.terrier",
+ "note": "Le terrier de Mamie Bérénice (lot ED2, chapitre du mystère) : une pièce ronde sous la colline des grottes. Repère : l'origine au milieu, la caméra vers +z regarde -z (le nord, comme sur le plan) ; à gauche (ouest) la vieille porte de bois, derrière elle la galerie des grottes ; à droite (est) le tunnel qui vient de la poste. La pièce, les racines, les lumières et la place de la porte viennent de src/souterrain-relief.ts et src/souterrain-monde.ts. Étiquettes : « brouillon » (feuilles), « nom » (portraits, src/adventure/histoire/gardiens.ts). La clochette des gardiens est celle de Mamie (src/echo.ts). Mamie écrit assise dans son fauteuil (place « assis ») : le bord de la table est à 0,19 m devant elle, sa feuille se pose à 0,30 m (0.20, -0.586 dans la pièce), l'encrier est à sa main droite (cotes du lot ED3). Le brouillon, lui, est tourné vers la caméra.",
+ "decor": [
+  {
+   "id": "tapis",
+   "objet": "terrier_tapis",
+   "en": [
+    0.05,
+    0.1
+   ],
+   "lacet": 0.3
+  },
+  {
+   "id": "table",
+   "objet": "terrier_table",
+   "en": [
+    0.03,
+    -0.35
+   ],
+   "lacet": 0.3
+  },
+  {
+   "id": "feuilles",
+   "objet": "terrier_feuilles",
+   "en": [
+    0,
+    -0.2
+   ],
+   "lacet": 0.12,
+   "y": 0.32
+  },
+  {
+   "id": "encrier",
+   "objet": "terrier_encrier",
+   "en": [
+    -0.022,
+    -0.62
+   ],
+   "lacet": 0,
+   "y": 0.32
+  },
+  {
+   "id": "fauteuil",
+   "objet": "terrier_fauteuil",
+   "en": [
+    0.373,
+    -0.83
+   ],
+   "lacet": -0.62
+  },
+  {
+   "id": "etagere",
+   "objet": "terrier_etagere",
+   "en": [
+    -0.42,
+    -1.86
+   ],
+   "lacet": 0.2
+  },
+  {
+   "id": "poele",
+   "objet": "terrier_poele",
+   "en": [
+    1.32,
+    -1.42
+   ],
+   "lacet": -0.72
+  },
+  {
+   "id": "panier",
+   "objet": "terrier_panier",
+   "en": [
+    -1.16,
+    -1.3
+   ],
+   "lacet": 0.5
+  },
+  {
+   "id": "portrait.blaireau",
+   "objet": "terrier_portrait_blaireau",
+   "en": [
+    0.42,
+    -2.0
+   ],
+   "lacet": -0.2,
+   "y": 1.22
+  },
+  {
+   "id": "portrait.olga",
+   "objet": "terrier_portrait_olga",
+   "en": [
+    0.86,
+    -1.86
+   ],
+   "lacet": -0.42,
+   "y": 1.18
+  },
+  {
+   "id": "plume-oie",
+   "objet": "terrier_plume_oie",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "encrier",
+   "accroche": "plume"
+  },
+  {
+   "id": "chale",
+   "objet": "terrier_chale",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "fauteuil",
+   "accroche": "chale"
+  },
+  {
+   "id": "vieille-lanterne",
+   "objet": "terrier_vieille_lanterne",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "etagere",
+   "accroche": "lanterne"
+  },
+  {
+   "id": "bocal.1",
+   "objet": "terrier_bocal",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "etagere",
+   "accroche": "bocal.1",
+   "echelle": 1
+  },
+  {
+   "id": "bocal.2",
+   "objet": "terrier_bocal",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "etagere",
+   "accroche": "bocal.2",
+   "echelle": 0.86
+  },
+  {
+   "id": "bocal.3",
+   "objet": "terrier_bocal",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "etagere",
+   "accroche": "bocal.3",
+   "echelle": 1.04
+  },
+  {
+   "id": "bocal.4",
+   "objet": "terrier_bocal",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "etagere",
+   "accroche": "bocal.4",
+   "echelle": 0.94
+  },
+  {
+   "id": "bocal.5",
+   "objet": "terrier_bocal",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "etagere",
+   "accroche": "bocal.5",
+   "echelle": 1
+  },
+  {
+   "id": "bocal.6",
+   "objet": "terrier_bocal",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "etagere",
+   "accroche": "bocal.6",
+   "echelle": 1.12
+  },
+  {
+   "id": "bocal.7",
+   "objet": "terrier_bocal",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "etagere",
+   "accroche": "bocal.7",
+   "echelle": 0.95
+  },
+  {
+   "id": "bocal.8",
+   "objet": "terrier_bocal",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "etagere",
+   "accroche": "bocal.8",
+   "echelle": 1.06
+  },
+  {
+   "id": "lampe",
+   "objet": "grenier_lanterne",
+   "en": [
+    -0.1,
+    0.1
+   ],
+   "y": 1.93,
+   "echelle": 1.7
+  },
+  {
+   "id": "brouillon-froisse.1",
+   "objet": "poste_boule_papier",
+   "en": [
+    0.2,
+    0.32
+   ],
+   "lacet": 0.5
+  },
+  {
+   "id": "brouillon-froisse.2",
+   "objet": "poste_boule_papier",
+   "en": [
+    -0.62,
+    -0.72
+   ],
+   "lacet": 2
+  },
+  {
+   "id": "porte",
+   "objet": "grottes_porte_cadre",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "porte.battant",
+   "objet": "grottes_porte_battant",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "porte",
+   "accroche": "gonds"
+  }
+ ]
+}

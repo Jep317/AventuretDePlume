@@ -127,8 +127,10 @@ export function aZ(chemin: Vector3[], z: number): number {
 export const SORTIE = CHEMINS.sortie[CHEMINS.sortie.length - 1]
 
 /** Une galerie : un tube de roche le long d'un chemin (sol), creusé de bosses ; `rayon(u)` : son rayon le long (0 à 1) ;
- *  `trou` : une ouverture dans la paroi droite, autour de `z` (une salle s'ouvre là ; ses bords sont à cacher par des pierres). */
-export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { graine?: number; niche?: boolean; teinte?: string; trou?: { z: number; demi: number; haut: number } } = {}): Mesh {
+ *  `trou` : une ouverture dans la paroi droite, autour de `z` (une salle s'ouvre là ; ses bords sont à cacher par des pierres) ;
+ *  `percer` : tout autre trou (vrai : ce morceau de paroi, donné par son milieu, est enlevé) ; `axe` : la hauteur du milieu du
+ *  tube (0,95 : une galerie où l'on marche debout ; moins : un tunnel bas) ; `peindre` : une autre matière que la roche. */
+export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { graine?: number; niche?: boolean; teinte?: string; trou?: { z: number; demi: number; haut: number }; axe?: number; percer?: (milieu: Vector3) => boolean; peindre?: (c: Color, P: Vector3, y: number, nb: number, fin: number) => void } = {}): Mesh {
   const courbe = new CatmullRomCurve3(chemin)
   const L = courbe.getLength(), n = Math.max(8, Math.round(L / 0.22)), m = 24
   const pos = new Float32Array((n + 1) * m * 3), col = new Float32Array((n + 1) * m * 3)
@@ -145,13 +147,14 @@ export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { gr
       let k = 1 + (bruit(s * 1.3 + g0, j * 0.9, 1.2) - 0.5) * 0.45
       // la niche de la porte : la paroi droite s'enfonce et se redresse
       if (o.niche) { const dz = Math.abs(p.z - NICHE.z); if (Math.cos(a) > 0.2) k += 0.85 * doux(1.7, 0.8, dz) * Math.min(1, Math.cos(a) * 1.8) }
-      let x = Math.cos(a) * r * 1.0 * k, y = 0.95 + Math.sin(a) * r * 1.05 * k
+      let x = Math.cos(a) * r * 1.0 * k, y = (o.axe ?? 0.95) + Math.sin(a) * r * 1.05 * k
       if (y < 0.02) y = (bruit(s * 2 + g0, j, 0.8) - 0.5) * 0.06 + Math.max(-0.08, y * 0.15)   // le sol, presque plat
       const P = p.clone().addScaledVector(cote, x).addScaledVector(haut, y)
       pos.set([P.x, P.y, P.z], (i * m + j) * 3)
       const nb = bruit(P.x * 3 + g0, P.z * 3 + P.y * 2, 1)
       const fin = bruit(P.x * 9 + g0, P.z * 9 - P.y * 5, 1)
-      if (y < 0.15) c.set(nb > 0.5 ? '#4E453A' : fin > 0.6 ? '#62574A' : '#5A5044')            // le sol de terre battue, des graviers
+      if (o.peindre) o.peindre(c, P, y, nb, fin)
+      else if (y < 0.15) c.set(nb > 0.5 ? '#4E453A' : fin > 0.6 ? '#62574A' : '#5A5044')            // le sol de terre battue, des graviers
       else {
         c.copy(base).multiplyScalar(0.72 + nb * 0.4 + fin * 0.15)
         if (Math.abs(Math.sin(P.y * 9 + Math.sin(s) * 0.7)) < 0.08) c.multiplyScalar(0.7)      // les strates
@@ -162,7 +165,7 @@ export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { gr
       col.set([c.r, c.g, c.b], (i * m + j) * 3)
     }
   }
-  const idx: number[] = []
+  const idx: number[] = [], mid = new Vector3(), pt = (q: number) => new Vector3().fromArray(pos, q * 3)
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
     const a = i * m + j, b = i * m + ((j + 1) % m), d = (i + 1) * m + j, e = (i + 1) * m + ((j + 1) % m)
     if (o.trou) {
@@ -170,6 +173,7 @@ export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { gr
       const milieu = (pos[a * 3 + 1] + pos[b * 3 + 1] + pos[d * 3 + 1] + pos[e * 3 + 1]) / 4 - courbe.getPointAt(u).y
       if (Math.cos(angle) > 0.3 && Math.abs(courbe.getPointAt(u).z - t.z) < t.demi && milieu > 0.06 && milieu < t.haut) continue
     }
+    if (o.percer?.(mid.copy(pt(a)).add(pt(b)).add(pt(d)).add(pt(e)).multiplyScalar(0.25))) continue
     idx.push(a, b, d, b, e, d)
   }
   const geo = new BufferGeometry()

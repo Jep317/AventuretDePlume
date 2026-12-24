@@ -1,0 +1,86 @@
+// Une foule de personnages sur un téléphone d'entrée de gamme (né à l'essai de charge de la fête, lot FT, 24/12) : la
+// règle commune à toute scène qui montre plus d'une dizaine d'habitants à la fois. Mesures et raisons : README, « La foule ».
+//   - Au PREMIER RANG, ceux que l'on voit de près ou qui parlent (quatre au plus) : modèle entier et ombre portée, comme
+//     partout ailleurs.
+//   - Dans la FOULE, tous les autres : le modèle léger (la page le lit avec `?leger` au lieu de `?inline`, voir
+//     vite.config.ts ; même fiche, même squelette, mêmes mouvements), une tache d'ombre au sol au lieu d'une ombre
+//     portée, et pas de recherche d'obstacles. Il bouge à chaque image comme les autres : le calcul des poses ne coûte
+//     presque rien, c'est le dessin qui coûte.
+//   - Un modèle léger se regarde de loin : passé un tiers de la hauteur de l'image, sa bouche se déforme.
+// Rien de propre à la fête : la page dit qui est là, au premier rang ou non, et ce qu'ils regardent.
+import { CanvasTexture, CircleGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, Vector3, type Object3D } from 'three'
+import type { Couche, Personnage } from './personnage'
+import { vivre, type Vivant } from './vie'
+
+export interface Membre {
+  b: Personnage
+  vie: Vivant
+  premier: boolean
+  /** Ce qu'il regarde (monde). */
+  regard: Vector3
+  humeur?: Record<string, number>
+  plus?: Couche[]
+  bouche?: number
+}
+
+/** Au plus tant de modèles entiers à la fois : un entier coûte autant à dessiner que sept légers. */
+export const PREMIERS = 4
+
+/** Une tache ronde, sombre au milieu et fondue au bord. */
+function tache(): CanvasTexture {
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const x = c.getContext('2d')!, g = x.createRadialGradient(32, 32, 4, 32, 32, 32)
+  g.addColorStop(0, 'rgba(40,30,30,.5)')
+  g.addColorStop(0.55, 'rgba(40,30,30,.28)')
+  g.addColorStop(1, 'rgba(40,30,30,0)')
+  x.fillStyle = g
+  x.fillRect(0, 0, 64, 64)
+  return new CanvasTexture(c)
+}
+
+export class Foule {
+  private readonly taches: InstancedMesh
+  private readonly retards: { m: Membre; dans: number; geste: string; poids: number }[] = []
+
+  /** À créer une fois les personnages habillés (R.habiller) et placés ; `sol` : la hauteur du sol sous un point. */
+  constructor(monde: Object3D, readonly membres: Membre[], readonly sol: (x: number, z: number) => number = () => 0) {
+    const foule = membres.filter((m) => !m.premier)
+    this.taches = new InstancedMesh(new CircleGeometry(1, 20).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: tache(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), Math.max(1, foule.length))
+    this.taches.frustumCulled = false
+    this.taches.renderOrder = 1
+    monde.add(this.taches)
+    for (const m of foule) {
+      m.b.obstacles = undefined
+      m.b.racine.traverse((o) => { o.castShadow = false })
+    }
+  }
+
+  /** Un geste que tout le monde fait (applaudir, saluer, la joie), chacun avec son petit retard : jamais tous d'un bloc.
+   *  Celui qui n'a pas ce geste dans sa bibliothèque ne fait rien. */
+  ensemble(geste: string, o: { retard?: number; poids?: number; sauf?: Membre[] } = {}): void {
+    this.membres.forEach((m, i) => {
+      if (o.sauf?.includes(m) || !m.b.fiche.mouvements.some((x) => x.nom === geste)) return
+      this.retards.push({ m, geste, poids: o.poids ?? 1, dans: ((i * 0.618) % 1) * (o.retard ?? 0.7) })
+    })
+  }
+
+  image(t: number, dt: number): void {
+    for (const r of this.retards) if ((r.dans -= dt) <= 0 && r.m.b.racine.visible) void r.m.vie.jouer(r.geste, r.poids)
+    for (let i = this.retards.length - 1; i >= 0; i--) if (this.retards[i].dans <= 0) this.retards.splice(i, 1)
+    const M = new Matrix4()
+    let k = 0
+    for (const m of this.membres) {
+      const vu = m.b.racine.visible
+      if (!m.premier) {
+        const p = m.b.racine.position, r = vu ? 0.3 * m.b.fiche.taille : 0
+        M.makeScale(r, 1, r).setPosition(p.x, this.sol(p.x, p.z) + 0.012, p.z)
+        this.taches.setMatrixAt(k++, M)
+      }
+      if (!vu) continue
+      m.vie.image(dt)
+      vivre(m.b, m.vie, { t, regard: m.regard, humeur: m.humeur, plus: m.plus, bouche: m.bouche })
+    }
+    this.taches.instanceMatrix.needsUpdate = true
+  }
+}
