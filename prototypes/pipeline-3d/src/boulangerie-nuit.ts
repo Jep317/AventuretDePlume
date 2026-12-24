@@ -8,7 +8,7 @@
 // « Monter un sac » montre la poulie : le sac va de la charrette à la palette (à la place du geste porter-poser,
 // que le lot TJ jouera avec Plume), le crochet le prend, il monte jusqu'à la fenêtre et entre.
 import './andika'
-import { BoxGeometry, CatmullRomCurve3, Color, CylinderGeometry, EdgesGeometry, Fog, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, TorusGeometry, TubeGeometry, Vector3, type AmbientLight, type DirectionalLight, type HemisphereLight } from 'three'
+import { BoxGeometry, BufferAttribute, CatmullRomCurve3, Color, CylinderGeometry, EdgesGeometry, Fog, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, TorusGeometry, TubeGeometry, Vector3, type AmbientLight, type DirectionalLight, type HemisphereLight } from 'three'
 import { autourDeLaBoulangerie, solDeLaPlace } from './autour-place'
 import { Camera } from './camera'
 import { separerArbres } from './arbres'
@@ -29,6 +29,7 @@ const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/bou
 const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/boulangerie_{nuit,volet,volet_bas,charrette,bache,palette,sac,sac_mouille,flaque,debris}.json', '../modele/objets/{place,village}_*.json', '../modele/objets/{ile_reliefs,rue_maison_a,rue_maison_c,auberge_table,auberge_ardoise,quai_reverbere,quai_tonneau,quai_pot_fleurs}.json', '!../modele/objets/place_{chat,moineau,papillon,abeille}*'], { import: 'default', eager: true }) as Record<string, unknown>
 const BRUT = (await import('../scene/boulangerie-nuit.decor.json')).default
 const DECOR = [...lire(BRUT), ...autourDeLaBoulangerie()]
+const TONNEAU = DECOR.find((d) => d.id === 'tonneau')!
 const DEF = ajouter((await import('../scene/boulangerie-nuit.json')).default as unknown as DefTableau, DECOR)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -311,8 +312,33 @@ const crochetMur = new Group()
 }
 const cordeVolet = new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(), new Vector3(0, 1, 0)]), 2, 0.012, 6), new MeshStandardMaterial({ color: '#E8CF96', roughness: 0.9 }))
 const anneau = new Mesh(new TorusGeometry(0.035, 0.011, 8, 16), cordeVolet.material)
-/** Le cou d'Hector est rangé dans son plumage : déplié, il se dessine ici, du haut du buste à la tête. */
-const cou = new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(), new Vector3(0, 1, 0)]), 2, 0.05, 6), new MeshStandardMaterial({ color: '#EDEBE6', roughness: 0.82 }))
+/**
+ * Le cou d'Hector est rangé dans son plumage : déplié, il se dessine ici, du haut du buste à la tête. Un cou de héron
+ * (Jérémie, 24/12 : « On aura pas cette tête hein ? ») : large au buste et fin à la nuque, blanc devant avec sa raie de
+ * taches, gris derrière (les couleurs de hector.py), et il monte en S. Hector saute d'abord sur le tonneau : le cou reste court.
+ */
+const cou = new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(), new Vector3(0, 1, 0)]), 2, 0.05, 6), new MeshStandardMaterial({ vertexColors: true, roughness: 0.82 }))
+const COU = { blanc: new Color('#F8F9FA'), gris: new Color('#8E9BAE'), tache: new Color('#566276'), rayon: [0.073, 0.05], long: 56, tour: 24 }
+function dessinerLeCou(pts: Vector3[], avant: Vector3): void {
+  const courbe = new CatmullRomCurve3(pts), g = new TubeGeometry(courbe, COU.long, 1, COU.tour)
+  const place = g.attributes.position, normale = g.attributes.normal, teintes = new Float32Array(place.count * 3)
+  const longueur = courbe.getLength(), n = new Vector3(), axe = new Vector3(), centre = new Vector3(), face = new Vector3()
+  for (let i = 0; i <= COU.long; i++) {
+    const u = i / COU.long, rayon = COU.rayon[0] + (COU.rayon[1] - COU.rayon[0]) * lisse(u)
+    courbe.getPointAt(u, centre)
+    courbe.getTangentAt(u, axe)
+    face.copy(avant).addScaledVector(axe, -avant.dot(axe)).normalize()
+    for (let k = 0; k <= COU.tour; k++) {
+      const v = i * (COU.tour + 1) + k, devant = n.fromBufferAttribute(normale, v).dot(face)
+      place.setXYZ(v, centre.x + n.x * rayon, centre.y + n.y * rayon, centre.z + n.z * rayon)
+      const tache = devant > 0.95 && (u * longueur * 14) % 1 < 0.45
+      ;(tache ? COU.tache : devant > -0.15 ? COU.blanc : COU.gris).toArray(teintes, v * 3)
+    }
+  }
+  g.setAttribute('color', new BufferAttribute(teintes, 3))
+  cou.geometry.dispose()
+  cou.geometry = g
+}
 cordeVolet.frustumCulled = cou.frustumCulled = false
 cordeVolet.castShadow = cou.castShadow = true
 R.monde.add(crochetMur, cordeVolet, anneau, cou)
@@ -329,33 +355,45 @@ function coinDuVolet(): Vector3 {
   return new Vector3(0.27, -0.24, 0.02).applyMatrix4(o.matrixWorld)
 }
 let teteAuRepos: Vector3 | null = null
+/** Où Hector attend, et le dessus du tonneau (scene/boulangerie-nuit.decor.json) où il saute pour atteindre le volet. */
+const PLACE_HECTOR = new Vector3(-0.02, 0, 0.72), SAUT = 0.4
+/** Vers où il se tourne : vers nous, puis de côté, le long du mur, pour prendre le volet dans son bec. */
+const LACET_HECTOR = -1.0, LACET_AU_VOLET = -1.75
+const SUR_LE_TONNEAU = new Vector3(TONNEAU.en[0], 0.282 * (TONNEAU.echelle ?? 1), TONNEAU.en[1])
 function leVolet(t: number, dt: number): void {
   const nuit = etatCourant === 'claquent'
   crochetMur.visible = true
   cordeVolet.visible = anneau.visible = nuit
   const h = equipe.perso('hector')
-  jeu.cou = vers(jeu.cou, but.cou, dt / 1.1)
+  jeu.cou = vers(jeu.cou, but.cou, dt / 1.8)
   if (jeu.cou >= 1 || but.tenue === 0) tenue = vers(tenue, but.tenue, dt / 0.9)
   jeu.main = vers(jeu.main, but.main, dt / 0.6)
   if (jeu.main >= 1) jeu.mene = vers(jeu.mene, but.mene, dt / 0.9)
   const coin = coinDuVolet()
   // Hector : la tête quitte les épaules et va au volet ; son bec (devant la tête) tient le coin.
-  cou.visible = !!h && jeu.cou > 0.001
+  cou.visible = false
   if (h) {
     const tete = h.os.head, buste = h.os.chest
     teteAuRepos ??= tete.position.clone()
     tete.position.copy(teteAuRepos)
-    if (jeu.cou > 0.001) {
+    // Un saut sur le tonneau (jusqu'à SAUT), puis le cou se déplie.
+    const monte = Math.min(1, jeu.cou / SAUT)
+    h.racine.position.lerpVectors(PLACE_HECTOR, SUR_LE_TONNEAU, lisse(monte))
+    h.racine.position.y = SUR_LE_TONNEAU.y * Math.min(1, monte * 1.6) + 0.22 * Math.sin(Math.PI * monte)
+    h.racine.rotation.y = LACET_HECTOR + (LACET_AU_VOLET - LACET_HECTOR) * lisse(monte)
+    const deplie = Math.max(0, (jeu.cou - SAUT) / (1 - SAUT))
+    cou.visible = deplie > 0.001
+    if (cou.visible) {
       h.racine.updateMatrixWorld(true)
       const base = h.versMonde(new Vector3(0, 0.82, 0.015)), haut0 = h.versMonde(new Vector3(0, 1.0, 0.01)), repos = tete.getWorldPosition(new Vector3())
-      const la = coin.clone().add(new Vector3(0, -0.06, 0.33))
-      const k = lisse(jeu.cou), ou = repos.clone().lerp(la, k)
+      const la = coin.clone().add(new Vector3(-0.27 * Math.sin(LACET_AU_VOLET), -0.02, 0.17))
+      const k = lisse(deplie), ou = repos.clone().lerp(la, k)
       tete.position.copy(buste.worldToLocal(ou.clone()))
       h.racine.updateMatrixWorld(true)
-      const nuque = ou.clone().add(new Vector3(0, 0.03, 0)), courbe = 0.13 * Math.sin(Math.PI * Math.min(1, k * 1.1))
-      const p1 = haut0.clone().lerp(nuque, 0.25), p2 = base.clone().lerp(nuque, 0.7)
-      p1.z += courbe; p2.z -= courbe * 0.5
-      tube(cou, [base, haut0, p1, p2, nuque], 0.061)
+      const avant = h.versMonde(new Vector3(0, 0, 1)).sub(h.versMonde(new Vector3())).normalize()
+      const nuque = ou.clone().add(new Vector3(0, 0.02, 0)), ampleur = 0.13 * k
+      const p1 = haut0.clone().lerp(nuque, 0.3).addScaledVector(avant, ampleur), p2 = haut0.clone().lerp(nuque, 0.72).addScaledVector(avant, -ampleur)
+      dessinerLeCou([base, haut0, p1, p2, nuque], avant)
     }
   }
   if (!nuit) return
