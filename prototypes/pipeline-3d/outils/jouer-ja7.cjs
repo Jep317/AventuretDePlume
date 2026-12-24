@@ -127,7 +127,10 @@ let rater          // ce que la page montrait quand ça a raté
   await p.waitForSelector('.annexe.gagne')
   await capture('timbre')
   await p.click('.annexe.gagne button')
+  // Le tout premier timbre reçu à la poste : Barnabé ouvre aussitôt son album.
+  const album = p.waitForSelector('.annexe .annexe-sortie').then((x) => x.click()).catch(() => {})
   const e = await pret()
+  void album
   verif(JSON.stringify(e.joues) === joues, 'le jeu annexe a fait avancer l’histoire')
   await p.waitForTimeout(1200)
   await capture('fin')

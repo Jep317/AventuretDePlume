@@ -2072,6 +2072,7 @@ async function jouerLesBlagues(n: number): Promise<void> {
       lacet = VERS_BARNABE
       const v = vie('barnabe')
       if (force === 3) {
+        void cam.aller(VUE_BLAGUES, 0.6)          // tout le monde rit
         humeurs.set('barnabe', { content: 1 })
         void v?.jouer('joie')
         void vie('lino')?.jouer('applaudir')
