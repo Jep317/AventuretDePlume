@@ -83,7 +83,9 @@ monteeP|jouer-montee.cjs --voie passe --devant mascotte --aide --taille 915x412 
 guet|jouer-guet.cjs --image
 guetM|jouer-guet.cjs --cachette comptoir --pixel7 --version P3
 horlogeHeure|jouer-horloge.cjs apercus/prologue --erreur --taille 915x412 --doigt --jusque heure
-horlogeMoulin|jouer-horloge.cjs apercus/prologue --facon augustin --erreur --taille 915x412 --doigt
-horlogeBerge|jouer-horloge.cjs apercus/prologue --facon ecureuils --taille 915x412 --doigt
-horlogeTrain|jouer-horloge.cjs apercus/prologue --facon commande --erreur --taille 915x412 --doigt
-horlogeBoulon|jouer-horloge.cjs apercus/prologue --facon boulon --taille 915x412 --doigt|boulon
+horlogeMoulin|jouer-horloge.cjs apercus/prologue --facon augustin --erreur --roue --taille 915x412 --doigt
+horlogeBerge|jouer-horloge.cjs apercus/prologue --facon ecureuils --roue --taille 915x412 --doigt
+horlogeTrain|jouer-horloge.cjs apercus/prologue --facon commande --erreur --roue --taille 915x412 --doigt
+horlogeBoulon|jouer-horloge.cjs apercus/prologue --facon boulon --roue --taille 915x412 --doigt|boulon
+horlogeSonne|jouer-horloge.cjs apercus/prologue --facon augustin --depuis tour --erreur --taille 915x412 --doigt
+horlogeSonneBois|jouer-horloge.cjs apercus/prologue --facon ecureuils --depuis tour --taille 915x412 --doigt

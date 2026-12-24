@@ -17,13 +17,14 @@ import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Action, Etat } from '../../../src/adventure/noyau/types'
 import { direLesChemins } from './chemins-dits'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { finDeJournee } from './fin-journee'
 import { A_SUIVRE } from './fin-journee.textes'
-import { ctx, mener, partieDeLHorloge } from './horloge-partie'
+import { ctx, mener, partieDeLaVoie, partieDeLHorloge } from './horloge-partie'
 import { etatDeLaRiviere } from './horloge-riviere-etat'
 import { AIDE_CADRAN, BOUTONS, GESTES_FAITS } from './horloge.textes'
 import { mainApres } from './la-main'
-import { H } from './nuit-partie'
-import { $, PageMoteur, params, type Bouton, type PageDeLieu } from './page-moteur'
+import { H, voieDeLaNuit } from './nuit-partie'
+import { $, PageMoteur, params, VITE, type Bouton, type PageDeLieu } from './page-moteur'
 import type { Point } from './reprise'
 import { souvenirs } from './souvenirs'
 import './sacoche.css'
@@ -41,7 +42,9 @@ const PAGES: Record<string, PageDeLieu> = {
 const VERS_LA_RIVIERE: Bouton[] = [{ id: 'riviere.rive-ouest', bouton: BOUTONS.moulin }, { id: 'riviere.berge-aux-saules', bouton: BOUTONS.berge }]
 
 // ─── Le moteur ───
-const DEPART = partieDeLHorloge(params.get('de'), params.get('moment'), params.get('depuis'))
+// Dans l'histoire, la rivière est telle que l'enfant l'a laissée (Augustin ne prête sa roue que si le barrage est fermé).
+const DE = params.get('de') ?? (ENCHAINE ? partieDeLaVoie(voieDeLaNuit(params.get('voie'), souvenirs.voie())) : null)
+const DEPART = partieDeLHorloge(DE, params.get('moment'), params.get('depuis'))
 let etat: Etat = ENCHAINE ? souvenirs.reposer(H, DEPART) : DEPART
 const P = await PageMoteur.monter(H, () => etat.moment)
 const ix = indexOf(H)
@@ -244,6 +247,8 @@ async function journee(): Promise<void> {
 }
 async function finir(): Promise<void> {
   attente = 'fin'
+  // Le chapitre est allé au bout (pas un essai arrêté avant) : la récompense de la journée.
+  if (!params.has('jusque')) await finDeJournee({ jour: 'horloge', etat, dire: (q, t) => P.voix.dire(q, t), vite: VITE, muet: params.has('muet') })
   if (ENCHAINE) {
     souvenirs.retenir(H, DEPART, etat)
     return signalerFin({ horloge: String(etat.faits['horloge.etat']) })

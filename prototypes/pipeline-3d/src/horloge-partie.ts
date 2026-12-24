@@ -7,7 +7,7 @@ import { repairGame } from '../../../src/adventure/noyau/etat'
 import type { Contexte, Etat } from '../../../src/adventure/noyau/types'
 import { sanitizeGame } from '../../../src/adventure/sauvegarde'
 import { COMPAGNONS, HEROS } from './heros'
-import { cheminVers, filer, H } from './nuit-partie'
+import { cheminVers, filer, H, type VoieNuit } from './nuit-partie'
 
 /** La mascotte de la partie : Boulon sait redresser la roue. */
 export const ctx: Contexte = { compagnon: COMPAGNONS[HEROS] ?? 'owl', portes: [], outils: [] }
@@ -17,6 +17,10 @@ export function mener(e: Etat, lieu: string): Etat {
   for (const a of cheminVers(e, lieu, ctx)) e = filer(begin(H, e, ctx, a), ctx)
   return e
 }
+/** La partie-type qui a joué chaque voie de la rivière : le barrage, le pont et la roue de rechange d'Augustin en dépendent. */
+const PARTIE_DE_LA_VOIE: Record<VoieNuit, string> = { A: 'owl', B: 'dino', passe: 'fox', aucune: 'dragon' }
+/** Dans l'histoire enchaînée : la partie-type de la voie que l'enfant a prise, avec SA mascotte. */
+export const partieDeLaVoie = (voie: VoieNuit): string => PARTIE_DE_LA_VOIE[voie]
 /** `de` : la partie-type (owl, robot, dino, fox, dragon) ; `moment` : pour essayer d'arriver trop tard ; `depuis` « roue » : l'heure vraie
  *  est trouvée, Plume est à la gare ; « tour » : elle a aussi la roue (celle d'Augustin s'il peut la donner, sinon celle en bois). */
 export function partieDeLHorloge(de: string | null, moment: string | null, depuis: string | null = null): Etat {

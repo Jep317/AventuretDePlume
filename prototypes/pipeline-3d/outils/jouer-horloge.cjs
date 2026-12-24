@@ -8,6 +8,7 @@
 //   Boulon : HEROS=boulon, et public/trois/mascottes copié dans le dossier servi.
 //   [dossier] [--erreur] [--taille 915x412] [--doigt] [--moment apres-midi] [--captures /tmp/horloge] [--max 60]
 const { chromium } = require('playwright')
+const { passerLaFin } = require('./fin-journee-robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
@@ -40,13 +41,15 @@ const fs = require('fs')
     const cliquer = (c, sel) => (doigt ? c.tap(sel, { force: true, timeout: 5000 }) : c.click(sel, { force: true, timeout: 5000 }))
     await photo('depart')
     await cliquer(p, '#aller')
-    let erreur = args.includes('--erreur') ? 3 : 0, bulle = '', fige = null, recit = '', attendu = 0
+    let erreur = args.includes('--erreur') ? 3 : 0, bulle = '', fige = null, recit = '', attendu = 0, recompense = args.includes('--roue') || !facon   // (arrêté avant la fin : pas de récompense)
     const t0 = Date.now(), vus = new Set(), essais = {}
     for (;;) {
       if (Date.now() - t0 > Number(opt('--max', 100)) * 1000) throw new Error('trop long')
       const e = await etat()
       if (e.erreurs.length || erreurs.length) throw new Error([...e.erreurs, ...erreurs].join(' ; '))
       if (e.fin) { await p.screenshot({ path: '/tmp/horloge-fin.jpg', type: 'jpeg' }); const f = await etat(); console.log(f.journal.join('\n')); return fin(0, `VERT en ${Math.round((Date.now() - t0) / 1000)} s : roue ${f.roue}, heure vraie ${f.vraie}, jour ${f.jour}, erreurs montrées ${args.includes('--erreur')}`) }
+      // La récompense de la journée (src/fin-journee.ts), à la fin du chapitre.
+      if (e.attente === 'fin' && !recompense) { recompense = true; await passerLaFin(p, 'horloge', photo); continue }
       const c = await cadre()
       if (!c || e.carte) { await p.waitForTimeout(100); continue }
       if (fige !== c) { await c.waitForFunction(() => window.scene?.avancer); await c.evaluate(() => window.scene.figer()); fige = c }

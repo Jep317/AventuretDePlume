@@ -65,6 +65,7 @@ const HISTOIRE: Groupe[] = [
     E('tableau=guet', 'La nuit de guet', 'Choisir une cachette, éteindre la lampe et lire la troisième lettre.', 'guet'),
     E('tableau=horloge', 'Quelle heure est-il ?', 'Comparer deux montres et régler l’heure vraie.', 'horloge-heure'),
     E('tableau=horloge&depuis=roue', 'Trouver la roue', 'Lire la notice et trouver la roue à douze dents.', 'horloge-roue'),
+    E('tableau=horloge&depuis=tour', 'Remonter l’horloge', 'Faire les trois gestes de la notice dans l’ordre, puis mettre l’heure vraie.', 'horloge-sonne'),
   ] },
   { titre: 'La fête de la Grande Lanterne', l: [
     E('tableau=preparatifs&voie=A', 'Préparer la fête', 'Écrire les cartons d’invitation, charger les caisses et choisir une lumière.', 'fete-poste'),

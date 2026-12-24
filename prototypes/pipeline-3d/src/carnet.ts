@@ -31,10 +31,11 @@ export function trouvaillesDe(jour: Journee, e: Etat): Trouvaille[] {
   const oui = (f: string) => e.faits[f] === true
   const l: [Trouvaille, boolean][] = jour === 'tournee' ? [['recette', oui('rosalie.a-retrouve-sa-recette')], ['amis', true]]
     : jour === 'nuit' ? [['ile', true]]
+    : jour === 'horloge' ? []
     : [['rose', e.faits['fete.lumiere'] === 'rose'], ['guirlande', e.faits['fete.lumiere'] === 'guirlande'], ['lait', oui('gisele.promet-le-lait')], ['poeme', e.sait.includes('indice.poeme-bleu')], ['gisele', oui('fete.invite.gisele')]]
   return l.filter(([, v]) => v).map(([t]) => t)
 }
-const ORDRE: Journee[] = ['tournee', 'nuit', 'la-haut']
+const ORDRE: Journee[] = ['tournee', 'nuit', 'la-haut', 'horloge']
 /** Ce que les journées d'AVANT ont laissé dans la trace. Le reste vient d'une autre partie (une page rouverte par un lien
  *  direct, une journée rejouée) : une case ne doit pas se remplir pour ce que l'enfant n'a pas fait. */
 export const desJoursDAvant = (jour: Journee, l: Trouvaille[]): Trouvaille[] => l.filter((t) => ORDRE.indexOf(TROUVAILLES[t].jour) < ORDRE.indexOf(jour))

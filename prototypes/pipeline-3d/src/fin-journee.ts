@@ -24,14 +24,17 @@ import plumeNuit from './attente/fin-nuit.webp'
 import sansNuit from './attente/mascottes/fin-nuit.webp'
 import plumeLaHaut from './attente/fin-la-haut.webp'
 import sansLaHaut from './attente/mascottes/fin-la-haut.webp'
+import plumeHorloge from './attente/fin-horloge.webp'
+import sansHorloge from './attente/mascottes/fin-horloge.webp'
 import imageCasquette from './attente/casquette.webp'
 
 /** Combien de gemmes pour chaque journée (la première : la récompense `fin-du-prologue` des fiches). */
-export const GEMMES_DE: Record<Journee, number> = { tournee: 10, nuit: 15, 'la-haut': 20 }
+export const GEMMES_DE: Record<Journee, number> = { tournee: 10, nuit: 15, 'la-haut': 20, horloge: 30 }
 const imageTournee = selonLeHeros(plumeTournee, sansTournee)
 const imageNuit = selonLeHeros(plumeNuit, sansNuit)
 const imageLaHaut = selonLeHeros(plumeLaHaut, sansLaHaut)
-const IMAGES: Record<Journee, string> = { tournee: imageTournee, nuit: imageNuit, 'la-haut': imageLaHaut }
+const imageHorloge = selonLeHeros(plumeHorloge, sansHorloge)
+const IMAGES: Record<Journee, string> = { tournee: imageTournee, nuit: imageNuit, 'la-haut': imageLaHaut, horloge: imageHorloge }
 const estCarnet = (t: Trace): t is Trouvaille[] => Array.isArray(t) && t.every(estTrouvaille)
 
 export interface OptionsFin {
@@ -92,8 +95,11 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
       await dire('casquette', LA_CASQUETTE)
       await continuer()
     }
-    await ouvrirLeCarnet()
-    await continuer()
+    // Une journée qui ne met rien de neuf dans le carnet (l'horloge) ne l'ouvre pas : « Qu'est-ce qu'on a trouvé ? » n'aurait pas de réponse.
+    if (trouvaillesDe(o.jour, o.etat).length) {
+      await ouvrirLeCarnet()
+      await continuer()
+    }
     ecran.dataset.etape = 'finie'
     ecran.classList.add('part')
     await attendre(0.5)
