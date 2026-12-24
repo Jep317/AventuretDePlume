@@ -159,6 +159,9 @@ bassin est multiplié par `k`, la longueur des jambes), refabriquer, puis
 pièces portées, et doit sortir « propre ». Les réglages qui dépendent du corps (un bras court ne se
 lève pas comme un bras long) vont dans `p.aisance`, pas dans le mouvement.
 
+Un geste qui n'a besoin d'aucun réglage par personnage peut aussi s'apprendre dans la page, sans rien refabriquer :
+`Personnage.apprendre` (voir « Les gestes de la fête »).
+
 Dans le jeu, `personnage.mouvoir(t, couches)` pose le repos puis ajoute des couches
 (`{nom, t}` pour un geste, `{nom, u}` pour une pose dosée). Les mains qui TOUCHENT quelque chose ne
 sont jamais dans un mouvement : elles sont posées ensuite par cinématique inverse
@@ -4885,15 +4888,6 @@ Accord de Jérémie : « Ondine conduit » ou « Perle conduit » change quelque
 - *Essayer* : `bateau.html#abord` commence à la marée haute ; `nuit.html#matin&conduit=perle`. Robots : `jouer-bateau.cjs
   --conduit`, `jouer-nuit.cjs --conduit`, `jouer-suite.cjs`.
 
-## Porter, d'un bon pas (23/12)
-Jérémie, au radeau : « Animation super lente ». Un tronc prenait 19 à 22 s, quatre fois de suite : des sauts de 13 cm et d'une seconde.
-- **À la source, pas dans la page** : `src/porter.ts` règle son allure (`CHARGE`, `SAUT`, `MARCHE`, `RYTHME`, `DEMI_TOUR`). Un tronc : 7 à 8 s ;
-  une planche du pont d'essai : 5 s. Le « 1,6 fois plus vite » de la page du pont est retiré.
-- Chargés aussi, seuls les petits oiseaux sautillent ; les autres marchent (`marcher`), et l'objet suit leur bassin (sinon le menton entre dedans).
-- Le chemin est une courbe lue sans mémoire (`Trajet`) : on se tourne peu à peu, sans à-coup aux points de passage.
-- Encore accroupi, on ne marche pas (les genoux entrent dans le ventre) : un saut à ras de terre.
-- Banc : `scene/porter-tronc.json` (Pistache). Il n'est pas « propre », ni avant ni après : en prenant un objet posé par terre, les mains
-  restent courtes et la tête touche le tronc un court instant. À reprendre à part, comme `porter-planche`.
 ## L'eau qui se comprend (24/12)
 Jérémie, à l'abreuvoir de l'alpage : « On dirait que la prise d'eau est en hauteur. Et c'est quoi ? » La rigole restait à niveau, donc
 commençait au-dessus du ruisseau, et le bac était un tronc plein avec une bande d'eau dessus, vu par le petit bout.
@@ -4953,15 +4947,6 @@ Jérémie : « pour aller à l'alpage il traverse le bloc de rocher et traverse 
 - **Une chose loin de l'attente a son chemin** : `par` d'une `Chose` (lieu-pilote.ts) ; on en revient de même. Sans lui, on va tout droit
   (vers Chevrette, elle passait à travers le muret de l'enclos).
 - **Essai** : `src/chemins-eau.test.ts` refuse un chemin de la montée qui met les pieds dans l'eau. Lieu nouveau avec un ruisseau : une ligne dans `LIEUX`.
-## L'eau qui se comprend (24/12)
-Jérémie, à l'abreuvoir de l'alpage : « On dirait que la prise d'eau est en hauteur. Et c'est quoi ? » La rigole restait à niveau, donc
-commençait au-dessus du ruisseau, et le bac était un tronc plein avec une bande d'eau dessus, vu par le petit bout.
-- **On suit l'eau** : le ruisseau continue à côté ; une planche entre deux pierres le retient ; la rigole y puise à la hauteur de l'eau et
-  DESCEND ; le trop-plein retourne au ruisseau. Une prise d'eau ne se fait jamais plus haute que l'eau qu'elle prend.
-- **Un contenant se montre par son long côté, vraiment creux** (quatre parois et un fond), l'eau presque à ras bord ; quelqu'un qui s'en
-  sert (la brebis) dit à quoi il sert mieux qu'un mot.
-- Les hauteurs de la prise sont dans `RETENUE` (`src/alpage-relief.ts`) et `PRISE` (`alpage_abreuvoir.py`) : à changer ensemble, avec la
-  pente du pré à cet endroit. *Piège* : deux tracés qui se suivent creusaient deux fois leur lit au raccord ; on prend le plus proche.
 ## Ce que la sacoche garde longtemps : dire d'où ça vient et à quoi ça sert (24/12, la pomme de Lucie)
 
 Jérémie, à l'alpage, devant une pomme sur un papier crème : « Je ne comprends pas d'où vient cette lettre et pourquoi ça montre
@@ -5098,8 +5083,6 @@ Les gardiens (Victor, Olga, Bérénice) ne sont écrits qu'à un endroit : `src/
   ni la poste vers le tunnel ; phrases de `chemins-dits.textes.ts` pour ces deux lieux.
 - *Ce qui a coûté* : raccorder la porte à la paroi irrégulière des grottes. *Mesures* : 5,1 Mo (2,5 gzip), 29 dessins au plus.
 
-## Comparer deux choses côte à côte (lot EG du mystère, 24/12)
-
 ## Le mystère : petits objets et gestes (lot ED3, 24/12)
 
 L'album du Capitaine, la tarte et le carnet de Rosalie, et six gestes. Rien n'est encore branché dans le jeu. Deux bancs d'essai :
@@ -5199,26 +5182,34 @@ Vingt-trois objets `fete_*` (`atelier/objets/_fete.py`), et ce qui les fait bril
 - *Pas fait* : la voix (la page dit les phrases) ; les personnages ne s'effacent pas s'ils sont entre l'œil et le mur (`ChoixDePres` le
   fait : à mettre en commun si un tableau en a besoin).
 
-## Le tunnel et le terrier de Mamie Bérénice (24/12, lot ED2 du mystère)
+## Les gestes de la fête (lot FP, 24/12)
 
-Page d'essai `souterrain.html` (`src/souterrain.ts`), deux lieux, décor seulement. La page de jeu (lot JE4) reprend
-`src/souterrain-monde.ts` : `monterTunnel` (`village.sous-la-poste`, `planche(0 | 0.25 | 1)`) et `monterTerrier`
-(`grottes.terrier`, `porte.ouvrir(k)`, `brouillon(texte)`). Plan : `TUNNEL`, `TERRIER`, `PORTE_GROTTES` (`src/ile-plan.ts`).
-Les gardiens (noms PROPOSÉS) ne sont écrits qu'à un endroit : `src/adventure/histoire/gardiens.ts`.
+Six gestes que tout le monde sait faire, sur le modèle entier comme sur le léger, dans `src/gestes-fete.ts`. Banc : `fete-gestes.html`
+(`PAGES=fete-gestes npx vite build`, puis `node outils/vues-gestes-fete.cjs <dossier>`), vingt habitants selon la règle de la foule : dans la
+vue large du banc tout le monde est en modèle léger (la règle en permet deux entiers), les quatre entiers ne servent que de près.
 
-- **Une porte vue de deux lieux** = deux objets (`_cadre`, `_battant`, accrochés par « gonds ») et `src/porte-bois.ts` : elle
-  s'ouvre pareil des deux côtés, et `passage('terre' | 'roche')` montre un bout de couloir dont la lumière est PEINTE
-  (`MeshBasicMaterial`, aucune lampe), caché tant qu'elle est fermée.
-- **`galerie` (`grottes-relief.ts`) est devenue commune** : `peindre` (sa matière), `axe` (hauteur du milieu), `percer` (enlever
-  des morceaux de paroi). Les morceaux enlevés sont grands : avancer l'encadrement devant la paroi (il cache les bords) au lieu
-  d'agrandir le trou, qui mange alors le sol. Un trou dans la voûte se borde d'un petit puits, sinon on voit le vide.
-- **Une pièce ronde** : triangles tournés vers le dedans, la caméra peut reculer hors de la pièce ; mais on la garde DEDANS pour
-  la vue large (sinon le fond noir et les couloirs voisins se voient). Un cadre rond suit la paroi : `rayonPiece(y)` ET l'écart de côté.
-- **Mamie qui écrit** : ses bras sont courts, le bord de la table est à 0,19 m de sa place « assis », la feuille à 0,30 m, assise
-  à 0,108 m, table à 0,32 m (cotes du lot ED3).
-- **Reste** : `galerie.lieu.json` n'a pas encore de sortie vers `grottes.terrier` (à ouvrir avec l'histoire, sinon l'enfant y va trop tôt),
-  ni la poste vers le tunnel ; phrases de `chemins-dits.textes.ts` pour ces deux lieux. Le texte du brouillon est PROPOSÉ.
-- *Ce qui a coûté* : raccorder la porte à la paroi irrégulière des grottes. *Mesures* : 5,1 Mo (2,5 gzip), 29 dessins au plus.
+- **S'en servir** : `apprendreFete(b)` une fois au montage, puis :
+  - `danser`, `chanter`, `parler-a-tous` (Mamie au sommet), `flute-scene` (Pépin sur l'estrade) sont des boucles : `vie.tenir(nom, 1)`,
+    puis 0 ; toute la foule : `foule.tenir(nom, 1, { sauf })`. Elles suivent l'heure de la page, donc la même mesure pour tous
+    (`TEMPS` : un temps, 0,5 s) ; `vie.mesure.allure` les cale sur une musique, `vie.mesure.decalage = 0.5` met un voisin à l'inverse de l'autre ;
+  - `applaudir` est un geste : `foule.ensemble('applaudir')`, à relancer toutes les trois secondes ;
+  - `verre` est une pose : 0,5 le verre devant soi, 1 le verre levé. `new Gobelet(b, objet)` met `fete_gobelet` dans la main ; son `image()`
+    s'appelle après `foule.image()`. Le montrer seulement quand la pose est à 0,5 ou plus (avant, il est couché) ;
+  - la bouche du chœur, sans voix enregistrée : `boucheChant` ; le regard de celui qui parle à tous : `regardATous`.
+- **Commun** : `Personnage.apprendre` ajoute un mouvement à un personnage dans la page. Les images clés sont posées une fois sur son corps, avec ses
+  propres outils (`emprunter` une pose déjà réglée par l'atelier, `poserMain`, `fermer`), puis il se joue comme les autres ; il peut aussi lever
+  les pieds. Rien à refabriquer : refaire une quarantaine de modèles aurait pris une heure et changé tous les fichiers. `b.sait(nom)` dit s'il l'a.
+  `Vivant.tenir` accepte désormais une boucle.
+- **Applaudir** ne se règle pas à la main : `frappe` cherche, pour chaque corps, où les mains se rapprochent le plus sans que les bras entrent
+  dans le ventre. Un oiseau tout rond ne peut pas joindre les ailes : Plume et les mascottes les rapprochent seulement. Qui avait déjà le geste
+  de l'atelier (Gisèle, Moka, les enfants) garde le sien. Pépin, sa flûte en main, n'applaudit pas.
+- **Essai** : `npx tsx --import ./outils/sans-css.mjs outils/gestes-fete.ts <noms>` : chaque geste image par image sur la peau, plus le verre qui
+  penche. Trente-neuf personnages, aucune traversée.
+- *Piège* : la paume vers nous et les doigts vers le milieu du corps mettent le pouce EN BAS : le verre était à l'envers. L'image ne le
+  montrait pas de loin, la mesure du penché l'a dit.
+- *Propre au banc* : le pré, l'estrade en caisses. Le vrai sommet est le lot FD1.
+- *Pas fait* : danser à deux, boire, caler la danse sur l'air de Pépin (lot JF4) ; assis, on danse du buste et des bras seulement ; pas
+  essayé sur un vrai téléphone.
 
 ## Les petits objets de l'horloge : une montre dans la main, une manivelle, une clé (lot HD2, 24/12)
 Objets `horloge_*` (tous dans `atelier/objets/_horloge.py`) : `roue_huit`, `roue_dix`, `roue_douze` (écureuils), `roue_neuve`,
