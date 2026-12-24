@@ -91,7 +91,7 @@ export function monterCasquette(page: PageTournee) {
       p.k += Math.sign(p.cible - p.k) * Math.min(Math.abs(p.cible - p.k), dt / 0.35)
       if (p.ou === 'poignee') mainVers(p.b, p.cote, page.tiroir!.poignee(), new Vector3(0, -0.5, 0.86), new Vector3(0, -0.86, 0.5), p.k)
       else if (!page.cq) continue
-      else if (p.ou === 'visiere') mainVers(p.b, p.cote, page.cq.m.localToWorld(VISIERE.clone()), new Vector3(0, -1, 0.1), new Vector3(0, -0.15, 1), p.k)
+      else if (p.ou === 'visiere') mainVers(p.b, p.cote, page.cq.m.localToWorld(VISIERE.clone()).add(new Vector3(0, 0.25 * Math.sin(Math.PI * p.k), 0)), new Vector3(0, -1, 0.1), new Vector3(0, -0.15, 1), p.k, 0.2)          // par le haut, le coude levé : au-dessus du bord du tiroir
       else mainAuCote(p.b, p.cote, page.cq.m.position, BANDEAU * page.cq.m.scale.x, p.k)
     }
     const arrivee = (p: Prise) => prisesCq.some((x) => x.b === p.b && x.cote === p.cote && x.ou === 'cote' && x.k >= 1)
@@ -156,7 +156,7 @@ export function monterCasquette(page: PageTournee) {
    * Où Plume se tient devant le tiroir, pour attendre comme pour l'ouvrir : mesuré à la sonde (23/12). Plus près du
    * casier, sa main droite y entre ; plus à droite, sa main gauche ou sa queue entre dans le comptoir.
    */
-  const placeDuTiroir = (): Vector3 => page.tiroir!.monde(0.45, 0, 0.5).setY(0)
+  const placeDuTiroir = (): Vector3 => page.tiroir!.monde(0.52, 0, 0.55).setY(0)
   /** Barnabé parle du tiroir : on le voit bien, de face ; Plume s'écarte pour ne pas le cacher. */
   function montrerLeTiroir(): void {
     void page.cam.aller(vueDuTiroir(), 1.4)
