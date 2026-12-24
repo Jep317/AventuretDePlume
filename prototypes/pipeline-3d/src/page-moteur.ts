@@ -94,6 +94,7 @@ export class PageMoteur {
   async charger(p: PageDeLieu): Promise<Scene> {
     if (p.page !== this.page) {
       this.noir(p.titre, p.image)
+      if (!p.image) attendreLieu($('#carte'), null)     // le ciel du petit jour : jamais un écran noir pendant qu'un lieu se charge
       this.page = p.page
       this.scene = await this.cadres.charger(p.page, p.titre)
       this.scene.lireAvec?.((t) => void this.voix.dire('plume', t, { lireEnsemble: true }))
