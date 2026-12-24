@@ -6125,5 +6125,47 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "f31b8de9": {
+  "qui": "boulon",
+  "texte": "Si tu ne te souviens plus de l’ordre, touche ici : on peut relire le plan !",
+  "fichier": "f31b8de9.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de l'ordre, tout ici, on peut relire le plan.",
+  "duree": 4.39,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "9e9fc767": {
+  "qui": "boulon",
+  "texte": "J’ai la corde ! Touche les troncs, et je fais le nœud.",
+  "fichier": "9e9fc767.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai la corde, touche les troncs et je fais le nœud.",
+  "duree": 3.34,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "3b097172": {
+  "qui": "boulon",
+  "texte": "Reste appuyé, on pousse !",
+  "fichier": "3b097172.mp3",
+  "sim": 1.0,
+  "entendu": "Reste appuyé, on pousse.",
+  "duree": 1.66,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
