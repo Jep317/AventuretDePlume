@@ -3251,6 +3251,14 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Du silence ou du bruit à la fin* (jeux annexes et Paillette, 23/12) : jusqu’à 2 s que Whisper n’écrit pas, donc que
   `couper-bouts.py` ne voit pas, et qui retardent la réplique d’après. `couper-apres.py <dossier> <clé…>` coupe au premier
   silence après le dernier mot entendu. Un mot mal dit se corrige mieux par `dit` (« Li les », une virgule avant le mot).
+- *L'écho des grottes* (24/12) : un écho renvoie la voix de celui qui crie (Jérémie). Ses phrases ont donc la référence de Mamie Bérénice
+  (`"voix"` dans `reglages.json`), sans aucun effet ajouté ; à la fin, son nom est dit par la voix de la mascotte qui l'a crié
+  (rangé dans le dossier de cette mascotte, sous `echo`).
+- *Fabriquer plus vite, même méthode* (24/12) : une prise qui s'emballe fait dix secondes de bruit avant d'être jetée : borner
+  `max_new_tokens` d'après la longueur du texte (25 par seconde, 9 lettres par seconde, plus 2,5 s). Et juger chaque prise avec le grand
+  modèle (`large-v3-turbo`) : le petit entend « les coups » pour « l'écho » et fait refaire des prises justes. Un seul processus sur quatre
+  cœurs : 20 à 25 s par prise. Deux mots proches (« pain », « bain ») : comparer la vraisemblance des deux textes (`contraste.py`).
+  Scripts : `aventure/voix/echo-bouteilles/scripts/` du dossier partagé (`refaire.py`).
 - **Phrase trop plate** : monter `exag` ne suffit pas. Donner pour modèle d'intonation les phrases les plus chantantes déjà dites par le personnage
   (son timbre restant celui de sa référence), puis élargir un peu la mélodie (× 1,4, Praat). Scripts : `aventure/voix/mascottes/vif/` du dossier partagé.
 - *Une voix plate* (Firmin, 22/12) : la cause est la référence, pas le réglage. Chatterbox recopie la mélodie de

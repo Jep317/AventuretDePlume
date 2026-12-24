@@ -6828,5 +6828,75 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "34d7c5db": {
+  "qui": "rubis",
+  "texte": "Écoute bien l’écho, puis touche le vrai mot.",
+  "fichier": "34d7c5db.mp3",
+  "sim": 0.96,
+  "entendu": "Écoute bien les coups, puis touche le vrai mot.",
+  "duree": 2.1,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "28ea7333": {
+  "qui": "rubis",
+  "texte": "Ohé, l’écho ! Je m’appelle Rubis !",
+  "fichier": "28ea7333.mp3",
+  "sim": 0.88,
+  "entendu": "Oh, et l'écho, je m'appelle Ruby.",
+  "duree": 2.04,
+  "exag": 0.85,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "72e27a07": {
+  "qui": "rubis",
+  "texte": "Je demande à l’écho de répéter. Écoute !",
+  "fichier": "72e27a07.mp3",
+  "sim": 1.0,
+  "entendu": "Je demande à l'écho de répéter. Écoute !",
+  "duree": 2.37,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6f9cab81": {
+  "qui": "rubis",
+  "texte": "L’écho connaît mon nom, maintenant !",
+  "fichier": "6f9cab81.mp3",
+  "sim": 1.0,
+  "entendu": "L'écho connaît mon nom maintenant.",
+  "duree": 1.72,
+  "exag": 0.73,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "3d1a68bf": {
+  "qui": "echo",
+  "texte": "Rubis… Rubis… Rubis…",
+  "fichier": "3d1a68bf.mp3",
+  "sim": 1.0,
+  "entendu": "Rubi, rubi, rubi.",
+  "duree": 2.27,
+  "exag": 0.9,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

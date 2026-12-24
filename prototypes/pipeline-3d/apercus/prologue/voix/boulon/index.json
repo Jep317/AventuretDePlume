@@ -6873,5 +6873,75 @@
    "nom": "curiosite",
    "force": 2
   }
+ },
+ "8c2f2e33": {
+  "qui": "boulon",
+  "texte": "Écoute bien l’écho, puis touche le vrai mot.",
+  "fichier": "8c2f2e33.mp3",
+  "sim": 1.0,
+  "entendu": "Écoute bien l'écho, puis touche le vrai mot.",
+  "duree": 2.47,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "46270e2b": {
+  "qui": "boulon",
+  "texte": "Ohé, l’écho ! Je m’appelle Boulon !",
+  "fichier": "46270e2b.mp3",
+  "sim": 1.0,
+  "entendu": "Ohé, l'écho, je m'appelle Boulon.",
+  "duree": 2.47,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b445c72f": {
+  "qui": "boulon",
+  "texte": "Je demande à l’écho de répéter. Écoute !",
+  "fichier": "b445c72f.mp3",
+  "sim": 0.93,
+  "entendu": "Je demande à l'écoute au répété. Écoute.",
+  "duree": 2.17,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f986f909": {
+  "qui": "boulon",
+  "texte": "L’écho connaît mon nom, maintenant !",
+  "fichier": "f986f909.mp3",
+  "sim": 1.0,
+  "entendu": "L'écho connaît mon nom maintenant.",
+  "duree": 1.62,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "96a2146b": {
+  "qui": "echo",
+  "texte": "Boulon… Boulon… Boulon…",
+  "fichier": "96a2146b.mp3",
+  "sim": 1.0,
+  "entendu": "Boulons, boulons, boulons.",
+  "duree": 1.75,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

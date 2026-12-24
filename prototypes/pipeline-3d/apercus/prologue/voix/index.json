@@ -18657,5 +18657,481 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "c43df395": {
+  "qui": "mamie-berenice",
+  "texte": "Hier, j’ai crié trois phrases dans ma grotte. L’écho me les renvoie de travers !",
+  "fichier": "c43df395.mp3",
+  "sim": 0.99,
+  "entendu": "Hier, j'écris les trois phrases dans ma grotte, les comme les renvois de travers.",
+  "duree": 4.14,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "502386b9": {
+  "qui": "mamie-berenice",
+  "texte": "Il change un mot, le coquin. Retrouve mon vrai mot sur les plaques.",
+  "fichier": "502386b9.mp3",
+  "sim": 1.0,
+  "entendu": "Il change un mot, le coquin, retrouve mon vrai mot sur les plaques.",
+  "duree": 3.56,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b7dd32a8": {
+  "qui": "mamie-berenice",
+  "texte": "Il l’a dit sans se tromper ! Il est apprivoisé. Il s’en souviendra.",
+  "fichier": "b7dd32a8.mp3",
+  "sim": 1.0,
+  "entendu": "Il l'a dit sans se tromper, il est apprivoisé, il s'en souviendra.",
+  "duree": 4.17,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "d1fde520": {
+  "qui": "mamie-berenice",
+  "texte": "Hum… Mets ce mot dans la phrase. Ça ne va pas, hein ?",
+  "fichier": "d1fde520.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, mets ce mot dans la phrase, ça ne va pas, hein ?",
+  "duree": 2.97,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "12047e23": {
+  "qui": "mamie-berenice",
+  "texte": "Oui ! Voilà ma phrase.",
+  "fichier": "12047e23.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, voilà ma phrase.",
+  "duree": 1.29,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fc842ba5": {
+  "qui": "mamie-berenice",
+  "texte": "C’est bien mon mot !",
+  "fichier": "fc842ba5.mp3",
+  "sim": 1.0,
+  "entendu": "C'est bien mon mot.",
+  "duree": 0.96,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "a0c2acae": {
+  "qui": "mamie-berenice",
+  "texte": "Tu as l’oreille fine.",
+  "fichier": "a0c2acae.mp3",
+  "sim": 1.0,
+  "entendu": "Tu as l'oreille fine.",
+  "duree": 0.93,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b5d3713b": {
+  "qui": "plume",
+  "texte": "Écoute bien l’écho, puis touche le vrai mot.",
+  "fichier": "b5d3713b.mp3",
+  "sim": 0.94,
+  "entendu": "Écoute bien les cours, puis touche le vrai mot.",
+  "duree": 2.07,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b1760892": {
+  "qui": "mamie-berenice",
+  "texte": "Il ne peut plus te tromper. Crie-lui ton nom, pour voir !",
+  "fichier": "b1760892.mp3",
+  "sim": 0.99,
+  "entendu": "Il ne peut plus te tromper. Créis-lui ton nom pour voir.",
+  "duree": 3.04,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "d4fc9dd3": {
+  "qui": "mamie-berenice",
+  "texte": "L’écho change seulement le début du mot. La fin, elle est juste.",
+  "fichier": "d4fc9dd3.mp3",
+  "sim": 1.0,
+  "entendu": "L'écho change seulement le début du mot. La fin, elle est juste.",
+  "duree": 3.67,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "9803ffdf": {
+  "qui": "plume",
+  "texte": "Ohé, l’écho ! Je m’appelle Plume !",
+  "fichier": "9803ffdf.mp3",
+  "sim": 1.0,
+  "entendu": "Oh et l'écho, je m'appelle Plume.",
+  "duree": 2.01,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "f0fecfa5": {
+  "qui": "mamie-berenice",
+  "texte": "Ah, ça, c’est ce que l’écho a dit ! Moi, j’avais dit autre chose.",
+  "fichier": "f0fecfa5.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, ça, c'est ce que l'Écho a dit. Moi, j'avais dit autre chose.",
+  "duree": 3.46,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "6b70fe38": {
+  "qui": "mamie-berenice",
+  "texte": "Rosalie met du beurre sur le pain.",
+  "fichier": "6b70fe38.mp3",
+  "sim": 1.0,
+  "entendu": "Rosalie met du beurre sur le pain.",
+  "duree": 1.51,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "43772ae2": {
+  "qui": "mamie-berenice",
+  "texte": "Le chat dort sur le toit de la maison.",
+  "fichier": "43772ae2.mp3",
+  "sim": 1.0,
+  "entendu": "Le chat d'or sur le toit de la maison.",
+  "duree": 2.02,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e6b27cd0": {
+  "qui": "mamie-berenice",
+  "texte": "Le lapin mange des choux.",
+  "fichier": "e6b27cd0.mp3",
+  "sim": 1.0,
+  "entendu": "Le lapin mange des choux.",
+  "duree": 1.28,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "bff47712": {
+  "qui": "mamie-berenice",
+  "texte": "La poule a pondu un œuf.",
+  "fichier": "bff47712.mp3",
+  "sim": 1.0,
+  "entendu": "La poule a pondu un œuf.",
+  "duree": 1.21,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "6440ba64": {
+  "qui": "mamie-berenice",
+  "texte": "Je lèche une glace à la fraise.",
+  "fichier": "6440ba64.mp3",
+  "sim": 1.0,
+  "entendu": "Je lèche une glace à la fraise.",
+  "duree": 1.64,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e016c694": {
+  "qui": "mamie-berenice",
+  "texte": "Je bois un verre d’eau fraîche.",
+  "fichier": "e016c694.mp3",
+  "sim": 1.0,
+  "entendu": "Je bois un verre d'eau fraîche.",
+  "duree": 1.17,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "93be860b": {
+  "qui": "mamie-berenice",
+  "texte": "Firmin coupe du bois avec ses dents.",
+  "fichier": "93be860b.mp3",
+  "sim": 1.0,
+  "entendu": "Firmin coupe du bois avec ses dents.",
+  "duree": 1.59,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b9c683af": {
+  "qui": "mamie-berenice",
+  "texte": "Je me brosse les dents avant de dormir.",
+  "fichier": "b9c683af.mp3",
+  "sim": 1.0,
+  "entendu": "Je me brosse les dents avant de dormir.",
+  "duree": 1.97,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b84144b3": {
+  "qui": "mamie-berenice",
+  "texte": "Lucie croque une poire bien mûre.",
+  "fichier": "b84144b3.mp3",
+  "sim": 1.0,
+  "entendu": "Lucie croque une poire bien mûre.",
+  "duree": 1.54,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "4ae6a314": {
+  "qui": "mamie-berenice",
+  "texte": "Avant de partir… Tu veux entendre mon écho ? Il fait des farces.",
+  "fichier": "4ae6a314.mp3",
+  "sim": 1.0,
+  "entendu": "Avant de partir, tu veux entendre mon écho ? Il fait des farces.",
+  "duree": 3.45,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "9e5a00a7": {
+  "qui": "plume",
+  "texte": "Je demande à l’écho de répéter. Écoute !",
+  "fichier": "9e5a00a7.mp3",
+  "sim": 1.0,
+  "entendu": "Je demande à l'écho de répéter.  Écoute.",
+  "duree": 2.07,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ea3d0961": {
+  "qui": "plume",
+  "texte": "L’écho connaît mon nom, maintenant !",
+  "fichier": "ea3d0961.mp3",
+  "sim": 0.72,
+  "entendu": "L'éco-connais-mono, macho-no.",
+  "duree": 1.77,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fff259a7": {
+  "qui": "echo",
+  "texte": "Plume… Plume… Plume…",
+  "fichier": "fff259a7.mp3",
+  "sim": 1.0,
+  "entendu": "Plume, plume, plume.",
+  "duree": 1.69,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "19b487f8": {
+  "qui": "echo",
+  "texte": "Rosalie met du beurre sur le bain.",
+  "fichier": "19b487f8.mp3",
+  "sim": 1.0,
+  "entendu": "Rosalie met du beurre sur le bain.",
+  "duree": 1.4,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "76cb7081": {
+  "qui": "echo",
+  "texte": "Le chat dort sur le doigt de la maison.",
+  "fichier": "76cb7081.mp3",
+  "sim": 1.0,
+  "entendu": "Le chat dort sur le doigt de la maison.",
+  "duree": 1.76,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "8667611f": {
+  "qui": "echo",
+  "texte": "Le lapin mange des joues.",
+  "fichier": "8667611f.mp3",
+  "sim": 0.89,
+  "entendu": "Le lapin mange des jours.",
+  "duree": 1.22,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e7534bfa": {
+  "qui": "echo",
+  "texte": "La boule a pondu un œuf.",
+  "fichier": "e7534bfa.mp3",
+  "sim": 1.0,
+  "entendu": "La boule a pondu un neuf.",
+  "duree": 1.2,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fa198e7b": {
+  "qui": "echo",
+  "texte": "Je lèche une classe à la fraise.",
+  "fichier": "fa198e7b.mp3",
+  "sim": 0.94,
+  "entendu": "Je laisse une classe à la fraise.",
+  "duree": 1.52,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "5fa94ba9": {
+  "qui": "echo",
+  "texte": "Je bois un fer d’eau fraîche.",
+  "fichier": "5fa94ba9.mp3",
+  "sim": 1.0,
+  "entendu": "Je bois un fer d'eau fraîche.",
+  "duree": 1.3,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "7f77c79b": {
+  "qui": "echo",
+  "texte": "Firmin coupe du pois avec ses dents.",
+  "fichier": "7f77c79b.mp3",
+  "sim": 1.0,
+  "entendu": "Firmin coupe du poids avec ses dents.",
+  "duree": 1.7,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "ef0b9bbe": {
+  "qui": "echo",
+  "texte": "Je me brosse les temps avant de dormir.",
+  "fichier": "ef0b9bbe.mp3",
+  "sim": 1.0,
+  "entendu": "Je me brosse les temps avant de dormir.",
+  "duree": 2.03,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f444bfa7": {
+  "qui": "echo",
+  "texte": "Lucie croque une boire bien mûre.",
+  "fichier": "f444bfa7.mp3",
+  "sim": 1.0,
+  "entendu": "Lucie croque une boire bien mûre.",
+  "duree": 3.18,
+  "exag": 0.6,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
