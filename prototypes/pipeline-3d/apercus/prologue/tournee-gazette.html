@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Prologue en 3D : la tournée du village (jouable)</title>
+    <meta name="claude:search" content="La tournée du village de l'aventure de Plume en 3D, jouable et branchée sur le moteur de l'histoire : fin du tri à la poste et mot de Margot à lire, lettre sous le banc de la place, tilleul et cinq boîtes aux lettres de la rue de Mirabou (choisir la lettre dans la sacoche, toucher la boîte), recette de Rosalie à la boulangerie, caisses et filet du quai, lettre du Capitaine Écaille, retour chez Barnabé, casquette et choix du soir. On se déplace en touchant l'image.">
+    <script>(()=>{const A=window,o={now:performance.now.bind(performance),image:requestAnimationFrame.bind(window),sansImage:cancelAnimationFrame.bind(window),delai:setTimeout.bind(window),sansDelai:clearTimeout.bind(window),tic:setInterval.bind(window),sansTic:clearInterval.bind(window),jouer:HTMLMediaElement.prototype.play,taire:HTMLMediaElement.prototype.pause};let r=!1,h=0,T=0;const w=()=>r?h:o.now()-T;performance.now=w;const c=new Map,I=(e,t)=>{const n=o.image(u=>{r||(c.delete(i),t(Math.max(h,u-T)))}),i=e??n;return c.set(i,{f:t,vrai:n}),i};window.requestAnimationFrame=e=>I(null,e);window.cancelAnimationFrame=e=>{const t=c.get(e);c.delete(e),o.sansImage(t?.vrai??e)};const B=()=>{if(!r)return;const e=[...c.values()];c.clear();for(const t of e){o.sansImage(t.vrai);try{t.f(h)}catch(n){reportError(n)}}};addEventListener("resize",()=>{r&&o.delai(B,60)});const d=new Map,C=(e,t)=>{const n=e.repete?o.tic(e.f,e.ms):o.delai(()=>{d.delete(i),e.f()},Math.max(0,e.fin-w())),i=t??n;return e.vrai=n,d.set(i,e),i},F=e=>(t,n=0,...i)=>{const u={f:()=>{typeof t=="function"&&t(...i)},ms:n,fin:w()+n,vrai:0,repete:e};if(!r)return C(u);const k=o.delai(()=>{});return d.set(k,u),k},R=e=>{const t=d.get(e);d.delete(e),o.sansDelai(t?.vrai??e)};window.setTimeout=F(!1);window.setInterval=F(!0);window.clearTimeout=window.clearInterval=R;const b=new Set,v=new Map,q=e=>{let t=v.get(e);return t||v.set(e,t={el:e,suites:[]}),t},S=e=>new Promise((t,n)=>q(e).suites.push({ok:t,ko:n}));HTMLMediaElement.prototype.play=function(){if(r)return S(this);for(const e of b)(e.paused||e.ended)&&b.delete(e);return b.add(this),o.jouer.call(this).catch(e=>{if(v.has(this))return S(this);throw e})};HTMLMediaElement.prototype.pause=function(){v.delete(this),o.taire.call(this)};const D=new Set;let M=[];window.AudioContext&&(window.AudioContext=class extends window.AudioContext{constructor(e){super(e),D.add(this)}});const a="speechSynthesis"in window?speechSynthesis:null;let p=null,m=null;if(a){const e=a.speak.bind(a),t=a.cancel.bind(a);a.speak=n=>{if(r){m=n;return}const i=p={u:n,ou:0};n.addEventListener("boundary",u=>{i.ou=u.charIndex}),n.addEventListener("end",()=>{p===i&&(p=null)}),e(n)},a.cancel=()=>{p=null,m=null,t()}}const U=()=>{if(!a||!p)return;const{u:e,ou:t}=p,n=new SpeechSynthesisUtterance(e.text.slice(t));n.lang=e.lang,n.pitch=e.pitch,n.rate=e.rate,n.volume=e.volume,n.voice=e.voice,n.onend=e.onend,n.onerror=e.onerror,e.onend=e.onerror=null,a.cancel(),m=n};let E=[];function z(){if(!r){h=w(),r=!0;for(const e of d.values())o.sansDelai(e.vrai);for(const e of b)!e.paused&&!e.ended&&(q(e),o.taire.call(e));M=[...D].filter(e=>e.state==="running");for(const e of M)e.suspend();U(),E=document.getAnimations().filter(e=>e.playState==="running"&&!s?.contains(e.effect?.target??null));for(const e of E)e.pause()}}function K(){if(!r)return;T=o.now()-h,r=!1;for(const[t,n]of[...d])C(n,t);for(const[t,n]of[...c])o.sansImage(n.vrai),I(t,n.f);const e=[...v.values()];v.clear();for(const{el:t,suites:n}of e){if(t.duration&&t.currentTime>=t.duration-.03){t.dispatchEvent(new Event("ended"));for(const i of n)i.ok();continue}t.play().then(()=>{for(const i of n)i.ok()},i=>{for(const u of n)u.ko(i)})}for(const t of M)t.resume();if(m){const t=m;m=null,a.speak(t)}for(const t of E)t.play()}const H=e=>{for(let t=0;t<frames.length;t++)try{const n=frames[t].plumePause;n&&e(n)}catch{}};let s=null,f,g,y,x=0,P=null;function N(){s=document.createElement("div"),s.id="pause",s.innerHTML=`<style>
+    #pause button { position: fixed; padding: 0; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; background: rgba(255, 250, 240, 0.78); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.25); }
+    #pause svg { display: block; margin: auto; fill: #4a3210; }
+    #pause-ii { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 48px; height: 48px; border-radius: 24px; z-index: 2147483000; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s; }
+    #pause-ii.vu { opacity: 1; visibility: visible; }
+    #pause-voile { position: fixed; inset: 0; z-index: 2147483001; background: rgba(20, 24, 40, 0.38); touch-action: none; }
+    #pause #pause-reprise { left: 50%; top: 50%; width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 58px; background: #f2c443; box-shadow: 0 4px 0 #c99a1e, 0 8px 18px rgba(0, 0, 0, 0.3); }
+    /* La maison et le plein \xE9cran servent aussi en pause : ils passent au-dessus du voile ; les autres boutons du jeu attendent. */
+    .en-pause #outils { z-index: 2147483002 !important; }
+    .en-pause #outils > :not(#maison, #plein) { visibility: hidden; }
+  </style>
+  <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
+  <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`,(document.querySelector("#tout")??document.body).append(s),f=s.querySelector("#pause-ii"),g=s.querySelector("#pause-voile"),y=s.querySelector("#pause-reprise");for(const e of["pointerdown","pointerup","pointermove","mousedown","click"])s.addEventListener(e,t=>{t.stopPropagation(),e==="mousedown"&&t.preventDefault()});f.onclick=()=>{P=document.activeElement,L.figer(),f.classList.remove("vu"),g.hidden=!1,document.documentElement.classList.add("en-pause"),y.focus({preventScroll:!0})},y.onclick=()=>{g.hidden=!0,document.documentElement.classList.remove("en-pause"),P?.focus({preventScroll:!0}),L.repartir()}}const O=e=>e.getClientRects().length>0,W=()=>Array.from(document.querySelectorAll("#carte button, #barre")).some(O),L={get fige(){return r},figer(){z(),H(e=>e.figer())},repartir(){K(),H(e=>e.repartir())},montrer(){if(r||W())return;s||N(),f.classList.add("vu"),o.sansDelai(x);const e=()=>{f.matches(":hover")&&matchMedia("(hover: hover)").matches?x=o.delai(e,1e3):f.classList.remove("vu")};x=o.delai(e,2800)}};A.plumePause=L;let l=A;try{for(;l.parent!==l&&l.parent.plumePause;)l=l.parent}catch{}l.plumePause.fige&&z();const j=e=>{(e.type==="pointerdown"||e.pointerType==="mouse")&&l.plumePause.montrer()};addEventListener("pointerdown",j,!0);addEventListener("pointermove",j,!0);for(const e of["keydown","keyup"])addEventListener(e,t=>{r&&!s?.contains(t.target)&&!t.target.closest?.("#maison, #plein")&&(t.stopImmediatePropagation(),t.preventDefault())},!0);})();
+</script>
+    <script type="module" crossorigin src="./assets/tournee-BTY7mQSf.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rendu-Bs8S6yGe.js">
+    <link rel="modulepreload" crossorigin href="./assets/poste.decor-BpycjirG.js">
+    <link rel="modulepreload" crossorigin href="./assets/quai.decor-CujWaQVx.js">
+    <link rel="stylesheet" crossorigin href="./assets/rendu-cjiVyagx.css">
+    <link rel="stylesheet" crossorigin href="./assets/tournee-CpuQ120g.css">
+    <script>(function(){var c={"plume":"owl","pistache":"dragon","boulon":"robot","gribouille":"dino","roussette":"fox","rubis":"robin","caramel":"rabbit","paillette":"unicorn"},h,s;try{h=(/[#&]heros=(\w+)/.exec(top.location.hash+'&'+location.hash)||[])[1]}catch(e){}if(!h)try{s=JSON.parse(localStorage.getItem('plume.save')).companion;for(var m in c)if(c[m]===s)h=m}catch(e){}(h&&h!=='plume'&&c[h]?['./mascottes/'+h+'.glb','./mascottes/'+h+'.webp']:["./assets/plume-D6irlQJ6.glbz","./assets/plume-DUjZOhtU.webp"]).forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as=/webp$/.test(f)?'image':'fetch';l.crossOrigin='anonymous';l.href=f;document.head.append(l)})})()</script>
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/ane-0ZEN5wqp.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/barnabe-CJluQbT-.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/platre-CTFfGAVL.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/capitaine-DF66UOg3.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/cheval-0zJYbANP.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/chien-Ds2CllpA.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/hector-DBatX6ky.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/lili-0lMJcWLj.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/lucie-CBdK8kOm.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/lucien-DWFdgXgw.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/margot-D96NMFaQ.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/mila-DpEU5LNi.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/milo-DpULOiTj.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/auberge_table-TkjOCRIx.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/boulangerie-C_-RrjF6.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/boulangerie_carnet-BQsnk12R.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/boulangerie_charrette-56jzMrx8.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/boulangerie_debris-DMR17a0b.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/boulangerie_dedans-D5sUSk9s.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/boulangerie_etal-BALa9yG-.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/boulangerie_flaque-RD-oGqJU.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/boulangerie_nuit-cUcwWq0a.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/boulangerie_sac-B3A-SsMW.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/boulangerie_sac_mouille-DOhvp78f.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/boulangerie_tarte_mures-Z8ORERlU.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gourmandise_brioche-T9hDO00H.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gourmandise_chausson-B164OLRS.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gourmandise_chou-C4dSnYNz.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gourmandise_croissant-Dk2kOY74.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gourmandise_sable-DluEBeVS.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gourmandise_tarte-BDaF3zei.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/ile_reliefs-Btl6jJVk.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/petit_train-D5vOId2-.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_abeille-C8Mn8xyi.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_auberge-cMTYOtJq.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_balancoire-D-vlo6NV.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_chat-BvycBNuZ.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_chat_queue-BQtQHpKw.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_chat_tete-DR-OGrG4.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_fontaine-B6yDUXK_.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_fontaine_jets-DsXOD_wE.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_girouette-DAYlr4EN.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_grande_table-D1E1eaSk.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_kiosque-cr3fBGx3.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_maison-CwTQuvtM.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_moineau-fPh5ruxd.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_poste-CJ0ImyG9.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/place_theatre-pxuhJ7Vh.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/plat_carottes-DSmQvqYa.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/plat_chaussettes-DiiceJ1X.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/plat_gateau-CLprW0VS.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/plat_nuages-c6C81iLj.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/plat_salade-kf0djx0P.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/plat_tarte-kL_juOQI.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/pomme-Hq0Kslkd.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/poste-DbulE8AA.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/poste_bequille-BdlBFbeN.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/poste_bureau-BpG148ac.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/poste_coucou-CSN7ioQ3.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/poste_coucou_oiseau-BYc5sa1e.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/poste_etageres-Y3m_XQMs.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/poste_fauteuil-De_tt8CI.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/poste_plante-BPC21zIH.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/poste_sac-Ggk1kNQL.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai-DaQvceBO.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_album-CVEg8wyN.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_album_ferme-DrzIQASO.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_crabe-5SJt0Gkf.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_filet_lettre-M8wxqFpt.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_mouette_pique-Cpz6kP4-.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_panier_poissons-DeTZx2JM.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_route-BII7jU7P.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_arrosoir-CLhtgAlf.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_boite-Ckw-6SdE.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_balancoire-CeDGr7Z-.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_ballon-DPs-JFpK.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_escargot-D_MOBAgc.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_ourson-Ck56sX_Z.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_sable-DWgbxKXd.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_siege-Brm7nvzj.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_jeux_toboggan-CD8DHfZn.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_linge-Dpa4690p.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_maison_a-DogRYFA3.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_maison_b-dPMgmoko.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_maison_c-IGXKXjVy.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_maison_fond-L-fxT5N6.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_pots_peinture-a3A5gm3f.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rue_tilleul-CFBNwNeB.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/tempete_branche-DtBUw27I.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/theatre_dedans-DpVObJOI.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/train_gare-CDqhjMy1.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/train_quai-0WmlV0Sb.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/village_fond-BRZoV3M_.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/casquette-BonNhydC.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/sacoche-xWOM_CTh.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/rosalie-D_XdmTTg.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/suzette-hNb2A1NQ.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/ane-CZw60FPF.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/barnabe-BO80cCe3.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/capitaine-GtR_kWVb.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/cheval-DImzB82V.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/chien-CyBR8yRH.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/hector-CVh8tHHk.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/lili-Buo3301G.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/lucie-Dwgkxx0u.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/lucien-C0-3q3PK.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/margot-Dbk75v-w.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/mila-DeREMB64.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/milo-Tfa43HXH.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/auberge_table-qscvY__S.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/boulangerie-DT8HWtcN.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/boulangerie_dedans-BLR8IqQy.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/boulangerie_nuit-6zj8HKKS.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/boulangerie_rue-B87U7bK2.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gourmandise_brioche-C-2J2gBo.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gourmandise_chausson-D78DfwFp.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gourmandise_croissant-DUaImxCZ.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/ile_reliefs-C4ZalOZL.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/petit_train-DI4x59pG.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/place_auberge-DHs1GnyH.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/place_grande_table-Cwz4xSoF.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/place_kiosque-BVBWraC0.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/place_maison-EU8E8KF1.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/place_poste-t4lxmfXx.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/place_sol-CHjBuCvB.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/place_souhaits-BhPXE4oz.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/place_theatre-B5Tvrf_2.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/poste-DzlZ4Xd2.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/quai-CqqyMpDt.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/quai_album-BM-bc3bK.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/quai_filet_lettre-bC2Yy3qx.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/quai_rive-CRaGFdfx.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/quai_route-CSXWStSY.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_gare_pre-DJ-m1BVX.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_gare_sol-Duma82CH.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_maison_a-Bd82HdhJ.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_maison_b-DKosIZTT.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_maison_c-B9QrXBNn.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_maison_fond-CPmSPkLe.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_pots_peinture-seIlbK27.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rue_sol-dKu0PYcO.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/train_gare-G7hozPQ5.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rosalie-QBOS9Lpg.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/suzette-DMXMf2Pr.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/bateau_loutres-CO7Af8-p.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_bitte-DK_G5mYn.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_bout-DS3XyAE7.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_casier_homard-Bgl6BDX3.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_corde-DQy0Xndz.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_filet-te-kgTU1.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_ilot-BkkYPx-n.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_phare-DN6CHkLw.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_pot_fleurs-Blz_kjUN.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_tonneau-QYnVOfkg.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/village_arbre-CuKWgw6O.glbz">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="fondu"></div>
+    <div id="tourner" aria-label="Tourne le téléphone"><span>📱</span></div>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="vois" hidden></div>
+    </div>
+    <div id="tri-bas">
+      <div id="lecture" hidden>
+        <small></small>
+        <p id="texte-lettre" class="imprimerie"></p>
+        <div class="boutons"><button id="lire-ensemble">Lire avec Plume</button><button id="continuer" class="vert">J'ai lu</button></div>
+      </div>
+      <!-- Ta tournée est finie ? Deux boutons écrits (Jérémie, 21/12), remplis par le moteur (les options du choix). -->
+      <div id="fin-tournee" hidden></div>
+    </div>
+    <div id="sacoche" hidden></div>
+    <!-- Les gourmandises à offrir (jeu annexe 1) : ouvre le carnet de Rosalie. -->
+    <button id="panier" hidden></button>
+    <!-- Le courrier du jour : la feuille du calendrier (le jour et l'heure, à lire). -->
+    <div id="jour" hidden></div>
+    <button id="large" hidden>◀ Voir toute la rue</button>
+    <!-- Une boîte lue de près (son nom en grand) : revenir, ou y glisser la lettre choisie. -->
+    <div id="horloge-du-mot" hidden><button data-id="mot">✉️ Mon petit mot</button><button data-id="revenir">◀ Revenir</button><button data-id="voila" class="vert">⏰ Voilà l’heure !</button></div>
+    <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="boite-revenir">◀ Revenir</button><button id="boite-glisser" class="vert" hidden>✉️ Glisser la lettre</button><button id="passage-ensemble" hidden>Lire avec Plume</button><button id="passage-lu" class="vert" hidden>J'ai lu</button></div></div>
+    <button id="longer-g" class="longer" hidden aria-label="Plus loin à gauche">◀</button>
+    <button id="longer-d" class="longer" hidden aria-label="Plus loin à droite">▶</button>
+    <div id="barre">
+      <span id="quoi"></span>
+      <button id="mot-btn" hidden title="Relire le mot de Margot">📜 Le mot de Margot</button>
+      <button id="choix-btn" title="Aller jusqu'à la fin du prologue (la casquette, puis l'auberge)">Le soir</button>
+      <button id="recommencer">Recommencer</button>
+      <button id="journal-btn">Moteur</button>
+    </div>
+    <div id="journal" hidden></div>
+    <style>
+      @media (max-height: 500px) { #quoi { display: none; } }
+      #quoi { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      /* Longer la rue de près (lire les boîtes) : deux flèches au milieu des bords ; celle de droite se range à gauche de la sacoche. */
+      /* Le courrier : attendre l'heure que dit un petit mot. Comme les boutons écrits (boutons.ts), à leur place. */
+      #heure { position: fixed; left: 50%; bottom: max(64px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; font: 600 20px Andika, sans-serif; padding: 10px 18px; border-radius: 12px; border: 2px solid #7A5230; background: #FFF6E5; color: #3B2A1A; box-shadow: 0 3px 0 #7A5230; cursor: pointer; white-space: nowrap; }
+      #heure[hidden] { display: none; }
+      @media (max-height: 480px) { #heure { bottom: 50px; font-size: 17px; padding: 8px 14px; } .enchaine #heure { bottom: max(10px, env(safe-area-inset-bottom)); } }
+      #horloge-du-mot[hidden] { display: none; }
+      #horloge-du-mot button { position: fixed; left: max(12px, env(safe-area-inset-left)); top: 50%; z-index: 4; min-height: 52px; padding: 8px 16px; border-radius: 12px; border: 2px solid #7A5230; background: #FFFAF0; color: #3B2A1A; font: 600 20px Andika, sans-serif; cursor: pointer; }
+      #horloge-du-mot button + button { margin-top: 64px; }
+      #horloge-du-mot button.vert { left: auto; right: max(12px, env(safe-area-inset-right)); margin-top: 0; background: #5C9A4A; border-color: #4B8239; color: #fff; }
+      #jour { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: 72px; z-index: 3; pointer-events: none; min-width: 74px; padding: 14px 10px 5px; border-radius: 8px; background: linear-gradient(#C8483A 0 9px, #FFFDF6 9px); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.3); color: #3B2A1A; font-family: Andika, sans-serif; text-align: center; line-height: 1.15; }
+      #jour[hidden] { display: none; }
+      #jour b, #jour span { display: block; }
+      #jour b { font-size: 21px; }
+      #jour span { font-size: 15px; }
+      .longer { position: fixed; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 28px; border: 0; background: rgba(255, 250, 240, 0.85); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.25); font-size: 24px; z-index: 4; }
+      #longer-g { left: max(12px, env(safe-area-inset-left)); }
+      #longer-d { right: calc(max(12px, env(safe-area-inset-right)) + var(--sacoche, 0px)); }
+      #texte-lettre { font-size: 24px; line-height: 1.5; margin: 4px 0; }
+      /* La boîte lue de près : en haut au milieu (la sacoche est en haut à droite) ; le nom reste écrit en grand. */
+      #lecture-pres { align-items: center; }
+      #lecture-pres #ecrit { font-size: 34px; line-height: 1.2; letter-spacing: 1px; }
+      #lecture-pres .boutons { gap: 12px; }
+      #lecture-pres .boutons button { font-size: 20px; padding: 10px 16px; border-radius: 8px; border: 2px solid #d9cbaa; background: #fffaf0; color: #3b2a1a; cursor: pointer; }
+      #lecture-pres .vert { background: #5c9a4a !important; border-color: #4b8239 !important; color: #fff; font-weight: bold; }
+      @media (max-height: 500px) { #lecture-pres { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; padding: 6px 12px; background: #f6efdc !important; border: 1px solid #d8c9a6 !important; } #lecture-pres #ecrit { display: block; font-size: 26px; } #lecture-pres .boutons button { font-size: 17px; padding: 6px 12px; } }
+      /* Devant une boîte, en bas : la bulle qui explique quoi faire est en haut, et le nom peint reste au milieu. */
+      #lecture-pres:has(#boite-revenir:not([hidden])) { top: auto !important; z-index: 8; bottom: max(12px, env(safe-area-inset-bottom)); }
+      @media (max-height: 500px) { #texte-lettre { font-size: 19px; } }
+      /* Une lettre du courrier du jour, en lettres attachées : les lignes ne se touchent pas. */
+      #lecture #texte-lettre.attachee { line-height: 2.4; margin: 0; }
+      /* Un téléphone debout : la place est un carrefour trop large pour tout montrer ; on demande de le tourner. */
+      #tourner { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(40, 28, 16, 0.82); color: #fff; font-size: 64px; align-items: center; justify-content: center; }
+      @media (orientation: portrait) and (max-width: 600px) { #tourner { display: flex; } }
+      #tourner span { display: inline-block; animation: tourner 2.4s ease-in-out infinite; }
+      @keyframes tourner { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+    </style>
+  </body>
+</html>
