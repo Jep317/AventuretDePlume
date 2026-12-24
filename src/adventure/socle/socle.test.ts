@@ -120,7 +120,7 @@ describe('socle : le tableau « dictée par dictée » du document', () => {
   it('les écritures absentes du document ne sont apportées par aucune source', () => {
     const toutes = new Set(DOCUMENT.flatMap(writingsOf))
     const absentes = ECRITURES.map((x) => x.id).filter((x) => !toutes.has(x))
-    expect(tri(absentes)).toEqual(tri(['s-z', 'g-doux', 'c-s-i', 'muet-c', 'ain', 'ein', 'oin', 'un', 'gn', 'ill', 'oeu', 'mm']))
+    expect(tri(absentes)).toEqual(tri(['u-circ', 's-z', 'g-doux', 'c-s-i', 'muet-c', 'ain', 'ein', 'oin', 'un', 'gn', 'ill', 'oeu', 'mm']))
   })
 })
 
@@ -241,6 +241,12 @@ describe('socle : le tableau des seuils du document, mot par mot', () => {
     [['longue'], 'd3', 'l26-1b'],
     [['rondins'], 'd7', 'l26-1b'],
     [['grosse'], 'd7-plus', 'l27-3'],
+    // « Qui écrit en violet ? » (lot EM, 24/12) : le carnet de Rosalie, la page des gardiens. « û » : aucune source.
+    [['tarte'], 'd2', undefined],
+    [['Victor', 'Olga'], 'd3', undefined],
+    [['Bérénice'], 'd5', null],
+    [['pattes'], 'd8', 'l26-1c'],
+    [['mûres'], null, null],
     // L'horloge détraquée (lot HM, 24/12) : la notice, le mot d'Hector, le catalogue, les étiquettes des roues et des colis.
     [['roue', 'Tourne'], 'd2', 'l26-1b'],
     [['Ferme', 'porte', 'Roue de vélo'], 'd3', 'l26-1a'],
@@ -261,9 +267,9 @@ describe('socle : le tableau des seuils du document, mot par mot', () => {
     [['clé'], 'd2', 'l26-1c'],
   ]
 
-  it('le tableau couvre les 107 mots du lexique (104 mots d’action et 3 prénoms particuliers)', () => {
+  it('le tableau couvre les 113 mots du lexique (110 mots d’action et 3 prénoms particuliers)', () => {
     expect(tri(tableau.flatMap(([mots]) => mots))).toEqual(tri(Object.keys(MOTS_D_ACTION)))
-    expect(Object.keys(MOTS_D_ACTION)).toHaveLength(107)
+    expect(Object.keys(MOTS_D_ACTION)).toHaveLength(113)
   })
 
   for (const [mots, dictee, lecture] of tableau) {
@@ -309,22 +315,22 @@ describe('socle : le tableau des seuils du document, mot par mot', () => {
 })
 
 describe('socle : le bilan du document', () => {
-  // Avec les trois prénoms : alpage et montagne (g doux, gn : aucune source du document), lus avec Plume (rive est, 21/12).
+  // Avec les trois prénoms : alpage et montagne (g doux, gn : aucune source du document), mûres (û), lus avec Plume.
   // L'horloge (24/12) : Pose (s entre deux voyelles), gemmes et horloge (g doux), que seules les fiches sons de l'école apportent.
-  const prenoms = ['Rosalie', 'Lucie', 'Lucien', 'alpage', 'montagne', 'Pose', 'gemmes', 'Roue d’horloge']
-  /** Le « c + e » de la dictée 5 (place, avance) : le cahier ne l'apporte pas. */
-  const cDoux = ['place', 'avance']
+  const prenoms = ['Rosalie', 'Lucie', 'Lucien', 'alpage', 'montagne', 'mûres', 'Pose', 'gemmes', 'Roue d’horloge']
+  /** Le « c + e » de la dictée 5 (place, avance, Bérénice) : le cahier ne l'apporte pas. */
+  const cDoux = ['place', 'avance', 'Bérénice']
   const seuls = (etoiles: Record<string, number>, sources = DOCUMENT) => {
     const s = buildSocle({ etoiles }, sources)
     return Object.keys(MOTS_D_ACTION).filter((m) => readability(MOTS_D_ACTION[m], s).seul)
   }
   const sauf = (...mots: string[]) => tri(Object.keys(MOTS_D_ACTION).filter((m) => !mots.includes(m)))
 
-  it('aujourd’hui (cahier intégré, dictée 1 acquise) : tout se lit seul sauf « place », « avance » et les trois prénoms', () => {
+  it('aujourd’hui (cahier intégré, dictée 1 acquise) : tout se lit seul sauf « place », « avance », « Bérénice » et les trois prénoms', () => {
     expect(tri(seuls({ d1: 2 }))).toEqual(sauf(...cDoux, ...prenoms))
   })
 
-  it('« place » et « avance » attendent la dictée 5 acquise', () => {
+  it('« place », « avance » et « Bérénice » attendent la dictée 5 acquise', () => {
     expect(tri(seuls({ d1: 2, d5: 1 }))).toEqual(sauf(...cDoux, ...prenoms))
     expect(tri(seuls({ d1: 2, d5: 2 }))).toEqual(sauf(...prenoms))
   })
@@ -421,13 +427,13 @@ describe('socle : les fiches sons de l’école (21/12, lecture seulement)', () 
     const nouvelles = new Set(FICHES.flatMap(writingsOf).filter((x) => !avant.has(x)))
     expect(tri([...nouvelles])).toEqual(tri(['s-z', 'g-doux', 'c-s-i', 'muet-c', 'ain', 'oin', 'un', 'gn', 'ill', 'mm', 'ph', 'k', 'ier-final', 'ez-final']).filter((x) => !avant.has(x)))
     const toutes = new Set(SOURCES.flatMap(writingsOf))
-    expect(tri(ECRITURES.map((x) => x.id).filter((x) => !toutes.has(x)))).toEqual(['ein', 'oeu'])
+    expect(tri(ECRITURES.map((x) => x.id).filter((x) => !toutes.has(x)))).toEqual(['ein', 'oeu', 'u-circ'])
   })
 
-  it('aujourd’hui (cahier et fiches intégrés, dictée 1 acquise) : tous les mots d’action se lisent seuls, Rosalie, Lucie, Lucien, alpage, montagne et « place » compris', () => {
+  it('aujourd’hui (cahier et fiches intégrés, dictée 1 acquise) : tous les mots d’action se lisent seuls, Rosalie, Lucie, Lucien, alpage, montagne et « place » compris ; « mûres » se lit avec Plume', () => {
     const s = buildSocle({ etoiles: { d1: 2 } })
     const seuls = Object.keys(MOTS_D_ACTION).filter((m) => readability(MOTS_D_ACTION[m], s).seul)
-    expect(tri(seuls)).toEqual(tri(Object.keys(MOTS_D_ACTION)))
+    expect(tri(seuls)).toEqual(tri(Object.keys(MOTS_D_ACTION).filter((m) => m !== 'mûres')))
   })
 
   it('les fiches ne touchent pas aux dictées à écrire', () => {

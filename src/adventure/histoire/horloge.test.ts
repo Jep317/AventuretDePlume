@@ -193,8 +193,10 @@ describe('l’horloge laissée : le chapitre est facultatif', () => {
   })
 
   it('rien, hors du chapitre et de la fête, ne dépend de l’horloge', () => {
+    // Le mystère (lot EM) ne dit « l'horloge ne marche plus » et ne propose d'aller la voir que tant qu'elle est arrêtée.
+    const EN_PARLENT = ['trois-pistes', 'enquete-ou-horloge']
     const autres = h.moments.filter((m) => !MOMENTS_HORLOGE.includes(m) && !MOMENTS_FETE.includes(m))
-    expect(autres.filter((m) => /"(fait|vue|mettre|ajouter)":"(horloge\.[a-z-]+|heure\.vraie|fete\.heure)"/.test(JSON.stringify([m.si, m.quand, m.pas]))).map((m) => m.id)).toEqual([])
+    expect(autres.filter((m) => /"(fait|vue|mettre|ajouter)":"(horloge\.[a-z-]+|heure\.vraie|fete\.heure)"/.test(JSON.stringify([m.si, m.quand, m.pas]))).map((m) => m.id)).toEqual(EN_PARLENT)
   })
 
   for (const but of ['parler-a-hector', 'la-notice', 'qui-a-une-roue', 'les-colis', 'remonter', 'a-l-heure']) {

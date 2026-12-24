@@ -113,6 +113,13 @@ export const MOTS_D_ACTION: Record<string, Decoupage> = {
   poutre: 'p ou t r muet-e',
   longue: 'l on g-dur (u) muet-e',
   rondins: 'r on d in muet-s',
+  // « Qui écrit en violet ? » (lot EM, 24/12) : le carnet de Rosalie et les trois gardiens (gardiens.ts).
+  tarte: 't a r t muet-e',
+  mûres: 'm u-circ r muet-e muet-s',
+  pattes: 'p a tt muet-e muet-s',
+  Victor: 'v i c-k t o r',
+  Olga: 'o l g-dur a',
+  Bérénice: 'b e-aigu r e-aigu n i c-s-e muet-e',
   // L'horloge détraquée (lot HM, 24/12) : la notice, le mot d'Hector, le catalogue, les étiquettes (entières : on les vise).
   roue: 'r ou muet-e',
   douze: 'd ou z muet-e',

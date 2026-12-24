@@ -360,6 +360,8 @@ async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
     if (!w || w.pas.t === 'choix' || (w.pas.t === 'geste' && w.moment.id.startsWith('au-tableau.'))) return
+    // Le lendemain matin commence l'enquête (mystere.ts) : c'est le tableau suivant qui la joue.
+    if (w.moment.id === 'trois-pistes') return
     // La journée va finir (le retour part de lui-même) : c'est la dernière occasion de proposer le jeu du lieu.
     if (w.moment.id === 'retour-de-la-montagne' && (await proposerAnnexe())) continue
     const p = w.pas

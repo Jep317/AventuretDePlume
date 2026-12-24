@@ -377,7 +377,7 @@ export const CARACTERES: Caractere[] = [
   {
     id: 'pepin',
     traits: ['timide', 'rêveur', 'musicien', 'curieux de loin'],
-    parle: 'ne parle pas encore : on entend sa flûte, puis plus rien',
+    parle: 'peu, en petites phrases qui hésitent (« c’est… c’est moi ») ; sa flûte parle mieux que lui',
     tics: ['se met en boule au moindre bruit', 'risque un œil avant de se relever'],
     humour: 'se croit caché alors qu’on voit ses piquants',
     joie: 'jouer de la flûte tout seul dans la forêt',

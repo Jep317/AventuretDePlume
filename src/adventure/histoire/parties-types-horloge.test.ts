@@ -43,6 +43,8 @@ for (const [nom, texte] of Object.entries(fichiers)) {
           const e = open(h, repairGame(h, partie).etat, ctx)
           const w = waiting(h, e, ctx)
           if (enregistree.enCours) expect([w?.moment.id, w?.rang, w?.aides]).toEqual([enregistree.enCours.moment, enregistree.enCours.pas, enregistree.enCours.aides])
+          // Enregistrée avant le chapitre du mystère, la journée là-haut finie : au matin, l'enquête commence (lot EM).
+          else if (enregistree.joues['bruit-sous-le-plancher'] && !enregistree.joues['trois-pistes'] && enregistree.lieu === 'village.poste') expect(w?.moment.id).toBe('trois-pistes')
           else {
             expect(w).toBeNull()
             expect(listActions(h, e, ctx).length).toBeGreaterThan(0)
