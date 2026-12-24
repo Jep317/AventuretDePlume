@@ -1576,13 +1576,17 @@ async function partir(n: number, t: Touchable): Promise<void> {
   nav.cacher(t.vers)
   const d = decor!
   const chemin = depart(t, plume.racine.position, d.interieur ? 0.36 : 0.45)
+  // Dans une maison, on passe la porte les ailes repliées (à la poste, Milo est à côté).
+  if (d.interieur) viePlume.retenue.set('battre', 0)
   const s = sautiller(chemin)
   // Le noir vient quand Plume est presque à la sortie (au plus 3 s de sauts : le reste se fait dans le noir).
   const duree = trajet!.s.duree
-  await attendre(Math.max(0, Math.min(duree - 0.5, 3)))
-  encore(n)
-  await fondu(1)
-  encore(n)
+  try {
+    await attendre(Math.max(0, Math.min(duree - 0.5, 3)))
+    encore(n)
+    await fondu(1)
+    encore(n)
+  } finally { viePlume.retenue.delete('battre') }
   trajet = null
   void s
   nav.cacher()
@@ -2083,7 +2087,8 @@ async function revenirEnVue(n: number, ...par: [number, number][]): Promise<void
   const recul = cam.aller(planLarge(), 0.9)
   // Sa place d'arrivée est au bord du plan large : un peu plus vers le milieu de l'image, pour qu'on la voie bien.
   const depart0 = plume.racine.position.clone().setY(0)
-  let ou = new Vector3(ici.plume[0], 0, ici.plume[1]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
+  // (Pas dans une maison, où on la voit bien : à la poste, ce serait contre le casier ; Jérémie, 24/12.)
+  let ou = new Vector3(ici.plume[0], 0, ici.plume[1]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), decor?.interieur ? 0 : 0.3)
   // Dans la rue, elle se pose les ailes ouvertes à côté d'Hector : de la place pour elles.
   if (ici.pres) ou = ecarter([depart0, ou], plume, autour(), 0.7)[1]
   if (depart0.distanceTo(ou) > 0.2) {
