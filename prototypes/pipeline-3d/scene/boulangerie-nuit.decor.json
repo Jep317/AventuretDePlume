@@ -65,6 +65,7 @@
   {"id": "charrette", "objet": "boulangerie_charrette", "en": [2.75, 0.95], "lacet": 0},
   {"id": "bache", "objet": "boulangerie_bache", "en": [0, 0], "sur": "charrette", "accroche": "bache"},
   {"id": "palette", "objet": "boulangerie_palette", "en": [0.85, 0.555]},
+  {"id": "tonneau", "objet": "quai_tonneau", "en": [-0.36, 0.44], "echelle": 1.9},
   {"id": "sac.0", "objet": "boulangerie_sac", "en": [0, 0]},
   {"id": "sac.1", "objet": "boulangerie_sac", "en": [0, 0]},
   {"id": "sac.2", "objet": "boulangerie_sac", "en": [0, 0]},

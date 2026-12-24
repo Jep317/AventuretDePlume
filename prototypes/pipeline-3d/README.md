@@ -4711,6 +4711,9 @@ Jérémie, au radeau : « Animation super lente ». Un tronc prenait 19 à 22 s,
 Jérémie : « Le volet n'est pas en haut. Pas cohérent. […] Le héron doit être utile », « rester appuyé n'est pas clair ».
 - Le volet qui claque est à l'étage (`volet.e0d`), les autres sont fermés, les lampes soufflées. Deux touchers, plus d'appui
   long : le volet (Hector déplie son cou et le ferme), puis le crochet du mur (Plume y met la corde ; Hector ne peut pas lâcher).
+- Le cou d'Hector (24/12, Jérémie : « On aura pas cette tête hein ? ») : un tube droit, blanc et long de plus d'un mètre faisait
+  tuyau. Il saute maintenant sur un tonneau (moitié du chemin), et le cou est effilé, en S, aux couleurs de hector.py, le bec
+  tourné vers ce qu'il tient. Leçon : un membre qui s'allonge garde sa forme et ses couleurs, et l'on rapproche d'abord le corps.
 - Règle : la boulangerie a besoin d'« en-haut » (Hector) et de trois paires de mains. Sans lui, Plume saute, c'est trop haut,
   et la nouvelle suivante de Margot dit que le volet va tomber : on peut encore changer l'équipe.
 - Moteur : un pas `geste` accepte `si`, et une veille peut enchaîner plusieurs gestes (`nuit.ts`, `veiller` dans `nuit-partie.ts`).
