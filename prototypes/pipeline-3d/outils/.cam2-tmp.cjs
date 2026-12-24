@@ -1,8 +1,0 @@
-const { chromium } = require('playwright')
-;(async()=>{const [,,page,hash,t,out,attente,...vues]=process.argv;const [width,height]=t.split('x').map(Number)
-const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']})
-const p=await b.newPage({viewport:{width,height}});p.on('pageerror',e=>console.log('ERR',e.message))
-await p.goto('file://'+page+'#'+hash);await p.waitForFunction(()=>window.tournee,null,{timeout:60000});await p.waitForTimeout(+attente)
-await p.screenshot({path:`${out}-0.jpg`,type:'jpeg',quality:80})
-console.log(await p.evaluate(()=>JSON.stringify([Object.keys(window.tournee),window.tournee.etat().lieu,window.tournee.etat().ouverts,window.tournee.etat().boutons,window.tournee.etat().journal.slice(-5)])))
-await b.close()})()

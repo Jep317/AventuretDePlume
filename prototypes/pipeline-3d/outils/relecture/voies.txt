@@ -56,6 +56,17 @@ lino|jouer-ja7.cjs lino --taille 915x412
 chefDeHalte|jouer-ja10.cjs chef-de-halte --lent
 videGrenier|jouer-ja10.cjs vide-grenier --lent
 heureDuBain|jouer-ja10.cjs heure-du-bain --lent
+echoFarceur|jouer-ja10.cjs echo-farceur --lent
+copeau|jouer-ja10.cjs copeau --lent
+bouteillePremiere|jouer-bouteilles.cjs premiere --pixel7
+bouteilleDerniere|jouer-bouteilles.cjs derniere --pixel7
+siestesPlace|jouer-siestes.cjs premiere --pixel7
+siestesPain|jouer-siestes.cjs pain --pixel7
+siestesPoste|jouer-siestes.cjs poste --pixel7
+siestesRue|jouer-siestes.cjs rue --pixel7
+siestesPort|jouer-siestes.cjs port --pixel7
+siestesPont|jouer-siestes.cjs pont --pixel7
+siestesHalte|jouer-siestes.cjs halte --pixel7
 gazetteVrai|jouer-gazette.cjs vrai --pixel7
 gazetteMargot|jouer-gazette.cjs margot --pixel7
 gazetteFaux|jouer-gazette.cjs faux --pixel7

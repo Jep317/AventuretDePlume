@@ -73,7 +73,7 @@ let rater
   const fini = P.deja?.length === 7
   const r = { version: 1, reussis: fini ? { siestes: 1 } : {}, timbres: fini ? ['siestes'] : [], traces: P.deja ? { siestes: P.deja } : {}, gemmes: 6, vus }
   await p.addInitScript(({ k, r }) => { if (/^(file|http)/.test(location.protocol) && !localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(r)) }, { k: cle, r })
-  await p.goto(`${require('./heros.cjs').adresse(P.page, path.resolve(__dirname, `../dist-${P.page}/${P.page}.html`))}#annexe=siestes&vite=8&muet&calme${val('--plus', '')}`)
+  await p.goto(`${require('./heros.cjs').adresse(P.page, path.resolve(__dirname, `../dist-${P.page}/${P.page}.html`))}#annexe=siestes&vite=8&muet&calme${partie === 'halte' ? '&arrivee=pont' : ''}`)
   if (partie === 'premiere') {
     await p.waitForSelector('[data-choix="annexe-non"]'); await p.waitForTimeout(700); await capture('proposition')
     const joues = (await etat()).joues.join()
