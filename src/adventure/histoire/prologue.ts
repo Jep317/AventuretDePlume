@@ -1,5 +1,6 @@
 import type { Emotion } from '../noyau/emotions'
 import { QUI_CASE, type Condition, type Defi, type Effet, type Moment, type Pas } from '../noyau/types'
+import { ECRITURE_DE_BERENICE } from './gardiens'
 import { LETTRES } from './monde'
 
 /**
@@ -631,7 +632,7 @@ export const DEFIS_PROLOGUE: Defi[] = [
     tranche: T,
     but: 'lecture d’accroche, sans piège : Plume la lit avec l’enfant, mot à mot',
     attendu: { type: 'accompagne' },
-    consigne: 'attachee',
+    consigne: ECRITURE_DE_BERENICE,
     reponse: 'aucune',
     mots: ['Mirabou'],
     constantes: ['Mirabou', 'besoin'],

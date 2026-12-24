@@ -1,6 +1,6 @@
 import type { Emotion } from '../noyau/emotions'
 import type { Condition, Defi, Effet, Element, FaitDef, Issue, Lieu, Moment, Objet, Pas } from '../noyau/types'
-import { GARDIENS } from './gardiens'
+import { ECRITURE_DE_BERENICE, GARDIENS } from './gardiens'
 import { auTableau, nomme, pose, type Indice } from './montagne'
 import type { But } from './prologue'
 
@@ -798,8 +798,6 @@ export const BUTS_MYSTERE: But[] = [
 // ─── Les défis ───
 const partout = (texte: string) => ({ P1: { texte }, P3: { texte }, P5: { texte } })
 const page = (debut: string, entre: string, fin = '') => ({ texte: `${debut} ${GARDIENS.map((g) => g.nom).join(entre)}. Le gardien choisit le suivant.${fin}` })
-/** L'écriture de Bérénice : de grosses lettres d'imprimerie (essai « comparer », accepté le 24/12 ; Gisèle, elle, attache). */
-export const ECRITURE_DE_BERENICE = 'imprimerie' as const
 export const DEFIS_MYSTERE: Defi[] = [
   {
     id: 'lettre-violette-3',
