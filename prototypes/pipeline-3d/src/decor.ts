@@ -57,6 +57,7 @@ export function placer(T: Tableau, decor: Decor[]): Pose[] {
       p.racine.add(o.racine)
       o.position.set(...a.centre)
       orienter(o.racine.quaternion, a)
+      if (d.lacet) o.racine.rotateY(d.lacet)          // tourné autour de l'accroche (l'heure d'une aiguille)
       o.racine.scale.setScalar((d.echelle ?? 1) / (p.racine.scale.x || 1))
     }
     return { d, o, y: o.position.y, phase: i * 1.7 }

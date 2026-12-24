@@ -2005,7 +2005,7 @@ Repère et peinture de roche communs : `atelier/objets/_grottes.py`.
 - **Galerie** (`grottes.galerie`) : pas un terrain mais un **tube** tiré le long d'un chemin (`galerie(chemin, rayon)`),
   sol presque plat, bosses, strates ; il s'élargit au carrefour en deux galeries (gauche : elle monte vers la sortie du
   haut ; droite : elle descend vers la salle des cristaux, quelques cristaux luisent tout au fond). Une niche dans la
-  paroi droite garde `grottes_porte` (fermée, ne s'ouvre pas, rien de violet). `grottes_carrefour` : pilier, deux plaques
+  paroi droite garde la porte de bois (`grottes_porte_cadre` et `grottes_porte_battant` depuis le 24/12 ; fermée, rien de violet ; elle s'ouvre après le terrier, `porte.ouvrir(1)`). `grottes_carrefour` : pilier, deux plaques
   de bois gravées tournées chacune vers sa galerie (étiquettes et zones `sortie`, `salle`, comme `parObjet` du défi
   plaques-du-carrefour). La corde-guide court le long de la paroi gauche, tenue par des pitons : `derouler(k)` (0 absente,
   1 posée jusqu'au crochet de sortie), `tache(oui)` : la tache violette près de la sortie.
@@ -5003,3 +5003,70 @@ Pour les tableaux jouables de la fête (JF1 à JF4). Fiches : `src/adventure/his
   du carrefour, sur demande ou quand l'enfant attend trop. Pour toutes les nuits d'après : `lumieresDeLaLanterne(faits)`, puis `couleurDeLanterne`.
 - *Leçons* : un mot dicté choisi dans les dictées réussies a un `secours`, sinon l'enfant qui n'en a aucune reste bloqué ; un fait d'un chapitre pas
   encore écrit se déclare `provisoire`, et la vraie fiche passe devant toute seule.
+
+## Le tunnel et le terrier de Mamie Bérénice (24/12, lot ED2 du mystère)
+
+Page d'essai `souterrain.html` (`src/souterrain.ts`), deux lieux, décor seulement. La page de jeu (lot JE4) reprend
+`src/souterrain-monde.ts` : `monterTunnel` (`village.sous-la-poste`, `planche(0 | 0.25 | 1)`) et `monterTerrier`
+(`grottes.terrier`, `porte.ouvrir(k)`, `brouillon(texte)`). Plan : `TUNNEL`, `TERRIER`, `PORTE_GROTTES` (`src/ile-plan.ts`).
+Les gardiens (noms PROPOSÉS) ne sont écrits qu'à un endroit : `src/adventure/histoire/gardiens.ts`.
+
+- **Une porte vue de deux lieux** = deux objets (`_cadre`, `_battant`, accrochés par « gonds ») et `src/porte-bois.ts` : elle
+  s'ouvre pareil des deux côtés, et `passage('terre' | 'roche')` montre un bout de couloir dont la lumière est PEINTE
+  (`MeshBasicMaterial`, aucune lampe), caché tant qu'elle est fermée.
+- **`galerie` (`grottes-relief.ts`) est devenue commune** : `peindre` (sa matière), `axe` (hauteur du milieu), `percer` (enlever
+  des morceaux de paroi). Les morceaux enlevés sont grands : avancer l'encadrement devant la paroi (il cache les bords) au lieu
+  d'agrandir le trou, qui mange alors le sol. Un trou dans la voûte se borde d'un petit puits, sinon on voit le vide.
+- **Une pièce ronde** : triangles tournés vers le dedans, la caméra peut reculer hors de la pièce ; mais on la garde DEDANS pour
+  la vue large (sinon le fond noir et les couloirs voisins se voient). Un cadre rond suit la paroi : `rayonPiece(y)` ET l'écart de côté.
+- **Mamie qui écrit** : ses bras sont courts, le bord de la table est à 0,19 m de sa place « assis », la feuille à 0,30 m, assise
+  à 0,108 m, table à 0,32 m (cotes du lot ED3).
+- **Reste** : `galerie.lieu.json` n'a pas encore de sortie vers `grottes.terrier` (à ouvrir avec l'histoire, sinon l'enfant y va trop tôt),
+  ni la poste vers le tunnel ; phrases de `chemins-dits.textes.ts` pour ces deux lieux. Le texte du brouillon est PROPOSÉ.
+- *Ce qui a coûté* : raccorder la porte à la paroi irrégulière des grottes. *Mesures* : 5,1 Mo (2,5 gzip), 29 dessins au plus.
+
+## Le sommet de la fête (24/12, lot FD1 de la fête)
+
+`PAGE=sommet npx vite build` ; robot : `node outils/jouer-sommet.cjs [--taille 915x412]`. Lieu `montagne.sommet`, décor seul :
+`src/sommet-monde.ts` (`monterSommet`), `src/sommet-relief.ts`, `src/sommet-place.ts` (où il est sur l'île), objets `sommet_*`.
+
+- **Pour la page de la fête (lots JF)** : `brouillard(k, duree)`, `ciel` (0 jour, 1 soir, 2 nuit), `fenetres(k)` (les maisons de
+  l'île s'allument une à une, 6 s en tout), `cristal(oui)`, `allumer(k, [couleur, couleur2?])`, `porte(k)`, `emplacements()`
+  (24 accroches `deco.*` : galerie, mâts, estrade, table), `sol(x, z)` (les marches comprises). L'objet choisi (lentille,
+  miroir, bocal) se pose sur l'accroche `lumiere` de la Lanterne. Règle gravée : étiquette `regle`, texte des fiches.
+- **Un décor à l'échelle 1 posé sur l'île** (deuxième usage après l'alpage) : `src/sur-ile.ts`, `surIle({ en, lacet, y })`. Ici le
+  lointain n'est pas refait : c'est l'île de la traversée (`monterIle`) à l'échelle 1, avec un `trou` là où le décor pose son sol
+  (les deux se recouvrent d'un mètre et demi, le bord du décor s'enfonce de 50 cm : pas de jour entre les deux).
+- **Le brouillard** : `Crepuscule.brouiller(k, duree)`, option `brouillard: [pres, loin]` ; il se mêle au ciel de l'heure. Une
+  lueur posée hors de la brume (`fog: false`) doit baisser avec lui, sinon elle flotte dans le blanc.
+- **La Lanterne rallumée** : `HaloLanterne.allumer(k, couleur)` et `feu`, pour tous les lieux où on la voit au loin (JF4). Une
+  lueur rose AJOUTÉE au bleu de la nuit devient violette (couleur gardée pour l'histoire) : elle est posée (`NormalBlending`).
+- **La foule** : 289 000 triangles au plus sans personne, ombres comprises (limite 300 000, vérifiée par le robot). Rien du
+  lointain ne porte d'ombre. Ce qui pèse : l'île (150 000), les nuages, le plateau.
+- **La carte à survoler** : un bâtiment du plan remplacé par un objet d'un AUTRE nom (halte_lanterne par sommet_lanterne) se voit
+  en double ; l'ajouter à `remplaces` (`src/survol.ts`). Une cage à barreaux garde plus de triangles (`outils/miniatures.ts`).
+- *Propre au lieu* : les marches, la mer de nuages (trouée au-dessus du village), les fenêtres. *Ce qui a coûté* : la vue. Depuis
+  la cour, le bord cache l'île ; il faut une vue à part au bord sud (« L'île en bas »).
+- *Mesures* : 3,4 Mo (1,6 gzip). *Reste* : le sentier (`montagne.sentier`, lot FD2), un vrai téléphone.
+
+## Le sentier du sommet (24/12, lot FD2 de la fête)
+
+`PAGE=sentier npx vite build` ; robot : `node outils/jouer-sentier.cjs [--taille 915x412] [--vues rocher:1,pont:0.5]` (vue :
+brouillard). Lieu `montagne.sentier`, décor seul : `src/sentier-monde.ts` (`monterSentier`), `src/sentier-relief.ts`,
+`src/sentier-place.ts` (la montée, sur l'île), objets `sentier_*`, places et caméras dans `scene/sentier.lieu.json`.
+
+- **Pour la page de la montée (lot JF2)** : `mots(carrefour, { gauche, milieu, droite })` écrit les trois planches à la même
+  taille (null : vierges), `perchoir(carrefour)` dit où se pose Chevrette, `ciel.brouiller(k, duree)`, `sonner()`, `sol(x, z)`
+  (le pont compris). Dans le lieu, `bon` est la planche du chemin des gardiens : elle est FIXE (sapins à gauche, pont à droite,
+  cloche tout droit), parce que le décor montre ensuite les sapins, le pont, la cloche. L'alpage n'a pas encore de sortie vers ici.
+- **Un chemin décrit une fois** : `MONTEE` (x, z, hauteur) sert au relief du décor, au plan de l'île et à la carte. Un essai
+  vérifie que le pont est là où le sentier croise le torrent et que les carrefours du lieu sont ceux du plan.
+- **Le décor peut donner la réponse** : du premier carrefour on voyait les sapins, du deuxième le pont, du troisième la cloche. Le
+  brouillard ne suffit pas (il se lève) : la caméra tourne le dos à ce qu'il faut lire, le gros rocher cache le pont, et aucun
+  sapin n'est planté à moins de 14,5 m de la caméra du premier carrefour. À regarder brouillard LEVÉ (`rocher:0`).
+- **Des lacets serrés sur une montagne raide** : une pente prise au plus proche du chemin fait des murs entre deux lacets ; c'est
+  bien ici (un ravin), à condition de ne pas peindre la terre battue sur le mur et d'enfoncer les arbres selon la pente.
+- *Réutilisé* : `surIle` (l'alpage s'en sert maintenant aussi), `_pont_voute.py`, la cloche des grottes, `Crepuscule`, `ecrire`.
+  *Propre au lieu* : le rocher à chapeau, le portique, le panneau à trois planches. *Ce qui a coûté* : les cadrages.
+- *Mesures* : 4,7 Mo (2,3 gzip), 205 000 triangles au plus sans la troupe ; mots à 20 points de haut au moins à 915x412.
+  *Reste* : un vrai téléphone, la charrette et la foule en vrai, le geste (JF2).

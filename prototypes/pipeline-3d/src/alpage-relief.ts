@@ -11,20 +11,19 @@
 //     Grand Sapin et sa neige, la forêt, l'observatoire, la rivière, la côte et la mer. Ne rien y inventer (24/12).
 import { Color } from 'three'
 import { ALPAGE } from './alpage-place'
-import { hauteur as hauteurIle, matiere, SOMMET as SOMMET_ILE } from './ile-relief'
+import { matiere, SOMMET as SOMMET_ILE } from './ile-relief'
 import { lointain, nappe, pente } from './matieres'
 import { adoucir, bruit, doux } from './relief'
+import { surIle } from './sur-ile'
 
 export const FERME = { x: -4.0, z: -3.4 }
 export const ENCLOS = { x: 6.4, z: -6.2, y: 0.85, lx: 7.0, lz: 5.0 }
 export const ROCHERS = { x: 8.6, z: -12.6 }
 export const ABREUVOIR = { x: 0.35, z: -1.6 }
 // ─── La place sur l'île ──────────────────────────────────────────────────────────────────────────
-const COS = Math.cos(ALPAGE.lacet), SIN = Math.sin(ALPAGE.lacet)
-/** Un point de l'alpage, dans le repère de l'île (le même calcul que surIle, survol-lieux.ts), et l'inverse. */
-export const versIle = (x: number, z: number): [number, number] => [ALPAGE.en[0] + x * COS + z * SIN, ALPAGE.en[1] - x * SIN + z * COS]
-export const depuisIle = (x: number, z: number): [number, number] => { const a = x - ALPAGE.en[0], b = z - ALPAGE.en[1]; return [a * COS - b * SIN, a * SIN + b * COS] }
-const ile = (x: number, z: number): number => hauteurIle(...versIle(x, z)) - ALPAGE.y
+const ILE = surIle(ALPAGE)
+export const { versIle, depuisIle } = ILE
+const ile = ILE.hauteur
 export const SOMMET = (([x, z]) => ({ x, z, y: ile(x, z) }))(depuisIle(SOMMET_ILE.x, SOMMET_ILE.z))
 export const MER_Y = -ALPAGE.y
 /** De 0 (le terrain de la ferme) à 1 (l'île). */
