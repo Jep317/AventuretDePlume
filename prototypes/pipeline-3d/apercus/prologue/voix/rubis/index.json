@@ -6517,5 +6517,55 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "0210de29": {
+  "qui": "moka",
+  "texte": "Ohé, Rubis ! Tu veux monter en volant ?",
+  "fichier": "0210de29.mp3",
+  "sim": 0.67,
+  "entendu": "Oh, et Ruby, tu veux monter en volant ?",
+  "duree": 3.35,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "6f7502db": {
+  "qui": "rubis",
+  "texte": "Les écureuils ont laissé leur sac de noisettes. Je monte comment ?",
+  "fichier": "6f7502db.mp3",
+  "sim": 0.91,
+  "entendu": "Les écureuils ont laissé leur sac de noisette. Je monte comment ?",
+  "duree": 3.01,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "69b6b58d": {
+  "qui": "moka",
+  "texte": "Coucou, Rubis !",
+  "fichier": "69b6b58d.mp3",
+  "sim": 1.0,
+  "entendu": "coucou, rubis.",
+  "duree": 1.5,
+  "exag": 0.75,
+  "cfg": 0.6,
+  "emotion": null
+ },
+ "1c6fc6f2": {
+  "qui": "rubis",
+  "texte": "Je tire la corde… et hop, je monte !",
+  "fichier": "1c6fc6f2.mp3",
+  "sim": 1.0,
+  "entendu": "Je tire la corde et hop ! Je monte !",
+  "duree": 2.48,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
  }
 }

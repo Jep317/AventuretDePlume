@@ -6598,5 +6598,55 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "e5048260": {
+  "qui": "moka",
+  "texte": "Ohé, Gribouille ! Tu veux monter en volant ?",
+  "fichier": "e5048260.mp3",
+  "sim": 0.8,
+  "entendu": "Oh hey, Gribouille, tu veux monter en volant ?",
+  "duree": 3.87,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "74c8309a": {
+  "qui": "gribouille",
+  "texte": "Les écureuils ont laissé leur sac de noisettes. Je monte comment ?",
+  "fichier": "74c8309a.mp3",
+  "sim": 0.91,
+  "entendu": "Les écureuils ont laissé leur sac de noisette. Je monte comment ?",
+  "duree": 3.52,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "34c97082": {
+  "qui": "moka",
+  "texte": "Coucou, Gribouille !",
+  "fichier": "34c97082.mp3",
+  "sim": 1.0,
+  "entendu": "Coucou, Gribouille,",
+  "duree": 1.66,
+  "exag": 0.65,
+  "cfg": 0.6,
+  "emotion": null
+ },
+ "7e83e653": {
+  "qui": "gribouille",
+  "texte": "Je tire la corde… et hop, je monte !",
+  "fichier": "7e83e653.mp3",
+  "sim": 0.88,
+  "entendu": "Je tiens la corde et hop, je monte.",
+  "duree": 2.62,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
  }
 }

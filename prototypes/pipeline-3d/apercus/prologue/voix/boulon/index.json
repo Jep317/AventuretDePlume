@@ -6534,5 +6534,55 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "cdf77eb1": {
+  "qui": "moka",
+  "texte": "Ohé, Boulon ! Tu veux monter en volant ?",
+  "fichier": "cdf77eb1.mp3",
+  "sim": 0.8,
+  "entendu": "Oh et Boulon, tu veux monter en volant ?",
+  "duree": 2.94,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "81524f83": {
+  "qui": "boulon",
+  "texte": "Les écureuils ont laissé leur sac de noisettes. Je monte comment ?",
+  "fichier": "81524f83.mp3",
+  "sim": 0.91,
+  "entendu": "Les écureuils ont laissé leur sac de noisette. Je monte comment ?",
+  "duree": 3.87,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0e6354c5": {
+  "qui": "moka",
+  "texte": "Coucou, Boulon !",
+  "fichier": "0e6354c5.mp3",
+  "sim": 1.0,
+  "entendu": "Coucou, Boulon,",
+  "duree": 1.55,
+  "exag": 0.65,
+  "cfg": 0.6,
+  "emotion": null
+ },
+ "323021fa": {
+  "qui": "boulon",
+  "texte": "Je tire la corde… et hop, je monte !",
+  "fichier": "323021fa.mp3",
+  "sim": 1.0,
+  "entendu": "Je tire la corde et hop, je monte.",
+  "duree": 3.47,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
  }
 }
