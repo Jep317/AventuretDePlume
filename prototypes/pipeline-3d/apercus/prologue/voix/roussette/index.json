@@ -6587,5 +6587,56 @@
    "nom": "curiosite",
    "force": 2
   }
+ },
+ "3f0a5891": {
+  "qui": "roussette",
+  "texte": "J’ai aussi une pomme ! Lucie me l’a donnée pendant ma tournée au village.",
+  "fichier": "3f0a5891.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai aussi une pomme. Lucie me l'a donné pendant ma tournée au village.",
+  "duree": 4.22,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "se souvient"
+  }
+ },
+ "5114e578": {
+  "qui": "roussette",
+  "texte": "Elle fera plaisir à Chevrette. Touche la pomme dans ma sacoche.",
+  "fichier": "5114e578.mp3",
+  "sim": 1.0,
+  "entendu": "Elle fera plaisir à chevrette, touche la pomme dans ma sacoche.",
+  "duree": 3.97,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "7e6300db": {
+  "qui": "roussette",
+  "texte": "C’est la pomme que Lucie m’a donnée pendant ma tournée au village.",
+  "fichier": "7e6300db.mp3",
+  "sim": 1.0,
+  "entendu": "C'est la pomme que Lucie m'a donnée pendant ma tournée au village.",
+  "duree": 3.37,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "649e7b12": {
+  "qui": "roussette",
+  "texte": "Chevrette aime les pommes ! Touche la pierre plate : je la pose là, pour elle.",
+  "fichier": "649e7b12.mp3",
+  "sim": 1.0,
+  "entendu": "Chevrette aime les pommes, touche la pierre plate, je la pose là pour elle.",
+  "duree": 4.99,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
  }
 }
