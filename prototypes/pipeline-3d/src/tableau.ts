@@ -271,8 +271,9 @@ export class Tableau {
       const l = sur.racine.rotation.y + pl.lacet + (d.lacet ?? 0)
       const c = new Vector3(pl.en[0], 0, pl.en[1]).applyQuaternion(sur.tour).add(sur.position)
       if (pl.assise !== undefined) {
-        // Une place assise (le fauteuil) : il se tient au sol, assis sur l'assise ; on n'avance pas assis.
-        p.racine.position.set(c.x, sur.position.y, c.z)
+        // Une place assise (le fauteuil) : il se tient au sol, assis sur l'assise ; on n'avance pas assis. `y` : le
+        // plancher où il a les pieds, si ce n'est pas le sol (la charrette de la fête, la chaise à porteurs).
+        p.racine.position.set(c.x, sur.position.y + (pl.y ?? 0), c.z)
         p.racine.rotation.y = l
         p.racine.updateMatrixWorld(true)
         p.asseoir({ hauteur: pl.assise, jeu: this.def.jeu, ...this.piedsPoses(d.pieds, p) })

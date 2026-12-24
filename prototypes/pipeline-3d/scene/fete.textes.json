@@ -1,0 +1,6 @@
+{
+ "_": "Textes du banc d'essai des objets de la fête. PROPOSÉS : au jeu, ils viendront du moteur de la fête, après la relecture de Jérémie.",
+ "banderole": "La Grande Lanterne",
+ "caisses": { "vaisselle": "Vaisselle", "instruments": "Musique", "decorations": "Décorations" },
+ "cartons": ["Viens à la fête ce ____ !", "Apporte un ____ .", "Rendez-vous sur la ____ ."]
+}
