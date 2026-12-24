@@ -777,7 +777,6 @@ const but = (cle: string, lieux: string[], si: Condition, texte: string, vers?: 
   lieux.map((lieu) => ({ lieu, si: tous(BUTS_DU_POEME.includes(cle) ? COMMENCE : EN_ENQUETE, si), ...(vers ?? VERS[lieu] ? { vers: vers ?? VERS[lieu] } : {}), etape: cle, dit: { qui: 'plume', texte, emotion: { nom: 'determination', force: 1 }, consigne: true, cle: lieux.length > 1 ? `${cle}.${lieu}` : cle } }))
 /** Pépin a choisi : son poème attend Rosalie dans la sacoche. */
 const POEME_A_PORTER: Condition = tous(non({ fait: 'pepin.poeme', vaut: 'aucun' }), { un: [{ possede: 'poeme-bleu' }, { possede: 'poeme-signe' }] })
-const PISTES_FINIES: Condition = tous(sait('rosalie-ecartee'), POURQUOI)
 /** Un seul but à la fois : le premier dont la condition est vraie, dans le lieu où l'on est. PROPOSÉS. */
 export const BUTS_MYSTERE: But[] = [
   // Le poème de Pépin passe devant : il est court, et Rosalie est tout près.
