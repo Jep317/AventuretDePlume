@@ -15,6 +15,9 @@ import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { issueForValue, issueInOrder, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Action, Etat } from '../../../src/adventure/noyau/types'
+import { selonLeHeros } from './attente'
+import plumeGare from './attente/gare.webp'
+import sansGare from './attente/mascottes/gare.webp'
 import { direLesChemins } from './chemins-dits'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
 import { finDeJournee } from './fin-journee'
@@ -32,10 +35,11 @@ import './sacoche.css'
 const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
 const [RUE, GARE, TOUR] = ['village.rue-de-mirabou', 'village.gare', 'village.tour-de-l-horloge']
 const GARE_PAGE = 'horloge-gare.html', RIVIERE_PAGE = 'horloge-riviere.html'
+const imageGare = selonLeHeros(plumeGare, sansGare)
 const PAGES: Record<string, PageDeLieu> = {
-  [RUE]: { page: GARE_PAGE, titre: 'La rue de Mirabou', image: null },
-  [GARE]: { page: GARE_PAGE, titre: 'La gare', image: null },
-  [TOUR]: { page: GARE_PAGE, titre: 'La tour de l’horloge', image: null },
+  [RUE]: { page: GARE_PAGE, titre: 'La rue de Mirabou', image: imageGare },
+  [GARE]: { page: GARE_PAGE, titre: 'La gare', image: imageGare },
+  [TOUR]: { page: GARE_PAGE, titre: 'La tour de l’horloge', image: imageGare },
   'riviere.rive-ouest': { page: RIVIERE_PAGE, titre: 'Au moulin', image: null },
   'riviere.berge-aux-saules': { page: RIVIERE_PAGE, titre: 'À la berge aux saules', image: null },
 }
