@@ -15,6 +15,7 @@ import { lueur } from './grande-lanterne'
 import { hexton, nappe, ton } from './matieres'
 import { bosquet, bruit, rochers, semer } from './relief'
 import { BARQUES, BATIMENTS, CHEMINS, DIGUE, GROS, PAVES_CHEMINS, PHARE, RUISSEAUX, SENTIERS, VOIE, type Pose3 } from './ile-plan'
+import { PONT } from './sentier-place'
 import { auPort, bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, ruisseau, RUISSEAU_JARDIN, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
 import { largeurEau } from './ruisseau'
 import { RAPIDES } from './riviere-relief'
@@ -77,7 +78,7 @@ function planches(): InstancedMesh {
   const poses: Matrix4[] = [], q = new Quaternion(), UN = new Vector3(1, 1, 1)
   for (const [nom, l] of Object.entries(CHEMINS)) {
     const c = new CatmullRomCurve3(l.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal'), demi = SENTIERS[nom] ?? 0.95, n = Math.round(c.getLength() / 0.26)
-    const rails = (p: Vector3) => Math.abs(p.x) > 6.5 && voie(p.x, p.z)[0] < 0.95, eau = (p: Vector3) => ruisseau(p.x, p.z) < 1.45 && Math.hypot(p.x - 16, p.z) > 4      // (le pont de la halte a son passage)
+    const rails = (p: Vector3) => Math.abs(p.x) > 6.5 && voie(p.x, p.z)[0] < 0.95, eau = (p: Vector3) => ruisseau(p.x, p.z) < 1.45 && Math.hypot(p.x - 16, p.z) > 4 && Math.hypot(p.x - PONT.en[0], p.z - PONT.en[1]) > 4      // (le pont de la halte et le pont de pierre du sentier ont leur passage)
     const pts = c.getSpacedPoints(n)
     for (let i = 0; i <= n; ) {
       let j = i
