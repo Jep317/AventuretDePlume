@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib'
 import { defineConfig, transformWithEsbuild, type Plugin } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import sharp from 'sharp'
-import { alleger } from './outils/alleger'
+import { alleger, IMAGE_FOULE, legerDeFoule, TRIANGLES_FOULE } from './outils/alleger'
 
 // Les modèles qui entrent dans la page y entrent allégés (quantifiés + Meshopt, outils/alleger.ts), et leurs
 // images de l'atelier en WebP sans perte (mêmes pixels, 40 % plus légères ; à 90 % si elles ont du grain) ; les contrôles, eux, lisent
@@ -25,19 +25,24 @@ function modelesAlleges(): Plugin {
     name: 'modeles-alleges',
     enforce: 'pre',
     async load(id) {
-      const glb = /\.glb\?inline$/.test(id)
+      // Le banc de la foule (outils/foule.cjs) : les modèles de comparaison n'entrent dans la page que si on le demande.
+      if (id.endsWith('/src/foule-brute.ts') && !process.env.FOULE_BRUTE) return 'export const GLB = {}, PNG = {}, LEGERS = { GLB, PNG }'
+      const glb = /\.glb\?(inline|leger)$/.test(id)
+      // `?leger` : un personnage de foule (src/foule.ts), moins de triangles et une image deux fois plus petite.
+      const leger = id.endsWith('?leger')
       // Les images d'attente (src/attente.ts) sont déjà prêtes : un fichier chacune dans le lien partagé.
       if (pages && /\/src\/attente\/.*\.webp$/.test(id)) {
         const ref = this.emitFile({ type: 'asset', name: `attente-${basename(id)}`, source: readFileSync(id) })
         return `export default import.meta.ROLLUP_FILE_URL_${ref}`
       }
-      if (process.env.ALLEGER === '0' || !(glb || /\/modele\/.*\.png\?inline$/.test(id))) return
+      if ((process.env.ALLEGER === '0' && !leger) || !(glb || /\/modele\/.*\.png\?(inline|leger)$/.test(id))) return
       const brut = readFileSync(id.slice(0, id.indexOf('?')))
-      const cle = `${cache}/${createHash('sha1').update(brut).update(glb ? '' : 'v2').digest('hex')}.${glb ? 'glb' : 'webp'}`
+      const cle = `${cache}/${createHash('sha1').update(brut).update(glb ? '' : 'v2').update(leger ? `foule ${TRIANGLES_FOULE} ${IMAGE_FOULE}` : '').digest('hex')}.${glb ? 'glb' : 'webp'}`
       let fin: Uint8Array
       if (existsSync(cle)) fin = readFileSync(cle)
       else {
-        if (glb) fin = await alleger(new Uint8Array(brut))
+        if (glb) fin = await (leger ? legerDeFoule : alleger)(new Uint8Array(brut))
+        else if (leger) fin = await sharp(brut).resize({ width: IMAGE_FOULE }).webp({ quality: 88, effort: 6 }).toBuffer()
         else {
           // Une image à aplats reste sans perte ; une image à grain (poil, tissu : base.py poil_sur, trame_sur…)
           // se compresse mal sans perte (1,5 Mo) : au-delà de 300 ko, WebP à 90 %, différence invisible à l'œil.
@@ -51,7 +56,7 @@ function modelesAlleges(): Plugin {
       // aussi partagé entre les pages : une requête chacun coûterait plus que ce qu'ils pèsent.
       if (pages && (glb ? gzipSync(fin).length : fin.length) >= 8192) {
         const nom = basename(id.slice(0, id.indexOf('?'))).replace(/\.\w+$/, '')
-        const ref = this.emitFile({ type: 'asset', name: `${nom}.${glb ? 'glbz' : 'webp'}`, source: glb ? gzipSync(fin, { level: 9 }) : fin })
+        const ref = this.emitFile({ type: 'asset', name: `${nom}${leger ? '-leger' : ''}.${glb ? 'glbz' : 'webp'}`, source: glb ? gzipSync(fin, { level: 9 }) : fin })
         return `export default import.meta.ROLLUP_FILE_URL_${ref}`
       }
       const type = glb ? 'model/gltf-binary' : 'image/webp'
