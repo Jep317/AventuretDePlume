@@ -22,7 +22,7 @@ let n = 0
   p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) fautes.push(m.text()) })
   const etat = () => p.evaluate(() => window.annexePage?.etat() ?? null)
   const photo = async (nom) => { await p.screenshot({ path: `${captures}/${String(++n).padStart(2, '0')}-${nom}.jpg`, type: 'jpeg', quality: 80 }) }
-  const jusqua = async (quoi, f, max = 25000) => { const t0 = Date.now(); for (;;) { const e = await etat(); if (e && (await f(e))) return e; if (Date.now() - t0 > max) throw new Error('pas venu : ' + quoi); await p.waitForTimeout(120) } }
+  const jusqua = async (quoi, f, max = args.includes('--lent') ? 60000 : 25000) => { const t0 = Date.now(); for (;;) { const e = await etat(); if (e && (await f(e))) return e; if (Date.now() - t0 > max) throw new Error('pas venu : ' + quoi); await p.waitForTimeout(120) } }
   const vu = (s) => p.evaluate((x) => { const e = document.querySelector(x); return !!e && !e.disabled && e.getClientRects().length > 0 }, s)
   const bouton = async (texte) => { const l = p.locator('button:visible', { hasText: texte }).first(); await l.waitFor({ timeout: 40000 }); await l.tap() }
   /** Un bouton qui bat ne s'arrête jamais de bouger : on touche son milieu. */
