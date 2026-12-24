@@ -15,6 +15,9 @@
 /* Un écrit tenu en main (rien dans le décor : la notice recopiée, le mot de Gisèle) se lit toujours ici, en grand, téléphone compris. */
 .lecture-pres.en-main #ecrit { font-size: 28px; line-height: 1.5; white-space: pre-line; }
 .lecture-pres.en-main.attachee #ecrit { line-height: 2.4; }
+#lecture-pres.en-main { max-height: calc(100vh - 24px); box-sizing: border-box; }
+.lecture-pres.en-main #ecrit { overflow: auto; padding-bottom: 12px; }
+@media (max-height: 500px) { #lecture-pres.en-main { max-width: min(760px, calc(100vw - 24px)); } .lecture-pres.en-main.attachee #ecrit { font-size: 24px; line-height: 2.1; } }
 /* Dans un coin caché (passages des mascottes, src/passage-coin.ts), on lit sur l'objet lui-même : les boutons seulement, en bas. */
 body.en-boutique #lecture-pres { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); padding: 0; background: none !important; border: 0 !important; box-shadow: none; }
 body.en-boutique #lecture-pres #ecrit { display: none; }
