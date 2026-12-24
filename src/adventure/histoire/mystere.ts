@@ -73,7 +73,7 @@ export const TABLEAU_MYSTERE: Record<string, Indice> = {
   'indice.regle-des-gardiens': { question: 'pourquoi', nom: 'la règle des gardiens de la Lanterne' },
   'indice.derniere-gardienne': { question: 'qui', nom: 'le nom de la dernière gardienne' },
   'indice.patte-violette': { question: 'qui', nom: 'la patte aux doigts violets' },
-  'indice.clochette': { question: 'qui', nom: 'la clochette des grottes, entendue sous le plancher' },
+  'indice.clochette': { question: 'qui', nom: 'la clochette, entendue sous le plancher' },
 }
 export const CONNAISSANCES_MYSTERE = [...Object.keys(TABLEAU_MYSTERE), 'indice.gisele-ecartee', 'indice.poeme-ecarte', 'indice.rosalie-ecartee', 'indice.encre-de-mure']
 
@@ -102,6 +102,8 @@ export const FAITS_MYSTERE: FaitDef[] = [
   garde('secret.barnabe'),
   garde('secret.garde'),
   garde('passage.terrier'),
+  // L'album du Capitaine (jeu 17) : l'enfant y a lu la clochette d'Olga. Écrit par la page (src/tournee.ts, lot JE2). Un bonus.
+  garde('album.clochette-lue'),
   ...Object.keys(SUSPECTS).map((s) => garde(`enquete.propose.${s}`)),
   // Partie à l'horloge sans avoir deviné ; redevient faux quand Bérénice est nommée.
   { id: 'enquete.laissee', valeurs: 'oui-non', depart: false, pourLaFete: true },
@@ -426,9 +428,10 @@ export const MOMENTS_MYSTERE: Moment[] = [
       dit('MY18', 'plume', 'Une patte toute violette !', { nom: 'surprise', force: 3, nuance: 'chuchoté' }),
       temps('sous la terre, une clochette s’éloigne : ding, ding, ding…'),
       dit('MY19', 'plume', 'Cette clochette… Je la connais ! Je l’ai suivie dans les grottes.', { nom: 'surprise', force: 2, nuance: 'chuchoté, se souvient' }, { si: vrai('mamie.a-guide-plume') }),
-      dit('MY20', 'plume', 'Une clochette, sous la terre… Comme c’est bizarre !', { nom: 'curiosite', force: 2, nuance: 'chuchoté' }, { si: non(vrai('mamie.a-guide-plume')) }),
+      dit('MY20', 'plume', 'Une clochette, sous la terre… Comme c’est bizarre !', { nom: 'curiosite', force: 2, nuance: 'chuchoté' }, { si: tous(non(vrai('mamie.a-guide-plume')), non(vrai('album.clochette-lue'))) }),
+      dit('MY20b', 'plume', 'Une clochette… Comme celle des gardiens, dans l’album !', { nom: 'surprise', force: 2, nuance: 'chuchoté, se souvient' }, { si: tous(non(vrai('mamie.a-guide-plume')), vrai('album.clochette-lue')) }),
       dit('MY20a', 'plume', 'Vite, je ramasse la lettre.', { nom: 'enthousiasme', force: 1 }, { consigne: true }),
-      { t: 'effets', effets: [{ apprendre: 'indice.patte-violette' }, { si: vrai('mamie.a-guide-plume'), alors: [{ apprendre: 'indice.clochette' }] }] },
+      { t: 'effets', effets: [{ apprendre: 'indice.patte-violette' }, { si: { un: [vrai('mamie.a-guide-plume'), vrai('album.clochette-lue')] }, alors: [{ apprendre: 'indice.clochette' }] }] },
     ],
   },
   {
@@ -783,7 +786,10 @@ export const BUTS_MYSTERE: But[] = [
   ...but('MB12', [POSTE], tous(vrai('devine.portrait'), non(DEVINE)), 'Pose sous le portrait un indice qui parle de Bérénice.'),
   ...but('MB13', [POSTE], tous(GUET, non(DEVINE)), 'Qui écrit en violet ? Touche un portrait.'),
   ...but('MB14', [POSTE], tous(DEVINE, non(RESOLU)), 'On descend ! Touche le trou du plancher.', TUNNEL),
-  ...but('MB15', ['village.place'], tous(non(GUET), non(PISTES_FINIES)), 'On cherche des indices : Rosalie est à la boulangerie, et le Capitaine au bout du quai.'),
+  ...but('MB15', ['village.place'], tous(non(GUET), non(sait('rosalie-ecartee')), non(POURQUOI)), 'On cherche des indices : Rosalie est à la boulangerie, et le Capitaine au bout du quai.'),
+  ...but('MB25', ['village.place'], tous(non(GUET), non(sait('rosalie-ecartee')), POURQUOI), 'On cherche encore un indice : Rosalie est à la boulangerie.', BOULANGERIE),
+  ...but('MB26', ['village.place'], tous(non(GUET), sait('rosalie-ecartee'), non(POURQUOI)), 'On cherche encore un indice : le Capitaine est au bout du quai.', 'port.quai'),
+  ...but('MB27', ['port.quai'], tous(non(GUET), non(POURQUOI)), 'Le Capitaine est au bout du quai, avec son vieil album.', ALBUM),
   ...but('MB16', ['village.place', ...AILLEURS], tous(non(RESOLU), non(vrai('enquete.laissee'))), 'Je retourne à la poste, voir Barnabé.'),
   // Sous la poste.
   ...but('MB17', [TUNNEL], non(RESOLU), 'Touche la corde : elle mène tout au bout du tunnel.', TERRIER),
