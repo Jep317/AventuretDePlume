@@ -43,7 +43,8 @@ const VUES: Record<string, number[]> = {
   nord: [6.5, 3.2, 8.5, -1.5, 2.5, -14],
   lisiere: [10.2, 4.4, 3.6, 15.8, 3.0, -6.0],
   // Vers l'alpage : le sentier de la forêt, à gauche du grand chêne, et ses rondins sur le ruisseau.
-  foret: [6.2, 4.6, 1.2, 10.2, 2.4, -8.2],
+  // Regard vers le nord-ouest : la sortie des grottes, où l'on n'entre pas ce jour-là, reste hors de l'image (elle attirait l'enfant).
+  foret: [11.6, 4.6, 0.8, 5.8, 2.3, -8],
 }
 // ─── La laine de Gisèle (jeu annexe 25) : une caisse sur le quai, avec son mot, et le panier où la commande se range ───
 const commande: Group[] = []
