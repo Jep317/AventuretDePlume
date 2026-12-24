@@ -1,6 +1,6 @@
 // La chanson de Pépin (jeu annexe 15, lot JA8) : tout ce qui se dit et s'écrit. PROPOSÉ, à relire en jeu par Jérémie.
 // Enregistré par outils/voix/repliques.ts. Les vers s'écrivent ; Pépin ne les dit qu'une fois le mot choisi.
-// Rien ici ne parle des lettres violettes : ce jeu s'ouvre après leur mystère, il n'en dit rien.
+// Rien ici ne parle des lettres violettes : ce jeu s'ouvre dès la rencontre avec Pépin, parfois avant la fin de leur mystère.
 import type { Emotion } from '../../../src/adventure/noyau/emotions'
 
 interface Replique { qui: string; texte: string; emotion: Emotion }

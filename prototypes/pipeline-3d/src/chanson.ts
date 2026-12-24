@@ -3,8 +3,8 @@
 // ne rime pas fait grincer la flûte. Aides (Rime) : écouter les deux mots l'un après l'autre ; puis un mot qui ne rime pas
 // s'en va, puis l'autre. À la fin, Pépin joue tout, les paroles s'écrivent vers après vers.
 // Ce qui reste : les mots (`paroles()`, pour la fête finale) ; l'air se fredonne au village (src/ambiance-lieux.ts).
-// QUAND : après le mystère des lettres violettes. Un seul endroit le dit : MYSTERE_RESOLU, lu par src/montagne-annexes.ts ; ce
-// chapitre écrit, son fait posé, il reste à mettre `pret: true` dans src/annexes.ts. D'ici là : `#annexe=chanson`.
+// QUAND : dès que Plume a rencontré Pépin (chapitre du mystère, lot JE5), même si l'on ne sait pas encore qui écrit en violet.
+// Un seul endroit le dit : PEPIN_RENCONTRE, lu par src/montagne-annexes.ts. Pour l'essayer seule : `#annexe=chanson`.
 import { annexes, type Trace } from './annexes'
 import { gagnerTimbre } from './album'
 import { montrerBoutons } from './boutons'
@@ -14,8 +14,8 @@ import { proposer } from './proposer'
 import { DELAIS, relancer } from './relance'
 
 export const JEU = 'chanson'
-/** Le fait du moteur que posera le chapitre du mystère. */
-export const MYSTERE_RESOLU = 'mystere.resolu'
+/** Le fait du moteur que pose la rencontre (`poser-le-poeme`, src/adventure/histoire/mystere.ts). */
+export const PEPIN_RENCONTRE = 'pepin.rencontre'
 export interface Hote {
   dire: Dire
   taire(): void

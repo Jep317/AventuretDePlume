@@ -5,7 +5,7 @@
 // `poeme` : le poème bleu a été ramassé dans la forêt (sinon, il est encore sur le sentier).
 import { begin, listActions, play } from '../../../src/adventure/noyau/actions'
 import { finishMoment } from '../../../src/adventure/noyau/robot'
-import type { Etat } from '../../../src/adventure/noyau/types'
+import type { Action, Etat } from '../../../src/adventure/noyau/types'
 import { partieDeLaHaut, type Nuit } from './montagne-partie'
 import { cheminVers, ctx, H, jouerMoment } from './nuit-partie'
 
@@ -27,7 +27,8 @@ const fin = (e: Etat) => finishMoment(H, e, ctx)
 const jouer = (e: Etat, ...moments: string[]) => moments.reduce((x, m) => fin(jouerMoment(x, m)), e)
 /** Joue ces moments s'ils sont proposés, sinon les saute (le poème jamais ramassé n'a rien à comparer). */
 const siPropose = (e: Etat, ...moments: string[]) => moments.reduce((x, m) => (listActions(H, x, ctx).some((a) => a.type === 'jouer' && a.moment === m) ? jouer(x, m) : x), e)
-const aller = (e: Etat, lieu: string) => cheminVers(e, lieu).reduce((x, a) => fin(begin(H, x, ctx, a)), e)
+/** Mener Plume jusqu'à `lieu`, sans montrer les lieux traversés (les moments automatiques du chemin se jouent). */
+export const aller = (e: Etat, lieu: string) => cheminVers(e, lieu).reduce((x, a) => fin(begin(H, x, ctx, a)), e)
 const auSoir = (e: Etat) => { while (e.moment !== 'soir') e = fin(play(H, e, ctx, { type: 'attendre', jusqua: e.moment === 'matin' ? 'apres-midi' : 'soir' })); return e }
 const toutAuTableau = (e: Etat) => {
   for (;;) {
@@ -64,5 +65,10 @@ export function partieDuMystere(n: Enquete, jusqua: Etape): Etat {
   return e
 }
 
-/** Pour JE5 : l'enquête commencée, Plume dans la forêt des Murmures, la flûte dans le tronc (le poème à poser devant). */
-export const partieDePepin = (n: Nuit): Etat => aller(partieDuMystere({ ...n, poeme: true }, 'matin'), 'foret.murmures')
+/** Pour JE5 : l'enquête commencée, Plume à la lisière ; le dernier pas du chemin (la page le joue : Plume entre dans la forêt). */
+export function versPepin(n: Nuit): { etat: Etat; arrivee: Action } {
+  const e = aller(partieDuMystere({ ...n, poeme: true }, 'matin'), 'foret.lisiere')
+  return { etat: e, arrivee: { type: 'aller', vers: 'foret.murmures' } }
+}
+/** Le pas d'après : dans la forêt des Murmures, la flûte dans le tronc (le poème à poser devant). */
+export const partieDePepin = (n: Nuit): Etat => { const v = versPepin(n); return fin(begin(H, v.etat, ctx, v.arrivee)) }

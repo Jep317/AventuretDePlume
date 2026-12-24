@@ -60,6 +60,7 @@ const HISTOIRE: Groupe[] = [
     D('observatoire', 'Lire le mot de la porte, réveiller le professeur le soir et lui donner sa lettre.', 'observatoire'),
     D('luge', 'Regarder au télescope, puis descendre en évitant les bosses.', 'retour'),
     D('indices', 'Ranger tous les indices : qui, comment, pourquoi.', 'enquete'),
+    D('poeme-de-pepin', 'Poser le poème devant le tronc, puis choisir : sans nom, ou signé avec Pépin.', 'foret'),
   ] },
 ]
 const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
@@ -82,7 +83,7 @@ const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('panneaux-observatoire', 'Les pancartes de Chevrette, à l’observatoire', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('etoiles', 'Les étoiles d’Anatole', 'Relier les lettres du ciel pour écrire un mot.', 'j-lahaut', 'montagne'),
   J('machine', 'La machine à inventions', 'Écrire une phrase avec trois rouleaux, puis lire les commandes du village.', 'j-lahaut', 'montagne'),
-  J('chanson', 'La chanson de Pépin (s’ouvrira après le mystère)', 'Choisir les mots qui riment pour finir la chanson.', 'j-lahaut', 'montagne'),
+  J('chanson', 'La chanson de Pépin (dès qu’on l’a rencontré)', 'Choisir les mots qui riment pour finir la chanson.', 'j-lahaut', 'montagne'),
 ] }
 const PASSAGES: Groupe = { titre: 'Les passages secrets', si: 'chacun se joue avec sa mascotte', l: [
   P('pistache', 'tableau=grottes-jeu&seulement&brasero', 'le brasero', 'Allumer le brasero et lire la salle peinte.'),

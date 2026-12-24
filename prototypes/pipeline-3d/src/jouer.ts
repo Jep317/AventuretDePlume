@@ -97,6 +97,8 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
   const nom = page.split('#')[0]
   pointDeSuite = null
   if (page.includes('apres-tempete')) { voieRiviere = s?.voie ?? voieRiviere; return montagne() }
+  // Pépin rencontré pendant l'enquête (montagne.html#pepin) : Plume porte son poème au village, la partie la suit.
+  if (nom === 'montagne.html' && s?.vers === 'village') { pointDeSuite = point; return { page: 'tournee.html#enquete', bouton: 'Aller voir Rosalie ▶', titre: 'Au village' } }
   if (nom === 'montagne.html') return null   // le retour à la poste : fin du lien pour l'instant
   if (nom === 'nuit.html') laHaut = (['alpage', 'observatoire', 'pomme'] as const).map((k) => (s?.[k] ? `&${k}=${s[k]}` : '')).join('')
   if (s?.vers === 'rive-est') {
