@@ -154,3 +154,18 @@ Seconde mesure, les allègements ajoutés un par un (même téléphone, 24/12) :
 | et décor à moitié semé | 23 | 20 | 27 ms |
 | **pareil, dont deux entiers** | **23** | **21** | 26 ms |
 | **pareil, 29 tous légers** | **23** | **18** | 31 ms |
+
+## Ce qu'une image envoie, avant et après (24/12, « l'aventure plus fluide »)
+
+Ombres comprises, à image égale (`outils/fluidite-exacte.cjs`).
+
+| tableau | commandes | triangles |
+|---|---|---|
+| forêt des Murmures | 1 584 → 415 | 1 353 000 → 1 038 000 |
+| pont du moulin | 374 → 170 | 1 612 000 → 1 341 000 |
+| ponton | 233 → 113 | 840 000 → 584 000 |
+| tempête au barrage | 220 → 154 | 628 000 → 572 000 |
+| heure du bain | 164 → 71 | 824 000 → 606 000 |
+| vide-grenier | 184 → 94 | 975 000 → 723 000 |
+| horloge, à la rivière | 218 → 106 | 1 148 000 → 883 000 |
+| danse de la fête | 62 → 54 | 343 000 → 349 000 |

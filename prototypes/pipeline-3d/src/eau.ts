@@ -115,6 +115,8 @@ export class Eau {
     const mat = new MeshStandardMaterial({
       map: ecume ? null : this.carte, transparent: true, opacity: this.o.opacite, roughness: genre === 'nappe' ? 0.25 : 0.4, metalness: 0,
       depthWrite: !ecume && this.o.opacite >= 0.9, side: DoubleSide,
+      // Un ruban ne se recouvre pas lui-même : une passe suffit (three.js en ferait deux, l'envers puis l'endroit).
+      forceSinglePass: true,
       ...(ecume ? { color: '#FFFFFF', alphaMap: this.carte, alphaTest: 0.02 } : {}),
     })
     this.mesh = new Mesh(new BufferGeometry(), mat)
