@@ -129,6 +129,8 @@ const fs = require('fs')
         if (!o) throw new Error('pas à l’écran : ' + id)
         await photo('toucher-' + id.replace(/[^a-z]+/g, '-'))
         await toucher(o)
+        // Au doigt, le navigateur donne un toucher trop près d'un bouton rond du bas à ce bouton : l'enfant vise le rond, un peu plus haut.
+        if (doigt && await c.evaluate(() => window.scene.etat().pret)) await toucher([o[0], o[1] - 20])
         if (await c.evaluate(() => window.scene.etat().pret)) throw new Error(`toucher ${id} en ${o.map(Math.round)} ne fait rien`)
         if (e.but !== 'demain-matin') vus.add(id)
         continue
