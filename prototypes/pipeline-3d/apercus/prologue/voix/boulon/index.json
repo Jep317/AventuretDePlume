@@ -6747,5 +6747,103 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "4a8fd12f": {
+  "qui": "boulon",
+  "texte": "Oh, une cloche ! Il y a un mot écrit sur la pierre. Lis-le, il dit quoi faire !",
+  "fichier": "4a8fd12f.mp3",
+  "sim": 0.93,
+  "entendu": "Oh, une cloche ! Il y a un mot écrit sur la pierre. Lille-le ! Il dit quoi faire ?",
+  "duree": 5.02,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "a5a03498": {
+  "qui": "boulon",
+  "texte": "Lis bien la pierre, puis tire sur la corde !",
+  "fichier": "a5a03498.mp3",
+  "sim": 1.0,
+  "entendu": "Lis bien la pierre, puis tire sur la corde.",
+  "duree": 2.93,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "d0fbae1e": {
+  "qui": "boulon",
+  "texte": "Hmm, seul l’écho répond. On relit la pierre, et on recommence depuis le début !",
+  "fichier": "d0fbae1e.mp3",
+  "sim": 0.67,
+  "entendu": "Hum, seuls les cours répondent, on relit la pierre et on recommence depuis le début.",
+  "duree": 4.62,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "62583fa1": {
+  "qui": "boulon",
+  "texte": "Touche la corde pour tirer !",
+  "fichier": "62583fa1.mp3",
+  "sim": 1.0,
+  "entendu": "touche la corde pour tirer.",
+  "duree": 1.33,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "02b0e424": {
+  "qui": "boulon",
+  "texte": "Je lis le mot : combien de pelotes, et de quelle couleur ?",
+  "fichier": "02b0e424.mp3",
+  "sim": 0.91,
+  "entendu": "Je lis le mot combien de pelottes et de quelle couleur.",
+  "duree": 2.94,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5e839673": {
+  "qui": "boulon",
+  "texte": "Il y a une erreur de couleur. Relis la commande !",
+  "fichier": "5e839673.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une erreur de couleur. Relis la commande.",
+  "duree": 2.29,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "ea24132f": {
+  "qui": "boulon",
+  "texte": "Je range les pelotes qui ne vont pas. Relis bien la couleur !",
+  "fichier": "ea24132f.mp3",
+  "sim": 0.92,
+  "entendu": "Je range les pelottes qui ne vont pas.  Relis bien la couleur.",
+  "duree": 3.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

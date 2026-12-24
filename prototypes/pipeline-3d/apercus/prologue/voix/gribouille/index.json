@@ -6811,5 +6811,103 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "b333abec": {
+  "qui": "gribouille",
+  "texte": "Oh, une cloche ! Il y a un mot écrit sur la pierre. Lis-le, il dit quoi faire !",
+  "fichier": "b333abec.mp3",
+  "sim": 0.94,
+  "entendu": "Oh une cloche ! Il y a un mot écrit sur la pierre !  Lille-le ! Il dit quoi faire !",
+  "duree": 4.05,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "2f7c1964": {
+  "qui": "gribouille",
+  "texte": "Touche la corde pour tirer !",
+  "fichier": "2f7c1964.mp3",
+  "sim": 1.0,
+  "entendu": "touche la corde pour tirer.",
+  "duree": 1.46,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "da356a8d": {
+  "qui": "gribouille",
+  "texte": "Lis bien la pierre, puis tire sur la corde !",
+  "fichier": "da356a8d.mp3",
+  "sim": 0.89,
+  "entendu": "Li, bien la pierre, puis tire sur la corde.",
+  "duree": 3.38,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "1729ccf1": {
+  "qui": "gribouille",
+  "texte": "Hmm, seul l’écho répond. On relit la pierre, et on recommence depuis le début !",
+  "fichier": "1729ccf1.mp3",
+  "sim": 0.87,
+  "entendu": "Hmm, seul les coups répond, on relit la pierre et on recommence depuis le début.",
+  "duree": 5.24,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "9ec6d2d9": {
+  "qui": "gribouille",
+  "texte": "Je lis le mot : combien de pelotes, et de quelle couleur ?",
+  "fichier": "9ec6d2d9.mp3",
+  "sim": 0.91,
+  "entendu": "Je lis le mot, combien de pelottes et de quelle couleur.",
+  "duree": 2.93,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "45716d00": {
+  "qui": "gribouille",
+  "texte": "Il y a une erreur de couleur. Relis la commande !",
+  "fichier": "45716d00.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une erreur de couleur.  Relis la commande.",
+  "duree": 3.22,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "3be18d8c": {
+  "qui": "gribouille",
+  "texte": "Je range les pelotes qui ne vont pas. Relis bien la couleur !",
+  "fichier": "3be18d8c.mp3",
+  "sim": 0.92,
+  "entendu": "Je range les pelottes qui ne vont pas, relis bien la couleur.",
+  "duree": 3.17,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

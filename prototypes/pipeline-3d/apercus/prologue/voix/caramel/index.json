@@ -6757,5 +6757,103 @@
    "force": 2,
    "nuance": "essoufflée, cherche une idée"
   }
+ },
+ "2c9d5ffb": {
+  "qui": "caramel",
+  "texte": "Je range les pelotes qui ne vont pas. Relis bien la couleur !",
+  "fichier": "2c9d5ffb.mp3",
+  "sim": 0.96,
+  "entendu": "Je range les pelottes qui ne vont pas. Relis bien la couleur.",
+  "duree": 3.84,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "2151f2a7": {
+  "qui": "caramel",
+  "texte": "Il y a une erreur de couleur. Relis la commande !",
+  "fichier": "2151f2a7.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une erreur de couleur. Relis la commande.",
+  "duree": 3.43,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "f2eae8c3": {
+  "qui": "caramel",
+  "texte": "Oh, une cloche ! Il y a un mot écrit sur la pierre. Lis-le, il dit quoi faire !",
+  "fichier": "f2eae8c3.mp3",
+  "sim": 0.94,
+  "entendu": "Oh, une cloche ! Il y a un mot écrit sur la pierre ! Lilo, il dit quoi faire ?",
+  "duree": 5.35,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "be07f35d": {
+  "qui": "caramel",
+  "texte": "Touche la corde pour tirer !",
+  "fichier": "be07f35d.mp3",
+  "sim": 1.0,
+  "entendu": "touche la corde pour tirer",
+  "duree": 2.07,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "bed51bd0": {
+  "qui": "caramel",
+  "texte": "Je lis le mot : combien de pelotes, et de quelle couleur ?",
+  "fichier": "bed51bd0.mp3",
+  "sim": 0.96,
+  "entendu": "Je lis le mot combien de pelottes et de quelle couleur.",
+  "duree": 3.91,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fb35f392": {
+  "qui": "caramel",
+  "texte": "Hmm, seul l’écho répond. On relit la pierre, et on recommence depuis le début !",
+  "fichier": "fb35f392.mp3",
+  "sim": 0.91,
+  "entendu": "Hum, seul les cours répond. On relit la pierre et on recommence depuis le début.",
+  "duree": 6.2,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "038bfcbc": {
+  "qui": "caramel",
+  "texte": "Lis bien la pierre, puis tire sur la corde !",
+  "fichier": "038bfcbc.mp3",
+  "sim": 0.94,
+  "entendu": "Lui, bien la pierre, puis tire sur la corde.",
+  "duree": 3.28,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

@@ -6730,5 +6730,103 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "ac89bcd8": {
+  "qui": "roussette",
+  "texte": "Touche la corde pour tirer !",
+  "fichier": "ac89bcd8.mp3",
+  "sim": 1.0,
+  "entendu": "touche la corde pour tirer.",
+  "duree": 1.38,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "1b26eba8": {
+  "qui": "roussette",
+  "texte": "Oh, une cloche ! Il y a un mot écrit sur la pierre. Lis-le, il dit quoi faire !",
+  "fichier": "1b26eba8.mp3",
+  "sim": 0.91,
+  "entendu": "Oh, une cloche! Il y a un mot écrit sur la pierre. Lilo, il dit quoi faire?",
+  "duree": 5.6,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "866ffc39": {
+  "qui": "roussette",
+  "texte": "Lis bien la pierre, puis tire sur la corde !",
+  "fichier": "866ffc39.mp3",
+  "sim": 1.0,
+  "entendu": "Lis bien la pierre, puis tire sur la corde.",
+  "duree": 3.22,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "53ed12dd": {
+  "qui": "roussette",
+  "texte": "Hmm, seul l’écho répond. On relit la pierre, et on recommence depuis le début !",
+  "fichier": "53ed12dd.mp3",
+  "sim": 0.87,
+  "entendu": "Hmm, seul les cours répond. On relit la pierre et on recommence depuis le début.",
+  "duree": 5.25,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "f156c67d": {
+  "qui": "roussette",
+  "texte": "Je lis le mot : combien de pelotes, et de quelle couleur ?",
+  "fichier": "f156c67d.mp3",
+  "sim": 0.91,
+  "entendu": "Je lis le mot, combien de pelottes et de quelle couleur ?",
+  "duree": 3.77,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "672ace50": {
+  "qui": "roussette",
+  "texte": "Je range les pelotes qui ne vont pas. Relis bien la couleur !",
+  "fichier": "672ace50.mp3",
+  "sim": 0.92,
+  "entendu": "Je range les plottes qui ne vont pas. Relis bien la couleur.",
+  "duree": 3.34,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "cfbd427c": {
+  "qui": "roussette",
+  "texte": "Il y a une erreur de couleur. Relis la commande !",
+  "fichier": "cfbd427c.mp3",
+  "sim": 0.95,
+  "entendu": "Il y a une erreur de couleur, relis la commande.",
+  "duree": 3.19,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

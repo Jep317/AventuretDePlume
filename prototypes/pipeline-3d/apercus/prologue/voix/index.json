@@ -17676,5 +17676,118 @@
    "nom": "determination",
    "force": 1
   }
+ },
+ "4d15add7": {
+  "qui": "plume",
+  "texte": "Oh, une cloche ! Il y a un mot écrit sur la pierre. Lis-le, il dit quoi faire !",
+  "fichier": "4d15add7.mp3",
+  "sim": 0.91,
+  "entendu": "Oh, une cloche ! Il y a un mot écrit sur la pierre !  Lile, il dit quoi faire ?",
+  "duree": 4.45,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "bcbf1ac9": {
+  "qui": "plume",
+  "texte": "Touche la corde pour tirer !",
+  "fichier": "bcbf1ac9.mp3",
+  "sim": 1.0,
+  "entendu": "touche la corde pour tirer.",
+  "duree": 1.23,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "c1d1a0f3": {
+  "qui": "mamie-berenice",
+  "texte": "Hi hi, quel vacarme ! Relis bien la pierre, puis recommence depuis le début !",
+  "fichier": "c1d1a0f3.mp3",
+  "sim": 0.7,
+  "entendu": "Iiii, qu'elle va calme, relie bien la pierre, puis recommence depuis le début.",
+  "duree": 4.42,
+  "exag": 0.75,
+  "cfg": 0.26,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "en riant, de loin"
+  }
+ },
+ "ec6fe490": {
+  "qui": "plume",
+  "texte": "Lis bien la pierre, puis tire sur la corde !",
+  "fichier": "ec6fe490.mp3",
+  "sim": 0.82,
+  "entendu": "Libyen, la pierre, puis tire sur la corde.",
+  "duree": 2.48,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "2bc77ff6": {
+  "qui": "plume",
+  "texte": "Hmm, seul l’écho répond. On relit la pierre, et on recommence depuis le début !",
+  "fichier": "2bc77ff6.mp3",
+  "sim": 0.69,
+  "entendu": "Hum, seuls les coréponds, on relit la pierre et on recommence depuis le début.",
+  "duree": 4.82,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "8ae56777": {
+  "qui": "plume",
+  "texte": "Je range les pelotes qui ne vont pas. Relis bien la couleur !",
+  "fichier": "8ae56777.mp3",
+  "sim": 0.92,
+  "entendu": "Je range les pelottes qui ne vont pas. Relis bien la couleur.",
+  "duree": 2.74,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "f361f7bc": {
+  "qui": "plume",
+  "texte": "Je lis le mot : combien de pelotes, et de quelle couleur ?",
+  "fichier": "f361f7bc.mp3",
+  "sim": 0.91,
+  "entendu": "Je lis le mot, combien de pelottes et de quelle couleur.",
+  "duree": 2.82,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "27371beb": {
+  "qui": "plume",
+  "texte": "Il y a une erreur de couleur. Relis la commande !",
+  "fichier": "27371beb.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une erreur de couleur. Relis la commande.",
+  "duree": 2.65,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }
