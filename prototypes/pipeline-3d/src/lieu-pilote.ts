@@ -55,6 +55,8 @@ export interface OptionsLieu {
   vues: Record<string, number[]>
   /** Le monde à l'instant t (l'eau, le ciel…). */
   image(t: number, dt: number): void
+  /** Après les corps, posés pour cette image : ce qu'on y ajoute (un objet tenu dans les mains). */
+  apres?(t: number, dt: number): void
   /** Les autres personnages du lieu (ils vivent, regardent qui parle). */
   autres?: Record<string, Personnage>
   /** Ce qu'un autre personnage joue en plus (une pose tenue : une roue portée à deux mains). */
@@ -236,7 +238,7 @@ export class LieuPilote {
   async lire(o: Objet | null, nom: string, texte: string, style: Style): Promise<void> {
     this.enLecture = texte
     if (o) await this.lecture.approcher(o, nom, texte, style, 1.4 / VITE)
-    else { this.ecran.texte.textContent = insecable(texte); this.ecran.boite.className = `lecture-pres ${style.matiere} ${style.ecriture}`; this.ecran.boite.hidden = false }
+    else { this.ecran.texte.textContent = insecable(texte); this.ecran.boite.className = `lecture-pres en-main ${style.matiere} ${style.ecriture}`; this.ecran.boite.hidden = false }
     await new Promise<void>((r) => (this.aLu = r))
     if (o) await this.lecture.revenir(1.1 / VITE)
     else this.ecran.boite.hidden = true
@@ -284,6 +286,7 @@ export class LieuPilote {
       vivre(p, v, { t: this.horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: this.parle === id ? boucheEnCours() : 0, plus: this.o.plus?.(id) })
       v.image(dt)
     }
+    this.o.apres?.(this.horloge, dt)
     this.nav.image(this.horloge, this.o.R.camera)
   }
   /** Lance la boucle (arrêtée par le robot : `figer`, puis `avancer`). */
@@ -305,6 +308,7 @@ export class LieuPilote {
     piloter({
       arriver: (depuis: string | null) => this.arriver(depuis),
       toucher: (ids: string[]) => this.toucher(ids),
+      cesser: () => this.cesser(),
       parle: (qui: string | null) => { this.parle = qui; if (qui === 'plume') void this.vies.get(this.plume)!.jouer('oui', 0.7) },
       designer,
       surSurvol,

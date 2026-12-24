@@ -11,7 +11,10 @@
 .lecture-pres.gravee #ecrit { text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.45), -1px -1px 0 rgba(0, 0, 0, 0.25); }
 #lecture-pres .boutons { display: flex; justify-content: flex-end; }
 #j-ai-lu { background: #3f9b4f; color: #fff; border-color: #2f7a3c; font-weight: bold; }
-@media (max-height: 500px) { #ecrit { display: none; } #lecture-pres { left: auto; right: 12px; transform: none; padding: 6px; background: transparent !important; border: none !important; box-shadow: none; } #lecture-pres .boutons button { font-size: 22px; padding: 6px 18px; } }
+@media (max-height: 500px) { .lecture-pres:not(.en-main) #ecrit { display: none; } #lecture-pres:not(.en-main) { left: auto; right: 12px; transform: none; padding: 6px; background: transparent !important; border: none !important; box-shadow: none; } #lecture-pres .boutons button { font-size: 22px; padding: 6px 18px; } }
+/* Un écrit tenu en main (rien dans le décor : la notice recopiée, le mot de Gisèle) se lit toujours ici, en grand, téléphone compris. */
+.lecture-pres.en-main #ecrit { font-size: 28px; line-height: 1.5; white-space: pre-line; }
+.lecture-pres.en-main.attachee #ecrit { line-height: 2.4; }
 /* Dans un coin caché (passages des mascottes, src/passage-coin.ts), on lit sur l'objet lui-même : les boutons seulement, en bas. */
 body.en-boutique #lecture-pres { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); padding: 0; background: none !important; border: 0 !important; box-shadow: none; }
 body.en-boutique #lecture-pres #ecrit { display: none; }

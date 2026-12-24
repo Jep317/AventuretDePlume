@@ -4,56 +4,24 @@
 //   - la commande au guichet : on lit le prix dans le catalogue, on pose les gemmes de la bourse de Barnabé (src/payer.ts) ;
 //   - le petit train de 4 heures, les trois colis tout pareils : on lit les étiquettes (src/choix-de-pres.ts) ;
 //   - Boulon qui redresse la vieille roue (geste commun « maintenir »).
-// `brancherLaRoue` rend trois tables : ce qui se lit, les gestes (élément touché → issue), les mises en scène (début du
-// « montre » d'un temps). Rien n'est jugé ici, sauf le compte des gemmes : le moteur n'a de valeur attendue que pour les heures.
+// Rien n'est jugé ici : le guichet rend la somme posée, le reste rend ce que l'enfant a pris.
 import { Quaternion, Raycaster, Vector2, Vector3, type Mesh, type Object3D } from 'three'
 import { BOURSE_DE_BARNABE, COLIS_DU_TRAIN, PRIX_DE_LA_ROUE } from '../../../src/adventure/histoire/horloge'
-import type { Camera } from './camera'
-import type { ChoixDePres } from './choix-de-pres'
+import { ChoixDePres } from './choix-de-pres'
 import { jouerSon } from './farces'
-import { COLIS, type MondeGare, type MondeTour } from './gare-monde'
-import type { LieuPilote, Place } from './lieu-pilote'
+import { ecrire } from './lire'
+import { COLIS } from './gare-monde'
+import type { MondeHorloge, Tableaux } from './horloge-monde'
+import type { Place } from './lieu-pilote'
 import { Maintenir } from './maintenir'
 import { composerSomme } from './payer'
 import type { Personnage } from './personnage'
-import { surObjets, type Paroles } from './pilote'
-import type { Rendu } from './rendu'
-import type { Objet } from './tableau'
+import { surObjets } from './pilote'
 
 /** La roue que l'enfant a trouvée (`horloge.roue`) : l'objet à poser sur l'axe de la tour. Boulon repose la vieille. */
 export const OBJET_DE_LA_ROUE: Record<string, string> = { augustin: 'horloge_roue_de_rechange', bois: 'horloge_roue_douze', achetee: 'horloge_roue_neuve', boulon: 'gare_roue_redressee' }
 /** Ce que la page de la gare doit charger pour ces tableaux, en plus du décor de HD1. */
 export const OBJETS_DE_LA_ROUE = ['horloge_roue_neuve', 'gare_colis_velo', 'gare_colis_pale', 'horloge_cle'] as const
-
-export interface PageDeLaGare {
-  R: Rendu
-  cam: Camera
-  L: LieuPilote
-  pres: ChoixDePres
-  /** Les meubles du dehors (rue et place) et ceux de la tour. */
-  dehors(id: string): Objet
-  dedans(id: string): Objet
-  gare: MondeGare
-  tour: MondeTour
-  /** Un objet seul (OBJETS_DE_LA_ROUE), monté et habillé, hors du monde. */
-  objet(nom: string): Object3D
-  hector: Personnage
-  /** Hector va à une place (en marchant) ; tenu quand il y est. */
-  hectorVa(place: Place): Promise<void>
-  /** La voix de la page du moteur (la bulle, la bouche). */
-  dire: Paroles
-  /** Redire la dernière consigne (l'enfant a lâché trop tôt). */
-  redire?(): void
-}
-export interface Tableaux {
-  lire: Record<string, (texte: string) => Promise<void>>
-  gestes: Record<string, (texte?: string) => Promise<string>>
-  temps: [debut: string, jouer: () => Promise<void>][]
-  /** À chaque image. */
-  image(t: number, dt: number): void
-  /** Remet les choses comme le moteur les dit, quand on entre dans un lieu : le train est là, les colis sont là. */
-  regler(e: { train: boolean; colis: boolean; vieilleRoue: boolean }): void
-}
 
 const HAUT = new Vector3(0, 1, 0)
 const PAPIER = { matiere: 'papier', ecriture: 'imprimerie' } as const
@@ -68,18 +36,25 @@ export const VUES = {
   colis: [10.75, 1.5, 8.35, 14.0, 0.62, 8.0],
   train: [10.6, 1.9, 9.8, 16.0, 1.05, 8.3],
   entree: [0.05, 1.6, 3.55, 0.02, 1.02, -1.0],
-  axe: [0.55, 1.15, 1.35, 0.35, 0.95, -0.8],
+  axe: [-0.1, 1.2, 1.1, 0.12, 0.92, -0.8],
   vieille: [0.1, 1.0, 1.85, -0.2, 0.32, -0.1],
 } satisfies Record<string, number[]>
 
-export function brancherLaRoue(c: PageDeLaGare): Tableaux {
-  const { R, L, pres, dehors, dedans } = c, canvas = R.renderer.domElement, plume = L.plume
+export function tableauxDeLaRoue(M: MondeHorloge): Tableaux {
+  const { R, L, dehors, dedans } = M, canvas = R.renderer.domElement, plume = L.plume, hector = M.hector.b
+  const pres = new ChoixDePres(M.cam)
   const voir = (v: keyof typeof VUES, s = 1.2) => L.voir(VUES[v], s)
   const joue = (b: Personnage, geste: string) => void L.vies.get(b)?.jouer(geste)
 
   // ─── De petits mouvements, menés à chaque image ───
   let anims: { t: number; d: number; a(k: number): void; fin(): void }[] = []
   const bouger = (d: number, a: (k: number) => void) => new Promise<void>((fin) => anims.push({ t: 0, d, a, fin }))
+  /** Hector va à une place, en passant devant sa table (jamais à travers). */
+  const hectorVa = ([x, z, l]: Place) => {
+    const p = hector.racine.position
+    if (Math.hypot(p.x - x, p.z - z) < 0.05) { M.hector.lacet = l; return Promise.resolve() }
+    return M.hector.aller([...(p.z < 2.2 ? [[11.75, 2.2] as [number, number]] : []), ...(z > 6 ? [[11.9, 5.2] as [number, number]] : []), [x, z]], l)
+  }
   const doux = (k: number) => k * k * (3 - 2 * k)
   /** Dans la sacoche : un petit bond, et la chose rapetisse. */
   async function dansLaSacoche(o: Object3D): Promise<void> {
@@ -103,7 +78,7 @@ export function brancherLaRoue(c: PageDeLaGare): Tableaux {
   const range = () => { for (const x of colis) { x.o.position.copy(x.chez); x.o.tour.copy(x.q) } }
   /** Le colis tressaute, et ce qu'il y a dedans dépasse du carton ; `monte` : jusqu'où (m). */
   async function dedansDepasse(id: string, monte: number): Promise<Object3D> {
-    const x = colis.find((y) => y.id === id)!, o = c.objet(dedansDe[id])
+    const x = colis.find((y) => y.id === id)!, o = M.objet(dedansDe[id])
     x.o.racine.add(o)
     o.visible = true
     o.scale.setScalar(1)
@@ -121,9 +96,9 @@ export function brancherLaRoue(c: PageDeLaGare): Tableaux {
   async function pasLeBon(id: string): Promise<void> {
     void voir('colis', 0.8)
     await L.allerA(PLACES.colis)
-    joue(c.hector, 'pencher')
+    joue(hector, 'pencher')
     const o = await dedansDepasse(id, 0.24)
-    joue(c.hector, 'non')
+    joue(hector, 'non')
     await L.attendre(1.2)
     await bouger(0.5, (k) => { o.position.y = 0.24 * (1 - doux(k)) })
     o.removeFromParent()
@@ -136,10 +111,10 @@ export function brancherLaRoue(c: PageDeLaGare): Tableaux {
     y.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
     return pres.touche(y) ?? colis.map((x) => ({ id: x.id, d: y.intersectObject(x.o.racine, true)[0]?.distance ?? Infinity })).filter((x) => x.d < Infinity).sort((a, b) => a.d - b.d)[0]?.id ?? null
   }
-  canvas.addEventListener('pointerup', (e) => { const id = prendre && colisTouche(e); if (id) prendre!(id) })
+  canvas.addEventListener('pointerup', (e) => { const id = prendre && !L.enTrainDeLire && colisTouche(e); if (id) prendre!(id) })
   canvas.addEventListener('pointermove', (e) => { if (prendre && e.pointerType === 'mouse') canvas.style.cursor = colisTouche(e) ? 'pointer' : '' })
   async function choisirUnColis(): Promise<string> {
-    await pres.ouvrir(colis.map((x) => ({ id: x.id, plaque: plaque(x.o.racine) })), { cacher: [plume.racine, c.hector.racine], marges: { droite: 150 } })
+    await pres.ouvrir(colis.map((x) => ({ id: x.id, plaque: plaque(x.o.racine) })), { cacher: [plume.racine, hector.racine], marges: { droite: 150 } })
     const id = await new Promise<string>((ok) => (prendre = ok))
     prendre = null
     canvas.style.cursor = ''
@@ -153,7 +128,7 @@ export function brancherLaRoue(c: PageDeLaGare): Tableaux {
     void voir('vieille', 1.0)
     await L.allerA(PLACES.vieilleRoue)
     // La clé, debout sur le moyeu de la roue couchée : elle va et vient, un cran à la fois.
-    const cle = c.objet('horloge_cle')
+    const cle = M.objet('horloge_cle')
     dedans('vieille-roue.tordue').racine.parent!.add(cle)
     cle.visible = true
     cle.position.copy(tordue.position).add(new Vector3(0, 0.075, 0))
@@ -169,7 +144,7 @@ export function brancherLaRoue(c: PageDeLaGare): Tableaux {
       const m = new Maintenir(canvas, {
         duree: 3.4, retour: 0, orbite: R.orbit,
         touche: surObjets(canvas, R.camera, () => [tordue, droite, cle]),
-        aide: { ou: () => { const p = tordue.getWorldPosition(new Vector3()).project(R.camera), r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } }, dire: () => c.redire?.() },
+        aide: { ou: () => { const p = tordue.getWorldPosition(new Vector3()).project(R.camera), r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } }, dire: () => void M.dire('plume', 'Garde ton doigt sur la roue, et je serre !', true) },
         avance(p) {
           const cran = (p * 9) % 1
           poser(0.6 - 1.0 * Math.min(1, cran * 1.6) + (cran > 0.62 ? (cran - 0.62) / 0.38 : 0))
@@ -186,14 +161,28 @@ export function brancherLaRoue(c: PageDeLaGare): Tableaux {
     vie.tenir('montrerR', 0, 0.4)
     tordue.scale.set(1, 1, 1)
     tordue.quaternion.copy(q0)
-    c.tour.vieilleRoue('redressee')
+    M.tour.vieilleRoue('redressee')
     cle.removeFromParent()
     jouerSon('ding')
     return 'redressee'
   }
 
+  /** Le train est arrivé pendant cette visite (le moteur ne le compte qu'à la fin du moment). */
+  let arrive = false
   return {
+    choses: {
+      'village.gare': {
+        guichet: { objets: ['gare.guichet#guichet', 'gare.guichet', 'gare.catalogue'], place: PLACES.guichet },
+        'colis-du-train': { objets: ['gare.quai-colis#colis', 'gare.quai-colis'], place: PLACES.colis },
+      },
+      'village.tour-de-l-horloge': {
+        'notice-de-l-horloge': { objets: ['notice#notice', 'notice'], place: PLACES.notice },
+        'vieille-roue': { objets: ['vieille-roue.tordue'], place: PLACES.vieilleRoue },
+        mecanisme: { objets: ['mecanisme#mecanisme', 'mecanisme'], place: PLACES.mecanisme },
+      },
+    },
     lire: {
+      'colis-de-la-gare': async () => {},            // les étiquettes se lisent sur les colis, en choisissant
       'notice-de-l-horloge': async (texte) => { await L.allerA(PLACES.notice); await L.lire(dedans('notice'), 'notice', texte, PAPIER) },
       'catalogue-de-la-gare': async (texte) => { await L.allerA(PLACES.guichet); await L.lire(dehors('gare.catalogue'), 'page', texte, PAPIER) },
     },
@@ -203,35 +192,37 @@ export function brancherLaRoue(c: PageDeLaGare): Tableaux {
         void voir('guichet', 1.0)
         await L.allerA(PLACES.guichet)
         let pose = 0
-        await composerSomme({ titre: 'Pose les gemmes sur le comptoir', cible: PRIX_DE_LA_ROUE, comptoir: texte ? [texte] : [], bourse: BOURSE_DE_BARNABE, nomBourse: 'La bourse des courses : ', sansArreter: true, dire: c.dire, poser: (n) => { pose = n } })
-        return pose === PRIX_DE_LA_ROUE ? 'compte-juste' : 'autre-compte'
+        await composerSomme({ titre: 'Pose les gemmes sur le comptoir', cible: PRIX_DE_LA_ROUE, comptoir: texte ? [texte] : [], bourse: BOURSE_DE_BARNABE, nomBourse: 'La bourse des courses : ', sansArreter: true, dire: (qui, texte) => M.dire(qui, texte), poser: (n) => { pose = n } })
+        return String(pose)
       },
       'colis-du-train': choisirUnColis,
       'vieille-roue': redresser,
     },
-    temps: [
-      ['un escalier de bois monte', async () => { await voir('entree', 1.6); await L.attendre(0.6); await voir('axe', 1.6); await L.attendre(1.6); await voir('vieille', 1.2); await L.attendre(1.4); void voir('entree', 1.2) }],
-      ['Plume recopie la notice', async () => { joue(plume, 'oui'); await L.attendre(1.2); void voir('entree', 1.2) }],
-      ['Hector compte les gemmes, tamponne', async () => {
+    temps: {
+      'un escalier de bois monte': async () => { await voir('entree', 1.6); await L.attendre(0.6); await voir('axe', 1.6); await L.attendre(1.6); await voir('vieille', 1.2); await L.attendre(1.4); void voir('entree', 1.2) },
+      'Plume recopie la notice': async () => { joue(plume, 'oui'); await L.attendre(1.2); void voir('entree', 1.2) },
+      'Hector compte les gemmes, tamponne': async () => {
         void voir('guichet', 0.8)
-        await c.hectorVa(PLACES.hectorGuichet)
-        joue(c.hector, 'oui')
+        await hectorVa(PLACES.hectorGuichet)
+        joue(hector, 'oui')
         await L.attendre(0.9)
         jouerSon('toc')
         await L.attendre(0.9)
-      }],
-      ['Hector compte les gemmes, et les repousse', async () => {
+      },
+      'Hector compte les gemmes, et les repousse': async () => {
         void voir('guichet', 0.8)
-        await c.hectorVa(PLACES.hectorGuichet)
-        joue(c.hector, 'non')
+        await hectorVa(PLACES.hectorGuichet)
+        joue(hector, 'non')
         await L.attendre(1.4)
-      }],
-      ['le petit train entre en gare', async () => {
-        c.gare.colis(false)
+      },
+      'le petit train entre en gare': async () => {
+        M.pres(false)
+        arrive = true
+        M.gare.colis(false)
         train.visible = true
         train.position.z = gareZ - 16
         jouerSon('sifflet')
-        void c.hectorVa(PLACES.hectorColis)
+        void hectorVa(PLACES.hectorColis)
         await voir('train', 1.4)
         await bouger(4.2, (k) => { train.position.z = gareZ - 16 * (1 - k) ** 2 })
         jouerSon('sifflet')
@@ -239,7 +230,7 @@ export function brancherLaRoue(c: PageDeLaGare): Tableaux {
         void voir('colis', 1.4)
         await L.allerA(PLACES.colis)
         // Hector les pose un par un, du wagon au quai.
-        c.gare.colis(true)
+        M.gare.colis(true)
         range()
         for (const x of colis) x.o.racine.visible = false
         for (const x of colis) {
@@ -247,12 +238,12 @@ export function brancherLaRoue(c: PageDeLaGare): Tableaux {
           await bouger(0.55, (k) => { x.o.position.copy(x.chez).add(new Vector3(0, 0.9 * (1 - k * k), -0.5 * (1 - k))) })
           jouerSon('toc')
         }
-        joue(c.hector, 'oui')
+        joue(hector, 'oui')
         await L.attendre(0.6)
-      }],
-      ['Hector soulève un coin du papier : un rayon', () => pasLeBon('roue-de-velo')],
-      ['Hector soulève un coin du papier : une grande', () => pasLeBon('roue-de-moulin')],
-      ['Plume ouvre le colis', async () => {
+      },
+      'Hector soulève un coin du papier : un rayon': () => pasLeBon('roue-de-velo'),
+      'Hector soulève un coin du papier : une grande': () => pasLeBon('roue-de-moulin'),
+      'Plume ouvre le colis': async () => {
         void voir('colis', 0.8)
         await L.allerA(PLACES.colis)
         const o = await dedansDepasse('roue-d-horloge', 0.42)
@@ -260,26 +251,39 @@ export function brancherLaRoue(c: PageDeLaGare): Tableaux {
         const q = o.quaternion.clone()
         await bouger(1.6, (k) => { o.quaternion.copy(q).multiply(new Quaternion().setFromAxisAngle(HAUT, 2 * Math.PI * doux(k))) })
         await dansLaSacoche(o)
-      }],
-      ['Boulon donne des tours de clé', async () => {
+      },
+      'Boulon donne des tours de clé': async () => {
         joue(plume, 'joie')
         await L.attendre(1.4)
         await dansLaSacoche(droite)
         void voir('entree', 1.2)
-      }],
-    ],
+      },
+    },
     image(_t, dt) {
+      pres.image(dt)
       for (const a of anims) { a.t += dt; a.a(Math.min(1, a.t / a.d)) }
       const finies = anims.filter((a) => a.t >= a.d)
       anims = anims.filter((a) => a.t < a.d)
       for (const a of finies) a.fin()
     },
-    regler(e) {
-      train.visible = e.train
-      train.position.z = gareZ
-      range()
-      c.gare.colis(e.colis)
-      if (!e.vieilleRoue) c.tour.vieilleRoue('absente')
+    regler(e, net) {
+      const venu = arrive || !!e.joues['les-trois-colis']
+      train.visible = venu
+      if (net) {
+        if (e.textes['catalogue-de-la-gare']) ecrire(R.renderer, dehors('gare.catalogue'), 'page', e.textes['catalogue-de-la-gare'], { ...PAPIER, encre: '#1E140C' }, 6)   // dans la version de l'enfant
+        train.position.z = gareZ
+        range()
+        M.gare.colis(venu && !e.joues['les-trois-colis'])
+      }
+      if (e.faits['horloge.roue'] === 'boulon') M.tour.vieilleRoue('absente')
+    },
+    robot: {
+      etat: () => ({ colis: !!prendre, mots: pres.etat(), arrive }),
+      /** Où toucher l'étiquette d'un colis, ou la vieille roue (pixels). */
+      ouRoue(id: string) {
+        const o = id === 'vieille-roue' ? tordue : plaque(colis.find((x) => x.id === id)!.o.racine), p = o.getWorldPosition(new Vector3()).project(R.camera)
+        return [((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight]
+      },
     },
   }
 }

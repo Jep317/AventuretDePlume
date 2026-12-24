@@ -404,6 +404,8 @@ L.piloter({
       choisie = null
     } else await L.attendre(1.0)
   },
+  /** La notice recopiée, relue loin de la tour (le bouton de la page du moteur) ; les étiquettes des roues se lisent sur elles. */
+  lire: async (defi: string, texte: string) => { if (defi === 'notice-recopiee') await L.lire(null, '', texte, { matiere: 'papier', ecriture: 'imprimerie' }) },
   partir: (vers: string) => L.partir(vers),
   /** Pour le robot : où est l'étiquette d'une roue (pixels), et ce que la page sait. */
   ecran(id: string): [number, number] | null {
