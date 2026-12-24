@@ -106,7 +106,8 @@ const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms))
     })()
     const apres = noms[noms.indexOf(nom) + 1]
     if (apres && enVie.sansAller) await vraie.evaluate((h) => history.replaceState(history.state, '', '#' + h), allure(apres))
-    delete require.cache[require.resolve('./' + robot)]
+    // robot.cjs lit les options une seule fois, au chargement : sans l'oublier aussi, chaque chapitre garderait celles du premier.
+    for (const m of ['./robot.cjs', './' + robot]) delete require.cache[require.resolve(m)]
     require('./' + robot)
     const mal = await Promise.race([bout, attendre(Number(val('--max', 1500)) * 1000).then(() => 'trop long')])
     process.off('unhandledRejection', rate)
