@@ -37,6 +37,9 @@ const ELEMENTS_DU_BARRAGE = Object.keys(PLACES_DU_BARRAGE)
 const apresUneVoie: Condition = { non: { fait: 'riviere.voie', vaut: 'aucune' } }
 export const PONT_TROIS_VOIES = { MORCEAUX, PLACES_DU_BARRAGE }
 
+const ONDINE_CONDUIT: Condition = { fait: 'bateau.conductrice', vaut: 'ondine' }
+const PERLE_CONDUIT: Condition = { fait: 'bateau.conductrice', vaut: 'perle' }
+
 export const MOMENTS_PONT: Moment[] = [
   // ─── Le matin, sur la place : une raison d'aller au moulin (revu le 21/12, validé par Jérémie à 0 h 11) ───
   // Au loin, des cris qu'on ne comprend pas ; Margot les a entendus ; le courrier de Plume est pour l'autre rive.
@@ -216,7 +219,9 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'temps', montre: 'Augustin et ses enfants roulent les grosses poutres jusqu’au pont ; dans l’eau, les trois castors tournent le dos' },
       // P3
       { t: 'dit', qui: 'augustin', texte: 'Mes cinq enfants ont écrit leur nom sur les planches.', emotion: { nom: 'fierte', force: 2, nuance: 'papa fier' } },
-      { t: 'dit', qui: 'augustin', texte: 'Je dois rester sur la poutre pour clouer. Tu m’apportes les planches ? La notice dit dans quel ordre.', emotion: { nom: 'determination', force: 1, nuance: 'demande gentiment un coup de main' } },
+      { t: 'dit', qui: 'augustin', texte: 'Je dois rester sur la poutre pour clouer. Tu m’apportes les planches ?', emotion: { nom: 'determination', force: 1, nuance: 'demande gentiment un coup de main' } },
+      // Tout écrit à lire s'annonce (Jérémie, 24/12) : où il est, ce qu'il dit de faire ; jamais la réponse.
+      { t: 'dit', qui: 'augustin', texte: 'Lis bien la notice : elle dit dans quel ordre.', emotion: { nom: 'calme', force: 1, nuance: 'encourage' }, consigne: true, cle: 'PN1' },
       { t: 'temps', montre: 'Plume s’approche du poteau et regarde la notice' },
       { t: 'defi', defi: 'notice-du-pont' },
       { t: 'effets', effets: [{ mettre: 'riviere.voie', a: 'augustin' }, { evenement: 'notice.lue' }] },
@@ -295,6 +300,7 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'temps', montre: 'Firmin montre fièrement le plan de son barrage ; Copeau et Brindille attendent dans l’eau' },
       { t: 'dit', qui: 'firmin', texte: 'Aide-moi à finir mon barrage et tu pourras passer dessus !', emotion: { nom: 'enthousiasme', force: 2 }, consigne: true, cle: 'CF1' },
       { t: 'temps', montre: 'il tend une liste' },
+      { t: 'dit', qui: 'firmin', texte: 'Lis ma liste : elle dit quel bois il me faut !', emotion: { nom: 'enthousiasme', force: 1 }, consigne: true, cle: 'CF2' },
       { t: 'defi', defi: 'liste-des-fagots' },
       { t: 'effets', effets: [{ mettre: 'riviere.voie', a: 'firmin' }, { evenement: 'liste.lue' }] },
     ],
@@ -470,8 +476,8 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: C,
     lieu: 'riviere.berge-aux-saules',
     fois: 'repetable',
-    // Le plan demande trois troncs ; il y a de la place pour quatre et cinq au tas : l'enfant lit le nombre et s'arrête seul.
-    si: { tous: [{ joue: 'berge-aux-saules' }, { fait: 'radeau.troncs', max: 3 }, { non: { fait: 'radeau.attache' } }] },
+    // Le plan demande quatre troncs ; il y a de la place pour cinq et six au tas : l'enfant lit le nombre et s'arrête seul.
+    si: { tous: [{ joue: 'berge-aux-saules' }, { fait: 'radeau.troncs', max: 4 }, { non: { fait: 'radeau.attache' } }] },
     pas: [
       {
         t: 'geste',
@@ -498,7 +504,7 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: C,
     lieu: 'riviere.berge-aux-saules',
     fois: 'une',
-    si: { tous: [{ fait: 'radeau.troncs', min: 3, max: 3 }, { possede: 'corde' }, { non: { fait: 'radeau.attache' } }] },
+    si: { tous: [{ fait: 'radeau.troncs', min: 4, max: 4 }, { possede: 'corde' }, { non: { fait: 'radeau.attache' } }] },
     pas: [{ t: 'geste', geste: 'tourner', sur: 'chantier-du-radeau', objet: 'corde', defi: 'plan-du-radeau', issues: [{ id: 'serre', montre: 'Plume glisse la corde, puis la fait tourner pour serrer', effets: [{ mettre: 'radeau.attache', a: true }] }, { id: 'pas-assez', aide: true }] }],
   },
   {
@@ -506,7 +512,7 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: C,
     lieu: 'riviere.berge-aux-saules',
     fois: 'une',
-    si: { tous: [{ fait: 'radeau.troncs', min: 3, max: 3 }, { non: { possede: 'corde' } }, { non: { fait: 'radeau.attache' } }] },
+    si: { tous: [{ fait: 'radeau.troncs', min: 4, max: 4 }, { non: { possede: 'corde' } }, { non: { fait: 'radeau.attache' } }] },
     pas: [{ t: 'geste', geste: 'maintenir', sur: 'chantier-du-radeau', defi: 'plan-du-radeau', issues: [{ id: 'tresse', montre: 'les écureuils tressent des lianes pendant que Plume maintient', effets: [{ mettre: 'radeau.attache', a: true }] }] }],
   },
   {
@@ -663,8 +669,18 @@ export const MOMENTS_PONT: Moment[] = [
           },
         ],
       },
-      { t: 'temps', si: { fait: 'bateau.conductrice', vaut: 'ondine' }, montre: 'traversée rapide et joyeuse' },
-      { t: 'temps', si: { fait: 'bateau.conductrice', vaut: 'perle' }, montre: 'traversée prudente le long de la côte' },
+      // Les deux routes ne montrent pas la même chose ; ni bon ni mauvais choix (Jérémie, 23/12). Les loutres en
+      // reparlent au port, le matin après la tempête (tempete.ts, `matin.loutres.*`). Répliques PROPOSÉES, à relire en jeu.
+      { t: 'temps', si: ONDINE_CONDUIT, montre: 'traversée rapide et joyeuse' },
+      { t: 'dit', qui: 'ondine', si: ONDINE_CONDUIT, texte: 'Accroche-toi, Plume ! On file vers le large !', emotion: { nom: 'enthousiasme', force: 3, nuance: 'crie par-dessus le vent' }, cle: 'BO1' },
+      { t: 'dit', qui: 'ondine', si: ONDINE_CONDUIT, texte: 'Vogue, vogue, mon bateau, tout là-bas, au bout de l’eau !', emotion: { nom: 'joie', force: 3, nuance: 'chantonne' }, cle: 'BO2' },
+      { t: 'temps', si: ONDINE_CONDUIT, montre: 'du ponton, Perle regarde le bateau filer' },
+      { t: 'dit', qui: 'perle', si: ONDINE_CONDUIT, texte: 'Oh ! Elle file tout droit. Elle sait vraiment naviguer !', emotion: { nom: 'surprise', force: 2, nuance: 'impressionnée' }, cle: 'BO3' },
+      { t: 'temps', si: PERLE_CONDUIT, montre: 'traversée prudente le long de la côte' },
+      { t: 'dit', qui: 'perle', si: PERLE_CONDUIT, texte: 'Doucement… Quand on va doucement, on voit plus de choses.', emotion: { nom: 'calme', force: 1, nuance: 'à voix basse' }, cle: 'BP1' },
+      { t: 'temps', si: PERLE_CONDUIT, montre: 'un dauphin saute à côté du bateau' },
+      { t: 'dit', qui: 'plume', si: PERLE_CONDUIT, texte: 'Oh ! Un dauphin !', emotion: { nom: 'surprise', force: 3, nuance: 'émerveillée' }, cle: 'BP2' },
+      { t: 'dit', qui: 'perle', si: PERLE_CONDUIT, texte: 'Il vient me dire bonjour quand je ne fais pas de bruit.', emotion: { nom: 'fierte', force: 1, nuance: 'sourit en coin' }, cle: 'BP3' },
       { t: 'temps', montre: 'le bateau accoste à la crique de la plage est' },
     ],
   },
@@ -738,7 +754,7 @@ export const PAROLES_FIRMIN = {
   terminus: { qui: 'firmin', texte: 'Terminus ! Tout le monde descend !', emotion: { nom: 'joie', force: 2 } },
 } satisfies Record<string, { qui: string; texte: string; emotion: Emotion }>
 
-const P3_RADEAU = 'Mets trois troncs côte à côte. Attache-les avec deux tours de corde. Quand c’est solide, pousse le radeau dans l’eau.'
+const P3_RADEAU = 'Mets quatre troncs côte à côte. Attache-les avec deux tours de corde. Quand c’est solide, pousse le radeau dans l’eau.'
 const P3_PLAN = 'Un barrage arrête l’eau. Mais si on laisse un passage sur le côté, une passe, l’eau continue de couler. La roue du moulin peut tourner, et le lac reste plein.'
 
 export const DEFIS_PONT: Defi[] = [
@@ -832,10 +848,10 @@ export const DEFIS_PONT: Defi[] = [
     consigne: 'imprimerie',
     reponse: 'geste',
     mots: ['Mets', 'troncs', 'Attache', 'corde', 'Pousse', 'radeau'],
-    constantes: ['trois', 'troncs', 'attache', 'pousse'],
-    erreurs: ['ordre', 'quantité (trois troncs, deux tours)', 'condition (version longue)'],
+    constantes: ['quatre', 'troncs', 'attache', 'pousse'],
+    erreurs: ['ordre', 'quantité (quatre troncs, deux tours)', 'condition (version longue)'],
     versions: {
-      P1: { texte: '1. Mets trois troncs. 2. Attache-les. 3. Pousse le radeau.' },
+      P1: { texte: '1. Mets quatre troncs. 2. Attache-les. 3. Pousse le radeau.' },
       P3: { texte: P3_RADEAU },
       P5: { texte: `${P3_RADEAU} Si tu n’as pas de corde, demande-nous des lianes. Ne pousse pas le radeau avant d’avoir serré les nœuds, sinon il se défait !` },
     },

@@ -42,7 +42,7 @@ const lanterne = M('lanterne').position
 const VUES: Record<string, [number[], string, number?]> = {
   large: [LIEU.vue, LIEU.titre, LIEU.fov],
   ferme: [[-1.2, 1.7, 3.6, -4.6, 1.3, -3.4], 'La ferme de Gisèle : la porte, le banc et le panier à laine, les bidons à lait, l\'étable et sa grande porte, la pile de bûches', 50],
-  abreuvoir: [[3.6, 1.4, 1.6, 1.4, 0.7, -2.6], 'L\'abreuvoir : le ruisseau entre dans le chéneau et tombe dans l\'auge ; le trop-plein repart vers la pente', 50],
+  abreuvoir: [[0.4, 2.3, 2.6, 0.9, 0.5, -3.2], 'L\'abreuvoir : la rigole prend l\'eau du ruisseau, plus haut dans la pente, et remplit le bac où boivent les brebis ; le trop-plein retourne au ruisseau', 50],
   enclos: [[1.2, 3.2, 2.6, 6.6, 0.9, -6.6], 'L\'enclos sur sa terrasse, tenue par le muret de pierres sèches ; la cabane-abri, l\'auge', 50],
   rochers: [[12.4, 3.4, -7.0, 8.2, 2.8, -14.0], 'Les gros rochers de Chevrette, étagés ; au pied, les pierres plates (on pose la pomme sur l\'une d\'elles)', 52],
   sentier: [[-0.6, 2.6, -2.0, -1.8, 9.0, -36], 'Le sentier du sommet monte en lacets et se perd dans les nuages ; le panneau à son pied', 50],

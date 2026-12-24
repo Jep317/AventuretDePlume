@@ -126,6 +126,14 @@
    ]
   },
   {
+   "id": "pont.ruisseau",
+   "objet": "voie_pont",
+   "en": [
+    -19.47,
+    0
+   ]
+  },
+  {
    "objet": "voie_ferree",
    "en": [
     8.55,

@@ -113,6 +113,9 @@ export const FAITS_MONTAGNE: FaitDef[] = [
   // La case « lumière » du carnet de la fête : une piste selon les miroirs de l'observatoire.
   // Par la crête, entre l'alpage et l'observatoire : à pied, ou en planant (le dernier choix de l'enfant).
   { id: 'crete.facon', valeurs: ['sentier', 'vent'], depart: 'sentier' },
+  // De la forêt à l'alpage : par la balançoire des écureuils ou par le sentier (24/12) ; la première fois, ils y sont.
+  { id: 'montee.facon', valeurs: ['sentier', 'ecureuils', 'sac'], depart: 'sentier' },
+  { id: 'balancoire.connue', valeurs: 'oui-non', depart: false, definitif: [true] },
   { id: 'fete.lumiere', valeurs: ['aucune', 'rose', 'guirlande'], depart: 'aucune', definitif: ['rose', 'guirlande'] },
   nomme('fete.invite.gisele', 'Gisèle viendra à la fête'),
   nomme('gisele.promet-le-lait', 'Gisèle a promis son lait pour le gâteau'),
@@ -139,6 +142,8 @@ export const ELEMENTS_MONTAGNE: Element[] = [
   // La forêt des Murmures.
   { id: 'papier-bleu', lieu: 'foret.murmures', etats: [{ id: 'ramasse', si: { joue: 'poeme-bleu' } }, { id: 'par-terre' }], gestes: 'toucher pour le ramasser et le lire de près' },
   { id: 'tronc-creux', lieu: 'foret.murmures', etats: [{ id: 'tronc' }], gestes: 'toucher : une boule à piquants file' },
+  // La balançoire de Noisette et Moka : on s'assoit en bas, un poids saute dans le panier d'en haut, et l'on monte (24/12).
+  { id: 'balancoire', lieu: 'foret.murmures', etats: [{ id: 'sac-de-noisettes', si: { fait: 'balancoire.connue' } }, { id: 'ecureuils' }], gestes: 'toucher pour monter' },
   // L'alpage.
   { id: 'enclos', lieu: 'montagne.alpage', etats: [{ id: 'debout', si: bilan('alpage', 'protege') }, { id: 'couche' }] },
   { id: 'rochers', lieu: 'montagne.alpage', etats: [{ id: 'chevrette-tout-en-haut', si: bilan('alpage', 'abime') }, { id: 'rochers' }] },
@@ -203,6 +208,8 @@ const parLaCrete = (de: string, arrivee: string, vers: string): Moment => ({
     { t: 'effets', effets: [{ aller: vers }] },
   ],
 })
+
+const premiereMontee: Condition = { non: { fait: 'balancoire.connue' } }, avecEux: Condition = { fait: 'montee.facon', vaut: 'ecureuils' }
 
 export const MOMENTS_MONTAGNE: Moment[] = [
   // ─── L0 : le matin d'après, à la poste ───
@@ -318,6 +325,8 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     fois: 'une',
     ancre: 'papier-bleu',
     pas: [
+      // Pas une consigne : elle serait redite plus tard, le papier déjà rangé.
+      { t: 'dit', qui: 'plume', texte: 'Oh, un papier bleu ! Lis-le avec moi.', emotion: { nom: 'curiosite', force: 2 }, cle: 'MO4a' },
       { t: 'defi', defi: 'poeme-bleu' },
       { t: 'geste', geste: 'toucher', sur: 'papier-bleu', issues: [{ id: 'ramasse', montre: 'Plume plie le papier bleu dans la sacoche', effets: [{ donner: 'poeme-bleu' }, { apprendre: 'indice.poeme-bleu' }] }] },
       { t: 'dit', qui: 'plume', texte: 'Pas de nom… Juste une petite note de musique.', emotion: { nom: 'curiosite', force: 2 }, cle: 'MO5' },
@@ -331,6 +340,38 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     ancre: 'tronc-creux',
     si: { joue: 'dans-les-murmures' },
     pas: [{ t: 'geste', geste: 'toucher', sur: 'tronc-creux', issues: [{ id: 'file', montre: 'une boule à piquants roule hors du tronc et file sous les fougères' }] }],
+  },
+
+  // Monter à l'alpage (Jérémie, 24/12 : « Rien de rigolo pour monter plus vite ? ») : la balançoire à contrepoids des
+  // écureuils, ou le sentier. Noisette et Moka ne servent de poids que la première fois : ensuite, leur sac de noisettes.
+  // Ce qui se dit PENDANT la montée est dans la page (prototypes/pipeline-3d/src/balancoire-monte.textes.ts).
+  {
+    id: 'monter-a-l-alpage',
+    tranche: A,
+    lieu: 'foret.murmures',
+    fois: 'repetable',
+    ancre: 'balancoire',
+    si: { joue: 'dans-les-murmures' },
+    pas: [
+      { t: 'temps', si: premiereMontee, montre: 'en haut de la pente, deux écureuils font de grands signes' },
+      { t: 'dit', si: premiereMontee, qui: 'moka', texte: 'Ohé, Plume ! Tu veux monter en volant ?', emotion: { nom: 'joie', force: 3 }, cle: 'BA1' },
+      { t: 'dit', si: premiereMontee, qui: 'noisette', texte: 'Nous, on saute dans le panier, et toi, tu montes !', emotion: { nom: 'enthousiasme', force: 2 }, consigne: true, cle: 'BA2' },
+      { t: 'dit', si: { fait: 'balancoire.connue' }, qui: 'plume', texte: 'Les écureuils ont laissé leur sac de noisettes. Je monte comment ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'BA3' },
+      {
+        t: 'choix',
+        options: [
+          { id: 'balancoire', bouton: 'Monter en balançoire', si: premiereMontee, effets: [{ mettre: 'montee.facon', a: 'ecureuils' }, { mettre: 'balancoire.connue', a: true }] },
+          { id: 'balancoire-du-sac', bouton: 'Monter en balançoire', si: { fait: 'balancoire.connue' }, effets: [{ mettre: 'montee.facon', a: 'sac' }] },
+          { id: 'sentier', bouton: 'Prendre le sentier', effets: [{ mettre: 'montee.facon', a: 'sentier' }] },
+        ],
+      },
+      { t: 'temps', si: avecEux, montre: 'Noisette et Moka sautent dans le panier : il descend, et Plume monte' },
+      { t: 'dit', si: avecEux, qui: 'moka', texte: 'Encore ! Encore !', emotion: { nom: 'joie', force: 3 }, cle: 'BA7' },
+      { t: 'dit', si: avecEux, qui: 'noisette', texte: 'On te laisse notre sac de noisettes : il est très lourd !', emotion: { nom: 'joie', force: 2 }, cle: 'BA8' },
+      { t: 'temps', si: { fait: 'montee.facon', vaut: 'sac' }, montre: 'Plume tire la corde : le sac de noisettes tombe dans le panier, et Plume monte' },
+      { t: 'temps', si: { fait: 'montee.facon', vaut: 'sentier' }, montre: 'Plume monte par le sentier' },
+      { t: 'effets', effets: [{ aller: 'montagne.alpage' }] },
+    ],
   },
 
   // ─── A1 : l'alpage, l'arrivée (deux états selon la nuit) ───
@@ -382,6 +423,20 @@ export const MOMENTS_MONTAGNE: Moment[] = [
       { t: 'defi', defi: 'mot-de-gisele' },
       { t: 'geste', geste: 'toucher', sur: 'gisele', issues: [{ id: 'lu', montre: 'Plume range le petit mot dans la sacoche', effets: [{ donner: 'mot-de-gisele' }, { mettre: 'gisele.promet-le-lait', a: true }, { apprendre: 'indice.lettres-attachees' }] }] },
       { t: 'dit', qui: 'plume', si: { possede: 'lettre.anatole' }, texte: 'Il reste la lettre du professeur.', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'MO20' },
+    ],
+  },
+  // La pomme de Lucie, reçue la première journée, est encore dans la sacoche : Plume dit d'où elle vient et pour qui elle est
+  // (Jérémie, 24/12). Quand tout le reste est fini, c'est « la-pomme-pas-oubliee » qui le dit.
+  {
+    id: 'la-pomme-de-lucie',
+    tranche: A,
+    lieu: 'montagne.alpage',
+    fois: 'une',
+    auto: true,
+    si: { tous: [{ joue: 'mot-de-gisele' }, { possede: 'pomme' }, { non: { joue: 'au-telescope' } }] },
+    pas: [
+      { t: 'dit', qui: 'plume', texte: 'J’ai aussi une pomme ! Lucie me l’a donnée pendant ma tournée au village.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, cle: 'MO32' },
+      { t: 'dit', qui: 'plume', texte: 'Elle fera plaisir à Chevrette. Touche la pomme dans ma sacoche.', emotion: { nom: 'joie', force: 1 }, consigne: true, cle: 'MO33' },
     ],
   },
   // A3 : Chevrette et la pomme de Lucie (rien ne punit : les deux suites sont jolies).
@@ -456,6 +511,8 @@ export const MOMENTS_MONTAGNE: Moment[] = [
       { t: 'temps', montre: 'le ciel du soir ; le réveil arrêté sur le rebord de la fenêtre' },
       ...(CHOIX.reveilARegler
         ? [
+            { t: 'temps' as const, montre: 'sur la porte, le mot du professeur' },
+            { t: 'dit' as const, qui: 'plume', texte: 'Il y a un mot sur la porte. Lis-le : à quelle heure faut-il le réveiller ?', emotion: { nom: 'curiosite' as const, force: 1 as const }, consigne: true, cle: 'MO22a' },
             { t: 'defi' as const, defi: 'mot-de-la-porte' },
             {
               t: 'geste' as const,
@@ -555,13 +612,24 @@ export const MOMENTS_MONTAGNE: Moment[] = [
   {
     id: 'la-pomme-pas-oubliee',
     tranche: A,
-    lieu: ['foret.murmures', 'montagne.alpage', 'montagne.observatoire'],
+    lieu: 'montagne.alpage',
     fois: 'une',
     auto: true,
     si: { tous: [{ joue: 'au-telescope' }, { joue: 'mot-de-gisele' }, { possede: 'pomme' }] },
     pas: [
-      { t: 'dit', si: { lieu: 'montagne.alpage' }, qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16a' },
-      { t: 'dit', si: { non: { lieu: 'montagne.alpage' } }, qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16b' },
+      { t: 'dit', qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16a' },
+    ],
+  },
+  // Ailleurs, elle y retourne ; arrivée à l'alpage, le moment d'au-dessus dit quoi y faire.
+  {
+    id: 'la-pomme-pas-oubliee.ailleurs',
+    tranche: A,
+    lieu: ['foret.murmures', 'montagne.observatoire'],
+    fois: 'une',
+    auto: true,
+    si: { tous: [{ joue: 'au-telescope' }, { joue: 'mot-de-gisele' }, { possede: 'pomme' }] },
+    pas: [
+      { t: 'dit', qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16b' },
     ],
   },
   {

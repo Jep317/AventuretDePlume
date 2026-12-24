@@ -56,242 +56,29 @@
   }
  },
  "decor": [
-  {
-   "objet": "boulangerie_rue",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "objet": "ile_reliefs",
-   "en": [
-    -4.0,
-    -30.0
-   ],
-   "lacet": 0.15
-  },
-  {
-   "id": "volet.e0g",
-   "objet": "boulangerie_volet",
-   "en": [
-    0,
-    0
-   ],
-   "sur": "boulangerie",
-   "accroche": "volet.e0g"
-  },
-  {
-   "id": "volet.e0d",
-   "objet": "boulangerie_volet",
-   "en": [
-    0,
-    0
-   ],
-   "sur": "boulangerie",
-   "accroche": "volet.e0d"
-  },
-  {
-   "id": "volet.e1g",
-   "objet": "boulangerie_volet",
-   "en": [
-    0,
-    0
-   ],
-   "sur": "boulangerie",
-   "accroche": "volet.e1g"
-  },
-  {
-   "id": "volet.e1d",
-   "objet": "boulangerie_volet",
-   "en": [
-    0,
-    0
-   ],
-   "sur": "boulangerie",
-   "accroche": "volet.e1d"
-  },
-  {
-   "id": "volet.cg",
-   "objet": "boulangerie_volet_bas",
-   "en": [
-    0,
-    0
-   ],
-   "sur": "boulangerie",
-   "accroche": "volet.cg"
-  },
-  {
-   "id": "volet.cd",
-   "objet": "boulangerie_volet_bas",
-   "en": [
-    0,
-    0
-   ],
-   "sur": "boulangerie",
-   "accroche": "volet.cd"
-  },
-  {
-   "id": "charrette",
-   "objet": "boulangerie_charrette",
-   "en": [
-    2.75,
-    0.95
-   ],
-   "lacet": 0
-  },
-  {
-   "id": "bache",
-   "objet": "boulangerie_bache",
-   "en": [
-    0,
-    0
-   ],
-   "sur": "charrette",
-   "accroche": "bache"
-  },
-  {
-   "id": "palette",
-   "objet": "boulangerie_palette",
-   "en": [
-    0.85,
-    0.555
-   ]
-  },
-  {
-   "id": "sac.0",
-   "objet": "boulangerie_sac",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "id": "sac.1",
-   "objet": "boulangerie_sac",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "id": "sac.2",
-   "objet": "boulangerie_sac",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "id": "sac.3",
-   "objet": "boulangerie_sac",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "id": "sac.4",
-   "objet": "boulangerie_sac",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "id": "sac.5",
-   "objet": "boulangerie_sac",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "id": "sac-mouille.0",
-   "objet": "boulangerie_sac_mouille",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "id": "sac-mouille.1",
-   "objet": "boulangerie_sac_mouille",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "id": "sac-mouille.2",
-   "objet": "boulangerie_sac_mouille",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "id": "sac-mouille.3",
-   "objet": "boulangerie_sac_mouille",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "id": "sac-mouille.4",
-   "objet": "boulangerie_sac_mouille",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "id": "sac-mouille.5",
-   "objet": "boulangerie_sac_mouille",
-   "en": [
-    0,
-    0
-   ]
-  },
-  {
-   "id": "flaque",
-   "objet": "boulangerie_flaque",
-   "en": [
-    2.2,
-    0.75
-   ]
-  },
-  {
-   "id": "debris",
-   "objet": "boulangerie_debris",
-   "en": [
-    -0.2,
-    1.25
-   ],
-   "lacet": 0.3
-  },
-  {
-   "objet": "quai_reverbere",
-   "en": [
-    -2.35,
-    0.9
-   ]
-  },
-  {
-   "objet": "quai_tonneau",
-   "en": [
-    -4.35,
-    0.3
-   ]
-  },
-  {
-   "objet": "quai_banc",
-   "en": [
-    -3.3,
-    0.35
-   ],
-   "echelle": 1.25
-  }
+  {"id": "volet.e0g", "objet": "boulangerie_volet", "en": [0, 0], "sur": "boulangerie", "accroche": "volet.e0g"},
+  {"id": "volet.e0d", "objet": "boulangerie_volet", "en": [0, 0], "sur": "boulangerie", "accroche": "volet.e0d"},
+  {"id": "volet.e1g", "objet": "boulangerie_volet", "en": [0, 0], "sur": "boulangerie", "accroche": "volet.e1g"},
+  {"id": "volet.e1d", "objet": "boulangerie_volet", "en": [0, 0], "sur": "boulangerie", "accroche": "volet.e1d"},
+  {"id": "volet.cg", "objet": "boulangerie_volet_bas", "en": [0, 0], "sur": "boulangerie", "accroche": "volet.cg"},
+  {"id": "volet.cd", "objet": "boulangerie_volet_bas", "en": [0, 0], "sur": "boulangerie", "accroche": "volet.cd"},
+  {"id": "charrette", "objet": "boulangerie_charrette", "en": [2.75, 0.95], "lacet": 0},
+  {"id": "bache", "objet": "boulangerie_bache", "en": [0, 0], "sur": "charrette", "accroche": "bache"},
+  {"id": "palette", "objet": "boulangerie_palette", "en": [0.85, 0.555]},
+  {"id": "tonneau", "objet": "quai_tonneau", "en": [-0.36, 0.44], "echelle": 1.9},
+  {"id": "sac.0", "objet": "boulangerie_sac", "en": [0, 0]},
+  {"id": "sac.1", "objet": "boulangerie_sac", "en": [0, 0]},
+  {"id": "sac.2", "objet": "boulangerie_sac", "en": [0, 0]},
+  {"id": "sac.3", "objet": "boulangerie_sac", "en": [0, 0]},
+  {"id": "sac.4", "objet": "boulangerie_sac", "en": [0, 0]},
+  {"id": "sac.5", "objet": "boulangerie_sac", "en": [0, 0]},
+  {"id": "sac-mouille.0", "objet": "boulangerie_sac_mouille", "en": [0, 0]},
+  {"id": "sac-mouille.1", "objet": "boulangerie_sac_mouille", "en": [0, 0]},
+  {"id": "sac-mouille.2", "objet": "boulangerie_sac_mouille", "en": [0, 0]},
+  {"id": "sac-mouille.3", "objet": "boulangerie_sac_mouille", "en": [0, 0]},
+  {"id": "sac-mouille.4", "objet": "boulangerie_sac_mouille", "en": [0, 0]},
+  {"id": "sac-mouille.5", "objet": "boulangerie_sac_mouille", "en": [0, 0]},
+  {"id": "flaque", "objet": "boulangerie_flaque", "en": [2.2, 0.75]},
+  {"id": "debris", "objet": "boulangerie_debris", "en": [-0.2, 1.25], "lacet": 0.3}
  ]
 }

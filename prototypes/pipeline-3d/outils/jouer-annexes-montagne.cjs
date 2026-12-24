@@ -3,7 +3,7 @@
 //                le timbre ; on arrête au milieu sans rien perdre ;
 //   panneaux     Gisèle propose ; fautes jusqu'aux aides (vert, question, une posée) ; Chevrette rit ; le timbre ;
 //   panneaux-observatoire : les pancartes d'en haut, rangées du premier coup ;
-//   pelotes      la caisse de laine de la halte : une faute et ses aides, trois nombres, l'écharpe pour Anatole.
+//   pelotes      la caisse de laine de la halte : une couleur fausse, une faute de compte et ses aides, trois nombres, l'écharpe pour Anatole.
 // Chaque jeu tourne dans son onglet, en même temps que les autres.
 // Joue dans le lien construit (apercus/prologue, ou --dossier).
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-annexes-montagne.cjs [--jeu etoiles] [--dossier d] [--captures d] [--taille 1280x720]
@@ -93,18 +93,27 @@ const JEUX = {
     await choix('annexe-non')
     await retoucher('annexe:pelotes')
     await choix('annexe-oui')
-    const prendre = async (dix, un) => { for (const [v, n] of [[10, dix], [1, un]]) for (let i = 0; i < n; i++) await p.click(`.reserve [data-sac="${v}"]`) }
+    const prendre = async (dix, un, couleur) => { for (const [v, n] of [[10, dix], [1, un]]) for (let i = 0; i < n; i++) await p.click(`.reserve [data-sac="${v}"][data-variete="${couleur}"]`) }
     const valider = () => p.click('.payer .annexe-boutons .vert')
-    const nombres = { quinze: [1, 5], trente: [3, 0], quarante: [4, 0] }
-    for (const [k, [mot, [dix, un]]] of Object.entries(nombres).entries()) {
+    const nombres = { quinze: [1, 5, 'bleu'], trente: [3, 0, 'jaune'], quarante: [4, 0, 'rouge'] }
+    for (const [k, [mot, [dix, un, couleur]]] of Object.entries(nombres).entries()) {
       await p.waitForFunction((m) => document.querySelector('.commande')?.textContent.startsWith(m), mot)
       if (!k) {
         await capture('commande')
-        await prendre(1, 3); await valider(); await valider()
+        // Le bon nombre, mais des pelotes rouges mêlées : la note invite à relire, sans dire la couleur ; la troisième fois, elles s'en vont.
+        await prendre(1, 3, couleur); await prendre(0, 2, 'rouge')
+        await valider()
+        const note = await p.textContent('.payer .annexe-note')
+        verif(note.includes('Relis') && !note.includes('bleu'), 'couleur fausse : ' + note)
+        await capture('couleur-fausse')
+        await valider(); await valider()
+        verif((await p.locator('.comptoir .sac').count()) === 4 && !(await p.locator('.comptoir [data-variete="rouge"]').count()), 'les mauvaises pelotes sont restées')
+        await capture('couleur-rangee')
+        await valider(); await valider()
         verif((await p.textContent('.payer .annexe-note')).includes('15') && (await p.locator('.payer-total').isVisible()), 'pas d’aide après deux erreurs')
         await capture('aide')
-        await prendre(0, 2)
-      } else await prendre(dix, un)
+        await prendre(0, 2, couleur)
+      } else await prendre(dix, un, couleur)
       await valider()
       await p.waitForFunction(() => document.querySelector('.payer .annexe-boutons .vert')?.textContent.includes('Continuer'))
       await capture(mot)

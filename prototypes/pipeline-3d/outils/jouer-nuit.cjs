@@ -26,7 +26,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
 ;(async () => {
   const args = process.argv.slice(2)
   const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
-  const AVEC = ['--voie', '--plan', '--taille', '--captures']
+  const AVEC = ['--voie', '--plan', '--taille', '--captures', '--veilles', '--conduit']
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'apercus/tempete')
   const voie = opt('--voie', 'A'), plan = opt('--plan', 'mieux')
   const taille = opt('--taille', '1280x720').split('x').map(Number)
@@ -46,8 +46,10 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   const MATIN = args.includes('--matin')
   // `--mot` : l'hirondelle a porté le mot tout droit à Margot (rive est) ; elle a prévenu les deux, là-haut.
   const MOT = args.includes('--mot')
+  // `--conduit ondine|perle` : Plume est passée par le bateau ; au matin, au ponton, les loutres en reparlent.
+  const CONDUIT = opt('--conduit', null)
   await require('./heros.cjs').choisir(p)
-  await p.goto(`http://localhost:${port}/nuit.html#muet&vite&voie=${voie}${MATIN ? '&matin' : ''}${MOT ? '&mot=margot' : ''}`)
+  await p.goto(`http://localhost:${port}/nuit.html#muet&vite&voie=${voie}${MATIN ? '&matin' : ''}${MOT ? '&mot=margot' : ''}${CONDUIT ? `&conduit=${CONDUIT}` : ''}`)
   await p.waitForFunction(() => window.nuit, null, { timeout: 60000 })
   const etat = () => p.evaluate(() => window.nuit.etat())
   const attendre = async (f, quoi, ms = 240000) => {
@@ -393,6 +395,8 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   // (la poste du retour est vue « nuit » : le matin se lève pendant que Plume y est)
   const ie = e.vues.indexOf('matin:enquete.html')
   verifier(ie > 0 && e.vues[ie - 1].endsWith(':qg.html'), 'au matin, la poste (les nouvelles) puis le tableau', e.vues)
+  const loutres = e.journal.filter((l) => /^(Perle : Ondine, la prochaine fois|Perle : Avec Plume, on a vu un dauphin)/.test(l))
+  verifier(CONDUIT ? loutres.length === 1 && loutres[0].includes(CONDUIT === 'ondine' ? 'toute seule' : 'dauphin') : !loutres.length, 'au ponton, le matin, les loutres reparlent de la traversée selon celle qui a conduit', e.journal)
   if (MATIN) {
     if (erreurs.length) throw new Error(erreurs.join(' ; '))
     console.log(`Matin à la poste, voie ${voie} : OK (${doigt ? 'au doigt' : 'à la souris'}, ${taille.join('x')}) — ${e.vues.join(', ')}`)

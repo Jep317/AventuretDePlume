@@ -110,6 +110,7 @@ export const DEPARTS: Record<string, Depart> = {
   'plan-de-la-nuit': { page: NUIT, titre: 'Le plan de la nuit', etat: () => filer(partieDeNuit('B')) },
   'deuxieme-lettre': { page: NUIT, titre: 'La deuxième lettre violette', etat: () => filer(auDernierGeste('B')) },
   foret: { page: MONTAGNE, titre: 'Dans la forêt des Murmures', etat: () => laHaut('foret.murmures'), fini: joues('poeme-bleu', 'le-tronc-creux') },
+  balancoire: { page: MONTAGNE, titre: 'La balançoire des écureuils', etat: () => jouerTout(laHaut('foret.murmures'), 'poeme-bleu', 'le-tronc-creux'), fini: joues('mot-de-gisele') },
   alpage: { page: MONTAGNE, titre: 'Chez Gisèle', etat: () => laHaut('montagne.alpage'), fini: joues('mot-de-gisele', 'la-pomme-de-chevrette') },
   observatoire: { page: MONTAGNE, titre: 'Chez le professeur Anatole', etat: () => laHaut('montagne.observatoire'), fini: joues('livrer.anatole') },
   luge: { page: MONTAGNE, titre: 'Le télescope, puis la luge', etat: avantLeTelescope, fini: joues('retour-de-la-montagne') },

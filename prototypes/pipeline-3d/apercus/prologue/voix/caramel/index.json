@@ -6228,5 +6228,365 @@
    "nom": "curiosite",
    "force": 2
   }
+ },
+ "cd0873db": {
+  "qui": "caramel",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "cd0873db.mp3",
+  "sim": 0.94,
+  "entendu": "touche, mal interne, je la lève bien haut.",
+  "duree": 3.05,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "cc253bbb": {
+  "qui": "caramel",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "cc253bbb.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir ! On ne voit plus la branche !",
+  "duree": 3.34,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "22e4b09e": {
+  "qui": "caramel",
+  "texte": "Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "fichier": "22e4b09e.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qu'on a trouvé aujourd'hui ?",
+  "duree": 1.61,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "1e5a8244": {
+  "qui": "caramel",
+  "texte": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "fichier": "1e5a8244.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "duree": 4.72,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "6ce2ef86": {
+  "qui": "caramel",
+  "texte": "Dans la lettre de Rosalie, il y avait sa recette : elle fera un gâteau pour la fête !",
+  "fichier": "6ce2ef86.mp3",
+  "sim": 1.0,
+  "entendu": "Dans la lettre de Rosalie, il y avait sa recette. Elle fera un gâteau pour la fête.",
+  "duree": 5.39,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "5fe9550c": {
+  "qui": "caramel",
+  "texte": "On a porté leurs lettres aux habitants : ils viendront à la fête !",
+  "fichier": "5fe9550c.mp3",
+  "sim": 1.0,
+  "entendu": "On a porté leurs lettres aux habitants, ils viendront à la fête.",
+  "duree": 3.05,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "793543af": {
+  "qui": "caramel",
+  "texte": "Cette nuit, on s’est tous aidés. On aura encore plus d’invités à la fête !",
+  "fichier": "793543af.mp3",
+  "sim": 1.0,
+  "entendu": "Cette nuit on s'est tous aidés, on aura encore plus d'invités à la fête.",
+  "duree": 4.07,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "3b14f4c7": {
+  "qui": "caramel",
+  "texte": "Les miroirs d’Anatole font une lumière rose : elle éclairera la fête !",
+  "fichier": "3b14f4c7.mp3",
+  "sim": 0.88,
+  "entendu": "Les miroirs d'Anatole font une lumière rose. Elle éclaire à la fête.",
+  "duree": 4.66,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "7b9490c2": {
+  "qui": "caramel",
+  "texte": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête !",
+  "fichier": "7b9490c2.mp3",
+  "sim": 1.0,
+  "entendu": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête.",
+  "duree": 3.87,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0689d35b": {
+  "qui": "caramel",
+  "texte": "Gisèle donnera son lait pour faire le gâteau de la fête !",
+  "fichier": "0689d35b.mp3",
+  "sim": 0.91,
+  "entendu": "Jiselle donnera son lait pour faire le gâteau de la fête.",
+  "duree": 3.22,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "350b0923": {
+  "qui": "caramel",
+  "texte": "Un poème signé d’une note de musique : c’est une piste pour la fête !",
+  "fichier": "350b0923.mp3",
+  "sim": 1.0,
+  "entendu": "Un poème signé d'une note de musique, c'est une piste pour la fête.",
+  "duree": 3.15,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "42443336": {
+  "qui": "caramel",
+  "texte": "Gisèle a reçu sa lettre : elle viendra à la fête !",
+  "fichier": "42443336.mp3",
+  "sim": 0.95,
+  "entendu": "Gisèle a reçu sa lettre. Elle viendra à la fête.",
+  "duree": 3.0,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "11a9a564": {
+  "qui": "caramel",
+  "texte": "Si tu ne te souviens plus du plan, touche ici : on peut le relire !",
+  "fichier": "11a9a564.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan, touche ici, on peut le relire.",
+  "duree": 4.34,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "7794e071": {
+  "qui": "caramel",
+  "texte": "C’est à moi d’y aller ! Où est-ce qu’on a besoin de moi ?",
+  "fichier": "7794e071.mp3",
+  "sim": 1.0,
+  "entendu": "C'est à moi d'y aller. Où est-ce qu'on a besoin de moi ?",
+  "duree": 2.9,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "68003186": {
+  "qui": "caramel",
+  "texte": "Je relis le message de Margot… Où est-ce qu’on a besoin de moi ?",
+  "fichier": "68003186.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le message de Margot. Où est-ce qu'on a besoin de moi ?",
+  "duree": 3.29,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "28423687": {
+  "qui": "caramel",
+  "texte": "Je déplace les portraits. Puis je touche « Partir ».",
+  "fichier": "28423687.mp3",
+  "sim": 1.0,
+  "entendu": "Je déplace les portraits, puis je touche partir.",
+  "duree": 2.56,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "357e95e2": {
+  "qui": "perle",
+  "texte": "Avec Caramel, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !",
+  "fichier": "357e95e2.mp3",
+  "sim": 0.95,
+  "entendu": "Avec Caramelle, on a vu un dauphin, parce qu'on allait tout doucement, je l'ai raconté à tout le village.",
+  "duree": 6.36,
+  "exag": 0.58,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3
+  }
+ },
+ "b286e9bf": {
+  "qui": "ondine",
+  "texte": "Accroche-toi, Caramel ! On file vers le large !",
+  "fichier": "b286e9bf.mp3",
+  "sim": 0.88,
+  "entendu": "Accroche-toi. Caramelle, on file vers le large.",
+  "duree": 3.9,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "74446f23": {
+  "qui": "caramel",
+  "texte": "Oh ! Un dauphin !",
+  "fichier": "74446f23.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, un dauphin !",
+  "duree": 1.1,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "4a915a13": {
+  "qui": "caramel",
+  "texte": "J’ai la corde ! Touche les troncs, et je fais le nœud.",
+  "fichier": "4a915a13.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai la corde, touche les troncs et je fais le nœud.",
+  "duree": 3.34,
+  "exag": 0.9,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f48aedb6": {
+  "qui": "caramel",
+  "texte": "Reste appuyé, on pousse !",
+  "fichier": "f48aedb6.mp3",
+  "sim": 1.0,
+  "entendu": "Reste appuyé, on pousse !",
+  "duree": 2.04,
+  "exag": 0.9,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "7a62883d": {
+  "qui": "caramel",
+  "texte": "Si tu ne te souviens plus de l’ordre, touche ici : on peut relire le plan !",
+  "fichier": "7a62883d.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de l'ordre, tous ici, on peut relire le plan.",
+  "duree": 4.13,
+  "exag": 0.9,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "7d6512ef": {
+  "qui": "caramel",
+  "texte": "Je tiens la corde ! Touche le poteau pour faire un tour, et la corde pour tirer.",
+  "fichier": "7d6512ef.mp3",
+  "sim": 1.0,
+  "entendu": "Je tiens la corde, touche le poteau pour faire un tour et la corde pour tirer.",
+  "exag": 0.95,
+  "cfg": 0.3,
+  "duree": 5.49
+ },
+ "7cdfc6dc": {
+  "qui": "caramel",
+  "texte": "Oh là là, quel sac de nœuds ! Relis le mot d’Ondine, puis on recommence depuis le début !",
+  "fichier": "7cdfc6dc.mp3",
+  "sim": 1.0,
+  "entendu": "Oh là là ! Quel sac de nœud ! Relis le mot d'ondine, puis on recommence depuis le début !",
+  "exag": 0.95,
+  "cfg": 0.3,
+  "duree": 6.65
+ },
+ "7cd1548a": {
+  "qui": "caramel",
+  "texte": "Ondine a écrit comment faire le nœud. Lis bien, dans l’ordre !",
+  "fichier": "7cd1548a.mp3",
+  "sim": 0.96,
+  "entendu": "Pondine a écrit comment faire le nœud, les biens dans l'ordre.",
+  "exag": 0.95,
+  "cfg": 0.3,
+  "duree": 4.58
+ },
+ "6390c0f8": {
+  "qui": "caramel",
+  "texte": "Oups, le nœud a glissé ! On relit le mot d’Ondine, et on recommence depuis le début.",
+  "fichier": "6390c0f8.mp3",
+  "sim": 0.92,
+  "entendu": "Le noeud est glissé, on relie le mot d'ondine et on recommence depuis le début.",
+  "exag": 0.95,
+  "cfg": 0.3,
+  "duree": 5.22
+ },
+ "ce42be0e": {
+  "qui": "caramel",
+  "texte": "Relis bien le mot d’Ondine : il dit comment faire le nœud !",
+  "fichier": "ce42be0e.mp3",
+  "sim": 0.95,
+  "entendu": "Relis bien le mot « don » digne, il dit comment faire le « ne ».",
+  "exag": 0.95,
+  "cfg": 0.3,
+  "duree": 4.42
  }
 }

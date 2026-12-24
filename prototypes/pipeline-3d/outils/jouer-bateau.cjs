@@ -138,6 +138,9 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   if (process.env.DEBUG) console.log(JSON.stringify(await etat(), (k, v) => (k === 'journal' ? undefined : v)))
   e = await attendre('la fin', (x) => { if (x.dansLEau > 0.02) throw new Error(`Plume est dans l'eau (${x.dansLEau.toFixed(2)} m) en ${x.plume}`); return x.fin }, 180000)
   await photo('fin-sentier')
+  // La route de chacune : Ondine chante et Perle l'admire du ponton ; Perle montre un dauphin.
+  const route = { ondine: ['Ondine : Vogue, vogue', 'Perle : Oh ! Elle file'], perle: ['Plume : Oh ! Un dauphin', 'Perle : Il vient me dire bonjour'] }
+  for (const [qui, l] of Object.entries(route)) for (const x of l) if (e.journal.some((j) => j.startsWith(x)) !== (qui === conduit)) throw new Error(`${conduit} conduit : « ${x} » ${qui === conduit ? 'manque' : 'ne devrait pas se dire'}`)
   if (e.lieu !== 'riviere.rive-est' || !e.navette) throw new Error('après la crique, la première fois, le moteur mène à la halte : ' + JSON.stringify({ lieu: e.lieu, navette: e.navette }))
   console.log(`OK ${taille.join('x')}${doigt ? ' doigt' : ''} : ${conduit} conduit ; ${e.journal.length} lignes au journal ; captures dans ${dir}`)
   await b.close()

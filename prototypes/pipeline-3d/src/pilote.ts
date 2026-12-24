@@ -48,6 +48,10 @@ export interface Scene {
   toucher?(ids: string[]): Promise<string>
   /** Plume parle de ce chemin : son rond doré sautille (null : elle a fini). */
   parlerChemin?(vers: string | null): void
+  /** Le bouton écrit survolé (page du moteur) désigne ces choses : leur flèche se montre (src/liens-boutons.ts). */
+  designer?(vers: readonly string[]): void
+  /** La page du moteur écoute ce que la souris survole dans l'image, pour éclairer le bouton qui vaut la même chose. */
+  surSurvol?(f: ((vers: string | null) => void) | null): void
   /** Oublier le toucher attendu (l'enfant a pris un bouton écrit). */
   cesser?(): void
   /** Lire de près l'écrit de `sur` (le texte vient des fiches) ; tenu quand l'enfant a touché « J'ai lu ». */
@@ -149,7 +153,8 @@ export function surObjets(canvas: HTMLElement, camera: Camera, objets: () => Obj
  *  elle ne dessine plus) quand on en montre une autre ; y revenir est immédiat. */
 export class Cadres {
   private readonly cadres = new Map<string, { c: HTMLIFrameElement; s: Scene }>()
-  constructor(readonly boite: HTMLElement, readonly suffixe = '') {}
+  /** `surToucher` : l'enfant a touché l'un des lieux (la page du moteur ne reçoit pas ce qui se touche dans un cadre). */
+  constructor(readonly boite: HTMLElement, readonly suffixe = '', readonly surToucher?: () => void) {}
   private eveiller(c: HTMLIFrameElement): void {
     for (const { c: x } of this.cadres.values()) {
       x.classList.toggle('dort', x !== c)
@@ -173,6 +178,7 @@ export class Cadres {
         c.className = ''
         this.cadres.set(page, { c, s: c.contentWindow!.scene! })
         this.eveiller(c)
+        if (this.surToucher) c.contentWindow!.addEventListener('pointerdown', this.surToucher, true)
         ok(c.contentWindow!.scene!)
       }
       addEventListener('message', ecoute)

@@ -1,0 +1,1 @@
+{"id":"voie_pont","nom":"Le petit pont de la voie","genre":"objet","images":{"":"voie_pont.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":328,"triangles":492,"os":0,"image":[512,512],"formes":41,"blender":"5.3.1","glb":35684,"png":119604,"secondes":0.8},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.54}}

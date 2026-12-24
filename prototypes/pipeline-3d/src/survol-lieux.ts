@@ -3,6 +3,8 @@
 // décor (scene/*.decor.json, scene/*.json), les reliefs et les repères lointains viennent du code de chaque lieu. Ici,
 // seulement le passage du repère d'un lieu à celui de l'île, et D'OÙ il vient (`sur`) : c'est ce qui dit si l'on peut y croire.
 // Lu aussi par outils/miniatures.ts (dans Node) : pas de three ici.
+import { ALPAGE } from './alpage-place'
+
 export type P2 = [number, number]
 export interface EntreeDecor { objet: string; en?: P2; y?: number; lacet?: number; echelle?: number; scene?: string; id?: string; sur?: string; accroche?: string; etats?: string[] }
 
@@ -54,7 +56,7 @@ export const DECORS: DecorPose[] = [
   { id: 'plage', nom: 'Crique de la plage est', fichiers: ['plage', 'plage.decor'], en: [44.4, 57.1], lacet: S, sur: 'cale', pourquoi: 'le débarcadère du plan', quai: 1.1, auQuai: /^(plage_debarcadere|bateau_loutres)$/ },
   { id: 'murmures', nom: 'Forêt des Murmures', fichiers: ['murmures.decor'], en: [50, -22], lacet: -0.2, sur: 'cale', pourquoi: 'la cabane et les lacets du plan', etat: 'habitee' },
   { id: 'observatoire', nom: 'Observatoire', fichiers: ['observatoire.decor'], en: [22, -46], lacet: S, sur: 'exact', pourquoi: "src/observatoire-relief.ts : posé où la halte le voit" },
-  { id: 'alpage', nom: 'Alpage de Gisèle', fichiers: ['alpage.decor'], en: [84.7, -47.7], lacet: 0.26, sur: 'cale', pourquoi: 'la ferme du plan, tournée pour voir la Lanterne du bon côté', etat: 'matin-protege' },
+  { id: 'alpage', nom: 'Alpage de Gisèle', fichiers: ['alpage.decor'], en: ALPAGE.en, lacet: ALPAGE.lacet, sur: 'exact', pourquoi: "src/alpage-relief.ts : son lointain est le relief de l'île, vu de cette place", etat: 'matin-protege' },
 ]
 export const parId = (id: string): DecorPose => DECORS.find((d) => d.id === id)!
 

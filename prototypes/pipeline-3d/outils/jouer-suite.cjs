@@ -34,7 +34,7 @@ const racine = path.resolve(process.argv[2] ?? path.join(__dirname, '../apercus/
   await essai('tableau=grottes-jeu', [['grottes-jeu.html', undefined], ['rive-est.html#arrivee=grottes', undefined], [null, 'fin']])
   await essai('tableau=bateau', [['bateau.html', undefined], ['rive-est.html#arrivee=crique', undefined], [null, 'fin']])
   // Lot CR7 : le pont mène aux grottes et au port ; des grottes on revient au pont, ou Bérénice est connue pour la nuit.
-  await essai('tableau=pont', [['pont.html', { vers: 'grottes', voie: 'aucune', plan: '1' }], ['grottes-jeu.html', { vers: 'riviere' }], ['pont.html', { vers: 'bateau', voie: 'aucune', plan: '1' }], ['bateau.html', undefined], ['rive-est.html#arrivee=crique', { vers: 'nuit' }], ['nuit.html#voie=aucune', { ensemble: '1' }], ['pont.html#apres-tempete=plan', undefined]])
+  await essai('tableau=pont', [['pont.html', { vers: 'grottes', voie: 'aucune', plan: '1' }], ['grottes-jeu.html', { vers: 'riviere' }], ['pont.html', { vers: 'bateau', voie: 'aucune', plan: '1' }], ['bateau.html', { conduit: 'perle' }], ['rive-est.html#arrivee=crique', { vers: 'nuit' }], ['nuit.html#voie=aucune&conduit=perle', { ensemble: '1' }], ['pont.html#apres-tempete=plan', undefined]])
   await essai('tableau=pont', [['pont.html', { vers: 'grottes', voie: 'firmin', plan: '' }], ['grottes-jeu.html', { berenice: '1' }], ['rive-est.html#arrivee=grottes', { vers: 'nuit' }], ['nuit.html#voie=B&berenice=1', undefined]])
   await b.close(); serveur.close()
   if (fautes.length) { console.error(fautes.join('\n')); process.exit(1) }

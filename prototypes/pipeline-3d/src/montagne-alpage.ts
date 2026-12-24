@@ -12,7 +12,7 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { CanvasTexture, Mesh, MeshStandardMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector3 } from 'three'
 import { Camera } from './camera'
-import { hauteur } from './alpage-relief'
+import { hauteur, solDeLAlpage } from './alpage-relief'
 import { monterAlpage } from './alpage-monde'
 import { LieuPilote, placeDe, type Place } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
@@ -53,6 +53,8 @@ const poserA = (p: Personnage, pl: Place & { y?: number }) => { p.racine.positio
   poserA(gisele, Object.assign([g[0] - 0.06, g[1] + 0.16, g[2]] as Place, { y: g.y }))
 }
 const PLACES = { ferme: placeDe(ferme, 'plume'), rochers: placeDe(rochers, 'plume') }
+/** Vers les rochers : le gué, puis le tour de l'enclos par l'est (scene/alpage.lieu.json). */
+const VERS_LES_ROCHERS = (LIEU as unknown as DeclLieu).touchables.find((t) => t.objets?.includes('rochers#pomme'))!.chemin!.slice(1, -1) as [number, number][]
 const CHEVRETTE = { haut: placeDe(rochers, 'chevrette.haut'), bas: placeDe(rochers, 'chevrette.bas'), cache: placeDe(rochers, 'chevrette.cache') }
 /** Le deuxième rocher (le dessus « marche1 » de la fiche) : assez haut pour narguer, assez près pour qu'on la voie avec la
  *  pierre plate (lot CR7 : tout en haut, elle sortait de l'image quand Plume posait la pomme). */
@@ -89,7 +91,7 @@ async function bondirSur(pl: Place & { y?: number }, d?: number, h?: number): Pr
 }
 
 // Les pancartes que Chevrette mélange (jeu annexe 24) : chacune devant ce dont elle parle.
-const pancartes = new Pancartes(R, 'montagne.alpage', { etable: [-8.3, -1.7, 0.4], ferme: [-4.5, -0.9, 0.15], abreuvoir: [0.4, -0.3, 0], enclos: [5.0, -2.9, -0.25] }, hauteur)
+const pancartes = new Pancartes(R, 'montagne.alpage', { etable: [-8.3, -1.7, 0.4], ferme: [-4.5, -0.9, 0.15], abreuvoir: [-1.3, -1.1, 0.1], enclos: [5.0, -2.9, -0.25] }, hauteur)
 
 const r0 = rochers.position, f0 = ferme.position
 const VUES: Record<string, number[]> = {
@@ -101,7 +103,7 @@ const VUES: Record<string, number[]> = {
   ferme: [1.7, 2.0, 5.0, -3.2, 1.1, -3.0],
   enclos: [1.2, 3.2, 2.6, 6.6, 0.9, -6.6],
   rochers: [r0.x - 1.2, r0.y + 4.2, r0.z + 1.4, r0.x + 0.4, r0.y + 4.1, r0.z - 4.0],
-  pierre: [r0.x - 2.1, r0.y + 1.5, r0.z + 2.7, r0.x - 0.6, r0.y + 1.15, r0.z - 0.4],
+  pierre: [r0.x - 2.4, r0.y + 1.7, r0.z + 3.3, r0.x - 0.6, r0.y + 0.85, r0.z - 0.4],
   perchoir: [r0.x - 2.5, r0.y + 1.6, r0.z + 3.6, r0.x - 0.4, r0.y + 1.6, r0.z - 0.9],
   sommet: [0.5, 1.8, 3.0, 0.5 + (M('lanterne').position.x - 0.5) * 0.4, 1.8 + (M('lanterne').position.y + 1 - 1.8) * 0.4, 3.0 + (M('lanterne').position.z - 3.0) * 0.4],
   pancartes: [-1.0, 5.0, 7.6, -1.2, 0.2, -2.6],
@@ -110,13 +112,16 @@ const VUES: Record<string, number[]> = {
   crete: [3.0, 3.0, 6.0, -14, 1.0, -1.0],
 }
 const L = new LieuPilote({
-  R, cam, plume, lieu: LIEU as unknown as DeclLieu, sol: hauteur, M: (id) => W.T.meubles.get(id) ?? W.T.objets.get(id) ?? pancartes.objet(id),
+  R, cam, plume, lieu: LIEU as unknown as DeclLieu, sol: solDeLAlpage, M: (id) => W.T.meubles.get(id) ?? W.T.objets.get(id) ?? pancartes.objet(id),
   vues: VUES,
   autres: { gisele, chevrette },
   choses: {
     gisele: { objets: ['perso:gisele', 'ferme#porte'], place: PLACES.ferme },
     'annexe:panneaux': { objets: ['perso:gisele', 'ferme#porte', ...pancartes.noms], place: PLACES.ferme },
-    'pierre-plate': { objets: ['rochers#pomme'], place: PLACES.rochers },
+    // La pomme choisie dans la sacoche : la pierre où la poser (son rond doré dit où toucher), ou Chevrette elle-même.
+    'pierre-plate': { objets: ['rochers#pomme', 'perso:chevrette'], place: PLACES.rochers, par: VERS_LES_ROCHERS, repere: true, dessus: true },
+    // Pas encore choisie : toucher Chevrette vaut toucher la pomme (la page du moteur dit alors quoi en faire).
+    chevrette: { objets: ['perso:chevrette', 'rochers#pomme'] },
   },
   image(t, dt) {
     W.image(t, dt)
@@ -219,7 +224,14 @@ L.piloter({
   async arriver(depuis) {
     atterrir()
     void L.voir('large', 0.1)
-    await L.arriver(depuis)
+    // Venue par la balançoire des écureuils : la moitié du chemin est déjà faite.
+    const [lieu, facon] = (depuis ?? '').split(':'), ch = facon ? L.chemin(lieu).reverse() : []
+    if (ch.length > 3) {
+      const reste = ch.slice(-3)
+      L.poser([reste[0].x, reste[0].z, 0])
+      await L.sautiller(reste.slice(1))
+      L.lacet = L.o.lieu.plume[2]
+    } else await L.arriver(lieu || null)
   },
   async temps(montre) {
     const s = (p: string) => montre.startsWith(p)
@@ -253,7 +265,7 @@ L.piloter({
   async toucher(ids) {
     void L.voir(ids.includes('pierre-plate') ? vuePierre() : ids.includes('gisele') ? 'ferme' : 'jeu', 1.4)
     // vers l'observatoire, la page du moteur demande d'abord comment (planer, ou le sentier)
-    return L.toucher(ids, (id) => id !== 'montagne.observatoire')
+    return L.toucher(ids, (id) => id !== 'montagne.observatoire' && id !== 'chevrette')
   },
   // ─── Le jeu annexe des pancartes (src/panneaux.ts ; la page de la montée le joue) ───
   async rejoindre() { void L.voir('gisele', 1.4); await L.allerA(PLACES.ferme) },

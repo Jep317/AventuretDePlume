@@ -7,7 +7,7 @@ import { prochain } from './etoiles'
 import { Rangement, textesDe } from './panneaux'
 import { LIEUX, NOTES } from './panneaux.textes'
 import { enSacs, Somme } from './payer'
-import { COMMANDES } from './pelotes.textes'
+import { COMMANDES, COULEURS } from './pelotes.textes'
 
 describe('les étoiles', () => {
   it('une étoile par lettre, des pièges ailleurs, une réplique par figure', () => {
@@ -59,6 +59,24 @@ describe('les pelotes', () => {
     const s = new Somme(15, [10, 1])
     for (let i = 0; i < 3; i++) { s.poses = [10, 10]; s.valider() }
     expect(s.poses).toEqual([10, 1])
+  })
+  it('une commande demande chaque couleur une fois, pas dans l’ordre de la caisse', () => {
+    const caisse = COULEURS.map((c) => c.id)
+    for (const c of COMMANDES) {
+      expect(c.map((x) => x.couleur).sort()).toEqual([...caisse].sort())
+      expect(c.map((x) => x.couleur)).not.toEqual(caisse)
+    }
+  })
+  it('une couleur fausse se dit avant le compte ; à la troisième fois, seules les mauvaises pelotes s’en vont', () => {
+    const s = new Somme(15, [10, 1], 'bleu')
+    s.poser(1, 'rouge'); s.poser(10, 'bleu'); s.poser(1, 'jaune')
+    expect([s.valider(), s.valider(), s.valider()]).toEqual(['variete', 'variete', 'variete-rangee'])
+    expect(s.poses).toEqual([10])
+    expect(s.erreurs).toBe(0)
+    expect(s.valider()).toBe('pas-assez')
+    s.poser(1, 'rouge'); s.retirer(1)
+    for (let i = 0; i < 5; i++) s.poser(1, 'bleu')
+    expect(s.valider()).toBe('juste')
   })
   it('une écharpe illisible vaut pas d’écharpe', () => {
     expect(estEcharpe({ pour: 'anatole', couleur: 'bleu', tricotee: true })).toBe(true)

@@ -114,8 +114,12 @@ export function hauteurVraie(x: number, z: number): number {
   }
   y -= 0.75 * (1 - doux(0.5, 2.6, ruisseau(x, z)))
   y = RUISSEAU_JARDIN.creuser(x, z, y)
-  const [dv, hv] = voie(x, z)
-  if (dv < 7 && Math.abs(x) > 5.6) { const k = 1 - doux(1.8, 7, dv); y = y * (1 - k) + (hv - 0.05) * k }
+  const [dv, hv] = voie(x, z), naturel = y
+  if (dv < 7 && Math.abs(x) > 5.6) { const k = 1 - doux(1.8, 7, dv); y = y * (1 - k) + (hv - 0.05) * k
+    // là où un ruisseau passe la voie, le remblai s'ouvre : il coule dessous, sous un petit pont de pierre (voie_pont, halte_pont)
+    const dr = ruisseau(x, z)
+    if (dr < 5) y = Math.min(y, Math.min(naturel, hv - 1.3) + Math.max(0, dr - 1.1) * 1.3)
+  }
   return y
 }
 
@@ -148,8 +152,9 @@ function ombre(x: number, y: number, z: number): number {
   for (let s = 3; s < 60; s *= 1.25) o = Math.max(o, Math.min(1, (hauteur(x + SOLEIL[0] * s, z + SOLEIL[2] * s) - y - SOLEIL[1] * s) / (0.06 * s + 0.6)))
   return o
 }
-/** Les couleurs : celles de la rive ouest et de la halte (charte des matières), et l'ombre des reliefs. */
-export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
+/** Les matières du sol : celles de la rive ouest et de la halte (charte des matières), sans ombre peinte (un décor qui a son
+ *  propre soleil les reprend telles quelles : l'alpage). */
+export function matiere(x: number, y: number, z: number, p: number, b: number): Color {
   const large = bruit(x + 40, z - 13, 18)
   let c: Color
   const dr = Math.abs(x - centre(z))
@@ -168,7 +173,11 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
     else if (voie(x, z)[0] < 1.4) c = nappe('pierre', b, 1.8, 2.3)
     else c.lerp(ton('sapin', 1.1), 0.62 * bois(x, z) * (1 - doux(0.9, 1.4, p)))        // le sol des bois est sombre
   }
+  return c
+}
+/** Les couleurs de l'île vue de loin : les matières, et l'ombre des reliefs. */
+export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
   const o = ombre(x, y, z)
-  return c.multiplyScalar(1 - 0.42 * o).lerp(ton('eau', 0), 0.1 * o)
+  return matiere(x, y, z, p, b).multiplyScalar(1 - 0.42 * o).lerp(ton('eau', 0), 0.1 * o)
 }
 export { SOMMET }

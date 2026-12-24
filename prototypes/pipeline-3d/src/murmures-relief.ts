@@ -9,6 +9,7 @@
 import type { Color } from 'three'
 import { lointain, nappe, pente, ton } from './matieres'
 import { bruit, doux } from './relief'
+import { poserRondins, surRondins } from './rondins'
 
 /** Le sentier en lacets, du bas (sortie vers la lisière) au haut (sortie vers l'alpage), [x, z]. */
 export const CHEMIN: [number, number][] = [
@@ -18,7 +19,7 @@ export const CHEMIN: [number, number][] = [
 /** Le ruisseau, de la source (en haut) jusqu'en bas, [x, z]. */
 export const RUISSEAU: [number, number][] = [[15, -52], [13.4, -44], [11.8, -36], [10.5, -29.6], [10.2, -24], [10.0, -18], [9.6, -12], [9.4, -6], [9.0, 0], [8.4, 6], [7.6, 12], [6.6, 19]]
 /** La passerelle de rondins : là où le sentier du haut passe le ruisseau. */
-export const PASSERELLE = { x: 10.5, z: -29.6 }
+export const PASSERELLE = { x: 10.5, z: -29.6, lacet: 0.581 }
 /** La butte de la cabane des écureuils, de l'autre côté du ravin (à gauche). */
 export const BUTTE = { x: -21, z: -21 }
 /** Le vieux jardin caché (le passage de Caramel, src/jardin-cache.ts) : un replat de l'autre côté du ravin, en face du
@@ -44,6 +45,16 @@ export const DEPART_PISTE: [number, number] = [-2.6, -4.85]
 export const TRACES: [number, number][] = [[-2.3, -5.7], [-1.75, -6.5], [-1.95, -7.4], [-1.2, -8.1], [-0.85, -8.55]]
 /** Là où rien ne pousse au hasard : les traces, l'entrée, et ce qui les cacherait depuis le sentier. */
 export const surPiste = (x: number, z: number): boolean => Math.hypot(x - PISTE.x, z - PISTE.z) < 1.9 || distLigne(x, z, [DEPART_PISTE, ...TRACES])[0] < 1.0
+/** La balançoire des écureuils (24/12, src/balancoire-monte.ts) : d'où et jusqu'où va le siège, et à combien de lui passe le
+ *  panier qui fait contrepoids (vers la droite quand on monte). Du deuxième bout droit du sentier jusqu'après le dernier lacet. */
+export const BALANCOIRE = { bas: [0.9, -8.3] as [number, number], haut: [5.6, -27.6] as [number, number], ecart: 1.3 }
+/** Là où rien ne pousse : sous les deux lianes, et aux deux bouts (les roues) ; `gauche` : plus large de ce côté pour ce
+ *  qui est haut (la caméra monte par là). */
+export function surBalancoire(x: number, z: number, marge = 0, gauche = 1.0): boolean {
+  const { bas, haut, ecart } = BALANCOIRE, dx = haut[0] - bas[0], dz = haut[1] - bas[1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l
+  const px = x - bas[0], pz = z - bas[1], s = px * ux + pz * uz, d = px * -uz + pz * ux
+  return s > -2.2 - marge && s < l + 2.2 + marge && d > -gauche - marge && d < ecart + 1.0 + marge
+}
 const sp = (t: number, w = 2) => (t + Math.sqrt(t * t + w * w)) / 2           // une rampe adoucie (0 avant, t après)
 
 function distSegment(x: number, z: number, a: [number, number], b: [number, number]): [number, number] {
@@ -162,6 +173,10 @@ export function hauteur(x: number, z: number): number {
   else y = Math.min(y, n + 0.02 + (d - w) * 0.9 + 0.3 * Math.max(0, d - w - 1.5) ** 2)
   return y
 }
+
+/** La passerelle entre ses rives, et le sol où l'on pose les pieds : ses planches quand on est dessus. */
+export const RONDINS = poserRondins(PASSERELLE, hauteur)
+export const solDesMurmures = (x: number, z: number): number => surRondins([RONDINS], x, z, hauteur(x, z))
 
 /** Là où la terre du sentier se voit (chemins.ts) : pas sur les galets du ruisseau. */
 export function terreBattue(x: number, z: number): boolean {

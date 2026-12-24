@@ -10,7 +10,7 @@ import { monterHalte } from './halte-monde'
 import { LieuPilote, type Place } from './lieu-pilote'
 import { ecrire } from './lire'
 import type { DeclLieu } from './navigation'
-import { COULEURS } from './pelotes.textes'
+import { COULEURS, type Couleur } from './pelotes.textes'
 import { octets, rendu } from './rendu'
 import type { Objet, Ressources } from './tableau'
 import LIEU_HALTE from '../scene/halte.lieu.json'
@@ -18,9 +18,9 @@ import LIEU_LISIERE from '../scene/lisiere.lieu.json'
 import './page.css'
 import './gestes-pont.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{halte_*,lisiere_*,nature_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{halte_*,lisiere_*,nature_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{halte_*,lisiere_*,nature_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{halte_*,murmures_rondins,lisiere_*,nature_*,voie_*,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{halte_*,murmures_rondins,lisiere_*,nature_*,voie_*,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{halte_*,murmures_rondins,lisiere_*,nature_*,voie_*,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const f = new FontFace('Andika', octets(andika))
 await f.load()
@@ -42,6 +42,9 @@ const VUES: Record<string, number[]> = {
   // Vers le nord : l'escalier de l'observatoire monte la colline ; l'est : le sentier de la lisière.
   nord: [6.5, 3.2, 8.5, -1.5, 2.5, -14],
   lisiere: [10.2, 4.4, 3.6, 15.8, 3.0, -6.0],
+  // Vers l'alpage : le sentier de la forêt, à gauche du grand chêne, et ses rondins sur le ruisseau.
+  // Regard vers le nord-ouest : la sortie des grottes, où l'on n'entre pas ce jour-là, reste hors de l'image (elle attirait l'enfant).
+  foret: [11.6, 4.6, 0.8, 5.8, 2.3, -8],
 }
 // ─── La laine de Gisèle (jeu annexe 25) : une caisse sur le quai, avec son mot, et le panier où la commande se range ───
 const commande: Group[] = []
@@ -102,12 +105,18 @@ L.piloter({
   toucher: (ids: string[]) => L.toucher(ids, false),
   cesser: () => L.cesser(),
   async rejoindre() { void L.voir('laine', 1.8); await L.allerA(LAINE, RAMPE) },
-  remplir(combien: number) { commande.forEach((g, i) => { g.visible = i < combien }) },
+  remplir(couleurs: readonly Couleur[]) { commande.forEach((g, i) => { g.visible = couleurs.includes(COULEURS[i].id) }) },
   async revenir() { void L.voir('carrefour', 1.8); await L.allerA(LIEU_HALTE.plume as Place, [...RAMPE].reverse()) },
   /** Plume part par le chemin choisi aux boutons (le lieu suivant n'est pas dans cette page). */
   async partir(vers: string) {
-    void L.voir(vers === 'montagne.observatoire' ? 'nord' : vers === 'foret.murmures' ? 'lisiere' : 'carrefour', 2.0)
-    if (vers === 'foret.murmures' && L.o.lieu.lieu === 'riviere.rive-est') { await L.partir('foret.lisiere'); L.o.lieu = LIEUX['foret.lisiere'] }
+    void L.voir(vers === 'montagne.observatoire' ? 'nord' : vers === 'foret.murmures' ? 'foret' : 'carrefour', 2.0)
+    if (vers === 'foret.murmures' && L.o.lieu.lieu === 'riviere.rive-est') {
+      // D'une traite : le chemin de la lisière jusqu'à la fourche, puis le sentier de la forêt (sans le détour par la lisière).
+      const versLisiere = L.chemin('foret.lisiere').slice(0, -1)
+      L.o.lieu = LIEUX['foret.lisiere']
+      await L.sautiller([...versLisiere, ...L.chemin(vers).slice(3)])
+      return
+    }
     await L.partir(vers)
   },
   etat: () => ({ lieu: L.o.lieu.lieu, ouverts: L.ouverts, pret: L.pret }),

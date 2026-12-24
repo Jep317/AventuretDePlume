@@ -6066,5 +6066,414 @@
    "nom": "curiosite",
    "force": 2
   }
+ },
+ "db3da5be": {
+  "qui": "paillette",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "db3da5be.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir. On ne voit plus la branche.",
+  "duree": 2.78,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "308aafc2": {
+  "qui": "paillette",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "308aafc2.mp3",
+  "sim": 1.0,
+  "entendu": "Touche ma lanterne, je la lève bien haut.",
+  "duree": 3.05,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "af499bff": {
+  "qui": "paillette",
+  "texte": "Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "fichier": "af499bff.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qu'on a trouvé aujourd'hui ?",
+  "duree": 1.87,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "ab728bf5": {
+  "qui": "paillette",
+  "texte": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "fichier": "ab728bf5.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "duree": 5.17,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "93b06ef3": {
+  "qui": "paillette",
+  "texte": "Dans la lettre de Rosalie, il y avait sa recette : elle fera un gâteau pour la fête !",
+  "fichier": "93b06ef3.mp3",
+  "sim": 1.0,
+  "entendu": "Dans la lettre de Rosalie, il y avait sa recette. Elle fera un gâteau pour la fête.",
+  "duree": 6.03,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2c7592c3": {
+  "qui": "paillette",
+  "texte": "On a porté leurs lettres aux habitants : ils viendront à la fête !",
+  "fichier": "2c7592c3.mp3",
+  "sim": 1.0,
+  "entendu": "On a porté leurs lettres aux habitants. Ils viendront à la fête.",
+  "duree": 3.56,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ff7252ac": {
+  "qui": "paillette",
+  "texte": "Cette nuit, on s’est tous aidés. On aura encore plus d’invités à la fête !",
+  "fichier": "ff7252ac.mp3",
+  "sim": 1.0,
+  "entendu": "Cette nuit, on s'est tous aidés.  On aura encore plus d'invités à la fête.",
+  "duree": 3.92,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "e5f60438": {
+  "qui": "paillette",
+  "texte": "Les miroirs d’Anatole font une lumière rose : elle éclairera la fête !",
+  "fichier": "e5f60438.mp3",
+  "sim": 1.0,
+  "entendu": "Les miroirs d'Anatole font une lumière rose. Elle éclairera la fête.",
+  "duree": 4.08,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "866ad159": {
+  "qui": "paillette",
+  "texte": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête !",
+  "fichier": "866ad159.mp3",
+  "sim": 1.0,
+  "entendu": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête.",
+  "duree": 4.91,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "f523422e": {
+  "qui": "paillette",
+  "texte": "Gisèle donnera son lait pour faire le gâteau de la fête !",
+  "fichier": "f523422e.mp3",
+  "sim": 0.91,
+  "entendu": "Giselle donnera son lait pour faire le gâteau de la fête.",
+  "duree": 3.1,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "e727fa6a": {
+  "qui": "paillette",
+  "texte": "Un poème signé d’une note de musique : c’est une piste pour la fête !",
+  "fichier": "e727fa6a.mp3",
+  "sim": 1.0,
+  "entendu": "Un poème signé d'une note de musique, c'est une piste pour la fête.",
+  "duree": 3.92,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "be032549": {
+  "qui": "paillette",
+  "texte": "Gisèle a reçu sa lettre : elle viendra à la fête !",
+  "fichier": "be032549.mp3",
+  "sim": 1.0,
+  "entendu": "Gisèle a reçu sa lettre. Elle viendra à la fête.",
+  "duree": 3.31,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "8f26fe01": {
+  "qui": "paillette",
+  "texte": "Si tu ne te souviens plus du plan, touche ici : on peut le relire !",
+  "fichier": "8f26fe01.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan,  touche ici, on peut le relire.",
+  "duree": 4.39,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "9e7d129c": {
+  "qui": "paillette",
+  "texte": "C’est à moi d’y aller ! Où est-ce qu’on a besoin de moi ?",
+  "fichier": "9e7d129c.mp3",
+  "sim": 1.0,
+  "entendu": "C'est à moi d'y aller. Où est-ce qu'on a besoin de moi ?",
+  "duree": 3.17,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "6d5c7e91": {
+  "qui": "paillette",
+  "texte": "Je relis le message de Margot… Où est-ce qu’on a besoin de moi ?",
+  "fichier": "6d5c7e91.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le message de Margot.  Où est-ce qu'on a besoin de moi ?",
+  "duree": 3.97,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "1dfcbf88": {
+  "qui": "paillette",
+  "texte": "Je déplace les portraits. Puis je touche « Partir ».",
+  "fichier": "1dfcbf88.mp3",
+  "sim": 1.0,
+  "entendu": "Je déplace les portraits, puis je touche partir.",
+  "duree": 3.18,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "d7c4699b": {
+  "qui": "perle",
+  "texte": "Avec Paillette, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !",
+  "fichier": "d7c4699b.mp3",
+  "sim": 0.95,
+  "entendu": "Avec paillettes, on a vu un dauphin parce qu'on allait tout doucement, je l'ai raconté à tout le village.",
+  "duree": 5.8,
+  "exag": 0.58,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3
+  }
+ },
+ "263f379e": {
+  "qui": "ondine",
+  "texte": "Accroche-toi, Paillette ! On file vers le large !",
+  "fichier": "263f379e.mp3",
+  "sim": 0.88,
+  "entendu": "Accroche-toi, paillettes, on file vers le large.",
+  "duree": 3.74,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "a13fafa6": {
+  "qui": "paillette",
+  "texte": "Oh ! Un dauphin !",
+  "fichier": "a13fafa6.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, un dauphin !",
+  "duree": 2.92,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "e5b642ad": {
+  "qui": "paillette",
+  "texte": "Un volet claque ! Touche-le, je vais essayer de l’attraper.",
+  "fichier": "e5b642ad.mp3",
+  "sim": 1.0,
+  "entendu": "Un volet claque.  Touche-le, je vais essayer de l'attraper.",
+  "duree": 4.09,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "5c4eeca8": {
+  "qui": "paillette",
+  "texte": "C’est trop haut pour moi ! Il faut quelqu’un qui attrape tout, même en haut.",
+  "fichier": "5c4eeca8.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop haut pour moi.  Il faut quelqu'un qui attrape tout, même en haut.",
+  "duree": 4.34,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, cherche une idée"
+  }
+ },
+ "c0ced91c": {
+  "qui": "paillette",
+  "texte": "J’ai la corde ! Touche les troncs, et je fais le nœud.",
+  "fichier": "c0ced91c.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai la corde, touche les troncs et je fais le nœud.",
+  "duree": 3.38,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "18959003": {
+  "qui": "paillette",
+  "texte": "Reste appuyé, on pousse !",
+  "fichier": "18959003.mp3",
+  "sim": 1.0,
+  "entendu": "Reste appuyé, on pousse !",
+  "duree": 1.63,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "053d6bf4": {
+  "qui": "paillette",
+  "texte": "Si tu ne te souviens plus de l’ordre, touche ici : on peut relire le plan !",
+  "fichier": "053d6bf4.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de l'or, touche ici, on peut relire le plan.",
+  "duree": 4.56,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "841f49ec": {
+  "qui": "paillette",
+  "texte": "Je tiens la corde ! Touche le poteau pour faire un tour, et la corde pour tirer.",
+  "fichier": "841f49ec.mp3",
+  "sim": 1.0,
+  "entendu": "Je tiens la corde, touche le poteau pour faire un tour et la corde pour tirer.",
+  "duree": 4.52,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "5fcc18fd": {
+  "qui": "paillette",
+  "texte": "Oh là là, quel sac de nœuds ! Relis le mot d’Ondine, puis on recommence depuis le début !",
+  "fichier": "5fcc18fd.mp3",
+  "sim": 0.95,
+  "entendu": "Oh là là, quel sac de nœud !  Relis le mot d'ondine, puis on recommence depuis le début.",
+  "duree": 5.4,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "25fdc181": {
+  "qui": "paillette",
+  "texte": "Ondine a écrit comment faire le nœud. Lis bien, dans l’ordre !",
+  "fichier": "25fdc181.mp3",
+  "sim": 0.88,
+  "entendu": "Ondine a écrit « Comment faire le nœud ? »  Libien dans l'ordre.",
+  "duree": 3.92,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "3c58407b": {
+  "qui": "paillette",
+  "texte": "Oups, le nœud a glissé ! On relit le mot d’Ondine, et on recommence depuis le début.",
+  "fichier": "3c58407b.mp3",
+  "sim": 1.0,
+  "entendu": "Oups, le nœud a glissé !  On relit le mot d'ondine et on recommence depuis le début.",
+  "duree": 5.22,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "cbd601cb": {
+  "qui": "paillette",
+  "texte": "Relis bien le mot d’Ondine : il dit comment faire le nœud !",
+  "fichier": "cbd601cb.mp3",
+  "sim": 0.96,
+  "entendu": "Relis bien le mot d'ondine, il se dit comment faire le nœud.",
+  "duree": 3.82,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

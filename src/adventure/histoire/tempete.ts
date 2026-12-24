@@ -301,7 +301,7 @@ const RATES_DU_NOEUD: Issue[] = [
 /**
  * La boulangerie (Jérémie, 23/12 : le volet est en haut, et rester appuyé n'est pas clair) : deux touchers. Le volet qui
  * claque : Hector déplie son long cou et le ferme ; puis le crochet : Hector ne peut pas lâcher, Plume accroche la corde.
- * Sans Hector : Plume essaie, c'est trop haut ; elle rentre, et la nouvelle de Margot dit que le volet va tomber.
+ * Sans Hector : Plume essaie, c'est trop haut ; elle rentre, et Barnabé propose de changer l'équipe.
  * Répliques VB1 à VB4 et celle de Bérénice (« là-haut ») : PROPOSÉES, à relire par Jérémie avant les voix.
  */
 const hectorEstLa = ici('hector', 'boulangerie')
@@ -405,6 +405,18 @@ const scene = (id: string, lieu: string | undefined, si: Condition, qui: string,
   pas: [{ t: 'dit', qui, texte, emotion, parceQue: true }, { t: 'effets', effets: [{ evenement: 'tempete.trace', avec: { poste, etat } }] }],
 })
 
+/** Au matin, au ponton : ce que la conductrice du bateau a changé entre les deux loutres (`fait` : posé en larguant). */
+const loutres = (id: string, fait: string, paroles: { qui: string; texte: string; emotion: Emotion; cle: string }[]): Moment => ({
+  id: `matin.loutres.${id}`,
+  tranche: A,
+  lieu: 'port.ponton',
+  fois: 'une',
+  auto: true,
+  scene: true,
+  si: { tous: [passee, { fait }] },
+  pas: [{ t: 'temps', montre: 'les deux loutres se tournent vers Plume' }, ...paroles.map((p, i) => ({ t: 'dit' as const, ...p, ...(i ? {} : { parceQue: true }) })), { t: 'effets', effets: [{ evenement: 'loutres.reparlent', avec: { conductrice: id } }] }],
+})
+
 // ─── Les réconciliations, personnalisées selon les choix d'avant (Q4, validée le 21/12 à 22 h 37) ───
 // - dispute encore ouverte (C, D, E : `riviere.voie` vaut « aucune ») et Augustin et Firmin ont travaillé ensemble cette
 //   nuit avec Plume : AVEC le vieux plan (Plume sait « passe à eau »), elle leur montre la passe (le moment
@@ -451,6 +463,7 @@ const RECONCILIATIONS: Moment[] = [
     si: { tous: [ouverte, { joue: 'voisins-apres-la-tempete' }, { non: { sait: 'passe-a-eau' } }] },
     pas: [
       { t: 'temps', montre: 'Augustin et Firmin écrivent chacun un mot ; Plume les lit, puis regarde trois dessins de barrage' },
+      { t: 'dit', qui: 'plume', texte: 'Ils ont écrit chacun un mot. Lis-les : quel barrage leur plaira à tous les deux ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'NR4a' },
       { t: 'defi', defi: 'les-deux-mots' },
       {
         t: 'geste',
@@ -799,6 +812,7 @@ export const MOMENTS_TEMPETE: Moment[] = [
     si: passee,
     pas: [
       { t: 'temps', montre: 'sur la place, la gazette de Margot est affichée ; Plume s’approche' },
+      { t: 'dit', qui: 'plume', texte: 'Le journal de Margot ! Lis la nouvelle avec moi.', emotion: { nom: 'curiosite', force: 2 }, consigne: true, cle: 'N61a' },
       { t: 'defi', defi: 'gazette-2' },
       { t: 'dit', qui: 'plume', texte: 'Qu’est-ce qui est arrêté ?', emotion: { nom: 'surprise', force: 1, nuance: 'curieuse' }, consigne: true, cle: 'N62' },
       {
@@ -819,6 +833,16 @@ export const MOMENTS_TEMPETE: Moment[] = [
   ...SCENES.flatMap((s) =>
     (['protege', 'abime'] as const).map((v) => scene(`matin.${s.poste}.${v}`, s.lieu, bilanVaut(s.poste, v), s.qui, s[v], s.ressenti[v], s.poste, v)),
   ),
+  // Les loutres reparlent de la traversée (Jérémie, 23/12) : la phrase dépend de celle qui a conduit ; rien si l'on est
+  // passé ailleurs que par le bateau. Le bateau perdu dans la tempête ou non, elles vont. Répliques PROPOSÉES.
+  loutres('ondine', 'perle.a-vu-ondine-naviguer', [
+    { qui: 'perle', texte: 'Ondine, la prochaine fois, tu conduiras toute seule, parce que tu as filé tout droit jusqu’à la crique !', emotion: { nom: 'fierte', force: 2, nuance: 'solennelle, puis un sourire' }, cle: 'BO4' },
+    { qui: 'ondine', texte: 'Toute seule ? Oh, merci, Perle ! J’irai loin, très loin… et je reviendrai à l’heure !', emotion: { nom: 'enthousiasme', force: 3 }, cle: 'BO5' },
+  ]),
+  loutres('perle', 'perle.a-conduit-plume', [
+    { qui: 'perle', texte: 'Avec Plume, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !', emotion: { nom: 'fierte', force: 3 }, cle: 'BP4' },
+    { qui: 'ondine', texte: 'Un dauphin ? Moi, je vais trop vite, je n’en vois jamais ! La prochaine fois, j’irai doucement.', emotion: { nom: 'surprise', force: 2, nuance: 'rit d’elle-même' }, cle: 'BP5' },
+  ]),
   // Le mot de l'hirondelle bien envoyé (rive-est.ts) : ce qu'il a changé, dit au matin.
   {
     id: 'matin.mot-bien-envoye',

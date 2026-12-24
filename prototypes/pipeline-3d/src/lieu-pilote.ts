@@ -15,6 +15,7 @@ import { boucheEnCours } from './bouche'
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { Camera } from './camera'
 import { Lecture, type Style } from './lire'
+import { designer, surSurvol } from './liens-boutons'
 import { insecable } from './etiquette'
 import { Navigation, contourner, jalonner, type DeclLieu, type ObjetLieu, type Touchable, type Zone } from './navigation'
 import { Personnage } from './personnage'
@@ -29,7 +30,17 @@ export const VITE = new URLSearchParams(location.hash.slice(1)).has('vite') ? 6 
 export type Place = [number, number, number]
 
 /** Une chose qui se touche (un id que la page du moteur ouvre) : ses objets (`id#zone`) ou ses zones, où Plume va. */
-export interface Chose { objets?: string[]; zones?: Zone[]; place?: Place }
+export interface Chose {
+  objets?: string[]
+  zones?: Zone[]
+  place?: Place
+  /** Par où l'on y va depuis l'attente, quand tout droit on traverserait quelque chose (un enclos) ; on en revient de même. */
+  par?: [number, number][]
+  /** Son rond doré, comme un chemin (seulement pour guider, jamais sur une réponse à trouver). */
+  repere?: boolean
+  /** Au-dessus d'elle, la flèche vers le bas. */
+  dessus?: boolean
+}
 
 export interface OptionsLieu {
   R: Rendu
@@ -72,6 +83,8 @@ export class LieuPilote {
   parle: string | null = null
   lacet = 0
   pret = false
+  /** Le chemin à reprendre d'abord pour quitter la chose où elle est (son `par`, à l'envers). */
+  private retour: Vector3[] = []
   /** Plume est menée par autre chose que ses pas (elle plane, src/planer.ts) : appelé à chaque image à la place de sa marche. */
   mener: ((dt: number) => void) | null = null
   private attentes: { fin: number; tenir: () => void }[] = []
@@ -115,10 +128,11 @@ export class LieuPilote {
     return new Promise((tenir) => (this.trajet = { s: enRoute(j, this.plume, this.vies.get(this.plume)!, { vole: true, pause: 0.03 / VITE }), t: 0, tenir }))
   }
   async allerA([x, z, l]: Place, par: [number, number][] = []): Promise<void> {
-    if (this.plume.racine.position.distanceTo(this.auSol(x, z)) > 0.05) await this.sautiller([...par.map(([a, b]) => this.auSol(a, b)), this.auSol(x, z)])
+    if (this.plume.racine.position.distanceTo(this.auSol(x, z)) > 0.05) await this.sautiller([...this.revenir(), ...par.map(([a, b]) => this.auSol(a, b)), this.auSol(x, z)])
     this.lacet = l
   }
-  poser([x, z, l]: Place): void { this.trajet = null; this.plume.asseoir?.(null); this.plume.racine.position.copy(this.auSol(x, z)); this.lacet = l }
+  private revenir(): Vector3[] { const r = this.retour; this.retour = []; return r }
+  poser([x, z, l]: Place): void { this.retour = []; this.trajet = null; this.plume.asseoir?.(null); this.plume.racine.position.copy(this.auSol(x, z)); this.lacet = l }
   tourner(vers: Vector3): void { this.lacet = Math.atan2(vers.x - this.plume.racine.position.x, vers.z - this.plume.racine.position.z) }
   /** Le chemin d'une sortie (du point d'attente au bout), en points au sol. */
   chemin(vers: string): Vector3[] { return (this.o.lieu.touchables.find((t) => t.vers === vers)?.chemin ?? []).map(([x, z]) => this.auSol(x, z)) }
@@ -134,7 +148,7 @@ export class LieuPilote {
   async partir(vers: string): Promise<void> {
     const ch = this.chemin(vers)
     if (!ch.length) return
-    await this.sautiller(ch)
+    await this.sautiller([...this.revenir(), ...ch])
   }
 
   // ─── Toucher ce que le moteur ouvre ───
@@ -152,7 +166,7 @@ export class LieuPilote {
       const s = this.o.lieu.touchables.find((t) => t.vers === id)
       if (s) return [s]
       const c = this.o.choses[id]
-      return c ? [{ vers: id, objets: c.objets, zones: c.zones }] : []
+      return c ? [{ vers: id, objets: c.objets, zones: c.zones, repere: c.repere, dessus: c.dessus }] : []
     })
   }
   /** L'enfant touche l'un des `ids` ouverts ; Plume y va, sauf si `aller` dit non (la place de la chose, ou le chemin de la sortie), puis rend l'id. */
@@ -166,7 +180,7 @@ export class LieuPilote {
         this.fermer()
         if (typeof aller === 'function' ? aller(x.vers) : aller) {
           const c = this.o.choses[x.vers]
-          if (c?.place) await this.allerA(c.place)
+          if (c?.place) { await this.allerA(c.place, c.par); this.retour = (c.par ?? []).map(([a, b]) => this.auSol(a, b)).reverse() }
           else if (!c) await this.partir(x.vers)
         }
         ok(x.vers)
@@ -290,8 +304,11 @@ export class LieuPilote {
       arriver: (depuis: string | null) => this.arriver(depuis),
       toucher: (ids: string[]) => this.toucher(ids),
       parle: (qui: string | null) => { this.parle = qui; if (qui === 'plume') void this.vies.get(this.plume)!.jouer('oui', 0.7) },
+      designer,
+      surSurvol,
       parlerChemin: (vers: string | null) => this.nav.parler(vers),
       ou: (id: string) => this.ou(id),
+      ronds: () => this.nav.reperes.vus,      // pour le robot : les flèches qu'on voit
       // Pour le robot : la boucle arrêtée, il avance le temps lui-même et ne dessine que ce qu'il regarde.
       figer: () => this.o.R.renderer.setAnimationLoop(null),
       avancer: (dt: number) => this.image(dt),

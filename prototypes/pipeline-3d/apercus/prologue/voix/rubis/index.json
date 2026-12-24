@@ -6178,5 +6178,414 @@
    "nom": "curiosite",
    "force": 2
   }
+ },
+ "bd327b8f": {
+  "qui": "rubis",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "bd327b8f.mp3",
+  "sim": 0.94,
+  "entendu": "touche ma lanterne, je la lève bien haut !",
+  "duree": 2.26,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "1ec90bcf": {
+  "qui": "rubis",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "1ec90bcf.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir ! On ne voit plus la branche !",
+  "duree": 3.6,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "cdedbc0a": {
+  "qui": "rubis",
+  "texte": "Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "fichier": "cdedbc0a.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qu'on a trouvé aujourd'hui ?",
+  "duree": 1.78,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "a34bd6d0": {
+  "qui": "rubis",
+  "texte": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "fichier": "a34bd6d0.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la fête, il faut une lumière, un gâteau de la musique et des invités.",
+  "duree": 4.8,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7c2f17aa": {
+  "qui": "rubis",
+  "texte": "Dans la lettre de Rosalie, il y avait sa recette : elle fera un gâteau pour la fête !",
+  "fichier": "7c2f17aa.mp3",
+  "sim": 1.0,
+  "entendu": "Dans la lettre de Rosalie, il y avait sa recette. Elle fera un gâteau pour la fête !",
+  "duree": 4.49,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "cb626388": {
+  "qui": "rubis",
+  "texte": "On a porté leurs lettres aux habitants : ils viendront à la fête !",
+  "fichier": "cb626388.mp3",
+  "sim": 1.0,
+  "entendu": "On a porté leurs lettres aux habitants.  Ils viendront à la fête.",
+  "duree": 3.05,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b9abc79b": {
+  "qui": "rubis",
+  "texte": "Cette nuit, on s’est tous aidés. On aura encore plus d’invités à la fête !",
+  "fichier": "b9abc79b.mp3",
+  "sim": 1.0,
+  "entendu": "Cette nuit, on s'est tous aidés ! On aura encore plus d'invités à la fête !",
+  "duree": 3.84,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "49bc8e9b": {
+  "qui": "rubis",
+  "texte": "Les miroirs d’Anatole font une lumière rose : elle éclairera la fête !",
+  "fichier": "49bc8e9b.mp3",
+  "sim": 1.0,
+  "entendu": "Les miroirs d'Anatole font une lumière rose. Elle éclairera la fête.",
+  "duree": 4.01,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0ef1a2ae": {
+  "qui": "rubis",
+  "texte": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête !",
+  "fichier": "0ef1a2ae.mp3",
+  "sim": 1.0,
+  "entendu": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête.",
+  "duree": 3.48,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "a67fefbf": {
+  "qui": "rubis",
+  "texte": "Gisèle donnera son lait pour faire le gâteau de la fête !",
+  "fichier": "a67fefbf.mp3",
+  "sim": 0.91,
+  "entendu": "Jiselle donnera son lait pour faire le gâteau de la fête.",
+  "duree": 2.95,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "4884fee7": {
+  "qui": "rubis",
+  "texte": "Un poème signé d’une note de musique : c’est une piste pour la fête !",
+  "fichier": "4884fee7.mp3",
+  "sim": 1.0,
+  "entendu": "Un poème signé d'une note de musique, c'est une piste pour la fête.",
+  "duree": 3.54,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "45d2edea": {
+  "qui": "rubis",
+  "texte": "Gisèle a reçu sa lettre : elle viendra à la fête !",
+  "fichier": "45d2edea.mp3",
+  "sim": 1.0,
+  "entendu": "Gisèle a reçu sa lettre, elle viendra à la fête !",
+  "duree": 3.08,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "01441418": {
+  "qui": "rubis",
+  "texte": "Si tu ne te souviens plus du plan, touche ici : on peut le relire !",
+  "fichier": "01441418.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan, touche ici, on peut le relire !",
+  "duree": 4.3,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "0af57825": {
+  "qui": "rubis",
+  "texte": "C’est à moi d’y aller ! Où est-ce qu’on a besoin de moi ?",
+  "fichier": "0af57825.mp3",
+  "sim": 1.0,
+  "entendu": "C'est à moi d'y aller.  Où est-ce qu'on a besoin de moi?",
+  "duree": 2.4,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "d30a3b62": {
+  "qui": "rubis",
+  "texte": "Je relis le message de Margot… Où est-ce qu’on a besoin de moi ?",
+  "fichier": "d30a3b62.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le message de Margot. Où est-ce qu'on a besoin de moi ?",
+  "duree": 3.32,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "f89ba2c3": {
+  "qui": "rubis",
+  "texte": "Je déplace les portraits. Puis je touche « Partir ».",
+  "fichier": "f89ba2c3.mp3",
+  "sim": 1.0,
+  "entendu": "Je déplace les portraits, puis je touche partir.",
+  "duree": 2.94,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "ab7b14e7": {
+  "qui": "ondine",
+  "texte": "Accroche-toi, Rubis ! On file vers le large !",
+  "fichier": "ab7b14e7.mp3",
+  "sim": 0.88,
+  "entendu": "Accroche-toi, Ruby. On file vers le large.",
+  "duree": 3.3,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "21c58f57": {
+  "qui": "rubis",
+  "texte": "Oh ! Un dauphin !",
+  "fichier": "21c58f57.mp3",
+  "sim": 0.25,
+  "entendu": "Oh, on est au fun!",
+  "duree": 1.25,
+  "exag": 0.95,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "f7ffdd3e": {
+  "qui": "perle",
+  "texte": "Avec Rubis, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !",
+  "fichier": "f7ffdd3e.mp3",
+  "sim": 1.0,
+  "entendu": "Avec Ruby, on a vu un dauphin, parce qu'on allait tout doucement, je l'ai raconté à tout le village.",
+  "duree": 6.56,
+  "exag": 0.68,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3
+  }
+ },
+ "a50d541c": {
+  "qui": "rubis",
+  "texte": "Un volet claque ! Touche-le, je vais essayer de l’attraper.",
+  "fichier": "a50d541c.mp3",
+  "sim": 1.0,
+  "entendu": "Un volet claque, touche-le, je vais essayer de l'attraper.",
+  "duree": 3.74,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "4e3c9683": {
+  "qui": "rubis",
+  "texte": "C’est trop haut pour moi ! Il faut quelqu’un qui attrape tout, même en haut.",
+  "fichier": "4e3c9683.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop haut pour moi ! Il faut quelqu'un qui attrape tout ! Même en haut !",
+  "duree": 3.63,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, cherche une idée"
+  }
+ },
+ "927c1baf": {
+  "qui": "rubis",
+  "texte": "J’ai la corde ! Touche les troncs, et je fais le nœud.",
+  "fichier": "927c1baf.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai la corde, touche les troncs et je fais le nœud.",
+  "duree": 2.71,
+  "exag": 0.9,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fd2db58a": {
+  "qui": "rubis",
+  "texte": "Reste appuyé, on pousse !",
+  "fichier": "fd2db58a.mp3",
+  "sim": 1.0,
+  "entendu": "Reste appuyé, on pousse !",
+  "duree": 1.42,
+  "exag": 0.9,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "ec9ab241": {
+  "qui": "rubis",
+  "texte": "Si tu ne te souviens plus de l’ordre, touche ici : on peut relire le plan !",
+  "fichier": "ec9ab241.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus de l'ordre, touche ici, on peut relire le plan.",
+  "duree": 4.01,
+  "exag": 0.9,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "47601033": {
+  "qui": "rubis",
+  "texte": "Je tiens la corde ! Touche le poteau pour faire un tour, et la corde pour tirer.",
+  "fichier": "47601033.mp3",
+  "sim": 1.0,
+  "entendu": "Je tiens la corde, touche le poteau pour faire un tour et la corde pour tirer.",
+  "duree": 4.32,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "74806c00": {
+  "qui": "rubis",
+  "texte": "Oh là là, quel sac de nœuds ! Relis le mot d’Ondine, puis on recommence depuis le début !",
+  "fichier": "74806c00.mp3",
+  "sim": 0.83,
+  "entendu": "Oh lala, quel sac de noeud !  Relis le mot d'ondine, puis on recommence depuis le début !",
+  "duree": 4.41,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "6762a4d6": {
+  "qui": "rubis",
+  "texte": "Ondine a écrit comment faire le nœud. Lis bien, dans l’ordre !",
+  "fichier": "6762a4d6.mp3",
+  "sim": 0.88,
+  "entendu": "Ondine a écrit comment faire le nœud.  Libyen dans l'ordre.",
+  "duree": 3.53,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "2659d76c": {
+  "qui": "rubis",
+  "texte": "Oups, le nœud a glissé ! On relit le mot d’Ondine, et on recommence depuis le début.",
+  "fichier": "2659d76c.mp3",
+  "sim": 1.0,
+  "entendu": "Oups ! Le nœud a glissé ! On relit le mot d'ondine et on recommence depuis le début !",
+  "duree": 4.95,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "f90697fa": {
+  "qui": "rubis",
+  "texte": "Relis bien le mot d’Ondine : il dit comment faire le nœud !",
+  "fichier": "f90697fa.mp3",
+  "sim": 1.0,
+  "entendu": "Relis bien le mot d'ondine, il dit comment faire le nœud.",
+  "duree": 3.06,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

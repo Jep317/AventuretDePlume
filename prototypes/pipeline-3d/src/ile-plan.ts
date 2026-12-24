@@ -7,6 +7,7 @@
 // Seule différence : y = 0 est ici le niveau de la MER (le pont du moulin est à PONT_Y).
 import { SOMMET } from './riviere-relief'
 import { TRACE } from './ruisseau'
+import { ALPAGE } from './alpage-place'
 
 export type P2 = [number, number]
 export const PONT_Y = 5
@@ -31,7 +32,7 @@ export const COLLINES: [number, number, number, number][] = [
 ]
 /** Les replats où un lieu est posé : [x, z, rayon, hauteur]. */
 export const REPLATS: [number, number, number, number][] = [
-  [22, -46, 5, 21], [80, -49, 8, 27], [42.5, -4, 4, 9.2], [-100, 4, 14, 6], [33, -1, 6, PONT_Y + 0.6],
+  [22, -46, 5, 21], [80, -49, 8, ALPAGE.y], [42.5, -4, 4, 9.2], [-100, 4, 14, 6], [33, -1, 6, PONT_Y + 0.6],
 ]
 /** La voie du petit train : village de la côte → gare de Mirabou → pont → halte ; [x, z, hauteur]. */
 export const VOIE: [number, number, number][] = [
@@ -55,14 +56,15 @@ export const CHEMINS: Record<string, P2[]> = {
   // la rive est : les chemins de la halte (CHEMINS, halte-relief.ts), à x + 28
   halte: [[5.6, 0.95], [11, 1], [18, 1], [24, 0.95], [29.8, 0.9], [31.6, -0.3], [34.5, -1.6], [37.5, -2.6], [42.2, -3.2]],
   debarcadere: [[21, 1], [18.5, 3.2], [15.4, 6.4], [12.2, 9.6], [10.6, 11.8], [8.4, 12.8], [5.9, 12.9]],
-  berge: [[12.6, 1], [12.3, -1.5], [10.4, -3.8], [7.5, -6.5], [5, -10.5], [3.2, -15], [2.4, -18.8]],
+  berge: [[12.5, 1], [12.2, -1.5], [10.4, -3.8], [7.5, -6.5], [5, -10.5], [3.2, -15], [2.4, -18.8]],
   plage: [[41.4, -3.1], [43.5, -2], [45, 2], [46.5, 7], [48, 13], [49.6, 22], [48.6, 34], [47, 44], [47, 52]],
-  foret: [[42.2, -3.2], [45, -4.2], [46.4, -6.2], [48.9, -9.0], [49.4, -18.9], [43.4, -24.8], [57.2, -30.3], [47.3, -40.9], [62.5, -47.4], [69.6, -50.3], [74, -51], [80, -47]],
+  foret: [[37.5, -2.6], [38.3, -4.2], [38, -6.2], [37.5, -8.24], [37, -10.3], [37.9, -12.8], [41, -15.4], [45, -17.4], [49.4, -18.9], [43.4, -24.8], [57.2, -30.3], [47.3, -40.9], [62.5, -47.4], [69.6, -50.3], [74, -51], [80, -47]],
   // au bord des parcelles (jardin-monde.ts)
   jardin: [[-22.6, 20.6], [-19.5, 21.4], [-16, 21.4], [-11.3, 21.2]],
   // de la halte à la terrasse (scene/halte.lieu.json, puis CHEMIN d'observatoire-relief.ts)
-  observatoire: [[30.4, 0.8], [30.9, -2.8], [29.2, -5], [28.2, -7.2], [27.8, -12], [27.4, -18], [26.4, -22], [26.6, -25.6], [25, -28.6], [25.2, -31.6], [23.9, -34.4], [25, -37], [23.8, -39.4], [23.4, -41.4]],
-  sommet: [[80, -52], [74, -62], [66, -70], [70, -80], [58, -86], [62, -95], [51, -102], [47, -111]],
+  observatoire: [[30.3, 0.8], [30.7, -1.8], [31.1, -3.6], [30.7, -5.2], [30.5, -7.17], [30.2, -9.2], [29.2, -11.6], [27.8, -14.4], [27.4, -18], [26.4, -22], [26.6, -25.6], [25, -28.6], [25.2, -31.6], [23.9, -34.4], [25, -37], [23.8, -39.4], [23.4, -41.4]],
+  // le sentier de l'alpage (SENTIER, alpage-relief.ts), puis les derniers lacets jusqu'à la Lanterne
+  sommet: [[80, -49], [82.2, -51.5], [81.6, -55.8], [79, -61], [75.7, -66.9], [72, -73.8], [68.1, -81.1], [65.2, -84.6], [58, -88], [61, -96], [51, -102], [47, -111]],
 }
 /** Les petits sentiers, plus étroits que les chemins : leur demi-largeur (m). */
 export const SENTIERS: Record<string, number> = { saules: 0.6, grottes: 0.6, hutte: 0.6, berge: 0.6, debarcadere: 0.65, observatoire: 0.65, jardin: 0.42 }
@@ -74,10 +76,12 @@ export const PORT: { h: number; plats: [number, number, number, number][] } = { 
 export const PAVES_CHEMINS = new Set(['port', 'rue'])
 /** Les ruisseaux des décors, de la source au bout : celui du jardin des mots, qui vient
  *  des grottes (src/ruisseau.ts) ; celui de la forêt des
- *  Murmures (src/murmures-relief.ts), qui devient celui de la halte (src/halte-relief.ts) et passe la voie au ponceau. */
+ *  Murmures (src/murmures-relief.ts), qui sort des rochers sous l'alpage et devient celui de la halte (src/halte-relief.ts) et passe sous le pont de la halte. */
 export const RUISSEAUX: Record<string, P2[]> = {
   jardin: TRACE.map(([x, z]): P2 => [x, z]),
-  foret: [[75.0, -70.0], [71.9, -62.5], [68.7, -54.9], [66.2, -48.9], [64.8, -43.5], [63.4, -37.7], [61.8, -31.9], [60.4, -26.0], [58.8, -20.2], [57.0, -14.5], [47.5, -11.5], [44, -9.6], [39, -8.6], [34, -7.4], [28, -7.0], [22, -6.4], [17.5, -4.8], [16, -2.4], [16, -0.45], [15.8, 1.6], [14, 4.4], [10.5, 7.5], [6, 10.5], [3.2, 13]],
+  foret: [[67.8, -52.4], [66.2, -48.9], [64.8, -43.5], [63.4, -37.7], [61.8, -31.9], [60.4, -26.0], [58.8, -20.2], [57.0, -14.5], [47.5, -11.5], [44, -9.6], [39, -8.6], [34, -7.4], [28, -7.0], [22, -6.4], [17.5, -4.8], [16, -2.4], [16, -0.45], [15.8, 1.6], [14, 4.4], [10.5, 7.5], [6, 10.5], [3.2, 13]],
+  // celui de l'alpage (RUISSEAU_HAUT, RUISSEAU_BAS, alpage-relief.ts) : du flanc de la montagne à la mer, à l'est
+  alpage: [[68.9, -98.3], [68.1, -91.9], [72.7, -87.9], [71.8, -81.5], [76.4, -78.1], [77.7, -73.7], [76.7, -69.4], [79.5, -66.2], [82.5, -64], [82, -60.7], [82.4, -58.3], [84.3, -55.3], [85.3, -52], [87, -48.8], [90.2, -46.5], [94.7, -43], [101.6, -37.9], [111.1, -29.5], [119, -25.5], [128, -26], [136, -23.5], [148, -21]],
 }
 /** Les sols pavés : la place, la place de la gare, le port ; [x, z, rayon]. */
 export const PAVES: [number, number, number][] = [[-42.5, 33, 6], [-39.5, 9.6, 5], [-101, 7.5, 4]]
@@ -152,10 +156,12 @@ export const BATIMENTS: Pose3[] = [
   { o: 'rue_maison_c', en: [-108, 3], lacet: 0.3 }, { o: 'rue_maison_a', en: [-102, 5.4], lacet: 0.1 }, { o: 'place_maison', en: [-96, 3.4], lacet: -0.1 }, { o: 'rue_maison_b', en: [-104.6, 11.4], lacet: 0.2 }, { o: 'rue_maison_c', en: [-97.6, 11], lacet: -0.15 },
   // la rivière : le moulin, le pont (emporté au milieu, comme au chapitre du pont), la hutte et le barrage
   { o: 'moulin', en: [-8, -3.6], k: 1.2 }, { o: 'pont', en: [0, 0], k: 1, y: PONT_Y }, { o: 'pont_casse', en: [0, 0], k: 1, y: PONT_Y },
+  // les petits ponts de pierre de la voie, sur le ruisseau du jardin et sur celui de la halte (x + 28)
+  { o: 'voie_pont', en: [-19.47, 0], y: 5.82 }, { o: 'halte_pont', en: [16, 0], y: PONT_Y + 0.15 },
   { o: 'hutte', en: [0.7, -22.1], k: 1.7 }, { o: 'grottes_bouche', en: [-20, -27], k: 1.5 },
   // la rive est
   { o: 'halte_quai', en: [33, 0] }, { o: 'halte_abri', en: [29, -2] }, { o: 'plage_debarcadere', en: [43, 57], lacet: O },
-  { o: 'murmures_cabane', en: [33.6, -46.8], k: 0.8 }, { o: 'halte_observatoire', en: [22, -46], k: 1.25 }, { o: 'alpage_ferme', en: [80, -50], k: 1.15, lacet: 0.26 },
+  { o: 'murmures_cabane', en: [33.6, -46.8], k: 0.8 }, { o: 'halte_observatoire', en: [22, -46], k: 1.25 }, { o: 'alpage_ferme', en: [80, -50], k: 1.15, lacet: ALPAGE.lacet },
   { o: 'halte_lanterne', en: [SOMMET.x, SOMMET.z], k: 1.15 },
 ]
 /** Les barques du port. */

@@ -88,7 +88,7 @@ export function monterPiste(monde: Object3D, h: Hauteur): Piste {
     groupe.add(trace)
   }
 
-  // Les fougères : quatre devant le trou, qui s'écartent ; les autres bordent la piste.
+  // Les fougères : quatre devant le trou, qui s'écartent ; les autres bordent la piste (aucune à droite : c'est là que part la balançoire des écureuils).
   const planter = (x: number, z: number, e: number, a: number) => {
     const pied = new Group(), f = fougere(e, Math.abs(Math.round(a)))
     pied.position.set(x, h(x, z) - 0.03, z)
@@ -97,7 +97,7 @@ export function monterPiste(monde: Object3D, h: Hauteur): Piste {
     return pied
   }
   const devant = ([[-0.52, 0.9, -1], [-0.16, 1.08, -1], [0.2, 1.05, 1], [0.56, 0.88, 1]] as const).map(([x, z, s], i) => ({ o: planter(PISTE.x + x, PISTE.z + z, 1.1 - 0.12 * (i % 2), i * 3), s, x: PISTE.x + x }))
-  for (const [x, z, e] of [[-1.35, 0.75, 1.0], [1.35, 0.7, 1.05], [-1.35, 1.75, 0.8], [0.95, 1.6, 0.85], [-2.05, 2.7, 0.65], [0.0, 2.75, 0.6], [-1.3, -0.5, 1.1], [1.4, -0.6, 1.05], [-2.2, 1.3, 0.75], [2.0, 1.5, 0.7]]) planter(PISTE.x + x, PISTE.z + z, e, x * 7)
+  for (const [x, z, e] of [[-1.35, 0.75, 1.0], [-1.35, 1.75, 0.8], [0.95, 1.6, 0.85], [-2.05, 2.7, 0.65], [0.0, 2.75, 0.6], [-1.3, -0.5, 1.1], [1.4, -0.6, 1.05], [-2.2, 1.3, 0.75]]) planter(PISTE.x + x, PISTE.z + z, e, x * 7)
   let ouvert = 0
   const racine = new Group()
   racine.position.set(PISTE.x - 0.1, h(PISTE.x, PISTE.z + 1.1), PISTE.z + 1.1)

@@ -14,6 +14,7 @@
 // Rien de propre à un lieu : tout est dans les fichiers de lieu. Ne dépend pas d'une page (le robot, la tournée, les
 // tableaux de la tournée s'en servent).
 import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type PerspectiveCamera, type Object3D, type Raycaster } from 'three'
+import { designees, direSurvol } from './liens-boutons'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Reperes, type RondAuSol } from './reperes'
 import type { Morceau } from './solides'
@@ -35,6 +36,8 @@ export interface Zone { centre: [number, number, number]; taille: [number, numbe
 export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; chemin?: [number, number][]; picto?: string; devant?: boolean
   /** Un chemin que son `vers` ne dit pas (l'entrée des grottes, la passerelle) : il a son rond doré. */
   repere?: boolean
+  /** Son rond doré se tient au-dessus de la chose et la montre du haut (la pierre où poser la pomme). */
+  dessus?: boolean
   /** Où poser son rond doré [x, y, z], quand sa porte est derrière autre chose (un panneau à lire) ; sinon : sur elle. */
   rond?: [number, number, number]
   /** À la place du rond debout, le même couché à plat sur le sol (devant une porte qu'un panneau cache). */
@@ -330,7 +333,7 @@ function bulle(picto: string): Sprite {
   return s
 }
 
-interface Cible { t: Touchable; zones: Mesh[]; lueurs: Mesh[]; mats: MeshStandardMaterial[]; bulles: Sprite[]; plats: Mesh[] }
+interface Cible { t: Touchable; formes: Object3D[]; boites: Mesh[]; justes: Box3[]; zones: Mesh[]; lueurs: Mesh[]; mats: MeshStandardMaterial[]; bulles: Sprite[]; plats: Mesh[] }
 
 /** Le doigt ou la souris : le dernier pointeur posé (la marge du doigt, `aCote`). */
 let dernierPointeur = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'
@@ -366,7 +369,7 @@ export class Navigation {
     this.ranger()
     for (const t of lieu.touchables) {
       if (!ouverts.has(t.vers)) continue
-      const c: Cible = { t, zones: [], lueurs: [], mats: [], bulles: [], plats: [] }
+      const c: Cible = { t, formes: [], boites: [], justes: [], zones: [], lueurs: [], mats: [], bulles: [], plats: [] }
       const boites: Mesh[] = []
       for (const z of t.zones ?? []) {
         const zone = new Mesh(new BoxGeometry(...z.taille), this.invisible)
@@ -425,6 +428,8 @@ export class Navigation {
         }
         // On le touche par sa boîte, un peu agrandie : un objet mince (un bras de poteau) se touche facilement du doigt.
         const b = new Box3().setFromObject(o).expandByScalar(0.06)
+        // À la souris, qui vise juste, une grande chose ne garde presque pas de marge (24/12 : le tronc s'éclairait sous lui).
+        c.justes.push(new Box3().setFromObject(o).expandByScalar(Math.max(...b.getSize(new Vector3()).toArray()) > 0.6 ? 0.015 : 0.2))
         // Une petite chose (une lettre coincée) : au moins 30 cm de côté, pour le doigt, sans plus.
         const s = b.getSize(new Vector3()), m = b.getCenter(new Vector3())
         b.setFromCenterAndSize(m, s.max(new Vector3(0.3, 0.3, 0.3)))
@@ -432,6 +437,8 @@ export class Navigation {
         b.getCenter(zone.position)
         this.groupe.add(zone)
         boites.push(zone)
+        c.boites.push(zone)
+        c.formes.push(o)
         o.traverse((x) => { const m = (x as Mesh).material as MeshStandardMaterial | undefined; if ((x as Mesh).isMesh && m?.isMeshStandardMaterial) c.mats.push(m) })
       }
       c.zones = [...c.zones, ...boites]          // le doigt et le robot visent la première chose déclarée (les zones du lieu d'abord)
@@ -440,7 +447,8 @@ export class Navigation {
         // Le rond est au sol du chemin quand il y en a un, sinon sur la première chose (une porte).
         const z = c.plats[0] ?? c.zones[0], ch = t.chemin
         const p = this.centre(z)
-        if (p) {
+        if (p && t.dessus) this.reperes.poser(t.vers, () => this.centre(z)!.add(new Vector3(0, 0.35, 0)), p.clone())
+        else if (p) {
           // La flèche suit la fin du chemin ; sans chemin déclaré, elle s'éloigne de la place de Plume.
           const f = ch?.length ? sol(ch[ch.length - 1]) : null, a = ch && ch.length > 1 ? sol(ch[ch.length - 2]) : null
           const sens = f && a ? f.clone().sub(a) : p.clone().sub(new Vector3(lieu.plume[0], 0, lieu.plume[1])).setY(0)
@@ -491,16 +499,28 @@ export class Navigation {
    */
   toucher(rayon: Raycaster): Touchable | null {
     let mieux: { v: number; d: number; t: Touchable } | null = null
-    const m = new Vector3()
+    const m = new Vector3(), toutes: { c: Cible; v: number; angle: number }[] = []
     for (const c of this.cibles) {
-      const h = rayon.intersectObjects(c.zones, false)[0]
+      const h = rayon.intersectObjects(c.zones, false).find((x) => {
+        const juste = dernierPointeur === 'mouse' ? c.justes[c.boites.indexOf(x.object as Mesh)] : undefined
+        return !juste || rayon.ray.intersectsBox(juste)
+      })
       if (!h) continue
       const z = h.object as Mesh
       z.geometry.computeBoundingBox()
       const t = z.geometry.boundingBox!.getSize(new Vector3()).multiply(z.getWorldScale(new Vector3()))
       const v = c.t.devant ? 0 : Math.max(t.x, 0.05) * Math.max(t.y, 0.05) * Math.max(t.z, 0.05)
       const d = c.t.devant ? z.localToWorld(z.geometry.boundingBox!.getCenter(m)).sub(rayon.ray.origin).angleTo(rayon.ray.direction) : h.distance
+      if (c.formes.length && !c.t.devant) toutes.push({ c, v, angle: z.localToWorld(z.geometry.boundingBox!.getCenter(m)).sub(rayon.ray.origin).angleTo(rayon.ray.direction) })
       if (!mieux || v < mieux.v - 1e-6 || (Math.abs(v - mieux.v) <= 1e-6 && d < mieux.d)) mieux = { v, d, t: c.t }
+    }
+    // Des choses pareilles et serrées (un tas de troncs, 24/12) : leurs boîtes agrandies se chevauchent. Celle que l'on VOIT sous
+    // la flèche gagne ; juste à côté de toutes, celle dont le milieu est le plus près.
+    const serrees = toutes.filter((x) => x.v <= mieux!.v * 1.5)
+    if (mieux && !mieux.t.devant && serrees.length > 1) {
+      const formes = serrees.flatMap((x) => { const h = rayon.intersectObjects(x.c.formes, true)[0]; return h ? [{ d: h.distance, t: x.c.t }] : [] })
+      const pres = formes.length ? formes : serrees.map((x) => ({ d: x.angle, t: x.c.t }))
+      mieux.t = pres.reduce((a, b) => (b.d < a.d ? b : a)).t
     }
     // Un rond doré sous le doigt : on voulait ce chemin, même si une grande chose est derrière lui. Une petite chose (une
     // lettre) ou une personne touchée tout juste garde le sien.
@@ -595,10 +615,14 @@ export class Navigation {
    *  `camera` : celle de la page, sans elle pas de ronds). */
   image(t = 0, camera?: Camera): void {
     this.reperes.survole = this.survolee?.t.vers ?? null
+    direSurvol(this.reperes.survole)
+    // Le bouton survolé montre sa flèche ; s'il n'a pas de flèche dans l'image, la chose elle-même s'éclaire.
+    const d = designees(), liees = d.length ? this.cibles.filter((c) => d.includes(c.t.vers)) : [], fleches = liees.filter((c) => estChemin(c.t))
+    this.reperes.designes = fleches.map((c) => c.t.vers)
     if (camera) this.reperes.image(t, camera as PerspectiveCamera, auDoigt())
     const tout = performance.now() < this.tout ? 0.2 + 0.12 * Math.sin(performance.now() / 160) : 0
     for (const c of this.cibles) {
-      const on = c === this.survolee
+      const on = c === this.survolee || (!fleches.length && liees.includes(c))
       // Un chemin a son rond : le sol ne s'éclaire pas en plus (Jérémie, 23/12 : « Bizarre les doubles cercles »).
       for (const l of c.lueurs) l.visible = on && !(estChemin(c.t) && l.geometry instanceof CylinderGeometry)
       const k = Math.max(c.t.vers === this.eclairee ? 0.22 : on ? 0.16 : 0, tout)

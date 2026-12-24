@@ -75,7 +75,7 @@ function planches(): InstancedMesh {
   const poses: Matrix4[] = [], q = new Quaternion(), UN = new Vector3(1, 1, 1)
   for (const [nom, l] of Object.entries(CHEMINS)) {
     const c = new CatmullRomCurve3(l.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal'), demi = SENTIERS[nom] ?? 0.95, n = Math.round(c.getLength() / 0.26)
-    const rails = (p: Vector3) => Math.abs(p.x) > 6.5 && voie(p.x, p.z)[0] < 0.95, eau = (p: Vector3) => ruisseau(p.x, p.z) < 1.45
+    const rails = (p: Vector3) => Math.abs(p.x) > 6.5 && voie(p.x, p.z)[0] < 0.95, eau = (p: Vector3) => ruisseau(p.x, p.z) < 1.45 && Math.hypot(p.x - 16, p.z) > 4      // (le pont de la halte a son passage)
     const pts = c.getSpacedPoints(n)
     for (let i = 0; i <= n; ) {
       let j = i
@@ -208,7 +208,7 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
     const g = formes.get(b.o)
     if (!g) throw new Error(`Miniature absente : ${b.o} (outils/miniatures.ts)`)
     g.computeBoundingBox()
-    const m = new Mesh(g, matiere), k = (b.k ?? 1) * (b.o === 'pont' || b.o === 'pont_casse' ? 1 : GROS), B = g.boundingBox!, l = b.lacet ?? 0
+    const m = new Mesh(g, matiere), k = (b.k ?? 1) * (/^pont|_pont$/.test(b.o) ? 1 : GROS), B = g.boundingBox!, l = b.lacet ?? 0
     // le pied au plus bas du sol sous le bâtiment : il est un peu enterré côté montagne, jamais en l'air côté mer
     let sol = Infinity
     for (const px of [B.min.x, B.max.x]) for (const pz of [B.min.z, B.max.z]) sol = Math.min(sol, hauteur(b.en[0] + (px * Math.cos(l) + pz * Math.sin(l)) * k * 0.7, b.en[1] + (pz * Math.cos(l) - px * Math.sin(l)) * k * 0.7))
@@ -243,6 +243,7 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
     const g = new Mesh(new CylinderGeometry(0.42, 0.42, a.distanceTo(b), 4, 1), rail)
     g.position.copy(a).add(b).multiplyScalar(0.5)
     g.quaternion.setFromUnitVectors(Y, b.clone().sub(a).normalize())
+    if (a.z === b.z) g.userData.voie = true          // là où les vrais rails du jeu sont posés (src/survol.ts)
     groupe.add(g)
   }
   const ligne = VOIE.slice(0, 6).map(([x, z, y]) => new Vector3(x, y + 0.45, z))
@@ -283,13 +284,13 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
     const pied = fil(zr + 1 + h * 0.3, zr + 2.6 + h * 0.8, 0.3, 0.16)
     eaux.push(new Eau(pied, { genre: 'ecume', largeur: pied.map((p) => largeur(p.z) * 1.1), vitesse: 1, motif: 1.4 }))
   }
-  // les ruisseaux : ils suivent le sol creusé pour eux ; sous la voie (le ponceau), rien ne se voit
+  // les ruisseaux : ils suivent le sol creusé pour eux, et passent sous la voie (les petits ponts de pierre)
   for (const [nom, l] of Object.entries(RUISSEAUX)) {
     const jardin = nom === 'jardin'
     const courbe = new CatmullRomCurve3(l.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal')
     const bouts: Vector3[][] = [[]]
     for (const q of courbe.getSpacedPoints(Math.round(courbe.getLength() / 0.7))) {
-      if (voie(q.x, q.z)[0] < 1.6 || Math.abs(q.x - centre(q.z)) < largeur(q.z) / 2) { if (bouts[bouts.length - 1].length) bouts.push([]); continue }
+      if (Math.abs(q.x - centre(q.z)) < largeur(q.z) / 2) { if (bouts[bouts.length - 1].length) bouts.push([]); continue }
       bouts[bouts.length - 1].push(q.setY(jardin ? Math.max(RUISSEAU_JARDIN.pres(q.x, q.z)[1], hauteur(q.x, q.z)) + 0.05 : hauteur(q.x, q.z) + 0.3))
     }
     for (const b of bouts) if (b.length > 2) eaux.push(new Eau(b, { largeur: jardin && b === bouts[0] ? b.map((_, i) => largeurEau(i * 0.7, 1.5)) : 1.5, vitesse: 0.9, motif: 1.4, couleur: hexton('eau', 2.2), clair: '#D3EEF4' }))

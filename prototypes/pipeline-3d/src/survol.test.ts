@@ -30,6 +30,11 @@ describe('la carte à survoler', () => {
   it('la halte voit la Grande Lanterne et l\'observatoire à leur place', () => {
     for (const v of vus().filter((x) => x.decor === 'halte')) expect(v.grave, v.quoi).toBe(false)
   })
+  it('l\'alpage voit la Grande Lanterne et l\'observatoire exactement là où ils sont', () => {
+    const l = vus().filter((x) => x.decor === 'alpage')
+    expect(l.length).toBe(2)
+    for (const v of l) expect(Math.hypot(v.montre[0] - v.vrai[0], v.montre[1] - v.vrai[1]), v.quoi).toBeLessThan(0.1)
+  })
   it('le quai et le ponton voient le phare à sa place', () => {
     const l = vus().filter((x) => x.quoi === 'le phare')
     expect(l.map((x) => x.decor).sort()).toEqual(['ponton', 'quai'])

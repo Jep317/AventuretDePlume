@@ -143,6 +143,18 @@ describe('Là-haut : la journée, dans l’ordre qu’on veut', () => {
     expect(e.faits['rosalie.a-le-mot-de-gisele']).toBe(true)
   })
 
+  it('la balançoire des écureuils : ils servent de poids la première fois, ensuite c’est leur sac ; ou le sentier', () => {
+    const foret = geste(jouer(versLaHalte(MATIN_A), 'deux-chemins'), 'alpage')
+    const w = waiting(h, jouer(foret, 'monter-a-l-alpage'), ctx)
+    expect(w?.pas.t === 'choix' && w.pas.options.map((o) => o.bouton)).toEqual(['Monter en balançoire', 'Monter en balançoire', 'Prendre le sentier'])      // (avec eux, ou avec leur sac : une seule est ouverte)
+    const pied = faire(foret, 'monter-a-l-alpage', 'sentier')
+    expect([pied.lieu, pied.faits['balancoire.connue'] ?? false]).toEqual(['montagne.alpage', false])
+    let e = faire(foret, 'monter-a-l-alpage', 'balancoire')
+    expect([e.lieu, e.faits['balancoire.connue'], e.joues['a-l-alpage']]).toEqual(['montagne.alpage', true, 1])
+    e = faire(aller(e, 'foret.murmures'), 'monter-a-l-alpage', 'balancoire-du-sac')
+    expect([e.lieu, e.faits['montee.facon']]).toEqual(['montagne.alpage', 'sac'])
+  })
+
   it('par la crête, dans les deux sens : planer ou marcher (boutons écrits), on arrive pareil', () => {
     let e = aller(geste(jouer(versLaHalte(MATIN_A), 'deux-chemins'), 'alpage'), 'montagne.alpage')
     const w = waiting(h, jouer(e, 'par-la-crete.alpage'), ctx)
@@ -208,6 +220,27 @@ describe('Là-haut : le retour attend la pomme de Chevrette (Jérémie, 22/12)',
     expect(e.joues['la-pomme-pas-oubliee']).toBe(1)
     e = faire(e, 'la-pomme-de-chevrette', 'posee')
     expect(e.joues['retour-de-la-montagne']).toBe(1)
+  })
+})
+
+describe('Là-haut : Plume dit d’où vient la pomme de Lucie et pour qui elle est (Jérémie, 24/12)', () => {
+  const chezGisele = () => aller(geste(jouer(versLaHalte(MATIN_A), 'deux-chemins'), 'alpage'), 'montagne.alpage')
+  const lettre = (e: Etat) => faire(faire(e, 'livrer.gisele', 'donnee'), 'mot-de-gisele', 'lu')
+  it('le mot de Gisèle lu, la pomme encore là : elle le dit une fois', () => {
+    expect(lettre(chezGisele()).joues['la-pomme-de-lucie']).toBe(1)
+  })
+  it('pomme déjà donnée, ou jamais reçue : elle n’en parle pas, et la journée finit', () => {
+    expect(lettre(faire(chezGisele(), 'la-pomme-de-chevrette', 'posee')).joues['la-pomme-de-lucie']).toBeUndefined()
+    const e = chezGisele(), sans = lettre({ ...e, sacoche: e.sacoche.filter((o) => o !== 'pomme') })
+    expect(sans.joues['la-pomme-de-lucie']).toBeUndefined()
+    expect(observatoire(aller(sans, 'montagne.observatoire')).joues['retour-de-la-montagne']).toBe(1)
+  })
+  it('oubliée jusqu’à l’observatoire : elle dit d’y retourner, puis, à l’alpage, où la poser', () => {
+    let e = observatoire(aller(lettre(chezGisele()), 'montagne.observatoire'))
+    expect([e.joues['la-pomme-pas-oubliee.ailleurs'], e.joues['la-pomme-pas-oubliee']]).toEqual([1, undefined])
+    e = aller(e, 'montagne.alpage')
+    expect(e.joues['la-pomme-pas-oubliee']).toBe(1)
+    expect(faire(e, 'la-pomme-de-chevrette', 'posee').joues['retour-de-la-montagne']).toBe(1)
   })
 })
 

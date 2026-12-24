@@ -105,7 +105,8 @@ export class Camera {
     return { pieds: p.getWorldPosition(new Vector3()), taille: this.taillePlume }
   }
   /** L'enfant peut toucher, plus rien ne bouge : si Plume ou une chose à toucher est trop petite, l'œil avance. */
-  /** On lit des mots de près (src/choix-de-pres.ts) : la vue est déjà réglée, on n'y touche plus. */
+  /** On lit des mots de près (src/choix-de-pres.ts) : la vue est déjà réglée, on n'y touche plus ; de même pendant la montée en
+   *  balançoire (montagne-foret.ts), où avancer l'œil le mettrait dans les fougères. */
   figee = false
   private repos(dt: number): void {
     if (this.figee) { this.signe = this.fait = ''; return }
@@ -228,7 +229,7 @@ export class Camera {
   image(dt: number): void {
     if (!this.de || !this.vers) {
       const bas = innerHeight < ECRAN_BAS && !this.libre && !this.main
-      if (bas) { if (this.suivre) this.pas(dt); else this.repos(dt) }
+      if (bas) { if (this.suivre && !this.figee) this.pas(dt); else this.repos(dt) }
       this.R.bouge = !!this.de || (bas && this.fait !== this.signe)
       return
     }
