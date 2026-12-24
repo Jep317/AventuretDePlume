@@ -4937,3 +4937,20 @@ Dans la forêt des Murmures, une balançoire à contrepoids monte Plume jusqu'au
 - *Leçon, caméra* : `cam.figee` arrête aussi le suivi de Plume au téléphone (`suivre`), pas seulement le repos. Sans cela, sous 480 px de haut, l'œil avançait tout seul dans les fougères. Regarder TOUJOURS une nouvelle vue à moins de 480 px de haut et au-dessus : ce ne sont pas les mêmes images.
 - *Leçon, image* : ce qui doit se voir au croisement (Moka la tête en bas) commande la place du reste : la fourche est au tiers du trajet, pas au milieu, et la perche est derrière le panier.
 - Robot : `jouer-montagne.cjs --montee balancoire` (défaut) ou `sentier` ; un toucher pendant la montée doit la faire tourner.
+
+## Le souvenir de la partie, du premier choix jusqu'à la fête (24/12, lot S0)
+
+Les choix passaient d'une page à l'autre dans l'adresse ; rien ne gardait toute la partie, que la fête devra relire.
+
+- *Où* : `src/souvenirs.ts`, clé `plume.aventure.souvenirs.essai` (une par mascotte), à part de `plume.save`, de la reprise et des jeux annexes.
+- *Écrire* : `const DEPART = etat` juste après avoir fabriqué la partie, puis `souvenirs.retenir(H, DEPART, etat)` juste avant `signalerFin`
+  (en plus, par où Plume passe la rivière : `'radeau'`). Un essai refuse un tableau qui l'oublie (`souvenirs.test.ts`).
+- *Garder un fait de plus* : `pourLaFete: true` dans sa fiche, rien d'autre à changer. Un fait nommé (`libelle`) et un indice appris le sont toujours.
+- *Relire* : `souvenirs.voie()`, `bilan('port')`, `traversees()`, `conductrice()`, `mamieAGuide()`, `chevrette()`, `lumiere()`, `indices()`,
+  `invites()`, `fait(id)` ; null ou vide : on ne sait pas. L'adresse passe devant : jouer.ts la donne encore, les robots forcent par elle.
+- **Leçon : une page suppose plus qu'elle ne sait.** Elle fabrique sa partie (la rive est fait toujours conduire Perle) : garder son état
+  tel quel aurait gardé des choix que l'enfant n'a pas faits. On garde la différence entre la partie fabriquée et la partie finie. Une page qui
+  fait encore un pas supposé en arrivant le compte dans son départ (`arrivee`, rive-est-depart.ts).
+- *Un essai* (`#tableau=…`) a un registre à lui, dans la mémoire de la page ouverte. « Recommencer du début » efface, au nouveau départ seulement.
+  Une partie d'avant ce registre est complétée à la reprise avec ce que jouer.ts se transmettait ; le reste de son passé n'est pas connu.
+- Robot : `node outils/jouer-souvenirs.cjs [--seulement bateau,grottes,la-haut,efface]` (2 min) ; `jouer-prologue.cjs` vérifie l'arrivée, la tournée et le pont.

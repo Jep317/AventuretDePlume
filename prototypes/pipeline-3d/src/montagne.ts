@@ -47,11 +47,12 @@ import { finDeJournee as recompenser } from './fin-journee'
 import { A_SUIVRE } from './fin-journee.textes'
 import { TABLEAU } from '../../../src/adventure/histoire/montagne'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { partieDeLaHaut, proposes, type Nuit } from './montagne-partie'
-import { ctx, H, type VoieNuit } from './nuit-partie'
+import { ctx, H, voieDeLaNuit } from './nuit-partie'
 import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHaut, lePassage, PASSAGES_FORET, passageAPresenter, registre, remarquerIci, souffle } from './montagne-annexes'
 import { respirer } from './proposer'
 import { Cadres, quand, type Scene } from './pilote'
@@ -80,10 +81,12 @@ const params = new URLSearchParams(location.hash.slice(1))
 const VITE = params.has('vite')
 const MAISON = params.get('maison') ?? 'index.html'
 const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
+/** L'adresse d'abord, puis le souvenir de la partie (src/souvenirs.ts). */
+const laNuit = (lieu: 'alpage' | 'observatoire') => ((params.get(lieu) ?? (ENCHAINE ? souvenirs.bilan(lieu) : null)) === 'abime' ? 'abime' : 'protege')
 const NUIT: Nuit = {
-  voie: (['A', 'B', 'passe', 'aucune'] as const).find((v) => v === params.get('voie')) ?? ('A' as VoieNuit),
-  alpage: params.get('alpage') === 'abime' ? 'abime' : 'protege',
-  observatoire: params.get('observatoire') === 'abime' ? 'abime' : 'protege',
+  voie: voieDeLaNuit(params.get('voie'), ENCHAINE ? souvenirs.voie() : null),
+  alpage: laNuit('alpage'),
+  observatoire: laNuit('observatoire'),
   pomme: params.get('pomme') !== '0',
 }
 for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
@@ -624,7 +627,10 @@ async function finir(): Promise<void> {
   finDeJournee()
   await recompenser({ jour: 'la-haut', etat, dire: (q, t) => voix.dire(q, t), vite: VITE, muet: params.has('muet') })
   noter('Fin de la journée là-haut : ' + JSON.stringify({ chevrette: etat.faits.chevrette, lumiere: etat.faits['fete.lumiere'] }))
-  if (ENCHAINE) return signalerFin({ chevrette: String(etat.faits.chevrette), lumiere: String(etat.faits['fete.lumiere']) })
+  if (ENCHAINE) {
+    souvenirs.retenir(H, D.etat, etat)
+    return signalerFin({ chevrette: String(etat.faits.chevrette), lumiere: String(etat.faits['fete.lumiere']) })
+  }
   noir(A_SUIVRE, imageSuite)
   $('#fin').hidden = false
 }

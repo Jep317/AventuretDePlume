@@ -102,6 +102,8 @@ export interface FaitDef {
   definitif?: Valeur[]
   /** Fait nommé : la phrase qu'un personnage peut dire. */
   libelle?: string
+  /** Gardé jusqu'à la fête par les pages 3D (prototypes/pipeline-3d/src/souvenirs.ts) ; un fait nommé l'est toujours. */
+  pourLaFete?: true
 }
 
 export interface VueDef {
