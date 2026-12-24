@@ -659,8 +659,12 @@ const lacets = new Map<Personnage, number>()
 const BAS_SOUS_LE_TOIT: FormeSaut = { ...VIF, hauteur: 0.04 }
 /** Ceux qui sont debout sur la rive avec Plume : ni ceux qui nagent (Firmin la porte sur son dos), ni ceux qui bougent. */
 const surLaRive = () => [...gens].filter(([id, g]) => g.b !== plume && ICI(g.b) && !nageurs.has(id) && !trajets.has(g.b)).map(([, g]) => g.b)
+/** Sur le passage du pont, la ligne où Plume passe entre les enfants et l'autre garde-corps (z). */
+const DEVANT_LES_ENFANTS = 0.68
 function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
   const j = jalonner([b.racine.position.clone(), ...pts], pas)
+  // Les enfants d'Augustin bordent le passage : on passe devant eux par le milieu, jamais à travers (Jérémie, 24/12).
+  if (b === plume && ici === 'riviere.rive-ouest') for (const p of j.slice(1, -1)) if (p.x > -5.5 && p.x < -2.4 && p.z > DEVANT_LES_ENFANTS && p.z < 1.4) p.z = DEVANT_LES_ENFANTS
   // Plume s'envole sur les berges de la rivière. Pour TRAVERSER, elle passe à pied : sinon, à quoi bon réparer le pont ?
   const berge = ici === 'riviere.rive-ouest' && (j.every((p) => p.x < -5) || j.every((p) => p.x > 5.4))
   if (b === plume && berge) {

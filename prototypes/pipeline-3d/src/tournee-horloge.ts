@@ -12,7 +12,7 @@ import { jouerSon } from './farces'
 import type { PageTournee } from './tournee-page'
 
 export function monterHorloge(page: PageTournee) {
-  const VUE_HORLOGE = [1.2, 1.3, 0.9, -0.15, 1.0, -1.0, 56], DEVANT_HORLOGE = new Vector3(0.38, 0, -0.62)
+  const VUE_HORLOGE = [1.2, 1.3, 0.9, -0.15, 1.0, -1.0, 56], DEVANT_HORLOGE = new Vector3(0.56, 0, -0.18)          // plus près, ses ailes entraient dans le comptoir (Jérémie, 24/12)
   /** On en parle une fois par partie, à la fin du tri, juste avant que Margot arrive (`temps`) ; ensuite, on touche l'horloge quand on veut. */
   const horlogeAPresenter = () => page.etat.lieu === 'village.poste' && !!page.decor?.gens.has('barnabe') && !page.ditsArrivee.has('passage.horloge')
   /** Margot met une seconde et demie à entrer : elle part quand il reste ce temps à dire, et parle aussitôt après. */

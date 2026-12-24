@@ -31,6 +31,7 @@ export const PLACES = {
   colis: [12.5, 9.15, 2.0] as Place, hectorColis: [13.0, 6.95, -0.35] as Place,
   notice: [-0.35, -0.35, -2.55] as Place, mecanisme: [0.95, 0.15, -2.6] as Place, vieilleRoue: [0.0, -0.3, -1.19] as Place,
 }
+const DEVANT_HECTOR: [number, number][] = [[11.8, 5.9], [11.8, 7.6]]
 export const VUES = {
   guichet: [10.15, 1.55, 5.35, 13.0, 0.85, 3.35],
   colis: [10.75, 1.5, 8.35, 14.0, 0.62, 8.0],
@@ -45,6 +46,9 @@ export function tableauxDeLaRoue(M: MondeHorloge): Tableaux {
   const pres = new ChoixDePres(M.cam)
   const voir = (v: keyof typeof VUES, s = 1.2) => L.voir(VUES[v], s)
   const joue = (b: Personnage, geste: string) => void L.vies.get(b)?.jouer(geste)
+
+  /** Vers les colis, en passant devant Hector : entre lui et le quai, il n'y a pas la place (Jérémie, 24/12). */
+  const auxColis = () => L.allerA(PLACES.colis, plume.racine.position.z < 7 ? DEVANT_HECTOR : [])
 
   // ─── De petits mouvements, menés à chaque image ───
   const mouvements = new Mouvements(), bouger = mouvements.bouger
@@ -93,7 +97,7 @@ export function tableauxDeLaRoue(M: MondeHorloge): Tableaux {
   }
   async function pasLeBon(id: string): Promise<void> {
     void voir('colis', 0.8)
-    await L.allerA(PLACES.colis)
+    await auxColis()
     joue(hector, 'pencher')
     const o = await dedansDepasse(id, 0.24)
     joue(hector, 'non')
@@ -171,7 +175,7 @@ export function tableauxDeLaRoue(M: MondeHorloge): Tableaux {
     choses: {
       'village.gare': {
         guichet: { objets: ['gare.guichet#guichet', 'gare.guichet', 'gare.catalogue'], place: PLACES.guichet },
-        'colis-du-train': { objets: ['gare.quai-colis#colis', 'gare.quai-colis'], place: PLACES.colis },
+        'colis-du-train': { objets: ['gare.quai-colis#colis', 'gare.quai-colis'], place: PLACES.colis, par: DEVANT_HECTOR },
       },
       'village.tour-de-l-horloge': {
         'notice-de-l-horloge': { objets: ['notice#notice', 'notice'], place: PLACES.notice },
@@ -226,7 +230,7 @@ export function tableauxDeLaRoue(M: MondeHorloge): Tableaux {
         jouerSon('sifflet')
         await L.attendre(0.6)
         void voir('colis', 1.4)
-        await L.allerA(PLACES.colis)
+        await auxColis()
         // Hector les pose un par un, du wagon au quai.
         M.gare.colis(true)
         range()
@@ -243,7 +247,7 @@ export function tableauxDeLaRoue(M: MondeHorloge): Tableaux {
       'Hector soulève un coin du papier : une grande': () => pasLeBon('roue-de-moulin'),
       'Plume ouvre le colis': async () => {
         void voir('colis', 0.8)
-        await L.allerA(PLACES.colis)
+        await auxColis()
         const o = await dedansDepasse('roue-d-horloge', 0.42)
         jouerSon('scintille')
         const q = o.quaternion.clone()

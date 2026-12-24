@@ -325,6 +325,11 @@ chaque collision vue. Le résultat se trie dans l'onglet « Collisions » (« La
 - Un personnage réduit à un bras (`brasSeul`) n'est jugé que sur les points qui se voient.
 - `collisions.sh` joue les pages d'`apercus/prologue`, pas `dist-*` : pour contrôler un changement avant `lien.cjs`, servir
   les pages neuves et donner leur adresse (`SERVEUR=http://localhost:8123/`).
+- `collisions.sh` pose `HEROS=plume` : le robot sert alors `apercus/prologue`, même si `dist-*` existe. Sans `SERVEUR`, on rejoue
+  l'ancien jeu et l'on croit la correction sans effet. Un relevé donne aussi `place` ([x, z, lacet]) : d'où le personnage touchait.
+- Un lieu piloté (`LieuPilote.sautiller`) écarte Plume de ceux qui sont là, comme la tournée ; le but, lui, ne bouge pas. Pour un
+  jeu avec quelqu'un d'une rangée serrée, c'est lui qui vient au bout de la rangée (Lino, au pont) : Plume n'y entre pas.
+- Deux qui partent du même sentier : le premier a de l'avance (le sommet). Une porte étroite se passe à pied (`parLesPoints`).
 - Leçons du 24/12 : pour changer de maison dans la rue, passer par la chaussée, jamais au ras des boîtes ; ne pas pivoter sur une caisse à côté d'une autre.
 
 Un robot ne mesure un écran qu'une fois ses animations finies (`getAnimations`, outils/fin-journee-robot.cjs) : un dessin

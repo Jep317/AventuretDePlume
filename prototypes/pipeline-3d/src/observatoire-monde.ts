@@ -175,8 +175,14 @@ export async function monterObservatoire(R: Rendu, res: Ressources, png: (c: str
   planter(M('modele.bouleau').racine, [[-8.4, -5.6], [7.8, -6.6], [9.4, -0.6], [-9.2, 5.6]], 0.9, 1.15)
   planter(M('modele.souche').racine, [[-6.9, 4.6], [8.0, 5.0]], 0.8, 0.9)
   const bord = (x: number, z: number) => terrasse(x, z, 2.4) && !terrasse(x, z, 0.3) && !surChemin(x, z, 0.6) && !surSource(x, z, 0.4)
-  planter(M('modele.buisson').racine, semer(16, -12, 12, -12, 10, (x, z) => bord(x, z) && !(z > 2.5 && Math.abs(x - 1.5) < 4), 21), 0.7, 1.1)
-  planter(M('modele.fougere').racine, semer(14, -12, 12, -12, 10, (x, z) => bord(x, z) && z < 2, 22), 0.8, 1.2)
+  // Le sentier de crête n'est pas dessiné, mais Plume y passe : un buisson qui le barrait se pousse sur le côté (Jérémie, 24/12).
+  const CRETE = [[4.9, 2.9], [7.5, 1.0], [10.5, -1.0], [13, -3]] as [number, number][]
+  const horsDeLaCrete = ([x, z]: [number, number]): [number, number] => {
+    for (let e = 0; e < 3; e += 0.1) for (const s of [1, -1]) if (distLigne(x + 0.6 * s * e, z + 0.8 * s * e, CRETE)[0] > 1.25) return [x + 0.6 * s * e, z + 0.8 * s * e]
+    return [x, z]
+  }
+  planter(M('modele.buisson').racine, semer(16, -12, 12, -12, 10, (x, z) => bord(x, z) && !(z > 2.5 && Math.abs(x - 1.5) < 4), 21).map(horsDeLaCrete), 0.7, 1.1)
+  planter(M('modele.fougere').racine, semer(14, -12, 12, -12, 10, (x, z) => bord(x, z) && z < 2, 22).map(horsDeLaCrete), 0.8, 1.2)
   planter(M('modele.fleurs').racine, [[-3.8, 0.4], [-1.2, -1.0], [1.4, -1.5], [-6.0, -0.8], [5.8, -2.4], [-0.6, 2.8]], 0.7, 0.9)
   for (const id of ['modele.sapin', 'modele.arbre', 'modele.buisson', 'modele.fougere', 'modele.fleurs', 'modele.bouleau', 'modele.souche']) M(id).racine.visible = false
   // l'herbe rase de la terrasse, plus haute autour ; les petits détails (src/details.ts) : jamais sur la terrasse ni le chemin

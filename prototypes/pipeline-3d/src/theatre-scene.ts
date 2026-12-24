@@ -31,7 +31,7 @@ export const DETOUR: [number, number][] = [[1.5, 0.1], [2.2, -1.2]]
 /** Le chemin de Plume pour entrer (la porte est grande ouverte). */
 export const ENTRER: [number, number][] = [[4.925, -3.2], [4.925, -3.95]]
 /** En attendant, dehors (repère de la façade) : Hector devant sa porte, Lucien qui dort debout de l'autre côté. */
-const DEHORS: Record<string, Place> = { hector: [0.64, 0.98, -0.3], lucien: [-1.0, 0.92, 0.25] }
+const DEHORS: Record<string, Place> = { hector: [0.76, 0.98, -0.3], lucien: [-1.0, 0.92, 0.25] }
 /** Dans la salle, rideau fermé. */
 const DEDANS: Record<string, Place> = { hector: [-1.02, 1.12, 0.12], lucien: [1.28, 1.1, -0.2] }
 /** Les spectateurs, de dos au bas de l'image. */
