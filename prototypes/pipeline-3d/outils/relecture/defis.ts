@@ -78,6 +78,8 @@ const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('panneaux', 'Les pancartes de Chevrette, à l’alpage', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('panneaux-observatoire', 'Les pancartes de Chevrette, à l’observatoire', 'Remettre chaque pancarte au bon endroit.', 'j-lahaut', 'montagne'),
   J('etoiles', 'Les étoiles d’Anatole', 'Relier les lettres du ciel pour écrire un mot.', 'j-lahaut', 'montagne'),
+  J('machine', 'La machine à inventions', 'Écrire une phrase avec trois rouleaux, puis lire les commandes du village.', 'j-lahaut', 'montagne'),
+  J('chanson', 'La chanson de Pépin (s’ouvrira après le mystère)', 'Choisir les mots qui riment pour finir la chanson.', 'j-lahaut', 'montagne'),
 ] }
 const PASSAGES: Groupe = { titre: 'Les passages secrets', si: 'chacun se joue avec sa mascotte', l: [
   P('pistache', 'tableau=grottes-jeu&seulement&brasero', 'le brasero', 'Allumer le brasero et lire la salle peinte.'),

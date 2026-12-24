@@ -8,6 +8,7 @@
 // (nuit, montagne) comptent tout seuls.
 // Les bruits d'un geste et les musiques des grands moments se demandent par `bruitIci` et `musiqueIci` (src/ambiance.ts).
 import { Ambiance } from './ambiance'
+import { annexes } from './annexes'
 
 interface Semis { noms: string[]; chaque: [number, number]; volume?: number; dans?: number }
 interface SonDuLieu { fond: Record<string, number>; semis?: Semis[]; dedans?: boolean }
@@ -22,6 +23,11 @@ const TROUPEAU: Semis[] = [
 const TROUPEAU_LOIN: Semis = { ...TROUPEAU[0], chaque: [12, 26], volume: 0.1 }
 const GOUTTES: Semis = { noms: ['goutte-1', 'goutte-2', 'goutte-3'], chaque: [3, 8], volume: 0.4, dans: 1.5 }
 const CHOUETTE: Semis = { noms: ['chouette'], chaque: [18, 36], volume: 0.3, dans: 6 }
+
+/** La chanson de Pépin est finie (jeu annexe 15) : de loin en loin, quelqu'un en fredonne l'air au village. */
+const FREDONNE: Semis = { noms: ['chanson-fredonnee'], chaque: [45, 90], volume: 0.2, dans: 10 }
+const ON_FREDONNE = ['village.place', 'village.rue-de-mirabou', 'village.boulangerie']
+const chansonFinie = () => Array.isArray(annexes.lire().traces.chanson)
 
 export const LIEUX_SONORES: Record<string, SonDuLieu> = {
   // Le village : la fontaine de la place, qu'on entend encore un peu dans la rue ; dedans, le coucou de la poste, le four.
@@ -90,7 +96,7 @@ export class SonDesLieux extends Ambiance {
     const cle = this.l.lieu()
     if (cle !== this.ou) {
       this.ou = cle
-      const s = sonDe(cle)
+      const lieu = sonDe(cle), s = ON_FREDONNE.includes(cle.split('@')[0]) && !cle.endsWith('@nuit') && chansonFinie() ? { ...lieu, semis: [...(lieu.semis ?? []), FREDONNE] } : lieu
       this.charger([...Object.keys(s.fond), ...(s.semis ?? []).flatMap((x) => x.noms)])
       this.fond(s.fond, 2.5)
       this.semer(s.semis ?? [])

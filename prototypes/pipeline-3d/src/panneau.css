@@ -246,3 +246,52 @@ body:has(#choix-ecrit:not([hidden])) #panier, #large[hidden], #panier[hidden], .
   .peinture-mot { width: calc(100vw - 20px); font-size: 28px; }
   .annexe .pot { gap: 5px; padding: 2px 4px; font-size: 16px; }
 }
+
+/* La machine à inventions (jeu 3) : l'image reste visible ; le titre en haut, la commande dessous à gauche, les trois
+   rouleaux et le levier en bas. */
+.annexe.machine { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); overflow: hidden; gap: 6px; pointer-events: none; }
+.annexe.machine button { pointer-events: auto; }
+.annexe.machine .annexe-titre { flex: 0 1 auto; margin: 0 auto; padding: 4px 16px; border-radius: 12px; background: rgba(251, 243, 225, 0.94); }
+.annexe.machine .annexe-corps { flex: 1; min-height: 0; justify-content: flex-end; align-items: stretch; }
+.machine-commande { align-self: flex-start; margin-bottom: auto; max-width: min(430px, 47vw); padding: clamp(4px, 1.6vh, 12px) 14px; border-radius: 4px; border: 2px solid #D9CBAA; background: #FFFDF5; box-shadow: 0 4px 12px rgba(60, 40, 20, 0.3); font-size: clamp(17px, 4.8vh, 25px); line-height: 1.28; }
+.machine-commande p { margin: 0 0 0.12em; }
+.machine-commande .signature { margin: 0; }
+.machine-rouleaux { display: flex; gap: 8px; align-items: stretch; justify-content: center; width: 100%; max-width: 980px; margin: 0 auto; box-sizing: border-box; padding: 8px; border-radius: 16px; background: #B98552; border: 3px solid #8A5D36; }
+.machine-rouleau { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.annexe .machine-fleche { min-height: clamp(34px, 10vh, 46px); padding: 0; font-size: clamp(16px, 4.6vh, 22px); line-height: 1; color: #8A5D36; }
+.machine-mot { flex: 1; margin: 0; display: grid; place-items: center; min-height: clamp(38px, 12vh, 62px); padding: 0 4px; border-radius: 8px; background: linear-gradient(#E9DCBF, #FFFDF6 35%, #FFFDF6 65%, #E9DCBF); font-size: clamp(18px, min(6vh, 2.9vw), 28px); line-height: 1.1; font-weight: bold; text-align: center; }
+.machine-rouleau.sure .machine-mot { background: #E3F5E1; color: #2F7D37; }
+.machine-rouleau.sure .machine-fleche { visibility: hidden; }
+.annexe .machine-levier { flex: 0 0 auto; width: clamp(92px, 15vw, 150px); font-size: clamp(17px, 5vh, 24px); line-height: 1.15; }
+.annexe.machine .annexe-note { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 124px; right: 12px; min-height: 44px; box-sizing: border-box; display: grid; place-items: center; line-height: 1.2; }
+.annexe.machine:has(.annexe-note:not([hidden])) .annexe-titre { visibility: hidden; }
+body:has(.annexe.machine) #outils { display: none; }
+/* (à droite, la place du bouton pause) */
+@media (max-width: 1100px) { .annexe.machine { padding-right: calc(max(10px, env(safe-area-inset-right)) + 50px); } }
+@media (max-width: 640px) and (orientation: portrait) {
+  .annexe.machine { padding-right: 10px; }
+  .machine-rouleaux { margin-bottom: 52px; flex-wrap: wrap; }
+  .annexe .machine-levier { width: 100%; min-height: 48px; }
+  .machine-mot { font-size: 18px; min-height: 56px; }
+  .machine-commande { max-width: 100%; }
+  .annexe.machine .annexe-note { top: 60px; left: 12px; }
+}
+
+/* La chanson de Pépin (jeu 15) : Pépin et Plume restent visibles au-dessus ; les vers et les mots en bas. */
+.annexe.chanson { inset: auto max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); margin: 0 auto; min-width: 0; width: min(760px, calc(100vw - 130px)); background: rgba(251, 243, 225, 0.96); gap: 6px; padding: 8px 14px; }
+.annexe.chanson .annexe-corps { gap: 8px; }
+.chanson-vers { width: 100%; box-sizing: border-box; padding: 4px 16px; border-radius: 6px; background: #FFFDF6; border: 1px solid #E0CDA8; font-size: clamp(20px, 6vh, 30px); line-height: 1.32; }
+.chanson-vers p, .chanson-paroles p { margin: 0; }
+.chanson-vers .trou { min-width: 4.6em; padding-left: 0.2em; min-height: 1.1em; line-height: 1.1; vertical-align: baseline; }
+.annexe .chanson-mot { padding: 2px 18px; font-size: clamp(19px, 5.4vh, 27px); }
+.annexe .chanson-mot.choisi { border-color: #3E8E9E; border-width: 4px; background: #E9F5F6; }
+.annexe .chanson-mot:disabled { visibility: hidden; }
+.annexe.chanson .annexe-boutons { flex-wrap: nowrap; }
+.annexe.chanson .annexe-boutons button { flex: 0 1 auto; white-space: nowrap; }
+.annexe.chanson .annexe-boutons .vert { min-width: 160px; }
+/* Ce que dit Pépin prend la place du titre. */
+.annexe.chanson .annexe-note { position: absolute; top: 8px; left: 128px; right: 12px; min-height: 44px; box-sizing: border-box; display: grid; place-items: center; line-height: 1.15; }
+.annexe.chanson:has(.annexe-note:not([hidden])) .annexe-titre { visibility: hidden; }
+.chanson-paroles { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; width: max-content; max-width: calc(100vw - 140px); box-sizing: border-box; padding: 8px 26px; border-radius: 14px; background: rgba(255, 253, 246, 0.95); border: 2px solid #C9A97E; font-family: 'Andika', system-ui, sans-serif; font-size: clamp(22px, 6.8vh, 34px); line-height: 1.35; color: #3B2A1A; text-align: center; }
+body:has(.chanson-paroles) #bulle, body:has(.chanson-paroles) #outils, body:has(.annexe.chanson) #outils { visibility: hidden; }
+@media (max-width: 640px) and (orientation: portrait) { .annexe.chanson { width: auto; margin-bottom: 52px; } .annexe.chanson .annexe-boutons { flex-wrap: wrap; } .chanson-paroles { max-width: 94vw; width: 94vw; bottom: 64px; } }

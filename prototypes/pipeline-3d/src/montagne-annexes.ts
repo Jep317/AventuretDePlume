@@ -1,6 +1,6 @@
 // Les jeux annexes de là-haut (lot JA2, 22/12), prêtés à la page de la montée (montagne.ts) : les étoiles d'Anatole à
 // l'observatoire, les panneaux de Chevrette à l'alpage puis à l'observatoire, la commande de Gisèle à la
-// halte. La page garde le moteur et la voix ; chaque jeu garde ses règles (etoiles.ts) ; ici, les gestes que
+// halte, la machine de Noisette et Moka dans la forêt et la chanson de Pépin (JA8). La page garde le moteur et la voix ; chaque jeu garde ses règles (etoiles.ts) ; ici, les gestes que
 // les pages des lieux prêtent aux jeux, et quand chacun se propose. L'histoire ne sait rien de ces jeux.
 import { annexes, SANS_ANNEXES } from './annexes'
 import { JEU as ETOILES, jouerEtoiles } from './etoiles'
@@ -10,6 +10,8 @@ import type { Scene } from './pilote'
 import { echarpe } from './echarpe'
 import { JEU as PELOTES, jouerPelotes, laineEnRoute, livrer } from './pelotes'
 import { ANATOLE_PORTE, BOUTONS as MOTS_PELOTES, GISELE_RECOIT, type Couleur } from './pelotes.textes'
+import { JEU as CHANSON, jouerChanson, MYSTERE_RESOLU, type Hote as HoteChanson } from './chanson'
+import { JEU as MACHINE, jouerMachine, type Hote as HoteMachine } from './machine'
 import { gagnerSouvenir, saitOuvrir } from './passages'
 import { peutProposer } from './proposer'
 
@@ -26,6 +28,10 @@ interface SceneAnnexes extends Scene {
   /** La caisse de laine de la halte : combien de couleurs sont prêtes. */
   remplir(couleurs: readonly Couleur[]): void
   revenir(): Promise<void>
+  /** L'atelier des écureuils, dans la forêt. */
+  machine: Omit<HoteMachine, 'dire' | 'taire'>
+  /** Pépin et sa flûte, à côté du tronc. */
+  chanson: Omit<HoteChanson, 'dire' | 'taire'>
 }
 const HALTE = 'riviere.rive-est'
 const FORET = 'foret.murmures'
@@ -50,6 +56,8 @@ export async function lePassage(id: string, scene: Scene, dire: Dire, long: bool
 export interface OuEnEstOn {
   lieu: string
   joue(moment: string): boolean
+  /** Un fait du moteur est-il vrai ? */
+  fait?(cle: string): boolean
 }
 
 /** Les jeux qu'on peut aller chercher ici, en touchant (`annexe:<id>`). */
@@ -59,12 +67,16 @@ export function annexesIci(o: OuEnEstOn): string[] {
   if (o.lieu === HALTE && !o.joue('mot-de-gisele') && !laineEnRoute()) ids.push(PELOTES)
   if (o.lieu === 'montagne.observatoire' && o.joue('au-telescope')) ids.push(ETOILES)
   // Le vieux jardin de l'autre côté du ravin, la piste sous les fougères : une fois le papier bleu ramassé (l'histoire du lieu est finie).
-  if (o.lieu === FORET && o.joue('poeme-bleu')) ids.push(...PASSAGES_FORET)
+  if (o.lieu === FORET && o.joue('poeme-bleu')) ids.push(MACHINE, ...PASSAGES_FORET)
+  // La chanson de Pépin : seulement après le mystère des lettres violettes (chapitre à venir).
+  if (o.lieu === FORET && o.fait?.(MYSTERE_RESOLU)) ids.push(CHANSON)
   if (melange(o.lieu) && (o.lieu === OBSERVATOIRE || (o.lieu === ALPAGE && o.joue('mot-de-gisele')))) ids.push(PANNEAUX)
   return ids
 }
+/** La mascotte qui joue a son propre passage à montrer ici : il vient d'abord, la machine attend. */
+const sonPassage = (o: OuEnEstOn) => { const p = passageAPresenter(o); return !!p && saitOuvrir(p) }
 /** Celui qu'un habitant propose de lui-même, une seule fois : l'histoire du lieu est finie, rien n'est en cours. */
-export const annexeProposee = (o: OuEnEstOn): string | null => (SANS_ANNEXES ? null : annexesIci(o).find((j) => !PASSAGES_FORET.includes(j) && peutProposer(j)) ?? null)
+export const annexeProposee = (o: OuEnEstOn): string | null => (SANS_ANNEXES ? null : annexesIci(o).find((j) => !PASSAGES_FORET.includes(j) && peutProposer(j) && !(j === MACHINE && sonPassage(o))) ?? null)
 /** À la halte, on choisit son chemin par des boutons : la laine y ajoute le sien, si on avait dit « une autre fois ». */
 export const boutonIci = (o: OuEnEstOn): { id: string; bouton: string } | null =>
   !SANS_ANNEXES && o.lieu === HALTE && annexesIci(o).includes(PELOTES) ? { id: `annexe:${PELOTES}`, bouton: MOTS_PELOTES.halte } : null
@@ -91,12 +103,17 @@ export async function jouerLaHaut(jeu: string, lieu: string, scene: Scene, dire:
   const s = scene as SceneAnnexes
   if (jeu === ETOILES) await jouerEtoiles({ dire, taire, approcher: () => s.rejoindre(), lever: () => s.ciel(true), montrer: (mots, neuve) => s.constellations(mots, neuve), revenir: () => s.ciel(false) })
   if (jeu === PELOTES) await jouerPelotes({ dire, taire, approcher: () => s.rejoindre(), remplir: (c) => s.remplir(c), revenir: () => s.revenir() })
+  // (au retour de l'atelier, l'enfant touche d'abord ce qu'il veut : pas de passage montré dans la foulée)
+  if (jeu === MACHINE) { souffler = true; await jouerMachine({ dire, taire, ...s.machine }) }
+  if (jeu === CHANSON) { souffler = true; await jouerChanson({ dire, taire, ...s.chanson }) }
   if (jeu === PANNEAUX) await jouerPanneaux(lieu, { dire, taire, approcher: () => (lieu === ALPAGE ? s.rejoindre() : Promise.resolve()), montrer: () => s.pancartes(true), ancres: async () => s.ancres(), ecrire: (t) => s.ecrirePancartes(t), rire: async () => { await s.rire?.() }, revenir: () => s.pancartes(false) })
 }
 
 /** Pour essayer un jeu sans rejouer la journée (`#annexe=…`) : où, et ce que la page du lieu doit montrer. */
 export const ESSAIS: Record<string, { jeu: string; lieu: string; reglage: Record<string, unknown> }> = {
   ...Object.fromEntries(PASSAGES_FORET.map((id) => [id, { jeu: id, lieu: FORET, reglage: { voie: 'A', poemeRamasse: true } }])),
+  [MACHINE]: { jeu: MACHINE, lieu: FORET, reglage: { voie: 'A', poemeRamasse: true } },
+  [CHANSON]: { jeu: CHANSON, lieu: FORET, reglage: { voie: 'A', poemeRamasse: true } },
   [PELOTES]: { jeu: PELOTES, lieu: HALTE, reglage: { lieu: HALTE } },
   [PANNEAUX]: { jeu: PANNEAUX, lieu: ALPAGE, reglage: { bilan: 'protege' } },
   'panneaux-observatoire': { jeu: PANNEAUX, lieu: OBSERVATOIRE, reglage: { moment: 'jour', bilan: 'protege', reveille: true } },

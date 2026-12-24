@@ -16,7 +16,7 @@
 // boutons écrits. Les répliques, défis et récits viennent des fiches (PROPOSÉS, à relire par Jérémie).
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
 // nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot),
-// #annexe=etoiles|panneaux|panneaux-observatoire|pelotes (un jeu annexe tout de suite), #ravin, #piste (les passages de Caramel et de Roussette), #sans-annexes (aucun habitant ne propose de jeu).
+// #annexe=etoiles|panneaux|panneaux-observatoire|pelotes|machine|chanson (un jeu annexe tout de suite), #ravin, #piste (les passages de Caramel et de Roussette), #sans-annexes (aucun habitant ne propose de jeu).
 import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
@@ -188,7 +188,7 @@ const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, (VITE ?
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 }, margot: { pitch: 1.35, rate: 1.15 },
   noisette: { pitch: 1.5, rate: 1.15 }, moka: { pitch: 1.4, rate: 1.15 },
-  gisele: { pitch: 0.95, rate: 0.95 }, chevrette: { pitch: 1.45, rate: 1.15 }, anatole: { pitch: 0.7, rate: 0.8 },
+  gisele: { pitch: 0.95, rate: 0.95 }, chevrette: { pitch: 1.45, rate: 1.15 }, anatole: { pitch: 0.7, rate: 0.8 }, pepin: { pitch: 1.6, rate: 0.9 },
 }
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), jeuEnCours: () => attente === 'vol' || attente === 'luge' || attente === 'balancoire' })
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
@@ -382,7 +382,7 @@ async function apres(avant: { lieu: string; moment: string }): Promise<void> {
 
 // ─── Les jeux annexes de là-haut (src/montagne-annexes.ts) ─────────────────────────────────────────────
 const direAnnexe = Object.assign((qui: string, texte: string) => dire(qui, texte), { couper: () => voix.couper() })
-const ouEnEstOn = () => ({ lieu: etat.lieu, joue })
+const ouEnEstOn = () => ({ lieu: etat.lieu, joue, fait: (cle: string) => etat.faits[cle] === true })
 async function jouerAnnexe(jeu: string, lieu = etat.lieu): Promise<void> {
   noter(`jeu annexe : ${jeu}`)
   sacoche(false)
