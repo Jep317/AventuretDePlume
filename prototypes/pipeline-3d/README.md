@@ -4946,6 +4946,7 @@ Les choix passaient d'une page à l'autre dans l'adresse ; rien ne gardait toute
 - *Écrire* : `const DEPART = etat` juste après avoir fabriqué la partie, puis `souvenirs.retenir(H, DEPART, etat)` juste avant `signalerFin`
   (en plus, par où Plume passe la rivière : `'radeau'`). Un essai refuse un tableau qui l'oublie (`souvenirs.test.ts`).
 - *Garder un fait de plus* : `pourLaFete: true` dans sa fiche, rien d'autre à changer. Un fait nommé (`libelle`) et un indice appris le sont toujours.
+- *Reposer* : `etat = souvenirs.reposer(H, etat)` au début d'une page, sur la partie qu'elle a fabriquée : la suite se joue avec les vrais choix.
 - *Relire* : `souvenirs.voie()`, `bilan('port')`, `traversees()`, `conductrice()`, `mamieAGuide()`, `chevrette()`, `lumiere()`, `indices()`,
   `invites()`, `fait(id)` ; null ou vide : on ne sait pas. L'adresse passe devant : jouer.ts la donne encore, les robots forcent par elle.
 - **Leçon : une page suppose plus qu'elle ne sait.** Elle fabrique sa partie (la rive est fait toujours conduire Perle) : garder son état
@@ -4977,3 +4978,28 @@ banc compare aussi des réveils, comme le fera l'horloge détraquée.
   même pour les deux.
 - *Pas fait* : la voix (la page dit les phrases) ; les personnages ne s'effacent pas s'ils sont entre l'œil et le mur (`ChoixDePres` le
   fait : à mettre en commun si un tableau en a besoin).
+
+## Le moteur de la fête (24/12, lot FM)
+
+Pour les tableaux jouables de la fête (JF1 à JF4). Fiches : `src/adventure/histoire/fete.ts` ; elles disent tout ce qui se joue, une page n'invente ni réplique ni règle.
+
+- *Où en est la fête* : un seul fait, `fete.etape` : a-venir, demandee, pas-encore, preparatifs (poste puis place), montee (sentier), sommet, allumee, faite.
+- *Commencer une page au milieu* : fabriquer la partie, `souvenirs.reposer(H, etat)`, puis `avancerLaFete(H, etat, ctx, but, reponses)`
+  (`fete-partie.ts`), par exemple `but = (e) => e.lieu === 'montagne.sommet'`, `reponses = { 'choisir-la-lumiere': 'miroir' }`.
+- *Ce que la page montre* : `composerFete(souvenirsDeLaFete())` (src/fete-souvenirs.ts) : invités et leur place, menu, lumières, musique, décor,
+  horloge, révélation, « parce que ». Pure ; un souvenir absent ou illisible = on fait sans.
+- *Les « parce que »* : huit au plus. Ceux de l'histoire sont des moments, `parce-que.<id>`, dans le même ordre ; ceux de `PARCE_QUE_DES_JEUX`
+  n'ont pas de moment : la page les dit elle-même (le moteur ne dépend jamais d'un jeu annexe).
+
+| Lieu | Moments, dans l'ordre (en italique : tout seuls) | Éléments à toucher |
+|---|---|---|
+| village.poste | *la-fete-approche*, preparer-la-fete, *ce-qui-reste*, on-y-va-quand-meme, *le-grand-jour*, revoir-le-carnet, carton.soir / cadeau / place, *les-cartons-s-envolent* ; *le-lendemain-de-la-fete* | carnet-ouvert, cartons-d-invitation, carte-affichee |
+| village.place | *sur-la-place*, choisir-la-lumiere, une-autre-lumiere, charger.vaisselle / musique / decorations, *il-reste-la-lumiere*, *il-reste-les-caisses*, *tout-est-charge*, partir-au-sommet | lumieres-au-choix, chargement |
+| montagne.sentier | *au-pied-du-sentier*, qui-marche-devant, carrefour.rocher / pont / cloche, demander-de-l-aide.(le même), *chevrette-sur-le-panneau*, *au-dessus-des-nuages* | panneau.rocher / pont / cloche, tete-du-cortege |
+| montagne.sommet | *au-sommet*, decorer (six fois au plus), dresser-la-table, tout-est-pret, *le-secret-de-mamie*, la-regle-des-gardiens, *le-ciel-s-assombrit*, est-ce-l-heure.trop-tot puis .pile, la-premiere-etoile, poser-la-lumiere, rallumer-la-lanterne, *la-lanterne-brille*, parce-que.*, la-carte-postale | places-a-decorer, grande-table, regle-gravee, cadran-du-soir, ciel-du-soir, grande-lanterne, invites |
+
+- *Ce qui est pour la page* : le cadran montre `CADRANS_DU_SOIR` (l'horloge si elle est juste, sinon la montre d'Anatole : état de `cadran-du-soir`) ;
+  la phrase autour du mot dicté est dans `CARTONS` ; les planches vont de gauche à droite comme dans `CARREFOURS` ; `demander-de-l-aide` est la relance
+  du carrefour, sur demande ou quand l'enfant attend trop. Pour toutes les nuits d'après : `lumieresDeLaLanterne(faits)`, puis `couleurDeLanterne`.
+- *Leçons* : un mot dicté choisi dans les dictées réussies a un `secours`, sinon l'enfant qui n'en a aucune reste bloqué ; un fait d'un chapitre pas
+  encore écrit se déclare `provisoire`, et la vraie fiche passe devant toute seule.
