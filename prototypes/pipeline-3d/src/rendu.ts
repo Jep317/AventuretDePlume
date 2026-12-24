@@ -17,6 +17,7 @@ import { imageDuHeros } from './heros'
 import { installerMatrices } from './matrices'
 import { garderOmbres } from './ombres'
 import { regrouper } from './regrouper'
+import { allegerLumiere } from './lumiere-legere'
 
 installerMatrices()
 
@@ -86,6 +87,7 @@ const cameraLibre = (): boolean => !CAMERA_FIXE || document.documentElement.data
 
 /** Une pièce de la poste : lumière de la fenêtre à gauche, sol de bois (`sansSol` : le décor apporte le sien). */
 export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
+  allegerLumiere()
   const renderer = new WebGLRenderer({ canvas, antialias: true })
   // Une page endormie par la page qui l'enchaîne (nuit.html : `data-dort` sur <html>) ne dessine plus (lot TJ).
   const boucle = renderer.setAnimationLoop.bind(renderer)
