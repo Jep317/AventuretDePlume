@@ -60,7 +60,7 @@ export interface EtatPage { parle?: boolean; defi?: boolean; geste?: boolean; no
 export const farcesOuvertes = (e: EtatPage): boolean => !e.parle && !e.defi && !e.geste && !e.ailleurs && (e.noir ?? 0) < 0.5
 
 // ─── Les petits bruits (synthétisés : aucun fichier) ───────────────────────────────────────────────────────────
-export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'ronfle' | 'tonnerre' | 'trois-coups' | 'rideau' | 'bravos' | 'air' | 'sifflet' | 'tchou' | 'bele' | 'chanson' | 'hihan' | 'hennit' | 'ouaf' | 'grince-flute' | 'gratte'
+export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'ronfle' | 'tonnerre' | 'trois-coups' | 'rideau' | 'bravos' | 'air' | 'sifflet' | 'tchou' | 'bele' | 'chanson' | 'hihan' | 'hennit' | 'ouaf' | 'grince-flute' | 'gratte' | 'cloche'
 let ctx: AudioContext | null = null
 let sonsOuverts = true
 /** Couper ou rouvrir les bruits des farces (la page, une option des parents). */
@@ -125,6 +125,8 @@ const SONS: Record<Son, (c: AudioContext) => void> = {
   'grince-flute': (c) => { note(c, 880, 860, 0, 0.18, 'sine', 0.09); note(c, 830, 700, 0.18, 0.45, 'triangle', 0.08) },
   /** Des griffes sous une planche (la nuit de guet). */
   gratte: (c) => [0, 0.07, 0.15, 0.21].forEach((d) => souffle(c, d, 0.06, 0.3, 2600)),
+  // La cloche de la tour (horloge détraquée) : un bourdon, sa tierce mineure et ses aigus qui s'éteignent d'abord.
+  cloche: (c) => { for (const [f, fort, duree] of [[131, 0.1, 3.4], [262, 0.13, 2.8], [314, 0.07, 2], [393, 0.05, 1.5], [524, 0.06, 1.2], [786, 0.03, 0.6]]) note(c, f, f * 0.998, 0, duree, 'sine', fort); souffle(c, 0, 0.05, 0.12, 2400) },
   scintille: (c) => [0, 0.09, 0.18, 0.27].forEach((d, i) => note(c, 1760 + i * 220, 1760 + i * 220, d, 0.25, 'sine', 0.035)),
 }
 /** Joue un petit bruit (sans bruit si le navigateur n'a pas de son, ou si les bruits sont coupés). */

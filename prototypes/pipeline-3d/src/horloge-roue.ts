@@ -11,7 +11,7 @@ import { ChoixDePres } from './choix-de-pres'
 import { jouerSon } from './farces'
 import { ecrire } from './lire'
 import { COLIS } from './gare-monde'
-import type { MondeHorloge, Tableaux } from './horloge-monde'
+import { doux, Mouvements, type MondeHorloge, type Tableaux } from './horloge-monde'
 import type { Place } from './lieu-pilote'
 import { Maintenir } from './maintenir'
 import { composerSomme } from './payer'
@@ -47,15 +47,13 @@ export function tableauxDeLaRoue(M: MondeHorloge): Tableaux {
   const joue = (b: Personnage, geste: string) => void L.vies.get(b)?.jouer(geste)
 
   // ─── De petits mouvements, menés à chaque image ───
-  let anims: { t: number; d: number; a(k: number): void; fin(): void }[] = []
-  const bouger = (d: number, a: (k: number) => void) => new Promise<void>((fin) => anims.push({ t: 0, d, a, fin }))
+  const mouvements = new Mouvements(), bouger = mouvements.bouger
   /** Hector va à une place, en passant devant sa table (jamais à travers). */
   const hectorVa = ([x, z, l]: Place) => {
     const p = hector.racine.position
     if (Math.hypot(p.x - x, p.z - z) < 0.05) { M.hector.lacet = l; return Promise.resolve() }
     return M.hector.aller([...(p.z < 2.2 ? [[11.75, 2.2] as [number, number]] : []), ...(z > 6 ? [[11.9, 5.2] as [number, number]] : []), [x, z]], l)
   }
-  const doux = (k: number) => k * k * (3 - 2 * k)
   /** Dans la sacoche : un petit bond, et la chose rapetisse. */
   async function dansLaSacoche(o: Object3D): Promise<void> {
     R.monde.attach(o)
@@ -261,10 +259,7 @@ export function tableauxDeLaRoue(M: MondeHorloge): Tableaux {
     },
     image(_t, dt) {
       pres.image(dt)
-      for (const a of anims) { a.t += dt; a.a(Math.min(1, a.t / a.d)) }
-      const finies = anims.filter((a) => a.t >= a.d)
-      anims = anims.filter((a) => a.t < a.d)
-      for (const a of finies) a.fin()
+      mouvements.image(dt)
     },
     regler(e, net) {
       const venu = arrive || !!e.joues['les-trois-colis']

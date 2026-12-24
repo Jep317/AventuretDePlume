@@ -3,8 +3,8 @@
 // (« J'ai lu »), prend une montre puis l'autre, choisit, tourne la grande aiguille du cadran. --erreur : d'abord la mauvaise
 // montre et deux mauvaises heures. Il mène l'horloge des lieux lui-même et ne dessine que ses photos.
 // PAGES=horloge,horloge-gare npx vite build ; NODE_PATH=$(npm root -g) CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-horloge.cjs
-//   Avec --facon augustin|ecureuils|commande|boulon (lot JH2, l'heure vraie déjà trouvée ; bâtir aussi horloge-riviere) : il va jusqu'à la roue rapportée
-//   dans la tour, par ce chemin-là ; avec --erreur, d'abord les mauvaises roues, les mauvais colis, le mauvais compte. Pour
+//   Avec --facon augustin|ecureuils|commande|boulon (lot JH2, l'heure vraie déjà trouvée ; bâtir aussi horloge-riviere) : il va jusqu'à la fin du chapitre
+//   (la lettre d'Anatole), par ce chemin-là (--roue : il s'arrête avec la roue dans la tour) ; avec --erreur, d'abord les mauvaises roues, les mauvais colis, le mauvais compte. Pour
 //   Boulon : HEROS=boulon, et public/trois/mascottes copié dans le dossier servi.
 //   [dossier] [--erreur] [--taille 915x412] [--doigt] [--moment apres-midi] [--captures /tmp/horloge] [--max 60]
 const { chromium } = require('playwright')
@@ -12,7 +12,7 @@ const path = require('path')
 const fs = require('fs')
 ;(async () => {
   const args = process.argv.slice(2), opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
-  const AVEC = ['--taille', '--captures', '--max', '--moment', '--jusque', '--ratio', '--facon', '--de'], facon = opt('--facon', null)
+  const AVEC = ['--taille', '--captures', '--max', '--moment', '--jusque', '--ratio', '--facon', '--de', '--heros', '--depuis'], facon = opt('--facon', null)
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'dist-lien')
   const [w, h] = opt('--taille', '1100x620').split('x').map(Number), doigt = args.includes('--doigt'), captures = opt('--captures', null)
   if (captures) fs.mkdirSync(captures, { recursive: true })
@@ -21,11 +21,12 @@ const fs = require('fs')
   const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: doigt, deviceScaleFactor: Number(opt('--ratio', 1)) })
   const erreurs = []
   await require('./heros.cjs').choisir(p)
+  await require('./sonde.cjs')(p, 'horloge')
   p.on('pageerror', (e) => erreurs.push(e.message))
   let n = 0
   const fin = async (code, dit) => { console.log(dit); await b.close(); serveur.close(); process.exit(code) }
   try {
-    await p.goto(`http://localhost:${serveur.address().port}/horloge.html#muet&vite&sans-relance${facon ? `&depuis=roue&de=${opt('--de', facon === 'boulon' ? 'robot' : facon === 'augustin' ? 'dino' : 'owl')}` : '&jusque=heure'}&moment=${opt('--moment', 'matin')}${args.includes('--heros') ? '&heros=' + opt('--heros') : ''}`)
+    await p.goto(`http://localhost:${serveur.address().port}/horloge.html#muet&vite&sans-relance${facon ? `&depuis=${opt('--depuis', 'roue')}&de=${opt('--de', facon === 'boulon' ? 'robot' : facon === 'augustin' ? 'dino' : 'owl')}` : '&jusque=heure'}&moment=${opt('--moment', 'matin')}${args.includes('--roue') ? '&jusque=roue' : ''}${args.includes('--heros') ? '&heros=' + opt('--heros') : ''}`)
     await p.waitForFunction(() => window.horloge, null, { timeout: 60000 })
     const etat = () => p.evaluate(() => window.horloge.etat())
     const cadre = async () => { const e = await etat(); return p.frames().find((f) => e.page && f.url().includes(`/${e.page}`)) }
@@ -59,6 +60,32 @@ const fs = require('fs')
         const veut = e.choix.find((x) => x === facon || x === e.vers) ?? e.choix[0]
         await photo('choix-' + veut.replace(/[^a-z]+/g, '-'))
         await cliquer(p, `#choix [data-id="${veut}"]`)
+        continue
+      }
+      // La manivelle (lot JH3) : garder le doigt dessus pendant que Plume tourne.
+      if (s.tourne) {
+        await p.mouse.move(...(await c.evaluate(() => window.scene.robot.ouManivelle())))
+        await photo('manivelle')
+        await p.mouse.down()
+        for (let i = 0; i < 60 && (await c.evaluate(() => { window.scene.avancer(0.12); return window.scene.etat().tourne })); i++) { if (i === 12 || i === 26) await photo('manivelle-tourne'); await p.waitForTimeout(90) }
+        await p.mouse.up()
+        continue
+      }
+      // Les trois gestes de la notice : l'ordre lu ; avec --erreur, d'abord la manivelle, puis la porte.
+      if (e.attente === 'geste' && e.geste === 'mecanisme') {
+        if (!s.pret) continue
+        await poser()
+        const k = essais.mecanisme ?? 0, fautes = args.includes('--erreur') ? ['tourner-la-manivelle', 'fermer-la-porte'] : []
+        if (!vus.has('notice-tour')) { vus.add('notice-tour'); await photo('mecanisme'); await cliquer(p, '#relire-notice'); await p.waitForTimeout(80); await cliquer(c, '#j-ai-lu'); continue }
+        const id = 'geste:' + (fautes[k] ?? GESTES[k - fautes.length])
+        if (!s.ouverts.includes(id)) continue          // la page n'a pas encore reçu ce que le moteur ouvre
+        for (const x of s.ouverts) if (!(await c.evaluate((q) => window.scene.ou(q), x))) throw new Error('pas à l’écran : ' + x)
+        await photo(id.replace(':', '-'))
+        const o = await c.evaluate((q) => window.scene.ou(q), id)
+        await toucher(o)
+        await p.waitForTimeout(60)
+        if (await c.evaluate(() => window.scene.etat().pret)) throw new Error(`toucher ${id} en ${o.map(Math.round)} ne fait rien`)
+        essais.mecanisme = k + 1
         continue
       }
       // Les gestes de la roue (lot JH2).
@@ -95,12 +122,13 @@ const fs = require('fs')
         continue
       }
       if (s.voila) {
-        const cible = erreur > 1 ? 10 : erreur === 1 ? 8 : 9
-        if (!vus.has('revoir')) { vus.add('revoir'); await poser(); await photo('cadran'); await cliquer(c, '[data-choix="revoir"]'); continue }
+        const tour = e.geste === 'grandes-aiguilles'          // (--erreur : l'heure de sa montre, puis une heure de plus)
+        const cible = tour ? (args.includes('--erreur') ? [5, 6][essais.tour ?? 0] ?? 4 : 4) : erreur > 1 ? 10 : erreur === 1 ? 8 : 9
+        if (!vus.has('revoir' + tour)) { vus.add('revoir' + tour); await poser(); await photo('cadran'); await cliquer(c, '[data-choix="revoir"]'); continue }
         await poser()
-        const [x, y, ray] = await c.evaluate(() => window.scene.robot.cadran())
+        const [x, y, ray] = await c.evaluate((t) => window.scene.robot[t ? 'cadranTour' : 'cadran'](), tour)
         // La grande aiguille, tour après tour, jusqu'à l'heure voulue.
-        const a = (k) => [x + Math.sin(k) * ray * 0.7, y - Math.cos(k) * ray * 0.7], de = (await c.evaluate(() => window.scene.etat().essai)) / 60 || 12
+        const a = (k) => [x + Math.sin(k) * ray * 0.7, y - Math.cos(k) * ray * 0.7], de = Math.round((await c.evaluate((t) => { const s = window.scene.etat(); return t ? s.cadranTour : s.essai }, tour)) / 60) || 12
         const tours = (cible - de + 12) % 12 > 6 ? ((cible - de + 12) % 12) - 12 : (cible - de + 12) % 12
         await p.mouse.move(...a(0.01))
         await p.mouse.down()
@@ -108,7 +136,8 @@ const fs = require('fs')
         await p.mouse.up()
         await poser()
         await photo(`cadran-regle-${cible}`)
-        if (erreur) erreur--
+        if (tour) essais.tour = (essais.tour ?? 0) + 1
+        else if (erreur) erreur--
         await cliquer(c, '#voila-pilote')
         continue
       }
@@ -142,7 +171,8 @@ const fs = require('fs')
   }
 })()
 /** Ce qui se touche pour chaque but, là où il se fait. */
-const ICI = { 'la-notice': 'notice-de-l-horloge', 'qui-a-une-roue': 'chef-de-gare', 'au-guichet': 'guichet', 'la-vieille-roue': 'vieille-roue', 'chez-augustin': 'augustin', 'chez-les-ecureuils': 'roues-en-bois' }
+const ICI = { 'la-notice': 'notice-de-l-horloge', 'qui-a-une-roue': 'chef-de-gare', 'au-guichet': 'guichet', 'la-vieille-roue': 'vieille-roue', 'chez-augustin': 'augustin', 'chez-les-ecureuils': 'roues-en-bois', 'remonter': 'mecanisme', 'mettre-a-l-heure': 'grandes-aiguilles' }
+const GESTES = ['poser-la-roue', 'fermer-la-porte', 'tourner-la-manivelle']
 /** Les gestes de la roue : le bon, et ce que --erreur essaie d'abord. */
 const ROUE = {
   guichet: { faux: [['10', '5']] }, 'vieille-roue': {},
