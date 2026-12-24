@@ -6873,5 +6873,96 @@
    "nom": "curiosite",
    "force": 2
   }
+ },
+ "90f9acac": {
+  "qui": "boulon",
+  "texte": "C’est drôle ! Mais ce n’est pas la commande. Relis-la !",
+  "fichier": "90f9acac.mp3",
+  "sim": 1.0,
+  "entendu": "C'est drôle, mais ce n'est pas la commande, relis-la !",
+  "duree": 3.03,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "491b2823": {
+  "qui": "boulon",
+  "texte": "Ce qui va bien ne bouge plus.",
+  "fichier": "491b2823.mp3",
+  "sim": 1.0,
+  "entendu": "Ce qui va bien ne bouge plus.",
+  "duree": 1.91,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "12f37c96": {
+  "qui": "boulon",
+  "texte": "Relis la première ligne. Que faut-il fabriquer ?",
+  "fichier": "12f37c96.mp3",
+  "sim": 0.98,
+  "entendu": "Roli, la première ligne, que faut-il fabriquer ?",
+  "duree": 2.72,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "c707ee7d": {
+  "qui": "boulon",
+  "texte": "Relis la deuxième ligne. Que doit-il faire ?",
+  "fichier": "c707ee7d.mp3",
+  "sim": 0.92,
+  "entendu": "On revit la deuxième ligne. Que doit-il faire ?",
+  "duree": 3.37,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "03253703": {
+  "qui": "boulon",
+  "texte": "Relis la troisième ligne. Qu’est-ce qu’il lui faut en plus ?",
+  "fichier": "03253703.mp3",
+  "sim": 1.0,
+  "entendu": "Relie la troisième ligne. Qu'est-ce qu'il lui faut en plus ?",
+  "duree": 3.32,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "c4bc4450": {
+  "qui": "boulon",
+  "texte": "Je tourne un rouleau pour t’aider. À toi de finir !",
+  "fichier": "c4bc4450.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne un rouleau pour t'aider, à toi de finir.",
+  "duree": 2.85,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "7ffe28df": {
+  "qui": "boulon",
+  "texte": "J’enlève des mots qui ne vont pas. Relis bien !",
+  "fichier": "7ffe28df.mp3",
+  "sim": 0.98,
+  "entendu": "j'enlève des mots qui ne vont pas.  Rolie bien !",
+  "duree": 2.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "1737afae": {
+  "qui": "boulon",
+  "texte": "Bravo, Pépin ! C’est la plus belle chanson de la forêt !",
+  "fichier": "1737afae.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo Pépin, c'est la plus belle chanson de la forêt.",
+  "duree": 4.75,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }
