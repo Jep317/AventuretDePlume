@@ -6744,5 +6744,75 @@
    "nom": "curiosite",
    "force": 2
   }
+ },
+ "ed314e7c": {
+  "qui": "paillette",
+  "texte": "Écoute bien l’écho, puis touche le vrai mot.",
+  "fichier": "ed314e7c.mp3",
+  "sim": 0.94,
+  "entendu": "Écoute bien l'écho, puis touche-le vraiment.",
+  "duree": 3.08,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "56d150ad": {
+  "qui": "paillette",
+  "texte": "Ohé, l’écho ! Je m’appelle Paillette !",
+  "fichier": "56d150ad.mp3",
+  "sim": 1.0,
+  "entendu": "Ohé, l'écho, je m'appelle Roussette.",
+  "duree": 2.42,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "461a5270": {
+  "qui": "paillette",
+  "texte": "Je demande à l’écho de répéter. Écoute !",
+  "fichier": "461a5270.mp3",
+  "sim": 1.0,
+  "entendu": "Je demande à l'écho de répéter.  Écoute !",
+  "duree": 2.92,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e75a4682": {
+  "qui": "paillette",
+  "texte": "L’écho connaît mon nom, maintenant !",
+  "fichier": "e75a4682.mp3",
+  "sim": 0.98,
+  "entendu": "L'école connaît mon nom maintenant.",
+  "duree": 2.04,
+  "exag": 0.63,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "5ee152c2": {
+  "qui": "echo",
+  "texte": "Paillette… Paillette… Paillette…",
+  "fichier": "5ee152c2.mp3",
+  "sim": 1.0,
+  "entendu": "Paillette, paillette, paillette.",
+  "duree": 2.87,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

@@ -6856,5 +6856,75 @@
    "nom": "curiosite",
    "force": 2
   }
+ },
+ "04accb92": {
+  "qui": "roussette",
+  "texte": "Écoute bien l’écho, puis touche le vrai mot.",
+  "fichier": "04accb92.mp3",
+  "sim": 1.0,
+  "entendu": "Écoute bien l'écho, puis touche le vrai mot.",
+  "duree": 2.82,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2235c7a1": {
+  "qui": "roussette",
+  "texte": "Ohé, l’écho ! Je m’appelle Roussette !",
+  "fichier": "2235c7a1.mp3",
+  "sim": 1.0,
+  "entendu": "Ohé, l'écho, je m'appelle Roussette.",
+  "duree": 2.37,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "3b77c6be": {
+  "qui": "roussette",
+  "texte": "Je demande à l’écho de répéter. Écoute !",
+  "fichier": "3b77c6be.mp3",
+  "sim": 1.0,
+  "entendu": "Je demande à l'écho de répéter.  Écoute.",
+  "duree": 3.23,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "699b5b44": {
+  "qui": "roussette",
+  "texte": "L’écho connaît mon nom, maintenant !",
+  "fichier": "699b5b44.mp3",
+  "sim": 1.0,
+  "entendu": "L'écho connaît mon nom maintenant.",
+  "duree": 1.59,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f70562b8": {
+  "qui": "echo",
+  "texte": "Roussette… Roussette… Roussette…",
+  "fichier": "f70562b8.mp3",
+  "sim": 1.0,
+  "entendu": "Roussette, roussette, roussette.",
+  "duree": 2.6,
+  "exag": 0.9,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

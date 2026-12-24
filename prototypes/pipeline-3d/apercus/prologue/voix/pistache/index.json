@@ -6790,5 +6790,75 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "c4128d27": {
+  "qui": "pistache",
+  "texte": "Écoute bien l’écho, puis touche le vrai mot.",
+  "fichier": "c4128d27.mp3",
+  "sim": 1.0,
+  "entendu": "Écoute bien l'écho, puis touche le vrai mot.",
+  "duree": 2.2,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "604de183": {
+  "qui": "pistache",
+  "texte": "Ohé, l’écho ! Je m’appelle Pistache !",
+  "fichier": "604de183.mp3",
+  "sim": 1.0,
+  "entendu": "Ohé, l'écho, je m'appelle Pistache.",
+  "duree": 2.3,
+  "exag": 0.85,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "c5aaa95b": {
+  "qui": "pistache",
+  "texte": "Je demande à l’écho de répéter. Écoute !",
+  "fichier": "c5aaa95b.mp3",
+  "sim": 1.0,
+  "entendu": "Je demande à l'écho de répéter. Écoute.",
+  "duree": 1.93,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "50a0387d": {
+  "qui": "pistache",
+  "texte": "L’écho connaît mon nom, maintenant !",
+  "fichier": "50a0387d.mp3",
+  "sim": 1.0,
+  "entendu": "L'écho connaît mon nom maintenant.",
+  "duree": 1.49,
+  "exag": 0.73,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "d765f797": {
+  "qui": "echo",
+  "texte": "Pistache… Pistache… Pistache…",
+  "fichier": "d765f797.mp3",
+  "sim": 1.0,
+  "entendu": "Pistache. Pistache. Pistache.",
+  "duree": 2.43,
+  "exag": 0.85,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

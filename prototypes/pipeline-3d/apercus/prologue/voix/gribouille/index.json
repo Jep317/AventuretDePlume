@@ -6937,5 +6937,75 @@
    "nom": "curiosite",
    "force": 2
   }
+ },
+ "1078baa6": {
+  "qui": "gribouille",
+  "texte": "Écoute bien l’écho, puis touche le vrai mot.",
+  "fichier": "1078baa6.mp3",
+  "sim": 1.0,
+  "entendu": "Écoute bien l'écho, puis touche le vrai mot.",
+  "duree": 2.87,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "138b4947": {
+  "qui": "gribouille",
+  "texte": "Ohé, l’écho ! Je m’appelle Gribouille !",
+  "fichier": "138b4947.mp3",
+  "sim": 1.0,
+  "entendu": "Oé, l'écho! Je m'appelle Gribouille.",
+  "duree": 2.97,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "df52e21a": {
+  "qui": "gribouille",
+  "texte": "Je demande à l’écho de répéter. Écoute !",
+  "fichier": "df52e21a.mp3",
+  "sim": 0.95,
+  "entendu": "Je vous demande à l'écho de répéter.  Écoute.",
+  "duree": 2.58,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e8f54dd8": {
+  "qui": "gribouille",
+  "texte": "L’écho connaît mon nom, maintenant !",
+  "fichier": "e8f54dd8.mp3",
+  "sim": 1.0,
+  "entendu": "L'écho connaît mon nom maintenant.",
+  "duree": 1.95,
+  "exag": 0.63,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "87161f62": {
+  "qui": "echo",
+  "texte": "Gribouille… Gribouille… Gribouille…",
+  "fichier": "87161f62.mp3",
+  "sim": 0.83,
+  "entendu": "Grébouille ! Grébouille ! Grébouille !",
+  "duree": 3.03,
+  "exag": 0.6,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

@@ -6869,5 +6869,75 @@
    "nom": "curiosite",
    "force": 2
   }
+ },
+ "a25a7c17": {
+  "qui": "caramel",
+  "texte": "Écoute bien l’écho, puis touche le vrai mot.",
+  "fichier": "a25a7c17.mp3",
+  "sim": 1.0,
+  "entendu": "Écoute bien l'écho, puis touche le vrai mot.",
+  "duree": 2.72,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fe6dd677": {
+  "qui": "caramel",
+  "texte": "Ohé, l’écho ! Je m’appelle Caramel !",
+  "fichier": "fe6dd677.mp3",
+  "sim": 1.0,
+  "entendu": "Oh ! Hé ! Les cours ! Je m'appelle Caramelle !",
+  "duree": 4.37,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "90cbcb8b": {
+  "qui": "caramel",
+  "texte": "Je demande à l’écho de répéter. Écoute !",
+  "fichier": "90cbcb8b.mp3",
+  "sim": 1.0,
+  "entendu": "Je demande à l'écoute de répéter. Écoute!",
+  "duree": 3.03,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "138de64d": {
+  "qui": "caramel",
+  "texte": "L’écho connaît mon nom, maintenant !",
+  "fichier": "138de64d.mp3",
+  "sim": 1.0,
+  "entendu": "L'écho connaît mon nom maintenant.",
+  "duree": 1.77,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "ad48b4ab": {
+  "qui": "echo",
+  "texte": "Caramel… Caramel… Caramel…",
+  "fichier": "ad48b4ab.mp3",
+  "sim": 1.0,
+  "entendu": "Caramel ! Caramel ! Caramel !",
+  "duree": 2.71,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
