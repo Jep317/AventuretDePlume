@@ -259,7 +259,7 @@ const L = new LieuPilote({
     eclatDeLaRegle.scale.setScalar(1.9)
     plateau?.image()
   },
-  apres(dt) {
+  apres(_t, dt) {
     if (!don.visible) return
     passage.u = glisser(passage.u, passage.uVoulu, dt / 1.5)
     passage.k = glisser(passage.k, passage.kVoulu, dt / 0.7)

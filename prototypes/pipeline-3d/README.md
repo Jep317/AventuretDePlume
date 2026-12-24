@@ -5094,6 +5094,7 @@ Fiches : `src/adventure/histoire/mystere.ts` (rien n'est à récrire dans une pa
 - **Leçons.** Un moment sans effet avant son dernier geste se découpe : le guet en fait cinq, et fermer la page au milieu ne perd rien. Un chapitre qui s'ajoute commence par ENREGISTRER des parties avec les fiches d'avant (`parties-types/mystere/avant-…`) : elles servent aussi de départ aux tests, bien plus vite qu'une partie rejouée. Un état d'élément dans un lieu du prologue ne cite que des faits et des savoirs, jamais un moment.
 - **À faire** : ouvrir `poste` vers le tunnel et `galerie` vers le terrier dans leurs fichiers de lieu (JE4). L'écriture de Bérénice (trois lettres violettes, brouillon) est en grosse imprimerie, choix de Jérémie : `ECRITURE_DE_BERENICE` et `ENCRE_DE_BERENICE` (`gardiens.ts`).
 
+
 ## Le mystère : petits objets et gestes (lot ED3, 24/12)
 
 L'album du Capitaine, la tarte et le carnet de Rosalie, et six gestes. Rien n'est encore branché dans le jeu. Deux bancs d'essai :
@@ -5221,6 +5222,7 @@ vue large du banc tout le monde est en modèle léger (la règle en permet deux 
 - *Propre au banc* : le pré, l'estrade en caisses. Le vrai sommet est le lot FD1.
 - *Pas fait* : danser à deux, boire, caler la danse sur l'air de Pépin (lot JF4) ; assis, on danse du buste et des bras seulement ; pas
   essayé sur un vrai téléphone.
+
 
 ## Les petits objets de l'horloge : une montre dans la main, une manivelle, une clé (lot HD2, 24/12)
 Objets `horloge_*` (tous dans `atelier/objets/_horloge.py`) : `roue_huit`, `roue_dix`, `roue_douze` (écureuils), `roue_neuve`,
@@ -5424,3 +5426,30 @@ l'alpage, la sortie `montagne.sentier` ne s'ouvre que quand le moteur le dit, le
 - *Ce qui a coûté* : les plans rapprochés dans une foule. Un invité léger au premier plan dépasse vite le tiers de l'image : placer la
   caméra ENTRE les invités et ceux qui parlent, pas derrière les invités.
 - *Reste* : la cadence sur un vrai téléphone (`#fps`), les voix des deux répliques de `fete-sommet.textes.ts` et celles de la fiche.
+
+## Le chapitre de l'horloge, jouable (lot JH1)
+
+`PAGES=horloge,horloge-gare npx vite build` puis `node outils/jouer-horloge.cjs [--erreur] [--doigt --taille 915x412] [--moment apres-midi]`.
+
+- **`horloge.html` tient le moteur**, `horloge-gare.html` montre la rue, la gare et la tour (un seul monde). Ce que la page du moteur a de commun avec la nuit et la montée est dans `src/page-moteur.ts` (écran noir, bulle, voix, récit, boutons, relances) : la prochaine page de chapitre part de là. `nuit.ts` et `montagne.ts` gardent leur copie tant qu'on n'y touche pas.
+- **Ajouter un tableau** : un fichier qui rend un `Tableaux` (`src/horloge-monde.ts`) : ce qui se touche porte le nom de l'ANCRE du moment ; `temps` se trouve par le début du texte, `lire` par le défi, `gestes` par l'ancre. Un geste rend une issue, une valeur (« 09:00 ») ou l'élément d'un ordre : `horloge.ts` demande au moteur. Aucune page ne juge.
+- **Relances** : jamais écrites dans une page, `butDeLHorloge` les donne. Une relance pendant un geste redit la dernière consigne.
+- **Enchaîner** : quand le tableau suivant est au même endroit (la montre choisie, puis le cadran d'à côté), `ENCHAINER` le lance sans revenir au plan large. Sinon l'enfant retombe sur la place sans savoir quoi toucher.
+- **Comparer deux objets** (deuxième usage de `comparer.ts`) : `entiere: true` met la chose entière sous la loupe, pas son premier écrit ; `poser(x, cote)` donne une place fixe à chacune, quel que soit l'ordre où l'enfant les prend ; on peut en reprendre une seule (`reprendre`) et garder l'autre sous les yeux pour la suite.
+- **Tenir un objet dans un lieu piloté** : `OptionsLieu.apres`, appelé après les corps ; avant eux, `vivre` remettrait les bras.
+- **Coût** : les cadrages. Une vue se règle sur les photos du robot, ordinateur et téléphone côte à côte.
+
+## Trouver la roue de l'horloge (lot JH2)
+
+`PAGES=horloge,horloge-gare,horloge-riviere npx vite build`, puis `node outils/jouer-horloge.cjs --facon augustin|ecureuils|commande|boulon [--erreur] [--taille 915x412]` (Boulon : `HEROS=boulon`, et `apercus/prologue/mascottes` copié dans `dist-lien/`). Dans l'adresse : `#depuis=roue` (l'heure vraie est trouvée), `#de=dino` (Augustin peut donner sa roue), `#de=owl` (il ne peut pas).
+
+- **Où** : la tour, le guichet, le train et les colis dans `src/horloge-roue.ts` (page de la gare) ; le moulin et la berge dans `horloge-riviere.html` (`src/horloge-riviere.ts`), qui reçoit `etatDeLaRiviere` et non l'état du moteur : la rivière est celle que l'enfant a laissée au chapitre du pont.
+- **Pour JH3** : `OBJET_DE_LA_ROUE[horloge.roue]` donne l'objet à poser sur l'axe. La page s'arrête à `la-roue-dans-la-tour` (`fini`, horloge.ts) ; `mecanisme` est déjà une chose à toucher.
+- **L'établi des écureuils** (`berge_etabli`) : trois accroches pour les roues, une petite machine à essayer. L'erreur se voit (la roue coince, ou saute) avant d'être dite ; rien ne juge avant l'essai.
+- **Trois choses pareilles à distinguer en lisant** : même forme, même taille, même papier (`_gare.py`, `dans_un_colis`) ; la bonne n'est jamais la première ; ce qu'il y a dedans ne dépasse qu'après le choix.
+- **Payer sans être corrigé par le panneau** : `composerSomme({ poser, sansArreter, nomBourse })` rend la somme posée, le moteur juge ; la bourse porte un nom, ce ne sont pas les gemmes de l'enfant.
+- **Un écrit tenu en main** (`L.lire(null, …)`) se lisait sur ordinateur et pas sur téléphone : la règle « petit écran, on lit sur l'objet » cachait le texte alors qu'il n'y a pas d'objet. Classe `en-main` (gestes-pont.css). Le mot de Gisèle, à l'alpage, avait le même défaut.
+- **`scene.cesser`** est maintenant rendu par tous les lieux pilotés : sans lui, un bouton écrit choisi laissait les flèches ouvertes pendant la suite.
+- **Une sortie hors de l'image ne guide personne** : le robot échoue si ce qu'il doit toucher n'est pas à l'écran. Le plan large du moulin a été reculé pour cela.
+- **Train de 4 heures** : il entre en gare tout seul dès que c'est l'heure ; avant, un bouton écrit fait passer le temps.
+- **Coût** : les cadrages, encore. Le robot en 30 secondes par façon (`#depuis=roue`) a valu mieux que des photos posées à la main.

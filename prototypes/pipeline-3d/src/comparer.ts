@@ -18,8 +18,9 @@ import type { Objet } from './tableau'
 /** Un rectangle tourné quelque part : la face d'une chose (dans son repère) ou un emplacement (dans le monde), en mètres. */
 export interface Rectangle { centre: Vector3; normale: Vector3; haut: Vector3; largeur: number; hauteur: number }
 /** `profondeur` : l'épaisseur de la chose (une feuille : rien ; un réveil : ce qui vient vers l'œil paraît plus grand). */
+/** `entiere` : la loupe montre la chose entière (une montre ouverte : son cadran et son petit mot), pas seulement son premier écrit. */
 /** `changer` : la chose prend l'allure qu'elle a pendant qu'on la compare (une feuille neutre : src/feuille.ts), puis la sienne. */
-export interface AComparer { id: string; racine: Object3D; face: Rectangle; profondeur: number; changer?(compare: boolean): void }
+export interface AComparer { id: string; racine: Object3D; face: Rectangle; profondeur: number; entiere?: boolean; changer?(compare: boolean): void }
 export type Cote = 0 | 1
 
 /** Les noms des deux étiquettes vierges qu'un meuble déclare pour servir d'emplacements. */
@@ -166,10 +167,11 @@ export class Comparer {
   get ids(): [string | null, string | null] { return [0, 1].map((c) => this.la().find((p) => p.cote === c)?.x.id ?? null) as [string | null, string | null] }
   private la(): Posee[] { return this.posees.filter((p) => !p.part) }
 
-  /** Pose une chose sur l'emplacement libre (gauche, puis droite). Rend faux si les deux sont pris ou si elle y est déjà. */
-  async poser(x: AComparer): Promise<boolean> {
+  /** Pose une chose sur l'emplacement libre (gauche, puis droite), ou sur celui de `voulu` (deux montres gardent leur côté, quel que
+   *  soit l'ordre où l'enfant les prend). Rend faux si la place est prise ou si elle y est déjà. */
+  async poser(x: AComparer, voulu?: Cote): Promise<boolean> {
     if (this.posees.some((p) => p.x.id === x.id)) return false
-    const la = this.la(), cote = ([0, 1] as const).find((c) => !la.some((p) => p.cote === c))
+    const la = this.la(), cote = ([0, 1] as const).find((c) => (voulu ?? c) === c && !la.some((p) => p.cote === c))
     if (cote === undefined) return false
     const r = x.racine, parent = r.parent
     if (!parent) throw new Error(`« ${x.id} » n'est pas dans l'image.`)
@@ -326,7 +328,7 @@ export class Comparer {
     }
   }
   private regard(x: AComparer): Vector3 {
-    const m = ecritDe(x)[0]
+    const m = x.entiere ? null : ecritDe(x)[0]
     if (!m) return x.face.centre
     x.racine.updateWorldMatrix(true, true)
     return x.racine.worldToLocal(m.getWorldPosition(new Vector3()))
@@ -335,7 +337,7 @@ export class Comparer {
    *  sans écriture (une montre), la plus grande des deux choses remplit la partie libre de l'écran. */
   private grossissement(la: Posee[], k: number): number {
     const f = this.face!, b = this.bords(), ppm = f.ppm / (1 - DEVANT)
-    const hauts = la.flatMap((p) => ecritDe(p.x).map((m) => (m.userData.ecrit as { haut: number }).haut * p.taille * k * ppm))
+    const hauts = la.filter((p) => !p.x.entiere).flatMap((p) => ecritDe(p.x).map((m) => (m.userData.ecrit as { haut: number }).haut * p.taille * k * ppm))
     const remplir = facteurCommun(la.map((p) => taille(p, k * ppm)), [innerWidth - b.gauche - b.droite, innerHeight - b.haut - b.bas], f.d * (1 - DEVANT) * ppm)
     return MathUtils.clamp(hauts.length ? Math.max(remplir, (SEUIL * 1.15) / Math.min(...hauts)) : remplir, LOUPE_AU_MOINS, LOUPE_AU_PLUS)
   }

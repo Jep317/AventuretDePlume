@@ -57,7 +57,7 @@ export interface MondeGare {
 }
 
 /** Textes acceptés par Jérémie (chapitre 2) ; « Colis » et « Guichet » sont proposés. */
-export const COLIS = ['Roue d’horloge', 'Roue de vélo', 'Roue de moulin'], CATALOGUE = 'Roue d’horloge, douze dents : 12 gemmes. Le colis arrive par le train de 4 heures.'
+export const COLIS = ['Roue de moulin', 'Roue d’horloge', 'Roue de vélo'], CATALOGUE = 'Roue d’horloge, douze dents : 12 gemmes. Le colis arrive par le train de 4 heures.'
 export const NOTICE = 'Roue de douze dents.\n1. Pose la roue.\n2. Ferme la porte.\n3. Tourne la manivelle.'
 const ENCRE = '#1E140C'
 
