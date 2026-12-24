@@ -128,7 +128,8 @@ const fairN = (x: Etat, m: string, i: string) => filer(step(HN, filer(jouerMomen
 let n = filer(partieDeNuit('B'))
 n = fairN(fairN(n, 'partir-en-veille', 'port'), 'veille.port', 'fait')
 n = fairN(fairN(n, 'prevenir-la-haut', 'alpage'), 'placer.capitaine', 'port')
-garder('nuit-une-veille', 'nuit.html#voie=B', n, { attente: 'poste', veilles: 1 }, {}, { voie: 'firmin' })
+// (Entre deux veilles, l'équipe est posée : le message suivant arrive tout de suite, et l'enfant choisit où aller.)
+garder('nuit-une-veille', 'nuit.html#voie=B', n, { attente: 'choix', veilles: 1 }, {}, { voie: 'firmin' })
 garder('nuit-matin', 'nuit.html#voie=B', filer(auDernierGeste('B')), { passee: true, attente: 'geste' }, {}, { voie: 'firmin' })
 
 // Là-haut : dans la forêt, à l'alpage, le soir à l'observatoire.

@@ -52,7 +52,9 @@ export interface MondePlage extends MondeLittoral {
 }
 
 /** `sansPlume` : la page a déjà la sienne, qui va de lieu en lieu (tournee.ts). */
-type Plus = Partial<Pick<DefTableau, 'meubles' | 'objets' | 'personnages'>> & { sansPlume?: boolean }
+type Plus = Partial<Pick<DefTableau, 'meubles' | 'objets' | 'personnages'>> & { sansPlume?: boolean
+  /** À la place de l'horloge, la pancarte « Prochain départ », un cadran en carton (bateau.ts). */
+  pancarte?: boolean }
 
 /** Ce qui est commun aux deux lieux : monter le tableau et son décor dans un groupe, le terrain, la mer, ce qui flotte. */
 async function monter(R: Rendu, res: Ressources, png: (c: string) => string, scene: unknown, decorJson: unknown, plus: Plus, h: Hauteur, teinte: Parameters<typeof terrain>[1], zone: [number, number, number, number], mer: [Vector3, Vector3]) {
@@ -157,7 +159,7 @@ const versMonde = (o: Objet, en: [number, number], lacet: number): { en: [number
 // ─── Le ponton du port ──────────────────────────────────────────────────────────────────────────────────────
 export async function monterPonton(R: Rendu, res: Ressources, png: (c: string) => string, plus: Plus = {}): Promise<MondePonton> {
   const h = hauteurPonton
-  const { T, poses, groupe, nappe, farces } = await monter(R, res, png, scenePonton, decorPonton, plus, h, teintePonton, [-26, 22, -24, 22], [new Vector3(-40, EAU_HAUTE, 0), new Vector3(520, EAU_HAUTE, 0)])
+  const { T, poses, groupe, nappe, farces } = await monter(R, res, png, plus.pancarte ? { ...scenePonton, meubles: scenePonton.meubles.map((m) => (m.id === 'horloge' ? { ...m, objet: 'ponton_pancarte' } : m)) } : scenePonton, decorPonton, plus, h, teintePonton, [-26, 22, -24, 22], [new Vector3(-40, EAU_HAUTE, 0), new Vector3(520, EAU_HAUTE, 0)])
   const M = (id: string) => T.meubles.get(id)!
   // l'estran : des rochers, des algues et des coquillages que la marée basse découvre
   const estran = (x: number, z: number) => x > cotePonton(z) + 0.6 && !(Math.abs(z) < 1.2 && x < PONTON.x0 + 7.2) && !(x > 1 && x < 4.3 && z > 0.5 && z < 2) && !(z > BOIS.z0 - 0.6 && z < BOIS.z1 + 0.6 && x < PONTON.x0 + 0.5)

@@ -53,6 +53,7 @@ export function summaryOf(h: Histoire): Resume {
   const visitPas = (p: Pas) => {
     if (p.t === 'temps' || p.t === 'dit') visit(p.si, true)
     if (p.t === 'effets') visitEffets(p.effets)
+    if (p.t === 'geste') visit(p.si, true)
     if (p.t === 'geste') p.issues.forEach((o) => { visit(o.si); visitEffets(o.effets) })
     if (p.t === 'choix') p.options.forEach((o) => { visit(o.si); visitEffets(o.effets) })
   }

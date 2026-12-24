@@ -6,7 +6,7 @@ import { upToTranche } from '../noyau/tranche'
 import { QUI_CASE, type Contexte, type Pas } from '../noyau/types'
 import { AVENTURE } from './index'
 import { LETTRES } from './monde'
-import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, RELANCES_PROLOGUE } from './prologue'
+import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, DEVANT_LA_BOITE, RELANCES_PROLOGUE } from './prologue'
 
 /**
  * La tournée du village (fin du prologue) : répliques V1 à V19, validées provisoirement par Jérémie le 21/12
@@ -25,8 +25,15 @@ describe('tournée du village : les répliques V1 à V19', () => {
     const v2 = p.findIndex((x) => x.t === 'dit' && x.cle === 'V2')
     expect(p[v2 + 1]).toMatchObject({ t: 'defi', defi: 'indices-de-margot' })
   })
-  it('en arrivant : la sacoche, et les petits indices de l’arbre, de la fenêtre et de la boulangerie', () => {
-    expect(ARRIVEES_PROLOGUE.map((a) => [a.lieu, a.dit.cle])).toEqual([['village.rue-de-mirabou', 'V6a'], ['village.rue-de-mirabou', 'V2a'], ['village.place', 'V3b'], ['village.boulangerie', 'V12a'], ['port.quai', 'V15a'], ['port.bout-du-quai', 'V16a']])
+  it('devant une boîte seulement : comment y glisser une lettre, sans dire si c’est la bonne', () => {
+    const rue = [...ARRIVEES_PROLOGUE, ...BUTS_PROLOGUE].filter((x) => x.lieu === 'village.rue-de-mirabou').map((x) => x.dit.texte)
+    expect(rue).toContain('Touche une boîte pour lire son nom.')
+    expect(rue.some((t) => /glisse|touche la lettre|touche une lettre/i.test(t))).toBe(false)
+    expect(RELANCES_PROLOGUE.some((r) => r.dit.cle === 'V2a' && r.lieux!.includes('village.rue-de-mirabou'))).toBe(false)
+    for (const d of Object.values(DEVANT_LA_BOITE)) expect(mayBeSpoken(AVENTURE, d.texte)).toBe(true)
+  })
+  it('en arrivant : les petits indices de l’arbre, de la fenêtre et de la boulangerie', () => {
+    expect(ARRIVEES_PROLOGUE.map((a) => [a.lieu, a.dit.cle])).toEqual([['village.rue-de-mirabou', 'V6a'], ['village.place', 'V3b'], ['village.boulangerie', 'V12a'], ['port.quai', 'V15a'], ['port.bout-du-quai', 'V16a']])
     expect(RELANCES_PROLOGUE.map((r) => [r.dit.cle, r.apres])).toEqual([['V2a', 0], ['V14b', 45]])
     for (const d of [...ARRIVEES_PROLOGUE, ...BUTS_PROLOGUE, ...RELANCES_PROLOGUE].map((x) => x.dit).concat(CHOIX_DE_LA_PLACE)) expect(mayBeSpoken(AVENTURE, d.texte)).toBe(true)
     // Une clé = une réplique dite une fois.

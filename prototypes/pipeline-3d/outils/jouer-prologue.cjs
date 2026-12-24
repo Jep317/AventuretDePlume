@@ -135,7 +135,7 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
     console.log(`  ${vers} → ${e.lieu} ; livrées : ${e.livrees}`)
     return e
   }
-  // Une boîte : on la touche, elle se lit de près (son nom en grand) ; on y glisse la lettre choisie, ou on revient.
+  // Une boîte : on la touche, elle se lit de près (son nom en grand) ; on revient. Une lettre en main, la boîte touchée la reçoit.
   const lireBoite = async (c, glisser, nom) => {
     let e = await pret()
     verif(e.ouverts.includes(`lire:${c}`), `${e.lieu} : la boîte ${c} ne se touche pas (${e.ouverts.join(', ')})`)
@@ -160,17 +160,24 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
     }
     verif(o, `la boîte ${c} n'est pas dans l'écran`)
     await p.mouse.click(o.x, o.y)
+    if (glisser) {
+      // Une lettre en main : la boîte touchée la reçoit, sans bouton (Jérémie, 23/12), et on voit l'enveloppe y entrer.
+      await f.waitForFunction(() => window.tournee.enveloppe()?.visible, null, { timeout: 30000 }).catch(() => { throw new Error(`boîte ${c} : la mascotte n'y met pas l'enveloppe`) })
+      if (nom) await capture(nom)
+      e = await pret()
+      console.log(`glissée dans ${c} ; livrées : ${e.livrees}`)
+      return e
+    }
     await f.waitForFunction((x) => window.tournee.etat().boite?.lue === x, c, { timeout: 15000 })
     await p.waitForTimeout(500)
     e = await etat()
     verif(e.boite.nom.toLowerCase() === c, `la boîte ${c} montre « ${e.boite.nom} »`)
-    verif(e.boite.glisser === !!glisser, `boîte ${c} : « Glisser la lettre » ${e.boite.glisser ? 'montré' : 'caché'} à tort`)
+    verif(!e.boite.glisser, `boîte ${c} : le bouton « Glisser » est là pendant la tournée`)
     if (nom) await capture(nom)
-    await f.click(glisser ? '#boite-glisser' : '#boite-revenir')
+    await f.click('#boite-revenir')
     await f.waitForFunction(() => !window.tournee.etat().boite, null, { timeout: 15000 })
-    if (glisser) await f.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 15000 }).catch(() => {})
     e = await pret()
-    console.log(`${glisser ? 'glissée dans' : 'lue :'} ${c} ; livrées : ${e.livrees}`)
+    console.log(`lue : ${c} ; livrées : ${e.livrees}`)
     return e
   }
   const choisir = async (l) => {

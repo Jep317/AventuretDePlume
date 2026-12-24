@@ -13278,20 +13278,6 @@
    "force": 1
   }
  },
- "8227f794": {
-  "qui": "plume",
-  "texte": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…",
-  "fichier": "8227f794.mp3",
-  "sim": 1.0,
-  "entendu": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie.",
-  "duree": 3.69,
-  "exag": 0.64,
-  "cfg": 0.54,
-  "emotion": {
-   "nom": "curiosite",
-   "force": 1
-  }
- },
  "764e6c48": {
   "qui": "plume",
   "texte": "Nos lettres sont prêtes ! Touche la porte, on sort sur la place.",
@@ -16273,10 +16259,10 @@
   "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
   "fichier": "0b648501.mp3",
   "sim": 1.0,
-  "entendu": "L'auberge est au fond de la place juste à côté du théâtre.  Touche sa porte.",
-  "duree": 3.91,
-  "exag": 0.35,
-  "cfg": 0.5,
+  "entendu": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
+  "duree": 5.28,
+  "exag": 0.59,
+  "cfg": 0.55,
   "emotion": null
  },
  "14285d23": {
@@ -16311,5 +16297,19 @@
   "exag": 0.71,
   "cfg": 0.52,
   "emotion": null
+ },
+ "7b13e915": {
+  "qui": "plume",
+  "texte": "Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?",
+  "fichier": "7b13e915.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose du côté de la boulangerie. On va voir.",
+  "duree": 3.36,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

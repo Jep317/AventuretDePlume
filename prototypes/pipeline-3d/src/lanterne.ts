@@ -19,6 +19,9 @@ export class Lanterne {
   private balance = new Vector3()          // l'angle du balancier (x, z), et sa vitesse
   private elan = new Vector3()
   private premier = true
+  private readonly vitres: MeshStandardMaterial[] = []
+  /** Le bras : 0, tendu devant soi ; 1, levé bien haut (la lumière est alors plus forte et porte plus loin). */
+  leve = 0
 
   /** `taille` : la hauteur voulue de la lanterne, chaînette comprise (m) ; le crochet est à `sous` mètres sous la main. */
   constructor(readonly o: Objet, readonly opt: { taille?: number; sous?: number; force?: number; portee?: number; tendre?: boolean } = {}) {
@@ -29,7 +32,7 @@ export class Lanterne {
     // La vitre et la flamme luisent (toute la lanterne un peu : on la voit dans le noir).
     o.racine.traverse((x) => {
       const m = (x as Mesh).material as MeshStandardMaterial | undefined
-      if (m?.isMeshStandardMaterial) { m.emissive = new Color('#FFB45A'); m.emissiveIntensity = 0.35; if (m.map) m.emissiveMap = m.map }
+      if (m?.isMeshStandardMaterial) { m.emissive = new Color('#FFB45A'); m.emissiveIntensity = 0.35; if (m.map) m.emissiveMap = m.map; this.vitres.push(m) }
     })
   }
 
@@ -59,7 +62,12 @@ export class Lanterne {
       if (this.opt.tendre !== false) {
         const e = p.fiche.bras[this.cote].epaule, l = p.longueurBras, cote = Math.sign(e[0]) || 1
         const centre = new Vector3(e[0] + cote * 0.22 * l, e[1] - 0.3 * l, e[2] + 0.7 * l)
-        p.poserMain(this.cote, centre, p.mainLibre(this.cote).repere, new Vector3(e[0] + cote * 0.6 * l, e[1] - 0.6 * l, e[2] - 0.2 * l))
+        const haut = new Vector3(e[0] + cote * 0.42 * l, e[1] + 0.95 * l, e[2] + 0.35 * l)
+        centre.lerp(haut, this.leve)
+        // Levée, la main prolonge le bras (les doigts vers le haut), au lieu de retomber.
+        const repere = p.mainLibre(this.cote).repere.clone()
+        if (this.leve > 0) repere.slerp(p.repereDepuisTour(this.cote, new Quaternion().setFromUnitVectors(new Vector3(...p.fiche.mains[this.cote].doigts), new Vector3(0.2 * cote, 1, 0.2).normalize())), this.leve)
+        p.poserMain(this.cote, centre, repere, new Vector3(e[0] + cote * 0.6 * l, e[1] - 0.6 * l, e[2] - 0.2 * l))
       }
       p.racine.updateMatrixWorld(true)
       const main = p.versMonde(p.paume(this.cote).centre)
@@ -78,12 +86,17 @@ export class Lanterne {
       }
       // La lanterne pend sous la main par son crochet, penchée comme le balancier.
       const q = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), this.balance.x).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -this.balance.z))
-      const bas = new Vector3(0, -(this.opt.sous ?? 0.0), 0)
+      // Levée, on la tient par le bas, au-dessus de la main : le bras est court, elle pendrait à hauteur du menton.
+      const bas = new Vector3(0, -(this.opt.sous ?? 0.0) + 0.95 * (this.opt.taille ?? 0.22) * this.leve, 0)
       if (r.parent) r.parent.updateWorldMatrix(true, false)
       const ici = main.clone().add(bas)
       r.position.copy(r.parent ? r.parent.worldToLocal(ici) : ici)
-      r.quaternion.copy(q)
+      r.quaternion.copy(q).slerp(new Quaternion(), 0.8 * this.leve)
     }
+    // Levée : la lumière part d'un peu plus haut (à côté de la tête, elle brûlait le visage), et la vitre luit plus fort.
+    this.lumiere.gain = 1 + 0.8 * this.leve
+    this.accroche.position.y = -0.22 + 0.5 * this.leve
+    for (const m of this.vitres) m.emissiveIntensity = 0.35 + 0.9 * this.leve
     this.lumiere.suivre(t, dt)
   }
 }

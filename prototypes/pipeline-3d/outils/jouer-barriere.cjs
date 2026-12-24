@@ -46,8 +46,6 @@ if (!fs.existsSync(lien + '/mascottes')) fs.cpSync(__dirname + '/../apercus/prol
       await p.waitForFunction((x) => window.tournee.etat().choisie === x, l, { timeout: 10000 })
       await p.waitForTimeout(1200)
       await toucher(suite)
-      await p.waitForSelector('#boite-glisser:not([hidden])', { timeout: 30000 })
-      await p.tap('#boite-glisser', { force: true })
       await p.waitForFunction((x) => !window.tournee.etat().sacoche.includes(x), l, { timeout: 60000 })
     } else {
       await toucher(suite)
