@@ -1,0 +1,141 @@
+{
+ "lieu": "village.tour-de-l-horloge",
+ "note": "L'intérieur de la tour de l'horloge (lot HD1). La roue qui manque, la manivelle et la clé viennent du lot HD2 (src/gare-monde.ts les accroche).",
+ "decor": [
+  {
+   "id": "chambre",
+   "objet": "gare_chambre",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mecanisme",
+   "objet": "gare_mecanisme",
+   "en": [
+    0.35,
+    -0.86
+   ]
+  },
+  {
+   "id": "grande",
+   "objet": "gare_roue_grande",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "mecanisme",
+   "accroche": "grande"
+  },
+  {
+   "id": "pignon",
+   "objet": "gare_pignon",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "mecanisme",
+   "accroche": "pignon"
+  },
+  {
+   "id": "grille",
+   "objet": "gare_grille",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "mecanisme",
+   "accroche": "gonds"
+  },
+  {
+   "id": "balancier",
+   "objet": "gare_balancier",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "mecanisme",
+   "accroche": "balancier"
+  },
+  {
+   "id": "poids.1",
+   "objet": "gare_poids",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "mecanisme",
+   "accroche": "poids.1"
+  },
+  {
+   "id": "poids.2",
+   "objet": "gare_poids",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "mecanisme",
+   "accroche": "poids.2"
+  },
+  {
+   "id": "cloche",
+   "objet": "gare_cloche",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "chambre",
+   "accroche": "cloche"
+  },
+  {
+   "id": "heures",
+   "objet": "ponton_aiguille_heures",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "mecanisme",
+   "accroche": "heures",
+   "echelle": 1.24
+  },
+  {
+   "id": "minutes",
+   "objet": "ponton_aiguille_minutes",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "mecanisme",
+   "accroche": "minutes",
+   "echelle": 1.24
+  },
+  {
+   "id": "notice",
+   "objet": "gare_notice",
+   "en": [
+    -0.98,
+    -1.3
+   ],
+   "y": 1.42
+  },
+  {
+   "id": "vieille-roue.tordue",
+   "objet": "gare_roue_tordue",
+   "en": [
+    -0.5,
+    -0.05
+   ],
+   "lacet": 0.5
+  },
+  {
+   "id": "vieille-roue.redressee",
+   "objet": "gare_roue_redressee",
+   "en": [
+    -0.5,
+    -0.05
+   ],
+   "lacet": 0.5
+  }
+ ]
+}

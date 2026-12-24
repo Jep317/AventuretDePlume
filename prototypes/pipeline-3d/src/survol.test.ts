@@ -1,9 +1,10 @@
 // La carte à survoler (src/survol.ts) : le passage du repère d'un décor à celui de l'île, et le calcul des raccords.
 import { describe, expect, it } from 'vitest'
+import RUE from '../scene/rue.decor.json'
 import VILLAGE from '../scene/village.json'
 import { DECORS, EN_PLUS, parId, RUE_DANS_PLACE, surIle } from './survol-lieux'
 import { memesObjets, sortiesVues, vent, vus } from './survol-raccords'
-import { BATIMENTS, CHEMINS, LIEUX, PAVES, PORTE_GROTTES, TERRIER, TUNNEL } from './ile-plan'
+import { BATIMENTS, CHEMINS, LIEUX, PAVES, PORTE_GROTTES, TERRIER, TOUR_HORLOGE, TUNNEL } from './ile-plan'
 import { auPort, distLigne } from './ile-relief'
 import { BOITE } from './souhaits-place'
 import { entrees } from './survol-raccords'
@@ -61,10 +62,16 @@ describe('la carte à survoler', () => {
   })
   it('la gare, les quais et la voie du bout de la rue sont ceux du petit train', () => {
     const poses = (id: string, o: string) => entrees(parId(id).fichiers).filter((e) => e.objet === o).map((e) => surIle(parId(id), e.en!))
-    for (const o of ['train_gare', 'train_quai', 'voie_ferree']) {
+    for (const o of ['train_gare', 'gare_tour', 'train_quai', 'voie_ferree']) {
       const vraies = poses('train', o)
-      for (const p of poses('rue', o)) expect(Math.min(...vraies.map((v) => Math.hypot(v[0] - p[0], v[1] - p[1]))), `${o} ${p}`).toBeLessThan(0.05)
+      const rue = (RUE.decor as { objet: string; en: [number, number] }[]).filter((e) => e.objet === o).map((e) => surIle(parId('rue'), e.en))          // le fichier : la carte ne les montre pas deux fois
+      expect(rue.length, o).toBeGreaterThan(0)
+      for (const p of rue) expect(Math.min(...vraies.map((v) => Math.hypot(v[0] - p[0], v[1] - p[1]))), `${o} ${p}`).toBeLessThan(0.05)
     }
+  })
+  it('la tour de l\'horloge du plan est celle de la page du train', () => {
+    const [x, z] = entrees(parId('train').fichiers).find((e) => e.objet === 'gare_tour')!.en!
+    expect([x, z]).toEqual(TOUR_HORLOGE)
   })
   it('aucun chemin ne finit dans l\'herbe : chaque bout touche un autre chemin, un lieu ou un bâtiment', () => {
     for (const [nom, l] of Object.entries(CHEMINS)) for (const [x, z] of [l[0], l[l.length - 1]]) {
