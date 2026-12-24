@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#000000" />
+    <title>Les aventures de Plume : les préparatifs de la fête</title>
+    <meta name="claude:search" content="L'aventure de Plume en 3D, chapitre La fête de la Grande Lanterne, les préparatifs jouables (lot JF1) : à la poste, le carnet de la fête et trois cartons d'invitation à compléter d'un mot dicté ; sur la place, choisir une ou deux lumières pour la Lanterne, charger trois caisses, Barnabé dans la charrette ou sur la chaise des castors.">
+  </head>
+  <body>
+    <div id="scene"></div>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="recit" hidden></div>
+    </div>
+    <div id="choix" hidden></div>
+    <div id="sacoche" hidden></div>
+    <div id="carte" class="ecran noir">
+      <div class="boite">
+        <p class="titre">Le jour de la fête</p>
+        <p id="recit-noir"></p>
+        <button id="aller" hidden>▶</button>
+        <div id="fin" class="fin" hidden><button id="ile">🏝️ Retour à l'île</button><button id="rejouer" class="clair">↻ Rejouer les préparatifs</button></div>
+      </div>
+    </div>
+    <pre id="journal"></pre>
+    <div id="outils">
+      <button id="maison" title="Retour à l'île de Plume" aria-label="Retour à l'île de Plume">🏠</button>
+      <button id="plein" title="Plein écran" aria-label="Plein écran">⛶</button>
+      <button id="rejoue-consigne" title="Réentendre" aria-label="Réentendre">🔊</button>
+    </div>
+    <script type="module" src="/src/preparatifs.ts"></script>
+  </body>
+</html>

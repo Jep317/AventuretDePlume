@@ -27,8 +27,10 @@ export interface Scene {
   /** Mettre en scène un pas « temps » du moteur ; tenu quand c'est fini (par défaut : un temps court). */
   temps?(montre: string): Promise<void>
   /** L'enfant fait le geste demandé sur `sur` (l'ancre du moteur) ; rend l'issue. `texte` : l'écrit à lire pendant le
-   *  geste, s'il y en a un (le nœud d'Ondine) : la page l'écrit en grand. */
-  geste?(sur: string, texte?: string): Promise<string>
+   *  geste, s'il y en a un (le nœud d'Ondine) : la page l'écrit en grand. `essai` : 1, puis 2 après une aide… */
+  geste?(sur: string, texte?: string, essai?: number): Promise<string>
+  /** La page du moteur prête sa voix : dire comment faire pendant un geste. `consigne` : à redire si l'enfant tourne en rond. */
+  preterVoix?(dire: (qui: string, texte: string, consigne?: boolean) => Promise<void>): void
   /** Pendant un geste en plusieurs touchers (le nœud) : la page dit à chaque toucher utile ce que l'enfant a touché. */
   surGeste?: (quoi: string) => void
   /** Qui parle (null : personne) : la page anime sa bouche ou un petit geste. */

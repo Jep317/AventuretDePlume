@@ -61,6 +61,15 @@ const HISTOIRE: Groupe[] = [
     D('luge', 'Regarder au télescope, puis descendre en évitant les bosses.', 'retour'),
     D('indices', 'Ranger tous les indices : qui, comment, pourquoi.', 'enquete'),
   ] },
+  { titre: 'Les lettres violettes et l’horloge', l: [
+    E('tableau=guet', 'La nuit de guet', 'Choisir une cachette, éteindre la lampe et lire la troisième lettre.', 'guet'),
+    E('tableau=horloge', 'Quelle heure est-il ?', 'Comparer deux montres et régler l’heure vraie.', 'horloge-heure'),
+    E('tableau=horloge&depuis=roue', 'Trouver la roue', 'Lire la notice et trouver la roue à douze dents.', 'horloge-roue'),
+  ] },
+  { titre: 'La fête de la Grande Lanterne', l: [
+    E('tableau=preparatifs&voie=A', 'Préparer la fête', 'Écrire les cartons d’invitation, charger les caisses et choisir une lumière.', 'fete-poste'),
+    E('tableau=sentier-jeu', 'La montée au sommet', 'Lire la lettre de Mamie Bérénice et trouver le bon panneau, à trois carrefours.', 'montee'),
+  ] },
 ]
 const VILLAGE: Groupe = { titre: 'Les jeux du village et de l’île', l: [
   J('mot-doux', 'Le mot doux', 'Choisir un mot gentil et à qui le donner.', 'j-mila'),

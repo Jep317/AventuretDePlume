@@ -58,7 +58,7 @@ export const FAITS_FETE: FaitDef[] = [
   { id: 'fete.caisses', valeurs: 'nombre', depart: 0 },
   // La couleur de la Lanterne, pour toutes les nuits d'après : une ou deux lumières (`lumieresDeLaLanterne`).
   ...[1, 2].map((n): FaitDef => ({ id: `lanterne.lumiere.${n}`, valeurs: ['aucune', ...LUMIERES_DE_LA_LANTERNE], depart: 'aucune', pourLaFete: true })),
-  { id: 'montee.devant', valeurs: ['aucun', 'margot', 'gisele', 'mascotte'], depart: 'aucun' },
+  { id: 'montee.devant', valeurs: ['aucun', 'margot', 'gisele', 'mascotte'], depart: 'aucun', pourLaFete: true },
   { id: 'montee.carrefour', valeurs: 'nombre', depart: 0 },
   { id: 'fete.decorations', valeurs: 'nombre', depart: 0 },
   { id: 'fete.cadre', valeurs: ['aucun', ...CADRES], depart: 'aucun', pourLaFete: true },

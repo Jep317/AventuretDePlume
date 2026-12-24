@@ -15,6 +15,8 @@ nuitN|jouer-nuit.cjs apercus/prologue --voie aucune --conduit perle --taille 915
 nuitA|jouer-nuit.cjs apercus/prologue --voie A --plan abime --conduit ondine --taille 915x412
 montagne|jouer-montagne.cjs apercus/prologue --ordre observatoire --voie B --crete sentier --annexes --taille 915x412 --doigt
 montagneA|jouer-montagne.cjs apercus/prologue --ordre alpage --taille 915x412 --doigt
+sommet|jouer-fete-sommet.cjs --taille 915x412 --adresse voie=A
+sommetD|jouer-fete-sommet.cjs --taille 915x412 --adresse voie=B&devine&barnabe
 pontTS|jouer-pont.cjs --voie TS --taille 915x412
 pontTP|jouer-pont.cjs --voie TP --taille 915x412
 tournee|jouer-tournee.cjs --pixel7
@@ -72,6 +74,8 @@ gazetteMargot|jouer-gazette.cjs margot --pixel7
 gazetteFaux|jouer-gazette.cjs faux --pixel7
 album|jouer-gazette.cjs album --pixel7
 albumSuite|jouer-gazette.cjs suite --pixel7
+visiteRosalie|jouer-visites.cjs rosalie --pixel7
+visiteCapitaine|jouer-visites.cjs capitaine --pixel7
 horloge|jouer-passages.cjs horloge|rubis
 ravin|jouer-passages.cjs ravin|caramel
 cristaux|jouer-passages.cjs cristaux|paillette
@@ -82,3 +86,15 @@ brasero|jouer-grottes.cjs --voie D --pixel7|pistache
 courrierM|jouer-courrier.cjs --matin
 courrierD|jouer-courrier.cjs --demain
 courrierE|jouer-courrier.cjs --mots colis-d1,colis-d6,colis-d10,d1-1,d9-3
+preparatifsA|jouer-preparatifs.cjs apercus/prologue --voie A --taille 915x412 --doigt
+preparatifsB|jouer-preparatifs.cjs apercus/prologue --voie B --plus etape=place --taille 915x412 --doigt
+monteeA|jouer-montee.cjs --voie A --chevrette echappee --erreur --aide --taille 915x412 --doigt
+monteeB|jouer-montee.cjs --voie B --devant gisele --taille 915x412 --doigt
+monteeP|jouer-montee.cjs --voie passe --devant mascotte --aide --taille 915x412 --doigt
+guet|jouer-guet.cjs --image
+guetM|jouer-guet.cjs --cachette comptoir --pixel7 --version P3
+horlogeHeure|jouer-horloge.cjs apercus/prologue --erreur --taille 915x412 --doigt --jusque heure
+horlogeMoulin|jouer-horloge.cjs apercus/prologue --facon augustin --erreur --taille 915x412 --doigt
+horlogeBerge|jouer-horloge.cjs apercus/prologue --facon ecureuils --taille 915x412 --doigt
+horlogeTrain|jouer-horloge.cjs apercus/prologue --facon commande --erreur --taille 915x412 --doigt
+horlogeBoulon|jouer-horloge.cjs apercus/prologue --facon boulon --taille 915x412 --doigt|boulon

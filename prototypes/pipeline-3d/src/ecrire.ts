@@ -22,6 +22,11 @@ export function motAEcrire(texte: string): Word {
   for (const d of DEFAULT_DICTEES) for (const w of d.words) if (normalize(w.text) === voulu) return w
   throw new Error(`« ${texte} » n'est pas un mot des dictées : l'enfant ne l'écrit pas (src/data/dictees.ts)`)
 }
+/** Un mot imposé par l'histoire (`OptionsEcrire.impose`) : celui des dictées s'il y est, sinon le mot seul. */
+export function motImpose(texte: string): Word {
+  const voulu = normalize(texte)
+  return DEFAULT_DICTEES.flatMap((d) => d.words).find((w) => normalize(w.text) === voulu) ?? { id: `impose.${voulu}`, text: texte }
+}
 /** Les mots qu'un jeu peut faire écrire, les moins sûrs d'abord. Pendant l'essai, toutes les dictées comptent comme
  *  réussies ; à la mise en ligne, on donnera les étoiles et la sûreté du vrai jeu. */
 export function motsPossibles(etoiles?: Record<string, number>, surete?: Record<string, Record<string, number>>, graine = 0): string[] {
@@ -63,6 +68,9 @@ export function aDire(f: Feedback, mot: Word, qui: string): { phrase: string; no
 
 export interface OptionsEcrire {
   mot: string
+  /** Mot imposé par la phrase d'une histoire que Jérémie a acceptée (« soir », « place » sur les cartons de la fête) : il
+   *  peut manquer aux dictées ; sans indices écrits par l'adulte, l'aide passe aux lettres. */
+  impose?: boolean
   /** Qui dicte. */
   qui: string
   dire: Dire
@@ -74,7 +82,7 @@ export interface OptionsEcrire {
 
 /** Fait écrire le mot ; rend comment il a été réussi, ou null si l'enfant a arrêté. */
 export function ecrireMot(o: OptionsEcrire): Promise<Outcome | null> {
-  const mot = motAEcrire(o.mot)
+  const mot = o.impose ? motImpose(o.mot) : motAEcrire(o.mot)
   const lettres = chars(mot.text)
   let a = newAttempt()
   let reussi: Outcome | null = null

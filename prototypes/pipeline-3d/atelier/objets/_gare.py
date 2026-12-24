@@ -515,3 +515,28 @@ def notice():
     o.etiquette('notice', [0, 0, 0.0365], 0.69, 0.5)
     o.zone('notice', [0, 0, 0.03], [0.4, 0.31, 0.05])
     return o
+
+
+def dans_un_colis(quoi):
+    """Ce qui dépasse d'un colis dont Hector soulève un coin (lot JH2) : une roue de vélo, une pale de roue de moulin. Origine : le milieu
+    du dessous ; la page la glisse derrière le carton et la fait monter."""
+    if quoi == 'velo':
+        o = _objet('gare_colis_velo', 'La roue de vélo du colis', 128)
+        K = o.couleurs(pneu='#33363B', jante='#C9CED4', rouge='#D9503F')
+        r, c = 0.2, V(0, 0.2, 0)
+        o.forme(T('pneu', None, c, r, 0.014, R=Rx(np.pi / 2), couleur=K['pneu'], maille=0.6))
+        o.forme(T('jante', None, c, r - 0.018, 0.006, R=Rx(np.pi / 2), couleur=K['jante'], maille=0.6))
+        o.forme(Cy('moyeu', None, c - V(0, 0, 0.025), c + V(0, 0, 0.025), 0.016, couleur=K['rouge'], cotes=12))
+        for k in range(12):
+            a = k * np.pi / 6
+            o.forme(C(f'rayon{k}', None, c, c + (r - 0.018) * V(np.cos(a), np.sin(a), 0), 0.0024, couleur=K['jante'], maille=0.5))
+        o.info['pose'] = dict(hauteur=0.0)
+        return o
+    o = _objet('gare_colis_pale', 'La pale de roue de moulin du colis', 128)
+    K = o.couleurs(fer=FER)
+    o.forme(Bo('bras', None, V(0, 0.2, 0), V(0.024, 0.2, 0.018), paint=planche((0, 1, 0))))
+    o.forme(Bo('pale', None, V(0, 0.32, 0.024), V(0.15, 0.085, 0.012), paint=planche()))
+    for x in (-0.012, 0.012):
+        o.forme(E(f'clou{x}', None, V(x, 0.32, 0.038), V(0.007, 0.007, 0.004), couleur=K['fer'], maille=0.4))
+    o.info['pose'] = dict(hauteur=0.0)
+    return o

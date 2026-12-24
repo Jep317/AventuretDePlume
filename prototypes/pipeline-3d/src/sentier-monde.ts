@@ -6,7 +6,7 @@ import { CanvasTexture, Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeom
 import { Crepuscule } from './attendre'
 import { separerArbres, varier } from './arbres'
 import { cheminDoux } from './chemins'
-import { ajouter, lire, placer, type Pose } from './decor'
+import { ajouter, lire, placer, type Decor, type Pose } from './decor'
 import { nature } from './details'
 import { coulerTout, Eau } from './eau'
 import { ecrire } from './lire'
@@ -42,6 +42,8 @@ export interface MondeSentier {
   perchoir(ou: Carrefour): { en: Vector3; lacet: number }
   /** Un coup de cloche : elle se balance et s'arrête seule. Le son est à la page. */
   sonner(): void
+  /** Une mer de nuages sous le haut du chemin : le brouillard, vu de dessus. */
+  nuages(oui: boolean): void
   image(t: number, dt: number): void
 }
 
@@ -57,7 +59,8 @@ function voile(): CanvasTexture {
   return new CanvasTexture(c)
 }
 
-export async function monterSentier(R: Rendu, res: Ressources, png: (c: string) => string, personnages: unknown[] = []): Promise<MondeSentier> {
+/** `objets` : ce que la page apporte (la charrette, les caisses) ; les poser loin du sentier (z au-delà de 40), sinon rien ne pousse autour. */
+export async function monterSentier(R: Rendu, res: Ressources, png: (c: string) => string, personnages: unknown[] = [], objets: Decor[] = []): Promise<MondeSentier> {
   R.monde.background = new Color('#C6E2F2')
   R.monde.fog = new Fog('#C6E2F2', 60, 420)
   R.camera.far = 900
@@ -71,9 +74,9 @@ export async function monterSentier(R: Rendu, res: Ressources, png: (c: string) 
     }
   })
   const [px, pz] = REPLATS.rocher
-  const def = ajouter({ nom: 'sentier', meubles: [], objets: [], personnages: [{ id: 'plume', modele: 'plume', en: [px, pz], lacet: Math.PI }, ...personnages], jeu: 0.002 } as unknown as DefTableau, DECOR)
+  const def = ajouter({ nom: 'sentier', meubles: [], objets: [], personnages: [{ id: 'plume', modele: 'plume', en: [px, pz], lacet: Math.PI }, ...personnages], jeu: 0.002 } as unknown as DefTableau, [...DECOR, ...objets])
   const T = await Tableau.monter(def, res)
-  const poses = placer(T, DECOR)
+  const poses = placer(T, [...DECOR, ...objets])
   const M = (id: string) => { const o = T.meubles.get(id); if (!o) throw new Error(`pas de meuble « ${id} »`); return o }
   for (const p of poses) if (p.d.terrain) { p.o.position.y += hauteur(...p.d.en); p.y = p.o.position.y }
   M('pont').position.y = PONT.y
@@ -159,6 +162,18 @@ export async function monterSentier(R: Rendu, res: Ressources, png: (c: string) 
     nappes.push({ s, x, z, v: 0.5 + h2(x, 3) })
   }
 
+  // Vus de dessus : les mêmes nappes, serrées, à plat autour de la montagne, sous les derniers lacets.
+  const mousse = new Group()
+  mousse.visible = false
+  R.monde.add(mousse)
+  for (const [x, z] of semer(150, -60, 95, -75, 95, (x, z) => hauteur(x, z) < 15, 43)) {
+    const s = new Sprite(new SpriteMaterial({ map: tache, transparent: true, depthWrite: false, opacity: 0.85, fog: false, color: '#FFFFFF' }))
+    const l = 22 + h2(x, z) * 16
+    s.scale.set(l, l * 0.32, 1)
+    s.position.set(x, 13 + h2(z, x) * 3, z)
+    mousse.add(s)
+  }
+
   const cloche = M('cloche').racine
   let elan = 0, phase = 0
   const ecrits = new Map<Carrefour, Mesh[]>()
@@ -173,6 +188,7 @@ export async function monterSentier(R: Rendu, res: Ressources, png: (c: string) 
       o.racine.updateMatrixWorld(true)
       return { en: new Vector3(p.en[0], p.y ?? 0, p.en[1]).applyMatrix4(o.racine.matrixWorld), lacet: o.racine.rotation.y + p.lacet }
     },
+    nuages(oui) { mousse.visible = oui },
     sonner() { elan = Math.min(1, elan + 0.6) },
     image(t, dt) {
       coulerTout(eaux, t)

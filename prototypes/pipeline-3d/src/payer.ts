@@ -112,6 +112,12 @@ export interface OptionsSomme {
   /** Une aide écrite à partir de la deuxième erreur (« quinze », c'est 15). */
   indice?: string
   classe?: string
+  /** Ce n'est pas SA bourse : comment elle s'appelle. */
+  nomBourse?: string
+  /** Le compte est jugé ailleurs (par l'histoire, avec sa réplique) : on rend la somme posée, juste ou non, et le panneau se ferme. */
+  poser?: (somme: number) => void
+  /** Pas de bouton pour arrêter (un pas de l'histoire, commencé par l'enfant). */
+  sansArreter?: boolean
 }
 /** Fait composer la somme ; vrai quand le compte est bon, faux si l'enfant a arrêté. */
 export function composerSomme(o: OptionsSomme): Promise<boolean> {
@@ -119,16 +125,17 @@ export function composerSomme(o: OptionsSomme): Promise<boolean> {
   let fini = false
   return new Promise((rendre) => {
     const finir = (r: boolean) => { p.fermer(); rendre(r) }
-    const p = ouvrirPanneau({ titre: o.titre, classe: `payer ${o.classe ?? ''}`, dire: o.dire, arreter: () => finir(false) })
+    const p = ouvrirPanneau({ titre: o.titre, classe: `payer ${o.classe ?? ''}`, dire: o.dire, arreter: o.sansArreter ? undefined : () => finir(false) })
     const prix = element('p', 'payer-prix')
     prix.append(...o.comptoir)
     const comptoir = element('div', 'comptoir'), total = element('p', 'payer-total'), reserve = element('div', 'reserve'), boutons = element('div', 'annexe-boutons')
     const offrir = (ou: HTMLElement, variete?: string) => { for (const v of s.sortes) ou.append(sac(v, () => { if (!fini && s.poser(v, variete)) { p.note(''); peindre() } }, u, variete)) }
     if (u?.varietes) for (const x of u.varietes.liste) { const g = element('div', 'reserve-variete'); offrir(g, x.id); reserve.append(g) }
     else offrir(reserve)
-    if (o.bourse !== undefined) { const b = element('p', 'payer-bourse', 'Ta bourse : '); b.append(gemmes(o.bourse)); reserve.append(b) }
+    if (o.bourse !== undefined) { const b = element('p', 'payer-bourse', o.nomBourse ?? 'Ta bourse : '); b.append(gemmes(o.bourse)); reserve.append(b) }
     const valider = bouton('Valider', () => {
       if (fini) return finir(true)
+      if (o.poser && s.poses.length) { o.poser(s.total); return finir(s.total === s.cible) }
       const r = s.valider()
       fini = r === 'juste'
       if (!fini) trembler(comptoir)
