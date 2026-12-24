@@ -345,10 +345,10 @@ export async function monterLaSoiree(p: PageDuSommet) {
   for (const m of [...p.gens, p.barnabe]) {
     const h = m.b.fiche.taille
     L.enPlus[idDe(m)] = { racine: m.b.racine, zones: { corps: { centre: [0, h * 0.5, 0], demi: [h * 0.32, h * 0.52, h * 0.32] } } }
+    // Sans flèche (Jérémie, 24/12) : écouter les amis est au choix, et la consigne suffit ; Margot dit elle-même « touche-moi ».
     L.o.choses[idDe(m)] = { objets: [`${idDe(m)}#corps`], repere: false }
   }
   const aDire = (qui: string) => (heurs.get(qui) ?? []).find((q) => !entendus.has(q.id))
-  function reperer(): void { for (const m of amis()) Object.assign(L.o.choses[idDe(m)], { repere: m.qui === 'margot' || !!aDire(m.qui), dessus: true }) }
   const vueDe = (m: Convive): number[] => {
     const b = m.b.racine.position, h = m.b.fiche.taille, d = Math.max(2, 3.4 * h), face = Math.atan2(1 - b.x, 11 - b.z)
     // Le côté d'où personne ne le cache, le plus près possible de la vue d'où l'on vient.
@@ -390,7 +390,6 @@ export async function monterLaSoiree(p: PageDuSommet) {
     if (!enFete) danser(true)
     for (;;) {
       p.garder()
-      reperer()
       p.attente('fete')
       const t = L.toucher(amis().map(idDe), false)
       p.relancerIci(t, [() => p.redire(), () => p.redire()])
