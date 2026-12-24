@@ -18,7 +18,7 @@ import { Lecture, type Style } from './lire'
 import { designer, surSurvol } from './liens-boutons'
 import { insecable } from './etiquette'
 import { Navigation, contourner, jalonner, type DeclLieu, type ObjetLieu, type Touchable, type Zone } from './navigation'
-import { Personnage } from './personnage'
+import { Personnage, type Couche } from './personnage'
 import type { PageJeu } from './passage-jeu'
 import { PILOTEE, piloter, type Paroles, type Scene } from './pilote'
 import type { Rendu } from './rendu'
@@ -57,6 +57,8 @@ export interface OptionsLieu {
   image(t: number, dt: number): void
   /** Les autres personnages du lieu (ils vivent, regardent qui parle). */
   autres?: Record<string, Personnage>
+  /** Ce qu'un autre personnage joue en plus (une pose tenue : une roue portée à deux mains). */
+  plus?(id: string): Couche[]
 }
 
 /** Les écrans d'un lieu piloté : lire de près (posés dans la page, pour tous les lieux pareils). */
@@ -279,7 +281,7 @@ export class LieuPilote {
       if (!p.racine.visible) continue
       const v = this.vies.get(p)!
       p.racine.updateMatrixWorld(true)
-      vivre(p, v, { t: this.horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: this.parle === id ? boucheEnCours() : 0 })
+      vivre(p, v, { t: this.horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: this.parle === id ? boucheEnCours() : 0, plus: this.o.plus?.(id) })
       v.image(dt)
     }
     this.nav.image(this.horloge, this.o.R.camera)
