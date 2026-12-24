@@ -39,6 +39,11 @@ export class Crepuscule {
   private readonly jour: Color
   private readonly soir: Color
   private readonly nuit: Color
+  /** Le brouillard : 0 (aucun) à 1 (on ne voit qu'à une vingtaine de mètres). Il se mêle au ciel de l'heure. */
+  brume = 0
+  private brumeVisee = 0
+  private brumeVitesse = 1
+  private readonly clair: { pres: number; loin: number } | null
   private readonly lumieres: { l: DirectionalLight | HemisphereLight; i: number }[] = []
 
   constructor(readonly R: Rendu, readonly o: OptionsCrepuscule = {}) {
@@ -46,6 +51,8 @@ export class Crepuscule {
     this.soir = new Color(o.soir ?? '#D99A7E')
     this.nuit = new Color(o.nuit ?? '#232F63')
     this.etoiles = new CielEtoile(R.monde, R.camera, { cap: o.cap })
+    const f = R.monde.fog as Fog | null
+    this.clair = f?.isFog ? { pres: Math.max(1, f.near), loin: f.far } : null
     R.monde.traverse((x) => { const l = x as DirectionalLight; if (l.isLight) this.lumieres.push({ l, i: l.intensity }) })
   }
 
@@ -64,8 +71,18 @@ export class Crepuscule {
     return new Promise((r) => this.fins.push(r))
   }
 
+  /** Le brouillard tombe ou se lève vers k en `duree` secondes (0 : tout de suite). Il faut une brume (Fog) dans la page. */
+  brouiller(k: number, duree = 0): void {
+    this.brumeVisee = Math.max(0, Math.min(1, k))
+    if (duree <= 0) { this.brume = this.brumeVisee; this.peindre() } else this.brumeVitesse = 1 / duree
+  }
+
   image(dt: number): void {
-    this.etoiles.image(dt, this.u <= 1 ? 0.6 * Math.max(0, this.u * 2 - 1) : 0.6 + 0.4 * (this.u - 1))
+    this.etoiles.image(dt, (this.u <= 1 ? 0.6 * Math.max(0, this.u * 2 - 1) : 0.6 + 0.4 * (this.u - 1)) * (1 - this.brume))
+    if (this.brume !== this.brumeVisee) {
+      this.brume += Math.sign(this.brumeVisee - this.brume) * Math.min(Math.abs(this.brumeVisee - this.brume), dt * this.brumeVitesse)
+      this.peindre()
+    }
     if (this.u === this.vise) return
     this.u += Math.sign(this.vise - this.u) * Math.min(Math.abs(this.vise - this.u), dt * this.vitesse)
     this.peindre()
@@ -75,8 +92,12 @@ export class Crepuscule {
   private peindre(): void {
     const soir = Math.min(1, this.u), nuit = Math.max(0, this.u - 1)
     const c = this.jour.clone().lerp(this.soir, soir).lerp(this.nuit, nuit)
+    if (this.brume) c.lerp(new Color('#DDE5E8').multiplyScalar(1 - 0.35 * soir - 0.4 * nuit), 0.85 * this.brume)
     this.R.monde.background = c
-    if (this.R.monde.fog) (this.R.monde.fog as Fog).color.copy(c)
+    const f = this.R.monde.fog as Fog | null
+    if (f) f.color.copy(c)
+    // (de loin en près par rapports égaux : le brouillard se sent dès le début)
+    if (f && this.clair) { f.near = this.clair.pres * (4 / this.clair.pres) ** this.brume; f.far = this.clair.loin * (26 / this.clair.loin) ** this.brume }
     const b = this.o.baisse ?? 0.4
     for (const { l, i } of this.lumieres) l.intensity = i * (1 - b * soir) * (1 - 0.35 * nuit)
     this.o.quand?.(soir)

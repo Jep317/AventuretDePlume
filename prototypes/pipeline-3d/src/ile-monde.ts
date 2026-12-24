@@ -24,10 +24,12 @@ type T3 = [number, number, number]
 const Y = new Vector3(0, 1, 0)
 
 export interface Ile { groupe: Group; image(t: number): void }
+/** Là où l'île s'efface : un décor à l'échelle 1 y pose son propre sol (le sommet de la fête, src/sommet-monde.ts). */
+type Trou = (x: number, z: number) => boolean
 
 /** Le terrain : la couleur est donnée aux points et se fond d'un triangle à l'autre (de loin, une plage ou un chemin
  *  coloriés par triangle ont des dents de scie) ; la lumière, elle, garde les facettes. Sans le fond de la mer. */
-function terreSeule(): Mesh {
+function terreSeule(trou: Trou): Mesh {
   const { x0, x1, z0, z1, pas } = ZONE, nx = Math.round((x1 - x0) / pas), nz = Math.round((z1 - z0) / pas), n = (nx + 1) * (nz + 1)
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), index: number[] = []
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
@@ -38,7 +40,7 @@ function terreSeule(): Mesh {
   const haut = (i: number) => pos[i * 3 + 1]
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1
-    if (Math.max(haut(a), haut(b), haut(c), haut(d)) < -0.6) continue
+    if (Math.max(haut(a), haut(b), haut(c), haut(d)) < -0.6 || trou(x0 + (i + 0.5) * pas, z0 + (j + 0.5) * pas)) continue
     if ((i + j) % 2) index.push(a, c, b, b, c, d); else index.push(a, c, d, a, d, b)
   }
   const g = new BufferGeometry()
@@ -47,7 +49,7 @@ function terreSeule(): Mesh {
 }
 
 /** Un chemin : un ruban posé sur le sol, aux virages ronds (peint sur la grille du terrain, tous les 1,5 m, il aurait des dents). */
-function chemin(points: readonly (readonly [number, number])[], pave: boolean, demi = pave ? 0.9 : 0.95): Mesh {
+function chemin(points: readonly (readonly [number, number])[], pave: boolean, demi = pave ? 0.9 : 0.95, trou: Trou = () => false): Mesh {
   const c = new CatmullRomCurve3(points.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal'), n = Math.round(c.getLength() / 0.5)
   // (sur le quai, déjà pavé, le ruban s'enfonce en trois mètres : la route s'y fond sans bout coupé)
   // en travers : le bord, trois points de sol, l'autre bord ; un chemin pavé a deux bordures claires
@@ -61,7 +63,7 @@ function chemin(points: readonly (readonly [number, number])[], pave: boolean, d
       pos.push(x, hauteur(x, z) + (k === 0 || k === 4 ? 0.03 : 0.14) - (auPort(p.x, p.z) === 1 ? 0.2 * Math.min(1, Math.max(0, i0 - i) / 6) : 0), z)
       const q = pave ? (Math.abs(u) > 0.9 ? ton('pierre', 2.6) : nappe('pave', b, 1.9, 2.8)) : nappe('terre', b, 2.2, 2.8)
       col.push(q.r, q.g, q.b)
-      if (i < n && k < 4) { const a = i * 5 + k; index.push(a, a + 1, a + 5, a + 1, a + 6, a + 5) }
+      if (i < n && k < 4 && !trou(p.x, p.z)) { const a = i * 5 + k; index.push(a, a + 1, a + 5, a + 1, a + 6, a + 5) }
     }
   }
   const g = new BufferGeometry()
@@ -194,12 +196,13 @@ export async function lireFormes(glb: ArrayBuffer): Promise<Map<string, BufferGe
 }
 
 /** Monte l'île. `glb` : modele/ile/miniatures.glb. `nu` : là où aucun arbre ne pousse, en plus (la carte à survoler).
+ *  `trou` : là où l'île laisse la place à un décor (ni sol, ni chemin, ni bâtiment, ni lueur de la Lanterne).
  *  Chaque bâtiment du plan porte dans `userData.plan` sa ligne du plan. */
-export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => boolean = () => false): Promise<Ile> {
+export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => boolean = () => false, trou: Trou = () => false): Promise<Ile> {
   const groupe = new Group()
   groupe.name = 'ile'
   groupe.scale.setScalar(ECHELLE)
-  groupe.add(terreSeule(), hautsFonds(), ...Object.entries(CHEMINS).map(([nom, l]) => { const m = chemin(l, PAVES_CHEMINS.has(nom), SENTIERS[nom]); m.userData.chemin = nom; return m }), planches())
+  groupe.add(terreSeule(trou), hautsFonds(), ...Object.entries(CHEMINS).map(([nom, l]) => { const m = chemin(l, PAVES_CHEMINS.has(nom), SENTIERS[nom], trou); m.userData.chemin = nom; return m }), planches())
 
   // ─── Les bâtiments ───
   const formes = await lireFormes(glb)
@@ -222,6 +225,7 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
   const AU_BORD: Record<string, number> = { quai: 1.1, quai_rive: 1.1, ponton_jetee: 1.2, plage_debarcadere: 1.1 }      // ce qui est au bord de l'eau : le dessus à cette hauteur
   const fumees: Fumee[] = []
   for (const b of BATIMENTS) {
+    if (trou(...b.en)) continue
     const m = poser(b, AU_BORD[b.o])
     if (/maison_[ac]|auberge|boulangerie/.test(b.o) && fumees.length < 7 && Math.abs(b.en[0] * 7 + b.en[1]) % 3 < 1.9) {
       const f = new Fumee(new Vector3(b.en[0] + 0.6, m.position.y + formes.get(b.o)!.boundingBox!.max.y * m.scale.x, b.en[1] - 1), 1.1, fumees.length * 0.37)
@@ -331,7 +335,7 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
   halo.position.set(SOMMET.x, hauteur(SOMMET.x, SOMMET.z) + 5.65 * 1.15 * GROS, SOMMET.z)
   // (sur le ciel clair, une lueur ajoutée au bleu ferait un rond blanc : celle-ci se pose dessus, dorée)
   Object.assign(halo.material, { fog: false, blending: NormalBlending })
-  groupe.add(halo)
+  if (!trou(SOMMET.x, SOMMET.z)) groupe.add(halo)
 
   return {
     groupe,

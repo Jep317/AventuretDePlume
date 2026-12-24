@@ -177,7 +177,7 @@ export const BATIMENTS: Pose3[] = [
   // la rive est
   { o: 'halte_quai', en: [33, 0] }, { o: 'halte_abri', en: [29, -2] }, { o: 'plage_debarcadere', en: [43, 57], lacet: O },
   { o: 'murmures_cabane', en: [33.6, -46.8], k: 0.8 }, { o: 'halte_observatoire', en: [22, -46], k: 1.25 }, { o: 'alpage_ferme', en: [80, -50], k: 1.15, lacet: ALPAGE.lacet },
-  { o: 'halte_lanterne', en: [SOMMET.x, SOMMET.z], k: 1.15 },
+  { o: 'halte_lanterne', en: [SOMMET.x, SOMMET.z], k: 1.15, lacet: N },
 ]
 /** Les barques du port. */
 export const BARQUES: Pose3[] = [{ o: 'quai_barque', en: [-51, 58], lacet: 0.4, k: 2 }, { o: 'quai_barque', en: [-68, 60], lacet: 2.6, k: 2 }, { o: 'quai_barque', en: [-34, 61], lacet: 1.2, k: 2 }]
