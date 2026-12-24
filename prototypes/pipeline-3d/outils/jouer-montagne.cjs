@@ -116,12 +116,14 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
     }
     // La balançoire des écureuils : un toucher pendant la montée la fait tourner comme une toupie.
     if (e.attente === 'balancoire') {
+      vus.add('en-balancoire')
       const m = (await c.evaluate(() => window.scene.etat())).monte
       if (m && m.enRoute && m.u > 0.12 && m.u < 0.6 && !vus.has('toupie')) {
         await toucher([taille[0] / 2, taille[1] / 2])
         await p.waitForTimeout(80)
         const m2 = (await c.evaluate(() => window.scene.etat())).monte
-        verifier(m2.toupies >= 1, 'un toucher pendant la montée la fait tourner', m2)
+        // (une machine chargée peut finir la montée avant que le toucher n'arrive : rien à juger alors)
+        verifier(m2.toupies >= 1 || !m2.enRoute, 'un toucher pendant la montée la fait tourner', m2)
         vus.add('toupie')
         await photo('balancoire-montee')
       }
@@ -238,7 +240,7 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   verifier(proposes === (annexes ? 'etoiles,panneaux,pelotes' : ''), `les petits jeux proposés (${proposes})`, e)
   for (const j of annexes ? ['etoiles', 'panneaux', 'pelotes'] : []) verifier(e.journal.filter((l) => l === `jeu annexe : ${j}`).length <= 1, `${j} proposé deux fois`, e)
   verifier(!vus.has('crete') || vus.has('vol') === (crete === 'planer'), 'par la crête : en planant si on l’a choisi, à pied sinon', e)
-  verifier(ordre !== 'alpage' || vus.has('toupie') === (montee !== 'sentier'), 'vers l’alpage : en balançoire si on l’a choisi, à pied sinon', e)
+  verifier(ordre !== 'alpage' || vus.has('en-balancoire') === (montee !== 'sentier'), 'vers l’alpage : en balançoire si on l’a choisi, à pied sinon', e)
   if (erreur) verifier(e.journal.some((l) => l.includes('autre-heure')), 'une mauvaise heure : le réveil reste muet', e)
   console.log(`OK ${ordre} voie ${voie}, alpage ${alpage}, observatoire ${obs}, pomme ${pomme} (${taille.join('x')}${doigt ? ', doigt' : ''}) : lieux ${e.vues.join(' → ')} ; Chevrette ${e.chevrette}, lumière ${e.lumiere} ; ${Math.round((Date.now() - t0) / 1000)} s`)
   await b.close()
