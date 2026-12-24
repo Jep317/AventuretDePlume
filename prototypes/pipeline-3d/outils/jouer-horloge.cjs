@@ -21,7 +21,7 @@ const fs = require('fs')
   let n = 0
   const fin = async (code, dit) => { console.log(dit); await b.close(); serveur.close(); process.exit(code) }
   try {
-    await p.goto(`http://localhost:${serveur.address().port}/horloge.html#muet&vite&sans-relance&moment=${opt('--moment', 'matin')}`moment=${opt('--moment', 'matin')}${args.includes('--heros') ? '&heros=' + opt('--heros') : ''}`)
+    await p.goto(`http://localhost:${serveur.address().port}/horloge.html#muet&vite&sans-relance&moment=${opt('--moment', 'matin')}${args.includes('--heros') ? '&heros=' + opt('--heros') : ''}`)
     await p.waitForFunction(() => window.horloge, null, { timeout: 60000 })
     const etat = () => p.evaluate(() => window.horloge.etat())
     const cadre = async () => { const e = await etat(); return p.frames().find((f) => e.page && f.url().includes(`/${e.page}`)) }
@@ -93,7 +93,7 @@ const fs = require('fs')
   } catch (x) {
     await photoFin(p)
     const e = await p.evaluate(() => window.horloge?.etat?.()).catch(() => null)
-    await fin(1, 'ROUGE ' + x.message + '\n' + JSON.stringify(e && { ...e, joues: undefined }, null, 1).slice(0, 2500))
+    await fin(1, 'ROUGE ' + x.message + '\n' + erreurs.join('\n') + '\n' + (JSON.stringify(e && { ...e, joues: undefined }, null, 1) ?? '').slice(0, 2500))
   }
 })()
 const photoFin = (p) => p.screenshot({ path: '/tmp/horloge-rouge.jpg', type: 'jpeg' }).catch(() => {})
