@@ -91,7 +91,9 @@ function etatDePage(): EtatPage {
   try { if (window.parent !== window && window.parent.document) fenetres.push(window.parent) } catch { /* une autre adresse */ }
   for (const f of fenetres) for (const k of API) {
     try {
-      const e = (f as unknown as Record<string, { etat?: () => Record<string, any> }>)[k]?.etat?.()
+      const o = (f as unknown as Record<string, { etat?: () => Record<string, any> }>)[k]
+      // Un `etat(nom)` RÈGLE la scène (la boulangerie de nuit, le barrage de la tempête) : regarder ne doit rien changer.
+      const e = o?.etat && !o.etat.length ? o.etat() : null
       if (!e) continue
       r.lieu ||= String(e.lieu ?? e.ici ?? '')
       r.etape ||= String(e.etape ?? e.vue ?? '')

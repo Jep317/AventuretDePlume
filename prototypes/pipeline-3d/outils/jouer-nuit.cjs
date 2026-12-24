@@ -265,7 +265,12 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
       const nouer = async (tours, nom) => {
         await toucher('corde'); await quandLePort((x) => x.cordeTenue, 'Plume devrait tenir la corde')
         if (nom) await photo('corde-tenue-' + nom)
-        for (let k = 1; k <= tours; k++) { await toucher('bitte'); await quandLePort((x) => x.tours > k - 0.01, `le tour ${k}`) }
+        for (let k = 1; k <= tours; k++) {
+          await toucher('bitte')
+          // Au pas fin (collisions), un toucher peut se perdre : s'il n'a rien lancé, on retouche.
+          for (let r = 0; process.env.COLLISIONS && r < 6; r++) { await p.waitForTimeout(6000); if ((await dansLePort()).tours > k - 1 + 0.001) break; await toucher('bitte') }
+          await quandLePort((x) => x.tours > k - 0.01, `le tour ${k}`)
+        }
         if (nom) await photo('tours-' + nom)
         await toucher('corde')
       }
@@ -298,7 +303,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
         verifier((await la()).tenue >= 1 && (await la()).attendu === 'corde-du-volet', 'Hector tient le volet, le crochet est à toucher', await la())
         await photo('hector-tient-le-volet')
         await toucher(await ecran(PAGE[v], 'corde-du-volet'))
-        for (let k = 0; k < 800 && !(await la()).fixe; k++) await p.waitForTimeout(100)
+        for (let k = 0; k < 800 && !((await la()).fixe && (await la()).volets.e0d === 'ferme'); k++) await p.waitForTimeout(100)
         verifier((await la()).fixe && (await la()).volets.e0d === 'ferme', 'la corde est accrochée, le volet fermé', await la())
       } else e = await attendre((x) => x.journal.some((l) => /C’est trop haut pour moi/.test(l)), 'Plume dit que c’est trop haut', 30000)
     } else {
