@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Les aventures de Plume : la montée au sommet</title>
+    <meta name="claude:search" content="L'aventure de Plume en 3D, chapitre de la fête : la montée au sommet jouable. Dans le brouillard, on lit le chemin des gardiens (la lettre violette) et l'on choisit la bonne planche à trois carrefours, avec Margot, Gisèle ou Plume devant ; Barnabé monte sur la charrette d'Augustin ou sur la chaise à porteurs des castors.">
+    <script>(()=>{const A=window,o={now:performance.now.bind(performance),image:requestAnimationFrame.bind(window),sansImage:cancelAnimationFrame.bind(window),delai:setTimeout.bind(window),sansDelai:clearTimeout.bind(window),tic:setInterval.bind(window),sansTic:clearInterval.bind(window),jouer:HTMLMediaElement.prototype.play,taire:HTMLMediaElement.prototype.pause};let r=!1,h=0,T=0;const w=()=>r?h:o.now()-T;performance.now=w;const c=new Map,I=(e,t)=>{const n=o.image(u=>{r||(c.delete(i),t(Math.max(h,u-T)))}),i=e??n;return c.set(i,{f:t,vrai:n}),i};window.requestAnimationFrame=e=>I(null,e);window.cancelAnimationFrame=e=>{const t=c.get(e);c.delete(e),o.sansImage(t?.vrai??e)};const B=()=>{if(!r)return;const e=[...c.values()];c.clear();for(const t of e){o.sansImage(t.vrai);try{t.f(h)}catch(n){reportError(n)}}};addEventListener("resize",()=>{r&&o.delai(B,60)});const d=new Map,C=(e,t)=>{const n=e.repete?o.tic(e.f,e.ms):o.delai(()=>{d.delete(i),e.f()},Math.max(0,e.fin-w())),i=t??n;return e.vrai=n,d.set(i,e),i},F=e=>(t,n=0,...i)=>{const u={f:()=>{typeof t=="function"&&t(...i)},ms:n,fin:w()+n,vrai:0,repete:e};if(!r)return C(u);const k=o.delai(()=>{});return d.set(k,u),k},R=e=>{const t=d.get(e);d.delete(e),o.sansDelai(t?.vrai??e)};window.setTimeout=F(!1);window.setInterval=F(!0);window.clearTimeout=window.clearInterval=R;const b=new Set,v=new Map,q=e=>{let t=v.get(e);return t||v.set(e,t={el:e,suites:[]}),t},S=e=>new Promise((t,n)=>q(e).suites.push({ok:t,ko:n}));HTMLMediaElement.prototype.play=function(){if(r)return S(this);for(const e of b)(e.paused||e.ended)&&b.delete(e);return b.add(this),o.jouer.call(this).catch(e=>{if(v.has(this))return S(this);throw e})};HTMLMediaElement.prototype.pause=function(){v.delete(this),o.taire.call(this)};const D=new Set;let M=[];window.AudioContext&&(window.AudioContext=class extends window.AudioContext{constructor(e){super(e),D.add(this)}});const a="speechSynthesis"in window?speechSynthesis:null;let p=null,m=null;if(a){const e=a.speak.bind(a),t=a.cancel.bind(a);a.speak=n=>{if(r){m=n;return}const i=p={u:n,ou:0};n.addEventListener("boundary",u=>{i.ou=u.charIndex}),n.addEventListener("end",()=>{p===i&&(p=null)}),e(n)},a.cancel=()=>{p=null,m=null,t()}}const U=()=>{if(!a||!p)return;const{u:e,ou:t}=p,n=new SpeechSynthesisUtterance(e.text.slice(t));n.lang=e.lang,n.pitch=e.pitch,n.rate=e.rate,n.volume=e.volume,n.voice=e.voice,n.onend=e.onend,n.onerror=e.onerror,e.onend=e.onerror=null,a.cancel(),m=n};let E=[];function z(){if(!r){h=w(),r=!0;for(const e of d.values())o.sansDelai(e.vrai);for(const e of b)!e.paused&&!e.ended&&(q(e),o.taire.call(e));M=[...D].filter(e=>e.state==="running");for(const e of M)e.suspend();U(),E=document.getAnimations().filter(e=>e.playState==="running"&&!s?.contains(e.effect?.target??null));for(const e of E)e.pause()}}function K(){if(!r)return;T=o.now()-h,r=!1;for(const[t,n]of[...d])C(n,t);for(const[t,n]of[...c])o.sansImage(n.vrai),I(t,n.f);const e=[...v.values()];v.clear();for(const{el:t,suites:n}of e){if(t.duration&&t.currentTime>=t.duration-.03){t.dispatchEvent(new Event("ended"));for(const i of n)i.ok();continue}t.play().then(()=>{for(const i of n)i.ok()},i=>{for(const u of n)u.ko(i)})}for(const t of M)t.resume();if(m){const t=m;m=null,a.speak(t)}for(const t of E)t.play()}const H=e=>{for(let t=0;t<frames.length;t++)try{const n=frames[t].plumePause;n&&e(n)}catch{}};let s=null,f,g,y,x=0,P=null;function N(){s=document.createElement("div"),s.id="pause",s.innerHTML=`<style>
+    #pause button { position: fixed; padding: 0; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; background: rgba(255, 250, 240, 0.78); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.25); }
+    #pause svg { display: block; margin: auto; fill: #4a3210; }
+    #pause-ii { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 48px; height: 48px; border-radius: 24px; z-index: 2147483000; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s; }
+    #pause-ii.vu { opacity: 1; visibility: visible; }
+    #pause-voile { position: fixed; inset: 0; z-index: 2147483001; background: rgba(20, 24, 40, 0.38); touch-action: none; }
+    #pause #pause-reprise { left: 50%; top: 50%; width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 58px; background: #f2c443; box-shadow: 0 4px 0 #c99a1e, 0 8px 18px rgba(0, 0, 0, 0.3); }
+    /* La maison et le plein \xE9cran servent aussi en pause : ils passent au-dessus du voile ; les autres boutons du jeu attendent. */
+    .en-pause #outils { z-index: 2147483002 !important; }
+    .en-pause #outils > :not(#maison, #plein) { visibility: hidden; }
+  </style>
+  <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
+  <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`,(document.querySelector("#tout")??document.body).append(s),f=s.querySelector("#pause-ii"),g=s.querySelector("#pause-voile"),y=s.querySelector("#pause-reprise");for(const e of["pointerdown","pointerup","pointermove","mousedown","click"])s.addEventListener(e,t=>{t.stopPropagation(),e==="mousedown"&&t.preventDefault()});f.onclick=()=>{P=document.activeElement,L.figer(),f.classList.remove("vu"),g.hidden=!1,document.documentElement.classList.add("en-pause"),y.focus({preventScroll:!0})},y.onclick=()=>{g.hidden=!0,document.documentElement.classList.remove("en-pause"),P?.focus({preventScroll:!0}),L.repartir()}}const O=e=>e.getClientRects().length>0,W=()=>Array.from(document.querySelectorAll("#carte button, #barre")).some(O),L={get fige(){return r},figer(){z(),H(e=>e.figer())},repartir(){K(),H(e=>e.repartir())},montrer(){if(r||W())return;s||N(),f.classList.add("vu"),o.sansDelai(x);const e=()=>{f.matches(":hover")&&matchMedia("(hover: hover)").matches?x=o.delai(e,1e3):f.classList.remove("vu")};x=o.delai(e,2800)}};A.plumePause=L;let l=A;try{for(;l.parent!==l&&l.parent.plumePause;)l=l.parent}catch{}l.plumePause.fige&&z();const j=e=>{(e.type==="pointerdown"||e.pointerType==="mouse")&&l.plumePause.montrer()};addEventListener("pointerdown",j,!0);addEventListener("pointermove",j,!0);for(const e of["keydown","keyup"])addEventListener(e,t=>{r&&!s?.contains(t.target)&&!t.target.closest?.("#maison, #plein")&&(t.stopImmediatePropagation(),t.preventDefault())},!0);})();
+</script>
+    <script type="module" crossorigin src="./assets/sentier-jeu-DbDwiwpA.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/voix-hqtI14Ym.js">
+    <link rel="modulepreload" crossorigin href="./assets/nuit-partie-BB3i0f1T.js">
+    <link rel="modulepreload" crossorigin href="./assets/page-D_yqKCjZ.js">
+    <link rel="stylesheet" crossorigin href="./assets/voix-Ld3UwKWN.css">
+    <link rel="stylesheet" crossorigin href="./assets/page-CwUHV8yl.css">
+    <link rel="stylesheet" crossorigin href="./assets/sentier-jeu-BuPmJcud.css">
+    <script>(function(){var c={"plume":"owl","pistache":"dragon","boulon":"robot","gribouille":"dino","roussette":"fox","rubis":"robin","caramel":"rabbit","paillette":"unicorn"},h,s;try{h=(/[#&]heros=(\w+)/.exec(top.location.hash+'&'+location.hash)||[])[1]}catch(e){}if(!h)try{s=JSON.parse(localStorage.getItem('plume.save')).companion;for(var m in c)if(c[m]===s)h=m}catch(e){}(h&&h!=='plume'&&c[h]?['./mascottes/'+h+'.glb','./mascottes/'+h+'.webp']:["./assets/plume-D6irlQJ6.glbz","./assets/plume-DUjZOhtU.webp"]).forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as=/webp$/.test(f)?'image':'fetch';l.crossOrigin='anonymous';l.href=f;document.head.append(l)})})()</script>
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/gisele-BVfC65ob.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/margot-D96NMFaQ.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/grottes_cloche_bronze-DNELkEfc.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/halte_lanterne-D2g_bnYX.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/lettre_violette-tOVq074s.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/sentier_panneau-DpIMDxRK.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/sentier_portique-Cm15yoD2.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/sentier_rocher-t60jk-kJ.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/gisele-CRVjZUQP.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/margot-Dbk75v-w.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/sentier_panneau-BFC2xCvy.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/sentier_pont-Cc2mT3TH.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/sentier_portique--cDSWoil.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/sentier_rocher-CrN2JbNy.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/barnabe-CJluQbT-.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/platre-CTFfGAVL.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_caisse_decorations-CefVu_y_.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_caisse_instruments-D4gBv1MN.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_caisse_vaisselle-RYqN5NBT.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_chaise_porteurs-CFFNf_4j.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_charrette-CQpyRqkR.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_roue-Q5s0m_32.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/barnabe-BO80cCe3.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/fete_caisse_decorations-Due_MbfU.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/fete_caisse_instruments-y7Bl4N6w.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/fete_caisse_vaisselle-B7ecb1jy.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/fete_chaise_porteurs-DjcxnfJg.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/fete_charrette-7LJOd_XO.webp">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/augustin-leger-BwRnWgvW.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/brindille-leger-D-NrGVnr.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/chevrette-leger-Dzkeb9Rz.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/copeau-leger-vHo_Ap9_.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/firmin-leger-IbTPy1dG.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/augustin-leger-DJCGVqBF.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/brindille-leger-D6SGirwf.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/chevrette-leger-Ca9zyV4s.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/copeau-leger-DSPt-Uj4.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/firmin-leger-BUeiK40X.webp">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="fondu"></div>
+    <div id="tourner" aria-label="Tourne le téléphone"><span>📱</span></div>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="recit" hidden></div>
+      <div id="vois" hidden></div>
+    </div>
+    <div id="lettre" hidden><p id="lettre-texte"></p><div class="boutons"><button id="lettre-avec">Lire avec Plume</button><button id="lettre-lue">J'ai lu</button></div></div>
+    <div id="flottants"><button id="relire" hidden>📜 La lettre</button><button id="demander" hidden></button><button id="rejoue-consigne" title="Réentendre" aria-label="Réentendre">🔊</button></div>
+    <div id="fin" hidden><p>Tout le monde est arrivé au sommet !</p><button id="rejouer">↻ Rejouer</button></div>
+    <div id="barre">
+      <span id="quoi"></span>
+      <button id="recommencer">Recommencer</button>
+      <button id="journal-btn">Moteur</button>
+    </div>
+    <div id="journal" hidden></div>
+  </body>
+</html>
