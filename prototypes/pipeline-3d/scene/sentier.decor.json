@@ -1,6 +1,6 @@
 {
  "lieu": "montagne.sentier",
- "note": "Le sentier du sommet (lot FD2, la montée de la fête), décor seul. Repère : src/sentier-place.ts (posé sur l'île, non tourné : -z est le nord ; y = 0 à 56 m au-dessus de la mer). Trois carrefours, dans l'ordre du mot de Mamie : le gros rocher, le pont de pierre, la cloche ; à chacun un panneau à trois planches vierges (gauche, milieu, droite), une par chemin. « terrain » : posé sur le relief (src/sentier-relief.ts) ; le pont est posé par la page sur son passage. « modele.* » : ce que la page répète.",
+ "note": "Le sentier du sommet (lot FD2, la montée de la fête), décor seul. Repère : src/sentier-place.ts (posé sur l'île, non tourné : -z est le nord ; y = 0 à 56 m au-dessus de la mer). Trois carrefours, dans l'ordre du mot de Mamie : le gros rocher, le pont de pierre, la cloche ; à chacun un panneau à trois planches vierges (gauche, milieu, droite), une par chemin. « terrain » : posé sur le relief (src/sentier-relief.ts) ; le pont est posé par la page sur son passage (son « y » ne sert qu'à la carte à survoler). « modele.* » : ce que la page répète.",
  "decor": [
   {
    "id": "rocher",
@@ -51,7 +51,8 @@
     4.75,
     5.0
    ],
-   "lacet": 0
+   "lacet": 0,
+   "y": 1.3
   },
   {
    "id": "portique",
