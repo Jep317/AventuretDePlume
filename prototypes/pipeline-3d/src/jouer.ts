@@ -21,6 +21,8 @@ import plumePoste from './attente/poste.webp'
 import sansPoste from './attente/mascottes/poste.webp'
 import plumePosteMatin from './attente/poste-matin.webp'
 import sansPosteMatin from './attente/mascottes/poste-matin.webp'
+import plumeGare from './attente/gare.webp'
+import sansGare from './attente/mascottes/gare.webp'
 import plumeForet from './attente/foret.webp'
 import sansForet from './attente/mascottes/foret.webp'
 import imageSouterrain from './attente/souterrain.webp'
@@ -52,6 +54,7 @@ const imagePosteDehors = selonLeHeros(plumePosteDehors, sansPosteDehors)
 const imagePosteNuit = selonLeHeros(plumePosteNuit, sansPosteNuit)
 const imagePoste = selonLeHeros(plumePoste, sansPoste)
 const imagePosteMatin = selonLeHeros(plumePosteMatin, sansPosteMatin)
+const imageGare = selonLeHeros(plumeGare, sansGare)
 const imageForet = selonLeHeros(plumeForet, sansForet)
 const imageRiveEst = selonLeHeros(plumeRiveEst, sansRiveEst)
 
@@ -75,7 +78,7 @@ const LIEUX: Record<string, { image: string; nom: string }> = {
   'descente.html': { image: imageSouterrain, nom: 'Sous la poste' },
   'preparatifs.html': { image: imagePosteDehors, nom: 'La fête de la Grande Lanterne' },
   'guet.html': { image: imagePosteDehors, nom: 'La nuit de guet' },
-  'horloge.html': { image: imagePosteDehors, nom: 'L’horloge détraquée' },
+  'horloge.html': { image: imageGare, nom: 'L’horloge détraquée' },
   'fete-sommet.html': { image: imageHalte, nom: 'Le sommet' },
   'sentier-jeu.html': { image: imageAlpage, nom: 'Le sentier du sommet' },
 }
@@ -410,12 +413,14 @@ $('#maison').onclick = () => location.assign(MAISON)
 // `#tableau=pont` : commencer à ce tableau (pour essayer le dernier sans rejouer tout le prologue).
 // Les tableaux d'après le pont : `#tableau=rive-est&arrivee=radeau`, `#tableau=nuit&voie=B`, `#tableau=montagne`, `#tableau=grottes-jeu`,
 // `#tableau=preparatifs&voie=B` (la fête), `#tableau=bateau`, `#tableau=poste-mystere` (l'enquête ; `&etape=nom` : le matin du nom), `#tableau=guet`, `#tableau=descente`, `#tableau=horloge`, `#tableau=sentier-jeu&voie=B`, `#tableau=fete-sommet&voie=B&devine` (le reste de l'adresse est passé au tableau).
+// `#tableau=montagne&pepin`, `#tableau=tournee&enquete[&poeme=signer]` : l'enquête, dans ces deux pages.
 let depart = Math.max(0, TABLEAUX.findIndex((t) => t.page === `${demande}.html`))
 if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagne', 'preparatifs', 'grottes-jeu', 'bateau', 'poste-mystere', 'guet', 'descente', 'horloge', 'sentier-jeu', 'fete-sommet'].includes(demande)) {
   liste = [...TABLEAUX, { page: `${demande}.html`, bouton: 'Commencer ▶' }]
   depart = liste.length - 1
   if (demande === 'nuit') voieRiviere = Object.entries(VOIE_NUIT).find(([, v]) => v === params.get('voie'))?.[0] ?? 'augustin'
 }
+for (const [t, quoi] of [['montagne', 'pepin'], ['tournee', 'enquete']]) if (demande === t && params.has(quoi)) { liste = [...liste]; liste[depart] = { page: `${t}.html#${quoi}`, bouton: 'Commencer ▶' } }
 // `&seulement` : rien que ce tableau, puis « À suivre » (essayer une mascotte sur un tableau, src/heros.ts).
 if (params.has('seulement')) { liste = [liste[depart]]; depart = 0 }
 

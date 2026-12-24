@@ -114,7 +114,7 @@ describe('ce qui est gardé pour la fête', () => {
     expect([...TRAVERSEES]).toEqual([...ARRIVEES])
   })
   it('chaque tableau de l’histoire l’écrit avant de dire qu’il est fini', () => {
-    for (const p of ['arrivee', 'tri', 'tournee', 'pont', 'rive-est', 'nuit', 'montagne', 'grottes-jeu', 'bateau', 'poste-mystere', 'descente']) {
+    for (const p of ['arrivee', 'tri', 'tournee', 'pont', 'rive-est', 'nuit', 'montagne', 'grottes-jeu', 'bateau', 'poste-mystere', 'descente', 'horloge']) {
       const code = readFileSync(new URL(`./${p}.ts`, import.meta.url), 'utf8')
       const fins = [...code.matchAll(/signalerFin\((?!\{ courrier)/g)].map((m) => code.slice(Math.max(0, m.index - 160), m.index))
       expect(fins.length, p).toBeGreaterThan(0)

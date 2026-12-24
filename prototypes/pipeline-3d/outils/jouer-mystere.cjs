@@ -40,6 +40,9 @@ const PARCOURS = {
     await o.toucherTournee('village.poste')
     await o.poste((e) => e.main)
     await o.reculer()
+    for (const k of [0, 1, 2, 3]) { await o.toucherPoste('meuble'); if (k) await (await o.page('poste-mystere.html')).waitForFunction((n) => window.mystere.etat().pousse >= n, k) }
+    await o.poste((e) => e.main && e.faits['meuble.pousse'] && e.vue !== 'meuble')
+    await o.reculer()
     await o.choix('poste-mystere.html', 'guetter')
     const f = await o.page('guet.html')
     const guet = (g, x) => f.waitForFunction(g, x)
@@ -89,7 +92,7 @@ const PARCOURS = {
     await o.reculer()
     await o.photo('poste')
     await o.choix('poste-mystere.html', 'foret')
-    await o.foret(['poeme-bleu', 'tronc-creux'])
+    await o.foret(['papier-bleu', 'tronc-creux'])
     await o.foret([], true)
     await o.tournee('village.boulangerie', 'village.place')
     await o.toucherTournee('village.boulangerie')
@@ -122,7 +125,6 @@ const PARCOURS = {
     await o.photo('retour')
   } },
 }
-
 ;(async () => {
   const parties = JSON.parse(execFileSync('npx', ['tsx', 'outils/reprise-parties.ts'], { cwd: path.join(__dirname, '..'), maxBuffer: 1e8 }))
   const s = require('./serveur.cjs').servir(dossier)

@@ -9,6 +9,7 @@ import type { Contexte, Etat, Histoire } from '../../../src/adventure/noyau/type
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
 import { apresLaTempete, reconcilier } from '../src/apres-tempete'
+import { partieDeLHorloge } from '../src/horloge-partie'
 import { partieDeLaHaut } from '../src/montagne-partie'
 import { aller as allerE, partieDePepin, partieDuMystere, partieDuPoeme } from '../src/mystere-partie'
 import { auDernierGeste, cheminVers, filer, H as HN, ctx as cn, jouerMoment, partieDeNuit } from '../src/nuit-partie'
@@ -154,4 +155,10 @@ garder('mystere-trou', POSTE, partieDuMystere(NUIT, 'descente'), { lieu: 'villag
 garder('mystere-terrier', 'descente.html', partieDuMystere(NUIT, 'secret'), { lieu: 'grottes.terrier', attente: 'toucher' })
 garder('mystere-pepin', 'montagne.html#pepin', partieDePepin(NUIT), { montre: 'foret.murmures', attente: 'toucher' })
 garder('mystere-poeme', 'tournee.html#enquete', partieDuPoeme(NUIT, 'signer'), { lieu: 'village.place', pret: true })
+
+// L'horloge détraquée : la notice lue, on cherche la roue ; puis deux gestes de la notice faits, dans la tour.
+const O = partieDeLHorloge('dino', null, 'tour'), tour = filer(begin(HN, O, cn, { type: 'aller', vers: 'village.tour-de-l-horloge' }))
+garder('horloge-gare', 'horloge.html', partieDeLHorloge('owl', null, 'roue'), { lieu: 'village.gare', attente: 'toucher', but: 'la-notice' }, {}, { voie: 'augustin' })
+const geste = (x: Etat, id: string) => { const y = jouerMoment(x, 'remonter-l-horloge'); return filer(step(HN, y, cn, issueInOrder(HN, y, waiting(HN, y, cn)!.pas as Geste, id))) }
+garder('horloge-deux-gestes', 'horloge.html', geste(geste(tour, 'poser-la-roue'), 'fermer-la-porte'), { lieu: 'village.tour-de-l-horloge', attente: 'geste', geste: 'mecanisme' }, {}, { voie: 'firmin' })
 console.log(JSON.stringify(parties))

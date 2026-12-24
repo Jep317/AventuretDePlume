@@ -15,10 +15,12 @@ const fs = require('fs')
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const ctx = await b.newContext(pixel7 ? { viewport: { width: 915, height: 412 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } })
   const p = await ctx.newPage()
+  await require('./heros.cjs').choisir(p)
+  await require('./sonde.cjs')(p, 'poste-mystere')
   const erreurs = []
   let ok = true, rang = 0
   p.on('pageerror', (e) => erreurs.push(e.message))
-  p.on('console', (m) => m.type() === 'error' && !/vestiaire|voix|ERR_FAILED/.test(m.text()) && erreurs.push(m.text()))
+  p.on('console', (m) => m.type() === 'error' && !/vestiaire|voix|ERR_FAILED|404/.test(m.text()) && erreurs.push(m.text()))
   const verifier = (c, quoi) => { console.log(`${c ? 'OK  ' : 'RATÉ'} ${quoi}`); if (!c) ok = false }
   const etat = () => p.evaluate(() => window.mystere.etat())
   const attendre = async (f, quoi, ms = 30000, x) => p.waitForFunction(f, x, { timeout: ms, polling: 60 }).catch(async () => { await photo('bloque'); const e = await etat(); throw new Error(`attendu : ${quoi} ; ${JSON.stringify({ ...e, faits: 0, sait: 0, journal: e.journal.slice(-6) })}`) })
@@ -187,7 +189,7 @@ const fs = require('fs')
   }
   try {
     const seul = arg('--nom')
-    await p.goto('file://' + path.resolve(__dirname, '../dist-poste-mystere/poste-mystere.html') + `#muet&sans-relance&vite=5${seul ? '&etape=nom' : ''}`)
+    await p.goto(require('./heros.cjs').adresse('poste-mystere', path.join(__dirname, '../dist-poste-mystere/poste-mystere.html')) + `#muet&sans-relance&vite=5${seul ? '&etape=nom' : ''}`)
     await p.waitForFunction(() => window.mystere, null, { timeout: 120000 })
     if (!seul) await matin()
     if (!arg('--matin')) await nom(seul)

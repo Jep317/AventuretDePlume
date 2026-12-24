@@ -3,7 +3,7 @@
 //     vérifie les gemmes, le carnet, et que tout tient dans l'écran avec des mots d'au moins 22 points (28 pour ce que dit Plume) ;
 //   - `lireLaGazette(cadre, photo)` : la gazette du matin, une mauvaise image, la gazette relue, la bonne ;
 //   - `mettreAuTableau(page, cadre de enquete.html, photo)` : le soir, les papiers rapportés, une mauvaise case d'abord.
-const GEMMES = { tournee: 10, nuit: 15, 'la-haut': 20, enquete: 25 }
+const GEMMES = { tournee: 10, nuit: 15, 'la-haut': 20, enquete: 25, horloge: 30 }
 const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi}${plus === undefined ? '' : ' : ' + JSON.stringify(plus)}`) }
 const { cle } = require('./heros.cjs')   // une bourse par mascotte
 const bourse = (f) => f.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{"gemmes":30}').gemmes, cle('plume.aventure.annexes.essai'))
@@ -37,6 +37,8 @@ async function passerLaFin(f, jour, photo = async () => {}) {
   await continuer('gemmes')
   verifier((await bourse(f)) === avant + GEMMES[jour], `${GEMMES[jour]} gemmes dans la bourse`, [avant, await bourse(f)])
   if (jour === 'tournee') await continuer('casquette')
+  // L'horloge ne met rien dans le carnet : la journée finit sur les gemmes.
+  if (jour === 'horloge') return f.waitForSelector('.fin-journee', { state: 'detached', timeout: 30000 })
   await etape('carnet-rempli')
   verifier(await f.evaluate(() => document.querySelectorAll('.fj-case').length === 4 && document.querySelectorAll('.fj-case.neuve').length > 0), 'le carnet a quatre cases et quelque chose de neuf')
   // Toucher une case remplie redit pourquoi elle l'est ; une case vide ne se touche pas.

@@ -467,6 +467,8 @@ function ouverts(): { ids: string[]; moments: Record<string, string> } {
   if (choisie !== 'pomme' && etat.sacoche.includes('pomme') && propose('la-pomme-de-chevrette')) moments.chevrette = 'la-pomme-de-chevrette'
   // Pépin est dans son tronc : le poème se pose devant (choisi dans la sacoche, ou en touchant le tronc). Ensuite, on redescend.
   if (propose('poser-le-poeme')) return { ids: ['tronc-creux'], moments: { 'tronc-creux': 'poser-le-poeme' } }
+  // Revenue pour la flûte sans avoir ramassé le poème : lui d'abord, sans quoi Pépin n'aurait rien à voir.
+  if (enEnquete() && propose('poeme-bleu')) return { ids: ['papier-bleu'], moments: { 'papier-bleu': 'poeme-bleu' } }
   // La pomme en main : l'image ne montre plus que la pierre où la poser (la ranger, dans la sacoche, rouvre le reste).
   if (moments['pierre-plate']) return { ids: ['pierre-plate'], moments }
   const ids = [...allers().filter((l) => !enEnquete() || l === 'foret.lisiere'), ...Object.keys(moments), ...annexesIci(ouEnEstOn()).map((j) => `annexe:${j}`)]
@@ -708,7 +710,9 @@ async function commencer(reprise: Point | null = null): Promise<void> {
     etat = repris
     noter(`partie reprise (${etat.lieu}, ${etat.moment})`)
     await montrerLieu(etat.lieu, null)
-    if (enEnquete()) void relance()
+    // Venue par le passage de Mamie : elle arrive tout juste, et la flûte joue (le moment commence avec la partie transmise).
+    if (etat.enCours) await derouler()
+    else if (enEnquete()) void relance()
     return journee()
   }
   const depuis = etat.lieu

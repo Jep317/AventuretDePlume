@@ -91,7 +91,7 @@ const PAGES: Record<string, { page: string; titre: string; image: string }> = {
   [GALERIE]: { page: SOUTERRAIN, titre: 'Sous la poste', image: imageSouterrain },
 }
 function reglage(lieu: string): Record<string, unknown> {
-  return { lieu, resolu: resolu(), brouillon: texteDe('brouillon-de-mamie'), sens: resolu() ? 'poste' : 'terrier' }
+  return { lieu, resolu: resolu(), brouillon: texteDe('brouillon-de-mamie'), sens: resolu() && !versPepin() ? 'poste' : 'terrier' }
 }
 let remettreAZero = () => {}
 const cadres = new Cadres($('#scene'), VITE ? '&vite' : '', () => remettreAZero())
@@ -290,7 +290,7 @@ async function commencer(reprise: Point | null = null): Promise<void> {
   attente = 'occupe'
   const repris = relireEtat(H, reprise)
   if (repris) { etat = repris; noter(`partie reprise (${etat.lieu})`) }
-  await montrerLieu(etat.lieu, etat.enCours?.moment === 'dans-le-tunnel' ? POSTE : null)
+  await montrerLieu(etat.lieu, etat.lieu === TUNNEL && (etat.enCours?.moment === 'dans-le-tunnel' || versPepin()) ? POSTE : null)
   await jouerLeTableau()
 }
 $('#aller').onclick = () => void commencer()

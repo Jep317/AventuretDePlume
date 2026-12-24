@@ -22,7 +22,7 @@ const CLE = cleDe(heros)
 const vraie = (h) => JSON.stringify({ temoin: 'la vraie sauvegarde', gemmes: 123, companion: COMPAGNONS[h] })
 const VRAI = vraie(heros)
 fs.mkdirSync(captures, { recursive: true })
-const OBJET = { tri: 'tri', tournee: 'tournee', pont: 'pont', 'rive-est': 'rive', nuit: 'nuit', montagne: 'montagne', 'poste-mystere': 'mystere', descente: 'descente' }
+const OBJET = { tri: 'tri', tournee: 'tournee', pont: 'pont', 'rive-est': 'rive', nuit: 'nuit', montagne: 'montagne', 'poste-mystere': 'mystere', descente: 'descente', horloge: 'horloge' }
 const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
 ;(async () => {

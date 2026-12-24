@@ -104,6 +104,12 @@ export interface MondeTour {
   groupe: Group
   entrer(oui: boolean): void
   regler(etat: EtatHorloge, heure?: number, duree?: number): void
+  /** Remonté, il tourne : tic, tac (même si ses aiguilles ne sont pas encore à l'heure). */
+  marche(oui: boolean): void
+  /** Le petit cadran du mécanisme, qui mène les grandes aiguilles : l'enfant le règle (geste « tourner les aiguilles »). */
+  cadran: Aiguilles
+  /** Chaque battement du balancier. */
+  tic: (() => void) | null
   /** La roue posée sur l'axe vide (un objet du lot HD2, à plat, son dos dessous) ; rien : l'axe reste vide. */
   roue(o: Object3D | null): void
   /** La manivelle posée sur son axe ; ce que l'enfant en tourne passe par `remonter`. */
@@ -179,12 +185,13 @@ export function monterTour(R: Rendu, M: Meubles, decor: Decor[]): MondeTour {
   groupe.add(jour, lampe)
   const penombre = new Penombre(R, { fond: '#1A130D', soleil: 0.25, reste: 0.75 })
 
-  let etat: EtatHorloge = 'arretee', phase = 0, monte = 0, viseMonte = 0, posee = false
+  let etat: EtatHorloge = 'arretee', phase = 0, monte = 0, viseMonte = 0, posee = false, remonte = false
   poserPoids(0)
   const vieilleRoue = (e: 'tordue' | 'redressee' | 'absente') => { for (const k of ['tordue', 'redressee']) M(`vieille-roue.${k}`).racine.visible = k === e }
   vieilleRoue('tordue')
-  return {
-    groupe,
+  const monde: MondeTour = {
+    groupe, cadran, tic: null,
+    marche(oui) { remonte = oui },
     entrer(oui) { groupe.visible = oui; penombre.mettre(oui) },
     regler(e, heure = 0, duree = 0) { etat = e; if (duree) void cadran.tourner(affichee(e, heure), duree); else cadran.regler(affichee(e, heure)) },
     roue(o) { axe.clear(); posee = !!o; if (o) { o.position.set(0, 0, 0); o.quaternion.identity(); axe.add(o) } },
@@ -196,12 +203,16 @@ export function monterTour(R: Rendu, M: Meubles, decor: Decor[]): MondeTour {
       cadran.image(t); porte.image(dt)
       if (monte !== viseMonte) { monte += Math.sign(viseMonte - monte) * Math.min(Math.abs(viseMonte - monte), dt / 2.5); poserPoids(monte) }
       // le balancier bat, les roues avancent d'un cran à chaque battement ; en retard : un peu plus lent
-      if (etat !== 'arretee' && posee) {
+      const va = posee && (remonte || etat !== 'arretee')
+      if (va) {
+        const avant = Math.floor(phase)
         phase += dt * (etat === 'lente' ? 0.75 : 1)
         const cran = Math.floor(phase), k = Math.min(1, (phase - cran) / 0.25)
         engrener(-((cran + k * k * (3 - 2 * k)) * Math.PI) / 30)
+        if (cran > avant) monde.tic?.()
       }
-      bal.rotation.z = etat !== 'arretee' && posee ? 0.2 * Math.cos(phase * Math.PI) : 0
+      bal.rotation.z = va ? 0.2 * Math.cos(phase * Math.PI) : 0
     },
   }
+  return monde
 }
