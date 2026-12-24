@@ -62,6 +62,7 @@ const LIEUX: Record<string, { image: string; nom: string }> = {
   'grottes-jeu.html': { image: imageGrottes, nom: 'Vers les grottes…' },
   'bateau.html': { image: imageBateau, nom: 'Au port, le lendemain matin…' },
   'montagne.html': { image: imageHalte, nom: 'La journée là-haut' },
+  'preparatifs.html': { image: imagePosteDehors, nom: 'La fête de la Grande Lanterne' },
 }
 const lieuDe = (t: Tableau) => LIEUX[t.page.split('#')[0]]
 const TABLEAUX: Tableau[] = [
@@ -350,9 +351,9 @@ $('#maison').onclick = () => location.assign(MAISON)
 
 // `#tableau=pont` : commencer à ce tableau (pour essayer le dernier sans rejouer tout le prologue).
 // Les tableaux d'après le pont : `#tableau=rive-est&arrivee=radeau`, `#tableau=nuit&voie=B`, `#tableau=montagne`, `#tableau=grottes-jeu`,
-// `#tableau=bateau` (le reste de l'adresse est passé au tableau).
+// `#tableau=preparatifs&voie=B` (la fête), `#tableau=bateau` (le reste de l'adresse est passé au tableau).
 let depart = Math.max(0, TABLEAUX.findIndex((t) => t.page === `${demande}.html`))
-if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagne', 'grottes-jeu', 'bateau'].includes(demande)) {
+if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagne', 'preparatifs', 'grottes-jeu', 'bateau'].includes(demande)) {
   liste = [...TABLEAUX, { page: `${demande}.html`, bouton: 'Commencer ▶' }]
   depart = liste.length - 1
   if (demande === 'nuit') voieRiviere = Object.entries(VOIE_NUIT).find(([, v]) => v === params.get('voie'))?.[0] ?? 'augustin'

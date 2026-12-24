@@ -5368,3 +5368,18 @@ brouillard). Lieu `montagne.sentier`, décor seul : `src/sentier-monde.ts` (`mon
 - *Mesures* : 4,7 Mo (2,3 gzip), 205 000 triangles au plus sans la troupe ; mots à 20 points de haut au moins à 915x412.
   *Reste* : un vrai téléphone, la charrette et la foule en vrai, le geste (JF2).
 
+## Les préparatifs de la fête (24/12, lot JF1)
+
+`preparatifs.html` tient le moteur ; `preparatifs-poste.html` (le carnet, trois cartons à compléter) et `preparatifs-place.html` (lumières, caisses,
+départ) sont pilotées. Essais : `#voie=A|B|passe|aucune`, `#etape=place`, `#miroir=eclats`, `#pepin=0`. Robot : `outils/jouer-preparatifs.cjs`. Depuis le
+lien : `#tableau=preparatifs&voie=B`. La page finit quand le moteur envoie Plume à `montagne.sentier` : la montée est la page suivante.
+
+- *Devenu commun* : `menerEtToucher` (lieu-pilote.ts : Plume tient une chose, l'enfant touche où la mettre) ; `impose` (ecrire.ts : un mot
+  voulu par une phrase acceptée, absent des dictées) ; le brancard des castors et la prise `charger` de la charrette (atelier/objets/_fete.py).
+- *Corrigé à la source* : un panneau ouvert au lever du doigt recevait le « clic » que le téléphone envoie ensuite, et écrivait une lettre tout seul.
+  `ouvrirPanneau` n'écoute plus un clic dont le doigt ne s'est pas posé dans le panneau. Le robot le vérifie (les cases ont le mot, rien d'autre).
+- *Propre à la scène* : la caisse passe par l'ouverture de la ridelle puis glisse à sa place ; Barnabé change de siège pendant un fondu très court.
+- *Leçons* : (1) une charrette se dessine avec l'endroit d'où on la charge : la ridelle était plus haute que ce que Plume porte. (2) Régler un plan
+  large sur ordinateur ET sur téléphone : 16:9 voit un tiers de moins en largeur, la vue y recule. (3) Une chose tenue en ailes cache mal une
+  zone lumineuse : pour un gros objet, on désigne l'objet, pas une boîte autour.
+- Ce qui a coûté le plus : la place des onze habitants pour que rien n'en cache un autre.

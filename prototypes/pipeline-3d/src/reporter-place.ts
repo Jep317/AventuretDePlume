@@ -39,6 +39,7 @@ export async function uneAuPanneau(renderer: WebGLRenderer, panneau: Objet, imag
   c.width = L
   c.height = H
   const g = c.getContext('2d')!, img = new Image()
+  img.crossOrigin = 'anonymous'   // sur le lien, les images viennent d'une autre adresse : sinon la une sort noire
   img.src = image
   await Promise.all([img.decode(), document.fonts.load("60px 'Andika'")])
   g.fillStyle = '#FFFDF6'
