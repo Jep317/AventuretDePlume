@@ -123,16 +123,16 @@ export interface HoteSiestes {
   partir?(): Promise<unknown>
 }
 const dit = (h: HoteSiestes, r: { qui: string; texte: string }) => Promise.resolve(h.dire(r.qui, r.texte))
-/** On a trouvé le chat : quelle phrase du carnet va avec cet endroit ? Vrai si la phrase est trouvée. */
-/** Son carnet, sur le banc de la place : Plume le propose ; on lit, puis la première sieste, juste là. Vrai si le jeu est ouvert. */
+/** Son carnet, sur le banc de la place : Plume dit le but, puis la première sieste, juste là. Le carnet ne s'ouvre qu'après : lu
+ *  avant toute question, il était long et ne servait à rien (Jérémie, 24/12). Vrai si la phrase est trouvée. */
 export async function lireSonCarnet(h: HoteSiestes): Promise<boolean> {
   if (!trouvees()) {
     if (!(await proposer({ jeu: JEU, qui: 'plume', repliques: T.PROPOSER.map((r) => r.texte), oui: T.OUI, dire: h.dire, taire: h.taire, approcher: h.approcher && (async () => { await h.approcher!() }) }))) { await dit(h, T.PLUS_TARD); return false }
     annexes.noter(JEU, [])
   }
-  await ouvrirLeCarnet(h)
   return trouverLeChat('village.place', h)
 }
+/** On a trouvé le chat : quelle phrase du carnet va avec cet endroit ? Puis l'indice suivant. Vrai si la phrase est trouvée. */
 export async function trouverLeChat(lieu: string, h: HoteSiestes): Promise<boolean> {
   const bon = jourIci(lieu)
   if (!bon) return false
@@ -160,34 +160,36 @@ export async function trouverLeChat(lieu: string, h: HoteSiestes): Promise<boole
     await gagnerTimbre(JEU, h.dire)
   }
   majBouton?.()
+  if (reste) await ouvrirLeCarnet(h)
   return true
 }
-/** Le carnet : une page de quatre lignes, puis l'autre ; on touche une ligne pour la lire avec Plume. */
+/** Le carnet : une phrase par page, ouvert à la première sieste qui reste à trouver (à la dernière ligne, quand tout est trouvé). */
 export function ouvrirLeCarnet(h: Pick<HoteSiestes, 'dire' | 'lireEnsemble'>): Promise<void> {
   const t = trouvees() ?? [], fini = t.length === JOURS.length
-  const lignes = [...JOURS.map((j) => ({ texte: CARNET[j].phrase, vu: t.includes(j) })), ...(fini ? [{ texte: T.DERNIERE, vu: false }] : [])]
-  let k = fini ? 1 : 0, choisie = ''
+  const pages = [...JOURS.map((j) => ({ texte: CARNET[j].phrase, vu: t.includes(j), loin: CARNET[j].lieu.startsWith('riviere.') })), ...(fini ? [{ texte: T.DERNIERE, vu: false, loin: false }] : [])]
+  let k = pages.findIndex((l) => !l.vu)
   return new Promise((ok) => {
-    const p = ouvrirPanneau({ titre: T.TITRE_CARNET, classe: 'titres carnet-chat', dire: h.dire, sortie: '◀ Fermer', arreter: () => { p.fermer(); ok() } })
-    const page = element('div', 'cartes'), boutons = element('div', 'annexe-boutons')
-    const avant = bouton('◀', () => { k = 0; peindre() }), apres = bouton('▶', () => { k = 1; peindre() }), avec = bouton('Lire avec Plume', () => h.lireEnsemble(choisie))
+    const consigne = () => void p.dire([T.CHERCHER.qui, T.CHERCHER.texte])
+    const fermer = () => { p.fermer(); ok() }
+    const p = ouvrirPanneau({ titre: T.TITRE_CARNET, classe: 'titres carnet-chat', dire: h.dire, sortie: '◀ Fermer', arreter: fini ? undefined : fermer, reentendre: fini ? undefined : consigne })
+    const page = element('div', 'cartes'), ligne = element('p', 'ligne-carnet'), boutons = element('div', 'annexe-boutons')
+    const tourner = (de: number) => () => { k += de; peindre() }
+    const avant = bouton('◀', tourner(-1)), apres = bouton('▶', tourner(1))
     avant.setAttribute('aria-label', 'Page d’avant')
     apres.setAttribute('aria-label', 'Page d’après')
-    boutons.append(avant, avec, apres)
+    page.append(ligne)
+    boutons.append(avant, bouton('Lire avec Plume', () => h.lireEnsemble(pages[k].texte)), apres, bouton(fini ? T.REFERMER : T.ON_Y_VA, fermer, 'vert'))
     p.corps.append(page, boutons)
     function peindre(): void {
-      choisie = ''
-      avec.disabled = true
+      const l = pages[k]
+      ligne.textContent = (l.vu ? '✓ ' : '') + l.texte
+      ligne.classList.toggle('vue', l.vu)
       avant.disabled = !k
-      apres.disabled = !!k
-      page.replaceChildren(...lignes.slice(k * 4, k * 4 + 4).map((l) => {
-        const b = bouton('', () => { choisie = l.texte; avec.disabled = false; page.querySelectorAll('button').forEach((x) => x.classList.toggle('choisi', x === b)) }, `ligne-carnet ${l.vu ? 'vue' : ''}`)
-        b.textContent = (l.vu ? '✓ ' : '') + l.texte
-        return b
-      }))
+      apres.disabled = k === pages.length - 1
+      p.note(fini || l.vu ? '' : l.loin ? T.PLUS_LOIN : T.CHERCHER.texte)
     }
     peindre()
-    if (!fini && !(t.includes('vendredi') && t.includes('samedi'))) p.note(T.PLUS_LOIN)
+    if (!fini) consigne()
   })
 }
 
