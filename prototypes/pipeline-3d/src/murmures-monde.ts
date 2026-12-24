@@ -110,8 +110,8 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   // ─── La Grande Lanterne au sommet, sa lueur faible ─────────────────────────────────────────────
   const lanterne = M('lanterne')
   { const h = sommet(SOMMET.x, SOMMET.z); lanterne.position.set(h.x, h.y - 0.6, h.z); poses.find((p) => p.d.id === 'lanterne')!.y = h.y - 0.6 }
-  const { halo, briller } = lueurGrandeLanterne(lanterne, 7)
-  R.monde.add(halo)
+  const { halo, feu, briller } = lueurGrandeLanterne(lanterne, 7)
+  R.monde.add(halo, feu)
 
   // ─── Les vues à garder : la montagne au-dessus des arbres, le lac depuis le lacet de gauche ─────
   YEUX.lacet.y = hauteur(YEUX.lacet.x, YEUX.lacet.z) + 1.2

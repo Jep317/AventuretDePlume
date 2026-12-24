@@ -208,7 +208,7 @@ export async function monterLuge(R: Rendu, res: Ressources, png: (c: string) => 
   lanterne.position.set(SOMMET.x, dessine(SOMMET.x, SOMMET.z) - 0.8, SOMMET.z)
   lanterne.racine.scale.setScalar(2.4)
   const grande = new HaloLanterne(lanterne, 14)
-  groupe.add(grande.halo)
+  groupe.add(grande.halo, grande.feu)
 
   // ─── Le ciel : un dégradé, les étoiles, le soleil couchant et son chemin sur la mer ───────────────────────
   const dome = new Mesh(new SphereGeometry(1200, 24, 24), new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false, depthWrite: false }))

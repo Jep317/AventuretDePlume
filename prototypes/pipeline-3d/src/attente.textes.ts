@@ -11,7 +11,7 @@ export const PHRASES_ATTENTE: Record<string, { qui: string; texte: string }> = {
   'pont.html#apres-tempete': plume('Le vent est parti. On va voir la rivière ?'),
   'montagne.html': plume('On monte, on monte… Ouf, ça grimpe !'),
   'grottes-jeu.html': plume('Un pas, puis un autre… Reste près de moi.'),
-  // Proposée par le lot RH (24/12), à juger en jeu ; pas encore de voix.
+  // Lot RH, acceptée par Jérémie le 24/12 ; pas encore de voix.
   'horloge.html': plume('La grande horloge ne sonne plus… On va voir à la gare ?'),
   'bateau.html': plume('Ça balance un peu… J’aime bien !'),
 }

@@ -5094,9 +5094,9 @@ Fiches : `src/adventure/histoire/mystere.ts` (rien n'est à récrire dans une pa
 - **À faire** : l'écriture de Bérénice (trois lettres violettes, brouillon) est en grosse imprimerie, choix de Jérémie : `ECRITURE_DE_BERENICE` et `ENCRE_DE_BERENICE` (`gardiens.ts`).
 
 ## Sous la poste, jouable (24/12, lot JE4 du mystère : tableaux 8 et 9)
-`descente.html` (`src/descente.ts`) conduit deux scènes chargées dans des cadres : `descente-souterrain.html` (tunnel, terrier,
-galerie) et `descente-poste.html` (le trou, le secret dit à l'oreille de Barnabé, Margot à la fenêtre). Rien n'est écrit dans
-les pages : les moments viennent de `mystere.ts`. Construire : `PAGES=descente,descente-poste,descente-souterrain npx vite build`.
+`descente.html` (`src/descente.ts`) conduit la scène `descente-souterrain.html` (tunnel, terrier, galerie), chargée dans un cadre.
+Le trou, le secret dit à l'oreille de Barnabé et Margot à la fenêtre sont dans l'unique page de la poste (`src/poste-mystere.ts`,
+lot RE). Rien n'est écrit dans les pages : les moments viennent de `mystere.ts`. Construire : `PAGES=descente,descente-souterrain npx vite build`.
 - **Essais** : `#pourquoi=0|1` (la page des gardiens déjà lue, ou non : les deux accueils de Mamie), `#berenice=0|1` (elle a guidé
   Plume aux grottes, ou non), `#poeme=0|1` (le papier bleu est encore à une autre écriture), `#vite`, `#muet`.
 - **Robot** : `CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-descente.cjs [dossier] [--pourquoi 0] [--berenice 0] [--poeme 0]
@@ -5107,18 +5107,16 @@ les pages : les moments viennent de `mystere.ts`. Construire : `PAGES=descente,d
   la corde est À CÔTÉ de Plume, pas plus loin dans le tunnel. Le nom d'un rond ne dit pas ce qu'on va découvrir (« La corde »,
   pas « Le terrier ») et l'image d'attente non plus (l'escalier, pas Mamie). Une feuille lue de près cache Plume : sa tête
   passait devant. `.ecran.noir` l'emportait sur `.ecran.attente` (image répétée) : corrigé dans `attente.css`.
-- **Pour la réunion (RE)** : brancher `descente` dans `jouer.ts`, à l'étape `descente` du mystère ; ajouter les trois pages à `PAGES` de
-  `outils/lien.cjs` ; choisir une seule page de poste si JE1 en a fait une ; rejouer la chaîne entière avec le souvenir.
 - *Ce qui a coûté* : les cadrages à deux personnages dans une petite pièce, et la fenêtre de Margot derrière le fauteuil de Barnabé.
 
 ## La poste de l'enquête, jouable (24/12, lot JE1)
 `PAGE=poste-mystere npx vite build` ; robot (2 min) : `node outils/jouer-poste-mystere.cjs [dossier] [--matin | --nom] [--pixel7]`. Page `poste-mystere.html`, `src/poste-mystere.ts`, textes proposés dans `scene/poste-mystere.textes.json`.
-- **Brancher la page (lot RE)** : enchaînée, elle rend `souvenirs.retenir` puis `signalerFin({ vers })` avec `village` (visites, ou l'horloge si `enquete.laissee`), `guet` ou `tunnel`. Elle se rouvre au bon moment d'après la partie seule : `guet.fait` donne le matin du nom, un indice rapporté du village donne la suite. Seule, elle joue les visites et le guet par le moteur, derrière un carton noir. Adresse d'essai : `etape=nom`, `poeme=0`, `version=P1|P3|P5`, `vite`, `muet`, `sans-relance`.
+- **Comment elle s'enchaîne** (complété par « Le mystère réuni », plus bas) : enchaînée, elle rend `souvenirs.retenir` puis `signalerFin({ vers })` avec `village` (visites, ou l'horloge si `enquete.laissee`), `guet` ou `tunnel`. Elle se rouvre au bon moment d'après la partie seule : `guet.fait` donne le matin du nom, un indice rapporté du village donne la suite. Seule, elle joue les visites et le guet par le moteur, derrière un carton noir. Adresse d'essai : `etape=nom`, `poeme=0`, `version=P1|P3|P5`, `vite`, `muet`, `sans-relance`.
 - **Commun maintenant** : `src/papiers-enquete.ts` (`Papiers` : une case garde ses papiers rangés, la tablette attend, on glisse ou on touche), pris à `enquete.ts`, qui s'en sert aussi. `matinALaPoste`, `accorder`, `lesVisites`, `laNuitDeGuet` (`src/mystere-partie.ts`) fabriquent la partie de départ d'un essai. `finishMoment(…, arret)` du robot du moteur s'arrête à un geste.
 - **Propre à la scène** : les vues, le rêve de chaque suspect (trois petites scènes), les trois poussées du meuble.
 - **Leçons.** Une aide qui parle d'un papier dit aussi où le poser, sinon l'enfant touche le papier et attend. Un papier gagné ailleurs doit se poser AU RETOUR, sous les yeux de l'enfant, jamais apparaître déjà rangé. Après une réponse, la vue revient seule en arrière : on ne laisse pas un « Reculer » à trouver. Plus de trois papiers dans une case : deux colonnes, plus petits, et on les lit de près.
 - *Ce qui a coûté le plus* : les cadrages (titres coupés, têtes cachées par le meuble, barre d'essai sur les papiers).
-- *Pas fait* : aucune voix (répliques à juger par Jérémie d'abord) ; pas branché dans `jouer.ts` ni dans `outils/lien.cjs` ; pas essayé sur un vrai téléphone.
+- *Pas fait* : aucune voix ; pas essayé sur un vrai téléphone. Branchée depuis par le lot RE.
 
 
 ## Le mystère : petits objets et gestes (lot ED3, 24/12)
@@ -5466,9 +5464,7 @@ l'alpage, la sortie `montagne.sentier` ne s'ouvre que quand le moteur le dit, le
 (20 s). Tableaux 5 et 6 : `src/fete-sommet.ts` (la page), `src/sommet-fete.ts` (ce qu'on accroche et ce qu'on sert), `src/sommet-partie.ts`
 (la partie d'essai : `#voie`, `#devine`, `#barnabe`, `#tarte`, `#pepin`, `#eclats` ; `#secret` commence au tableau 6).
 
-- **Pour JF4** : tout part de `laSuite()`. Le moteur est au premier pas de `le-ciel-s-assombrit`, Plume tient la lampe et la clochette
-  (`don`), le soir est là, les invités sont à leur place. Enlever l'arrêt `LA_SUITE`, puis `W.ciel.sansEtoiles` quand la première étoile
-  doit paraître (avant, le ciel reste vide exprès : personne ne doit la voir trop tôt).
+- **La suite** : `laSuite()` passe la main à `src/fete-soir.ts` (« L'étoile, la Lanterne, la fête », plus bas).
 - **L'enchaînement** : la montée finit par `signalerFin({ vers: 'sommet' })`, et `jouer.ts` ouvre cette page. La reprise garde les
   décorations et les plats (`plus.accroches`, `plus.servis`).
 - *Rendu commun* : le plateau d'objets à poser, au toucher ou en glissant (`src/plateau.ts` : jetons dessinés au chargement, ronds dorés
@@ -5522,8 +5518,30 @@ Dans l'adresse : `#version=P3`, `clochette=0` (l'enfant n'a pas fait les grottes
 - **La lettre se lit au téléphone** : `gestes-pont.css` cache le texte d'écran sous 500 px de haut, et la feuille au sol reste trop petite. La page remet le texte, à 30 points, encre violette. `surLaFeuille` (`src/lire.ts`) : l'encre seule sur une feuille déjà teintée, sans rectangle crème.
 - **Filmer une action au sol** : la caméra devant, basse, dans l'axe de la pièce ; on voit d'un coup le trou, la patte et Barnabé qui ronfle. De côté, la planche ouverte se présentait par la tranche et semblait disparaître.
 - **Robot pas à pas** : `node outils/jouer-guet.cjs [dossier] --cachette sac|comptoir|porte [--image] [--pixel7] [--version P3] [--sans-clochette]`. La page se fige (`window.guet.figer()`) et le robot avance son temps (`avancer(s)`), une image dessinée par pas : une minute au lieu de plus de deux. À reprendre pour les prochains robots.
-- **Reste pour la réunion du chapitre** : ajouter `guet` à `jouer.ts` (page, lieu, image d'attente) et à `outils/lien.cjs`, la reprise d'une vraie partie enchaînée, les 25 gemmes de la fin de journée, les voix (après l'avis de Jérémie sur les phrases).
 - **Propre à la scène** : les « Z », le bond, la lune. Rien n'en a été rendu commun : aucun autre tableau n'en a besoin.
+
+## L'étoile, la Lanterne, la fête et la carte postale (24/12, lot JF4 de la fête)
+
+Mêmes page et robot que le sommet : `fete-sommet.html#etoile` commence à l'heure, `#danse` à la fête ; `#horloge=juste|lente`,
+`#lumiere=miroir,lucioles`. Le lendemain : `preparatifs.html#lendemain` (robot : `outils/jouer-preparatifs.cjs --lendemain`).
+
+- **Tableaux 7 à 9** : `src/fete-soir.ts` (`monterLaSoiree`), branché dans `fete-sommet.ts` : l'heure à lire (carton d'Anatole et montre, ou
+  tour de la gare si l'horloge est réparée), la première étoile, la lumière posée puis l'appui long, la danse, les « parce que »
+  (sans flèche sur les amis : c'est au choix, la consigne suffit, Jérémie 24/12), le bouton « Faire la photo » (ou Margot), la photo, le cadre, le coffre.
+- **Enchaînement** : la fête finit par `vers: 'lendemain'` (poste), le lendemain par `vers: 'fin'` (« L'île est à toi ! »).
+  Essai court : `node outils/jouer-suite.cjs dist-lien --fete`.
+- *Devenu commun* : `src/lanterne-rallumee.ts` (la Lanterne prend, dans TOUS les lieux d'où on la voit, la lumière choisie ; à essayer
+  partout avec `#lanterne=miroir`) ; `src/coffre.ts` (le coffre à gemmes, sorti de la fin de journée) ; `src/photo-fete.ts` (photographier
+  l'image, la garder, la relire) ; `reperes.ts` tourne sa flèche vers le bas quand le rond est posé juste au-dessus de la chose.
+- *Propre à la scène* : les cadrages sur chaque ami (`vueDe` essaie plusieurs angles et garde le plus dégagé).
+- *Corrigé à la source* : la page des préparatifs ne s'ouvrait plus, car le décor commun de la poste avait gagné un meuble
+  (`qg_vieux_meuble`) qu'elle ne chargeait pas. **Un objet ajouté à `scene/poste.decor.json` se déclare dans CHAQUE page qui lit ce
+  fichier** (`grep -l poste.decor.json src/*.ts`).
+- **Méthode** : pour regarder le ciel, `orbit.maxPolarAngle` doit s'ouvrir, sinon la caméra est relevée sans rien dire ; un ciel « entre soir et
+  nuit » tire vers le violet, couleur réservée à l'histoire : aller jusqu'au bleu de nuit.
+- *Ce qui a coûté* : voir celui qui parle au milieu de vingt-six invités.
+- *Reste* : la cadence sur un vrai téléphone (`#danse&pepin&fps`), les voix. Pas fait : la pièce de théâtre rejouée sur l'estrade (elle est dite,
+  pas montrée), les façades peintes vues de nuit, l'invention de Boulon portée par la mascotte.
 
 ## Remonter l'horloge et la faire sonner (lot JH3)
 
@@ -5546,3 +5564,18 @@ Même construction et même robot que la roue (dans l'adresse, `#depuis=tour` : 
 - **Images** : `src/attente/gare.webp` (l'attente) et `fin-horloge.webp`. Une image de fin de journée se cadre avec son sujet à droite : le coffre cache le milieu.
 - **Voies de relecture** : `horlogeMoulin`, `Berge`, `Train`, `Boulon` s'arrêtent avec la roue (`--roue`) ; `horlogeSonne` et `horlogeSonneBois` jouent la fin.
 - **Bilan du chapitre**. Généralisé : `page-moteur.ts`, `comparer.ts`, `Mouvements`, les buts dits par le moteur. Propre à la scène : montres, roues, manivelle. Le plus coûteux : les cadrages au téléphone. Méthode : à la réunion, jouer la page AVEC les choix d'une autre partie que celle de l'essai ; c'est là que la faute d'Augustin s'est vue.
+
+## Le mystère réuni : l'enquête jouée d'un bout à l'autre (lot RE, 24/12)
+
+La poste (`poste-mystere.html`) est le centre : on en part et on y revient. La table `VERS_ENQUETE` de `src/jouer.ts` dit où mène chaque sortie (`village`, `guet`, `tunnel`, `foret`, `horloge`, `poste`, `fete`).
+
+- **Généralisé** : `signalerFin(suite, etat)`. Une page peut passer la partie ENTIÈRE à la suivante, qui la reçoit comme une partie reprise, même au bord d'un moment qui commence. À préférer aux souvenirs quand deux tableaux continuent la même journée ; les souvenirs restent pour un nouveau chapitre (l'horloge, la fête).
+- **Une page qui reçoit une partie joue d'abord le moment en cours** (`if (etat.enCours) await derouler()`). Sans cela, la forêt ne laissait plus toucher le tronc : la flûte n'avait pas été entendue.
+- **Un même lieu, une seule page.** La poste du retour (Margot, le secret) avait sa propre page ; ses vues et ses gestes sont passés dans `src/poste-mystere.ts`.
+- **L'horloge n'interrompt pas l'enquête** : `enqueteQuittee` garde la partie, y compris si l'on ferme la page. Au retour, seuls les faits `horloge.*` sont relus.
+- **Fin** : quand le secret est gardé et le poème donné, `finDeJournee({ jour: 'enquete' })` (25 gemmes, la tarte et Pépin au carnet), puis « Préparer la fête ».
+- **Robots** : `node outils/jouer-mystere.cjs <lien> [--seulement debut,nuit,secret,flute,horloge]`, de 1 à 4 min chacun, depuis `jouer.html` ; `outils/jouer-reprise.cjs --seulement mystere`, huit endroits où reprendre.
+- **Impasses trouvées en jouant la chaîne**, invisibles page par page : le trou caché par la vue du tableau, le tunnel à contresens au deuxième passage, la forêt sans le poème.
+- **Propre à la scène** : les vues du trou, de l'oreille et de la fenêtre.
+- **Ce qui a coûté le plus** : les états de passage. *Méthode* : le robot de la chaîne s'écrit AVANT de retoucher les pages, avec des parties de départ fabriquées par le moteur (`outils/reprise-parties.ts`), pour jouer chaque morceau à part.
+- **Pour la fête (RF)** : « Préparer la fête » ne se propose à la poste qu'une fois l'enquête finie, pas encore dès le lendemain du guet.

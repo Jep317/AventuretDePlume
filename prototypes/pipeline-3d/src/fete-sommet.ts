@@ -6,20 +6,22 @@
 //     la Lanterne, et reçoit la clochette et la flamme des gardiens.
 // Qui est là, ce qu'il y a sur la table, la voiture de Barnabé : `composerFete` (ce que l'enfant a vécu). La foule suit la règle
 // commune (src/foule.ts) : tout le monde en léger, sauf Plume, Barnabé, et Mamie Bérénice quand on la voit de près.
-// LA SUITE (JF4 : la première étoile, la Lanterne, la danse) se joue ici même : voir `laSuite`, tout en bas du déroulé.
+// Les tableaux 7 à 9 (l'heure et la première étoile, la Lanterne, la fête, la carte postale) : src/fete-soir.ts, joué ici même.
 // Dans l'adresse : src/sommet-partie.ts (#voie, #devine, #barnabe, #tarte, #pepin, #eclats), #muet, #vite (robot), #secret (commencer au
-// tableau 6), #fps (la cadence).
+// tableau 6), #etoile (au tableau 7), #danse (à la Lanterne rallumée), #lumiere=miroir,lucioles, #horloge=juste|lente, #fps (la cadence).
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Group, PointLight, Vector3 } from 'three'
-import { composerFete, type Groupe } from '../../../src/adventure/histoire/fete'
+import { composerFete, PARCE_QUE_DES_JEUX, type Groupe } from '../../../src/adventure/histoire/fete'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
+import { avancerLaFete } from '../../../src/adventure/histoire/fete-partie'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import MINIATURES from '../modele/ile/miniatures.glb?inline'
 import LIEU from '../scene/sommet.lieu.json'
 import { SonDesLieux } from './ambiance-lieux'
+import { annexes } from './annexes'
 import { boucheEnCours } from './bouche'
 import { Camera } from './camera'
 import { mainAuCote } from './deux-mains'
@@ -28,8 +30,10 @@ import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin 
 import type { Trajet } from './envolee'
 import { jouerSon } from './farces'
 import { A_SUIVRE, COMMENT_DECORER, LA_TABLE_ATTEND, PARTIR, RECIT, TITRE } from './fete-sommet.textes'
+import { monterLaSoiree, type Convive, type PageDuSommet } from './fete-soir'
 import { souvenirsDeLaFete } from './fete-souvenirs'
-import { Foule, type Membre } from './foule'
+import { GEMMES_POUR_TOI } from './fin-journee.textes'
+import { Foule } from './foule'
 import { lueur } from './grande-lanterne'
 import { apprendreFete, regardATous } from './gestes-fete'
 import { mainApres } from './la-main'
@@ -45,7 +49,7 @@ import { octets, rendu } from './rendu'
 import type { Point } from './reprise'
 import { jetons, monterFete, NOMS, platsDe, type Genre, type Plat } from './sommet-fete'
 import { monterSommet } from './sommet-monde'
-import { partieAuSommet } from './sommet-partie'
+import { partieAuSommet, SOMMET } from './sommet-partie'
 import { souvenirs } from './souvenirs'
 import type { Ressources } from './tableau'
 import { Vivant } from './vie'
@@ -54,13 +58,14 @@ import './page.css'
 import './jouer.css'
 import './nuit.css'
 import './gestes-pont.css'
+import './fete-sommet.css'
 
 type Fichiers = Record<string, string>
-const GLB = import.meta.glob(['../modele/{plume,barnabe,berenice}/{plume,barnabe,berenice}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{sommet_*,place_banc,hutte_buisson,hutte_fleurs,boulangerie_tarte_mures,gourmandise_*}.glb', '../modele/objets/fete_{guirlande_*,lampe,flamme,bouquet,banderole,couvert,gateau,corbeille,charrette,roue,caisse_*,chaise_porteurs}.glb'], { query: '?inline', import: 'default', eager: true }) as Fichiers
-const PNG = import.meta.glob(['../modele/{plume,barnabe,berenice}/{plume,barnabe,berenice}.png', '../modele/barnabe/platre.png', '../modele/objets/{sommet_*,place_banc,hutte_buisson,hutte_fleurs,boulangerie_tarte_mures,gourmandise_*}.png', '../modele/objets/fete_{guirlande_*,lampe,flamme,bouquet,banderole,couvert,gateau,corbeille,charrette,roue,caisse_*,chaise_porteurs}.png'], { query: '?inline', import: 'default', eager: true }) as Fichiers
+const GLB = import.meta.glob(['../modele/{plume,barnabe,berenice}/{plume,barnabe,berenice}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{sommet_*,place_banc,hutte_buisson,hutte_fleurs,boulangerie_tarte_mures,gourmandise_*}.glb', '../modele/objets/{fete_guirlande_*,fete_lampe,fete_flamme,fete_bouquet,fete_banderole,fete_couvert,fete_gateau,fete_corbeille,fete_charrette,fete_roue,fete_caisse_*,fete_chaise_porteurs,fete_carton,fete_cadre_*,fete_gobelet,fete_lentille,fete_miroir,fete_lucioles,gare_tour,horloge_montre_hector,ponton_aiguille_*}.glb'], { query: '?inline', import: 'default', eager: true }) as Fichiers
+const PNG = import.meta.glob(['../modele/{plume,barnabe,berenice}/{plume,barnabe,berenice}.png', '../modele/barnabe/platre.png', '../modele/objets/{sommet_*,place_banc,hutte_buisson,hutte_fleurs,boulangerie_tarte_mures,gourmandise_*}.png', '../modele/objets/{fete_guirlande_*,fete_lampe,fete_flamme,fete_bouquet,fete_banderole,fete_couvert,fete_gateau,fete_corbeille,fete_charrette,fete_roue,fete_caisse_*,fete_chaise_porteurs,fete_carton,fete_cadre_*,fete_gobelet,fete_lentille,fete_miroir,fete_lucioles,gare_tour,horloge_montre_hector,ponton_aiguille_*}.png'], { query: '?inline', import: 'default', eager: true }) as Fichiers
 const FOULE_GLB = import.meta.glob('../modele/{berenice,rosalie,suzette,hector,mila,milo,lucie,lucien,capitaine,ondine,perle,margot,augustin,leo,lola,lili,lino,lulu,firmin,brindille,copeau,noisette,moka,gisele,chevrette,anatole,pepin}/{berenice,rosalie,suzette,hector,mila,milo,lucie,lucien,capitaine,ondine,perle,margot,augustin,leo,lola,lili,lino,lulu,firmin,brindille,copeau,noisette,moka,gisele,chevrette,anatole,pepin}.glb', { query: '?leger', import: 'default', eager: true }) as Fichiers
 const FOULE_PNG = import.meta.glob('../modele/{berenice,rosalie,suzette,hector,mila,milo,lucie,lucien,capitaine,ondine,perle,margot,augustin,leo,lola,lili,lino,lulu,firmin,brindille,copeau,noisette,moka,gisele,chevrette,anatole,pepin}/{berenice,rosalie,suzette,hector,mila,milo,lucie,lucien,capitaine,ondine,perle,margot,augustin,leo,lola,lili,lino,lulu,firmin,brindille,copeau,noisette,moka,gisele,chevrette,anatole,pepin}.png', { query: '?leger', import: 'default', eager: true }) as Fichiers
-const FICHES = import.meta.glob(['../modele/{plume,barnabe,berenice,rosalie,suzette,hector,mila,milo,lucie,lucien,capitaine,ondine,perle,margot,augustin,leo,lola,lili,lino,lulu,firmin,brindille,copeau,noisette,moka,gisele,chevrette,anatole,pepin}/*.json', '!../modele/**/*.essai.json', '../modele/objets/{sommet_*,place_banc,hutte_buisson,hutte_fleurs,boulangerie_tarte_mures,gourmandise_*}.json', '../modele/objets/fete_{guirlande_*,lampe,flamme,bouquet,banderole,couvert,gateau,corbeille,charrette,roue,caisse_*,chaise_porteurs}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const FICHES = import.meta.glob(['../modele/{plume,barnabe,berenice,rosalie,suzette,hector,mila,milo,lucie,lucien,capitaine,ondine,perle,margot,augustin,leo,lola,lili,lino,lulu,firmin,brindille,copeau,noisette,moka,gisele,chevrette,anatole,pepin}/*.json', '!../modele/**/*.essai.json', '../modele/objets/{sommet_*,place_banc,hutte_buisson,hutte_fleurs,boulangerie_tarte_mures,gourmandise_*}.json', '../modele/objets/{fete_guirlande_*,fete_lampe,fete_flamme,fete_bouquet,fete_banderole,fete_couvert,fete_gateau,fete_corbeille,fete_charrette,fete_roue,fete_caisse_*,fete_chaise_porteurs,fete_carton,fete_cadre_*,fete_gobelet,fete_lentille,fete_miroir,fete_lucioles,gare_tour,horloge_montre_hector,ponton_aiguille_*}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 /** Le modèle entier ; pour la foule, le léger d'abord (Mamie Bérénice a les deux : sa doublure légère est dans la foule). */
 const lecture = (legers: boolean): { res: Ressources; png: (c: string) => string } => {
   const lire = (entiers: Fichiers, foule: Fichiers) => (c: string) => { const k = '../modele/' + c; return (legers ? foule[k] ?? entiers[k] : entiers[k]) as string }
@@ -134,7 +139,6 @@ const REGLE = textToShow(H, etat, 'regle-gravee', 'P3')?.texte ?? ''
 ecrire(R.renderer, W.M('lanterne'), 'regle', REGLE, { matiere: 'pierre', ecriture: 'gravee' }, 3)
 const images = vignettes(R, D.modeles)
 
-interface Convive extends Membre { qui: string; lacet: number }
 const convive = (qui: string, b: Personnage, premier: boolean, graine: number): Convive => ({ qui, b, premier, lacet: 0, regard: new Vector3(0, 1, 9), humeur: { content: 0.8 }, vie: new Vivant(b, { graine, calme: 7, repertoire: [{ nom: 'oui' }, { nom: 'joie', poids: 0.5 }] }) })
 const gens: Convive[] = invites.map((i, k) => convive(i.qui, W.T.persos.get(modele(i.qui))!, false, 3 + 7 * k))
 const barnabe = convive('barnabe', D.T.persos.get('barnabe')!, true, 5)
@@ -238,6 +242,7 @@ const L = new LieuPilote({
   image(t, dt) {
     W.image(t, dt)
     D.image(t, dt)
+    chaude.intensity = 9 * Math.min(1, W.ciel.u)
     avancerLesMarcheurs(dt)
     const parleur = parle === 'plume' ? plume : parle ? de(parle)?.b : null
     if (parleur?.racine.visible) ecoute.lerp(teteDe(parleur), Math.min(1, dt * 5))
@@ -251,8 +256,9 @@ const L = new LieuPilote({
       m.bouche = parle === m.qui ? boucheEnCours() : 0
     }
     if (aTous) for (const m of [mamieEntiere, mamieLegere]) m.regard = regardATous(m.b, t, new Vector3(0, 0.9, 6))
-    foule.image(t, dt)
-    chaude.intensity = 9 * Math.min(1, W.ciel.u)
+    SOIR.image(t, dt)
+    if (!SOIR.fige) foule.image(t, dt)
+    SOIR.apres()
     brille = glisser(brille, brilleVoulu, dt / 0.8)
     eclatDeLaRegle.visible = brille > 0.01
     eclatDeLaRegle.material.opacity = 0.45 * brille * (0.85 + 0.15 * Math.sin(t * 4))
@@ -299,13 +305,14 @@ async function menerMamie(ou: [number, number], lacet: number): Promise<void> {
 }
 const mamieTient = (nom: string, u: number, montee = 0.5) => { for (const m of [mamieEntiere, mamieLegere]) if (m.b.sait(nom)) m.vie.tenir(nom, u, montee) }
 const applaudir = () => { foule.ensemble('applaudir', { retard: 0.4 }); jouerSon('bravos') }
+const recit = (t: string | null): void => { $('#recit').textContent = t ?? ''; $('#recit').hidden = !t }
 const joie = (b: Personnage) => void L.vies.get(b)?.jouer('joie')
 
 // ─── La voix, les bulles ───────────────────────────────────────────────────────────────────────────
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 }, rosalie: { pitch: 0.85, rate: 1 }, 'mamie-berenice': { pitch: 0.9, rate: 0.85 },
 }
-const DE_LA_PAGE = new Set([COMMENT_DECORER, LA_TABLE_ATTEND].map((r) => r.texte))
+const DE_LA_PAGE = new Set([COMMENT_DECORER, LA_TABLE_ATTEND, GEMMES_POUR_TOI, ...PARCE_QUE_DES_JEUX].map((r) => r.texte))
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => DE_LA_PAGE.has(t) || mayBeSpoken(H, t, ens) })
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
 let bulles = 0
@@ -412,16 +419,17 @@ function finDesGestes(): void { aTous = false; mamieTient('parler-a-tous', 0) }
 function mamieVers(p: Vector3 | null): void { for (const m of [mamieEntiere, mamieLegere]) m.lacet = p ? vers(m.b.racine.position, p) * 0.7 : 0.12 }
 
 // ─── Le moteur pas à pas ───────────────────────────────────────────────────────────────────────────
-/** Joue ce que le moteur déroule, jusqu'à ce qu'il attende l'enfant ou plus rien (`laSuite` : JF4 commence là). */
+/** Joue ce que le moteur déroule, jusqu'à ce qu'il attende l'enfant, ou quitte le sommet (la carte postale finie). */
 async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
-    if (!w || w.moment.id === LA_SUITE || w.pas.t === 'choix' || w.pas.t === 'geste') return
+    if (!w || etat.lieu !== SOMMET || w.pas.t === 'choix' || w.pas.t === 'geste') return
     const p = w.pas
     if (p.t === 'dit') {
       if (p.cle) await REPLIQUES[p.cle]?.()
       const d = dire(p.qui, p.texte, !!p.consigne)
-      if (mainApres(H, etat, ctx) || p.consigne) voix.libre(d); else await d
+      // (un ami qu'on vient de toucher : on l'écoute jusqu'au bout avant que l'image change)
+      if (!p.parceQue && (mainApres(H, etat, ctx) || p.consigne)) voix.libre(d); else await d
     } else if (p.t === 'temps') await temps(p.montre)
     etat = step(H, etat, ctx)
   }
@@ -432,19 +440,20 @@ async function geste(issue: string): Promise<void> {
   const o = w.pas.issues.find((x) => x.id === issue)!
   noter(`${w.moment.id} → ${issue}`)
   etat = step(H, etat, ctx, issue)
-  if (o.montre && issue !== 'posee' && issue !== 'dressee') await temps(o.montre)
+  if (o.dit) { const d = dire(o.dit.qui, o.dit.texte, !!o.aide); voix.libre(d) }
+  if (o.montre && w.moment.id !== 'decorer' && issue !== 'dressee') await temps(o.montre)
 }
 
 // ─── Tableau 5 : décorer, dresser la table ─────────────────────────────────────────────────────────────
-type Attente = 'depart' | 'occupe' | 'plateau' | 'toucher' | 'lire' | 'fin'
+type Attente = 'depart' | 'plateau' | 'toucher' | 'lire' | 'fin' | Parameters<PageDuSommet['attente']>[0]
 let attente: Attente = 'depart'
 const DECOS = jetons(F), PLATS: Plat[] = platsDe(F).filter((p) => p !== 'gourmandise' || gourmandise)
 /** Ce qui est accroché (`jeton@place`) et servi : gardé pour une partie reprise. */
 let accroches: string[] = [], servis: Plat[] = []
 const estPlat = (id: string): id is Plat => (PLATS as string[]).includes(id)
 const plateau: Plateau | undefined = new Plateau(R,
-  (j) => (estPlat(j) ? [{ id: 'table', p: D.table, rayon: 46 }] : D.places(j.split('.')[0] as Genre)),
-  (j) => { if (j && attente === 'plateau') void plan(estPlat(j) ? 'table' : 'decor', 1.1) })
+  (j) => SOIR.endroits(j) ?? (estPlat(j) ? [{ id: 'table', p: D.table, rayon: 46 }] : D.places(j.split('.')[0] as Genre)),
+  (j) => { if (j && !j.startsWith('lumiere.') && attente === 'plateau') void plan(estPlat(j) ? 'table' : 'decor', 1.1) })
 const pleins = (): Jeton[] => [
   ...(propose('decorer') ? DECOS.filter((d) => !accroches.some((a) => a.startsWith(d.id + '@'))).map((d) => ({ id: d.id, nom: NOMS[d.genre], image: images[d.genre], groupe: 'deco' })) : []),
   ...PLATS.filter((p) => !servis.includes(p)).map((p) => ({ id: p, nom: NOMS[p], image: images[p], groupe: 'table' })),
@@ -516,17 +525,15 @@ async function lireLaRegle(): Promise<void> {
   await derouler()
 }
 
-// ─── La suite : JF4 (la première étoile, la Lanterne, la fête, la carte postale) ────────────────────────────────────────
-const LA_SUITE = 'le-ciel-s-assombrit'
-/** Le moteur est au premier pas de « le-ciel-s-assombrit » ; Plume tient la lampe et la clochette (`don`), le soir est là.
- *  JF4 remplace ce qui suit : `derouler` ne s'arrêtera plus à LA_SUITE, et la fin de la page viendra après la carte postale. */
+// ─── Tableaux 7 à 9 (src/fete-soir.ts), puis la fin du sommet ─────────────────────────────────────────────────────────────
 async function laSuite(): Promise<void> {
+  await SOIR.jouer()
   attente = 'fin'
-  noter('Fin du sommet : ' + JSON.stringify({ decorations: etat.faits['fete.decorations'], sacoche: etat.sacoche.includes('clochette-des-gardiens'), devant: waiting(H, etat, ctx)?.moment.id }))
+  noter('Fin de la fête : ' + JSON.stringify({ lieu: etat.lieu, faite: etat.faits['fete.faite'], cadre: etat.faits['fete.cadre'] }))
   void son.musique(null, 0, 3)
   if (ENCHAINE) {
     souvenirs.retenir(H, DEPART, etat)
-    return signalerFin()
+    return signalerFin({ vers: 'lendemain' })
   }
   await L.attendre(1.5)
   $('#carte').hidden = false
@@ -535,6 +542,18 @@ async function laSuite(): Promise<void> {
   $('#aller').hidden = true
   $('#fin').hidden = false
 }
+
+const SOIR = await monterLaSoiree({
+  R, L, W, D, F, foule, plume, res: entiers.res, png: entiers.png, gens, barnabe, de, places: PLACES, aSaPlace, marcher, tousVers, poserMamie, lacetDe: (m) => vers(m.b.racine.position, foyer), vues: VUES, deLoin: DE_LOIN,
+  plan, dire, redire, derouler, geste, jouer, propose, joue, choisir: (o) => { etat = step(H, etat, ctx, o) },
+  relancerIci: (attendu, l = [redire, redire]) => void relancer(attendu, l.map((dire, i) => ({ apres: RAPIDE ? 4 : DELAIS[i], dire: () => { const d = dire(); voix.libre(d); return d } })), () => !!voix.parle || !$('#bulle').hidden),
+  garder: () => garder(etat, { accroches, servis }), fait: (id) => etat.faits[id], texte: (defi) => textToShow(H, etat, defi, 'P3')?.texte ?? '',
+  attente: (a) => { attente = a }, jetons: (l) => plateau!.montrer(l), cacherJetons: () => plateau!.cacher(), applaudir,
+  finDeConsigne: () => { voix.couper(); voix.consigne = null; $('#bulle').hidden = true },
+  don, musique: (n, v, f) => void son.musique(n, v, f), chaude, recit, noter, muet: params.has('muet'),
+})
+TEMPS.push(...SOIR.temps)
+Object.assign(REPLIQUES, SOIR.repliques)
 
 // ─── Départ ─────────────────────────────────────────────────────────────────────────────────
 W.brouillard(1)
@@ -555,6 +574,19 @@ function toutEstLa(): void {
   if (joue('dresser-la-table') && F.menu.tarte) D.servir('tarte', true)
   void plan('decor', 0, true)
 }
+/** Le secret est dit : c'est le soir, Mamie est au milieu ; la règle lue, Plume tient la lampe et la clochette. */
+function leSoirEstLa(): void {
+  W.ciel.mettre(1)
+  W.fenetres(0.35)
+  D.soir(1)
+  poserMamie(DEVANT_TOUS, 0.12)
+  tousVers(au(DEVANT_TOUS))
+  L.poser(ECOUTE)
+  if (!joue('la-regle-des-gardiens')) return
+  don.visible = true
+  Object.assign(passage, { u: 1, uVoulu: 1, k: 1, kVoulu: 1 })
+  poserMamie(REMISE)
+}
 async function commencer(reprise: Point | null = null): Promise<void> {
   pleinEcran()
   $('#aller').hidden = true
@@ -566,12 +598,12 @@ async function commencer(reprise: Point | null = null): Promise<void> {
     servis = mots(reprise!.plus.servis).filter(estPlat)
     noter('partie reprise au sommet')
     toutEstLa()
-    if (joue('le-secret-de-mamie')) { W.ciel.mettre(1); W.fenetres(0.35); D.soir(1); poserMamie(DEVANT_TOUS, 0.12); tousVers(au(DEVANT_TOUS)); L.poser(ECOUTE) }
+    if (joue('le-secret-de-mamie')) leSoirEstLa()
     $('#carte').hidden = true
-    const c = joue('le-secret-de-mamie') ? 'FE38' : joue('dresser-la-table') ? 'FE31' : 'FE30'
+    const c = joue('la-regle-des-gardiens') ? SOIR.reprendre() : joue('le-secret-de-mamie') ? 'FE38' : joue('dresser-la-table') ? 'FE31' : 'FE30'
     const p = H.moments.flatMap((m) => m.pas).find((x) => x.t === 'dit' && x.cle === c)
     if (p?.t === 'dit') voix.libre(dire(p.qui, p.texte, true))
-  } else if (params.has('secret')) {
+  } else if (params.has('secret') || params.has('etoile') || params.has('danse')) {
     while (waiting(H, etat, ctx)?.pas.t && waiting(H, etat, ctx)!.moment.id === 'au-sommet') etat = step(H, etat, ctx)
     jouer('dresser-la-table'); etat = step(H, etat, ctx, 'dressee')
     while (waiting(H, etat, ctx)) etat = step(H, etat, ctx)
@@ -580,6 +612,11 @@ async function commencer(reprise: Point | null = null): Promise<void> {
     toutEstLa()
     $('#carte').hidden = true
     jouer('tout-est-pret'); etat = step(H, etat, ctx, 'pret')
+    if (!params.has('secret')) {
+      etat = avancerLaFete(H, etat, ctx, (e) => e.enCours?.moment === (params.has('danse') ? 'la-lanterne-brille' : 'le-ciel-s-assombrit'))
+      leSoirEstLa()
+      SOIR.reprendre()
+    }
   } else {
     $('#carte').hidden = true
     await derouler()
@@ -604,7 +641,7 @@ function pleinEcran(): void {
 $('#plein').hidden = !peutPlein
 $('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
 $('#rejoue-consigne').onclick = () => { const c = voix.consigne; if (c) void voix.dire(c.qui, c.texte) }
-const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, defi: () => attente === 'lire', lieu: () => 'montagne.sommet' + (W.ciel.u > 0.5 ? '@soir' : '') })
+const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, defi: () => attente === 'lire' || attente === 'heure', lieu: () => 'montagne.sommet' + (W.ciel.u > 0.5 ? '@soir' : '') })
 let avantT = performance.now()
 const battre = () => { const n = performance.now(), dt = Math.min(0.2, (n - avantT) / 1000); avantT = n; son.image(dt); voix.image(dt * (RAPIDE ? 8 : 1)); requestAnimationFrame(battre) }
 requestAnimationFrame(battre)
@@ -617,10 +654,10 @@ window.feteSommet = {
     lieu: 'montagne.sommet', attente, moment: etat.moment, joues: { ...etat.joues }, faits: { ...etat.faits }, sacoche: [...etat.sacoche], attend: waiting(H, etat, ctx)?.moment.id ?? null,
     vue: vueDuMoment, vues, accroches, servis, jetons: Array.from(document.querySelectorAll<HTMLElement>('#plateau .jeton'), (b) => b.dataset.jeton), pret: !!document.querySelector('#plateau .pret'),
     ici: gens.filter((m) => m.b.racine.visible).length, marchent: marcheurs.length, entiers: [plume, barnabe.b, mamieEntiere.b].filter((b) => b.racine.visible).length,
-    brume: W.ciel.brume, soir: W.ciel.u, don: don.visible ? passage.u : null, ouvert: L.ouverts, lit: L.enTrainDeLire, fin: !$('#fin').hidden, fete: F,
-    triangles: R.renderer.info.render.triangles, appels: R.renderer.info.render.calls, erreurs: journal.filter((l) => l.startsWith('Erreur')), journal: journal.slice(-60),
+    brume: W.ciel.brume, soir: W.ciel.u, don: don.visible ? passage.u : null, soiree: SOIR.etat(), gemmes: annexes.gemmes(), ouvert: L.ouverts, lit: L.enTrainDeLire, fin: !$('#fin').hidden, fete: F,
+    triangles: R.renderer.info.render.triangles, appels: R.renderer.info.render.calls, erreurs: journal.filter((l) => l.startsWith('Erreur')), journal: journal.slice(-120),
   }),
-  ou: (id: string) => L.ou(id),
+  ou: (id: string) => SOIR.ou(id) ?? L.ou(id),
   // La boucle arrêtée, le robot avance le temps lui-même et ne dessine que ce qu'il regarde (la carte graphique lui manque).
   figer: () => R.renderer.setAnimationLoop(null),
   avancer(dt: number) { L.image(dt); voix.image(dt) },

@@ -134,7 +134,7 @@ export async function monterObservatoire(R: Rendu, res: Ressources, png: (c: str
   const lanterne = M('lanterne')
   { const s = sommet(); lanterne.position.set(s.x, s.y - 0.6, s.z); poses.find((p) => p.d.id === 'lanterne')!.y = s.y - 0.6 }
   const grande = new HaloLanterne(lanterne)
-  R.monde.add(grande.halo)
+  R.monde.add(grande.halo, grande.feu)
 
   // ─── Rochers, arbres, petits détails ──────────────────────────────────────────────────────────────
   const surSource = (x: number, z: number, m: number) => distLigne(x, z, SOURCE)[0] < LARGEUR_SOURCE / 2 + m

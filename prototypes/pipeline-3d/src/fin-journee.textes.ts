@@ -15,7 +15,7 @@ export const FIN_DE: Record<Journee, Replique> = {
   'la-haut': plume('J’ai vu la Grande Lanterne de tout près ! Quelle belle journée !', 'joie', 3),
   // PROPOSÉ (lot RE, 24/12), comme `tarte` plus bas ; le secret de Mamie ne se dit pas.
   enquete: plume('Quelle enquête ! On sait qui écrit en violet… mais chut !', 'joie', 3),
-  // Proposée à la réunion du chapitre de l'horloge (lot RH, 24/12), à juger en jeu par Jérémie ; pas encore de voix.
+  // Chapitre de l'horloge (lot RH), acceptée par Jérémie le 24/12 ; pas encore de voix.
   horloge: plume('L’horloge sonne de nouveau, grâce à nous ! On l’entend dans toute l’île.', 'joie', 3),
 }
 export const GEMMES_POUR_TOI = plume('Regarde ! Des gemmes, pour toi !', 'joie', 3)

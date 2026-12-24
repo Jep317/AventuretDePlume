@@ -18,33 +18,30 @@
   <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
   <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`,(document.querySelector("#tout")??document.body).append(s),f=s.querySelector("#pause-ii"),g=s.querySelector("#pause-voile"),y=s.querySelector("#pause-reprise");for(const e of["pointerdown","pointerup","pointermove","mousedown","click"])s.addEventListener(e,t=>{t.stopPropagation(),e==="mousedown"&&t.preventDefault()});f.onclick=()=>{P=document.activeElement,L.figer(),f.classList.remove("vu"),g.hidden=!1,document.documentElement.classList.add("en-pause"),y.focus({preventScroll:!0})},y.onclick=()=>{g.hidden=!0,document.documentElement.classList.remove("en-pause"),P?.focus({preventScroll:!0}),L.repartir()}}const O=e=>e.getClientRects().length>0,W=()=>Array.from(document.querySelectorAll("#carte button, #barre")).some(O),L={get fige(){return r},figer(){z(),H(e=>e.figer())},repartir(){K(),H(e=>e.repartir())},montrer(){if(r||W())return;s||N(),f.classList.add("vu"),o.sansDelai(x);const e=()=>{f.matches(":hover")&&matchMedia("(hover: hover)").matches?x=o.delai(e,1e3):f.classList.remove("vu")};x=o.delai(e,2800)}};A.plumePause=L;let l=A;try{for(;l.parent!==l&&l.parent.plumePause;)l=l.parent}catch{}l.plumePause.fige&&z();const j=e=>{(e.type==="pointerdown"||e.pointerType==="mouse")&&l.plumePause.montrer()};addEventListener("pointerdown",j,!0);addEventListener("pointermove",j,!0);for(const e of["keydown","keyup"])addEventListener(e,t=>{r&&!s?.contains(t.target)&&!t.target.closest?.("#maison, #plein")&&(t.stopImmediatePropagation(),t.preventDefault())},!0);})();
 </script>
-    <script type="module" crossorigin src="./assets/preparatifs-place-Bkczt2WN.js"></script>
+    <script type="module" crossorigin src="./assets/preparatifs-place-jFsNcmFK.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
     <link rel="modulepreload" crossorigin href="./assets/platre-DRUqq15F.js">
     <link rel="modulepreload" crossorigin href="./assets/capitaine-Dw0RlYbI.js">
     <link rel="modulepreload" crossorigin href="./assets/place.decor-Bv9L0j6U.js">
     <link rel="modulepreload" crossorigin href="./assets/boulangerie-D7W85Tbo.js">
-    <link rel="modulepreload" crossorigin href="./assets/heros-textes-CBxP3BZV.js">
-    <link rel="modulepreload" crossorigin href="./assets/panneau-BxUWBFPe.js">
+    <link rel="modulepreload" crossorigin href="./assets/panneau-QG7874lR.js">
     <link rel="modulepreload" crossorigin href="./assets/preload-helper-PPVm8Dsz.js">
-    <link rel="modulepreload" crossorigin href="./assets/rendu-UY7QgMvS.js">
+    <link rel="modulepreload" crossorigin href="./assets/rendu-CELbUxzx.js">
     <link rel="modulepreload" crossorigin href="./assets/relance-v1yrlYJt.js">
-    <link rel="modulepreload" crossorigin href="./assets/proposer-DoPaVyYo.js">
-    <link rel="modulepreload" crossorigin href="./assets/tableau-nyDL_5oS.js">
-    <link rel="modulepreload" crossorigin href="./assets/marche-zH7Rni8D.js">
-    <link rel="modulepreload" crossorigin href="./assets/decor-CpbPE33a.js">
-    <link rel="modulepreload" crossorigin href="./assets/lueur-WOE2qIeB.js">
-    <link rel="modulepreload" crossorigin href="./assets/fete.textes-C-GkTFh8.js">
-    <link rel="modulepreload" crossorigin href="./assets/fete_guirlande_eclats-DS9u6b8X.js">
+    <link rel="modulepreload" crossorigin href="./assets/proposer-D__hJ9tB.js">
+    <link rel="modulepreload" crossorigin href="./assets/tableau-Dojtie5s.js">
+    <link rel="modulepreload" crossorigin href="./assets/marche-qXKOytZe.js">
+    <link rel="modulepreload" crossorigin href="./assets/fete.textes-CW_GsiSv.js">
+    <link rel="modulepreload" crossorigin href="./assets/fete_miroir-DNjAby4q.js">
     <link rel="modulepreload" crossorigin href="./assets/ile_reliefs-BmB0BQSI.js">
     <link rel="modulepreload" crossorigin href="./assets/lettre-BilMOb9G.js">
-    <link rel="modulepreload" crossorigin href="./assets/place.lieu-m4GTny3v.js">
+    <link rel="modulepreload" crossorigin href="./assets/place.lieu-DpDW3dAJ.js">
     <link rel="modulepreload" crossorigin href="./assets/place_banc-ChA4MJ-d.js">
-    <link rel="modulepreload" crossorigin href="./assets/details-BvCSOQ-I.js">
-    <link rel="modulepreload" crossorigin href="./assets/relief-us3JmJ-m.js">
+    <link rel="modulepreload" crossorigin href="./assets/details-erxrHDY0.js">
+    <link rel="modulepreload" crossorigin href="./assets/relief-DqHq7iqm.js">
     <link rel="modulepreload" crossorigin href="./assets/monde-rP_IFwM-.js">
-    <link rel="modulepreload" crossorigin href="./assets/etiquette-C24lH9D6.js">
-    <link rel="modulepreload" crossorigin href="./assets/ecriteaux-DuGPuxDo.js">
+    <link rel="modulepreload" crossorigin href="./assets/decor-l4o36532.js">
+    <link rel="modulepreload" crossorigin href="./assets/ecriteaux-JtftV1MA.js">
     <link rel="modulepreload" crossorigin href="./assets/rue_tilleul-BnEQB4kM.js">
     <link rel="modulepreload" crossorigin href="./assets/place_papillon-C-Kzv8f0.js">
     <link rel="modulepreload" crossorigin href="./assets/place_poste-ByXnY9qW.js">
@@ -67,23 +64,21 @@
     <link rel="modulepreload" crossorigin href="./assets/milo-B6CnsHsc.js">
     <link rel="modulepreload" crossorigin href="./assets/rosalie-BWdfRpY9.js">
     <link rel="modulepreload" crossorigin href="./assets/andika-latin-400-normal-IK954c-2.js">
-    <link rel="modulepreload" crossorigin href="./assets/camera-C6JpmIkL.js">
-    <link rel="modulepreload" crossorigin href="./assets/lire-3oeSUXNm.js">
+    <link rel="modulepreload" crossorigin href="./assets/camera-cvUFBG3B.js">
+    <link rel="modulepreload" crossorigin href="./assets/lueur-BUZzgVXj.js">
+    <link rel="modulepreload" crossorigin href="./assets/fete-objets-D8HGTyDu.js">
+    <link rel="modulepreload" crossorigin href="./assets/lire-DYb4fBQz.js">
     <link rel="modulepreload" crossorigin href="./assets/bouche-CTxGBdZo.js">
-    <link rel="modulepreload" crossorigin href="./assets/pilote-Ce8GLl0p.js">
-    <link rel="modulepreload" crossorigin href="./assets/envolee-DcJQM8Mz.js">
-    <link rel="modulepreload" crossorigin href="./assets/lieu-pilote-Dxh0cpsd.js">
-    <link rel="modulepreload" crossorigin href="./assets/porter-BGcmVKMk.js">
+    <link rel="modulepreload" crossorigin href="./assets/pilote-W6wZR9cD.js">
+    <link rel="modulepreload" crossorigin href="./assets/envolee-DB_bcopV.js">
+    <link rel="modulepreload" crossorigin href="./assets/lieu-pilote-VFIOKpCZ.js">
+    <link rel="modulepreload" crossorigin href="./assets/porter-GYxzWVmu.js">
     <link rel="stylesheet" crossorigin href="./assets/panneau-DVT94fWR.css">
     <link rel="stylesheet" crossorigin href="./assets/page-CwUHV8yl.css">
     <link rel="stylesheet" crossorigin href="./assets/gestes-pont-BafMLj0S.css">
     <script>(function(){var c={"plume":"owl","pistache":"dragon","boulon":"robot","gribouille":"dino","roussette":"fox","rubis":"robin","caramel":"rabbit","paillette":"unicorn"},h,s;try{h=(/[#&]heros=(\w+)/.exec(top.location.hash+'&'+location.hash)||[])[1]}catch(e){}if(!h)try{s=JSON.parse(localStorage.getItem('plume.save')).companion;for(var m in c)if(c[m]===s)h=m}catch(e){}(h&&h!=='plume'&&c[h]?['./mascottes/'+h+'.glb','./mascottes/'+h+'.webp']:["./assets/plume-D6irlQJ6.glbz","./assets/plume-DUjZOhtU.webp"]).forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as=/webp$/.test(f)?'image':'fetch';l.crossOrigin='anonymous';l.href=f;document.head.append(l)})})()</script>
     <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_brancard-BiEw8AeI.glbz">
-    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_lentille-xElZe7gs.glbz">
-    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_lucioles-Dd8zTxgo.glbz">
-    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_miroir-B3C9ytaQ.glbz">
     <link rel="preload" as="image" crossorigin="" href="./assets/fete_brancard-Dyoios3-.webp">
-    <link rel="preload" as="image" crossorigin="" href="./assets/fete_miroir-DdD6DvEs.webp">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/barnabe-CJluQbT-.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/platre-CTFfGAVL.glbz">
     <link rel="preload" as="image" crossorigin="" href="./assets/barnabe-BO80cCe3.webp">
@@ -128,6 +123,10 @@
     <link rel="preload" as="image" crossorigin="" href="./assets/firmin-leger-BUeiK40X.webp">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_gateau-BE4dRzI7.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_guirlande_eclats-fAU9Tsnr.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_lentille-xElZe7gs.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_lucioles-Dd8zTxgo.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/fete_miroir-B3C9ytaQ.glbz">
+    <link rel="preload" as="image" crossorigin="" href="./assets/fete_miroir-DdD6DvEs.webp">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/gisele-leger-CLYHaiEV.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/leo-leger-Cy3qwVZ4.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/lola-leger-BVor9ApG.glbz">

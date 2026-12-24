@@ -21,3 +21,6 @@ export const RELANCES = {
 export const CARNET_OUVERT = plume('Voilà tout ce qu’on a pour la fête. Touche un dessin, je te raconte !', 'joie', 2)
 export const PEPIN_JOUERA = plume('Pépin jouera de la flûte. On aura de la musique à la fête !', 'joie', 2)
 export const PHRASES_PREPARATIFS = [...Object.values(POSE_LA), ...Object.values(RELANCES), CARNET_OUVERT, PEPIN_JOUERA]
+/** Le lendemain de la fête (lot JF4), sur les boutons ; les répliques sont dans les fiches (FE53, FE54). */
+export const REVOIR_LA_CARTE = 'Revoir la carte'
+export const ALLER_SUR_L_ILE = 'Aller sur l’île ▶'

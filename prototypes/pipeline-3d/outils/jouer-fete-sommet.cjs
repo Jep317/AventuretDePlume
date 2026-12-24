@@ -1,8 +1,9 @@
 // Le robot du sommet de la fête, JOUÉ (lot JF3) : l'arrivée dans le brouillard, les invités qui viennent tous, les décorations posées
 // (au doigt, puis en glissant), la table dressée, « C'est prêt ! », le soir, le secret de Mamie Bérénice, la règle lue, la clochette
-// reçue ; la page s'arrête juste avant « le-ciel-s-assombrit ». Vérifie aussi la règle de la foule (deux modèles entiers de loin).
+// reçue ; puis (lot JF4) l'heure lue deux fois, la première étoile, la lumière posée, l'appui long, la fête, chaque « parce que »,
+// et la carte postale. Vérifie aussi la règle de la foule (deux modèles entiers de loin).
 // Usage : node outils/jouer-fete-sommet.cjs [dist-fete-sommet/fete-sommet.html] [--taille 915x412] [--images dossier] [--adresse voie=A&devine] [--peu]
-//   --peu : une décoration seulement ; --adresse secret : commence au tableau 6.
+//   --peu : une décoration seulement ; --adresse secret : commence au tableau 6 ; etoile : au tableau 7 ; danse : à la Lanterne rallumée.
 const { chromium } = require('playwright')
 const path = require('path')
 const fs = require('fs')
@@ -28,7 +29,8 @@ const fs = require('fs')
     console.log('RATÉ', 'attendu : ' + quoi, JSON.stringify((await etat()).journal.slice(-6)), (await etat()).erreurs.join())
     await image('bloque'); await b.close(); process.exit(1)
   }
-  const secret = adresse.includes('secret')
+  const mots = new URLSearchParams(adresse), danse = mots.has('danse'), etoile = mots.has('etoile'), secret = mots.has('secret') || etoile || danse
+  const cliquer = (s) => p.evaluate((s) => document.querySelector(s).click(), s)
   await p.evaluate(() => window.feteSommet.figer())
   await p.evaluate(() => document.querySelector('#aller').click())          // (le bouton respire : jamais « stable »)
   if (!secret) {
@@ -72,10 +74,11 @@ const fs = require('fs')
     verifier((await etat()).joues['dresser-la-table'] === 1, 'la table est dressée')
     await p.evaluate(() => document.querySelector('#plateau .pret').click())
   }
+  if (!etoile && !danse) {
   await attendre(() => window.feteSommet.etat().vue === 'mamie', 'Mamie s’avance'); await passer(1.5); await image('mamie')
   await attendre(() => window.feteSommet.etat().vue === 'barnabe', 'Barnabé répond'); await passer(0.5); await image('barnabe-soir')
   await attendre(() => window.feteSommet.etat().attente === 'toucher', 'la règle à toucher'); await passer(1.5); await image('regle-a-toucher')
-  let e = await etat()
+  const e = await etat()
   verifier(e.moment === 'soir' && e.soir === 1, 'le soir est tombé')
   verifier(e.ouvert.includes('regle-gravee'), 'la règle gravée se touche')
   const ou = await p.evaluate(() => window.feteSommet.ou('regle-gravee'))
@@ -85,11 +88,83 @@ const fs = require('fs')
   await p.evaluate(() => document.querySelector('#j-ai-lu').click())
   await attendre(() => window.feteSommet.etat().don > 0.05, 'le passage'); await image('passage'); await attendre(() => window.feteSommet.etat().don === 1, 'la lampe et la clochette dans les ailes'); await passer(0.15); await image('clochette')
   await attendre(() => window.feteSommet.etat().vue === 'tous', 'tout le monde applaudit'); await passer(0.7); await image('tous')
-  await attendre(() => window.feteSommet.etat().fin, 'la fin')
+  await attendre(() => window.feteSommet.etat().sacoche.includes('clochette-des-gardiens'), 'la clochette est dans la sacoche')
+  }
+  // ─── Tableaux 7 à 9 ───
+  const jusque = (a, quoi) => attendre((a) => window.feteSommet.etat().attente === a, quoi, a)
+  let e = await etat()
+  if (!danse) {
+    for (const [m, faux, bon] of [['est-ce-l-heure.trop-tot', 'c-est-l-heure', 'pas-encore'], ['est-ce-l-heure.pile', 'pas-encore', 'c-est-l-heure']]) {
+      await jusque('heure', m); await passer(1.6); await image(m)
+      e = await etat()
+      verifier(Math.round(e.soiree.aiguilles) === (bon === 'pas-encore' ? 480 : 510), `le cadran montre ${Math.floor(e.soiree.aiguilles / 60)} h ${Math.round(e.soiree.aiguilles % 60)}`)
+      verifier(await p.locator('#choix-ecrit button').count() === 2, 'deux boutons écrits')
+      await cliquer(`#choix-ecrit [data-choix="${faux}"]`); await passer(0.5)
+      await jusque('heure', 'l’aide, puis la même question'); verifier(!(await etat()).joues[m], 'l’enfant reste à la question')
+      await cliquer(`#choix-ecrit [data-choix="${bon}"]`)
+    }
+    await jusque('ciel', 'l’étoile à trouver'); await passer(2); await image('etoile')
+    const [x, y] = await p.evaluate(() => window.feteSommet.ou('etoile'))
+    verifier(x > 0 && x < w && y > 60 && y < h, `l’étoile est dans l’image (${Math.round(x)}, ${Math.round(y)})`)
+    await p.mouse.click(x > w / 2 ? x - 200 : x + 200, y + 30); await passer(0.5); await jusque('ciel', 'on cherche encore')
+    verifier(!(await etat()).joues['la-premiere-etoile'], 'à côté : on cherche encore')
+    await p.mouse.click(x, y); await passer(1); await image('etoile-trouvee')
+    for (;;) {
+      await jusque('plateau', 'la lumière à poser'); await passer(1.6)
+      e = await etat()
+      const milieu = async (s) => { const r = await p.locator(s).first().boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2] }
+      await image('lumiere-a-poser')
+      await p.mouse.click(...await milieu('#plateau .jeton')); await passer(0.3); await p.mouse.click(...await milieu('.endroit'))
+      const n = e.soiree.posees.length
+      await attendre((n) => window.feteSommet.etat().soiree.posees.length > n, 'la lumière posée', n)
+      await passer(0.6); await image('lumiere-vole')
+      if (n + 1 >= e.soiree.lumieres.length) break
+    }
+    await jusque('tenir', 'l’appui long'); await passer(0.6); await image('appuyer')
+    const m = await p.evaluate(() => window.feteSommet.ou('lanterne'))
+    await p.mouse.move(...m); await p.mouse.down(); await new Promise((ok) => setTimeout(ok, 1200)); await passer(0.1); await image('monte'); await p.mouse.up()
+    verifier((await etat()).attente === 'tenir', 'lâché trop tôt : on peut reprendre')
+    await p.mouse.move(...m); await p.mouse.down(); await new Promise((ok) => setTimeout(ok, 4300)); await p.mouse.up()
+    await attendre(() => window.feteSommet.etat().joues['rallumer-la-lanterne'], 'la Lanterne rallumée')
+  }
+  await attendre(() => window.feteSommet.etat().vue === 'ile', 'les fenêtres de l’île'); await passer(6); await image('ile-allumee')
+  if ((await etat()).vues.includes('estrade') || adresse.includes('pepin')) { await attendre(() => window.feteSommet.etat().vue === 'estrade', 'Pépin sur l’estrade'); await passer(2.5); await image('estrade') }
+  await jusque('fete', 'la fête'); await passer(2); await image('fete')
   e = await etat()
-  verifier(e.sacoche.includes('clochette-des-gardiens'), 'la clochette est dans la sacoche')
-  verifier(e.attend === 'le-ciel-s-assombrit', 'le moteur est prêt pour la première étoile')
-  const dits = e.journal.filter((l) => /^(Mamie|Plume|Barnabé|Rosalie|Bérénice)/.test(l))
+  verifier(e.soiree.enFete && e.entiers <= 2, `on danse, ${e.entiers} modèles entiers, ${e.triangles} triangles, ${e.appels} dessins`)
+  verifier(e.soiree.amis.length >= 3 && e.soiree.amis.length <= 8, `${e.soiree.amis.length} « parce que »`)
+  for (const [k, a] of e.soiree.amis.entries()) {
+    const ou = await p.evaluate((a) => window.feteSommet.ou('ami.' + a), a.qui)
+    if (!ou || ou[0] < 5 || ou[0] > w - 5 || ou[1] < 5 || ou[1] > h - 5) { verifier(false, `${a.qui} est dans l’image (${ou})`); continue }
+    await p.mouse.click(...ou)
+    await passer(0.2)
+    await attendre((q) => window.feteSommet.etat().soiree.amis.some((x) => x.qui === q.qui && x.dit), `${a.qui} parle (${a.id})`, a, 10)
+    await passer(1.6); await image(`ami-${a.id}`)
+    if (a.id === 'riviere-ensemble') { await attendre((v) => window.feteSommet.etat().vues.length > v, 'le duo', (await etat()).vues.length); await passer(1.6); await image('duo') }
+    await jusque('fete', 'retour à la fête'); await passer(0.3)
+  }
+  e = await etat()
+  verifier(e.soiree.amis.every((a) => a.dit), 'chacun a dit son « parce que »')
+  // Vers la photo : le bouton écrit, ou Margot elle-même (adresses « danse »).
+  verifier(await p.evaluate(() => !!document.querySelector('[data-choix="photo"]')), 'le bouton « Faire la photo »')
+  await image('faire-la-photo')
+  if (adresse.includes('danse')) await p.mouse.click(...await p.evaluate(() => window.feteSommet.ou('ami.margot')))
+  else await p.evaluate(() => document.querySelector('[data-choix="photo"]').click())
+  await jusque('cadre', 'le choix du cadre'); await passer(0.6); await image('cadres')
+  e = await etat()
+  verifier(e.soiree.photo > 8000, `la photo est prise (${Math.round(e.soiree.photo / 1024)} Ko)`)
+  const gemmes = e.gemmes
+  await cliquer('#choix-ecrit [data-choix="etoiles"]')
+  await passer(1.5); await image('photo')
+  await jusque('coffre', 'le grand coffre'); await new Promise((ok) => setTimeout(ok, 900)); await image('coffre')
+  await cliquer('.fj-coffre'); await new Promise((ok) => setTimeout(ok, 5200))
+  await attendre(() => window.feteSommet.etat().fin, 'la fin')
+  await image('fin')
+  if (args.includes('--photo')) fs.writeFileSync(opt('--photo'), Buffer.from(JSON.parse(await p.evaluate(() => localStorage.getItem('plume.aventure.carte-postale.essai'))).image.split(',')[1], 'base64'))
+  e = await etat()
+  verifier(e.gemmes === gemmes + 50, `cinquante gemmes (${gemmes} → ${e.gemmes})`)
+  verifier(e.faits['fete.faite'] === true && e.faits['fete.cadre'] === 'etoiles', 'la fête est faite, le cadre est gardé')
+  const dits = e.journal.filter((l) => /^[A-ZÉ][A-Za-zéèêï ]+ : /.test(l))
   console.log(dits.join('\n'))
   verifier(!erreurs.length && !e.erreurs.length, `aucune erreur${erreurs.length + e.erreurs.length ? ' : ' + [...erreurs, ...e.erreurs].join(' | ') : ''}`)
   await b.close()

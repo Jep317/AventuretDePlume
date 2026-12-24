@@ -213,6 +213,7 @@ export class Reperes {
       if (r.regle && s.x > L / 2) { if (dy < libre) s.x = Math.min(s.x, L - PAUSE.coin - Math.sqrt(libre * libre - dy * dy)) } else if ((s.x > L - 100 || s.x < COIN) && s.y > l - 100) s.y = l - 100
       if (Math.hypot(s.x - x, s.y - y) > 60 || !devant) s.a = Math.atan2(y - s.y, x - s.x)               // hors du cadre : vers le bord
       // Une porte (`loin` est à son seuil) : la profondeur s'écrase à l'image ; relevée, la flèche dit « on entre », pas « à droite ».
+      else if (r.loin && Math.hypot(r.loin.x - p.x, r.loin.z - p.z) < 0.01) s.a = Math.PI / 2                 // juste au-dessus de la chose : vers le bas
       else if (r.loin) { const f = r.loin.clone().project(camera), d = p.clone().setY(r.loin.y).project(camera), porte = r.loin.y < p.y - 0.2 ? 3 : 1; s.a = Math.atan2(((-(f.y - d.y) * porte) / 2) * l, ((f.x - d.x) / 2) * L) }
       else s.a = Math.atan2(y - l / 2, x - L / 2)                                                       // vers l'extérieur de l'image
       return s

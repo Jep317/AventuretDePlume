@@ -12,6 +12,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { chargeur } from './chargeur'
 import { Eau, coulerTout } from './eau'
 import { lueur } from './grande-lanterne'
+import { lanterneRallumee } from './lanterne-rallumee'
 import { hexton, nappe, ton } from './matieres'
 import { bosquet, bruit, rochers, semer } from './relief'
 import { BARQUES, BATIMENTS, CHEMINS, DIGUE, GROS, PAVES_CHEMINS, PHARE, RUISSEAUX, SENTIERS, VOIE, type Pose3 } from './ile-plan'
@@ -332,7 +333,9 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
   groupe.add(rochers([...taille(pierres, 0.7, 2.3), ...digue, ...auxCascades], (x, z) => Math.max(-0.5, hauteur(x, z)), hexton('pierre', 1.9)))
 
   // ─── La Grande Lanterne : son cristal est fendu, la lueur hésite ───
-  const halo = lueur('#FFDC73')
+  const feu = lanterneRallumee()              // après la fête : la lumière choisie, franche
+  const halo = lueur(feu ? '#FFFFFF' : '#FFDC73')
+  if (feu) halo.material.color.copy(feu)
   halo.position.set(SOMMET.x, hauteur(SOMMET.x, SOMMET.z) + 5.65 * 1.15 * GROS, SOMMET.z)
   // (sur le ciel clair, une lueur ajoutée au bleu ferait un rond blanc : celle-ci se pose dessus, dorée)
   Object.assign(halo.material, { fog: false, blending: NormalBlending })
@@ -348,8 +351,8 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
       roue.rotation.x = -t * 0.9
       barques.forEach((b, i) => { b.rotation.z = 0.05 * Math.sin(t * 1.1 + i * 2); b.position.y = 1 + 0.08 * Math.sin(t * 1.3 + i) })
       const k = 0.5 + 0.2 * Math.sin(t * 1.3) + 0.14 * Math.sin(t * 4.7 + 1) * (Math.sin(t * 0.37) > 0.2 ? 1 : 0.2)
-      halo.scale.setScalar(13 + 8 * k)
-      halo.material.opacity = Math.max(0.2, Math.min(0.85, k + 0.15))
+      halo.scale.setScalar(feu ? 26 + Math.sin(t * 1.1) : 13 + 8 * k)
+      halo.material.opacity = feu ? 0.92 : Math.max(0.2, Math.min(0.85, k + 0.15))
     },
   }
 }

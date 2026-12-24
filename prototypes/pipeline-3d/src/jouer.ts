@@ -138,6 +138,8 @@ const deLEnquete = (page: string) => /^(poste-mystere|guet|descente)\.html|#(enq
 let enqueteQuittee: Point | null = null
 /** La montée de la fête (lot JF2) : la page lit les choix de l'enfant dans ses souvenirs (src/souvenirs.ts). */
 const MONTEE: Tableau = { page: 'sentier-jeu.html', bouton: 'Monter au sommet ▶' }
+/** Le lendemain de la fête (lot JF4) : la carte postale au mur de la poste ; puis l'île est à l'enfant. */
+const LENDEMAIN: Tableau = { page: 'preparatifs.html#lendemain', bouton: 'Rentrer à la poste ▶', titre: 'Le lendemain de la fête' }
 function suite(page: string, s: Record<string, string> | undefined, etat?: unknown): Tableau | null {
   const nom = page.split('#')[0]
   pointDeSuite = null
@@ -156,6 +158,8 @@ function suite(page: string, s: Record<string, string> | undefined, etat?: unkno
     return VERS_ENQUETE.poste
   }
   if (page.includes('apres-tempete')) { voieRiviere = s?.voie ?? voieRiviere; return montagne() }
+  if (s?.vers === 'lendemain') return LENDEMAIN
+  if (s?.vers === 'fin') return null         // toute l'histoire est jouée
   if (s?.vers === 'sentier' || nom === 'preparatifs.html') return MONTEE
   if (nom === 'montagne.html') return LA_POSTE   // le soir de « Là-haut », un bruit sous le plancher : l'enquête commence
   if (nom === 'nuit.html') laHaut = (['alpage', 'observatoire', 'pomme'] as const).map((k) => (s?.[k] ? `&${k}=${s[k]}` : '')).join('')
@@ -363,7 +367,7 @@ addEventListener('message', (e) => {
       if (seul) $('#aller').hidden = true
       enChemin(true)
     }
-    else { const la = tempetePassee(liste[rang].page); cadre?.remove(); cadre = null; ecran(params.has('depart') ? 'C’est fini !' : 'À suivre !', true); if (la && !params.has('depart')) boutonsDuBas([boutonCourrier, boutonVillage]) }
+    else { const la = tempetePassee(liste[rang].page), toutFini = m.suite?.vers === 'fin'; cadre?.remove(); cadre = null; ecran(params.has('depart') ? 'C’est fini !' : toutFini ? 'L’île est à toi !' : 'À suivre !', true); if (la && !params.has('depart')) boutonsDuBas([boutonCourrier, boutonVillage]) }
   }
 })
 

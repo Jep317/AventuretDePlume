@@ -4,6 +4,7 @@
 // lumières là où la page du lieu dit qu'elles sont, « Pas encore » au départ, puis « Partir pour le sommet ».
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-preparatifs.cjs [dossier=dist-lien] [--voie A|B|passe|aucune]
 //         [--plus "miroir=eclats&pepin=0&etape=place"] [--lumieres lucioles,miroir] [--arret] [--taille 915x412] [--doigt] [--captures dossier]
+//         [--lendemain] : seulement le matin d'après la fête (la carte au mur, touchée une fois dans l'image, puis « Aller sur l'île »).
 const { chromium } = require('playwright')
 const path = require('path')
 const fs = require('fs')
@@ -15,6 +16,7 @@ const fs = require('fs')
   const voie = opt('--voie', 'A'), plus = opt('--plus', ''), captures = opt('--captures', null)
   const voulues = opt('--lumieres', 'lucioles,miroir').split(',')
   const [large, haut] = opt('--taille', '1280x720').split('x').map(Number)
+  const lendemain = args.includes('--lendemain')
   const doigt = args.includes('--doigt')
   if (captures) fs.mkdirSync(captures, { recursive: true })
   const { serveur } = require('./serveur.cjs').servir(dossier)
@@ -26,7 +28,7 @@ const fs = require('fs')
     require('./serveur.cjs').surveiller(p, erreurs)
     p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('GL Driver') && !m.text().includes('404')) erreurs.push(m.text()) })
     await require('./heros.cjs').choisir(p)
-    await p.goto(`http://localhost:${serveur.address().port}/preparatifs.html#muet&vite&voie=${voie}${plus ? '&' + plus : ''}`)
+    await p.goto(`http://localhost:${serveur.address().port}/preparatifs.html#muet&vite${lendemain ? '&lendemain' : ''}&voie=${voie}${plus ? '&' + plus : ''}`)
     await p.waitForFunction(() => window.preparatifs, null, { timeout: 90000 })
     const etat = () => p.evaluate(() => window.preparatifs.etat())
     const verifier = (ok, quoi, e) => { if (!ok) throw new Error(quoi + ' : ' + JSON.stringify({ ...e, faits: undefined, joues: undefined, journal: e?.journal?.slice(-12) })) }
@@ -49,6 +51,7 @@ const fs = require('fs')
     await photo('depart')
     await p.click('#aller', { force: true })
     const refuses = new Set()
+    let revue = false
     let arrete = !args.includes('--arret'), revu = false
     const t0 = Date.now()
     for (;;) {
@@ -80,6 +83,13 @@ const fs = require('fs')
         await p.click('.annexe.ecrire button.vert')
         await p.waitForTimeout(200)
         if (captures) { await p.waitForTimeout(700); await photo(`carton-${mot}`) }
+      } else if (e.attente === 'choix' && lendemain) {
+        verifier(e.choix.join() === 'revoir,sortir' && e.joues['le-lendemain-de-la-fete'], 'Barnabé a parlé, la carte se revoit, la sortie est écrite', e)
+        await photo(revue ? 'carte-revue' : 'carte-au-mur')
+        if (revue) await p.click('#choix button[data-id="sortir"]')
+        else { await surImage('carte-postale'); if (captures) { await p.waitForTimeout(1500); await photo('carte-de-pres') } }
+        revue = true
+        await p.waitForTimeout(300)
       } else if (e.attente === 'choix') {
         const non = ['plus-tard', 'pas-encore'].find((x) => e.choix.includes(x))
         await photo(`choix-${e.choix.join('-')}`)
@@ -93,6 +103,7 @@ const fs = require('fs')
     }
     const e = await etat()
     await photo('fin')
+    if (lendemain) return console.log(`Lendemain de la fête (${large}x${haut}) en ${Math.round((Date.now() - t0) / 1000)} s\n${e.journal.join('\n')}`)
     verifier(e.lieu === 'montagne.sentier', 'on part vers le sentier', e)
     verifier(['soir', 'cadeau', 'place'].every((c) => e.joues[`carton.${c}`]) || plus.includes('etape=place'), 'les trois cartons', e)
     verifier(['vaisselle', 'musique', 'decorations'].every((c) => e.joues[`charger.${c}`]), 'les trois caisses', e)
