@@ -86,6 +86,14 @@ export const RUISSEAUX: Record<string, P2[]> = {
 /** Les sols pavés : la place, la place de la gare, le port ; [x, z, rayon]. */
 export const PAVES: [number, number, number][] = [[-42.5, 33, 6], [-39.5, 9.6, 5], [-101, 7.5, 4]]
 
+/** Le souterrain de Mamie Bérénice (chapitre du mystère), de sous le vieux meuble de la poste jusqu'à son terrier, puis la
+ *  vieille porte en bois de la galerie des grottes. Il passe sous la rue, la voie du train et le ruisseau du jardin, et
+ *  arrive par l'EST du terrier (la porte des grottes est à l'ouest) : c'est ce que montrent les décors (src/souterrain-relief.ts,
+ *  src/grottes-relief.ts, `NICHE`) ; src/survol.test.ts le vérifie. En vrai il fait 80 m ; dans le jeu, un bout de 15 m. */
+export const TERRIER: P2 = [-14.4, -35.1]
+export const PORTE_GROTTES: P2 = [-18, -35.1]
+export const TUNNEL: P2[] = [[-48, 27.2], [-45.6, 20], [-37.5, 9], [-30, -4], [-22, -14], [-14.6, -22], [-10.6, -29], [-10.4, -33.4], [-12.2, -35.6], TERRIER, PORTE_GROTTES]
+
 /** Un lieu de l'histoire : son nom sur la carte (outils/carte-ile.cjs). `genre` : déjà joué dans le jeu, ou prévu plus
  *  tard. `nomEn` : où écrire le nom, en pixels de la carte depuis le lieu (un trait les relie s'il est loin). */
 export interface Lieu { nom: string; en: P2; genre: 'jeu' | 'plus-tard'; nomEn?: P2 }
@@ -106,6 +114,7 @@ export const LIEUX: Record<string, Lieu> = {
   saules: { nom: 'Berge aux saules', en: [-5, 12.5], genre: 'jeu', nomEn: [44, 32] },
   hutte: { nom: 'Hutte des castors, passerelle', en: [0.7, -21.5], genre: 'jeu', nomEn: [136, -6] },
   grottes: { nom: 'Entrée des grottes', en: [-20, -26], genre: 'jeu', nomEn: [-60, -44] },
+  terrier: { nom: 'Terrier de Mamie Bérénice', en: TERRIER, genre: 'plus-tard', nomEn: [40, -58] },
   debarcadere: { nom: 'Débarcadère', en: [7.9, 12.9], genre: 'jeu', nomEn: [86, 40] },
   halte: { nom: 'Halte', en: [31, -1], genre: 'jeu', nomEn: [16, -26] },
   lisiere: { nom: 'Lisière', en: [43, -5], genre: 'jeu', nomEn: [54, 10] },
@@ -124,7 +133,7 @@ export const PASSAGES: Passage[] = [
   { points: [[-40, 62], [-20, 76], [10, 82], [34, 74], [45, 60]], genre: 'mer', nom: 'bateau des loutres (marée haute)', nomA: 0.5, nomEn: [0, 24] },
   { points: [[-3.6, 11.8], [1, 12.4], [5.4, 12.9]], genre: 'riviere' },
   { points: [[-3, -17], [6, -17]], genre: 'riviere' },
-  { points: [[-47, 27], [-40, 10], [-28, -10], [-21, -23]], genre: 'dessous', nom: 'tunnel des lettres', nomA: 0.88, nomEn: [-84, -8] },
+  { points: TUNNEL, genre: 'dessous', nom: 'tunnel des lettres', nomA: 0.5, nomEn: [-84, -8] },
   { points: [[-19, -26], [6, -30], [30, -18], [42, -6]], genre: 'dessous', nom: 'grande galerie', nomA: 0.45, nomEn: [44, -14] },
   { points: [[35, -0.5], [60, 10], [92, 26], [112, 28]], genre: 'a-decider', nom: 'suite de la ligne ?', nomA: 0.75, nomEn: [0, -14] },
 ]
