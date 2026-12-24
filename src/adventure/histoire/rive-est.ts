@@ -167,6 +167,7 @@ export const MOMENTS_RIVE_EST: Moment[] = [
     pas: [
       { t: 'temps', montre: 'le soir tombe ; le vent se lève ; l’aiguille du baromètre a tourné' },
       { t: 'temps', montre: 'sous le cadran, un mot du professeur est épinglé' },
+      { t: 'dit', qui: 'plume', texte: 'Le professeur a laissé un mot. Lis-le !', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'RE5a' },
       { t: 'defi', defi: 'barometre' },
       {
         t: 'geste',

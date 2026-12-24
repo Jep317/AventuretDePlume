@@ -219,7 +219,9 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'temps', montre: 'Augustin et ses enfants roulent les grosses poutres jusqu’au pont ; dans l’eau, les trois castors tournent le dos' },
       // P3
       { t: 'dit', qui: 'augustin', texte: 'Mes cinq enfants ont écrit leur nom sur les planches.', emotion: { nom: 'fierte', force: 2, nuance: 'papa fier' } },
-      { t: 'dit', qui: 'augustin', texte: 'Je dois rester sur la poutre pour clouer. Tu m’apportes les planches ? La notice dit dans quel ordre.', emotion: { nom: 'determination', force: 1, nuance: 'demande gentiment un coup de main' } },
+      { t: 'dit', qui: 'augustin', texte: 'Je dois rester sur la poutre pour clouer. Tu m’apportes les planches ?', emotion: { nom: 'determination', force: 1, nuance: 'demande gentiment un coup de main' } },
+      // Tout écrit à lire s'annonce (Jérémie, 24/12) : où il est, ce qu'il dit de faire ; jamais la réponse.
+      { t: 'dit', qui: 'augustin', texte: 'Lis bien la notice : elle dit dans quel ordre.', emotion: { nom: 'calme', force: 1, nuance: 'encourage' }, consigne: true, cle: 'PN1' },
       { t: 'temps', montre: 'Plume s’approche du poteau et regarde la notice' },
       { t: 'defi', defi: 'notice-du-pont' },
       { t: 'effets', effets: [{ mettre: 'riviere.voie', a: 'augustin' }, { evenement: 'notice.lue' }] },
@@ -298,6 +300,7 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'temps', montre: 'Firmin montre fièrement le plan de son barrage ; Copeau et Brindille attendent dans l’eau' },
       { t: 'dit', qui: 'firmin', texte: 'Aide-moi à finir mon barrage et tu pourras passer dessus !', emotion: { nom: 'enthousiasme', force: 2 }, consigne: true, cle: 'CF1' },
       { t: 'temps', montre: 'il tend une liste' },
+      { t: 'dit', qui: 'firmin', texte: 'Lis ma liste : elle dit quel bois il me faut !', emotion: { nom: 'enthousiasme', force: 1 }, consigne: true, cle: 'CF2' },
       { t: 'defi', defi: 'liste-des-fagots' },
       { t: 'effets', effets: [{ mettre: 'riviere.voie', a: 'firmin' }, { evenement: 'liste.lue' }] },
     ],

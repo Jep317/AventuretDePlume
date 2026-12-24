@@ -318,6 +318,8 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     fois: 'une',
     ancre: 'papier-bleu',
     pas: [
+      // Pas une consigne : elle serait redite plus tard, le papier déjà rangé.
+      { t: 'dit', qui: 'plume', texte: 'Oh, un papier bleu ! Lis-le avec moi.', emotion: { nom: 'curiosite', force: 2 }, cle: 'MO4a' },
       { t: 'defi', defi: 'poeme-bleu' },
       { t: 'geste', geste: 'toucher', sur: 'papier-bleu', issues: [{ id: 'ramasse', montre: 'Plume plie le papier bleu dans la sacoche', effets: [{ donner: 'poeme-bleu' }, { apprendre: 'indice.poeme-bleu' }] }] },
       { t: 'dit', qui: 'plume', texte: 'Pas de nom… Juste une petite note de musique.', emotion: { nom: 'curiosite', force: 2 }, cle: 'MO5' },
@@ -456,6 +458,8 @@ export const MOMENTS_MONTAGNE: Moment[] = [
       { t: 'temps', montre: 'le ciel du soir ; le réveil arrêté sur le rebord de la fenêtre' },
       ...(CHOIX.reveilARegler
         ? [
+            { t: 'temps' as const, montre: 'sur la porte, le mot du professeur' },
+            { t: 'dit' as const, qui: 'plume', texte: 'Il y a un mot sur la porte. Lis-le : à quelle heure faut-il le réveiller ?', emotion: { nom: 'curiosite' as const, force: 1 as const }, consigne: true, cle: 'MO22a' },
             { t: 'defi' as const, defi: 'mot-de-la-porte' },
             {
               t: 'geste' as const,

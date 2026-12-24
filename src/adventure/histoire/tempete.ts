@@ -463,6 +463,7 @@ const RECONCILIATIONS: Moment[] = [
     si: { tous: [ouverte, { joue: 'voisins-apres-la-tempete' }, { non: { sait: 'passe-a-eau' } }] },
     pas: [
       { t: 'temps', montre: 'Augustin et Firmin écrivent chacun un mot ; Plume les lit, puis regarde trois dessins de barrage' },
+      { t: 'dit', qui: 'plume', texte: 'Ils ont écrit chacun un mot. Lis-les : quel barrage leur plaira à tous les deux ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'NR4a' },
       { t: 'defi', defi: 'les-deux-mots' },
       {
         t: 'geste',
@@ -811,6 +812,7 @@ export const MOMENTS_TEMPETE: Moment[] = [
     si: passee,
     pas: [
       { t: 'temps', montre: 'sur la place, la gazette de Margot est affichée ; Plume s’approche' },
+      { t: 'dit', qui: 'plume', texte: 'Le journal de Margot ! Lis la nouvelle avec moi.', emotion: { nom: 'curiosite', force: 2 }, consigne: true, cle: 'N61a' },
       { t: 'defi', defi: 'gazette-2' },
       { t: 'dit', qui: 'plume', texte: 'Qu’est-ce qui est arrêté ?', emotion: { nom: 'surprise', force: 1, nuance: 'curieuse' }, consigne: true, cle: 'N62' },
       {

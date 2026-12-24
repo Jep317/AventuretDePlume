@@ -156,6 +156,7 @@ L.piloter({
     else if (s('les grands miroirs') || s('des miroirs sont fêlés')) { await L.voir('miroirs', 1.8); await L.attendre(1.8) }
     else if (s('par la fenêtre, Anatole ronfle')) { await L.allerA(PLACES.reveil); await L.voir('fenetre', 1.6); await L.attendre(2.0); await L.voir('porte', 1.6); await L.attendre(1.2); await L.voir('terrasse', 1.6) }
     else if (s('le ciel du soir')) { await L.voir('reveil', 1.6); await L.attendre(1.0) }
+    else if (s('sur la porte, le mot du professeur')) { await L.allerA(PLACES.porte); await L.voir('porte', 1.4) }
     else if (s('Plume met les aiguilles sur 7 heures')) { sonne = 2.2; void L.vies.get(plume)!.jouer('sursauter'); await L.attendre(2.2) }
     else if (s('le réveil reste muet')) { void L.vies.get(plume)!.jouer('hausser'); await L.attendre(1.4) }
     else if (s('Anatole bâille')) { await L.voir('porte', 1.4); seLever(); void L.vies.get(anatole)!.jouer('etirer'); await L.attendre(1.8); await L.allerA(PLACES.devantAnatole) }
