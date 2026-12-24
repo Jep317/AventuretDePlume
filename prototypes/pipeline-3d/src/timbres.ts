@@ -58,4 +58,3 @@ export function timbre(id: string, gagne = true): string {
   if (!gagne) return `<svg class="timbre vide" viewBox="0 0 100 120" aria-hidden="true"><rect x="3" y="3" width="94" height="114" rx="4" fill="#EFE3C8" stroke="#BFA77E" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(18 24)" opacity="0.16" style="filter:brightness(0)">${d}</g></svg>`
   return `<svg class="timbre" viewBox="0 0 100 120" role="img" aria-label="Timbre : ${j.titre}"><path d="${BORD}" fill="#FFFDF6"/><rect x="8" y="8" width="84" height="104" fill="${FONDS[j.page]}"/><g transform="translate(16 14) scale(1.0625)">${d}</g><text x="50" y="104" text-anchor="middle" font-family="Andika, sans-serif" font-size="13" font-weight="bold" fill="#5B3A1E">MIRABOU</text></svg>`
 }
-export const aUnDessin = (id: string) => id in DESSINS

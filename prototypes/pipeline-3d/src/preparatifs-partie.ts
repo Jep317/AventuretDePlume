@@ -23,7 +23,7 @@ export function partieDesPreparatifs(poser: (e: Etat) => Etat, ctx: Contexte): E
   return open(H, { ...e, faits: { ...e.faits, 'guet.fait': true } }, ctx)
 }
 
-export interface Essai { voie: VoieNuit; miroir: 'rose' | 'eclats'; pepin: boolean; mystere: boolean; horloge: 'arretee' | 'juste' | 'lente'; lentille: boolean }
+interface Essai { voie: VoieNuit; miroir: 'rose' | 'eclats'; pepin: boolean; mystere: boolean; horloge: 'arretee' | 'juste' | 'lente'; lentille: boolean }
 export const depuisLAdresse = (p: URLSearchParams): Essai => ({
   voie: (Object.keys(VOIES) as VoieNuit[]).find((v) => v === p.get('voie')) ?? 'A',
   miroir: p.get('miroir') === 'eclats' ? 'eclats' : 'rose',

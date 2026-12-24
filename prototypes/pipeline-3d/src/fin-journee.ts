@@ -31,7 +31,7 @@ import imageEnquete from './attente/souterrain.webp'
 import imageCasquette from './attente/casquette.webp'
 
 /** Combien de gemmes pour chaque journée (la première : la récompense `fin-du-prologue` des fiches ; doublé partout par Jérémie, 24/12). */
-export const GEMMES_DE: Record<Journee, number> = { tournee: 20, nuit: 30, 'la-haut': 40, enquete: 50, horloge: 60 }
+const GEMMES_DE: Record<Journee, number> = { tournee: 20, nuit: 30, 'la-haut': 40, enquete: 50, horloge: 60 }
 const imageTournee = selonLeHeros(plumeTournee, sansTournee)
 const imageNuit = selonLeHeros(plumeNuit, sansNuit)
 const imageLaHaut = selonLeHeros(plumeLaHaut, sansLaHaut)
@@ -39,7 +39,7 @@ const imageHorloge = selonLeHeros(plumeHorloge, sansHorloge)
 const IMAGES: Record<Journee, string> = { tournee: imageTournee, nuit: imageNuit, 'la-haut': imageLaHaut, enquete: imageEnquete, horloge: imageHorloge }
 const estCarnet = (t: Trace): t is Trouvaille[] => Array.isArray(t) && t.every(estTrouvaille)
 
-export interface OptionsFin {
+interface OptionsFin {
   jour: Journee
   /** La partie de la page : ce que la journée a fait trouver s'y lit (src/carnet.ts). */
   etat: Etat

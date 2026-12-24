@@ -6,7 +6,7 @@ import { BoxGeometry, BufferAttribute, Color, CylinderGeometry, InstancedMesh, M
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { Fumee } from './fumee'
 
-export interface Accroche { nom: string; centre: number[] }
+interface Accroche { nom: string; centre: number[] }
 const teinter = (g: BufferGeometry, teinte: string): BufferGeometry => {
   const c = new Color(teinte), n = g.attributes.position.count, t = new Float32Array(3 * n)
   for (let i = 0; i < n; i++) c.toArray(t, 3 * i)

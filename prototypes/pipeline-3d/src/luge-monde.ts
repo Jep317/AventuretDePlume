@@ -37,7 +37,7 @@ const CIELS: Record<Ciel, Teintes> = {
 /** D'où vient la lumière : du large, un peu à gauche ; basse le soir. */
 const SOLEIL: Record<Ciel, Vector3> = { jour: new Vector3(-14, 24, 6), soir: new Vector3(-17, 11, -13) }
 
-export interface MondeLuge {
+interface MondeLuge {
   T: Tableau
   luge: Objet
   ciel(c: Ciel): void

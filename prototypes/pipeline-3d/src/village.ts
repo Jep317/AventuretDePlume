@@ -203,7 +203,6 @@ const TOILETTE = 7          // secondes : se redresser, faire sa toilette, se re
 const lisse = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u) }
 const drapeaux = new Map<string, number>()          // boîte → instant où son drapeau a été levé (ou baissé : négatif)
 let horloge = 0
-const bases = new Map<string, Vector3>()
 const tFarces = new Map<Lieu, number>()
 function vivre(l: Lieu, t: number): void {
   animer(l.poses, t)

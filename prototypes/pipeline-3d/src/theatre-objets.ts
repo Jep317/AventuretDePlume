@@ -18,7 +18,7 @@ const ROUGE = '#A63A34', ROUGE_SOMBRE = '#8A2C28', OR = '#D8B25A', CREME = '#F3E
 // ─── Le carton découpé ───────────────────────────────────────────────────────────────────────────────────────────
 type Point = [number, number]
 /** Un contour arrondi passant par ces points (ou anguleux : `vif`). */
-export function contour(points: Point[], vif = false): Shape {
+function contour(points: Point[], vif = false): Shape {
   if (vif) return new Shape(points.map(([x, y]) => new Vector2(x, y)))
   const c = new CatmullRomCurve3(points.map(([x, y]) => new Vector3(x, y, 0)), true, 'centripetal')
   return new Shape(c.getPoints(points.length * 5).slice(0, -1).map((p) => new Vector2(p.x, p.y)))
@@ -136,7 +136,7 @@ function paysage(c: Pinceau, l: number, h: number, ou: Ou): void {
 const toileDeFond = (ou: Ou) => peinture(1024, 640, (c) => paysage(c, 1024, 640, ou))
 
 /** L'affiche de la pièce : le titre (l'enfant le relit), un dessin fait des mêmes cartons, « une pièce de Plume ». */
-export const affichette = (p: Piece) => peinture(480, 640, (c) => {
+const affichette = (p: Piece) => peinture(480, 640, (c) => {
   const L = 480
   c.fillStyle = '#FBF3DE'
   c.fillRect(0, 0, L, 640)

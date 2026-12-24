@@ -66,7 +66,7 @@ export function aDire(f: Feedback, mot: Word, qui: string): { phrase: string; no
   return { phrase, note: f.type === 'hint' ? f.hint.text : phrase, suite }
 }
 
-export interface OptionsEcrire {
+interface OptionsEcrire {
   mot: string
   /** Mot imposé par la phrase d'une histoire que Jérémie a acceptée (« soir », « place » sur les cartons de la fête) : il
    *  peut manquer aux dictées ; sans indices écrits par l'adulte, l'aide passe aux lettres. */

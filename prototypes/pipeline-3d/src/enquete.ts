@@ -17,7 +17,7 @@ import { Color, Mesh, MeshStandardMaterial, PointLight, Raycaster, Vector2, Vect
 import { Camera } from './camera'
 import { ajouter, animer, lire, montrer, placer } from './decor'
 import { ecrire, Lecture, type Style } from './lire'
-import { CASES, Papiers, PLACES, TABLETTE, type Case, type Papier, type Zone } from './papiers-enquete'
+import { Papiers, PLACES, TABLETTE, type Case, type Papier, type Zone } from './papiers-enquete'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Vivant, vivre } from './vie'

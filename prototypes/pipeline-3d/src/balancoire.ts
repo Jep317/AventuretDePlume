@@ -5,7 +5,7 @@ import { BufferAttribute, CatmullRomCurve3, Color, CylinderGeometry, DoubleSide,
 import { ton, type Famille } from './matieres'
 import type { Personnage } from './personnage'
 
-const HAUT = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0), Z = new Vector3(0, 0, 1)
+const HAUT = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0)
 export const lisse = (u: number) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v) }
 export const alea = (i: number) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s) }
 

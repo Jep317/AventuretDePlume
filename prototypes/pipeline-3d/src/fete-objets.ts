@@ -36,7 +36,7 @@ void main() {
   #include <colorspace_fragment>
 }`
 /** Un nuage de points lumineux, un seul dessin quel que soit leur nombre. `taille` : le diamètre d'un point (m). */
-export class Etincelles {
+class Etincelles {
   readonly o: Points
   private readonly places: BufferAttribute
   private readonly forces: BufferAttribute

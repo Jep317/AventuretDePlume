@@ -33,7 +33,7 @@ export async function veutOuvrir(p: PageJeu, o: { objets: string[]; faire: strin
   return c === 'ouvrir'
 }
 
-export interface Lecture3 {
+interface Lecture3 {
   /** Les objets à toucher : l'id de chacun, et son nom dans le décor de la page. */
   objets: { id: string; objet: string }[]
   bon: string

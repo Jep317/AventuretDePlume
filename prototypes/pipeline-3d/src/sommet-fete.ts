@@ -26,7 +26,7 @@ export const jetons = (f: Fete): { id: string; genre: Genre }[] =>
 export const platsDe = (f: Fete): Plat[] => ['assiettes', 'gateau', 'corbeille', ...(f.menu.gourmandise ? ['gourmandise' as const] : [])]
 
 /** Où vont Barnabé et ce qui l'a porté : sur le côté, au bout du sentier, au-dessus des petits. */
-export const VOITURE = { en: [-6.3, -0.9] as [number, number], lacet: -0.75 }
+const VOITURE = { en: [-6.3, -0.9] as [number, number], lacet: -0.75 }
 const CHAISE = { en: [-6.1, -0.7] as [number, number], lacet: 0.75 }
 
 export interface FeteAuSommet {

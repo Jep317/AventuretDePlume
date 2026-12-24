@@ -41,7 +41,7 @@ const lire = (): Rangee => annexes.trace(JEU, estTraceMachine) ?? { faites: 0, c
 export const preferee = (): Phrase | null => { const p = lire().preferee; return estPhrase(p) ? p : null }
 
 // ─── Une commande, et ses aides ──────────────────────────────────────────────────────────────────────────────────
-export type Reponse = { type: 'juste' } | { type: 'autre' } | { type: 'question' | 'tourne' | 'moins'; rouleau: number }
+type Reponse = { type: 'juste' } | { type: 'autre' } | { type: 'question' | 'tourne' | 'moins'; rouleau: number }
 export class Essai {
   erreurs = 0
   /** Les rouleaux justes, qui ne bougent plus (à partir de la deuxième erreur). */

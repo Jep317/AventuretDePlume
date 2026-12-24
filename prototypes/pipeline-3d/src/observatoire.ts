@@ -70,7 +70,7 @@ let auLit = params.get('anatole') !== '0'
 function couche(oui: boolean): void { auLit = oui; W.couche(oui); $('#anatole').classList.toggle('actif', oui) }
 
 // ─── Les vues ────────────────────────────────────────────────────────────────────────────────────
-const t0 = M('tour').position, m0 = M('maison').position, l0 = M('lunette').position, b0 = M('banc').position
+const m0 = M('maison').position, l0 = M('lunette').position, b0 = M('banc').position
 const VUES: Record<string, [number[], string, number?]> = {
   large: [LIEU.vue, 'L\'observatoire du professeur Anatole, sur sa colline en face de la montagne : la tour et son dôme, la maison de la chambre, la lunette, les grands miroirs ; l\'escalier monte de la halte', LIEU.fov],
   terrasse: [[2.4, 1.6, 6.2, -0.8, 1.2, -2.6], 'La terrasse : la porte et son mot, la fenêtre de la chambre, le banc à gauche, la lunette et les miroirs à droite', 50],

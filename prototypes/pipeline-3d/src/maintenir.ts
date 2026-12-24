@@ -9,7 +9,7 @@
 //     tôt voit l'anneau rester là, à demi rempli, qui se resserre et s'élargit comme un doigt qui appuie ; `aide` le montre
 //     dès que le geste est armé (à n'armer qu'une fois la chose choisie par l'enfant) et fait dire la consigne du geste.
 // Pendant l'appui, la caméra ne tourne pas (OrbitControls coupé), puis elle est rendue telle qu'elle était.
-export interface OptionsMaintenir {
+interface OptionsMaintenir {
   /** Le temps qu'il faut garder appuyé (s). */
   duree: number
   /** Le temps pour redescendre de 1 à 0 quand on lâche (s) ; 0 : l'avance reste où elle est. */

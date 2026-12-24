@@ -37,7 +37,7 @@ import { Films } from './sonde-film'
 export { FROLEMENT, GROSSE, morceaux, profondeur }
 
 interface Solide { mesh: Mesh; nom: string; genre: string; morceaux: Morceau[] }
-export interface Traversee {
+interface Traversee {
   qui: string; dans: string; genre: string; os: string
   /** Profondeur la plus grande (m), quand (s de jeu depuis le début de la page), où (monde), dans quel moment de la page. */
   max: number; quand: number; ou: [number, number, number]; moment: string
@@ -52,7 +52,7 @@ export interface Traversee {
   /** Le nom de son film (window.__sondeVoir), s'il y en a un. */
   photo?: string
 }
-export interface EtatPage { page: string; lieu: string; etape: string; moment: string }
+interface EtatPage { page: string; lieu: string; etape: string; moment: string }
 
 // ─── La scène : qui est un personnage, qui est solide ──────────────────────────────────────────────────────
 const nomDe = (o: Object3D | null): { nom: string; genre: string } | null => {
@@ -110,8 +110,8 @@ function rideau(): boolean {
   return !!document.documentElement.dataset.dort
 }
 
-export interface Rapport { page: string; id: number; images: number; points: number; secondes: number; traversees: Traversee[]; proximites: Proximite[]; lieux: Record<string, { etat: EtatPage; secondes: number }> }
-export interface Sonde { rapport(): Rapport; arreter(): void }
+interface Rapport { page: string; id: number; images: number; points: number; secondes: number; traversees: Traversee[]; proximites: Proximite[]; lieux: Record<string, { etat: EtatPage; secondes: number }> }
+interface Sonde { rapport(): Rapport; arreter(): void }
 
 /** Ce que la sonde sait d'une peau : où étaient ses os la dernière fois, ses arêtes, l'os de chaque point. */
 interface Suivi { os: Float32Array; t: number; avant: number }

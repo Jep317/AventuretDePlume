@@ -53,7 +53,7 @@ export async function lePassage(id: string, scene: Scene, dire: Dire, long: bool
   souffler = true
   if (await scene.passage!(id, async (qui, texte) => { await dire(qui, texte) }, long)) await gagnerSouvenir(dire)
 }
-export interface OuEnEstOn {
+interface OuEnEstOn {
   lieu: string
   joue(moment: string): boolean
   /** Un fait du moteur est-il vrai ? */

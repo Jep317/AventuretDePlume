@@ -21,16 +21,16 @@ import type { Stock } from './annexes'
 import { HEROS, ROLE } from './heros'
 
 export const CLE_SOUVENIRS = 'plume.aventure.souvenirs.essai' + (HEROS === ROLE ? '' : '.' + HEROS)
-export const VERSION_SOUVENIRS = 1
+const VERSION_SOUVENIRS = 1
 
 /** Par où Plume passe la rivière : les arrivées de la rive est (src/rive-est-depart.ts). */
 export const TRAVERSEES = ['pont', 'passerelle', 'radeau', 'grottes', 'crique'] as const
-export type Traversee = (typeof TRAVERSEES)[number]
-export const VOIES_DE_LA_RIVIERE = ['aucune', 'augustin', 'firmin', 'partagee'] as const
-export type VoieDeLaRiviere = (typeof VOIES_DE_LA_RIVIERE)[number]
-export type LieuDeLaNuit = 'port' | 'boulangerie' | 'riviere' | 'alpage' | 'observatoire'
+type Traversee = (typeof TRAVERSEES)[number]
+const VOIES_DE_LA_RIVIERE = ['aucune', 'augustin', 'firmin', 'partagee'] as const
+type VoieDeLaRiviere = (typeof VOIES_DE_LA_RIVIERE)[number]
+type LieuDeLaNuit = 'port' | 'boulangerie' | 'riviere' | 'alpage' | 'observatoire'
 
-export interface Souvenir {
+interface Souvenir {
   version: number
   /** Fait du moteur → sa valeur à la fin du dernier tableau qui l'a changé. */
   faits: Record<string, Valeur>

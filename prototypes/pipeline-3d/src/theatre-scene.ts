@@ -10,9 +10,9 @@ import type { Hero, Piece } from './theatre.textes'
 import { monterTheatre, PLANCHER, type Objets } from './theatre-objets'
 import type { Vivant } from './vie'
 
-export interface Acteur { b: Personnage; vie: Vivant }
+interface Acteur { b: Personnage; vie: Vivant }
 /** Ce que la page prête pour jouer : chaque attente s'arrête d'elle-même si la page recommence. */
-export interface Regie {
+interface Regie {
   dire(qui: string, texte: string): Promise<void>
   attendre(s: number): Promise<void>
   /** Une lumière posée sur toute l'image (l'éclair, la nuit) : sa couleur, sa force (0 : plus rien), en combien de temps. */
@@ -23,7 +23,7 @@ type Place = [x: number, z: number, lacet: number]
  *  et celle d'avant et d'après : le rideau fermé, Hector devant. */
 export const VUE_SCENE = [0, 1.75, 3.4, 0, 1.2, 0, 51]
 /** Sur la place, le pied de la façade du théâtre (scene/place.decor.json, « facade.theatre »). */
-export const FACADE: [number, number] = [4.925, -4.2]
+const FACADE: [number, number] = [4.925, -4.2]
 /** Pour parler avec Hector devant sa porte (repère de la place) : on voit la porte, le nom, l'affiche. */
 export const VUE_PORTE_THEATRE = [3.75, 1.35, 0.15, 4.75, 1.2, -4.2, 50], PRES_PORTE: Place = [4.4, -2.2, 2.3]
 /** Entre le milieu de la place et le théâtre : au large de la fontaine et des fleurs, puis du poteau. */

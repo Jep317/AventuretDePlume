@@ -141,7 +141,6 @@ const milieuTas = () => tas[0].getWorldPosition(new Vector3())
 // Leur place du tableau contrôlé (scene/tri.json) : Plume y revient toujours avant un geste.
 const placePlume = plume.racine.position.clone()
 const lacetPlume = plume.racine.rotation.y
-const lacetBarnabe = barnabe.racine.rotation.y
 
 // ─── Les cases : leur nom (lu dans les fiches) et ce qu'on touche ────────────────
 interface CaseVue { id: string; fente: string; etiquette: Mesh; cible: Mesh }

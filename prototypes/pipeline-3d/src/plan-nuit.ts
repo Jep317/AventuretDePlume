@@ -15,9 +15,9 @@ const IMAGES = import.meta.glob('../modele/portraits/*.png', { query: '?inline',
 /** L'image d'un portrait (modele/portraits, outils/portraits.cjs). */
 export const portrait = (nom: string): string => IMAGES[`../modele/portraits/${nom}.png`] ?? ''
 
-export interface LieuDuPlan { id: string; nom: string; appel: string; de: string; portrait: string }
+interface LieuDuPlan { id: string; nom: string; appel: string; de: string; portrait: string }
 export interface AideDuPlan { id: string; nom: string; mot: string; portrait: string; lieu: string | null }
-export interface PlanNuit {
+interface PlanNuit {
   /** Montre la table avec ce que le moteur sait (où est chacun). */
   ouvrir(lieux: LieuDuPlan[], aides: AideDuPlan[]): void
   /** Après une pose : où est chacun, maintenant. */

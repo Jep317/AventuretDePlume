@@ -11,9 +11,9 @@ import { annexes } from './annexes'
 import { NOTES_PAYER as NOTES } from './annexes.textes'
 import { bouton, element, ouvrirPanneau, trembler, type Dire } from './panneau'
 
-export const SACS = [10, 5, 2, 1] as const
+const SACS = [10, 5, 2, 1] as const
 /** Ce que vaut un sac (ou un paquet, un panier…). */
-export type Sac = number
+type Sac = number
 
 /** Le plus petit nombre de sacs pour une somme (`sortes` : du plus gros au plus petit, qui vaut 1). */
 export function enSacs(n: number, sortes: readonly number[] = SACS): Sac[] {
@@ -97,7 +97,7 @@ function sac(v: Sac, faire: () => void, u?: Unites, variete?: string): HTMLButto
   return b
 }
 
-export interface OptionsSomme {
+interface OptionsSomme {
   titre: string
   cible: number
   /** Ce qui est écrit sur le comptoir (le prix, ce que le client a donné). */

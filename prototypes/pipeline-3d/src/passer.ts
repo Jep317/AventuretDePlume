@@ -20,7 +20,7 @@ const COIN = 96                  // points : le bouton de pause et sa marge
 const RAPPEL = 20                // secondes
 
 /** Ce que la voix sait faire pour nous. */
-export interface APasser {
+interface APasser {
   /** La réplique en cours (un objet neuf à chacune), ou null. */
   readonly ligne: object | null
   /** `main` : l'enfant pouvait déjà toucher. Rend vrai si le dialogue est sauté jusqu'à ce qu'il ait la main. */

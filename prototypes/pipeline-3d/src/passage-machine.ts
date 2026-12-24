@@ -17,8 +17,8 @@ export interface PageMachine extends PageCoin {
   descendre(y: number, duree: number): Promise<void>
 }
 /** Devant la machine ; à côté de la trappe ; la vue sur les deux. */
-export const PLACES = { regarder: new Vector3(-2.5, 0, 0.85), brancher: new Vector3(-2.64, 0, 0.4) }
-export const VUE_MACHINE = [-3.55, 1.3, 3.0, -3.02, 0.4, 0.15]
+const PLACES = { regarder: new Vector3(-2.5, 0, 0.85), brancher: new Vector3(-2.64, 0, 0.4) }
+const VUE_MACHINE = [-3.55, 1.3, 3.0, -3.02, 0.4, 0.15]
 let atelier: Coin | null = null
 
 export async function laVieilleMachine(p: PageMachine, long: boolean): Promise<void> {

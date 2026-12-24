@@ -10,7 +10,7 @@ import type { Objet } from './tableau'
 const DU_BRAS = /^(foreArmR|handR|finger\d[ab]R|thumbR)$/, EPAULE = 'upperArmR'
 
 /** Ne garde que le bras droit du personnage. À faire une fois ; le personnage ne sert plus qu'à cela. */
-export function brasSeul(b: Personnage): void {
+function brasSeul(b: Personnage): void {
   const g = b.peau.geometry, i0 = g.index!, os = b.peau.skeleton.bones.map((x) => x.name)
   const j = g.getAttribute('skinIndex'), w = g.getAttribute('skinWeight')
   const garde = new Uint8Array(j.count)

@@ -44,7 +44,7 @@ function cailloux(liste: [Vector3, number][]): Mesh {
   return m
 }
 
-export interface MondeTunnel {
+interface MondeTunnel {
   groupe: Group
   entrer(oui: boolean): void
   lumiere: Accompagne
@@ -126,7 +126,7 @@ export function monterTunnel(R: Rendu, M: (id: string) => Objet, plume: Object3D
   }
 }
 
-export interface MondeTerrier {
+interface MondeTerrier {
   groupe: Group
   entrer(oui: boolean): void
   /** La porte des grottes (la même que dans la galerie). */

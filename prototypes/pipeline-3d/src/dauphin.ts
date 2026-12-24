@@ -12,7 +12,7 @@ const ANNEAUX: [number, number, number, number][] = [
 const COTES = 10
 
 /** Le dauphin (1,2 de long, le nez vers +x, le dos vers +y). */
-export function dauphin(): Group {
+function dauphin(): Group {
   const tri: [number[], number[], number[], Color][] = []
   const pt = (i: number, k: number): number[] => { const [x, y, h, l] = ANNEAUX[i], a = (k / COTES) * Math.PI * 2; return [x, y + h * Math.cos(a), l * Math.sin(a)] }
   // Le ventre clair : les côtés du bas (l'angle part du dos).

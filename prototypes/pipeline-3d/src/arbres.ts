@@ -20,7 +20,7 @@ import type { Hauteur } from './relief'
 export type StyleArbre = 'grappes' | 'noueux' | 'pinceau' | 'facettes'
 export type Essence = 'feuillu' | 'sapin' | 'saule' | 'bouleau'
 export const STYLES: StyleArbre[] = ['grappes', 'noueux', 'pinceau', 'facettes']
-export const ESSENCES: Essence[] = ['feuillu', 'sapin', 'saule', 'bouleau']
+const ESSENCES: Essence[] = ['feuillu', 'sapin', 'saule', 'bouleau']
 
 // ─── Hasard déterministe ─────────────────────────────────────────────────────────────────────────
 function tirage(graine: number): () => number {
@@ -358,7 +358,7 @@ function matiere(): MeshStandardMaterial {
 // ─── La forêt ────────────────────────────────────────────────────────────────────────────────────
 const CACHE = new Map<string, BufferGeometry[]>()
 /** Les variantes d'une essence dans un style (toujours les mêmes). */
-export function variantes(style: StyleArbre, essence: Essence, n = 4): BufferGeometry[] {
+function variantes(style: StyleArbre, essence: Essence, n = 4): BufferGeometry[] {
   const cle = `${style}:${essence}:${n}`
   let v = CACHE.get(cle)
   if (!v) {

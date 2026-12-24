@@ -13,8 +13,8 @@ import { ENCHAINE } from './enchaine'
 import { hauteurEcran, SEUIL } from './lisible'
 
 /** Un mot à lire : la plaque écrite (etiquette.ts, `plaque`) ; `id` : ce que la page fait quand on la touche. */
-export interface MotAChoisir { id: string; plaque: Mesh }
-export interface Marges { gauche: number; droite: number; haut: number; bas: number }
+interface MotAChoisir { id: string; plaque: Mesh }
+interface Marges { gauche: number; droite: number; haut: number; bas: number }
 interface Options {
   /** Ceux qui s'effacent (leurs racines). */
   cacher?: Object3D[]
@@ -45,7 +45,7 @@ function coins(m: Mesh, k = 1): Vector3[] {
  * La vue en face de plusieurs plaques : tous leurs points dans la partie libre de l'écran, au plus près. Des plaques en
  * éventail (les bras d'un poteau) n'ont pas de « face » commune : on tourne vers la plus de biais jusqu'à ce qu'elle se lise.
  */
-export function vueDeFace(plaques: Mesh[], camera: PerspectiveCamera, bords: Marges, avec: Object3D[] = [], k = 1): Vue {
+function vueDeFace(plaques: Mesh[], camera: PerspectiveCamera, bords: Marges, avec: Object3D[] = [], k = 1): Vue {
   const n = new Vector3(), haut = new Vector3()
   for (const m of plaques) {
     m.updateWorldMatrix(true, false)

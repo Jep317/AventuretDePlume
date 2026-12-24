@@ -9,7 +9,7 @@
 import { Color, Fog, PointLight, Vector3, type Object3D } from 'three'
 import type { Rendu } from './rendu'
 
-export interface OptionsPenombre {
+interface OptionsPenombre {
   /** Le fond (et la brume) : '#2E241C' un grenier, '#050407' une galerie. */
   fond: string
   /** Ce qu'il reste du soleil (lumières directionnelles) et du reste (ciel, ambiance) : 1 rien ne change. */

@@ -22,7 +22,7 @@ export const vent = ([x, z]: P2): string => VENTS[(Math.round(Math.atan2(z, x) /
 const moins = (a: P2, b: P2): P2 => [a[0] - b[0], a[1] - b[1]]
 const long = (a: P2): number => Math.hypot(...a)
 
-export interface Vu { decor: string; quoi: string; depuis: P2; montre: P2; vrai: P2; angle: number; loinMontre: number; loinVrai: number; grave: boolean }
+interface Vu { decor: string; quoi: string; depuis: P2; montre: P2; vrai: P2; angle: number; loinMontre: number; loinVrai: number; grave: boolean }
 const vu = (decor: string, quoi: string, depuis: P2, montre: P2, vrai: P2): Vu => {
   const m = moins(montre, depuis), v = moins(vrai, depuis), a = angle(m, v), lm = long(m), lv = long(v)
   // de loin, l'enfant voit surtout le CÔTÉ ; la distance compte quand elle va du simple au double (un phare qu'on touche presque)
@@ -72,7 +72,7 @@ const ARRIVEES: Record<string, () => P2> = {
   'montagne.sentier': () => [62, -90.5],
   'montagne.sommet': () => parId('sommet').en,
 }
-export interface SortieVue { decor: string; lieu: string; vers: string; depuis: P2; bout: P2; vrai: P2; angle: number; grave: boolean }
+interface SortieVue { decor: string; lieu: string; vers: string; depuis: P2; bout: P2; vrai: P2; angle: number; grave: boolean }
 /** Par où l'on sort de chaque lieu, et où est vraiment le lieu suivant. */
 export function sortiesVues(): SortieVue[] {
   const l: SortieVue[] = []

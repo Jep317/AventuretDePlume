@@ -50,7 +50,7 @@ function rouleau(r: number): Mesh {
   return m
 }
 /** L'angle qui met le morceau `k` devant. */
-export const angle = (k: number, n: number) => (1 - (k + 0.5) / n) * TOUR
+const angle = (k: number, n: number) => (1 - (k + 0.5) / n) * TOUR
 
 export class Atelier {
   readonly groupe = new Group()

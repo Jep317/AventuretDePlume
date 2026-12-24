@@ -41,7 +41,7 @@ export const MEUBLES_CHANTIER = [
   { id: 'chemin.1', objet: 'barrage_chemin_moitie', en: [-0.82, 4.75] as [number, number] },
 ]
 
-export interface OutilsChantier {
+interface OutilsChantier {
   hutte: MondeHutte
   /** Joue f(u), u de 0 à 1, en d secondes (l'horloge de la page). */
   pendant(d: number, f: (u: number) => void): Promise<void>

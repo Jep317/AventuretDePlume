@@ -24,7 +24,7 @@ export type EtatMiroirs = 'couverts' | 'intacts' | 'feles'
 /** Ce qu'on regarde à la grande lunette. */
 export type Cible = 'lanterne'
 
-export interface MondeObservatoire {
+interface MondeObservatoire {
   T: Tableau
   poses: Pose[]
   M: (id: string) => Objet
