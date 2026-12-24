@@ -75,7 +75,7 @@ function batir(posees: Posee[]): Group {
       const porteur = places.get(`${p.d.id}/${p.e.sur}`), oPorteur = posees.find((q) => q.d === p.d && q.e.id === p.e.sur)?.e.objet
       const a = (formes.get(oPorteur ?? '')?.userData.accroches as { nom: string; centre: [number, number, number]; normale: [number, number, number]; haut: [number, number, number] }[] | undefined)?.find((x) => x.nom === p.e.accroche)
       if (!porteur || !a) continue
-      M.compose(new Vector3(...a.centre), orienter(new Quaternion(), a as Parameters<typeof orienter>[1]), new Vector3(k, k, k)).premultiply(porteur)
+      M.compose(new Vector3(...a.centre), orienter(new Quaternion(), a as Parameters<typeof orienter>[1]).multiply(new Quaternion().setFromAxisAngle(Y, p.e.lacet ?? 0)), new Vector3(k, k, k)).premultiply(porteur)
     } else M.compose(new Vector3(p.en[0], pied(p), p.en[1]), new Quaternion().setFromAxisAngle(Y, p.lacet), new Vector3(k, k, k))
     if (/^(voie_|halte_pont$)/.test(p.e.objet)) M.multiply(new Matrix4().makeRotationZ(Math.atan2(voie(p.en[0] + 2.9, -0.45)[1] - voie(p.en[0] - 2.9, -0.45)[1], 5.8) * Math.cos(p.lacet)))      // elle suit la pente
     if (p.e.id) places.set(`${p.d.id}/${p.e.id}`, M)
