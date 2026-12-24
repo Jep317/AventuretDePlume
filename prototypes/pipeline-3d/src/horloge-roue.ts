@@ -29,7 +29,7 @@ const PAPIER = { matiere: 'papier', ecriture: 'imprimerie' } as const
 export const PLACES = {
   guichet: [12.1, 4.45, 1.9] as Place, hectorGuichet: [12.35, 3.0, 0.9] as Place,
   colis: [12.5, 9.15, 2.0] as Place, hectorColis: [13.0, 6.95, -0.35] as Place,
-  notice: [-0.35, -0.35, -2.55] as Place, mecanisme: [0.95, 0.15, -2.6] as Place, vieilleRoue: [0.12, -0.3, -1.19] as Place,
+  notice: [-0.35, -0.35, -2.55] as Place, mecanisme: [0.95, 0.15, -2.6] as Place, vieilleRoue: [0.0, -0.3, -1.19] as Place,
 }
 export const VUES = {
   guichet: [10.15, 1.55, 5.35, 13.0, 0.85, 3.35],
@@ -37,7 +37,7 @@ export const VUES = {
   train: [10.6, 1.9, 9.8, 16.0, 1.05, 8.3],
   entree: [0.05, 1.6, 3.55, 0.02, 1.02, -1.0],
   axe: [-0.1, 1.2, 1.1, 0.12, 0.92, -0.8],
-  vieille: [0.1, 1.0, 1.85, -0.2, 0.32, -0.1],
+  vieille: [0.0, 0.85, 1.2, -0.2, 0.3, -0.15],
 } satisfies Record<string, number[]>
 
 export function tableauxDeLaRoue(M: MondeHorloge): Tableaux {
@@ -114,7 +114,7 @@ export function tableauxDeLaRoue(M: MondeHorloge): Tableaux {
   canvas.addEventListener('pointerup', (e) => { const id = prendre && !L.enTrainDeLire && colisTouche(e); if (id) prendre!(id) })
   canvas.addEventListener('pointermove', (e) => { if (prendre && e.pointerType === 'mouse') canvas.style.cursor = colisTouche(e) ? 'pointer' : '' })
   async function choisirUnColis(): Promise<string> {
-    await pres.ouvrir(colis.map((x) => ({ id: x.id, plaque: plaque(x.o.racine) })), { cacher: [plume.racine, hector.racine], marges: { droite: 150 } })
+    await pres.ouvrir(colis.map((x) => ({ id: x.id, plaque: plaque(x.o.racine) })), { cacher: [plume.racine, hector.racine] })
     const id = await new Promise<string>((ok) => (prendre = ok))
     prendre = null
     canvas.style.cursor = ''

@@ -166,7 +166,7 @@ function image(t: number, dt: number): void {
 const devantAugustin: Place = [-7.95, -1.75, 1.75]
 const etabliPlace = placeDe(etabli, 'devant')
 const VUES: Record<string, number[]> = {
-  moulin: [-10.2, 2.2, 4.4, -6.5, 0.75, -1.6],
+  moulin: [-6.6, 3.1, 10.2, -7.6, 0.7, 0.2],
   augustin: [-7.35, 1.15, 1.1, -6.95, 0.5, -2.2],
   berge: [-10.2, 1.8, 9.3, -7.0, 0.35, 5.7],
   etabli: [-8.6, 1.3, 8.2, -6.85, 0.35, 5.6],

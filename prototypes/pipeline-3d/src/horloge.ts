@@ -163,6 +163,7 @@ async function aller(vers: string): Promise<void> {
 }
 /** Les lieux de la rivière où il y a quelque chose à faire pour l'horloge. */
 const aLaRiviere = () => VERS_LA_RIVIERE.filter((b) => MOMENTS_HORLOGE.some((m) => m.lieu === b.id && !joue(m.id) && evalCondition(H, etat, ctx, m.si ?? { tous: [] })))
+const jouer = (moment: string) => begin(H, etat, ctx, { type: 'jouer', moment, branches: [] })
 /** Les moments du chapitre qu'on ouvre ici en touchant leur ancre. */
 const moments = (): Record<string, string> => Object.fromEntries(actions().flatMap((a) => { const m = a.type === 'jouer' ? DU_CHAPITRE.get(a.moment) : null; return m?.ancre ? [[m.ancre, m.id]] : [] }))
 function sorties(): string[] {
@@ -209,14 +210,18 @@ async function toucher(ids: string[]): Promise<string> {
 
 /** Le chapitre s'arrête là pour l'instant, la roue rapportée dans la tour : remonter et sonner sont au lot JH3. */
 const fini = () => (params.get('jusque-tour') !== '0' && joue('la-roue-dans-la-tour')) || (params.get('jusque') === 'heure' && joue('dans-la-tour')) || joue('la-reponse-d-anatole') || (joue('mirabou-a-l-heure') && !!etat.faits['fete.faite'])
+/** Le même tableau continue : la montre choisie, on passe au cadran d'à côté sans revenir sur la place. */
+const ENCHAINER: Record<string, string> = { 'les-deux-montres': 'l-heure-vraie' }
 async function journee(): Promise<void> {
   for (;;) {
     await derouler()
+    const suite = Object.keys(ENCHAINER).find((m) => joue(m) && !joue(ENCHAINER[m]))
+    if (suite && Object.values(moments()).includes(ENCHAINER[suite])) { etat = jouer(ENCHAINER[suite]); continue }
     garder(etat)
     if (fini()) return finir()
     const ici = moments()
     // Le train de 4 heures entre en gare tout seul, sous les yeux de l'enfant.
-    if (ici['colis-du-train']) { etat = begin(H, etat, ctx, { type: 'jouer', moment: ici['colis-du-train'], branches: [] }); continue }
+    if (ici['colis-du-train']) { etat = jouer(ici['colis-du-train']); continue }
     const id = await toucher([...Object.keys(ici), ...sorties()])
     const avant = etat.lieu
     if (id === 'le-temps') {
@@ -224,7 +229,7 @@ async function journee(): Promise<void> {
       etat = begin(H, etat, ctx, passerLeTemps()!.action)
       if (etat.jour !== jour) await nouveauMatin()
       await apres(avant)
-    } else if (ici[id]) etat = begin(H, etat, ctx, { type: 'jouer', moment: ici[id], branches: [] })
+    } else if (ici[id]) etat = jouer(ici[id])
     else if (id === RUE) { const l = aLaRiviere(); await aller(l.length > 1 ? await P.choisir(l) : l[0].id) }
     else await aller(id)
   }

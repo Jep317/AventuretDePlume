@@ -164,7 +164,9 @@ L.piloter({
   async toucher(ids) {
     plume.racine.visible = true              // (de près, elle était derrière la caméra)
     void monde.large()
-    return L.toucher(ids, (id) => { if (id === TOUR) gare.porte(1); return true })
+    const id = await L.toucher(ids, (x) => { if (x === TOUR) gare.porte(1); return true })
+    await trouver((t) => t.touche?.[id])?.()
+    return id
   },
   etat: () => ({ ici, pret: L.pret, ouverts: L.ouverts, lecture: L.enTrainDeLire, vite: VITE, ...Object.assign({}, ...TABLEAUX.map((t) => (t.robot?.etat as (() => object) | undefined)?.())) }),
   robot: Object.assign({}, ...TABLEAUX.map((t) => t.robot)),

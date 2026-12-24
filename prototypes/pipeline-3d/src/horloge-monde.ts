@@ -83,6 +83,8 @@ export interface Tableaux {
   lire?: Record<string, (texte: string) => Promise<void>>
   /** Les gestes, par ancre : rendent une issue, une valeur (« 09:00 »), ou l'élément d'un ordre. */
   gestes?: Record<string, (texte: string, essai: number) => Promise<string>>
+  /** Plume est arrivée devant la chose touchée : le plan de ce qui suit. */
+  touche?: Record<string, () => Promise<void>>
   /** Le moteur a changé : ce que le décor montre. `net` : sans animation (on arrive dans le lieu). */
   regler?(e: EtatDuMoteur, net: boolean): void
   image?(t: number, dt: number): void
