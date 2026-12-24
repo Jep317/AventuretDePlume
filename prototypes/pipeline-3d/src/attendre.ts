@@ -24,6 +24,8 @@ export interface OptionsCrepuscule {
   cap?: number
   /** De combien les lumières baissent au soir (0,4 : il reste 60 %). */
   baisse?: number
+  /** Le brouillard à 1 : d'où il commence et où l'on ne voit plus rien (m ; défaut : 4 et 26). */
+  brouillard?: [number, number]
   /** Ce qui change avec le soir dans le lieu (u : 0 le jour, 1 le soir ; reste à 1 la nuit). */
   quand?: (u: number) => void
 }
@@ -39,7 +41,7 @@ export class Crepuscule {
   private readonly jour: Color
   private readonly soir: Color
   private readonly nuit: Color
-  /** Le brouillard : 0 (aucun) à 1 (on ne voit qu'à une vingtaine de mètres). Il se mêle au ciel de l'heure. */
+  /** Le brouillard : 0 (aucun) à 1 (on ne voit plus qu'autour de soi, `brouillard`). Il se mêle au ciel de l'heure. */
   brume = 0
   private brumeVisee = 0
   private brumeVitesse = 1
@@ -97,7 +99,7 @@ export class Crepuscule {
     const f = this.R.monde.fog as Fog | null
     if (f) f.color.copy(c)
     // (de loin en près par rapports égaux : le brouillard se sent dès le début)
-    if (f && this.clair) { f.near = this.clair.pres * (4 / this.clair.pres) ** this.brume; f.far = this.clair.loin * (26 / this.clair.loin) ** this.brume }
+    if (f && this.clair) { const [p, l] = this.o.brouillard ?? [4, 26]; f.near = this.clair.pres * (p / this.clair.pres) ** this.brume; f.far = this.clair.loin * (l / this.clair.loin) ** this.brume }
     const b = this.o.baisse ?? 0.4
     for (const { l, i } of this.lumieres) l.intensity = i * (1 - b * soir) * (1 - 0.35 * nuit)
     this.o.quand?.(soir)

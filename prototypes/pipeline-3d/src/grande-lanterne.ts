@@ -2,7 +2,7 @@
 // lot MO) : son cristal est fendu, elle brille mal. Une lueur faible et irrégulière posée sur le cristal
 // (accroche « cristal » de halte_lanterne) : elle baisse, hoquette, reprend, jamais franche. Sortie de halte-monde.ts
 // au deuxième usage (forêt des Murmures et observatoire, 22/12, réunis au lot JLM). `force` : plus forte le soir (le ciel est plus sombre).
-import { AdditiveBlending, CanvasTexture, type Color, Sprite, SpriteMaterial, Vector3 } from 'three'
+import { AdditiveBlending, CanvasTexture, type Color, NormalBlending, Sprite, SpriteMaterial, Vector3 } from 'three'
 import type { Objet } from './tableau'
 
 /** Une lueur ronde (dégradé) d'une couleur. */
@@ -34,7 +34,8 @@ export class HaloLanterne {
     this.halo.position.copy(this.cristal)
     this.feu.position.copy(this.cristal)
     this.feu.visible = false
-    this.feu.material.fog = false
+    // (posée sur le ciel, pas ajoutée : un rose ajouté au bleu de la nuit devient violet, gardé pour l'histoire)
+    Object.assign(this.feu.material, { fog: false, blending: NormalBlending })
   }
 
   /** Rallume la Lanterne : k de 0 (cristal fendu, lueur qui hésite) à 1 (pleine lumière), dans la couleur donnée. La page
