@@ -15,9 +15,10 @@
 //     Plume y glisse la lettre (R12). Mauvaise : la réplique du moteur et l'aide suivante (situer, comparer,
 //     découper, lire ensemble), comme sur l'écran d'essai.
 // Les noms des cases, de l'enveloppe et toutes les répliques viennent des fiches de l'histoire (aucun texte écrit ici).
+import { $, ecrireBulle, params, signaler, surErreur, VERSION, viserDuDoigt } from './page'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { SonDesLieux } from './ambiance-lieux'
-import { Box3, BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { Box3, BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, Vector3, type Object3D } from 'three'
 import { begin, listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, expectedCase, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
@@ -35,7 +36,9 @@ import { ChoixDePres } from './choix-de-pres'
 import { DonnerGlisser, T as TEMPS } from './donner'
 import { plaque, poser } from './etiquette'
 import { vueDePres } from './lire'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
+import { Attentes } from './temps-page'
 import { avantLaCasquette } from './vestiaire'
 import { Tiroir } from './tiroir'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
@@ -61,22 +64,14 @@ const DECOR_JSON = (await import('../scene/poste.decor.json')).default
 const DECOR = lireDecor(DECOR_JSON)
 const DEF = ajouterDecor(DEF0, DECOR)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 // Une erreur s'écrit sur la page : sur un téléphone, on n'a pas de console pour la lire.
-const signaler = (m: string) => { const q = document.querySelector('#vois') as HTMLElement | null; if (q) { q.hidden = false; q.textContent = 'Erreur : ' + m } }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
-const params = new URLSearchParams(location.hash.slice(1))
+surErreur(signaler)
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
 const ix = indexOf(H)
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? id
 
 // ─── Les écritures (celles de l'écran d'essai : imprimerie Andika, attachée Playwrite France Traditionnelle) ───
-for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]]) {
-  const f = new FontFace(nom, octets(url))
-  await f.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Le décor, les personnages, les gestes ───────────────────────────────────
 const canvas = $<HTMLCanvasElement>('#vue')
@@ -211,9 +206,9 @@ const lireLeCasier = () => pres.ouvrir(casesVues.map((c) => ({ id: c.id, plaque:
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────
 let horloge = 0
-let attentes: { fin: number; tenir: () => void }[] = []
+const attentes = new Attentes(() => horloge)
 /** Attend `s` secondes de l'horloge de la page (accélérée par #vite). */
-const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
+const { attendre } = attentes
 let partie = 0                      // une partie neuve oublie tout ce que la précédente attendait
 class Abandon extends Error {}
 const encore = (n: number) => { if (n !== partie) throw new Abandon() }
@@ -305,7 +300,6 @@ function briller(objs: Object3D[]): void {
 // ─── Le moteur ───────────────────────────────────────────────────────────────
 const memoire = new Map<string, string>()
 const stock = { getItem: (k: string) => memoire.get(k) ?? null, setItem: (k: string, v: string) => void memoire.set(k, v), removeItem: (k: string) => void memoire.delete(k) }
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
 let seance: Seance
 let etat: Etat
 const journal: string[] = []
@@ -330,8 +324,7 @@ const DEPART = params.has('tri') ? 'trier.l1' : 'la-sacoche'
 async function commencer(reprise: Point | null = null): Promise<void> {
   const n = ++partie
   voix.couper()
-  for (const a of attentes) a.tenir()
-  attentes = []
+  attentes.liberer()
   memoire.clear()
   const s0 = openSession(stock, { compagnon: 'owl', etoiles: {} }, 7)
   seance = jumpToMoment(stock, { ...s0, ctx: { ...s0.ctx, version: VERSION } }, 7, DEPART)
@@ -728,12 +721,7 @@ function finir(n: number): void {
   noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')}`)
 }
 
-function bulle(qui: string | null, texte = ''): void {
-  $('#bulle').hidden = !qui
-  if (!qui) return
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-}
+const bulle = (qui: string | null, texte = '') => ecrireBulle(qui && nomDe(qui), texte)
 function vois(texte: string | null): void {
   $('#vois').hidden = !texte
   $('#vois').textContent = texte ?? ''
@@ -752,8 +740,7 @@ let appui: { x: number; y: number } | null = null
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: etape === 'sacoche' || etape === 'case' || etape === 'fin', geste: !!trajet || anim.t < anim.jusqua, noir })
 const versRayon = (e: PointerEvent) => {
-  const r = canvas.getBoundingClientRect()
-  rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
+  viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
 }
 // À la souris, une farce s'éclaire un peu au survol (jamais pendant le tri : le verrou est fermé).
 canvas.addEventListener('pointermove', (e) => {
@@ -800,9 +787,7 @@ const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parl
 function image(dt: number): void {
   son.image(dt)
   horloge += dt
-  const prets = attentes.filter((a) => horloge >= a.fin)
-  attentes = attentes.filter((a) => horloge < a.fin)
-  for (const a of prets) a.tenir()
+  attentes.image()
   voix.image(dt)
   cam.image(dt)
   pres.image(dt)

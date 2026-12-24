@@ -15,9 +15,10 @@ import { insecable } from './etiquette'
 import { avance, enRoute, type Trajet } from './envolee'
 import { LieuPilote, VITE, type OptionsLieu } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
+import { $, ecrireBulle, params, surErreur } from './page'
 import type { Dire } from './panneau'
 import type { Personnage } from './personnage'
-import { octets } from './rendu'
+import { chargerPolices } from './polices'
 import type { Objet } from './tableau'
 import { Voix } from './voix'
 import './page.css'
@@ -25,21 +26,17 @@ import './panneau.css'
 import './annexe-page.css'
 
 export interface Replique { qui: string; texte: string; emotion?: Emotion }
-const params = new URLSearchParams(location.hash.slice(1))
 const CADRE = params.has('cadre') && parent !== window
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   plume: { pitch: 1.1, rate: 1 }, hector: { pitch: 0.8, rate: 0.95 }, lucien: { pitch: 1.05, rate: 0.85 }, milo: { pitch: 1.4, rate: 1.1 }, mila: { pitch: 1.45, rate: 1.1 },
   augustin: { pitch: 0.95, rate: 0.95 }, perle: { pitch: 1, rate: 0.88 }, 'mamie-berenice': { pitch: 0.8, rate: 0.85 }, echo: { pitch: 1.25, rate: 0.8 },
   firmin: { pitch: 0.85, rate: 1 }, brindille: { pitch: 1.3, rate: 1.05 }, copeau: { pitch: 0.6, rate: 0.85 },
 }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const nomDe = (id: string) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? ({ plume: 'Plume', echo: 'L’écho', copeau: 'Copeau' }[id] ?? id)
 
 /** La police des écrits du décor, à charger avant de monter le monde. */
 export async function chargerPolice(): Promise<void> {
-  const p = new FontFace('Andika', octets(andika))
-  await p.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(p)
+  await chargerPolices({ Andika: andika })
 }
 
 /** Le téléphone est debout : l'image est étroite, on recule. */
@@ -86,8 +83,7 @@ export class PageAnnexe {
     $('#encore').onclick = () => void this.voix.reentendre()
     $('#arreter').onclick = () => void this.finir(false)
     $('#rejouer').onclick = () => location.reload()
-    addEventListener('error', (e) => this.noter('Erreur : ' + e.message))
-    addEventListener('unhandledrejection', (e) => this.noter('Erreur : ' + String((e.reason as Error)?.message ?? e.reason)))
+    surErreur((m) => this.noter('Erreur : ' + m))
   }
 
   /** L'enfant a arrêté. */
@@ -101,16 +97,14 @@ export class PageAnnexe {
     const { voix } = this
     if (voix.occupee && !(await voix.place())) return
     const moi = ++this.bulles
-    $('#bulle').hidden = false
-    $('#qui').textContent = nomDe(r.qui) + ' : '
-    $('#dit').textContent = insecable(ecrit)
+    ecrireBulle(nomDe(r.qui), insecable(ecrit))
     this.noter(`${r.qui} : ${r.texte}`)
-    if (voix.saute(r.qui, r.texte, consigne)) { $('#bulle').hidden = true; return }      // l'enfant est passé à la suite
+    if (voix.saute(r.qui, r.texte, consigne)) return ecrireBulle(null)      // l'enfant est passé à la suite
     this.L.parle = r.qui
     await voix.dire(r.qui, r.texte, { consigne })
     if (moi !== this.bulles) return
     this.L.parle = null
-    $('#bulle').hidden = true
+    ecrireBulle(null)
   }
   async direTout(l: readonly Replique[]): Promise<void> { for (const r of l) await this.dire(r) }
   /** La voix de la page, pour les panneaux (payer, écrire un mot, le timbre). */

@@ -21,10 +21,12 @@ import { lueur } from './grande-lanterne'
 import { Lanterne } from './lanterne'
 import { equipeDeNuit } from './equipe-nuit'
 import { Meteo } from './meteo'
+import { $, params, surErreur } from './page'
 import { Emplacements } from './poser'
 import type { Personnage } from './personnage'
 import { octets, rendu } from './rendu'
 import type { Objet, Ressources } from './tableau'
+import { Durees } from './temps-page'
 import { Vivant, vivre } from './vie'
 import { signalerAgi } from './passer'
 import { aideDuGeste, aLEcran, PILOTEE, piloter, surObjets } from './pilote'
@@ -35,11 +37,8 @@ const PNG = import.meta.glob(['../modele/{plume,firmin,copeau}/{plume,firmin,cop
 const FICHES = import.meta.glob(['../modele/{plume,firmin,copeau}/{plume,firmin,copeau}.json', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,grenier_lanterne}.json', '../modele/objets/{hutte,barrage,tempete}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 const signaler = (m: string) => { $('#quoi').textContent = 'Erreur : ' + m }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
+surErreur(signaler)
 
 // ─── Le lieu ─────────────────────────────────────────────────────────────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
@@ -108,9 +107,9 @@ const eauEn = (z: number) => (z < BZ ? HU.barrage.niveauLac : HU.barrage.niveauA
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────────────────────────────
 let horloge = 0
-let taches: { t: number; d: number; f: (u: number) => void; tenir: () => void }[] = []
+const taches = new Durees()
 const lisse = (u: number) => u * u * (3 - 2 * u)
-const pendant = (d: number, f: (u: number) => void) => new Promise<void>((tenir) => taches.push({ t: 0, d, f, tenir }))
+const { pendant } = taches
 const Y = new Vector3(0, 1, 0)
 const lacet = (a: number) => new Quaternion().setFromAxisAngle(Y, a)
 const tourner = (b: Personnage, vers: Vector3) => { b.racine.rotation.y = Math.atan2(vers.x - b.racine.position.x, vers.z - b.racine.position.z) }
@@ -305,10 +304,7 @@ const equipe = equipeDeNuit(R, [{ en: [-3.95, 0.6], lacet: 1.0 }, { en: [-4.4, 1
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
 function image(dt: number): void {
   horloge += dt
-  for (const k of taches) { k.t += dt; k.f(Math.min(1, k.t / k.d)) }
-  const finies = taches.filter((k) => k.t >= k.d)
-  taches = taches.filter((k) => k.t < k.d)
-  for (const k of finies) k.tenir()
+  taches.image(dt)
   if (etat.moment === 'nuit') { placerBranche(tiree); emporter(horloge) }
   for (const [id, g] of gens) {
     g.vie.image(dt)

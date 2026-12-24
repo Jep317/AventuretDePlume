@@ -8,6 +8,8 @@ import { Camera } from './camera'
 import { ajouter, lire, placer } from './decor'
 import { GARDIENS } from '../../../src/adventure/histoire/gardiens'
 import { DEFIS_MYSTERE } from '../../../src/adventure/histoire/mystere'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { le_long } from './grottes-relief'
@@ -24,11 +26,8 @@ const PNG = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.png',
 const FICHES = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.json', '../modele/objets/terrier_*.json', '../modele/objets/grottes_porte_*.json', '../modele/objets/{grenier_lanterne,poste_boule_papier,nature_champignon_luisant}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const D_TUNNEL = lire(FICHIER_TUNNEL), D_TERRIER = lire(FICHIER_TERRIER), DECOR = [...D_TUNNEL, ...D_TERRIER]
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 R.orbit.maxDistance = 12
@@ -136,7 +135,7 @@ const lignes = [...new Set(DECOR.map((d) => d.objet))].map((id) => FICHES[`../mo
 $('#mesures').innerHTML = `<p><b>Le tunnel et le terrier</b></p><table><tr><th>Objet</th><th>Triangles</th><th>Poids</th><th>Fabrication</th></tr>
   ${lignes.map((f) => `<tr><td>${f.nom}</td><td>${f.mesures.triangles}</td><td>${Math.round((f.mesures.glb + f.mesures.png) / 1024)} ko</td><td>${f.controle.erreurs.length ? 'à reprendre' : 'propre'}</td></tr>`).join('')}</table>`
 
-aller(new URLSearchParams(location.hash.slice(1)).get('lieu') === 'tunnel' ? 'tunnel' : 'terrier')
+aller(params.get('lieu') === 'tunnel' ? 'tunnel' : 'terrier')
 declare global { interface Window { essai: unknown } }
 window.essai = {
   voir(x: number, vue: string) { R.renderer.setAnimationLoop(null); if (vue) cadrer(vue); poser(x); R.renderer.render(R.monde, R.camera) },

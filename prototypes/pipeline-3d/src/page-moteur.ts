@@ -1,6 +1,6 @@
 // La page qui tient le moteur d'un chapitre et montre ses lieux dans des cadres (src/pilote.ts) : ce que la nuit et la montée
-// recopiaient, rendu commun à la troisième page (l'horloge détraquée, lot JH1, 24/12 ; nuit.ts et montagne.ts gardent encore
-// leur copie). Ici : l'écran noir et son image, la bulle et la voix, le récit sans voix, les boutons écrits, les relances, le
+// recopiaient, rendu commun à la troisième page (l'horloge détraquée, lot JH1, 24/12). Les pièces (écran noir, réplique, barre,
+// sons) sont dans chapitre.ts, parole.ts et page.ts, que nuit.ts, montagne.ts, descente.ts et preparatifs.ts emploient telles quelles. Ici : l'écran noir et son image, la bulle et la voix, le récit sans voix, les boutons écrits, les relances, le
 // son du lieu, les boutons du coin. Rien de l'histoire : la page du chapitre garde son moteur, ses lieux et son déroulé.
 // Le HTML attendu : celui de horloge.html (mêmes identifiants que montagne.html).
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
@@ -9,19 +9,19 @@ import { indexOf } from '../../../src/adventure/noyau/etat'
 import type { Histoire } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { SonDesLieux } from './ambiance-lieux'
-import { attendreLieu, plusAttendre } from './attente'
+import { attendreLieu } from './attente'
+import { animerSons, brancherBarre, noir, rideau } from './chapitre'
+import { $, params, surErreur } from './page'
+import { preparerDire, type Dire } from './parole'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Cadres, type Scene } from './pilote'
+import { chargerPolices } from './polices'
 import { DELAIS, relancer } from './relance'
-import { octets } from './rendu'
 import { Voix } from './voix'
 import './jouer.css'
 import './nuit.css'
 
-export const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-export const params = new URLSearchParams(location.hash.slice(1))
 export const VITE = params.has('vite')
-const MAISON = params.get('maison') ?? 'index.html'
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 }, margot: { pitch: 1.35, rate: 1.15 }, hector: { pitch: 0.8, rate: 0.95 },
   rosalie: { pitch: 0.85, rate: 0.95 }, augustin: { pitch: 1.2, rate: 1 }, noisette: { pitch: 1.5, rate: 1.15 }, moka: { pitch: 1.4, rate: 1.15 },
@@ -40,56 +40,34 @@ export class PageMoteur {
   /** Le lieu à l'image (pour ce qu'on entend). */
   lieu = ''
   private readonly ix
-  private bulles = 0
+  readonly dire: Dire
   private remettreAZero = () => {}
 
   static async monter(h: Histoire, moment: () => string): Promise<PageMoteur> {
-    for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-      const ff = new FontFace(nom, octets(f))
-      await ff.load()
-      ;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
-    }
+    await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
     return new PageMoteur(h, moment)
   }
   private constructor(h: Histoire, moment: () => string) {
     this.ix = indexOf(h)
     this.cadres = new Cadres($('#scene'), VITE ? '&vite' : '', () => this.remettreAZero())
     this.voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(h, t, ens) })
+    this.dire = preparerDire({
+      voix: this.voix, nomDe: (id) => this.nomDe(id), noter: (s) => this.noter(s), attendre: (s) => this.attendre(s), silence: 0.3,
+      commence: (qui) => this.scene?.parle?.(qui),
+      finit: () => this.scene?.parle?.(null),
+    })
     preterOuverture(() => !$('#choix').hidden)
-    $('#ile').onclick = $('#maison').onclick = () => location.assign(MAISON)
-    $('#rejouer').onclick = () => location.reload()
-    const peut = !!document.documentElement.requestFullscreen
-    $('#plein').hidden = !peut
-    $('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : this.pleinEcran())
-    addEventListener('error', (e) => this.noter('Erreur : ' + e.message))
-    addEventListener('unhandledrejection', (e) => this.noter('Erreur : ' + String((e.reason as Error)?.message ?? e.reason)))
+    brancherBarre()
+    surErreur((m) => this.noter('Erreur : ' + m))
     const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!this.voix.parle, lieu: () => this.lieu + (moment() === 'soir' ? '@soir' : '') })
-    let avant = performance.now()
-    const avancer = () => { const n = performance.now(), dt = (n - avant) / 1000; avant = n; son.image(Math.min(0.2, dt)); this.voix.image(dt * (VITE ? 8 : 1)) }
-    const boucle = () => { avancer(); requestAnimationFrame(boucle) }
-    requestAnimationFrame(boucle)
-    setInterval(() => { if (performance.now() - avant > 150) avancer() }, 100)
-  }
-  pleinEcran(): void {
-    if (!document.documentElement.requestFullscreen || document.fullscreenElement) return
-    document.documentElement.requestFullscreen({ navigationUI: 'hide' })
-      .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
-      .catch(() => {})
+    animerSons(son, this.voix, VITE)
   }
   noter(s: string): void { this.journal.push(s); $('#journal').textContent = this.journal.slice(-14).join('\n') }
   attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, (VITE ? 0.15 : 1) * s * 1000))
 
   // ─── L'écran noir ───
-  noir(titre: string | null, image: string | null = null): void {
-    $('#carte').hidden = false
-    if (image) attendreLieu($('#carte'), image)
-    else plusAttendre($('#carte'))
-    $('.titre').textContent = titre ?? ''
-    $('.titre').hidden = !titre
-    $('#aller').hidden = true
-    $('#recit-noir').textContent = ''
-  }
-  lever(): void { $('#carte').hidden = true }
+  noir = noir
+  lever(): void { rideau(false) }
   /** La page d'un lieu (chargée s'il le faut, sous l'écran noir), pas encore réglée. */
   async charger(p: PageDeLieu): Promise<Scene> {
     if (p.page !== this.page) {
@@ -106,21 +84,6 @@ export class PageMoteur {
   // ─── Parler, raconter ───
   nomDe(id: string): string { return this.ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id) }
   get parle(): boolean { return !!this.voix.parle || !$('#bulle').hidden }
-  dire = async (qui: string, texte: string, consigne = false): Promise<void> => {
-    if (this.voix.occupee && !(await this.voix.place())) return
-    const moi = ++this.bulles
-    $('#bulle').hidden = false
-    $('#qui').textContent = this.nomDe(qui) + ' : '
-    $('#dit').textContent = texte
-    this.noter(`${this.nomDe(qui)} : ${texte}`)
-    if (this.voix.saute(qui, texte, consigne)) { $('#bulle').hidden = true; return }     // l'enfant est passé à la suite
-    this.scene?.parle?.(qui)
-    await this.voix.dire(qui, texte, { consigne })
-    await this.attendre(0.3)
-    if (moi !== this.bulles) return           // coupée par une réplique suivante : la bulle est à elle
-    this.scene?.parle?.(null)
-    $('#bulle').hidden = true
-  }
   /** Dire pendant que l'enfant a la main : il coupe la réplique en agissant. */
   direLibre = (qui: string, texte: string, consigne = false): Promise<void> => { const d = this.dire(qui, texte, consigne); this.voix.libre(d); return d }
   /** Ce que raconte un pas « temps » : écrit en petit, sans voix, pendant que le lieu le met en scène. */

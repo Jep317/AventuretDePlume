@@ -24,6 +24,8 @@ import { ECRITURE_DE_BERENICE, ENCRE_DE_BERENICE } from '../../../src/adventure/
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera, type Vue } from './camera'
 import { depart, ENCHAINE, signalerFin } from './enchaine'
+import { $, ecrireBulle, params, signaler, surErreur, VERSION, viserDuDoigt } from './page'
+import { chargerPolices } from './polices'
 import { souvenirs } from './souvenirs'
 import { plaque, poser } from './etiquette'
 import { POLICES } from './lire'
@@ -32,6 +34,7 @@ import { depart as cheminDe, lireLieu, Navigation, type ObjetLieu, type Touchabl
 import { Personnage, type Couche } from './personnage'
 import { monterIle, monterMer } from './ile-monde'
 import { octets, rendu } from './rendu'
+import { Attentes } from './temps-page'
 import { avantLaCasquette } from './vestiaire'
 import { SortirMontrer, T as SORTIR } from './sortir'
 import { separerArbres } from './arbres'
@@ -65,21 +68,15 @@ const DEF = ajouterDecor(DEF0, DECOR)
 // Ondine (lot E) à sa place de barreuse sur le bateau ; seulement dans cette page (arrivee.json reste tel quel).
 DEF.personnages = [...DEF.personnages, { id: 'ondine', modele: 'ondine', sur: 'bateau', place: 'barreur' }]
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 // Une erreur s'écrit sur la page : sur un téléphone, on n'a pas de console pour la lire.
-const signaler = (m: string) => { const q = document.querySelector('#vois') as HTMLElement | null; if (q) { q.hidden = false; q.textContent = 'Erreur : ' + m } }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
-const params = new URLSearchParams(location.hash.slice(1))
+surErreur(signaler)
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
 const ix = indexOf(H)
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? id.charAt(0).toUpperCase() + id.slice(1)
 // Le tableau suivant (la sacoche et le tri, à la poste) : son aperçu publié.
 const POSTE = params.get('poste') ?? 'https://claude.ai/artifact/Kj8NM2o32je6xMmBuTvQxq'
 
-const f = new FontFace(POLICES[ECRITURE_DE_BERENICE], octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ [POLICES[ECRITURE_DE_BERENICE]]: andika })
 
 // ─── Le décor, les personnages, le geste ─────────────────────────────────────
 const CIEL = '#CFE7F3'
@@ -242,9 +239,9 @@ document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onc
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────
 let horloge = 0
-let attentes: { fin: number; tenir: () => void }[] = []
+const attentes = new Attentes(() => horloge)
 /** Attend `s` secondes de l'horloge de la page (accélérée par #vite). */
-const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
+const { attendre } = attentes
 let partie = 0                      // une partie neuve oublie tout ce que la précédente attendait
 class Abandon extends Error {}
 const encore = (n: number) => { if (n !== partie) throw new Abandon() }
@@ -623,7 +620,6 @@ async function arriveeAuPort(n: number): Promise<void> {
 // ─── Le moteur ───────────────────────────────────────────────────────────────
 const memoire = new Map<string, string>()
 const stock = { getItem: (k: string) => memoire.get(k) ?? null, setItem: (k: string, v: string) => void memoire.set(k, v), removeItem: (k: string) => void memoire.delete(k) }
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
 let seance: Seance
 let etat: Etat
 let attente: Attente | null = null
@@ -640,8 +636,7 @@ async function commencer(): Promise<void> {
   const n = ++partie
   voix.couper()
   son.couper()
-  for (const a of attentes) a.tenir()
-  attentes = []
+  attentes.liberer()
   memoire.clear()
   const s0 = openSession(stock, { compagnon: 'owl', etoiles: {} }, 7)
   seance = { ...s0, ctx: { ...s0.ctx, version: VERSION } }
@@ -681,12 +676,7 @@ async function commencer(): Promise<void> {
   }
 }
 
-function bulle(qui: string | null, texte = ''): void {
-  $('#bulle').hidden = !qui
-  if (!qui) return
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-}
+const bulle = (qui: string | null, texte = '') => ecrireBulle(qui && nomDe(qui), texte)
 function vois(texte: string | null): void {
   $('#vois').hidden = !texte
   $('#vois').textContent = texte ?? ''
@@ -876,8 +866,7 @@ const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: lecture, 
 const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
 const versRayon = (e: PointerEvent) => {
-  const r = canvas.getBoundingClientRect()
-  rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
+  viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
 }
 /** Margot, à toucher pour rire quand elle est posée (src/drole.ts). */
 const droles = new Droles(() => (vieMargot.libre ? [['margot', { b: margot, vie: vieMargot }]] : []))
@@ -940,9 +929,7 @@ caler()
 let avant = performance.now()
 function image(dt: number): void {
   horloge += dt
-  const prets = attentes.filter((a) => horloge >= a.fin)
-  attentes = attentes.filter((a) => horloge < a.fin)
-  for (const a of prets) a.tenir()
+  attentes.image()
   voix.image(dt)
   son.image(dt)
   cam.image(dt)

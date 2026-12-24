@@ -11,6 +11,7 @@ import { orienter } from './decor'
 import { ECHELLE, lireFormes, monterIle, monterMer } from './ile-monde'
 import { BATIMENTS, GROS, LIEUX, PASSAGES, PONT_Y, REPLATS } from './ile-plan'
 import { centre, hauteur, hauteurVraie, largeur, niveau, voie } from './ile-relief'
+import { $ } from './page'
 import { octets, rendu } from './rendu'
 import { DECORS, EN_PLUS, montreEnVrai, parId, surIle, type DecorPose, type EntreeDecor, type P2 } from './survol-lieux'
 import { entrees, memesObjets, sortiesVues, vent, vus } from './survol-raccords'
@@ -19,7 +20,6 @@ import './survol.css'
 import MINIATURES from '../modele/ile/miniatures.glb?inline'
 import OBJETS from '../modele/ile/decors.glb?inline'
 
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const $$ = <T extends HTMLElement>(s: string) => Array.from(document.querySelectorAll<T>(s))
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 R.renderer.shadowMap.enabled = false

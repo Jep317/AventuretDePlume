@@ -5,6 +5,8 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import { Mesh, MeshBasicMaterial, SphereGeometry } from 'three'
 import { Camera } from './camera'
 import { ecrire } from './lire'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { DECOR, monterSommet } from './sommet-monde'
 import type { Ressources } from './tableau'
@@ -16,12 +18,8 @@ const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{so
 const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{sommet_*,place_banc,hutte_buisson,hutte_fleurs}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{sommet_*,place_banc,hutte_buisson,hutte_fleurs}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 const cam = new Camera(R)

@@ -42,6 +42,9 @@ import { apresLaTempete, reconcilier } from './apres-tempete'
 import { separerArbres } from './arbres'
 import { ajouter, animer, lire as lireDecor, placer, type Pose } from './decor'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import { $, params, signaler, surErreur, tenirJournal, VERSION, viserDuDoigt } from './page'
+import { preparerDire } from './parole'
+import { chargerPolices } from './polices'
 import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import { plaque } from './etiquette'
@@ -87,6 +90,7 @@ import { EAU, hauteur, niveau, SENTIER_GROTTES } from './riviere-relief'
 import { garderAuDessus } from './relief'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { avance, enRoute, type Trajet } from './envolee'
+import { Attentes, Durees } from './temps-page'
 import { GRAND, Sautiller, VIF, Vivant, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
 import { Droles } from './drole'
@@ -102,18 +106,9 @@ const PNG = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau
 const FICHES = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu,noisette,moka}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu,noisette,moka}.json', '../modele/plume/sacoche.json', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,pont_pietons_poutre,pont_pietons_rondins,pont_pietons_gros_rondins,pont_pietons_main,pont_corde_chantier,pont_corde_courte,moulin_lucarne_battant,hutte,vieux_plan,place_papillon,boulangerie,lettre,chaise,quai_corde,alpage_panneau}.json', '../modele/objets/{hutte,boulangerie,ile,barrage,berge}_*.json', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.json', '../modele/objets/grenier*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const signaler = (m: string) => { const q = $('#vois'); q.hidden = false; q.textContent = 'Erreur : ' + m }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
-const params = new URLSearchParams(location.hash.slice(1))
+surErreur(signaler)
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
-for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const ff = new FontFace(nom, octets(f))
-  await ff.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Le moteur : la tranche du pont ; une partie menée jusqu'au lendemain de la fin du prologue, sur la place ─────
 // Tranche 3 (lot JC) : la berge aux saules et le radeau des écureuils (solution C) se jouent sur cette page ; le chemin
@@ -151,8 +146,7 @@ const ESSAI_FIRMIN = params.get('annexe') === 'lino-lit' || params.has('firmin')
 if (ESSAI_FIRMIN) etat = reconcilier(H, ctx, apresLaTempete(AVENTURE, ctx, etat, true, PONT_TROIS_VOIES.MORCEAUX), params.has('chantier') ? Number(params.get('chantier')) || 0 : undefined)
 /** La partie telle que la page la fabrique : ce qui change ensuite, c'est l'enfant (src/souvenirs.ts). */
 const DEPART = etat
-const journal: string[] = []
-function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
+const { journal, noter } = tenirJournal(18)
 const NOMS_PERSOS: Record<string, string> = { plume: 'Plume', leo: 'Léo', lola: 'Lola', lili: 'Lili', lino: 'Lino', lulu: 'Lulu', brindille: 'Brindille', copeau: 'Copeau' }
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? NOMS_PERSOS[id] ?? id
 const joue = (m: string) => (etat.joues[m] ?? 0) > 0
@@ -524,15 +518,15 @@ async function firminALEau(): Promise<void> {
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────────────────────────
 let horloge = 0
-let attentes: { fin: number; tenir: () => void }[] = []
-const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
+const attentes = new Attentes(() => horloge)
+const { attendre } = attentes
 type Anim = { jouer(t: number): unknown; duree: number }
 let anim: { g: Anim; t: number; jusqua: number; puis: () => void } | null = null
 const jouerAnim = (g: Anim) => new Promise<void>((puis) => { anim = { g, t: 0, jusqua: g.duree, puis } })
 const lisse = (u: number) => u * u * (3 - 2 * u)
 /** Joue f(u), u de 0 à 1, en d secondes de l'horloge de la page. */
-let taches: { t: number; d: number; f: (u: number) => void; tenir: () => void }[] = []
-const pendant = (d: number, f: (u: number) => void) => new Promise<void>((tenir) => taches.push({ t: 0, d, f, tenir }))
+const taches = new Durees()
+const { pendant } = taches
 /** Le mouvement de fond d'un nageur quand il n'est pas « nager » (pousser une chose devant lui). */
 const fonds = new Map<string, string>()
 
@@ -558,25 +552,10 @@ const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   leo: { pitch: 1.25, rate: 1 }, lola: { pitch: 1.5, rate: 1.2 }, lili: { pitch: 1.55, rate: 0.9 }, lino: { pitch: 1.6, rate: 1.1 }, lulu: { pitch: 1.8, rate: 1 },
 }
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), rythme: (qui) => gens.get(qui)?.b.fiche.parole?.rythme ?? 1, jeuEnCours: () => !!maintenu || !!noeud || suivreLiane || !!liane.enRoute })
-function bulle(qui: string | null, texte = ''): void {
-  $('#bulle').hidden = !qui
-  if (!qui) return
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-}
-let bulles = 0
-async function dire(qui: string, texte: string, consigne = false, geste?: string): Promise<void> {
-  if (voix.occupee && !(await voix.place())) return
-  const moi = ++bulles
-  bulle(qui, texte)
-  noter(`${nomDe(qui)} : ${texte}`)
-  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
-  const g = gens.get(qui)
-  if (g && !g.vie.occupe() && !nageurs.has(qui)) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
-  await voix.dire(qui, texte, { consigne })
-  await attendre(0.25)
-  if (moi === bulles) bulle(null)      // coupée par une réplique suivante : la bulle est à elle
-}
+const dire = preparerDire({
+  voix, nomDe, noter, attendre, silence: 0.25,
+  commence: (qui, geste) => { const g = gens.get(qui); if (g && !g.vie.occupe() && !nageurs.has(qui)) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7) },
+})
 
 // ─── Se déplacer en petits sauts (le sol du lieu), nager, pousser un fagot ─────────────────────────
 const sol = (x: number, z: number) => LIEUX[ici].sol(x, z)
@@ -3053,7 +3032,7 @@ $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden
 // ─── Toucher ─────────────────────────────────────────────────────────────────────────────────────
 const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
-const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
+const versRayon = (e: PointerEvent) => viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
 canvas.addEventListener('pointerdown', (e) => {
   appui = { x: e.clientX, y: e.clientY }
   doigtPose = e
@@ -3108,10 +3087,8 @@ function image(dt: number): void {
   leChat.image(horloge)
   // Le plan lu au milieu d'un geste : ce qui bougeait attend.
   const gel = relecture
-  if (gel) for (const a of attentes) a.fin += dt
-  const prets = attentes.filter((a) => horloge >= a.fin)
-  attentes = attentes.filter((a) => horloge < a.fin)
-  for (const a of prets) a.tenir()
+  if (gel) attentes.retarder(dt)
+  attentes.image()
   voix.image(dt)
   rappelerLePapier()
   cam.image(dt)
@@ -3127,10 +3104,7 @@ function image(dt: number): void {
     lacets.set(b, a.lacet)
     if (a.fini) { trajets.delete(b); tr.tenir() }
   }
-  if (!gel) for (const k of taches) { k.t += dt; k.f(Math.min(1, k.t / k.d)) }
-  const finies = taches.filter((k) => k.t >= k.d)
-  taches = taches.filter((k) => k.t < k.d)
-  for (const k of finies) k.tenir()
+  if (!gel) taches.image(dt)
   for (const [b, n] of nages) {
     n.t += dt
     const u = lisse(Math.min(1, n.t / n.d))
@@ -3250,8 +3224,7 @@ window.pont = {
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   /** Au point (x, y) de l'image : ce que la page prendrait, et le tronc du tas que l'on voit vraiment là (outils/viser-troncs.cjs). */
   viser: (x: number, y: number) => {
-    const r = canvas.getBoundingClientRect()
-    rayon.setFromCamera(new Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), R.camera)
+    viserDuDoigt(rayon, canvas, R.camera, x, y)
     const h = rayon.intersectObjects(TRONCS.map((k) => M(`tronc.${k}`).racine), true)[0]
     const k = h && TRONCS.find((k) => { let o: Object3D | null = h.object; while (o && o !== M(`tronc.${k}`).racine) o = o.parent; return !!o })
     return { pris: nav.toucher(rayon)?.vers ?? null, vu: k ? `tronc:${k}` : null }

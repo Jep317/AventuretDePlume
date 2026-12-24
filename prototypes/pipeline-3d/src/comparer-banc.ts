@@ -7,7 +7,7 @@
 // Règle DU BANC (au jeu, le moteur juge) : `REPONSE`, plus bas. Les écrits viennent des fiches de l'histoire.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Object3D } from 'three'
 import { DEFIS_MONTAGNE } from '../../../src/adventure/histoire/montagne'
 import { DEFIS_PROLOGUE } from '../../../src/adventure/histoire/prologue'
 import { Aiguilles } from './aiguilles'
@@ -17,6 +17,8 @@ import { aComparer, Comparer, COTES, emplacementsDe, type AComparer } from './co
 import { ajouter, animer, lire, montrer, placer, type Decor } from './decor'
 import { ecrire, type Style } from './lire'
 import { ecritAComparer } from './feuille'
+import { $, params, viserDuDoigt } from './page'
+import { chargerPolices } from './polices'
 import { DELAIS } from './relance'
 import { octets, rendu } from './rendu'
 import { Objet, Tableau, type DefTableau, type FicheObjet, type Ressources } from './tableau'
@@ -32,14 +34,8 @@ const GLB = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.glb', '
 const PNG = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.png', '../modele/barnabe/platre.png', '../modele/objets/{casier_tri,poste,lettre_violette,observatoire_reveil}.png', '../modele/objets/{poste,ponton_aiguille}_*.png', '../modele/objets/qg_{enquete,vieux_meuble,poeme_bleu,mot_attache}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste,lettre_violette,observatoire_reveil}.json', '../modele/objets/{poste,ponton_aiguille}_*.json', '../modele/objets/qg_{enquete,vieux_meuble,poeme_bleu,mot_attache}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const police = new FontFace(nom, octets(f))
-  await police.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Les choses à comparer ───
 type Quoi = 'ecritures' | 'reveils'
@@ -181,8 +177,7 @@ function sousLeDoigt(rayon: Raycaster): AComparer | null {
 }
 const rayon = new Raycaster()
 const viser = (e: PointerEvent) => {
-  const r = canvas.getBoundingClientRect()
-  rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
+  viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
   return rayon
 }
 canvas.addEventListener('pointerup', (e) => void toucher(viser(e)))

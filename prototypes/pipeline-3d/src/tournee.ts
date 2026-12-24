@@ -53,6 +53,9 @@ import { albumObjet } from './album-objet'
 import { cartes, courrierPourMoi, JEU as CARTE, jouerCartePostale, lireLaReponse, relireLeMur, type HoteCarte } from './carte-postale'
 import { carteObjet, murDeCartes, presentoir, reponseObjet } from './cartes-murales'
 import { JEU as TROUVES, jouerObjetsTrouves, surLEtagere } from './objets-trouves'
+import { $, ecrireBulle, params, signaler, surErreur, VERSION } from './page'
+import { chargerPolices } from './polices'
+import { Attentes } from './temps-page'
 import { etagereObjet, habillerTrouvailles, objetTrouve, type Etagere } from './trouves-objets'
 import { ecrit, JEU as ARDOISE, jouerArdoise, menuDuJour, type Menu } from './ardoise'
 import { BASES, GARNIS } from './ardoise.textes'
@@ -204,11 +207,7 @@ const fichierDecor = (nom: string) => FICHIERS_DECOR[`../scene/${nom}.decor.json
 // Un lieu : son fichier (vue, place de Plume, chemins), et ce que son décor dit qui se touche (ses sorties, lot H).
 const LIEUX = new Map(Object.values(DECLS).map((j) => { const d = lireLieu(j); return [d.lieu, d.decor ? rejoindre(d, sortiesDecor(fichierDecor(d.decor))) : d] as const }))
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const signaler = (m: string) => { const q = document.querySelector('#vois') as HTMLElement | null; if (q) { q.hidden = false; q.textContent = 'Erreur : ' + m } }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
-const params = new URLSearchParams(location.hash.slice(1))
+surErreur(signaler)
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
 const PONTON = 'port.ponton', PLACE = 'village.place', BOULANGERIE = 'village.boulangerie'
 /** Le courrier du jour (voir en tête) : une autre histoire, dans les mêmes lieux. */
@@ -233,12 +232,7 @@ if (COURRIER) {
 }
 const ix = indexOf(H)
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? ({ lino: 'Lino', lulu: 'Lulu' }[id] ?? id)
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
-for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const ff = new FontFace(nom, octets(f))
-  await ff.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 /**
  * Ce qu'on touche dans l'image pour un élément des fiches (monde.ts) : un objet du décor (« id » ou « id#zone »),
@@ -705,8 +699,8 @@ function lumiereDuSoir(dedans: boolean): void {
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────
 let horloge = 0
-let attentes: { fin: number; tenir: () => void }[] = []
-const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
+const attentes = new Attentes(() => horloge)
+const { attendre } = attentes
 let partie = 0
 class Abandon extends Error {}
 const encore = (n: number) => { if (n !== partie) throw new Abandon() }
@@ -764,12 +758,7 @@ function noter(s: string): void {
   journal.push(s)
   $('#journal').textContent = journal.slice(-16).join('\n')
 }
-function bulle(qui: string | null, texte = ''): void {
-  $('#bulle').hidden = !qui
-  if (!qui) return
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-}
+const bulle = (qui: string | null, texte = '') => ecrireBulle(qui && nomDe(qui), texte)
 
 // ─── Ce qui se touche ────────────────────────────────────────────────────────
 const nav = new Navigation()
@@ -4497,8 +4486,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   const n = ++partie
   void visites.abandonner()
   voix.couper()
-  for (const a of attentes) a.tenir()
-  attentes = []
+  attentes.liberer()
   memoire.clear()
   journal.length = 0
   const s0 = openSession(stock, { compagnon: 'owl', etoiles: {} }, 7)
@@ -4741,9 +4729,7 @@ const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parl
 function image(dt: number): void {
   son.image(dt)
   horloge += dt
-  const prets = attentes.filter((a) => horloge >= a.fin)
-  attentes = attentes.filter((a) => horloge < a.fin)
-  for (const a of prets) a.tenir()
+  attentes.image()
   voix.image(dt)
   visites.avant(dt)
   cam.image(dt)

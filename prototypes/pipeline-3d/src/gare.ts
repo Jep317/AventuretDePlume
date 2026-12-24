@@ -12,6 +12,8 @@ import { ecrire } from './ecriteaux'
 import { hauteurTour, monterGare, monterTour, CATALOGUE, NOTICE, type EtatHorloge } from './gare-monde'
 import { LieuPilote, type Chose } from './lieu-pilote'
 import { lireLieu, type DeclLieu } from './navigation'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -31,13 +33,10 @@ const PNG = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.png', '..
 const FICHES = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.json', '../modele/objets/{rue,village,gare}_*.json', '../modele/objets/{place_maison,ile_reliefs,place_papillon,place_banc,place_moineau,place_moineau_aile,quai_reverbere,quai_pot_fleurs,lettre,train_gare,train_quai,petit_train,voie_ferree,ponton_aiguille_heures,ponton_aiguille_minutes,horloge_roue_neuve,horloge_manivelle}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 
 const tous = (s: string, f: (b: HTMLButtonElement) => void) => document.querySelectorAll<HTMLButtonElement>(s).forEach(f)
 
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 R.monde.background = new Color('#CFE7F3')
@@ -204,7 +203,6 @@ tous('[data-etat]', (b) => { b.onclick = () => regler(b.dataset.etat as EtatHorl
 addEventListener('resize', () => { if ($('#retour-vue').hidden) cadrer() })
 regler('arretee', 0)
 gare.essai.regler(12 * 60)
-const params = new URLSearchParams(location.hash.slice(1))
 aller((params.get('lieu') as Nom | null) ?? 'gare')
 
 declare global { interface Window { essai: unknown } }

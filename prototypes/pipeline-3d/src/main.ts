@@ -9,6 +9,7 @@ import {
 } from 'three'
 import { chargeur } from './chargeur'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { $, params, surErreur } from './page'
 import { Piece, type Fiche, type FichePiece, Personnage } from './personnage'
 import { PLAN, PrendreMontrer, type Plan } from './prise'
 import { Releve, Tableau, type DefTableau, type FicheObjet, type Ressources } from './tableau'
@@ -29,12 +30,9 @@ const res: Ressources = {
   glb: async (c) => octets(GLB['../modele/' + c]),
   fiche: async (c) => FICHES['../modele/' + c],
 }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 // Une erreur s'écrit sur la page : sur un téléphone, on n'a pas de console pour la lire.
 const signaler = (m: string) => { const q = document.querySelector('#quoi'); if (q) q.textContent = 'Erreur : ' + m }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
-const params = new URLSearchParams(location.hash.slice(1))
+surErreur(signaler)
 
 // ─── Le rendu ────────────────────────────────────────────────────────────────
 const canvas = $<HTMLCanvasElement>('#vue')

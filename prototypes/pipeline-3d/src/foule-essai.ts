@@ -8,6 +8,7 @@ import { Vector3, type InstancedMesh, type PerspectiveCamera, type Sprite } from
 import { Foule, PREMIERS, type Membre } from './foule'
 import { monterObservatoire } from './observatoire-monde'
 import { hauteur } from './observatoire-relief'
+import { params } from './page'
 import { octets, rendu } from './rendu'
 import { Tableau, type Ressources } from './tableau'
 import { Vivant } from './vie'
@@ -21,7 +22,6 @@ const FOULE_PNG = import.meta.glob('../modele/{plume,barnabe,berenice,pepin,anat
 const FICHES = import.meta.glob(['../modele/{plume,barnabe,berenice,pepin,anatole,gisele,suzette,rosalie,hector,capitaine,margot,mila,milo,lucie,lucien,augustin,firmin,ondine,noisette,moka,chevrette,perle,brindille,copeau,leo,lola,lili,lino,lulu}/*.json', '!../modele/**/*.essai.json', '../modele/objets/{observatoire_*,ponton_aiguille_*,place_banc,place_papillon,quai_reverbere,halte_lanterne,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 
 const boite = document.querySelector<HTMLElement>('#boite')!
-const params = new URLSearchParams(location.hash.slice(1))
 const facon = (params.get('foule') ?? 'regle') as 'regle' | 'legers' | 'brute'
 let glb: Fichiers = { ...FOULE_GLB, ...GLB }, png: Fichiers = { ...FOULE_PNG, ...PNG }
 if (facon === 'brute') {

@@ -18,15 +18,17 @@ import { Lecture, type Style } from './lire'
 import { designer, surSurvol } from './liens-boutons'
 import { insecable } from './etiquette'
 import { Navigation, contourner, jalonner, type DeclLieu, type ObjetLieu, type Touchable, type Zone } from './navigation'
+import { params } from './page'
 import { Personnage, type Couche } from './personnage'
 import type { PageJeu } from './passage-jeu'
 import { PILOTEE, piloter, type Paroles, type Scene } from './pilote'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 import { avance, enRoute, solidesDuLieu, type Trajet } from './envolee'
+import { Attentes } from './temps-page'
 import { GRAND, Sautiller, Vivant, vivre, type FormeSaut } from './vie'
 
-export const VITE = new URLSearchParams(location.hash.slice(1)).has('vite') ? 6 : 1
+export const VITE = params.has('vite') ? 6 : 1
 export type Place = [number, number, number]
 
 /** Une chose qui se touche (un id que la page du moteur ouvre) : ses objets (`id#zone`) ou ses zones, où Plume va. */
@@ -100,7 +102,7 @@ export class LieuPilote {
   mener: ((dt: number) => void) | null = null
   /** … et l’enfant peut toucher pendant ce temps (elle porte une caisse et attend qu’il dise où la poser). */
   menerEtToucher = false
-  private attentes: { fin: number; tenir: () => void }[] = []
+  private readonly attentes = new Attentes(() => this.horloge)
   private trajet: { s: Trajet; t: number; tenir: () => void } | null = null
   private touche: ((t: Touchable) => void) | null = null
   private ouvertsIci: Touchable[] = []
@@ -124,7 +126,7 @@ export class LieuPilote {
   }
 
   get plume(): Personnage { return this.o.plume }
-  attendre = (s: number) => new Promise<void>((tenir) => this.attentes.push({ fin: this.horloge + s / VITE, tenir }))
+  attendre = (s: number) => this.attentes.attendre(s / VITE)
   auSol = (x: number, z: number) => new Vector3(x, this.o.sol(x, z), z)
   voir(vue: string | number[], duree = 1.4): Promise<void> {
     const v = typeof vue === 'string' ? this.o.vues[vue] : vue
@@ -287,9 +289,7 @@ export class LieuPilote {
   // ─── L'image ───
   image(dt: number): void {
     this.horloge += dt
-    const prets = this.attentes.filter((a) => this.horloge >= a.fin)
-    this.attentes = this.attentes.filter((a) => this.horloge < a.fin)
-    for (const a of prets) a.tenir()
+    this.attentes.image()
     this.o.cam.suivre = !!this.trajet     // au téléphone, un long chemin se suit de plus près
     this.o.cam.image(dt)
     this.o.image(this.horloge, dt)

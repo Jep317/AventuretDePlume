@@ -13,10 +13,13 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import { CHANTIER, HUTTE, type PlaceChantier } from './barrage'
 import { Camera } from './camera'
 import { monterHutte } from './hutte-monde'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { Emplacements, IssueDouce } from './poser'
 import type { Personnage } from './personnage'
 import { octets, rendu } from './rendu'
 import type { Objet, Ressources } from './tableau'
+import { Durees } from './temps-page'
 import { Vivant, vivre } from './vie'
 import './page.css'
 
@@ -25,11 +28,7 @@ const PNG = import.meta.glob(['../modele/{plume,firmin,brindille,copeau}/{plume,
 const FICHES = import.meta.glob(['../modele/{plume,firmin,brindille,copeau}/{plume,firmin,brindille,copeau}.json', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,pont_planche}.json', '../modele/objets/{hutte,barrage}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
-const ff = new FontFace('Andika', octets(andika))
-await ff.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
+await chargerPolices({ Andika: andika })
 
 // ─── Le lieu ─────────────────────────────────────────────────────────────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
@@ -91,10 +90,10 @@ const DEPART = new Map([...gens.values()].map(({ b }) => [b, { p: b.racine.posit
 
 // ─── Le temps de la page : des glissements (chose, nageur) tenus par l'horloge ─────────────────────
 let horloge = 0
-let taches: { t: number; d: number; f: (u: number) => void; tenir: () => void }[] = []
+const taches = new Durees()
 const lisse = (u: number) => u * u * (3 - 2 * u)
 /** Joue `f(u)` de u = 0 à 1 en `d` secondes. */
-const pendant = (d: number, f: (u: number) => void) => new Promise<void>((tenir) => taches.push({ t: 0, d, f, tenir }))
+const { pendant } = taches
 const attendre = (d: number) => pendant(d, () => {})
 const tourner = (b: Personnage, vers: Vector3) => { b.racine.rotation.y = Math.atan2(vers.x - b.racine.position.x, vers.z - b.racine.position.z) }
 /** Un nageur glisse à la surface jusqu'à (x, z) ; `fond` : nager ou pousser. */
@@ -340,10 +339,7 @@ function cadrer(nom: string): void {
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
 function image(dt: number): void {
   horloge += dt
-  for (const k of taches) { k.t += dt; k.f(Math.min(1, k.t / k.d)) }
-  const finies = taches.filter((k) => k.t >= k.d)
-  taches = taches.filter((k) => k.t < k.d)
-  for (const k of finies) k.tenir()
+  taches.image(dt)
   for (const e of eclats) {
     if (e.m.position.y <= e.sol) continue
     e.v.y -= 9.8 * dt

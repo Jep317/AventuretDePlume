@@ -16,6 +16,7 @@ import { LieuPilote, type Place } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
 import type { Cote, Personnage } from './personnage'
 import { monterVie } from './place-vie'
+import { chargerPolices } from './polices'
 import { PorterPoser } from './porter'
 import { octets, rendu } from './rendu'
 import { detailsDuSol } from './sol-village'
@@ -33,9 +34,7 @@ const PNG = { ...import.meta.glob(['../modele/{plume,barnabe,capitaine}/{plume,b
   ...import.meta.glob('../modele/{rosalie,gisele,firmin,copeau,brindille,augustin,mila,milo,lola,leo}/{rosalie,gisele,firmin,copeau,brindille,augustin,mila,milo,lola,leo}.png', { query: '?leger', import: 'default', eager: true }) } as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume,barnabe,capitaine,rosalie,gisele,firmin,copeau,brindille,augustin,mila,milo,lola,leo}/{plume,barnabe,capitaine,rosalie,gisele,firmin,copeau,brindille,augustin,mila,milo,lola,leo}.json', '../modele/barnabe/platre.json', '../modele/objets/{place,rue,village,ile,auberge}_*.json', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,table_basse,poste_fauteuil,poste_tabouret,fete_charrette,fete_roue,fete_chaise_porteurs,fete_brancard,fete_gateau,fete_lentille,fete_miroir,fete_lucioles,fete_guirlande_eclats}.json', '../modele/objets/fete_caisse_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 // ─── La place, et ce qu'on y a apporté ───
 const LUM = { x: -2.2, z: 1.55, taille: 1.6 }, HAUT = 0.34 * LUM.taille

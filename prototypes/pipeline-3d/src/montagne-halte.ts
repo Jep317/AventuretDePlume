@@ -11,6 +11,7 @@ import { LieuPilote, type Place } from './lieu-pilote'
 import { ecrire } from './lire'
 import type { DeclLieu } from './navigation'
 import { COULEURS, type Couleur } from './pelotes.textes'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import type { Objet, Ressources } from './tableau'
 import LIEU_HALTE from '../scene/halte.lieu.json'
@@ -22,9 +23,7 @@ const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{ha
 const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{halte_*,murmures_rondins,lisiere_*,nature_*,voie_*,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{halte_*,murmures_rondins,lisiere_*,nature_*,voie_*,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 const R = rendu(document.querySelector<HTMLCanvasElement>('#vue')!, true)
 const cam = new Camera(R)

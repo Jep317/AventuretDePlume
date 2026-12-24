@@ -13,6 +13,8 @@ import { ajouter, animer, lire, placer } from './decor'
 import { Eau } from './eau'
 import { solDetaille } from './hutte-monde'
 import { plaque, poser as poserPlaque } from './etiquette'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
@@ -23,12 +25,8 @@ const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets
 const DECOR = lire((await import('../scene/hutte.decor.json')).default)
 const DEF = ajouter((await import('../scene/hutte.json')).default as unknown as DefTableau, DECOR)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 // ─── Dehors : un ciel clair, le lointain dans la brume, un soleil qui couvre tout le lieu ─────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)

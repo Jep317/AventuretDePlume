@@ -14,6 +14,8 @@ import { Camera } from './camera'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { ecrire, vueDePres } from './lire'
 import { Maintenir } from './maintenir'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { Emplacements } from './poser'
 import { placeDuRang, Radeau, ETATS_RADEAU, type Attache, type EtatRadeau } from './radeau'
 import { garderAuDessus, semer } from './relief'
@@ -32,12 +34,8 @@ import bergeDecor from '../scene/berge.decor.json'
 const RIVIERE = lire(riviereDecor)
 const DECOR = lire(bergeDecor)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 // ─── Dehors ──────────────────────────────────────────────────────────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)

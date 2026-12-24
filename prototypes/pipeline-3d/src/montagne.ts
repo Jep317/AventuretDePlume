@@ -20,6 +20,7 @@
 // moteur donné au point de reprise et déjà dans l'enquête fait pareil, sans l'adresse),
 // #annexe=etoiles|panneaux|panneaux-observatoire|pelotes|machine|chanson (un jeu annexe tout de suite), #ravin, #piste (les passages de Caramel et de Roussette), #sans-annexes (aucun habitant ne propose de jeu).
 import { ECRITURE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
+import { animerSons, attendreLeDepart, brancherBarre, noir, rideau } from './chapitre'
 import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
@@ -31,7 +32,7 @@ import { issueForValue, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { attendreLieu, plusAttendre, selonLeHeros } from './attente'
+import { selonLeHeros } from './attente'
 import plumeAlpage from './attente/alpage.webp'
 import sansAlpage from './attente/mascottes/alpage.webp'
 import plumeForet from './attente/foret.webp'
@@ -49,7 +50,10 @@ import sansSuite from './attente/mascottes/fin-suite.webp'
 import { finDeJournee as recompenser } from './fin-journee'
 import { A_SUIVRE } from './fin-journee.textes'
 import { TABLEAU } from '../../../src/adventure/histoire/montagne'
-import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { $, params, pleinEcran, surErreur, tenirJournal, VERSION } from './page'
+import { preparerDire } from './parole'
+import { chargerPolices } from './polices'
 import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
@@ -65,7 +69,6 @@ import { DELAIS, relancer } from './relance'
 import { direSurvol, relier } from './liens-boutons'
 import { D_OU_VIENT_LA_POMME, OU_LA_POSER } from './pomme.textes'
 import { DEJA_DONNEE, PLUS_HAUT } from './poteau.textes'
-import { octets } from './rendu'
 import { remplirSacoche } from './sacoche'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Voix } from './voix'
@@ -81,11 +84,7 @@ const imageHalte = selonLeHeros(plumeHalte, sansHalte)
 const imageLuge = selonLeHeros(plumeLuge, sansLuge)
 const imageObservatoire = selonLeHeros(plumeObservatoire, sansObservatoire)
 
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 const VITE = params.has('vite')
-const MAISON = params.get('maison') ?? 'index.html'
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
 /** L'adresse d'abord, puis le souvenir de la partie (src/souvenirs.ts). */
 const laNuit = (lieu: 'alpage' | 'observatoire') => ((params.get(lieu) ?? (ENCHAINE ? souvenirs.bilan(lieu) : null)) === 'abime' ? 'abime' : 'protege')
 const NUIT: Nuit = {
@@ -94,11 +93,7 @@ const NUIT: Nuit = {
   observatoire: laNuit('observatoire'),
   pomme: params.get('pomme') !== '0',
 }
-for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const ff = new FontFace(nom, octets(f))
-  await ff.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 const ix = indexOf(H)
 
 // ─── Le moteur : la partie au matin d'après la tempête, juste avant la halte ───────────────────────────────
@@ -112,8 +107,7 @@ function partieDeLEnquete(): ReturnType<typeof versPepin> {
 }
 const D = PEPIN ? partieDeLEnquete() : partieDeLaHaut(NUIT)
 let etat: Etat = D.etat
-const journal: string[] = []
-const noter = (s: string) => { journal.push(s); $('#journal').textContent = journal.slice(-14).join('\n') }
+const { journal, noter } = tenirJournal(14)
 noter(`Nuit : voie ${NUIT.voie}, alpage ${NUIT.alpage}, observatoire ${NUIT.observatoire}, pomme ${NUIT.pomme ? 'oui' : 'non'}`)
 const actions = () => listActions(H, etat, ctx)
 const propose = (m: string) => actions().some((a) => a.type === 'jouer' && a.moment === m)
@@ -195,16 +189,6 @@ async function montrerLieu(lieu: string, depuis: string | null, montre = reglage
 }
 
 // ─── L'écran noir, les bulles, le récit, les choix, la sacoche ─────────────────────────────────────────
-function noir(titre: string | null, image: string | null = null): void {
-  $('#carte').hidden = false
-  if (image) attendreLieu($('#carte'), image)
-  else plusAttendre($('#carte'))
-  $('.titre').textContent = titre ?? ''
-  $('.titre').hidden = !titre
-  $('#aller').hidden = true
-  $('#recit-noir').textContent = ''
-}
-function rideau(on: boolean): void { $('#carte').hidden = !on }
 const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, (VITE ? 0.15 : 1) * s * 1000))
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 }, margot: { pitch: 1.35, rate: 1.15 },
@@ -213,23 +197,12 @@ const REGLAGES: Record<string, { pitch: number; rate: number }> = {
 }
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), jeuEnCours: () => attente === 'vol' || attente === 'luge' || attente === 'balancoire' })
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
-let bulles = 0
-async function dire(qui: string, texte: string, consigne = false): Promise<void> {
-  if (voix.occupee && !(await voix.place())) return
-  const moi = ++bulles
-  $('#bulle').hidden = false
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-  noter(`${nomDe(qui)} : ${texte}`)
-  if (consigne && !DE_LA_POMME({ qui, texte })) butAvantLaPomme = { qui, texte }
-  if (voix.saute(qui, texte, consigne)) { $('#bulle').hidden = true; return }      // l'enfant est passé à la suite
-  scene?.parle?.(qui)
-  await voix.dire(qui, texte, { consigne })
-  await attendre(0.3)
-  if (moi !== bulles) return           // coupée par une réplique suivante : la bulle est à elle
-  scene?.parle?.(null)
-  $('#bulle').hidden = true
-}
+const dire = preparerDire({
+  voix, nomDe, noter, attendre, silence: 0.3,
+  annonce: (qui, texte, consigne) => { if (consigne && !DE_LA_POMME({ qui, texte })) butAvantLaPomme = { qui, texte } },
+  commence: (qui) => scene?.parle?.(qui),
+  finit: () => scene?.parle?.(null),
+})
 const phrase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/\s*;\s*/g, '. ').replace(/[.!…]?$/, (m) => m || '.')
 /** Le retour en luge : la page de la descente remplace le lieu (le moteur, lui, est encore là-haut). */
 const LUGE = 'montagne-luge.html'
@@ -721,20 +694,8 @@ async function commencer(reprise: Point | null = null): Promise<void> {
   await derouler()
   await journee()
 }
-$('#aller').onclick = () => void commencer()
-if (ENCHAINE) { $('#aller').hidden = true; void departDonne().then(commencer) }
-$('#rejouer').onclick = () => location.reload()
-$('#ile').onclick = () => location.assign(MAISON)
-$('#maison').onclick = () => location.assign(MAISON)
-const peutPlein = !!document.documentElement.requestFullscreen
-function pleinEcran(): void {
-  if (!peutPlein || document.fullscreenElement) return
-  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
-    .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
-    .catch(() => {})
-}
-$('#plein').hidden = !peutPlein
-$('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
+attendreLeDepart(commencer)
+brancherBarre()
 $('#rejoue-consigne').onclick = () => { const c = but(); if (c) void voix.dire(c.qui, c.texte) }
 // Ce qu'on entend (src/ambiance-lieux.ts) : le lieu montré ; les patins seulement quand la luge glisse.
 const glisse = () => (scene?.etat?.() as { phase?: string } | undefined)?.phase === 'glisse'
@@ -742,12 +703,8 @@ const son = new SonDesLieux({
   muet: params.has('muet'), parle: () => !!voix.parle,
   lieu: () => (pageCourante === LUGE ? (glisse() ? 'montagne.luge' : 'montagne.haut-de-la-luge') : lieuMontre + (soirVenu() ? '@soir' : '')),
 })
-let avantT = performance.now()
-const boucle = () => { const n = performance.now(); son.image(Math.min(0.2, (n - avantT) / 1000)); voix.image(Math.min(0.2, (n - avantT) / 1000) * (VITE ? 8 : 1)); avantT = n; requestAnimationFrame(boucle) }
-requestAnimationFrame(boucle)
-setInterval(() => { const n = performance.now(); if (n - avantT > 150) { voix.image((n - avantT) / 1000 * (VITE ? 8 : 1)); avantT = n } }, 100)
-addEventListener('error', (e) => noter('Erreur : ' + e.message))
-addEventListener('unhandledrejection', (e) => noter('Erreur : ' + String((e.reason as Error)?.message ?? e.reason)))
+animerSons(son, voix, VITE)
+surErreur((m) => noter('Erreur : ' + m))
 
 // ─── Pour le robot (outils/jouer-montagne.cjs) ────────────────────────────────────────────────────────
 declare global { interface Window { montagne: unknown } }

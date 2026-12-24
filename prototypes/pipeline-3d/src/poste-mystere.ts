@@ -11,7 +11,7 @@
 //   - après chaque moment, `accorderLImage` met l'image d'accord avec l'état du moteur (reprise comprise).
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
-import { BoxGeometry, DodecahedronGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three'
+import { BoxGeometry, DodecahedronGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, SphereGeometry, TorusGeometry, Vector3 } from 'three'
 import { begin, listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { textToShow } from '../../../src/adventure/noyau/textes'
@@ -34,16 +34,19 @@ import { mainApres } from './la-main'
 import { hexton } from './matieres'
 import { accorder, aller, chezPepin, laDescente, laNuitDeGuet, lesVisites, matinALaPoste, partieDuMystere, type Enquete } from './mystere-partie'
 import { ctx, H, VOIES, type VoieNuit } from './nuit-partie'
+import { $, ecrireBulle, params, surErreur, tenirJournal, VERSION, viserDuDoigt } from './page'
 import { CASES, Papiers, type Papier } from './papiers-enquete'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import type { Personnage } from './personnage'
 import { aLEcran } from './pilote'
+import { chargerPolices } from './polices'
 import { DECOR_ENQUETE, place, PosteEnquete, POUSSEES, SUSPECTS, type Suspect } from './poste-enquete'
 import { caleQuiPousse, petitsPas, pousser, pousserDeLaBequille, reculPourPousser } from './pousser'
 import { DELAIS, relancer } from './relance'
 import { octets, rendu } from './rendu'
 import { souvenirs } from './souvenirs'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
+import { Attentes } from './temps-page'
 import { GRAND, PETIT, Sautiller, tourner, Vivant, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
 import { EnVol } from './voler'
@@ -65,19 +68,11 @@ const PNG = import.meta.glob(['../modele/{barnabe,plume,gisele,margot}/{barnabe,
 const FICHES = import.meta.glob(['../modele/{barnabe,plume,gisele,rosalie,margot}/{barnabe,plume,gisele,rosalie,margot}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste,qg_plan,qg_enquete,qg_vieux_meuble,qg_suspects,qg_pion,qg_loupe,qg_trou,qg_terre_fraiche,qg_empreinte_violette,qg_grand_sac,qg_battant,qg_dehors_guet,qg_dehors_guet_porte,lettre_violette,qg_poeme_bleu,qg_mot_attache,qg_carte_indice,boulangerie_tarte_mures,nature_herisson}.json', '../modele/objets/poste_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const PORTRAITS = import.meta.glob('../modele/portraits/{gisele,flute,berenice,rosalie}.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const signaler = (m: string) => { $('#bulle').hidden = false; $('#qui').textContent = 'Erreur : '; $('#dit').textContent = m }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
-const params = new URLSearchParams(location.hash.slice(1))
+surErreur(signaler)
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
 const nomDe = (id: string) => indexOf(H).personnages.get(id)?.nom ?? id
-for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]]) {
-  const f = new FontFace(nom, octets(url))
-  await f.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Le lieu ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 const INDICES = { ...TABLEAU, ...TABLEAU_MYSTERE }
@@ -183,8 +178,8 @@ const nomDuSuspect = (s: Suspect) => (s === 'flute' && etat.faits['pepin.rencont
 
 // ─── Le temps, la voix ───────────────────────────────────────────────────────────────────────────────────────────────
 let horloge = 0
-let attentes: { fin: number; tenir: () => void }[] = []
-const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
+const attentes = new Attentes(() => horloge)
+const { attendre } = attentes
 let partie = 0
 class Abandon extends Error {}
 const encore = (n: number) => { if (n !== partie) throw new Abandon() }
@@ -194,14 +189,8 @@ const voix = new Voix({
   permis: (texte, ensemble) => mayBeSpoken(H, texte, ensemble),
   rythme: (qui) => T.persos.get(qui)?.fiche.parole?.rythme ?? 1,
 })
-const journal: string[] = []
-function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-14).join('\n') }
-function bulle(qui: string | null, texte = ''): void {
-  $('#bulle').hidden = !qui
-  if (!qui) return
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-}
+const { journal, noter } = tenirJournal(14)
+const bulle = (qui: string | null, texte = '') => ecrireBulle(qui && nomDe(qui), texte)
 let bulles = 0
 async function dire(qui: string, texte: string, o: { consigne?: boolean } = {}): Promise<void> {
   const n = partie
@@ -432,8 +421,7 @@ function sous(r: Raycaster): string | null {
   return poste.toucher(r)
 }
 const versRayon = (x: number, y: number) => {
-  const r = canvas.getBoundingClientRect()
-  rayon.setFromCamera(new Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), R.camera)
+  viserDuDoigt(rayon, canvas, R.camera, x, y)
 }
 let appui: { x: number; y: number } | null = null
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
@@ -847,7 +835,7 @@ async function commencer(reprise: Awaited<ReturnType<typeof depart>> = null, dep
   cacherBoutons()
   main = null
   $('#reculer').hidden = true
-  for (const a of attentes.splice(0)) a.tenir()
+  attentes.liberer()
   $('#carton').hidden = $('#cartes-indices').hidden = $('#lecture-pres').hidden = $('#nuage').hidden = true
   if (depuis) { DEPART = depuis; etat = depuis }
   etat = relireEtat(H, reprise) ?? etat
@@ -907,9 +895,7 @@ const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parl
 function image(dt: number): void {
   son.image(dt)
   horloge += dt
-  const prets = attentes.filter((a) => horloge >= a.fin)
-  attentes = attentes.filter((a) => horloge < a.fin)
-  for (const a of prets) a.tenir()
+  attentes.image()
   voix.image(dt)
   cmp.image(dt)
   cam.image(dt)

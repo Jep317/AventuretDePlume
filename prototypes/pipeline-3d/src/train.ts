@@ -7,6 +7,7 @@
 //   3. le voyage : d'abord le train vu de la berge, puis la fenêtre du wagon, puis l'arrivée ; toucher l'image le fait siffler.
 // Ouverte par une autre page (src/prendre-train.ts, `#cadre`) : elle lui rend la gare où l'on descend. Seule : la page d'essai.
 // Dans l'adresse : #depuis=, #ouvertes=a,b, #descendre=a,b, #pont=emporte|repare|pietons|au-barrage (les poutres sont chez Firmin)|sans, #vite, #muet.
+import { $, params, surErreur } from './page'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Color, DirectionalLight, Fog, Mesh, Vector3 } from 'three'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
@@ -19,6 +20,7 @@ import { plaque, poser } from './etiquette'
 import { jouerSon } from './farces'
 import { LieuPilote, VITE, type Place } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
+import { chargerPolices } from './polices'
 import { DELAIS, relancer } from './relance'
 import { octets, rendu } from './rendu'
 import { hauteur, NUS, REPLATS } from './riviere-relief'
@@ -36,13 +38,9 @@ const GLB = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.glb', '..
 const PNG = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.png', '../modele/objets/{train_*,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.json', '../modele/objets/{train_*,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 // ─── Le voyage demandé ───────────────────────────────────────────────────────────────────────────
-const params = new URLSearchParams(location.hash.slice(1))
 const CADRE = params.has('cadre')
 const TOUTES = GARES.map((g) => g.id)
 const gares = (nom: string, defaut: Gare[]) => (params.has(nom) ? TOUTES.filter((g) => params.get(nom)!.split(',').includes(g)) : defaut)
@@ -404,8 +402,7 @@ async function finir(): Promise<void> {
   $('#fin').hidden = false
 }
 $('#rejouer').onclick = () => location.reload()
-addEventListener('error', (e) => noter('Erreur : ' + e.message))
-addEventListener('unhandledrejection', (e) => noter('Erreur : ' + String((e.reason as Error)?.message ?? e.reason)))
+surErreur((m) => noter('Erreur : ' + m))
 
 // ─── Pour le robot (outils/jouer-train.cjs) ──────────────────────────────────────────────────────
 declare global { interface Window { train: unknown } }

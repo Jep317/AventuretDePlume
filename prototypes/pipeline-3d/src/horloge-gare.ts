@@ -18,6 +18,7 @@ import { DECOR_DU_REMONTAGE, OBJETS_DU_REMONTAGE, tableauxDuRemontage } from './
 import { LieuPilote, VITE, type Chose } from './lieu-pilote'
 import { Montre, pieces } from './montres'
 import { lireLieu, type DeclLieu } from './navigation'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -39,11 +40,7 @@ const PNG = import.meta.glob(['../modele/{plume,hector,rosalie,margot}/{plume,he
 const FICHES = import.meta.glob(['../modele/{plume,hector,rosalie,margot}/{plume,hector,rosalie,margot}.json', '../modele/objets/{rue,village,gare,horloge}_*.json', '../modele/objets/{place_maison,ile_reliefs,place_papillon,place_banc,place_moineau,place_moineau_aile,quai_reverbere,quai_pot_fleurs,lettre,train_gare,train_quai,petit_train,voie_ferree,ponton_aiguille_heures,ponton_aiguille_minutes}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const f = new FontFace(nom, octets(url))
-  await f.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 const R = rendu(document.querySelector<HTMLCanvasElement>('#vue')!, true)
 R.monde.background = new Color('#CFE7F3')

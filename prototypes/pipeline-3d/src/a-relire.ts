@@ -8,8 +8,8 @@
 //   - Le temps est réel, comme dans relance.ts. `#sans-relance` et `#calme` (robots) le coupent ; `#rappel=3` : le premier
 //     au bout de 3 s (essais).
 import './a-relire.css'
+import { params } from './page'
 
-const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.hash.slice(1))
 const COUPE = params.has('sans-relance') || params.has('calme')
 /** Secondes à chercher avant le premier rappel, puis entre deux ; silence qu'il faut avant de parler ; halo après la parole. */
 export const PREMIER = Number(params.get('rappel')) || 25, ENSUITE = 70

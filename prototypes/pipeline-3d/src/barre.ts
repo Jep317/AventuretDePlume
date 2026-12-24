@@ -4,6 +4,7 @@
 // (src/tenir.ts), joué tel que le contrôle l'a jugé ; la page n'y ajoute que la mer et le roulis du tout.
 // Aucune réplique n'est écrite ici : les mots viendront du lot C, après la relecture de Jérémie.
 import { BoxGeometry, CapsuleGeometry, CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, Vector3 } from 'three'
+import { $, params } from './page'
 import { octets, rendu } from './rendu'
 import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
 import { Tenir } from './tenir'
@@ -15,8 +16,6 @@ const FICHES = import.meta.glob(['../modele/{ondine/ondine,plume/plume}.json', '
 const DEF = (await import('../scene/ondine-barre.json')).default as unknown as DefTableau
 const CONTROLE = (await import('../scene/ondine-barre.controle.json')).default as { propre: boolean; images: number; points: number; traversees: number }
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
 // ─── Le rendu : le ciel et la mer (le pont du bateau est au niveau du sol du tableau) ───────────
 const canvas = $<HTMLCanvasElement>('#vue')

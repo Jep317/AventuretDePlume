@@ -9,8 +9,10 @@ import { devoiler, EcrireALaPlume, feuille } from './ecrire-plume'
 import { plaque, poser } from './etiquette'
 import { entre } from './gestes'
 import { ecrire, vueDePres, type Style } from './lire'
+import { $, params } from './page'
 import { DUREE, PatteQuiSort } from './patte'
 import type { Couche, Personnage } from './personnage'
+import { chargerPolices } from './polices'
 import { caleQuiPousse, petitsPas, pousser, pousserDeLaBequille, reculPourPousser } from './pousser'
 import { DEFIS_MYSTERE } from '../../../src/adventure/histoire/mystere'
 import { octets, rendu } from './rendu'
@@ -24,12 +26,7 @@ const GLB = import.meta.glob(['../modele/{plume,pepin,berenice,barnabe,rosalie}/
 const PNG = import.meta.glob(['../modele/{plume,pepin,berenice,barnabe}/{plume,pepin,berenice,barnabe}.png', '../modele/berenice/berenice_patte.png', '../modele/rosalie/rosalie_mures.png', '../modele/objets/{lettre_violette,terrier_plume_oie,poste_sac,qg_porte,qg_vieux_meuble,poste_bequille,boulangerie_carnet,boulangerie_tarte_mures}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume,pepin,berenice,barnabe,rosalie}/{plume,pepin,berenice,barnabe,rosalie}.json', '../modele/objets/{lettre_violette,terrier_plume_oie,poste_sac,qg_porte,qg_vieux_meuble,poste_bequille,boulangerie_carnet,boulangerie_tarte_mures}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-for (const [nom, f] of [['Playwrite FR Trad', attachee], ['Andika', andika]] as const) {
-  const p = new FontFace(nom, octets(f))
-  await p.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(p)
-}
+await chargerPolices({ 'Playwrite FR Trad': attachee, Andika: andika })
 
 // ─── Les six coins : chacun à 8 m de l'autre, un seul montré à la fois ────────────────────────────
 type Scene = 'mamie' | 'patte' | 'pepin' | 'cachette' | 'meuble' | 'boulangerie'
@@ -192,7 +189,7 @@ for (const [c, n] of [['sac', 'Le sac'], ['comptoir', 'Le comptoir'], ['porte', 
   b.onclick = () => { cachette = c; montrer('cachette') }
   $('#options').append(b)
 }
-montrer((new URLSearchParams(location.hash.slice(1)).get('scene') as Scene) in X ? (new URLSearchParams(location.hash.slice(1)).get('scene') as Scene) : 'mamie')
+montrer((params.get('scene') as Scene) in X ? (params.get('scene') as Scene) : 'mamie')
 let avant = performance.now()
 R.renderer.setAnimationLoop(() => {
   const n = performance.now(), dt = Math.min(0.1, Math.max(0, (n - avant) / 1000))

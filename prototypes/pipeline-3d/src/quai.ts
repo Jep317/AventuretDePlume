@@ -10,6 +10,8 @@ import { ECRITURE_DE_BERENICE, ENCRE_DE_BERENICE } from '../../../src/adventure/
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { plaque, poser } from './etiquette'
 import { POLICES } from './lire'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
 import { separerArbres } from './arbres'
@@ -30,12 +32,8 @@ DEF.meubles = ajouterDecor(DEF, DECOR).meubles
 // Au bout du quai, la lettre prise dans le grand filet (tableau T5) : le filet déclare où (fiche.accroches).
 DEF.objets = [...DEF.objets, { id: 'lettre_filet', objet: 'lettre', en: [0, 0] }, { id: 'lanterne', objet: 'grenier_lanterne', en: [0, 0] }]
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const f = new FontFace(POLICES[ECRITURE_DE_BERENICE], octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ [POLICES[ECRITURE_DE_BERENICE]]: andika })
 
 // ─── Le rendu : dehors, le ciel et la mer (le quai apporte son sol) ──────────────────────────────
 const canvas = $<HTMLCanvasElement>('#vue')

@@ -11,6 +11,7 @@ import { plaque } from './etiquette'
 import { jouerSon } from './farces'
 import type { Place } from './lieu-pilote'
 import { objetDuMot, type MotObjet } from './mots-objets'
+import { params } from './page'
 import { rendreMonnaie } from './payer'
 import { DELAIS, relancer } from './relance'
 import { octets, rendu } from './rendu'
@@ -60,7 +61,7 @@ M('train').racine.visible = false
 for (const id of SANS) if (T.meubles.has(id)) M(id).racine.visible = false
 
 // ─── Ce qui est à vendre : six objets, à la taille d'un jouet ; une étiquette blanche devant ceux des clients ────────────
-const jeu = Number(new URLSearchParams(location.hash.slice(1)).get('fois') ?? annexes.lire().reussis['vide-grenier'] ?? 0) % JOURS.length
+const jeu = Number(params.get('fois') ?? annexes.lire().reussis['vide-grenier'] ?? 0) % JOURS.length
 const VENTES = JOURS[jeu], RESTE = RESTES[jeu]
 interface AVendre { mot: MotObjet; o: Group; etiquette: Group }
 function objet(mot: MotObjet, k: number): AVendre {

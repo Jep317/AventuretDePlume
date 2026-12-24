@@ -8,6 +8,7 @@
 // La direction est toujours dite : le but du lieu (BUTS_MYSTERE) une fois, puis en relance.
 // Dans l'adresse : #pourquoi=0|1 (la page des gardiens lue), #berenice=0|1 (Mamie a guidé Plume dans les grottes), #poeme=0|1 (le
 // poème bleu trouvé), #version=P1|P3|P5, #muet, #vite (robot). Enchaînée, la page lit ces choix dans le souvenir de la partie.
+import { animerSons, attendreLeDepart, brancherBarre, noir, rideau } from './chapitre'
 import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
@@ -18,9 +19,11 @@ import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { BUTS_MYSTERE } from '../../../src/adventure/histoire/mystere'
-import { attendreLieu, plusAttendre } from './attente'
 import imageSouterrain from './attente/souterrain.webp'
-import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { $, params, pleinEcran, surErreur, tenirJournal, VERSION } from './page'
+import { preparerDire } from './parole'
+import { chargerPolices } from './polices'
 import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import { aller, partieDuMystere } from './mystere-partie'
@@ -28,19 +31,12 @@ import { ctx, H, voieDeLaNuit } from './nuit-partie'
 import { Cadres, quand, type Scene } from './pilote'
 import { DELAIS, relancer } from './relance'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
-import { octets } from './rendu'
 import { Voix } from './voix'
 import './jouer.css'
 import './nuit.css'
 
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 const VITE = params.has('vite')
-const MAISON = params.get('maison') ?? 'index.html'
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 const ix = indexOf(H)
 const POSTE = 'village.poste', TUNNEL = 'village.sous-la-poste', TERRIER = 'grottes.terrier', GALERIE = 'grottes.galerie', FORET = 'foret.murmures'
 
@@ -69,8 +65,7 @@ function fabriquer(): Etat {
 }
 let etat: Etat = fabriquer()
 const DEPART = etat
-const journal: string[] = []
-const noter = (s: string) => { journal.push(s); $('#journal').textContent = journal.slice(-14).join('\n') }
+const { journal, noter } = tenirJournal(14)
 noter(`Partie : ${JSON.stringify(PARTIE)}`)
 const actions = () => listActions(H, etat, ctx)
 const joue = (m: string) => (etat.joues[m] ?? 0) > 0
@@ -113,16 +108,6 @@ async function montrerLieu(lieu: string, depuis: string | null): Promise<void> {
 }
 
 // ─── L'écran noir, les bulles, le récit, le bouton ────────────────────────────────────────────────────
-function noir(titre: string | null, image: string | null = null): void {
-  $('#carte').hidden = false
-  if (image) attendreLieu($('#carte'), image)
-  else plusAttendre($('#carte'))
-  $('.titre').textContent = titre ?? ''
-  $('.titre').hidden = !titre
-  $('#aller').hidden = true
-  $('#recit-noir').textContent = ''
-}
-function rideau(on: boolean): void { $('#carte').hidden = !on }
 const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, (VITE ? 0.15 : 1) * s * 1000))
 let attente: 'depart' | 'toucher' | 'choix' | 'occupe' | 'fin' = 'depart'
 const voix = new Voix({
@@ -130,22 +115,11 @@ const voix = new Voix({
   muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens),
 })
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
-let bulles = 0
-async function dire(qui: string, texte: string, consigne = false): Promise<void> {
-  if (voix.occupee && !(await voix.place())) return
-  const moi = ++bulles
-  $('#bulle').hidden = false
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-  noter(`${nomDe(qui)} : ${texte}`)
-  if (voix.saute(qui, texte, consigne)) { $('#bulle').hidden = true; return }
-  scene?.parle?.(qui)
-  await voix.dire(qui, texte, { consigne })
-  await attendre(0.3)
-  if (moi !== bulles) return
-  scene?.parle?.(null)
-  $('#bulle').hidden = true
-}
+const dire = preparerDire({
+  voix, nomDe, noter, attendre, silence: 0.3,
+  commence: (qui) => scene?.parle?.(qui),
+  finit: () => scene?.parle?.(null),
+})
 const phrase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/\s*;\s*(\S)/g, (_, c: string) => '. ' + c.toUpperCase()).replace(/[.!…]?$/, (m) => m || '.')
 async function temps(montre: string): Promise<void> {
   noter(`(${montre})`)
@@ -292,28 +266,12 @@ async function commencer(reprise: Point | null = null): Promise<void> {
   await montrerLieu(etat.lieu, etat.lieu === TUNNEL && (etat.enCours?.moment === 'dans-le-tunnel' || versPepin()) ? POSTE : null)
   await jouerLeTableau()
 }
-$('#aller').onclick = () => void commencer()
-if (ENCHAINE) { $('#aller').hidden = true; void departDonne().then(commencer) }
-$('#rejouer').onclick = () => location.reload()
-$('#ile').onclick = () => location.assign(MAISON)
-$('#maison').onclick = () => location.assign(MAISON)
-const peutPlein = !!document.documentElement.requestFullscreen
-function pleinEcran(): void {
-  if (!peutPlein || document.fullscreenElement) return
-  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
-    .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
-    .catch(() => {})
-}
-$('#plein').hidden = !peutPlein
-$('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
+attendreLeDepart(commencer)
+brancherBarre()
 $('#rejoue-consigne').onclick = () => { const c = voix.consigne ?? butIci()?.dit; if (c) void voix.dire(c.qui, c.texte) }
 const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => ($('#carte').hidden ? lieuMontre : '') })
-let avantT = performance.now()
-const boucle = () => { const n = performance.now(); son.image(Math.min(0.2, (n - avantT) / 1000)); voix.image(Math.min(0.2, (n - avantT) / 1000) * (VITE ? 8 : 1)); avantT = n; requestAnimationFrame(boucle) }
-requestAnimationFrame(boucle)
-setInterval(() => { const n = performance.now(); if (n - avantT > 150) { voix.image((n - avantT) / 1000 * (VITE ? 8 : 1)); avantT = n } }, 100)
-addEventListener('error', (e) => noter('Erreur : ' + e.message))
-addEventListener('unhandledrejection', (e) => noter('Erreur : ' + String((e.reason as Error)?.message ?? e.reason)))
+animerSons(son, voix, VITE)
+surErreur((m) => noter('Erreur : ' + m))
 
 // ─── Pour le robot (outils/jouer-descente.cjs) ────────────────────────────────────────────────────────
 declare global { interface Window { descente: unknown } }

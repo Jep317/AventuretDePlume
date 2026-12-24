@@ -15,6 +15,7 @@ import { ecrire } from './lire'
 import { CHEMIN, distLigne, aLaPosition, ILE } from './murmures-relief'
 import { monterMurmures, YEUX } from './murmures-monde'
 import { jalonner, type DeclLieu } from './navigation'
+import { params } from './page'
 import { brancherPiste } from './passage-piste'
 import { jouerSon } from './farces'
 import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
@@ -26,6 +27,7 @@ import { ATELIER } from './murmures-relief'
 import { ecrire as phrase, type Phrase } from './machine.textes'
 import { MONTEE } from './balancoire-monte.textes'
 import { asseoirSurSiege, tenirBrin } from './balancoire'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
 import { dureeSaut, GRAND, Sautiller, sauter, VIF, Vivant, vivre, type FormeSaut } from './vie'
@@ -42,9 +44,7 @@ const GLB = import.meta.glob(['../modele/{plume,pepin,noisette,moka}/{plume,pepi
 const PNG = import.meta.glob(['../modele/{plume,pepin,noisette,moka}/{plume,pepin,noisette,moka}.png', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon,qg_poeme_bleu,terrier_plume_oie}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume,pepin,noisette,moka}/{plume,pepin,noisette,moka}.json', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon,qg_poeme_bleu,terrier_plume_oie}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 const R = rendu(document.querySelector<HTMLCanvasElement>('#vue')!, true)
 const cam = new Camera(R)
@@ -563,12 +563,12 @@ async function leJardin(p: PageJeu, long: boolean): Promise<void> {
 }
 const RANG_VU = -0.9
 // ─── La piste sous les fougères : le passage de Roussette (passage-piste.ts, terrier.ts) ───
-const piste = brancherPiste(L, new URLSearchParams(location.hash.slice(1)).has('muet'))
+const piste = brancherPiste(L, params.has('muet'))
 let motsPeints = false
 
 // ─── L'atelier de Noisette et Moka : la machine à inventions (jeu annexe 3 ; src/machine.ts, décor : machine-monde.ts) ───
 const atelier = new Atelier(W.sol)
-if (!new URLSearchParams(location.hash.slice(1)).has('muet')) atelier.son = jouerSon
+if (!params.has('muet')) atelier.son = jouerSon
 R.monde.add(atelier.groupe)
 {
   const g = monterPanneau(W.sol, R.renderer)
@@ -680,7 +680,7 @@ const chanson = {
     pepinDehors(false)
   },
   cadrer: (mots: boolean) => void L.voir(mots ? 'mots' : 'chanson', 1.2),
-  fausseNote(): void { if (!new URLSearchParams(location.hash.slice(1)).has('muet')) jouerSon('grince-flute'); void viePepin.jouer('non', 0.8) },
+  fausseNote(): void { if (!params.has('muet')) jouerSon('grince-flute'); void viePepin.jouer('non', 0.8) },
   jouer(oui: boolean): void { pepinDehors(oui); musiqueIci(oui ? 'chanson-pepin' : null, 0.6, 1.5); if (!oui) void L.vies.get(plume)!.jouer('battre') },
   async revenir(): Promise<void> {
     void viePepin.jouer('saluer')
