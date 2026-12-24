@@ -50,9 +50,6 @@ for (const f of fs.readdirSync(vers)) if (f.endsWith('.html') && f !== 'index.ht
 fs.rmSync(path.join(vers, 'assets'), { recursive: true, force: true })
 fs.cpSync(path.join(ici, 'dist-lien'), vers, { recursive: true })
 
-// 4. Sur githack, les images, modèles et voix viennent de jsDelivr.
-require('./hebergeur.cjs').brancher(vers)
-
 const taille = (d) => !fs.existsSync(d) ? 0 : fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? taille(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size), 0)
 const Mo = (n) => (n / 1e6).toFixed(1).replace('.', ',')
 const partages = fs.readdirSync(path.join(vers, 'assets'))
