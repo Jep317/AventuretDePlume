@@ -143,6 +143,18 @@ describe('Là-haut : la journée, dans l’ordre qu’on veut', () => {
     expect(e.faits['rosalie.a-le-mot-de-gisele']).toBe(true)
   })
 
+  it('la balançoire des écureuils : ils servent de poids la première fois, ensuite c’est leur sac ; ou le sentier', () => {
+    const foret = geste(jouer(versLaHalte(MATIN_A), 'deux-chemins'), 'alpage')
+    const w = waiting(h, jouer(foret, 'monter-a-l-alpage'), ctx)
+    expect(w?.pas.t === 'choix' && w.pas.options.map((o) => o.bouton)).toEqual(['Monter en balançoire', 'Monter en balançoire', 'Prendre le sentier'])      // (avec eux, ou avec leur sac : une seule est ouverte)
+    const pied = faire(foret, 'monter-a-l-alpage', 'sentier')
+    expect([pied.lieu, pied.faits['balancoire.connue'] ?? false]).toEqual(['montagne.alpage', false])
+    let e = faire(foret, 'monter-a-l-alpage', 'balancoire')
+    expect([e.lieu, e.faits['balancoire.connue'], e.joues['a-l-alpage']]).toEqual(['montagne.alpage', true, 1])
+    e = faire(aller(e, 'foret.murmures'), 'monter-a-l-alpage', 'balancoire-du-sac')
+    expect([e.lieu, e.faits['montee.facon']]).toEqual(['montagne.alpage', 'sac'])
+  })
+
   it('par la crête, dans les deux sens : planer ou marcher (boutons écrits), on arrive pareil', () => {
     let e = aller(geste(jouer(versLaHalte(MATIN_A), 'deux-chemins'), 'alpage'), 'montagne.alpage')
     const w = waiting(h, jouer(e, 'par-la-crete.alpage'), ctx)

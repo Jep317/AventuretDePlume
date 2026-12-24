@@ -7,7 +7,7 @@
 import { boucheEnCours } from './bouche'
 import { musiqueIci } from './ambiance'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
-import { Vector3 } from 'three'
+import { BoxGeometry, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
 import { Camera } from './camera'
 import { BONNE_CAROTTE, monterJardin } from './jardin-cache'
 import { LieuPilote, placeDe, type Place } from './lieu-pilote'
@@ -16,22 +16,25 @@ import { CHEMIN, distLigne, aLaPosition, ILE } from './murmures-relief'
 import { monterMurmures, YEUX } from './murmures-monde'
 import { jalonner, type DeclLieu } from './navigation'
 import { brancherPiste } from './passage-piste'
+import { jouerSon } from './farces'
 import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
 import { aLeSouvenir, saitOuvrir } from './passages'
 import { PANCARTE_JARDIN, RAVIN } from './passages.textes'
 import type { Paroles } from './pilote'
+import { MONTEE } from './balancoire-monte.textes'
+import { asseoirSurSiege, tenirBrin } from './balancoire'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
-import { dureeSaut, sauter, VIF, Vivant, vivre, type FormeSaut } from './vie'
+import { dureeSaut, GRAND, Sautiller, sauter, VIF, Vivant, vivre, type FormeSaut } from './vie'
 import type { Trajet } from './envolee'
 import { aPied } from './marche'
 import LIEU from '../scene/murmures.lieu.json'
 import './page.css'
 import './gestes-pont.css'
 
-const GLB = import.meta.glob(['../modele/{plume,pepin}/{plume,pepin}.glb', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,pepin}/{plume,pepin}.png', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,pepin}/{plume,pepin}.json', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,pepin,noisette,moka}/{plume,pepin,noisette,moka}.glb', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,pepin,noisette,moka}/{plume,pepin,noisette,moka}.png', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,pepin,noisette,moka}/{plume,pepin,noisette,moka}.json', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const f = new FontFace('Andika', octets(andika))
 await f.load()
@@ -41,7 +44,7 @@ const R = rendu(document.querySelector<HTMLCanvasElement>('#vue')!, true)
 const cam = new Camera(R)
 R.camera.fov = 55
 R.camera.updateProjectionMatrix()
-const W = await monterMurmures(R, res, (c) => PNG['../modele/' + c], [{ id: 'pepin', modele: 'pepin', en: [-0.25, -1.4], lacet: 0 }])
+const W = await monterMurmures(R, res, (c) => PNG['../modele/' + c], [{ id: 'pepin', modele: 'pepin', en: [-0.25, -1.4], lacet: 0 }, { id: 'noisette', modele: 'noisette', en: [6.4, -29.2], lacet: 0 }, { id: 'moka', modele: 'moka', en: [7.2, -29.2], lacet: 0 }])
 const { M } = W
 const plume = W.T.persos.get('plume')!
 const tronc = M('tronc'), poeme = M('poeme')
@@ -156,18 +159,169 @@ function imagePepin(t: number, dt: number): void {
   viePepin.image(dt)
 }
 
+// ─── La balançoire des écureuils (24/12) : le monde la tient (W.monte, src/balancoire-monte.ts), ici on y met les gens ───
+const B = W.monte
+{
+  // En bas, la caméra regarde le siège de face ; en haut, elle regarde les écureuils, et la pente derrière eux.
+  const v = (o: Vector3, h: number, c: Vector3, k: number) => [o.x, o.y + h, o.z, c.x, c.y + k, c.z]
+const s0 = B.auSol(0, 0, 0).y, o = B.auSol(0, 2.7, 0.75), c = B.auSol(0, -0.2, 0.25)
+  VUES.balancoire = [o.x, s0 + 1.6, o.z, c.x, s0 + 0.75, c.z]
+  VUES.ecureuils = v(B.auSol(1, -2.7, -0.7), 1.3, B.auSol(1, 0.2, 1.1), 0.75)
+  VUES.arrivee = v(B.auSol(1, 0.4, -4.2), 1.5, B.auSol(1, -1.0, -0.3), 0.55)
+}
+type Ecureuil = { b: typeof plume; vie: Vivant; lacet: number; trajet: { s: Trajet; t: number; fin: () => void } | null; vol: { de: Vector3; a: () => Vector3; q: Quaternion | null; vers: () => Quaternion; t: number; d: number; h: number; fin: () => void } | null; dans: (() => { p: Vector3; q: Quaternion }) | null; pendu: boolean }
+const ecureuil = (id: string, graine: number): Ecureuil => ({ b: W.T.persos.get(id)!, vie: new Vivant(W.T.persos.get(id)!, { graine, calme: 4 }), lacet: 0, trajet: null, vol: null, dans: null, pendu: false })
+const NOISETTE = ecureuil('noisette', 41), MOKA = ecureuil('moka', 47), ECUREUILS = [NOISETTE, MOKA]
+/** Où ils attendent en haut : de part et d'autre du panier, tournés vers le bas de la pente. */
+const ATTENTE: [number, number][] = [[-0.15, 0.4], [-0.15, 2.2]]
+/** Où ils finissent leur course, devant Plume. */
+const RETOUR: [number, number][] = [[-1.75, -0.55], [-1.65, -1.45]]
+const versLeBas = B.lacet + Math.PI
+function poserEcureuils(la: boolean): void {
+  ECUREUILS.forEach((e, i) => {
+    e.b.racine.visible = la
+    e.trajet = e.vol = e.dans = null
+    e.pendu = false
+    e.b.racine.position.copy(B.auSol(1, ...ATTENTE[i]))
+    e.b.racine.quaternion.setFromAxisAngle(new Vector3(0, 1, 0), (e.lacet = versLeBas))
+  })
+  B.sac.visible = !la
+  sacDans = false
+  B.sac.position.copy(B.auSol(1, -0.55, 1.95))
+}
+/** Un bond d'où il est jusqu'à une place qui peut bouger (le panier, la perche) ; `h` : la hauteur du bond. */
+const sauterVers = (e: Ecureuil, dans: () => { p: Vector3; q: Quaternion }, d: number, h: number) => new Promise<void>((fin) => {
+  e.vol = { de: e.b.racine.position.clone(), a: () => dans().p, q: e.b.racine.quaternion.clone(), vers: () => dans().q, t: 0, d, h, fin }
+  e.dans = dans
+})
+const places = ECUREUILS.map((_, i) => () => ({ p: B.dansLePanier(i ? -0.22 : 0.22, 0.03), q: B.panier.quaternion.clone() }))
+/** La course jusqu'en haut, par grands bonds d'écureuil, tout droit dans la pente. */
+const remonter = (e: Ecureuil, i: number) => new Promise<void>((fin) => {
+  const de = e.b.racine.position.clone(), a = B.auSol(1, ...RETOUR[i]), n = 13 + i
+  const pts = Array.from({ length: n + 1 }, (_, k) => { const p = de.clone().lerp(a, k / n); if (k && k < n) p.addScaledVector(B.droite, 0.22 * Math.sin(k * 2.1 + i * 2)); return k ? p.setY(y(p.x, p.z)) : p })
+  e.trajet = { s: new Sautiller(pts, { hauteur: 0.4, elan: 0.05, vol: 0.27, recue: 0.05, accroupi: 0.35 }, 0, e.vie), t: 0, fin }
+})
+let sacDans = false, sacVol: { de: Vector3; t: number; fin: () => void } | null = null
+let assise = false
+const HAUTE = new Vector3(0, 1, 0)
+function imageEcureuils(t: number, dt: number): void {
+  if (sacVol) {
+    sacVol.t += dt
+    const k = Math.min(1, sacVol.t / 0.6)
+    B.sac.position.lerpVectors(sacVol.de, B.dansLePanier(0), k).y += 4 * k * (1 - k) * 0.7
+    if (k >= 1) { const f = sacVol.fin; sacVol = null; sacDans = true; B.secouer(); jouerSon('pouf'); f() }
+  } else if (sacDans) { B.sac.position.copy(B.dansLePanier(0)); B.sac.quaternion.copy(B.panier.quaternion) }
+  for (const e of ECUREUILS) {
+    if (!e.b.racine.visible) continue
+    const r = e.b.racine
+    let saut = 0
+    if (e.trajet) {
+      e.trajet.t += dt
+      const a = e.trajet.s.a(e.trajet.t)
+      r.position.copy(a.pos)
+      saut = a.accroupi
+      r.quaternion.setFromAxisAngle(HAUTE, (e.lacet = a.lacet))
+      if (a.fini) { const f = e.trajet.fin; e.trajet = null; f() }
+    } else if (e.vol) {
+      const v = e.vol
+      v.t += dt
+      const k = Math.min(1, v.t / v.d)
+      r.position.lerpVectors(v.de, v.a(), k).y += 4 * k * (1 - k) * v.h
+      r.quaternion.copy(v.q!).slerp(v.vers(), Math.min(1, k * 1.3))
+      if (k >= 1) { e.vol = null; v.fin() }
+    } else if (e.dans) { const d = e.dans(); r.position.copy(d.p); r.quaternion.copy(d.q) }
+    else r.quaternion.setFromAxisAngle(HAUTE, e.lacet)
+    r.updateMatrixWorld(true)
+    const qui = e === MOKA ? 'moka' : 'noisette'
+    vivre(e.b, e.vie, { t, regard: plume.versMonde(plume.position('head')), ecoute: L.parle === 'plume', humeur: { content: 0.9 }, bouche: L.parle === qui ? boucheEnCours() : 0, plus: saut ? [{ nom: 'accroupir', u: saut }] : [] })
+    e.vie.image(dt)
+  }
+}
+/** Plume assise sur le siège : elle le suit, tient les brins, et la caméra la suit pendant la montée. */
+function menerPlume(dt: number): void {
+  const vie = L.vies.get(plume)!, r = plume.racine
+  r.position.copy(B.assise())
+  r.quaternion.copy(B.siege.quaternion)
+  r.updateMatrixWorld(true)
+  const autre = MOKA.b.racine.visible ? MOKA.b.versMonde(MOKA.b.position('head')) : R.camera.position
+  vivre(plume, vie, { t: L.horloge, regard: B.enRoute && B.u > 0.25 && B.u < 0.65 ? autre : R.camera.position, humeur: B.enRoute ? { content: 0.9, surpris: 0.4 * Math.max(0, 1 - B.u * 3) } : { content: 0.7 }, bouche: L.parle === 'plume' ? boucheEnCours() : 0 })
+  if (B.g) for (const c of ['L', 'R'] as const) tenirBrin(plume, B.g, c)
+  r.updateMatrixWorld(true)
+  vie.image(dt)
+  if (B.enRoute) cam.poser(B.vue(dt), true)
+}
+/** Un bond de Plume jusqu'à un point (monter sur le siège, en descendre). */
+async function bondDePlume(vers: Vector3, lacet: number): Promise<void> { L.lacet = lacet; await bond(vers, GRAND) }
+/** La montée : elle s'assoit, le poids saute dans le panier, ils se croisent, elle descend en haut. */
+async function monterEnBalancoire(avecEux: boolean, dire: Paroles): Promise<void> {
+  B.pour(plume)
+  cam.figee = true
+  void L.voir('balancoire', 1.2)
+  await L.allerA([B.auSol(0, -0.75, -0.5).x, B.auSol(0, -0.75, -0.5).z, B.lacet])
+  await bondDePlume(B.assise(), B.lacet)
+  asseoirSurSiege(plume, B.g!)
+  assise = true
+  L.mener = menerPlume
+  B.secouer(0.5)
+  if (avecEux) {
+    await dire(MONTEE.toupie.qui, MONTEE.toupie.texte)
+    await L.voir('ecureuils', 0.9)
+    const compte = dire(MONTEE.hop.qui, MONTEE.hop.texte)
+    await Promise.race([compte, L.attendre(1.7)])
+    void sauterVers(NOISETTE, places[0], 0.5, 0.45)
+    await L.attendre(0.18)
+    await sauterVers(MOKA, places[1], 0.5, 0.6)
+    B.secouer()
+    jouerSon('pouf')
+  } else {
+    void dire(MONTEE.corde.qui, MONTEE.corde.texte)
+    await L.voir('ecureuils', 0.9)
+    await new Promise<void>((fin) => (sacVol = { de: B.sac.position.clone(), t: 0, fin }))
+  }
+  await L.attendre(0.25)
+  const enHaut = B.partir()
+  if (avecEux) {
+    // Moka se pend par les pieds à la perche ; quand ils se croisent, elle dit bonjour la tête en bas ; puis elle remonte dans le panier.
+    void (async () => {
+      await L.attendre(1.6)
+      MOKA.pendu = true
+      await sauterVers(MOKA, () => B.pendue(), 0.6, 0.15)
+      await L.attendre(1.0)
+      void MOKA.vie.jouer('saluer')
+      void dire(MONTEE.coucou.qui, MONTEE.coucou.texte)
+      await L.attendre(2.8)
+      MOKA.pendu = false
+      await sauterVers(MOKA, places[1], 0.6, 0.2)
+    })()
+  }
+  await enHaut
+  const pied = B.auSol(1, -0.55, -1.15)
+  void L.voir('arrivee', 1.1)
+  // Eux, en bas, sautent du panier et font la course jusqu'en haut.
+  const course = avecEux ? Promise.all(ECUREUILS.map(async (e, i) => { e.dans = null; e.vol = null; await L.attendre(0.12 * i); await remonter(e, i); e.lacet = B.lacet })) : null
+  assise = false
+  plume.asseoir(null)
+  await bondDePlume(pied, versLeBas)
+  L.lacet = versLeBas
+  void L.vies.get(plume)!.jouer('joie')
+  await (course ?? L.attendre(0.7))
+  cam.figee = false
+}
+
 const L = new LieuPilote({
   R, cam, plume, lieu: LIEU as unknown as DeclLieu, sol: W.sol, M: (id) => W.T.meubles.get(id) ?? W.T.objets.get(id),
   vues: VUES,
   choses: {
     'papier-bleu': { objets: ['poeme#papier', 'poeme'], place: PLACES.poeme },
     'tronc-creux': { objets: ['tronc#creux'], place: PLACES.tronc },
+    balancoire: { objets: ['siege'] },
     'annexe:ravin': { objets: ['ravin#tout'] },
     'annexe:piste': { objets: ['piste#tout'] },
   },
   image(t, dt) {
     W.image(t, dt)
     imagePepin(t, dt)
+    imageEcureuils(t, dt)
     jardin.image(t, dt)
     piste.image(t, dt)
   },
@@ -254,6 +408,15 @@ const RANG_VU = -0.9
 const piste = brancherPiste(L, new URLSearchParams(location.hash.slice(1)).has('muet'))
 let motsPeints = false
 
+{
+  // Le siège se touche (une boîte autour de lui, invisible).
+  const m = new Mesh(new BoxGeometry(1.0, 1.5, 0.8), new MeshStandardMaterial({ visible: false }))
+  m.position.copy(B.assise()).y += 0.7
+  R.monde.add(m)
+  L.enPlus.siege = { racine: m }
+}
+R.renderer.domElement.addEventListener('pointerdown', () => { if (assise && B.enRoute) B.tourner() })
+poserEcureuils(true)
 cam.poser(VUES.bas)
 L.poser(LIEU.plume as Place)
 L.demarrer()
@@ -265,6 +428,7 @@ L.piloter({
     W.voieB(e.voie === 'B')
     if (typeof e.poeme === 'string' && !poemeEcrit) { ecrire(R.renderer, poeme, 'texte', e.poeme, { matiere: 'pierre', ecriture: 'imprimerie' }, 4); poemeEcrit = true }
     poeme.racine.visible = !e.poemeRamasse
+    poserEcureuils(!e.balancoireConnue)
   },
   async arriver(depuis) {
     // D'en haut (l'alpage) ou d'en bas (la lisière : aussi quand on vient de la halte par le bouton).
@@ -279,6 +443,7 @@ L.piloter({
     else if (montre.startsWith('une boule à piquants roule hors du tronc')) { void L.voir('pepin', 1.0); await filer(true); await L.voir('large', 1.4) }
     else if (montre.startsWith('entre les arbres, on voit l’île')) { await L.voir('lac', 2.0); await L.attendre(2.0); await L.voir('tronc', 1.6) }
     else if (montre.startsWith('par terre, sur le sentier, un papier bleu')) { await L.voir('poeme', 1.6); await L.attendre(1.0) }
+    else if (montre.startsWith('en haut de la pente, deux écureuils')) { ECUREUILS.forEach((e) => void e.vie.jouer(e === MOKA ? 'applaudir' : 'saluer')); await L.voir('ecureuils', 1.4) }
     else if (montre.startsWith('Plume plie le papier bleu')) { void L.vies.get(plume)!.jouer('pencher'); await L.attendre(0.8); poeme.racine.visible = false; await L.attendre(0.6); void L.voir('large', 1.6) }
     else await L.attendre(1.2)
   },
@@ -287,8 +452,13 @@ L.piloter({
   },
   // (le souvenir de Roussette se gagne dans le terrier même : la page du moteur n'a plus rien à donner)
   passage: (id, dire, long) => (id === 'ravin' ? leRavin(dire, long) : id === 'piste' ? piste.jouer(dire, long).then(() => false) : Promise.resolve(false)),
+  /** Monter à l'alpage par la balançoire ; `avecEux` : Noisette et Moka servent de poids, sinon leur sac. */
+  balancoire: monterEnBalancoire,
+  /** Pendant qu'on choisit entre la balançoire et le sentier : le panier d'en haut, avec les écureuils ou leur sac. */
+  montrerBalancoire: () => L.voir('ecureuils', 1.4),
+  partir: (vers: string) => L.partir(vers),
   /** Le moteur a ouvert des choses : la vue `jeu` les montre toutes (sentier, tronc, papier). */
-  async toucher(ids) { void L.voir(ids.includes('papier-bleu') ? 'tronc' : 'jeu', 1.4); return L.toucher(ids) },
-  etat: () => ({ ouverts: L.ouverts, pret: L.pret, pepin: pepin.racine.visible, poeme: poeme.racine.visible, lecture: L.enTrainDeLire }),
+  async toucher(ids) { void L.voir(ids.includes('papier-bleu') ? 'tronc' : 'jeu', 1.4); return L.toucher(ids, (id) => id !== 'balancoire' && !(id === 'montagne.alpage' && ids.includes('balancoire'))) },
+  etat: () => ({ ouverts: L.ouverts, pret: L.pret, pepin: pepin.racine.visible, poeme: poeme.racine.visible, lecture: L.enTrainDeLire, monte: { enRoute: B.enRoute, u: B.u, toupies: B.toupies, assise } }),
   figer: () => R.renderer.setAnimationLoop(null),
 })

@@ -3,13 +3,14 @@
 // au loin, les grands arbres, le sous-bois (fougères, buissons, bois mort, cailloux), la Grande Lanterne au fond. Rien
 // ici ne connaît l'histoire ni les boutons d'une page : la page dit seulement les états (`habitee`, `voieB`).
 import { Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Vector3, type DirectionalLight, type Object3D } from 'three'
+import { BalancoireMonte } from './balancoire-monte'
 import { cheminDoux } from './chemins'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { nature } from './details'
 import { Eau, coulerTout } from './eau'
 import { lueurGrandeLanterne } from './grande-lanterne'
 import { hexton, ton } from './matieres'
-import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, POINTS_RUISSEAU, RONDINS, solDesMurmures, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surPiste, terreBattue, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
+import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, PASSERELLE, POINTS_RUISSEAU, RONDINS, solDesMurmures, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surBalancoire, surPiste, terreBattue, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
 import { separerArbres, varier } from './arbres'
 import { genePlanches } from './rondins'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
@@ -34,6 +35,8 @@ export interface MondeMurmures {
   voieB(oui: boolean): void
   /** La hauteur du sol (sentier compris) en un point. */
   sol(x: number, z: number): number
+  /** La balançoire des écureuils : la page y fait monter Plume. */
+  monte: BalancoireMonte
   image(t: number, dt: number): void
 }
 
@@ -142,9 +145,9 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   const devant = (x: number, z: number) => z > 8 && Math.abs(x - 2) < 9
   const arbres = new Group()
   R.monde.add(arbres)
-  function planter(modele: Object3D, liste: [number, number][], e0: number, e1: number, h: (x: number, z: number) => number = hauteur): void {
+  function planter(modele: Object3D, liste: [number, number][], e0: number, e1: number, h: (x: number, z: number) => number = hauteur, h1 = 0): void {
     liste.forEach(([x, z], i) => {
-      if (vueDuJardin(x, z) || surPiste(x, z)) return                       // le vieux jardin et la piste restent à découvert (sans changer le reste du semis)
+      if (vueDuJardin(x, z) || surPiste(x, z) || (h === hauteur && surBalancoire(x, z, h1, 3.8))) return                       // le vieux jardin et la piste restent à découvert (sans changer le reste du semis)
       const c = modele.clone()
       c.visible = true
       c.position.set(x, h(x, z) - 0.08, z)
@@ -155,9 +158,9 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
     })
   }
   const grand = (x: number, z: number) => libre(x, z, 1.6) && !lacets(x, z) && !devant(x, z) && !cache(x, z, 11)
-  planter(M('modele.grand').racine, semer(46, -34, 30, -58, 14, grand, 61), 0.85, 1.25)
-  planter(M('modele.chene').racine, semer(16, -34, 30, -58, 14, grand, 62), 1.0, 1.3)
-  planter(M('modele.sapin').racine, semer(70, -34, 30, -58, 22, (x, z) => libre(x, z, 1.4) && !lacets(x, z) && !devant(x, z) && !cache(x, z, 8), 63), 1.6, 2.6)
+  planter(M('modele.grand').racine, semer(46, -34, 30, -58, 14, grand, 61), 0.85, 1.25, hauteur, 1.6)
+  planter(M('modele.chene').racine, semer(16, -34, 30, -58, 14, grand, 62), 1.0, 1.3, hauteur, 1.6)
+  planter(M('modele.sapin').racine, semer(70, -34, 30, -58, 22, (x, z) => libre(x, z, 1.4) && !lacets(x, z) && !devant(x, z) && !cache(x, z, 8), 63), 1.6, 2.6, hauteur, 1)
   planter(M('modele.bouleau').racine, semer(14, -30, 26, -50, 12, (x, z) => libre(x, z, 1.2) && !devant(x, z) && !cache(x, z, 6) && (!lacets(x, z) || x < -6), 64), 0.9, 1.3)
   // plus loin, sur les pentes autour : des arbres plus simples, puis la forêt lointaine
   planter(M('modele.sapin').racine, semer(120, -150, 60, -120, 70, (x, z) => (x < -34 || x > 30 || z < -58 || z > 26) && dessine(x, z) > LAC.y + 1 && libre(x, z, 1) && !cache(x, z, 7), 65), 1.4, 2.2, hMoyen)
@@ -169,8 +172,11 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   planter(M('modele.souche').racine, [[-8.6, -2.6], [6.4, -12.8], [-7.8, -20.6], [2.6, 1.6]], 0.7, 0.85)
   for (const id of ['modele.grand', 'modele.chene', 'modele.sapin', 'modele.bouleau', 'modele.fougere', 'modele.buisson', 'modele.souche']) M(id).racine.visible = false
 
+  const monte = new BalancoireMonte(hauteur)
+  R.monde.add(monte.groupe)
+
   // ─── Rochers, cailloux, détails de forme (src/details.ts) ──────────────────────────────────────
-  const T3 = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i): [number, number, number] => [x, z, f(i)]).filter(([x, z]) => Math.hypot(x - JARDIN.x, z - JARDIN.z) > 4.2 && !surPiste(x, z))
+  const T3 = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i): [number, number, number] => [x, z, f(i)]).filter(([x, z]) => Math.hypot(x - JARDIN.x, z - JARDIN.z) > 4.2 && !surPiste(x, z) && !surBalancoire(x, z))
   // de gros rochers moussus de part et d'autre de chaque marche du ruisseau, et quelques-uns dans la pente
   const pierres: [number, number, number][] = []
   marches.forEach((m, i) => {
@@ -193,7 +199,7 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   R.monde.add(nature({
     arbustes: T3(semer(240, -30, 28, -56, 18, (x, z) => sol(x, z) && !devant(x, z) && !cache(x, z, 1.5), 81), (i) => 0.45 + (i % 6) * 0.12),
     amas: T3(semer(70, -30, 28, -56, 18, (x, z) => sol(x, z) && !devant(x, z), 82), (i) => 0.35 + (i % 5) * 0.14),
-    arbrisseaux: T3(semer(60, -30, 28, -56, 14, (x, z) => sol(x, z) && !devant(x, z) && !cache(x, z, 3), 83), (i) => 0.8 + (i % 5) * 0.15),
+    arbrisseaux: T3(semer(60, -30, 28, -56, 14, (x, z) => sol(x, z) && !devant(x, z) && !surBalancoire(x, z, 0.4, 3.8) && !cache(x, z, 3), 83), (i) => 0.8 + (i % 5) * 0.15),
     bois: T3(semer(40, -26, 24, -50, 14, (x, z) => sol(x, z) && pente(x, z) < 0.5, 84), (i) => 0.8 + (i % 3) * 0.2),
     fleurettes: T3(semer(70, -20, 20, -50, 16, (x, z) => sol(x, z) && pente(x, z) < 0.8, 85), (i) => 0.7 + (i % 4) * 0.12),
   }, hauteur))
@@ -219,11 +225,12 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   for (const p of papillons) p.y = hauteur(...p.d.en) + 0.6
 
   return {
-    T, poses, M,
+    T, poses, M, monte,
     habitee(oui) { vie.visible = oui },
     voieB(oui) { ile.visible = oui },
     sol: solDesMurmures,
-    image(t) {
+    image(t, dt) {
+      monte.image(t, dt)
       animer(poses.filter((p) => !papillons.includes(p)), t)
       papillons.forEach((p, i) => {
         const [x, z] = p.d.en, a = t * 0.7 + i * 2.1

@@ -55,6 +55,7 @@ const HISTOIRE: Groupe[] = [
   ] },
   { titre: 'Là-haut', l: [
     D('foret', 'Trouver et lire le poème bleu et ce que cache le tronc creux.', 'foret'),
+    D('balancoire', 'Monter à l’alpage avec Noisette et Moka, ou par le sentier.', 'foret'),
     D('alpage', 'Remettre la lettre, lire le mot de Gisèle et donner la pomme à Chevrette.', 'alpage'),
     D('observatoire', 'Lire le mot de la porte, réveiller le professeur le soir et lui donner sa lettre.', 'observatoire'),
     D('luge', 'Regarder au télescope, puis descendre en évitant les bosses.', 'retour'),

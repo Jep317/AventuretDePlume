@@ -4903,3 +4903,14 @@ Jérémie, à l'alpage, devant une pomme sur un papier crème : « Je ne compren
 - *Un détour fini, on redit le but d'avant* : sinon la relance redit de toucher une pomme déjà donnée.
 - *Piège* : deux `dire` à la suite dans un même `voix.libre` se bloquent (le second attend la fin du tout) : un `libre` chacun.
 - *Robot* : `outils/jouer-pomme.cjs [--chevrette] [--rappel] [--doigt --taille 915x412]`, environ 30 s.
+
+## La balançoire des écureuils : monter vite, et en riant (24/12, Jérémie : « Rien de rigolo pour monter plus vite ? »)
+
+Dans la forêt des Murmures, une balançoire à contrepoids monte Plume jusqu'au dernier lacet. La première fois, Noisette et Moka sautent dans le panier du haut ; ensuite c'est leur sac de noisettes. Le sentier reste ouvert : le choix se fait par deux boutons (moment `monter-a-l-alpage`, répété).
+
+- **Commun, né à la deuxième fois** : `src/balancoire.ts` (siège, brins tenus, s'asseoir dessus, branches et feuilles), tiré de la liane du pont. `src/liane.ts` et `src/balancoire-monte.ts` s'en servent.
+- **Propre à la scène** : `BalancoireMonte` (les deux lianes, les roues, le panier, le sac, la caméra de la montée) ; sa place est `BALANCOIRE` (`src/murmures-relief.ts`), lue aussi par ce qui pousse (`surBalancoire`) et par la carte de l'île (`FAITS`).
+- **Mesurer d'abord** : le trajet entier faisait environ 2 min, dont 75 s de lacets. C'est ce morceau-là qu'on remplace, pas tous les trajets.
+- *Leçon, caméra* : `cam.figee` arrête aussi le suivi de Plume au téléphone (`suivre`), pas seulement le repos. Sans cela, sous 480 px de haut, l'œil avançait tout seul dans les fougères. Regarder TOUJOURS une nouvelle vue à moins de 480 px de haut et au-dessus : ce ne sont pas les mêmes images.
+- *Leçon, image* : ce qui doit se voir au croisement (Moka la tête en bas) commande la place du reste : la fourche est au tiers du trajet, pas au milieu, et la perche est derrière le panier.
+- Robot : `jouer-montagne.cjs --montee balancoire` (défaut) ou `sentier` ; un toucher pendant la montée doit la faire tourner.

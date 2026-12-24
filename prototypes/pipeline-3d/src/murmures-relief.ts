@@ -45,6 +45,16 @@ export const DEPART_PISTE: [number, number] = [-2.6, -4.85]
 export const TRACES: [number, number][] = [[-2.3, -5.7], [-1.75, -6.5], [-1.95, -7.4], [-1.2, -8.1], [-0.85, -8.55]]
 /** Là où rien ne pousse au hasard : les traces, l'entrée, et ce qui les cacherait depuis le sentier. */
 export const surPiste = (x: number, z: number): boolean => Math.hypot(x - PISTE.x, z - PISTE.z) < 1.9 || distLigne(x, z, [DEPART_PISTE, ...TRACES])[0] < 1.0
+/** La balançoire des écureuils (24/12, src/balancoire-monte.ts) : d'où et jusqu'où va le siège, et à combien de lui passe le
+ *  panier qui fait contrepoids (vers la droite quand on monte). Du deuxième bout droit du sentier jusqu'après le dernier lacet. */
+export const BALANCOIRE = { bas: [0.9, -8.3] as [number, number], haut: [5.6, -27.6] as [number, number], ecart: 1.3 }
+/** Là où rien ne pousse : sous les deux lianes, et aux deux bouts (les roues) ; `gauche` : plus large de ce côté pour ce
+ *  qui est haut (la caméra monte par là). */
+export function surBalancoire(x: number, z: number, marge = 0, gauche = 1.0): boolean {
+  const { bas, haut, ecart } = BALANCOIRE, dx = haut[0] - bas[0], dz = haut[1] - bas[1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l
+  const px = x - bas[0], pz = z - bas[1], s = px * ux + pz * uz, d = px * -uz + pz * ux
+  return s > -2.2 - marge && s < l + 2.2 + marge && d > -gauche - marge && d < ecart + 1.0 + marge
+}
 const sp = (t: number, w = 2) => (t + Math.sqrt(t * t + w * w)) / 2           // une rampe adoucie (0 avant, t après)
 
 function distSegment(x: number, z: number, a: [number, number], b: [number, number]): [number, number] {

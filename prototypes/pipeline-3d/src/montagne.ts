@@ -124,7 +124,7 @@ const bilan = (p: string) => String(etat.faits[`tempete.bilan.${p}`] ?? 'protege
 /** Ce que la page d'un lieu doit montrer, d'après le moteur. */
 function reglage(lieu: string): Record<string, unknown> {
   const moment = soirVenu() ? 'soir' : 'jour'
-  if (lieu === 'foret.murmures') return { moment, voie: NUIT.voie, poeme: texteDe('poeme-bleu'), poemeRamasse: joue('poeme-bleu') }
+  if (lieu === 'foret.murmures') return { moment, voie: NUIT.voie, poeme: texteDe('poeme-bleu'), poemeRamasse: joue('poeme-bleu'), balancoireConnue: etat.faits['balancoire.connue'] === true }
   if (lieu === 'montagne.alpage') return { moment, bilan: bilan('alpage'), chevrette: etat.faits.chevrette }
   if (lieu === 'montagne.observatoire') return { moment, bilan: bilan('observatoire'), motPorte: texteDe('mot-de-la-porte'), reveille: joue('reveiller-anatole') }
   if (lieu === 'village.poste') return { papiers: auTableau() }
@@ -150,6 +150,8 @@ let pageCourante = ''
 let lieuMontre = ''
 /** Plume arrive en planant : elle est déjà posée, elle ne remonte pas le chemin. */
 let enVol = false
+/** Plume est montée par la balançoire : elle arrive plus haut sur le chemin de l'alpage (la moitié est faite). */
+let enBalancoire = false
 const pagesVues: string[] = []
 /** Montre le lieu du moteur (écran noir et titre pendant le chargement), puis Plume y arrive depuis `depuis`. */
 async function montrerLieu(lieu: string, depuis: string | null, montre = reglage(lieu)): Promise<void> {
@@ -164,7 +166,8 @@ async function montrerLieu(lieu: string, depuis: string | null, montre = reglage
   }
   lieuMontre = lieu
   await scene!.regler(montre)
-  const arrivee = enVol ? Promise.resolve() : scene!.arriver?.(depuis) ?? Promise.resolve()
+  const arrivee = enVol ? Promise.resolve() : scene!.arriver?.(enBalancoire && lieu === 'montagne.alpage' ? `${depuis}:balancoire` : depuis) ?? Promise.resolve()
+  enBalancoire = false
   enVol = false
   rideau(false)
   await arrivee
@@ -184,9 +187,10 @@ function rideau(on: boolean): void { $('#carte').hidden = !on }
 const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, (VITE ? 0.15 : 1) * s * 1000))
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 }, margot: { pitch: 1.35, rate: 1.15 },
+  noisette: { pitch: 1.5, rate: 1.15 }, moka: { pitch: 1.4, rate: 1.15 },
   gisele: { pitch: 0.95, rate: 0.95 }, chevrette: { pitch: 1.45, rate: 1.15 }, anatole: { pitch: 0.7, rate: 0.8 },
 }
-const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), jeuEnCours: () => attente === 'vol' || attente === 'luge' })
+const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), jeuEnCours: () => attente === 'vol' || attente === 'luge' || attente === 'balancoire' })
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
 let bulles = 0
 async function dire(qui: string, texte: string, consigne = false): Promise<void> {
@@ -245,6 +249,16 @@ async function temps(montre: string): Promise<void> {
   if (montre.startsWith('une luge attend')) await versLaLuge()
   else if (pageCourante === LUGE && scene?.descendre) { attente = 'luge'; await scene.descendre(); attente = 'occupe'; return }
   if (montre.startsWith('Plume se laisse porter')) return planer()
+  if (montre.startsWith('Noisette et Moka sautent') || montre.startsWith('Plume tire la corde')) {
+    enBalancoire = true
+    attente = 'balancoire'
+    void son.musique('musique-vol', 0.5)
+    await (scene as Scene & { balancoire(avecEux: boolean, dire: (q: string, t: string) => Promise<void>): Promise<void> }).balancoire(montre.startsWith('Noisette'), (q, t) => dire(q, t))
+    void son.musique(null, 0, 3)
+    attente = 'occupe'
+    return
+  }
+  if (montre.startsWith('Plume monte par le sentier')) return scene?.partir?.('montagne.alpage')
   if (montre.startsWith('Plume prend le sentier de crête')) return scene?.partir?.(etat.lieu === 'montagne.alpage' ? 'montagne.observatoire' : 'montagne.alpage')
   if (!$('#carte').hidden) { $('#recit-noir').textContent = phrase(montre); await attendre(2.4); return }
   $('#recit').textContent = phrase(montre)
@@ -414,7 +428,7 @@ async function essayerAnnexe(essai: string): Promise<void> {
 
 // ─── Ce qui se touche ────────────────────────────────────────────────────────────────────────────────
 /** Les moments qu'on ouvre en touchant une chose du lieu (l'ancre du moment). */
-const CHOSE: Record<string, string> = { 'poeme-bleu': 'papier-bleu', 'le-tronc-creux': 'tronc-creux', 'mot-de-gisele': 'gisele', 'reveiller-anatole': 'reveil', 'au-telescope': 'telescope' }
+const CHOSE: Record<string, string> = { 'poeme-bleu': 'papier-bleu', 'le-tronc-creux': 'tronc-creux', 'mot-de-gisele': 'gisele', 'reveiller-anatole': 'reveil', 'au-telescope': 'telescope', 'monter-a-l-alpage': 'balancoire' }
 /** Ceux qu'on ouvre en donnant ce qu'on a choisi dans la sacoche. */
 const DONNER: Record<string, [string, string]> = { 'livrer.gisele': ['lettre.gisele', 'gisele'], 'livrer.anatole': ['lettre.anatole', 'anatole'], 'la-pomme-de-chevrette': ['pomme', 'pierre-plate'] }
 function ouverts(): { ids: string[]; moments: Record<string, string> } {
@@ -433,7 +447,7 @@ function ouverts(): { ids: string[]; moments: Record<string, string> } {
   if (etat.lieu === 'montagne.observatoire' && !soirVenu() && actions().some((a) => a.type === 'attendre')) ids.push('attendre:soir')
   return { ids, moments }
 }
-let attente: 'depart' | 'annexe' | 'toucher' | 'papiers' | 'choix' | 'luge' | 'vol' | 'occupe' | 'fin' = 'depart'
+let attente: 'depart' | 'annexe' | 'toucher' | 'papiers' | 'choix' | 'luge' | 'vol' | 'balancoire' | 'occupe' | 'fin' = 'depart'
 let ouvertsIci: string[] = []
 /** L'enfant touche ce que le moteur ouvre (ou change ce qu'il tient dans la sacoche : on recommence). Une relance
  *  redit la dernière consigne s'il ne trouve pas. */
@@ -483,6 +497,20 @@ async function parLaCrete(): Promise<void> {
   await derouler()
   const id = await demander()
   if (id) etat = step(H, etat, ctx, id)
+  await derouler()
+}
+
+/** De la forêt à l'alpage : la balançoire des écureuils, ou le sentier ; toucher l'un ou l'autre ouvre les deux boutons. */
+async function monterALAlpage(): Promise<void> {
+  jouer('monter-a-l-alpage')
+  await derouler()
+  void (scene as Scene & { montrerBalancoire(): Promise<void> }).montrerBalancoire()
+  const id = await demander()
+  if (id) {
+    const avant = { lieu: etat.lieu, moment: etat.moment }
+    etat = step(H, etat, ctx, id)
+    await apres(avant)
+  }
   await derouler()
 }
 
@@ -549,6 +577,7 @@ async function journee(): Promise<void> {
     sacoche(false)
     if (t.startsWith('annexe:')) { await jouerAnnexe(t.slice(7)); if (PASSAGES_FORET.includes(t.slice(7))) await redire(); continue }
     if (['montagne.alpage', 'montagne.observatoire'].includes(t) && propose(crete())) { await parLaCrete(); continue }
+    if (['montagne.alpage', 'balancoire'].includes(t) && propose('monter-a-l-alpage')) { await monterALAlpage(); continue }
     const avant = { lieu: etat.lieu, moment: etat.moment }
     if (t === 'attendre:soir') {
       await (scene as Scene & { soir(): Promise<void> }).soir()

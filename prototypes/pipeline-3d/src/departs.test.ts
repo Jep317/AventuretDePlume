@@ -8,7 +8,7 @@ import { ctx, H } from './nuit-partie'
 const PREMIER: Record<string, string> = {
   casier: 'trier.l1', 'lettres-envolees': 'lettre-sous-le-banc', 'lettres-a-rendre': 'livrer.l1', notice: 'prendre-une-planche', fagots: 'poser-un-fagot',
   barrage: 'monter.poutre', grenier: 'recoller.lin', radeau: 'poser-un-tronc', passe: 'proposer-la-passe', 'chantier-a-trois': 'chantier.plan-de-firmin', 'deux-mots': 'les-deux-mots', barometre: 'le-barometre',
-  'plan-de-la-nuit': 'placer.capitaine', 'deuxieme-lettre': 'lire-la-lettre-violette', foret: 'poeme-bleu', alpage: 'livrer.gisele', observatoire: 'par-la-crete.observatoire',
+  'plan-de-la-nuit': 'placer.capitaine', 'deuxieme-lettre': 'lire-la-lettre-violette', foret: 'poeme-bleu', balancoire: 'monter-a-l-alpage', alpage: 'livrer.gisele', observatoire: 'par-la-crete.observatoire',
   luge: 'au-telescope', indices: 'au-tableau.encre-violette',
 }
 describe('jouer un seul défi (jouer.html#depart=…)', () => {

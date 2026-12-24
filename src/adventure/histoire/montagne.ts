@@ -113,6 +113,9 @@ export const FAITS_MONTAGNE: FaitDef[] = [
   // La case « lumière » du carnet de la fête : une piste selon les miroirs de l'observatoire.
   // Par la crête, entre l'alpage et l'observatoire : à pied, ou en planant (le dernier choix de l'enfant).
   { id: 'crete.facon', valeurs: ['sentier', 'vent'], depart: 'sentier' },
+  // De la forêt à l'alpage : par la balançoire des écureuils ou par le sentier (24/12) ; la première fois, ils y sont.
+  { id: 'montee.facon', valeurs: ['sentier', 'ecureuils', 'sac'], depart: 'sentier' },
+  { id: 'balancoire.connue', valeurs: 'oui-non', depart: false, definitif: [true] },
   { id: 'fete.lumiere', valeurs: ['aucune', 'rose', 'guirlande'], depart: 'aucune', definitif: ['rose', 'guirlande'] },
   nomme('fete.invite.gisele', 'Gisèle viendra à la fête'),
   nomme('gisele.promet-le-lait', 'Gisèle a promis son lait pour le gâteau'),
@@ -139,6 +142,8 @@ export const ELEMENTS_MONTAGNE: Element[] = [
   // La forêt des Murmures.
   { id: 'papier-bleu', lieu: 'foret.murmures', etats: [{ id: 'ramasse', si: { joue: 'poeme-bleu' } }, { id: 'par-terre' }], gestes: 'toucher pour le ramasser et le lire de près' },
   { id: 'tronc-creux', lieu: 'foret.murmures', etats: [{ id: 'tronc' }], gestes: 'toucher : une boule à piquants file' },
+  // La balançoire de Noisette et Moka : on s'assoit en bas, un poids saute dans le panier d'en haut, et l'on monte (24/12).
+  { id: 'balancoire', lieu: 'foret.murmures', etats: [{ id: 'sac-de-noisettes', si: { fait: 'balancoire.connue' } }, { id: 'ecureuils' }], gestes: 'toucher pour monter' },
   // L'alpage.
   { id: 'enclos', lieu: 'montagne.alpage', etats: [{ id: 'debout', si: bilan('alpage', 'protege') }, { id: 'couche' }] },
   { id: 'rochers', lieu: 'montagne.alpage', etats: [{ id: 'chevrette-tout-en-haut', si: bilan('alpage', 'abime') }, { id: 'rochers' }] },
@@ -203,6 +208,8 @@ const parLaCrete = (de: string, arrivee: string, vers: string): Moment => ({
     { t: 'effets', effets: [{ aller: vers }] },
   ],
 })
+
+const premiereMontee: Condition = { non: { fait: 'balancoire.connue' } }, avecEux: Condition = { fait: 'montee.facon', vaut: 'ecureuils' }
 
 export const MOMENTS_MONTAGNE: Moment[] = [
   // ─── L0 : le matin d'après, à la poste ───
@@ -333,6 +340,38 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     ancre: 'tronc-creux',
     si: { joue: 'dans-les-murmures' },
     pas: [{ t: 'geste', geste: 'toucher', sur: 'tronc-creux', issues: [{ id: 'file', montre: 'une boule à piquants roule hors du tronc et file sous les fougères' }] }],
+  },
+
+  // Monter à l'alpage (Jérémie, 24/12 : « Rien de rigolo pour monter plus vite ? ») : la balançoire à contrepoids des
+  // écureuils, ou le sentier. Noisette et Moka ne servent de poids que la première fois : ensuite, leur sac de noisettes.
+  // Ce qui se dit PENDANT la montée est dans la page (prototypes/pipeline-3d/src/balancoire-monte.textes.ts).
+  {
+    id: 'monter-a-l-alpage',
+    tranche: A,
+    lieu: 'foret.murmures',
+    fois: 'repetable',
+    ancre: 'balancoire',
+    si: { joue: 'dans-les-murmures' },
+    pas: [
+      { t: 'temps', si: premiereMontee, montre: 'en haut de la pente, deux écureuils font de grands signes' },
+      { t: 'dit', si: premiereMontee, qui: 'moka', texte: 'Ohé, Plume ! Tu veux monter en volant ?', emotion: { nom: 'joie', force: 3 }, cle: 'BA1' },
+      { t: 'dit', si: premiereMontee, qui: 'noisette', texte: 'Nous, on saute dans le panier, et toi, tu montes !', emotion: { nom: 'enthousiasme', force: 2 }, consigne: true, cle: 'BA2' },
+      { t: 'dit', si: { fait: 'balancoire.connue' }, qui: 'plume', texte: 'Les écureuils ont laissé leur sac de noisettes. Je monte comment ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'BA3' },
+      {
+        t: 'choix',
+        options: [
+          { id: 'balancoire', bouton: 'Monter en balançoire', si: premiereMontee, effets: [{ mettre: 'montee.facon', a: 'ecureuils' }, { mettre: 'balancoire.connue', a: true }] },
+          { id: 'balancoire-du-sac', bouton: 'Monter en balançoire', si: { fait: 'balancoire.connue' }, effets: [{ mettre: 'montee.facon', a: 'sac' }] },
+          { id: 'sentier', bouton: 'Prendre le sentier', effets: [{ mettre: 'montee.facon', a: 'sentier' }] },
+        ],
+      },
+      { t: 'temps', si: avecEux, montre: 'Noisette et Moka sautent dans le panier : il descend, et Plume monte' },
+      { t: 'dit', si: avecEux, qui: 'moka', texte: 'Encore ! Encore !', emotion: { nom: 'joie', force: 3 }, cle: 'BA7' },
+      { t: 'dit', si: avecEux, qui: 'noisette', texte: 'On te laisse notre sac de noisettes : il est très lourd !', emotion: { nom: 'joie', force: 2 }, cle: 'BA8' },
+      { t: 'temps', si: { fait: 'montee.facon', vaut: 'sac' }, montre: 'Plume tire la corde : le sac de noisettes tombe dans le panier, et Plume monte' },
+      { t: 'temps', si: { fait: 'montee.facon', vaut: 'sentier' }, montre: 'Plume monte par le sentier' },
+      { t: 'effets', effets: [{ aller: 'montagne.alpage' }] },
+    ],
   },
 
   // ─── A1 : l'alpage, l'arrivée (deux états selon la nuit) ───
