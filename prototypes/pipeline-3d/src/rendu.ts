@@ -14,6 +14,11 @@ import { ecrits, type EcritVu } from './lisible'
 import { mettreTenue, tenueDeLHistoire } from './vestiaire'
 import { sonder } from './sonde'
 import { imageDuHeros } from './heros'
+import { installerMatrices } from './matrices'
+import { garderOmbres } from './ombres'
+import { regrouper } from './regrouper'
+
+installerMatrices()
 
 /** Les fichiers d'une page (import.meta.glob ?inline) : un .glb ou un .png en data URL, rangé dans la page (aperçu en
  *  un seul fichier : rendu tout de suite) ; ou, dans le lien ★ aux fichiers partagés (vite.config.ts, PAGES=…),
@@ -92,6 +97,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   renderer.shadowMap.type = PCFSoftShadowMap
   const monde = new Scene()
   monde.background = new Color('#E9D9BE')
+  garderOmbres(renderer, regrouper(monde).ombre)
   const camera = new PerspectiveCamera(32, 2, 0.1, 40)
   preterCamera(camera, canvas)
   const orbit = new OrbitControls(camera, canvas)

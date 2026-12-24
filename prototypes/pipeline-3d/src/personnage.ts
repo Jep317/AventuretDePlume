@@ -11,7 +11,7 @@
 import { AnimationClip, Bone, BufferAttribute, Group, Interpolant, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three'
 import { chargeur } from './chargeur'
 import { vaA } from './heros'
-import { FROLEMENT, profondeur, type Morceau } from './solides'
+import { FROLEMENT, profondeur, solidesProches, type Morceau, type Portee } from './solides'
 
 export type V3 = [number, number, number]
 export type Cote = 'L' | 'R'
@@ -1175,6 +1175,19 @@ export class Personnage {
   /** Ce que la queue évite : les solides des meubles et du décor (donnés par le tableau, src/solides.ts). */
   obstacles?: () => { mesh: Object3D; morceaux: Morceau[] }[]
   private pointsQueue?: number[]
+  private porteeQueue?: Portee[]
+  private porteeBras?: Record<Cote, Portee[]>
+  /** Les os qui portent ces points de la peau, et jusqu'où chacun les porte. */
+  private portees(points: number[]): Portee[] {
+    const { position, skinIndex: si, skinWeight: sw } = this.peau.geometry.attributes, sq = this.peau.skeleton
+    const loin = new Map<number, number>()
+    for (const i of points) for (let j = 0; j < 4; j++) {
+      if (sw.getComponent(i, j) <= 0) continue
+      const k = si.getComponent(i, j)
+      loin.set(k, Math.max(loin.get(k) ?? 0, _v.fromBufferAttribute(position, i).applyMatrix4(this.peau.bindMatrix).applyMatrix4(sq.boneInverses[k]).length()))
+    }
+    return [...loin].map(([k, r]) => ({ os: sq.bones[k], r }))
+  }
   /** Le tour ajouté à la queue à la dernière image (levée, côté), gardé tant qu'il sert : pas de queue qui clignote. */
   private queueTour: [number, number] = [0, 0]
 
@@ -1199,16 +1212,21 @@ export class Personnage {
       this.pointsQueue = l.filter((_, i) => i % pas === 0)
     }
     if (!this.pointsQueue.length) return
+    // Rien à portée de la queue telle qu'elle est : elle est libre, sans rien mesurer.
+    this.porteeQueue ??= this.portees(this.pointsQueue)
+    os.updateMatrixWorld(true)
+    const proches = solidesProches(solides, this.porteeQueue)
+    if (!proches.length) { this.queueTour = [0, 0]; return }
     const q0 = os.quaternion.clone()
     const p = new Vector3(), loc = new Vector3(), inv = new Matrix4()
-    const pire = (a: number, b: number): number => {
+    const pire = (a: number, b: number, parmi = solides): number => {
       os.quaternion.copy(q0)
       if (a) this.ajouter('tail', _v.set(1, 0, 0), a)
       if (b) this.ajouter('tail', _v.set(0, 1, 0), b)
       os.updateMatrixWorld(true)
       let d = 0
       const pts = this.pointsQueue!.map((i) => peau.getVertexPosition(i, new Vector3()).applyMatrix4(peau.matrixWorld))
-      for (const s of solides) {
+      for (const s of parmi) {
         inv.copy(s.mesh.matrixWorld).invert()
         const e = s.mesh.matrixWorld.getMaxScaleOnAxis()
         for (const w of pts) {
@@ -1220,7 +1238,7 @@ export class Personnage {
     }
     const libre = (a: number, b: number) => pire(a, b) < FROLEMENT
     let choix: [number, number] = [0, 0]
-    if (!libre(0, 0)) {
+    if (pire(0, 0, proches) >= FROLEMENT) {
       if (this.queueTour.some((x) => x) && libre(...this.queueTour)) choix = this.queueTour
       else {
         let mieux = Infinity
@@ -1256,9 +1274,15 @@ export class Personnage {
     if (!solides.length) return
     const peau = this.peau
     this.pointsBras ??= { L: this.peauDuBras('L'), R: this.peauDuBras('R') }
-    const inv = solides.map((s) => new Matrix4().copy(s.mesh.matrixWorld).invert())
+    this.porteeBras ??= { L: this.portees(this.pointsBras.L), R: this.portees(this.pointsBras.R) }
+    const proches = { L: solidesProches(solides, this.porteeBras.L), R: solidesProches(solides, this.porteeBras.R) }
+    if (!proches.L.length && !proches.R.length) return
+    const inverses = (l: { mesh: Object3D }[]) => l.map((s) => new Matrix4().copy(s.mesh.matrixWorld).invert())
+    const invProches = { L: inverses(proches.L), R: inverses(proches.R) }
+    let inv: Matrix4[] | null = null
     const loc = new Vector3(), w = new Vector3()
     for (const c of ['L', 'R'] as const) {
+      if (!proches[c].length) continue
       const noms = this.fiche.bras[c].os
       const geste = noms.map((n) => this.os[n].quaternion.clone())
       const poser = (k: number) => {
@@ -1267,11 +1291,13 @@ export class Personnage {
       }
       const pire = (k: number): number => {
         if (k > 0) poser(k)
+        // Le bras tel qu'il est : seulement ce qui est à sa portée ; déplacé, tout ce qu'il y a autour.
+        const parmi = k > 0 ? solides : proches[c], I = k > 0 ? (inv ??= inverses(solides)) : invProches[c]
         let d = 0
         for (const i of this.pointsBras![c]) {
           peau.getVertexPosition(i, w).applyMatrix4(peau.matrixWorld)
-          solides.forEach((s, j) => {
-            loc.copy(w).applyMatrix4(inv[j])
+          parmi.forEach((s, j) => {
+            loc.copy(w).applyMatrix4(I[j])
             for (const m of s.morceaux) d = Math.max(d, profondeur(loc, m) * s.mesh.matrixWorld.getMaxScaleOnAxis())
           })
         }

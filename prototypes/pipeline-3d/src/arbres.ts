@@ -326,9 +326,13 @@ function matiere(): MeshStandardMaterial {
       vec2 ph = vec2(0.0);
       float ech = 1.0;
       #ifdef USE_INSTANCING
+        #ifndef ARBRE_SEUL
         mvPosition = instanceMatrix * mvPosition;
+        #endif
         ph = vec2(instanceMatrix[3][0], instanceMatrix[3][2]);
+        #ifndef ARBRE_SEUL
         ech = length(instanceMatrix[1].xyz);
+        #endif
       #else
         ph = vec2(modelMatrix[3][0], modelMatrix[3][2]);
       #endif
@@ -340,9 +344,14 @@ function matiere(): MeshStandardMaterial {
       mvPosition.z += b * 0.06 * sin(uTemps * 1.05 + p * 1.7);
       float f = vent.y * uVent * (0.6 + rafale);
       mvPosition.xyz += vec3(sin(uTemps * 7.0 + position.y * 5.0 + p), sin(uTemps * 8.3 + position.x * 6.0), cos(uTemps * 6.1 + position.z * 5.0 + p)) * f * 0.03 * ech;
+      // Des arbres posés un par un, dessinés ensemble (src/regrouper.ts) : le vent d'abord, leur place ensuite, comme seuls.
+      #if defined( USE_INSTANCING ) && defined( ARBRE_SEUL )
+        mvPosition = instanceMatrix * mvPosition;
+      #endif
       mvPosition = modelViewMatrix * mvPosition;
       gl_Position = projectionMatrix * mvPosition;`)
   }
+  m.userData.vent = m.onBeforeCompile          // src/regrouper.ts : ce dessin sait se répéter, tant qu'une page ne l'a pas remplacé (meteo.ts, echo.ts)
   return m
 }
 
