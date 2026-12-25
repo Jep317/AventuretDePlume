@@ -487,7 +487,9 @@ const quiAttend = () => P.liste.filter((p) => p.o.racine.visible && p.ou.startsW
 async function derouler(n: number, reponses: string[] = []): Promise<void> {
   while ((attente = waiting(H, etat, ctx))) {
     const pas = attente.pas, id = attente.moment.id
-    if (pas.t === 'dit') {
+    if (pas.t === 'dit' && reponses.length && attente.moment.pas[attente.rang + 1]?.t === 'choix') {
+      // L'enfant a déjà répondu, au bouton écrit : on ne pose plus la question.
+    } else if (pas.t === 'dit') {
       // Bien deviné : Barnabé le dit chez lui, puis le trou est là, à toucher.
       if (id === 'bien-devine') await voir(pas.qui === 'barnabe' ? 'barnabe' : 'large', pas.qui === 'barnabe' ? 0 : 1.1)
       // Margot à la fenêtre : on voit celle qui parle.
@@ -685,6 +687,8 @@ async function sousLePortrait(id: string, vite = false): Promise<void> {
 
 // ─── L'enfant a la main ──────────────────────────────────────────────────────────────────────────────────────────────
 const but = () => BUTS_MYSTERE.find((b) => (Array.isArray(b.lieu) ? b.lieu : [b.lieu]).includes(etat.lieu) && vrai(b.si))?.dit.texte ?? TEXTES.papierAttend
+/** « On guette ce soir, ou on cherche encore ? » : dite AVEC les deux boutons, avant que l'enfant choisisse. */
+const GUETTER_OU_CHERCHER = H.moments.find((m) => m.id === 'guetter-ce-soir')!.pas.find((p) => p.t === 'dit')!.texte
 /** Une consigne du moteur vient d'être dite : on ne redit pas le but. */
 let guide = false
 async function jouer(n: number, a: Action, reponses: string[] = []): Promise<void> {
@@ -713,7 +717,7 @@ async function libre(n: number): Promise<Vers> {
   const secret = moment('c-est-un-secret')
   if (secret) { await jouer(n, secret); void margotSEnVa() }
   if (journeeFinie() && !(feteRemise() && journeeFetee())) return 'fete'
-  let neuf = accorderLImage() || quiAttend().length > 0
+  let neuf = accorderLImage() || quiAttend().length > 0, demande = false
   // Le matin du nom, on va droit aux portraits ; après, au trou ; sinon au tableau, s'il y a un papier à épingler.
   if (etat.faits['guet.fait'] && !etat.faits['mystere.devine']) await voir('suspects')
   else if (etat.faits['mystere.devine']) await voir('large')                     // le trou, bien en vue ; les papiers peuvent rester là
@@ -730,9 +734,12 @@ async function libre(n: number): Promise<Vers> {
       ...(feteOuverte() ? [{ id: 'fete', texte: TEXTES.boutons.fete }] : []),
       ...(moment('enquete-ou-horloge') || (journeeFinie() && horlogeArretee()) ? [{ id: 'horloge', texte: 'Aller voir l’horloge' }] : []),
     ]
-    if (!guide) consigne(vue === 'tableau' && quiAttend().length ? TEXTES.papierAttend : journeeFinie() ? consigneDuRetour() : but())
+    // Les deux boutons viennent d'apparaître : la question se pose, même juste après une piste ou « Reculer ».
+    const guetterOuChercher = ['guetter', 'village'].every((id) => boutons.some((b) => b.id === id))
+    if (guetterOuChercher && !demande) { demande = true; consigne(GUETTER_OU_CHERCHER) }
+    else if (!guide) consigne(vue === 'tableau' && quiAttend().length ? TEXTES.papierAttend : journeeFinie() ? consigneDuRetour() : but())
     guide = false
-    const rappel = journeeFinie() ? consigneDuRetour() : pepinAttend() ? TEXTES.parLeTrou : !devine && quiAttend().length ? TEXTES.papierAttend : but()
+    const rappel = journeeFinie() ? consigneDuRetour() : pepinAttend() ? TEXTES.parLeTrou : !devine && quiAttend().length ? TEXTES.papierAttend : guetterOuChercher ? GUETTER_OU_CHERCHER : but()
     const x = await toucher(() => true, boutons, [journeeFinie() || (vue === 'tableau' && !devine) ? rappel : but(), rappel])
     encore(n)
     if (x === 'reculer') { await voir('large'); guide = true; continue }
