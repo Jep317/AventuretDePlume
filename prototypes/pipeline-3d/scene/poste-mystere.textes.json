@@ -17,6 +17,24 @@
   "patte-violette": "La patte violette",
   "clochette": "La clochette"
  },
+ "papiers": {
+  "grosses-lettres": "Quelqu’un écrit très gros.",
+  "odeur-de-mure": "Quelqu’un sent la mûre.",
+  "tache-violette": "Des doigts violets ont touché la corde.",
+  "laine-violette": "La laine violette de Gisèle",
+  "berenice-etoiles": "Bérénice ne voit plus les étoiles.",
+  "merci-pour-la-nuit": "Quelqu’un était là, la nuit de la tempête.",
+  "terre-fraiche": "De la terre fraîche, sous le vieux meuble",
+  "regle-des-gardiens": "La Lanterne cherche un gardien.",
+  "derniere-gardienne": "Le nom de la dernière gardienne",
+  "patte-violette": "Une patte aux doigts violets",
+  "clochette": "Quelqu’un sonne une clochette, sous la terre."
+ },
+ "remarques": {
+  "encre-violette": "Quelqu’un a de l’encre violette.",
+  "porte-fermee": "La porte était fermée à clé. Pourtant, la lettre est là.",
+  "poeme-bleu": "Personne n’a signé ce poème."
+ },
  "papierAttend": "Touche le papier posé sur la tablette, puis choisis sa case.",
  "papierTenu": "Dans quelle case va ce papier ? Touche-la.",
  "prendreLaLettre": "Prenons aussi une lettre violette, pour comparer. Touche un autre papier.",

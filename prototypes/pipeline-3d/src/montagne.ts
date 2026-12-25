@@ -49,7 +49,7 @@ import plumeSuite from './attente/fin-suite.webp'
 import sansSuite from './attente/mascottes/fin-suite.webp'
 import { finDeJournee as recompenser } from './fin-journee'
 import { A_SUIVRE } from './fin-journee.textes'
-import { TABLEAU } from '../../../src/adventure/histoire/montagne'
+import { caseEpinglee, TABLEAU } from '../../../src/adventure/histoire/montagne'
 import { ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
 import { $, params, pleinEcran, surErreur, tenirJournal, VERSION } from './page'
 import { preparerDire } from './parole'
@@ -156,7 +156,7 @@ const PAPIERS: { id: string; indice: string; ecriture: 'attachee' | 'imprimerie'
 ]
 const posee = (indice: string) => indice === 'indice.porte-fermee' || etat.faits[`enquete.pose.${indice.slice(7)}`] === true
 const auTableau = () => PAPIERS.filter((p) => posee(p.indice) || etat.sait.includes(p.indice))
-  .map((p) => ({ id: p.id, texte: p.texte(), ecriture: p.ecriture, epingle: posee(p.indice) ? TABLEAU[p.indice].question : null }))
+  .map((p) => ({ id: p.id, texte: p.texte(), ecriture: p.ecriture, epingle: posee(p.indice) ? caseEpinglee(etat.faits, p.indice, TABLEAU[p.indice]) : null }))
 /** Le lieu est dans un cadre : ses touchers remettent les relances à zéro. */
 let remettreAZero = () => {}
 const cadres = new Cadres($('#scene'), VITE ? '&vite' : '', () => remettreAZero())

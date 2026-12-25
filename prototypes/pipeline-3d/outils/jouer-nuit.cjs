@@ -118,6 +118,12 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
     s = await attendreScene((x) => x.lecture, 'la lettre lue de près')
     await photo('matin-lettre-de-pres')
     await cadre('enquete.html').click('#j-ai-lu')
+    // Plume et Barnabé raisonnent, et écrivent les trois titres à la main, l'un après l'autre.
+    for (const [qui, titre] of [['Plume', 'Qui'], ['Barnabé', 'Comment'], ['Plume', 'Pourquoi']]) {
+      await attendre((x) => x.journal.some((l) => l.includes(`${qui} écrit un titre : « ${titre} ?`)), `${qui} écrit « ${titre} ? »`)
+      await p.waitForTimeout(1500)
+      await photo(`matin-ecrit-${titre.toLowerCase()}`)
+    }
     s = await attendreScene((x) => x.attendu === 'tableau-d-enquete' && x.immobiles, 'le tableau accroché')
     e = await etat()
     verifier(s.tableau && s.tenu === 'lettre_violette_2' && /^tablette\./.test(s.papiers.lettre_violette_2), 'le tableau est là, Plume tient la lettre', s)

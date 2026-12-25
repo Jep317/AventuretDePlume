@@ -121,3 +121,9 @@ export function auDernierGeste(voie: VoieNuit, mot?: MotEnvoye): Etat {
   }
   return e
 }
+/** Le matin, à la poste, la deuxième lettre violette par terre : pour n'essayer que la lettre et le tableau (nuit.html#lettre). */
+export function aLaLettreViolette(voie: VoieNuit): Etat {
+  let e = auDernierGeste(voie)
+  while (enAttente(e, ctx) && e.enCours?.moment !== 'deuxieme-lettre-violette') e = step(H, e, ctx)
+  return e
+}

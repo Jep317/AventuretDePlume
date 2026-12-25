@@ -1,0 +1,10 @@
+/* Les titres des trois cases du tableau d'enquête (src/titres-tableau.ts) : le titre court à 28 points, la petite phrase dessous. */
+#titres[hidden] { display: none; }
+#titres button { position: fixed; transform: translateX(-50%); box-sizing: border-box; min-height: 48px; padding: 0 2px 3px; font-family: Andika, sans-serif; color: #2a1e14; background: #f6efdc; border: 0; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(60, 35, 10, 0.35); cursor: pointer; z-index: 4; }
+#titres button[hidden] { display: none; }
+/* Le tableau se construit : chaque titre arrive avec la réplique qui le pose. */
+#titres button { animation: titre-ecrit 0.45s ease-out; }
+@keyframes titre-ecrit { from { opacity: 0; } }
+#titres b { display: block; font: 700 28px/30px Andika, sans-serif; white-space: nowrap; }
+#titres span { display: block; font: 400 19px/20px Andika, sans-serif; text-wrap: balance; }
+@media (min-height: 600px) { #titres span { font-size: 24px; line-height: 26px; } }

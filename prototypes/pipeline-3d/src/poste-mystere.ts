@@ -19,7 +19,7 @@ import type { Action, Condition, Etat, Pas } from '../../../src/adventure/noyau/
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { ECRITURE_DE_BERENICE, ENCRE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
 import { BUTS_MYSTERE, COMPARER, TABLEAU_MYSTERE } from '../../../src/adventure/histoire/mystere'
-import { QUESTIONS, TABLEAU } from '../../../src/adventure/histoire/montagne'
+import { caseEpinglee, QUESTIONS, TABLEAU } from '../../../src/adventure/histoire/montagne'
 import { SonDesLieux } from './ambiance-lieux'
 import { boutonsVisibles, cacherBoutons, montrerBoutons, type Option } from './boutons'
 import { Camera } from './camera'
@@ -36,6 +36,7 @@ import { accorder, aller, chezPepin, laDescente, laNuitDeGuet, lesVisites, matin
 import { ctx, H, VOIES, type VoieNuit } from './nuit-partie'
 import { $, ecrireBulle, params, surErreur, tenirJournal, VERSION, viserDuDoigt } from './page'
 import { CASES, Papiers, type Papier } from './papiers-enquete'
+import { TitresDuTableau } from './titres-tableau'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import type { Personnage } from './personnage'
 import { aLEcran } from './pilote'
@@ -77,6 +78,7 @@ await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 // ─── Le lieu ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 const INDICES = { ...TABLEAU, ...TABLEAU_MYSTERE }
 type Carte = keyof typeof TEXTES.cartes
+type SurCarte = keyof typeof TEXTES.papiers
 /** Les papiers écrits par quelqu'un : leur défi, leur main (la taille des lettres, src/comparer.ts). Les autres indices sont
  *  des cartes où Plume note deux ou trois mots. */
 const ECRITS: Record<string, { objet: string; defi: string; style: Style }> = {
@@ -148,15 +150,8 @@ const lecture = new Lecture(cam, { boite: $('#lecture-pres'), texte: $('#ecrit')
 const P = new Papiers(R.renderer, tableau)
 const cmp = new Comparer(cam, emplacementsDe(panneau))
 /** Les mots à lire dans les deux vues proches : les titres des cases, les noms des suspects. */
-for (const c of CASES) {
-  ecrire(R.renderer, tableau, `enquete.${c}`, QUESTIONS[c], CARTON, 1)
-  const b = document.createElement('button')
-  b.type = 'button'
-  b.dataset.touche = `piste.${c}`
-  b.textContent = QUESTIONS[c]
-  b.onclick = () => { signalerAgi(); choisir(`piste.${c}`) }
-  $('#titres').append(b)
-}
+for (const c of CASES) ecrire(R.renderer, tableau, `enquete.${c}`, QUESTIONS[c], CARTON, 1)
+const titres = new TitresDuTableau($('#titres'), tableau, (c) => { signalerAgi(); choisir(`piste.${c}`) })
 for (const s of SUSPECTS) {
   const e = document.createElement('span')
   e.dataset.nom = s
@@ -171,25 +166,13 @@ function ecriteaux(): void {
     e.style.left = `${x}px`
     e.style.top = `${y}px`
   }
-  if (!$('#titres').hidden) document.querySelectorAll<HTMLElement>('#titres button').forEach((e) => poserA(e, tableau, `enquete.${e.dataset.touche!.slice(6)}`))
-  if (!$('#titres').hidden) ecarterLesTitres()
+  if (!$('#titres').hidden) titres.montrer(R.camera, canvas)
   rangerLaBulle()
   if (!$('#noms').hidden) document.querySelectorAll<HTMLElement>('#noms span').forEach((e) => { e.textContent = nomDuSuspect(e.dataset.nom as Suspect); e.hidden = poste.estEcarte(e.dataset.nom as Suspect); poserA(e, panneau, `suspect.${e.dataset.nom}`) })
 }
-/** Sur un petit écran, « Comment ? » et « Pourquoi ? » se chevauchaient : le premier recule vers « Qui ? », l'autre fait le reste. */
-function ecarterLesTitres(): void {
-  const ENTRE = 8
-  const [qui, comment, pourquoi] = CASES.map((c) => $(`#titres [data-touche="piste.${c}"]`))
-  const boite = (e: HTMLElement) => e.getBoundingClientRect()
-  const decaler = (e: HTMLElement, dx: number) => { e.style.left = `${parseFloat(e.style.left) + dx}px` }
-  const manque = Math.max(0, boite(comment).right + ENTRE - boite(pourquoi).left)
-  const recul = Math.min(manque, Math.max(0, boite(comment).left - ENTRE - boite(qui).right))
-  decaler(comment, -recul)
-  decaler(pourquoi, manque - recul)
-}
 /** Tant que les trois questions sont à l'écran, la bulle tient à leur gauche : large, elle les couvrait (Jérémie, 25/12). */
 function rangerLaBulle(): void {
-  const place = Math.min(...Array.from(document.querySelectorAll('#titres button'), (e) => e.getBoundingClientRect().left)) - $('#tri-haut').getBoundingClientRect().left - 10
+  const place = titres.gauche() - $('#tri-haut').getBoundingClientRect().left - 10
   if ($('#titres').hidden) $('#tri-haut').style.removeProperty('--place-bulle')
   else $('#tri-haut').style.setProperty('--place-bulle', `${Math.floor(place)}px`)
 }
@@ -500,12 +483,13 @@ function accorderLImage(vite = false): boolean {
   poste.pousser(etat.faits['meuble.pousse'] ? POUSSEES : 0, vite)
   poste.planche(etat.faits['trappe.ouverte'] ? 'ouverte' : 'fermee', vite)
   let neuf = false
-  for (const [indice, { question }] of Object.entries(INDICES)) {
+  for (const [indice, def] of Object.entries(INDICES)) {
+    const question = caseEpinglee(etat.faits, indice, def)
     const id = cle(indice), o = M(`papier.${id}`), e = ECRITS[id]
     o.racine.visible = etat.sait.includes(indice)
     if (!o.racine.visible) continue
     let p = P.de(id)
-    if (!p) p = P.ajouter(id, o, e ? texteDe(e.defi) : TEXTES.cartes[id as Carte], e?.style ?? CARTON, 'cache', e ? 5 : 3)
+    if (!p) p = P.ajouter(id, o, e ? texteDe(e.defi) : TEXTES.papiers[id as SurCarte], e?.style ?? CARTON, 'cache', e ? 5 : 3)
     if (p.ou.startsWith('indice.')) continue                                         // déjà sous un portrait
     if (etat.faits[`enquete.pose.${id}`] === true) { if (!p.ou.startsWith(question)) P.envoyer(p, P.libre(question)!, vite) }
     else if (!p.ou.startsWith('tablette')) { P.envoyer(p, P.libre('tablette')!, vite); neuf = true }
@@ -817,8 +801,10 @@ async function prendreUnPapier(n: number, p: Papier): Promise<void> {
   guide = true
   if (!p.ou.startsWith('tablette')) return
   P.tenu = p
-  consigne(TEXTES.papierTenu)
-  const x = await toucher((z) => /^(case\.|piste\.|papier\.|tablette)/.test(z), [], [TEXTES.papierTenu, TEXTES.papierTenu])
+  // Un vrai écrit ne dit pas lui-même ce qu'il nous apprend : Plume le remarque, puis demande la case.
+  const remarque = (TEXTES.remarques as Record<string, string>)[p.id], question = remarque ? `${remarque} ${TEXTES.papierTenu}` : TEXTES.papierTenu
+  consigne(question)
+  const x = await toucher((z) => /^(case\.|piste\.|papier\.|tablette)/.test(z), [], [question, question])
   encore(n)
   if (x === 'tablette' || (x.startsWith('papier.') && P.de(x.slice(7))!.ou.startsWith('tablette'))) { P.tenu = null; guide = false; return }
   await jouer(n, moment(`au-tableau.${p.id}`)!, [caseDe(x)])

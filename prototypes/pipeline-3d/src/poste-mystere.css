@@ -1,8 +1,7 @@
 /* La poste de l'enquête jouable (src/poste-mystere.ts). Ce que l'enfant lit fait au moins 28 points, ce qu'il touche 48. */
-#titres[hidden], #noms[hidden], #nuage[hidden], #carton[hidden], #cartes-indices[hidden] { display: none; }
-/* Les titres des trois cases (on les touche) et les noms des suspects (on touche leur portrait), posés sur l'image. */
-#titres button, #noms span { position: fixed; transform: translate(-50%, -50%); font: 700 28px/30px Andika, sans-serif; color: #2a1e14; background: #f6efdc; border: 0; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(60, 35, 10, 0.35); }
-#titres button { min-height: 48px; padding: 0 6px; white-space: nowrap; cursor: pointer; z-index: 4; }
+#noms[hidden], #nuage[hidden], #carton[hidden], #cartes-indices[hidden] { display: none; }
+/* Les noms des suspects (on touche leur portrait), posés sur l'image. */
+#noms span { position: fixed; transform: translate(-50%, -50%); font: 700 28px/30px Andika, sans-serif; color: #2a1e14; background: #f6efdc; border: 0; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(60, 35, 10, 0.35); }
 #noms span { transform: translate(-50%, -17px); padding: 1px 8px 3px; width: max-content; max-width: 146px; pointer-events: none; z-index: 3; }
 /* La place laissée à gauche des trois questions (rangerLaBulle) : la bulle et la consigne gardée ne les couvrent jamais. */
 #tri-haut #bulle, #tri-haut #rappel { max-width: min(560px, var(--place-bulle, 100%)); }

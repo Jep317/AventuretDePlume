@@ -2,7 +2,7 @@
 //   PAGE=poste-mystere npx vite build ; node outils/jouer-ranger.cjs [dossier] [--fin (seulement l'arrivée et la fin)]
 const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path'), fs = require('fs')
-const CASES = { 'encre-violette': 'qui', 'grosses-lettres': 'qui', 'odeur-de-mure': 'qui', 'tache-violette': 'comment', 'porte-fermee': 'comment', 'poeme-bleu': 'qui', 'laine-violette': 'qui', 'lettres-attachees': 'qui', 'berenice-etoiles': 'pourquoi', 'merci-pour-la-nuit': 'qui', 'terre-fraiche': 'comment', 'regle-des-gardiens': 'pourquoi', 'derniere-gardienne': 'qui', 'patte-violette': 'qui', clochette: 'qui' }
+const CASES = { 'encre-violette': 'qui', 'grosses-lettres': 'qui', 'odeur-de-mure': 'qui', 'tache-violette': 'qui', 'porte-fermee': 'comment', 'poeme-bleu': 'qui', 'laine-violette': 'qui', 'lettres-attachees': 'qui', 'berenice-etoiles': 'pourquoi', 'merci-pour-la-nuit': 'qui', 'terre-fraiche': 'comment', 'regle-des-gardiens': 'pourquoi', 'derniere-gardienne': 'qui', 'patte-violette': 'qui', clochette: 'qui' }
 ;(async () => {
   const dir = process.argv.slice(2).find((a) => !a.startsWith('--')) || '/tmp/jouer-ranger', fin = process.argv.includes('--fin')
   fs.mkdirSync(dir, { recursive: true })
