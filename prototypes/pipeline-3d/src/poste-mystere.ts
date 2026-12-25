@@ -569,7 +569,7 @@ async function jouerTemps(id: string, montre: string): Promise<void> {
 /** Les gestes qui attendent l'enfant ; rend l'issue. */
 async function jouerGeste(n: number, a: Attente, pas: Extract<Pas, { t: 'geste' }>): Promise<string> {
   if (pas.sur === 'vieux-meuble') {
-    await toucher((x) => x === 'meuble', [], ['Touche le vieux meuble : je le pousse !', 'Touche le vieux meuble : je le pousse !'])
+    await toucher((x) => x === 'meuble', [], Array(2).fill(poste.etat.pousse ? 'Touche encore le meuble : je pousse !' : 'Touche le vieux meuble : je le pousse !'))
     encore(n)
     poussee ??= { k: 0, vise: 1, aide: 0, barnabe: barnabe.racine.position.z }
     poussee.vise = 1
@@ -834,6 +834,7 @@ async function leMeuble(n: number): Promise<void> {
   void sautiller(new Vector3(p.en[0], 0, MEUBLE0 - DEMI - reculPourPousser(plume)))
   await jouerMoment(n, 'pousser-le-meuble')
   await couper(() => { lever(false); plume.racine.position.copy(CHEZ.pos); lacet = versLacet = CHEZ.lacet; regardPlume = () => milieu(tableau); void voir('large', 0) })
+  guide = false                                                                 // « Épingle ta trouvaille » : la page dit ensuite comment
 }
 async function unPortrait(n: number, x: string): Promise<void> {
   if (!etat.faits['guet.fait']) return void (await jouerMoment(n, 'pas-encore-de-nom'))

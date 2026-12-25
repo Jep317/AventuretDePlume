@@ -284,9 +284,11 @@ export const MOMENTS_MYSTERE: Moment[] = [
     ancre: 'vieux-meuble',
     si: COMMENCE,
     pas: [
-      dit('MY4', 'barnabe', 'Pousse-le, toi. Moi, j’ai la patte dans le plâtre !', { nom: 'gene', force: 1, nuance: 'bougon' }, { consigne: true }), // FIXE
+      dit('MY4', 'barnabe', 'Pousse-le, toi. Moi, j’ai la patte dans le plâtre !', { nom: 'gene', force: 1, nuance: 'bougon' }), // FIXE
+      dit('MY4a', 'plume', 'Touche le meuble pour le pousser. Il est lourd : touche-le plusieurs fois !', { nom: 'determination', force: 1 }, { consigne: true }),
       { t: 'geste', geste: 'toucher', sur: 'vieux-meuble', issues: [{ id: 'pousse', montre: 'Plume pousse de toutes ses forces : le meuble grince et bouge un peu' }] },
       temps('Barnabé glisse sa béquille sous le meuble pour aider'),
+      dit('MY4b', 'plume', 'Barnabé m’aide ! Touche encore le meuble.', { nom: 'joie', force: 1 }, { consigne: true }),
       { t: 'geste', geste: 'toucher', sur: 'vieux-meuble', issues: [{ id: 'pousse', montre: 'le meuble glisse encore' }] },
       { t: 'geste', geste: 'toucher', sur: 'vieux-meuble', issues: [{ id: 'pousse', montre: 'le meuble est contre l’autre mur ; dessous, une planche coupée, et de la terre tout autour', effets: [{ mettre: 'meuble.pousse', a: true }, { apprendre: 'indice.terre-fraiche' }, { evenement: 'meuble.pousse' }] }] },
       dit('MY5', 'plume', 'De la terre toute fraîche ! Quelqu’un passe par en dessous.', { nom: 'surprise', force: 3 }), // FIXE
@@ -402,7 +404,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
     pas: [
       temps('le soir ; Barnabé s’installe dans son fauteuil et ferme un œil'),
       dit('MY16', 'barnabe', 'Moi, je fais semblant de dormir. Toi, cache-toi !', { nom: 'malice', force: 1, nuance: 'à voix basse' }),
-      dit('MY16a', 'plume', 'Choisis ma cachette : elles sont toutes bonnes.', { nom: 'enthousiasme', force: 1, nuance: 'chuchoté' }, { consigne: true }),
+      dit('MY16a', 'plume', 'Où je me cache ? Touche le gros sac, le comptoir ou la porte.', { nom: 'enthousiasme', force: 1, nuance: 'chuchoté' }, { consigne: true }),
       {
         t: 'geste',
         geste: 'toucher',
@@ -413,7 +415,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
           { id: 'porte', montre: 'Plume se glisse derrière la porte', effets: [{ mettre: 'guet.cachette', a: 'porte' }] },
         ],
       },
-      dit('MY17', 'plume', 'Maintenant, éteins la lampe.', { nom: 'determination', force: 1, nuance: 'chuchoté' }, { consigne: true }),
+      dit('MY17', 'plume', 'Maintenant, touche la lampe du plafond pour l’éteindre.', { nom: 'determination', force: 1, nuance: 'chuchoté' }, { consigne: true }),
     ],
   },
   {
@@ -442,7 +444,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
       dit('MY19', 'plume', 'Cette clochette… Je la connais ! Je l’ai suivie dans les grottes.', { nom: 'surprise', force: 2, nuance: 'chuchoté, se souvient' }, { si: vrai('mamie.a-guide-plume') }),
       dit('MY20', 'plume', 'Une clochette, sous la terre… Comme c’est bizarre !', { nom: 'curiosite', force: 2, nuance: 'chuchoté' }, { si: tous(non(vrai('mamie.a-guide-plume')), non(vrai('album.clochette-lue'))) }),
       dit('MY20b', 'plume', 'Une clochette… Comme celle des gardiens, dans l’album !', { nom: 'surprise', force: 2, nuance: 'chuchoté, se souvient' }, { si: tous(non(vrai('mamie.a-guide-plume')), vrai('album.clochette-lue')) }),
-      dit('MY20a', 'plume', 'Vite, je ramasse la lettre.', { nom: 'enthousiasme', force: 1 }, { consigne: true }),
+      dit('MY20a', 'plume', 'Vite, la lettre ! Touche-la, je la ramasse.', { nom: 'enthousiasme', force: 1 }, { consigne: true }),
       { t: 'effets', effets: [{ apprendre: 'indice.patte-violette' }, { si: { un: [vrai('mamie.a-guide-plume'), vrai('album.clochette-lue')] }, alors: [{ apprendre: 'indice.clochette' }] }] },
     ],
   },
@@ -454,6 +456,7 @@ export const MOMENTS_MYSTERE: Moment[] = [
     ancre: 'lettre-du-guet',
     si: { joue: 'la-patte-violette' },
     pas: [
+      dit('MY20c', 'plume', 'Lis la lettre avec moi. Quand tu as fini, touche le bouton vert.', { nom: 'calme', force: 1 }, { consigne: true }), // la même qu'à la première lettre (R7)
       { t: 'defi', defi: 'lettre-violette-3' },
       { t: 'geste', geste: 'toucher', sur: 'lettre-du-guet', issues: [{ id: 'lue', montre: 'Plume range la troisième lettre violette dans la sacoche', effets: [{ donner: 'lettre-violette-3' }, { evenement: 'lettre-violette.trouvee', avec: { numero: '3' } }] }] },
     ],
@@ -792,8 +795,8 @@ export const BUTS_MYSTERE: But[] = [
   ...but('MB5', [BOULANGERIE], tous(non(DEVINE), { joue: 'chez-rosalie' }, non(sait('rosalie-ecartee'))), 'On compare le carnet et la lettre violette ? Touche le carnet.'),
   ...but('MB6', [ALBUM], tous(non(DEVINE), non(POURQUOI)), 'Touche l’album du Capitaine : il parle de la Lanterne.'),
   ...but('MB7', [POSTE], tous(non(MEUBLE)), 'Touche le vieux meuble pour le pousser, ou une question du tableau pour une piste.'),
-  ...but('MB8', [POSTE], tous(vrai('guet.prevu'), non({ joue: 'se-cacher' })), 'C’est ce soir qu’on guette. Il me faut une cachette !'),
-  ...but('MB9', [POSTE], tous({ joue: 'se-cacher' }, non({ joue: 'eteindre-la-lampe' })), 'Éteins la lampe : il faut qu’il fasse tout noir.'),
+  ...but('MB8', [POSTE], tous(vrai('guet.prevu'), non({ joue: 'se-cacher' })), 'Il me faut une cachette ! Touche le gros sac, le comptoir ou la porte.'),
+  ...but('MB9', [POSTE], tous({ joue: 'se-cacher' }, non({ joue: 'eteindre-la-lampe' })), 'Il faut qu’il fasse tout noir. Touche la lampe, au plafond.'),
   ...but('MB10', [POSTE], tous({ joue: 'la-patte-violette' }, non({ joue: 'lire-la-troisieme-lettre' })), 'La lettre est par terre. Touche-la.'),
   ...but('MB11', [POSTE], tous(MEUBLE, non(vrai('guet.prevu'))), 'Touche la planche pour guetter ce soir, ou une question du tableau pour une piste.'),
   ...but('MB12', [POSTE], tous(vrai('devine.portrait'), non(DEVINE)), 'Pose sous le portrait un indice qui parle de Bérénice.'),

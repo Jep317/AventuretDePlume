@@ -1,7 +1,7 @@
 // La nuit de guet, JOUABLE (chapitre « Qui écrit en violet ? », tableau 6 ; lot JE3, 24/12), branchée sur le moteur
 // (src/adventure/histoire/mystere.ts). Un seul lieu, la poste le soir :
-//   G1 se cacher : Barnabé ferme les yeux ; l'enfant prend la cachette qu'il veut (trois boutons écrits, trois ronds
-//      dorés, ou la chose elle-même) : le gros sac, le comptoir, la porte ;
+//   G1 se cacher : Barnabé ferme les yeux ; l'enfant prend la cachette qu'il veut (un bouton écrit posé sur chacune, ou
+//      la chose elle-même) : le gros sac, le comptoir, la porte ;
 //   G2 la lampe : on la touche, il ne reste que la lune ;
 //   G3 la patte : Barnabé ronfle pour de bon, ça gratte, la planche se soulève, une patte violette pose une lettre
 //      (src/patte.ts) ; une clochette s'éloigne sous la terre ;
@@ -36,6 +36,7 @@ import { Navigation, jalonner, type DeclLieu, type Touchable } from './navigatio
 import { ctx, H, voieDeLaNuit } from './nuit-partie'
 import { $, params, signaler, surErreur, tenirJournal, VERSION, viserDuDoigt } from './page'
 import { preparerDire } from './parole'
+import { aLEcran } from './pilote'
 import { DUREE as DUREE_PATTE, MOMENTS as MOMENTS_PATTE, PatteQuiSort } from './patte'
 import type { Personnage } from './personnage'
 import { chargerPolices } from './polices'
@@ -155,6 +156,10 @@ function guider(attente: Promise<unknown>): void {
 // ─── Les vues ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 const VUES: Record<string, [number[], number]> = {
   soir: [[-1.1, 1.5, 3.3, 0.9, 0.55, 0.4], 62],
+  // Les trois cachettes, écartées l'une de l'autre : chacune porte son bouton.
+  cachettes: [[-1.0, 1.72, 2.9, 1.2, 0.6, 0.3], 58],
+  // La lampe du plafond, assez grosse pour le doigt.
+  lampe: [[0.25, 1.2, 1.9, 0.05, 1.2, -0.15], 50],
   barnabe: [[1.3, 1.1, 1.05, -0.5, 0.62, 0.35], 46],
   // De l'avant de la pièce : la planche se lit de profil, la patte sort vers la droite, et Barnabé ronfle au fond.
   planche: [[-0.35, 0.72, 4.0, -0.9, 0.2, 2.3], 46],
@@ -182,7 +187,7 @@ const DEVANT: Record<Cachette, { par: [number, number][]; saut: number }> = {
   comptoir: { par: [[0.8, 0.28]], saut: 0 },
   porte: { par: [[0.85, 0.6]], saut: 0 },
 }
-const ATTEND: [number, number] = [-0.3, 1.4]
+const ATTEND: [number, number] = [-0.1, 1.75]
 let cachette: Cachette | null = null
 /** Où elle est cachée, une fois posée par PosteEnquete ; `guette` : la tête sort pour regarder. */
 let base0 = new Vector3(), guette = 0, guetteVers = 0
@@ -209,7 +214,7 @@ function bondir(c: Cachette, depuis: Vector3, l0: number, u: number): void {
   }
   lacet = l0 + Math.atan2(Math.sin(l1 - l0), Math.cos(l1 - l0)) * u
   // Au comptoir, ailes repliées avant de passer près des casiers.
-  if (c !== 'porte') bras(Math.max(0.001, 1 - (c === 'comptoir' ? entre(u, 0.25, 0.45) : entre(u, 0.55, 0.9))))
+  if (c !== 'porte') bras(Math.max(0.001, 1 - (c === 'comptoir' ? entre(u, 0.05, 0.25) : entre(u, 0.55, 0.9))))
 }
 function dejaCachee(c: Cachette): void {
   cachette = c
@@ -301,7 +306,7 @@ const CHOSES: Record<string, () => Touchable> = {
   ...Object.fromEntries(CACHETTES.map((c) => [c, (): Touchable => {
     const { en } = place(`cachette.${c}`)
     const haut = c === 'comptoir' ? 0.62 : c === 'sac' ? 0.4 : 0.65
-    return { vers: c, repere: true, nom: BOUTONS_CACHETTES[c], zones: [{ centre: [c === 'porte' ? 1.62 : en[0], haut, c === 'comptoir' ? en[1] + 0.3 : c === 'porte' ? 0.45 : en[1]], taille: c === 'porte' ? [0.4, 1.3, 0.6] : [0.76, 0.75, 0.7] }] }
+    return { vers: c, repere: false, zones: [{ centre: [c === 'porte' ? 1.62 : en[0], haut, c === 'comptoir' ? en[1] + 0.3 : c === 'porte' ? 0.45 : en[1]], taille: c === 'porte' ? [0.4, 1.3, 0.6] : [0.76, 0.75, 0.7] }] }
   }])),
   lampe: () => ({ vers: 'lampe', zones: [boite('lampe', [0.5, 0.45, 0.5])] }),
   lettre: () => ({ vers: 'lettre', objets: ['lettre'] }),
@@ -316,10 +321,17 @@ function attendreToucher(ids: string[]): Promise<string> {
   guider(p)
   return p
 }
-/** Les trois cachettes : dans l'image, ou par leur bouton écrit. */
+/** Le haut de chaque cachette (monde) : la pointe de son bouton s'y pose. */
+const HAUT: Record<Cachette, Vector3> = { sac: new Vector3(0.85, 0.78, 1.75), comptoir: new Vector3(0.8, 0.8, -0.6), porte: new Vector3(1.6, 1.15, 0.45) }
+function aLImage(v: Vector3): { x: number; y: number } {
+  R.camera.updateMatrixWorld()
+  const [x, y] = aLEcran(v, R.camera, canvas)
+  return { x, y }
+}
+/** Les trois cachettes : dans l'image, ou par le bouton écrit posé dessus. */
 async function choisirLaCachette(): Promise<Cachette> {
   const image = attendreToucher(CACHETTES)
-  const bouton = montrerBoutons(CACHETTES.map((c) => ({ id: c, texte: BOUTONS_CACHETTES[c] }))).then((id) => { if (id) touche?.({ vers: id }) })
+  const bouton = montrerBoutons(CACHETTES.map((c) => ({ id: c, texte: BOUTONS_CACHETTES[c] })), (c) => aLImage(HAUT[c as Cachette])).then((id) => { if (id) touche?.({ vers: id }) })
   const c = (await image) as Cachette
   await bouton
   return c
@@ -331,7 +343,10 @@ $('#j-ai-lu').onclick = () => { voix.couper(); const f = aLu; aLu = null; f?.() 
 $('#lire-ensemble').onclick = () => { voix.couper(); void voix.dire('plume', texteLettre, { lireEnsemble: true }) }
 async function lireLaLettre(): Promise<void> {
   await lecture.approcher(lettre, 'texte', texteLettre, BERENICE, 1.4, 1)
-  await new Promise<void>((r) => (aLu = r))
+  const lu = new Promise<void>((r) => (aLu = r))
+  const c = voix.consigne
+  if (c) relancer(lu, [{ apres: DELAIS[0], dire: () => dire(c.qui, c.texte, true) }], () => !!voix.parle)
+  await lu
   noter('l’enfant a lu : la troisième lettre violette')
   await lecture.revenir(1.0)
 }
@@ -420,7 +435,8 @@ function tinter(k: number): void {
 }
 /** Ce qui se dit s'accompagne : qui l'on voit, et ce que fait Plume. */
 async function avantDeDire(cle: string | undefined): Promise<void> {
-  if (cle === 'MY16a') { dormir('semblant'); couper('soir') }
+  if (cle === 'MY16a') { dormir('semblant'); couper('cachettes') }
+  else if (cle === 'MY17') couper('lampe')
   else if (cle === 'MY18') humeurs.set('plume', { surpris: 1 })
   else if (cle === 'MY20a') { humeurs.set('plume', { content: 0.8 }); couper('lettre'); await sortir() }
 }
@@ -463,7 +479,7 @@ async function nuit(): Promise<void> {
     garder(etat)
   }
   if (!joue('eteindre-la-lampe')) {
-    if (noirVise) { couper('soir'); await fondu(0) }
+    if (noirVise) { couper('lampe'); await fondu(0) }
     await attendreToucher(['lampe'])
     voix.couper()
     lancer('eteindre-la-lampe')
