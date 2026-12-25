@@ -95,6 +95,8 @@ export interface DefTableau {
    *  (src/tenir.ts) : qui garde sa `main` sur la prise `paume` du meuble `objet` (la barre) pendant que chacun joue ses
    *  mouvements (`joue`), regarde et parle (`parle`). */
   geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser' | 'sortir-montrer' | 'tenir' | 'porter-poser' | 'tourner' | 'brandir'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string; fente?: string
+    /** porter-poser : l'objet tenu décentré (m), pour se tenir plus loin d'un voisin de l'emplacement. */
+    decale?: number
     /** porter-poser (src/porter.ts) : les points de passage (monde, x z) entre la prise et l'emplacement `fente` du meuble `dans`. */
     par?: [number, number][]
     /** tourner (src/tourner.ts) : des tours entiers (une manivelle) ou des crans (une clé). */

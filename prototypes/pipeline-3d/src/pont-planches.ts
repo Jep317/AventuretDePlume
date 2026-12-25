@@ -14,14 +14,16 @@ import type { PagePont } from './pont-page'
 export function monterPlanches(page: PagePont) {
 
   // ─── A : porter et poser une planche ─────────────────────────────────────────────────────────────
-  const devantPlanche = (o: Objet) => new Vector3(o.position.x, page.PASSE_Y, 0.88)
+  /** Elle tient la planche un peu décentrée : en la posant, sa hanche entrait dans le râtelier, juste à côté. */
+  const DECALE = 0.08
+  const devantPlanche = (o: Objet) => new Vector3(o.position.x + DECALE, page.PASSE_Y, 0.88)
   /** Le geste qui porte une planche du râtelier à une place du pont (Plume est posée devant elle). */
   function porterPlanche(id: string, fente: string): PorterPoser {
     page.trajets.delete(page.plume)
     page.plume.racine.position.copy(devantPlanche(page.T.objets.get(`planche.${id}`)!))
     page.plume.racine.rotation.y = 0
     page.lacets.set(page.plume, 0)
-    page.T.def.geste = { qui: 'plume', fait: 'porter-poser', objet: `planche.${id}`, main: 'L', dans: 'pont', fente }
+    page.T.def.geste = { qui: 'plume', fait: 'porter-poser', objet: `planche.${id}`, main: 'L', dans: 'pont', fente, decale: DECALE }
     return new PorterPoser(page.T)
   }
   async function planche(id: string): Promise<void> {
@@ -31,7 +33,7 @@ export function monterPlanches(page: PagePont) {
     const o = page.T.objets.get(`planche.${id}`)!
     const fente = page.places.suivant()!
     // Devant la planche, face au râtelier (vers l'aval).
-    await page.sautiller(page.plume, [new Vector3(o.position.x, page.PASSE_Y, 0.75)], 0.25)      // par le milieu : son aile entrait dans le garde-corps
+    await page.sautiller(page.plume, [new Vector3(o.position.x + DECALE, page.PASSE_Y, 0.75)], 0.25)      // par le milieu : son aile entrait dans le garde-corps
     // Elle se tourne là, au large des planches, puis s'approche de face : en se tournant tout près, sa hanche y entrait.
     const l0 = page.plume.racine.rotation.y, tour = Math.atan2(Math.sin(l0), Math.cos(l0))
     for (let k = 1; k <= 8; k++) { page.lacets.set(page.plume, tour * (1 - page.lisse(k / 8))); await page.attendre(0.035) }
