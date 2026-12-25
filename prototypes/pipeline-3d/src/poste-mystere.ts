@@ -136,6 +136,7 @@ let vue: NomVue = 'large'
 function voir(nom: NomVue, duree = 1.1): Promise<void> {
   vue = nom
   $('#titres').hidden = $('#noms').hidden = true
+  rangerLaBulle()
   const v = VUES[nom].length > 6 ? VUES[nom] : [...VUES[nom], ANGLE]
   return (duree ? cam.aller(v, duree, { brute: true }) : (cam.poser(v, true), Promise.resolve())).then(() => { if (vue === nom) ecriteaux() })
 }
@@ -171,7 +172,26 @@ function ecriteaux(): void {
     e.style.top = `${y}px`
   }
   if (!$('#titres').hidden) document.querySelectorAll<HTMLElement>('#titres button').forEach((e) => poserA(e, tableau, `enquete.${e.dataset.touche!.slice(6)}`))
+  if (!$('#titres').hidden) ecarterLesTitres()
+  rangerLaBulle()
   if (!$('#noms').hidden) document.querySelectorAll<HTMLElement>('#noms span').forEach((e) => { e.textContent = nomDuSuspect(e.dataset.nom as Suspect); e.hidden = poste.estEcarte(e.dataset.nom as Suspect); poserA(e, panneau, `suspect.${e.dataset.nom}`) })
+}
+/** Sur un petit écran, « Comment ? » et « Pourquoi ? » se chevauchaient : le premier recule vers « Qui ? », l'autre fait le reste. */
+function ecarterLesTitres(): void {
+  const ENTRE = 8
+  const [qui, comment, pourquoi] = CASES.map((c) => $(`#titres [data-touche="piste.${c}"]`))
+  const boite = (e: HTMLElement) => e.getBoundingClientRect()
+  const decaler = (e: HTMLElement, dx: number) => { e.style.left = `${parseFloat(e.style.left) + dx}px` }
+  const manque = Math.max(0, boite(comment).right + ENTRE - boite(pourquoi).left)
+  const recul = Math.min(manque, Math.max(0, boite(comment).left - ENTRE - boite(qui).right))
+  decaler(comment, -recul)
+  decaler(pourquoi, manque - recul)
+}
+/** Tant que les trois questions sont à l'écran, la bulle tient à leur gauche : large, elle les couvrait (Jérémie, 25/12). */
+function rangerLaBulle(): void {
+  const place = Math.min(...Array.from(document.querySelectorAll('#titres button'), (e) => e.getBoundingClientRect().left)) - $('#tri-haut').getBoundingClientRect().left - 10
+  if ($('#titres').hidden) $('#tri-haut').style.removeProperty('--place-bulle')
+  else $('#tri-haut').style.setProperty('--place-bulle', `${Math.floor(place)}px`)
 }
 addEventListener('resize', () => { cam.ouverture(); ecriteaux() })
 const nomDuSuspect = (s: Suspect) => (s === 'flute' && etat.faits['pepin.rencontre'] ? NOMS.pepin : NOMS.suspects[s])
@@ -791,6 +811,7 @@ let luTenir: (() => void) | null = null
 $('#j-ai-lu').onclick = () => { signalerAgi(); luTenir?.() }
 async function lire1(p: Papier): Promise<void> {
   $('#titres').hidden = true
+  rangerLaBulle()
   await lecture.approcher(p.o, 'texte', p.texte, p.style)
   await new Promise<void>((ok) => { luTenir = ok; donnerLaMain() })
   luTenir = null
