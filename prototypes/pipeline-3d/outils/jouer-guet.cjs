@@ -2,6 +2,7 @@
 // éteindre la lampe, la patte qui pose la lettre, toucher la lettre, la lire, la planche ouverte, la nuit finie.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-guet.cjs [dossier] [--cachette sac|comptoir|porte] [--image]
 //         [--pixel7] [--version P1|P3|P5] [--sans-clochette]   (page construite par PAGE=guet npx vite build)
+//   Les boutons des cachettes sont posés sur elles (src/boutons.ts, `ou`).
 //   --image : toucher la cachette dans l'image, pas son bouton. HEROS=boulon : une autre mascotte (page du lien, voir heros.cjs).
 const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
@@ -48,11 +49,14 @@ const fs = require('fs')
   let e = await attendre('les trois cachettes', (x) => x.pret && x.ouverts.length === 3)
   await avancer(0.7); await photo('cachettes')
   verifier((await p.locator('#choix-ecrit button').count()) === 3, 'trois boutons écrits')
+  verifier(await p.evaluate(() => window.chemins().ronds.length === 0), 'ni rond ni flèche en plus des boutons')
+  verifier(await p.evaluate(() => { const r = [...document.querySelectorAll('#choix-ecrit button')].map((b) => b.getBoundingClientRect()); return r.every((a, i) => a.height >= 48 && a.left > 0 && a.right < innerWidth && a.top > 0 && r.every((b, k) => k === i || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)) }), 'les boutons sont assez grands et ne se couvrent pas')
   for (const c of ['sac', 'comptoir', 'porte']) verifier(await p.evaluate((v) => !!window.guet.ou(v), c), `la cachette « ${c} » se voit dans l'image`)
   if (args.includes('--image')) await toucher(cachette); else await cliquer(`#choix-ecrit button[data-choix="${cachette}"]`)
   e = await attendre('la lampe à toucher', (x) => x.ouverts.includes('lampe'))
   verifier(e.cachette === cachette && e.faits['guet.cachette'] === cachette, `Plume est cachée : ${cachette}`)
   await avancer(0.5); await photo('cachee')
+  verifier(e.journal.some((l) => l.includes('touche la lampe')), 'on dit de toucher la lampe')
   await toucher('lampe')
   await attendre('la lampe éteinte', (x) => !x.lampe && x.sommeil === 'ronfle'); await avancer(0.4); await photo('il-ronfle')
   await attendre('la planche se soulève', (x) => x.planche === 'soulevee'); await avancer(0.3); await photo('planche')
