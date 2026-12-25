@@ -230,10 +230,10 @@ let horloge = 0
 const attentes = new Attentes(() => horloge)
 const { attendre } = attentes
 const trajets = new Map<Personnage, { s: Trajet; t: number; tenir: () => void }>()
-function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
+function sautiller(b: Personnage, pts: Vector3[], pas = 0.4, vole = true): Promise<void> {
   aBord.delete(b)
   const j = jalonner([b.racine.position.clone(), ...pts], pas)
-  return new Promise((tenir) => trajets.set(b, { s: enRoute(j, b, [...gens.values()].find((g) => g.b === b)!.vie, { vole: b === plume }), t: 0, tenir }))
+  return new Promise((tenir) => trajets.set(b, { s: enRoute(j, b, [...gens.values()].find((g) => g.b === b)!.vie, { vole: b === plume && vole }), t: 0, tenir }))
 }
 const auSol = (x: number, z: number) => new Vector3(x, LIEUX[ici].sol(x, z), z)
 const tourner = (b: Personnage, vers: Vector3) => lacets.set(b, Math.atan2(vers.x - b.racine.position.x, vers.z - b.racine.position.z))
@@ -430,7 +430,13 @@ async function auPonton(): Promise<void> {
   cam.poser(VUES.venue, true)
   await fondu(0)
   void voir('arrivee', 3.2)
-  await sautiller(plume, [...ch].reverse().slice(1).map(([x, z]) => auSol(x, z)).concat([auSol(0.4, 0.15), auSol(...DEVANT)]), 0.4)
+  // Les marches du quai de bois sont étroites : elle les descend à petits sauts, les ailes fermées, puis s'envole.
+  const venue = [...ch].reverse().slice(1).map(([x, z]) => auSol(x, z)), bas = venue.findIndex((p) => p.z < 3)
+  const { retenue } = gens.get('plume')!.vie
+  retenue.set('battre', 0)
+  await sautiller(plume, venue.slice(0, bas), 0.3, false)
+  retenue.delete('battre')
+  await sautiller(plume, venue.slice(bas).concat([auSol(0.4, 0.15), auSol(...DEVANT)]), 0.4)
   lacets.set(plume, 0.9)
   await arriver('port.ponton')
   // La scène commence d'elle-même : les loutres disent ce qui se passe et quoi faire.

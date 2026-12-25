@@ -21,10 +21,21 @@ export function monterLeGrenier(page: PagePont) {
     const d = new Vector3(1 - MARGE_TENU / innerWidth, 0.1, 0.5).unproject(c).sub(c.position).normalize()
     return c.position.clone().addScaledVector(d, 0.45)
   }
-  const dansLesAiles = () => { const r = page.plume.racine; return r.position.clone().add(new Vector3(Math.sin(r.rotation.y) * 0.2, 0.42, Math.cos(r.rotation.y) * 0.2)) }
+  /** Ce que Plume tient : devant elle, du côté de la caméra, à `loin` du milieu de son corps, toujours, même quand elle tourne
+   *  (plus près, la feuille ou la corde lui entrait dans le ventre). */
+  const dansLesAiles = (loin = 0.36) => {
+    const r = page.plume.racine, vers = page.R.camera.position.clone().sub(r.position).setY(0).normalize().multiplyScalar(0.8)
+    return vers.add(new Vector3(Math.sin(r.rotation.y), 0, Math.cos(r.rotation.y)).multiplyScalar(0.5)).normalize().multiplyScalar(loin).add(r.position).add(new Vector3(0, 0.42, 0))
+  }
+  /** Un morceau qui passe trop près de Plume la contourne (elle se tourne ou sautille plus vite qu'il ne la suit). */
+  const horsDuVentre = (p: Vector3): Vector3 => {
+    const r = page.plume.racine.position, x = p.x - r.x, z = p.z - r.z, d = Math.hypot(x, z)
+    if (d > 0.01 && d < 0.35 && p.y > r.y && p.y < r.y + 0.9) { p.x = r.x + (x / d) * 0.35; p.z = r.z + (z / d) * 0.35 }
+    return p
+  }
   function envoler(o: Objet, a: Vector3, q: Quaternion, d: number): Promise<void> {
     const de = o.position.clone(), q0 = o.tour.clone()
-    return piste(d, (t) => { const u = page.lisse(Math.min(1, t / d)); o.position.lerpVectors(de, a, u); o.position.y += Math.sin(u * Math.PI) * 0.08; o.tour.slerpQuaternions(q0, q, u) })
+    return piste(d, (t) => { const u = page.lisse(Math.min(1, t / d)); o.position.lerpVectors(de, a, u); o.position.y += Math.sin(u * Math.PI) * 0.08; horsDuVentre(o.position); o.tour.slerpQuaternions(q0, q, u) })
   }
   const recolles = new Set<string>()
   const FACE = new Quaternion(), HAUT = new Vector3(0, 1, 0)
@@ -170,5 +181,5 @@ export function monterLeGrenier(page: PagePont) {
     await page.chantierATrois()
   }
 
-  return { LOLA_G, auGrenier, proposerLaPasse, recolles, pistes, aCote, dansLesAiles, FACE, HAUT }
+  return { LOLA_G, auGrenier, proposerLaPasse, recolles, pistes, aCote, dansLesAiles, horsDuVentre, FACE, HAUT }
 }

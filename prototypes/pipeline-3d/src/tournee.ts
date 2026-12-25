@@ -294,6 +294,14 @@ const sac = plume.porter(await Piece.lire(await res.glb('plume/sacoche.glb'), (a
 sac.material = new MeshStandardMaterial({ map: await R.image(PNG['../modele/plume/sacoche.png']), roughness: 0.82 })
 sac.castShadow = sac.receiveShadow = true
 const viePlume = new Vivant(plume, { graine: 5 })
+// Ce que ses ailes et sa queue évitent : les meubles du lieu où elle est (elle est montée à part, sans meubles).
+const presDePlume = new WeakMap<Decor, ReturnType<typeof obstaclesDes>>()
+plume.obstacles = () => {
+  if (!decor) return []
+  let l = presDePlume.get(decor)
+  if (!l) { const { T } = decor; presDePlume.set(decor, (l = obstaclesDes(() => [...T.meubles.values()].map((o) => o.racine)))) }
+  return l(plume)
+}
 // Margot, qui ne fait que passer à la poste (fin du tri) : src/passage-margot.ts.
 const TM = await Tableau.monter({ nom: 'Margot', meubles: [], objets: [], personnages: [{ id: 'margot', modele: 'margot', en: [0, 0] }], jeu: 0.002 }, res)
 await R.habiller(TM, (c) => PNG['../modele/' + c])
@@ -1769,7 +1777,8 @@ async function glisserDansLaFente(n: number, c: string, sens: number): Promise<v
   viePlume.libre = false
   try {
     // (Tournée vers le mur, sa gauche est du côté des x négatifs.)
-    const de = plume.racine.position.clone().add(new Vector3(-sens * 0.12, 0.34, -0.2))
+    // Du côté de la sacoche, dans l'axe de la fente : ni l'enveloppe ni l'aile ne traversent le ventre.
+    const de = plume.racine.position.clone().add(new Vector3(-sens * 0.32, 0.34, -0.28))
     await new Promise<void>((tenir) => { enveloppe = { m, cote: sens > 0 ? 'L' : 'R', fente, de, t: 0, tenir } })
   } finally {
     enveloppe = null
@@ -1795,7 +1804,7 @@ function imageEnveloppe(dt: number): void {
   x.m.visible = x.t < E.dedans
   // La main porte le bout qui reste dehors, par-dessous (on voit l'enveloppe), et ne la suit pas dans la boîte.
   const main = x.m.position.clone().add(new Vector3(0, -0.004, demi * 0.75))
-  main.z = Math.max(main.z, x.fente.z + 0.02)
+  main.z = Math.max(main.z, x.fente.z + 0.1)      // du milieu de la main au bout des doigts
   mainVers(plume, x.cote, main, new Vector3(0, 1, 0), new Vector3(0, 0, 1), Math.min(doux(0, 0.35), 1 - doux(E.dedans, E.fin)))
   if (x.t >= E.fin) x.tenir()
 }

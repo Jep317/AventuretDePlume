@@ -591,6 +591,7 @@ export class Personnage {
     if (f.bassin) h.fromArray(f.bassin.val.evaluate(tr) as unknown as number[])
     else h.copy(this.bassinBase)
     this.brasSans.clear()
+    this.ailesVues = false
     const libre = !!this.obstacles && couches.some((c) => GESTES_LIBRES.has(c.nom))
     if (libre) for (const c of ['L', 'R'] as const) for (const nom of this.fiche.bras[c].os) this.brasSans.set(nom, this.os[nom].quaternion.clone())
     for (const c of couches) {
@@ -1275,22 +1276,26 @@ export class Personnage {
    * d'à côté. Si la peau de l'avant-bras ou de la main entre de plus de 5 mm dans un solide proche, ce bras-là, et lui
    * seul, revient vers sa pose sans le geste, du moins qu'il faut pour en sortir. Appelé par pendre() ; les gestes qui
    * visent quelque chose (donner, montrer, poser) ne sont pas touchés.
+   * Les ailes d'un oiseau vont plus loin (24/12) : au repos, elles s'écartent du corps deux fois plus que lui. Là où c'est
+   * étroit, elles se serrent contre lui, geste ou pas, du moins qu'il faut (repliAiles) ; pas l'aile qui tient ou montre.
    */
   rangerBras(): void {
-    if (!this.brasSans.size || !this.obstacles) return
+    const ailes = this.clips.has('battre') && !this.ailesVues      // une fois par pose : pendre() revient après une main posée
+    this.ailesVues = true
+    if ((!this.brasSans.size && !ailes) || !this.obstacles) return
     const solides = this.obstacles()
     if (!solides.length) return
     const peau = this.peau
     this.pointsBras ??= { L: this.peauDuBras('L'), R: this.peauDuBras('R') }
     this.porteeBras ??= { L: this.portees(this.pointsBras.L), R: this.portees(this.pointsBras.R) }
     const proches = { L: solidesProches(solides, this.porteeBras.L), R: solidesProches(solides, this.porteeBras.R) }
-    if (!proches.L.length && !proches.R.length) return
+    if (!proches.L.length && !proches.R.length && !this.repliAiles.L && !this.repliAiles.R) return
     const inverses = (l: { mesh: Object3D }[]) => l.map((s) => new Matrix4().copy(s.mesh.matrixWorld).invert())
     const invProches = { L: inverses(proches.L), R: inverses(proches.R) }
     let inv: Matrix4[] | null = null
     const loc = new Vector3(), w = new Vector3()
     for (const c of ['L', 'R'] as const) {
-      if (!proches[c].length) continue
+      if (!proches[c].length) { this.serrerAile(c, 0); continue }
       const noms = this.fiche.bras[c].os
       const geste = noms.map((n) => this.os[n].quaternion.clone())
       const poser = (k: number) => {
@@ -1311,8 +1316,29 @@ export class Personnage {
         }
         return d
       }
-      let mieux = pire(0)
-      if (mieux < FROLEMENT) continue
+      const serrer = () => {
+        if (!ailes || this.posees[c]) { this.repliAiles[c] = 0; return }
+        const os = this.os[noms[0]], q0 = os.quaternion.clone()
+        const plie = (a: number): number => {
+          os.quaternion.copy(q0)
+          if (a) this.ajouter(noms[0], _v.set(0, 0, 1), c === 'L' ? -a : a)
+          os.updateMatrixWorld(true)
+          return pire(0)
+        }
+        let a = 0
+        const large = pire(0)
+        if (large >= FROLEMENT) {
+          a = REPLI
+          const serre = plie(a)
+          if (serre >= large) a = 0      // serrée, elle n'y gagne rien (le bout touche le sol) : elle reste comme elle est
+          else if (serre < FROLEMENT) for (let bas = 0, n = 0; n < 4; n++) { const milieu = (bas + a) / 2; if (plie(milieu) < FROLEMENT) a = milieu; else bas = milieu }
+          os.quaternion.copy(q0)
+          os.updateMatrixWorld(true)
+        }
+        this.serrerAile(c, a)
+      }
+      let mieux = this.brasSans.size ? pire(0) : 0
+      if (mieux < FROLEMENT) { serrer(); continue }
       let k = 0
       for (let e = 1; e <= 8; e++) {
         const d = pire(e / 8)
@@ -1322,7 +1348,21 @@ export class Personnage {
       // Au plus juste entre le dernier essai qui touche et le premier qui ne touche plus : le bras glisse sans saccade.
       if (mieux < FROLEMENT) for (let bas = k - 1 / 8, n = 0; n < 4; n++) { const milieu = (bas + k) / 2; if (pire(milieu) < FROLEMENT) k = milieu; else bas = milieu }
       poser(k)
+      serrer()
     }
+  }
+
+  /** De combien chaque aile est serrée contre le corps (radians), gardé d'une image à l'autre : elle se serre vite et se
+   *  rouvre doucement, sans saccade. */
+  private ailesVues = false
+  private readonly repliAiles: Record<Cote, number> = { L: 0, R: 0 }
+  private serrerAile(c: Cote, vise: number): void {
+    const a = this.repliAiles[c], b = Math.abs(vise - a) < 0.01 ? vise : a + (vise - a) * (vise > a ? 0.6 : 0.12)
+    this.repliAiles[c] = b
+    if (!b || this.posees[c]) return
+    const nom = this.fiche.bras[c].os[0]
+    this.ajouter(nom, _v.set(0, 0, 1), c === 'L' ? -b : b)
+    this.os[nom].updateMatrixWorld(true)
   }
 
   /** Des points de la peau de l'avant-bras et de la main (150 au plus). */
@@ -1344,6 +1384,9 @@ export class Personnage {
 /** Les gestes de la bibliothèque que l'on fait en l'air, sans rien viser (l'accroupi de chaque petit saut, les ailes qui
  *  battent en vol ou sur place) : leurs bras évitent les meubles (rangerBras). */
 const GESTES_LIBRES = new Set(['saluer', 'joie', 'hausser', 'etirer', 'sursauter', 'incliner', 'trepigner', 'balancer', 'accroupir', 'battre'])
+
+/** Le plus qu'une aile se serre contre le corps (radians) : la limite de l'épaule (fiche, `amplitudes`). */
+const REPLI = 0.5
 
 /** Les tours essayés pour sortir une queue d'un solide (levée autour de x, négatif = vers le haut ; côté autour de y),
  *  du plus petit au plus grand. */

@@ -21,7 +21,7 @@ import { lireLieu, type DeclLieu } from './navigation'
 import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { detailsDuSol } from './sol-village'
-import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
+import { obstaclesDes, Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import D_GARE from '../scene/gare.decor.json'
 import L_GARE from '../scene/gare.lieu.json'
 import HECTOR from '../scene/hector-montre.json'
@@ -85,6 +85,9 @@ tour.manivelle(manivelle.racine)
 const LIEUX: Record<string, DeclLieu> = Object.fromEntries([L_RUE, L_GARE, L_TOUR].map((l) => [l.lieu, lireLieu(l)]))
 const TOUR = L_TOUR.lieu
 let ici = L_GARE.lieu, etat: EtatDuMoteur | null = null, voix: Dire = () => Promise.resolve()
+// Dans la tour, ses ailes et sa queue évitent la tour (la trappe de l'escalier est juste à sa taille), pas la rue.
+const dansLaRue = plume.obstacles!, dansLaTour = obstaclesDes(() => [...dedans.T.meubles.values()].map((o) => o.racine))
+plume.obstacles = () => (ici === TOUR ? dansLaTour(plume) : dansLaRue())
 const L: LieuPilote = new LieuPilote({
   R, cam, plume, lieu: LIEUX[ici], choses: {}, vues: {},
   autres: { hector: agite.T.persos.get('hector')!, rosalie: dehors.T.persos.get('rosalie')!, margot: dehors.T.persos.get('margot')! },

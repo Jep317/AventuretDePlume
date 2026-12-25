@@ -87,13 +87,15 @@ const VUES: Record<string, number[]> = {
   anatole: [1.7, 1.15, 1.9, -0.1, 0.62, -1.0],
 }
 let sonne = 0
+/** Le terrain, et la marche de bois de la lunette : Plume saute dessus au lieu d'y entrer. */
+const sol = (x: number, z: number) => (Math.abs(x - l0.x) < 0.24 && z > l0.z + 0.44 && z < l0.z + 0.8 ? l0.y + 0.16 : hauteur(x, z))
 const L = new LieuPilote({
-  R, cam, plume, lieu: LIEU as unknown as DeclLieu, sol: hauteur, M: (id) => W.T.meubles.get(id) ?? W.T.objets.get(id) ?? pancartes.objet(id),
+  R, cam, plume, lieu: LIEU as unknown as DeclLieu, sol, M: (id) => W.T.meubles.get(id) ?? W.T.objets.get(id) ?? pancartes.objet(id),
   vues: VUES,
   autres: { anatole },
   choses: {
     reveil: { objets: ['reveil#cadran', 'reveil', 'maison#fenetre'], place: PLACES.reveil },
-    telescope: { objets: ['lunette#oculaire', 'lunette', 'tube'], place: PLACES.lunette },
+    telescope: { objets: ['lunette#oculaire', 'lunette', 'tube'], place: PLACES.lunette, par: [[l0.x, l0.z + 1.12]] },
     'attendre:soir': { objets: ['banc'] },
     anatole: { objets: ['perso:anatole', 'tour#porte'], place: PLACES.devantAnatole },
     'annexe:panneaux': { objets: pancartes.noms },
@@ -115,7 +117,6 @@ let soir = false, debout = false, motEcrit = false
 function miroirs(bilan: string): void { W.miroirs(bilan === 'abime' ? 'feles' : soir ? 'intacts' : 'couverts') }
 let bilan = 'protege'
 async function regarderLaLanterne(): Promise<void> {
-  plume.racine.position.y = l0.y + 0.16
   const c = W.cible('lanterne')
   viser(W.tube, c.p)
   await lv.regarder(W.oculaire(), c.p, c.champ, { duree: 1.3 })

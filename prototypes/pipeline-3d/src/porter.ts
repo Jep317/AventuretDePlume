@@ -117,7 +117,8 @@ export class PorterPoser implements Geste {
     const epaule = b.fiche.bras.L.epaule
     const zPrise = porter[0].centre[2]
     const m = b.fiche.mains.L
-    this.porte = { pos: new Vector3(0, epaule[1] - 0.1 + m.demiEpaisseur + this.jeu, devant + 0.06 + zPrise), q: qPorte }
+    // `decale` : l'objet porté un peu sur sa droite, pour se tenir plus loin de ce qui borde l'emplacement de ce côté.
+    this.porte = { pos: new Vector3(-(g.decale ?? 0), epaule[1] - 0.1 + m.demiEpaisseur + this.jeu, devant + 0.06 + zPrise), q: qPorte }
     // Chaque main prend la prise qui tombe de son côté, l'objet porté.
     const cote = (p: FichePrise) => new Vector3(...p.centre).applyQuaternion(qPorte).x
     const tri = [...porter].sort((a, c) => cote(c) - cote(a))
@@ -150,7 +151,8 @@ export class PorterPoser implements Geste {
     const recul = this.porte.pos.z + LOIN
     const f = fs.sort((a, c) => C.clone().addScaledVector(a, -recul).distanceTo(avant) - C.clone().addScaledVector(c, -recul).distanceTo(avant))[0]
     const lacetLa = Math.atan2(f.x, f.z)
-    this.la = { pos: C.clone().addScaledVector(f, -recul).setY(this.ici.pos.y), lacet: lacetLa }
+    const deCote = new Vector3(-(g.decale ?? 0), 0, 0).applyAxisAngle(Y, lacetLa)
+    this.la = { pos: C.clone().addScaledVector(f, -recul).sub(deCote).setY(this.ici.pos.y), lacet: lacetLa }
     this.arrivee = { pos: C, q: new Quaternion().setFromAxisAngle(Y, lacetLa).multiply(qPorte) }
 
     // Se baisser le moins possible : pour passer les mains sous l'objet, puis pour le poser.
@@ -353,6 +355,7 @@ export class PorterPoser implements Geste {
     }
     if (!pas) b.poserPieds()
     b.racine.updateMatrixWorld(true)
+    b.rangerQueue()      // en se tournant avec l'objet, sa queue balayait ce qui est derrière elle
     return { tenus: tenu ? new Set([this.objet.id]) : new Set(), prises, poignet }
   }
 }

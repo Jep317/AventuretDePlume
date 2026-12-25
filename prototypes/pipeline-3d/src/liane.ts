@@ -26,7 +26,9 @@ const GARE = [12.3, 11.5, 10.7]
 const VITESSE = 1.75
 /** Le tas de feuilles sur la grève, et où chacun y tombe. */
 const TAS = { x: -3.25, z: 13.4, r: 0.82, h: 0.42 }
-const CHUTES: [number, number][] = [[-3.08, 13.06], [-3.42, 13.68], [-3.9, 12.6]]
+const CHUTES: [number, number][] = [[-2.95, 12.95], [-3.72, 13.25], [-4.0, 12.45]]
+/** De combien chaque saut s'élève : Plume et Noisette passent au-dessus des jambes de Moka, déjà la tête dans les feuilles. */
+const ARCS = [0.42, 1, 0.85]
 const VOL = 0.8
 
 type Phase = 'debout' | 'assis' | 'glisse' | 'vol' | 'feuilles' | 'sortie'
@@ -276,7 +278,7 @@ export class Liane {
     const k = Math.min(1, x.t / VOL), [cx, cz] = CHUTES[x.rang], y = this.sol(cx, cz)
     const fin = new Vector3(cx, y + [0.86, 0.12, 0.02][x.rang], cz)
     const p = x.b.racine.position.lerpVectors(x.depart, fin, k)
-    p.y += 4 * k * (1 - k) * 0.42
+    p.y += 4 * k * (1 - k) * ARCS[x.rang]
     // de face pour qui regarde de l'eau ; Moka bascule en avant
     const face = new Quaternion().setFromAxisAngle(HAUT, [1.9, 1.75, 1.7][x.rang])
     if (x.rang === 0) face.multiply(new Quaternion().setFromAxisAngle(X, Math.PI * lisse(k * 1.05)))

@@ -37,7 +37,7 @@ export function monterRencontres(page: PagePont) {
     const l0 = (lacetDeLino ??= page.lacets.get(lino) ?? lino.racine.rotation.y)          // (retouché pendant qu'il rentre, il est encore en chemin)
     // Entre ses frères et sœurs, il n'y a pas de place pour Plume : Lino vient au bout de la rangée, et elle à côté de lui
     // (Jérémie, 24/12 : elle se tenait dans Léo et les traversait tous).
-    const p = new Vector3(-2.58, page.PASSE_Y, 0.98), aCote = new Vector3(p.x + 0.62, p.y, 0.94), VERS_NOUS = -0.5
+    const p = new Vector3(-2.58, page.PASSE_Y, 0.98), aCote = new Vector3(p.x + 0.56, p.y, 0.86), VERS_NOUS = -0.5
     const fait = await jouerLinoLit({
       dire: Object.assign((qui: string, texte: string) => page.dire(qui, texte), { couper: () => page.voix.couper() }),
       taire: () => page.voix.couper(),
