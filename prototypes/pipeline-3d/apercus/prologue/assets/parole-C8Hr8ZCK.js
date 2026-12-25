@@ -1,1 +1,0 @@
-import{e as o}from"./page-i08MutPp.js";function f(e){let i=0;return async(r,n,a=!1,l)=>{if(e.voix.occupee&&!await e.voix.place())return;const c=++i;if(o(e.nomDe(r),n),e.noter(`${e.nomDe(r)} : ${n}`),e.annonce?.(r,n,a),e.voix.saute(r,n,a))return o(null);e.commence?.(r,l),await e.voix.dire(r,n,{consigne:a}),await e.attendre(e.silence),c===i&&(e.finit?.(),o(null))}}export{f as p};
