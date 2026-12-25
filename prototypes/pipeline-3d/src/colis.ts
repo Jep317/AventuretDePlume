@@ -9,8 +9,8 @@ import type { ObjetLieu } from './navigation'
 import type { Vue } from './camera'
 import { lisse } from './courbes'
 
-// Repère de la poste : où il attend (à 14 cm de l'aile de Plume ; `A_COTE` : le gros colis de d9-3 est déjà par terre), où il va.
-const ICI = { x: 0.88, z: 0.36, lacet: -0.12 }, A_COTE = { x: 0.4, z: 0.48, lacet: -0.05 }, RANGE = { x: 1.2, z: -0.38, lacet: -0.3 }
+// Repère de la poste : où il attend (l'aile de Plume, debout à x = 0,5, ne le touche pas ; `A_COTE` : le gros colis de d9-3 est déjà par terre), où il va.
+const ICI = { x: 1.08, z: 0.42, lacet: -0.12 }, A_COTE = { x: 0.4, z: 0.48, lacet: -0.05 }, RANGE = { x: 1.2, z: -0.38, lacet: -0.3 }
 const TAILLE = 1.35, HAUT = 0.2 * TAILLE
 /** Le gros colis du petit mot d9-3, une fois rangé : les autres se posent dessus. */
 const GROS = { x: 0.98, haut: 0.2 * 1.7 }

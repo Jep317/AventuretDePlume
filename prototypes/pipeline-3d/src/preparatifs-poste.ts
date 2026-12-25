@@ -107,10 +107,10 @@ async function sEnvoler(): Promise<void> {
   oiseau = { t: 0 }
   await L.attendre(1.7)
   const pile = faits.map((c) => M(`carton.${c}`).racine)
-  await vol.vers([margot.racine.position.clone(), v(0.85, 0.45, 0.85), v(0.55, 0.86, 0.5)], 0.9)
+  await vol.vers([margot.racine.position.clone(), v(0.95, 0.75, 1.2), v(0.5, 0.95, 1.1)], 0.9)          // devant la table : Plume est derrière
   for (const o of pile.slice(0, 2)) enBec.push({ o, de: o.position.clone() })
   await L.attendre(0.35)
-  await vol.vers([margot.racine.position.clone(), v(-0.3, 0.98, -0.12), ...FENETRE], 1.35)
+  await vol.vers([margot.racine.position.clone(), v(0.05, 1.1, 0.75), v(-0.1, 1.15, -0.3), ...FENETRE], 1.35)
   cacherMargot()
   await L.attendre(0.6)
   ouvrir = 0

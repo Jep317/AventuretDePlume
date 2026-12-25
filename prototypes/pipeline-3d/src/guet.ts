@@ -339,7 +339,7 @@ async function rangerLaLettre(): Promise<void> {
   const d = lettre.racine.position.clone(), e = lettre.racine.scale.x
   void gens.get('plume')!.vie.jouer('accroupir')
   await attendre(0.3)
-  const poche = plume.versMonde(plume.position('chest'))
+  const poche = plume.versMonde(new Vector3(0, 0.42, 0.3))      // devant elle : elle la range, la lettre n'entre pas dans son ventre
   await pendant(0.8, (u) => { lettre.racine.position.lerpVectors(d, poche, u); lettre.racine.position.y += 0.25 * Math.sin(Math.PI * u); lettre.racine.scale.setScalar(e * (1 - 0.7 * u)) })
   poste.montrer({ lettre: false })
   lettre.racine.scale.setScalar(e)

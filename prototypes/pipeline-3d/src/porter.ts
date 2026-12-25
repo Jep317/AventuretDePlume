@@ -353,6 +353,7 @@ export class PorterPoser implements Geste {
     }
     if (!pas) b.poserPieds()
     b.racine.updateMatrixWorld(true)
+    b.rangerQueue()      // en se tournant avec l'objet, sa queue balayait ce qui est derrière elle
     return { tenus: tenu ? new Set([this.objet.id]) : new Set(), prises, poignet }
   }
 }

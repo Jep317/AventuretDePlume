@@ -156,7 +156,13 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
   }
   const murmures = (x: number, z: number) => x - z * 0.6 < -10 && z > 2 && (x < -11 || z > 9)          // la forêt des Murmures, en bas à gauche
   planter(M('modele.sapin').racine, semer(90, -32, 30, -2, 34, (x, z) => libre(x, z, 1.4) && murmures(x, z), 3), 1.1, 1.8)
-  planter(M('modele.sapin').racine, semer(20, -32, 38, -48, 34, (x, z) => libre(x, z, 1.4) && !murmures(x, z) && !devant(x, z) && Math.hypot(x, z) > 9 && hauteur(x, z) < 11 && Math.abs(x - 2) > 9, 4), 0.9, 1.5)
+  // Le sentier qui part vers l'observatoire (scene/alpage.lieu.json) n'est pas dessiné, mais Plume y passe : un sapin trop près se pousse sur le côté.
+  const CRETE: [number, number][] = [[-2.6, 1.6], [-6.5, 2.2], [-10.5, 1.0], [-14, -0.5], [-18, -2]]
+  const horsDeLaCrete = ([x, z]: [number, number]): [number, number] => {
+    for (let e = 0; e < 3; e += 0.1) for (const s of [1, -1]) if (pres(CRETE, x - 0.3 * s * e, z + 0.95 * s * e)[0] > 1.6) return [x - 0.3 * s * e, z + 0.95 * s * e]
+    return [x, z]
+  }
+  planter(M('modele.sapin').racine, semer(20, -32, 38, -48, 34, (x, z) => libre(x, z, 1.4) && !murmures(x, z) && !devant(x, z) && Math.hypot(x, z) > 9 && hauteur(x, z) < 11 && Math.abs(x - 2) > 9, 4).map(horsDeLaCrete), 0.9, 1.5)
   planter(M('modele.arbre').racine, semer(14, -32, 30, 0, 34, (x, z) => libre(x, z, 1.2) && murmures(x, z), 6), 0.8, 1.1)
   planter(M('modele.bouleau').racine, semer(6, -16, 18, -2, 16, (x, z) => libre(x, z, 1.0) && !devant(x, z) && Math.hypot(x, z) > 7 && !(x > 4 && z < 2), 32), 0.9, 1.2)
   // au loin, les bois de l'île, là où elle les a (`bois`, ile-relief.ts) ; quelques sapins dans les prés

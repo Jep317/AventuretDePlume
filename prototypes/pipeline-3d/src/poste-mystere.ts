@@ -247,14 +247,15 @@ function posePousser(dt: number): void {
   if (!poussee) return
   poussee.k += Math.sign(poussee.vise - poussee.k) * Math.min(Math.abs(poussee.vise - poussee.k), dt / 0.4)
   const face = meuble.position.z - DEMI, fait = meuble.position.z - MEUBLE0, k = entre(poussee.k, 0, 1)
-  plume.racine.position.set(place('pousser.plume').en[0], 0, face - reculPourPousser(plume))
+  const z = face - reculPourPousser(plume)
+  plume.racine.position.set(place('pousser.plume').en[0], 0.05 * entre(0.17 - Math.abs(z - 2.31), 0, 0.07), z)      // elle enjambe le bord de terre
   plume.racine.rotation.y = lacet = versLacet = 0
-  pousser(plume, { face: new Vector3(meuble.position.x + 0.1, 0.44, face), vers: new Vector3(0, 0, 1), ecart: 0.24, fait, k })
+  pousser(plume, { face: new Vector3(plume.racine.position.x, 0.44, face), vers: new Vector3(0, 0, 1), ecart: 0.24, fait, k })
   if (!poussee.aide) return
   poussee.aide = Math.min(1, poussee.aide + dt / 0.6)
   barnabe.racine.position.z = poussee.barnabe + fait
   petitsPas(barnabe, fait, k)
-  pousserDeLaBequille(barnabe, bequille, { cible: new Vector3(meuble.position.x + 0.2, 0.09, face), k: poussee.aide * k, elan: poste.immobile ? 1 : 0.2, repos: BEQUILLE })
+  pousserDeLaBequille(barnabe, bequille, { cible: new Vector3(meuble.position.x + 0.18, 0.09, face), k: poussee.aide * k, elan: poste.immobile ? 1 : 0.2, repos: BEQUILLE })
 }
 
 // ─── « Plume imagine » : quelqu'un d'autre dans le trou ───
@@ -319,17 +320,20 @@ async function imaginer(qui: Reve, dit: () => Promise<void>): Promise<void> {
 // ─── Le trou, le secret, Margot à la fenêtre (tableau 9, lot JE4) ───
 const FOND = TROU.clone().setY(-1.0), BORD = new Vector3(place('descendre').en[0], 0, place('descendre').en[1]), OREILLE = new Vector3(-0.22, 0, 0.86), CONTOUR = new Vector3(-0.45, 0, 2.2)
 const versTrou = Math.atan2(TROU.x - BORD.x, TROU.z - BORD.z)
+/** Le trou est juste à sa taille : elle y tombe tout droit. */
+const DANS_LE_TROU: FormeSaut = { ...GRAND, vol: 0.75, aplomb: true }
 /** Plume s'approche du trou et saute dedans ; l'écran finit noir. */
 async function descendre(): Promise<void> {
   void voir('trou', 1.2)
   await sautiller(...(plume.racine.position.distanceTo(OREILLE) < 0.3 ? [CONTOUR] : []), BORD)
   versLacet = versTrou
   await attendre(0.3)
-  await sauterPar([FOND], GRAND, 0.06)
+  await sauterPar([FOND], DANS_LE_TROU, 0.06)
 }
 /** Margot : les battants s'ouvrent, elle passe la tête (posée sur l'appui, dehors) et y reste. */
 const DEHORS = new Vector3(-2.5, 0.8, -0.35), A_LA_FENETRE = new Vector3(-1.86, 0.56, -0.35)
 const battants = ['fenetre.g', 'fenetre.d'].map((id) => poses.find((p) => p.d.id === id)!)
+const ECHELLE = plume.racine.scale.x
 const vieMargot = new Vivant(margot, { graine: 11, repertoire: [] })
 const vol = new EnVol(margot, vieMargot)
 vol.passages = [{ centre: new Vector3(-1.9, 0.8, -0.35), rayon: 0.7 }]
@@ -364,7 +368,7 @@ async function remonter(): Promise<void> {
   lacet = versLacet = Math.PI / 2
   await voir('trou', 0)
   await fondu(0)
-  await sauterPar([BORD], GRAND, 0.06)
+  await sauterPar([BORD], DANS_LE_TROU, 0.06)
   miettes.forEach((m, i) => { const a = i * 2.4; m.o.visible = true; m.o.position.set(BORD.x + Math.cos(a) * 0.1, 0.25 + (i % 5) * 0.06, BORD.z + Math.sin(a) * 0.1); m.v.set(Math.cos(a) * 0.5, 0.5 + (i % 4) * 0.2, Math.sin(a) * 0.5) })
   void viePlume.jouer('sursauter')
   await attendre(1.1)
@@ -913,6 +917,7 @@ function image(dt: number): void {
     if (a.fini) { const f = trajet.tenir; trajet = null; f() }
   } else lacet = tourner(lacet, versLacet, dt)
   plume.racine.rotation.y = lacet
+  plume.racine.scale.setScalar(ECHELLE * (1 - 0.32 * entre(-plume.racine.position.y, 0, 0.55)))      // le bord du trou est plus étroit que sa tête
   plume.racine.updateMatrixWorld(true)
   const parle = !!voix.parle, effort = poussee && !poste.immobile ? 1 : 0
   if (tireSurLaPlanche > 0) tireSurLaPlanche = Math.max(0, tireSurLaPlanche - dt)

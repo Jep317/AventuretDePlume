@@ -378,7 +378,12 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   hausser, s'étirer, saluer, sursauter, battre des ailes, en vol compris…), si la main ou l'avant-bras entre de plus de 5 mm dans un meuble proche, ce bras
   seul revient vers sa pose sans le geste, du moins qu'il faut. Barnabé dans le casier (8 cm) et Hector dans sa boîte
   (11 cm) : sous 1,2 cm. Un geste qui vise (donner, montrer, poser) n'est pas touché ; un geste libre nouveau s'ajoute à
-  `GESTES_LIBRES`.
+  `GESTES_LIBRES`. Les ailes d'un oiseau se serrent d'elles-mêmes contre lui là où c'est étroit (`repliAiles`, 24/12), geste
+  ou pas, du moins qu'il faut : une porte, une trappe, deux caisses. Il suffit que la page donne `obstacles` à Plume ; elle ne
+  l'a pas d'office quand elle est montée à part de son décor (tournee.ts, horloge-gare.ts : on le lui donne à la main). Serrée,
+  elle fait encore 60 cm : passage plus étroit, ailes jointes devant elle (`ailesJointes`, pont.ts), 44 cm. Trou à sa taille :
+  un saut `aplomb` (vie.ts), qui monte et tombe tout droit. Un objet qu'elle tient se suit dans SON repère (pont.ts, la
+  corde) : suivi dans le monde, il lui passe à travers dès qu'elle se tourne.
 - *La place où l'on s'arrête est libre* (`placeLibre` de `navigation.ts`) : devant une chose touchée, dehors, Plume recule
   jusqu'à ce que son corps, ailes au repos (36 cm), ne touche plus rien de solide.
 

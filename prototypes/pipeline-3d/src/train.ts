@@ -159,7 +159,7 @@ function image(t: number, dt: number): void {
     const p = v.o.racine.position.set(train.x + v.x, RAIL + 0.7 * saut * Math.cos(i), VOIE_Z)
     v.o.racine.visible = v.volet.racine.visible = train.visible
     // le volet s'enroule sous le linteau (à 1,42 m)
-    const s = 1 - 0.94 * v.ouvert * v.ouvert * (3 - 2 * v.ouvert)
+    const s = 1 - 0.97 * v.ouvert * v.ouvert * (3 - 2 * v.ouvert)
     v.volet.racine.scale.set(1, s, 1)
     v.volet.racine.position.set(p.x, p.y + 1.42 * (1 - s), p.z)
     if (v.charge && v.ouvert > 0.01 && train.visible) {
@@ -298,6 +298,7 @@ async function voyager(w: number, vers: Gare): Promise<void> {
   await sauterDans(dedans)
   aBord = w
   L.lacet = 0
+  L.vies.get(plume)!.retenue.set('joie', 0.4)      // de petits bonds : le volet relevé est juste au-dessus de sa tête
   void L.vies.get(plume)!.jouer('joie')
   await dire(REPLIQUES.depart)
   siffler()
@@ -336,6 +337,7 @@ async function voyager(w: number, vers: Gare): Promise<void> {
   ici = vers
   aBord = null
   const quai = new Vector3(X[ici] + wagons[w].x, QUAI, 1.0)
+  L.vies.get(plume)!.retenue.delete('joie')
   await sauterDans(quai)
   wagons[w].vise = 0
   await L.allerA(place(ici), [[X[ici] + wagons[w].x, 1.45]])
@@ -348,7 +350,7 @@ async function sauterDans(a: Vector3): Promise<void> {
     const pas = () => {
       const k = Math.min(1, (L.horloge - t0) / 0.42)
       plume.racine.position.lerpVectors(de, a, k)
-      plume.racine.position.y += 0.22 * Math.sin(Math.PI * k)
+      plume.racine.position.y += 0.05 * Math.sin(Math.PI * k)      // tout juste au-dessus du seuil : ses aigrettes passent sous le volet
       if (k < 1) requestAnimationFrame(pas)
       else ok()
     }

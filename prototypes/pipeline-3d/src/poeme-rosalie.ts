@@ -42,7 +42,7 @@ export class PoemeDeRosalie {
     const p = (this.papier = i.papier)
     p.scale.setScalar(TAILLE * 0.5)
     b.racine.parent!.add(p)
-    p.position.copy(p.parent!.worldToLocal(h.plume.versMonde(h.plume.position('chest')).add(new Vector3(0, 0.1, 0))))
+    p.position.copy(p.parent!.worldToLocal(h.plume.versMonde(new Vector3(0, 0.45, 0.34))))
     this.vise.tient = 1
     const vers = p.parent!.worldToLocal(b.racine.localToWorld(this.centre()))
     await i.volants.voler(p, vers, 0.8, 0.2, TAILLE)

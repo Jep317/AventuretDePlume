@@ -24,6 +24,7 @@
 // la rive ouest (riviere-monde.ts), la hutte (hutte-monde.ts), la boulangerie (son tableau du lot I).
 import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
+import { mainVers } from './deux-mains'
 import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, Color, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -661,10 +662,14 @@ const BAS_SOUS_LE_TOIT: FormeSaut = { ...VIF, hauteur: 0.04 }
 const surLaRive = () => [...gens].filter(([id, g]) => g.b !== plume && ICI(g.b) && !nageurs.has(id) && !trajets.has(g.b)).map(([, g]) => g.b)
 /** Sur le passage du pont, la ligne où Plume passe entre les enfants et l'autre garde-corps (z). */
 const DEVANT_LES_ENFANTS = 0.68
+/** Et devant le râtelier aux planches (son ventre frôlait les planches) ; entre elles et la poutre des
+ *  piétons, il n'y a que la largeur de son corps : elle y passe les ailes jointes devant elle (ailesJointes). */
+const DEVANT_LE_RATELIER = 0.76
 function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
   const j = jalonner([b.racine.position.clone(), ...pts], pas)
   // Les enfants d'Augustin bordent le passage : on passe devant eux par le milieu, jamais à travers (Jérémie, 24/12).
   if (b === plume && ici === 'riviere.rive-ouest') for (const p of j.slice(1, -1)) if (p.x > -5.5 && p.x < -2.4 && p.z > DEVANT_LES_ENFANTS && p.z < 1.4) p.z = DEVANT_LES_ENFANTS
+    else if (p.x > -2.2 && p.x < -0.35 && p.z > DEVANT_LE_RATELIER && p.z < 1.4) p.z = DEVANT_LE_RATELIER
   // Plume s'envole sur les berges de la rivière. Pour TRAVERSER, elle passe à pied : sinon, à quoi bon réparer le pont ?
   const berge = ici === 'riviere.rive-ouest' && (j.every((p) => p.x < -5) || j.every((p) => p.x > 5.4))
   if (b === plume && berge) {
@@ -678,12 +683,25 @@ function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
   if (serree) vie.retenue.set('battre', 0); else if (b === plume) vie.retenue.delete('battre')
   return new Promise((tenir) => trajets.set(b, { s: enRoute(j, b, vie, { vole: b === plume && berge, f: ici === 'riviere.grenier' ? BAS_SOUS_LE_TOIT : undefined }), t: 0, tenir }))
 }
+let jointes = 0
+function ailesJointes(dt: number): void {
+  const p = plume.racine.position
+  const la = ici === 'riviere.rive-ouest' && !anim && !cordeTenue && (trajets.has(plume) ? p.z < 1.1 && p.x > -2.6 && p.x < 0.45 : Math.abs(p.z - DEVANT_LE_RATELIER) < 0.1 && p.x > -1.9 && p.x < -0.25)
+  jointes = Math.max(0, Math.min(1, jointes + (la ? dt : -dt) / 0.25))
+  if (!jointes || anim) return
+  for (const c of ['L', 'R'] as const) {
+    const x = c === 'L' ? 1 : -1
+    mainVers(plume, c, plume.versMonde(new Vector3(x * 0.07, 0.38, 0.3)), new Vector3(0, 0, -1), new Vector3(-x, 0.3, 0.2).normalize(), jointes, -2)
+  }
+}
 /** Un nageur glisse à la surface jusqu'à `a` (la nage n'avance pas d'elle-même : la page le déplace). */
 function nager(b: Personnage, a: Vector3, d = 1.6): Promise<void> {
   lacets.set(b, Math.atan2(a.x - b.racine.position.x, a.z - b.racine.position.z))
   return new Promise((tenir) => nages.set(b, { de: b.racine.position.clone(), a, t: 0, d, tenir }))
 }
 const auSol = (x: number, z: number) => new Vector3(x, sol(x, z), z)
+/** Du chemin au tas de poutres, par l'ouest du poteau de la notice (à l'est, entre lui et les poutres, il n'y a pas la place). */
+const AUTOUR_DU_POTEAU = () => (plume.racine.position.z < 1.9 ? [...(plume.racine.position.x > -6.5 ? [auSol(-6.4, 1.2)] : []), auSol(-7.32, 1.45), auSol(-7.32, 2.3)] : [])
 /** Le bateau de papier lancé au ruisseau (jeu annexe 23) : il passe sous le pont, du côté de la rive est, et file en aval. */
 const papier = new Passage({
   renderer: R.renderer, parent: ouest, ou: 'pont', duree: 20, taille: 1.4,
@@ -1157,7 +1175,7 @@ async function temps(m: Moment, montre: string): Promise<void> {
   } else if (montre.startsWith('Plume déroule le vieux plan')) {
     // La passe : Plume vient au tas de poutres, entre Augustin (sur la berge) et Firmin (dans l'eau) ; le plan dans l'herbe.
     void voir('passe', 1.8)
-    await sautiller(plume, [auSol(...PLACES.passe)], 0.4)
+    await sautiller(plume, [...AUTOUR_DU_POTEAU(), auSol(...PLACES.passe)], 0.4)
     tourner(plume, M('poutres').racine.position)
     void gens.get('plume')!.vie.jouer('pencher')
     await attendre(0.5)
@@ -1186,7 +1204,7 @@ async function temps(m: Moment, montre: string): Promise<void> {
     tourner(augustin, M('deux-mots').racine.position)
     jouerTous(['augustin', 'firmin'], 'pencher')
     // Plume se tient à droite des trois dessins (qui seront plantés devant le papier) : elle n'en cache aucun.
-    await sautiller(plume, [auSol(...PLACES.devantDessins)], 0.4)
+    await sautiller(plume, [...AUTOUR_DU_POTEAU(), auSol(-6.85, 2.75), auSol(-6.75, 3.3), auSol(...PLACES.devantDessins)], 0.4)      // sans frôler le bout des poutres
     tourner(plume, M('deux-mots').racine.position)
     await attendre(0.6)
   } else await attendre(1.2)
@@ -1228,7 +1246,7 @@ let pousse: { o: Objet; chemin: Vector3[]; long: number[]; avance: number } | nu
 const { planterEtiquettes, ETIQUETTES, auVillage } = monterVillage(page)   // le soir, la tempête, le lendemain
 
 // ─── Lot J1 : le grenier (le vieux plan à recoller), puis la passe au tas de poutres ─────────────────────────────
-const { LOLA_G, auGrenier, proposerLaPasse, recolles, pistes, aCote, dansLesAiles, FACE, HAUT } = monterLeGrenier(page)   // le vieux plan à recoller
+const { LOLA_G, auGrenier, proposerLaPasse, recolles, pistes, aCote, dansLesAiles, horsDuVentre, FACE, HAUT } = monterLeGrenier(page)   // le vieux plan à recoller
 /** Le morceau que Plume tient dans ses ailes (il la suit). */
 let tenu: Objet | null = null
 const { CHANTIERS, chantierATrois, chantierEnCours } = monterChantiers(page)   // le chantier à trois
@@ -1244,7 +1262,7 @@ let doigtPose: PointerEvent | null = null
 let maintenu: Maintenir | null = null
 let noeud: { corde: Corde; nouer: Nouer } | null = null
 /** La corde que Plume a prise : elle la suit, dans ses ailes. */
-let cordeTenue = false
+let cordeTenue = false, cordeDansSesAiles: Vector3 | null = null
 let passagers = false
 
 // ─── Traverser sur le dos de Firmin (22/12, demande de Jérémie) : seulement une fois les voisins réconciliés ────────
@@ -1741,7 +1759,7 @@ function image(dt: number): void {
     // Le morceau tenu se tourne vers la caméra, devant les ailes : sa moitié de mot se lit toujours (avant, l'aile la
     // cachait selon l'angle).
     const p = pres.ouvert ? aCote() : dansLesAiles(), n = R.camera.position.clone().sub(p).normalize()
-    tenu.position.lerp(p.addScaledVector(n, pres.ouvert ? 0 : 0.12), Math.min(1, dt * 10))
+    horsDuVentre(tenu.position.lerp(p, Math.min(1, dt * 10)))
     tenu.tour.slerp(FACE.setFromUnitVectors(HAUT, n).multiply(GR.dansLaCase(PAIRES[0][1]).q), Math.min(1, dt * 8))
     tenu.racine.updateMatrixWorld(true)
   }
@@ -1776,6 +1794,7 @@ function image(dt: number): void {
     const regard = id === 'plume' ? (regardPlume ? tete(regardPlume) : autre ?? R.camera.position) : autre ?? tete(plume)
     const tr = trajets.get(g.b)
     vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: humeurs.get(id) ?? { content: 0.5 }, bouche: voix.bouche(id), fond: nageurs.has(id) ? fonds.get(id) ?? 'nager' : undefined, plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
+    if (id === 'plume') ailesJointes(gel ? 0 : dt)
   }
   if (ici === 'riviere.rive-ouest') liane.apres()
   if (anim) {
@@ -1792,7 +1811,14 @@ function image(dt: number): void {
     radeau.placer(horloge)
     if (passagers) A_BORD.forEach(([id, d]) => { const b = B(id); b.racine.position.copy(radeau.dessus()).add(d.clone().applyQuaternion(radeau.groupe.quaternion)); lacets.set(b, radeau.groupe.rotation.y + Math.PI / 2) })
     if (noeud) { noeud.nouer.image(horloge); noeud.corde.image(horloge) }
-    if (cordeTenue) M('corde').position.lerp(dansLesAiles().add(R.camera.position.clone().sub(plume.racine.position).setY(0).setLength(0.3)).add(new Vector3(0, -0.08, 0)), Math.min(1, dt * 12))
+    // Suivie dans le repère de Plume : quand elle se tourne, la corde tourne avec elle au lieu de lui passer à travers.
+    if (cordeTenue) {
+      const o = M('corde').position
+      cordeDansSesAiles ??= plume.racine.worldToLocal(o.clone())
+      cordeDansSesAiles.lerp(plume.racine.worldToLocal(dansLesAiles(0.46).add(new Vector3(0, -0.08, 0))), Math.min(1, dt * 16))
+      o.copy(plume.racine.localToWorld(cordeDansSesAiles.clone()))
+      M('corde').tour.setFromAxisAngle(new Vector3(0, 1, 0), Math.atan2(o.x - plume.racine.position.x, o.z - plume.racine.position.z))      // les deux bouts qui dépassent, du côté opposé à son ventre
+    } else cordeDansSesAiles = null
   }
   else if (ici === 'riviere.cascade') coin?.image(horloge, dt)
   else if (ici === 'riviere.hutte') HU.image(horloge)

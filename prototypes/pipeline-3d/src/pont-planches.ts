@@ -14,7 +14,7 @@ import type { PagePont } from './pont-page'
 export function monterPlanches(page: PagePont) {
 
   // ─── A : porter et poser une planche ─────────────────────────────────────────────────────────────
-  const devantPlanche = (o: Objet) => new Vector3(o.position.x, page.PASSE_Y, 0.98)
+  const devantPlanche = (o: Objet) => new Vector3(o.position.x, page.PASSE_Y, 0.88)
   /** Le geste qui porte une planche du râtelier à une place du pont (Plume est posée devant elle). */
   function porterPlanche(id: string, fente: string): PorterPoser {
     page.trajets.delete(page.plume)
@@ -31,7 +31,7 @@ export function monterPlanches(page: PagePont) {
     const o = page.T.objets.get(`planche.${id}`)!
     const fente = page.places.suivant()!
     // Devant la planche, face au râtelier (vers l'aval).
-    await page.sautiller(page.plume, [new Vector3(o.position.x, page.PASSE_Y, 0.82), devantPlanche(o)], 0.25)      // par le milieu : son aile entrait dans le garde-corps
+    await page.sautiller(page.plume, [new Vector3(o.position.x, page.PASSE_Y, 0.75), devantPlanche(o)], 0.25)      // par le milieu : son aile entrait dans le garde-corps
     const g = porterPlanche(id, fente)
     page.noter(`Plume porte la planche de ${page.NOMS[id]} (${g.choix.sauts} sauts, chute ${g.choix.chute} m)`)
     // Pendant qu'elle porte, Augustin va déjà à la place suivante sur sa poutre (raccourci, 21/12).

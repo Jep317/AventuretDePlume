@@ -34,7 +34,7 @@ const FESTIN = 'courrier.d1-1', REMPLIR = 'courrier.m-123-1', BRANCHE = 'courrie
 export const GATEAUX = ['gourmandise_tarte', 'quai_voilier', 'gourmandise_chou', 'gourmandise_brioche', 'gourmandise_sable', 'tempete_branche', 'colis', 'quai_poisson', 'pomme']
 const MARGELLE = { r: 0.69, y: 0.4 }                  // le bord de la fontaine (son repère)
 const DEVANT_LUCIEN = new Vector3(-5.0, 0.12, -0.95)  // la branche (repère de la rue)
-const COLIS_ICI = new Vector3(0.95, 0, 0.55), COLIS_RANGE = new Vector3(0.98, 0, -0.39)   // le gros colis (repère de la poste)
+const COLIS_ICI = new Vector3(1.26, 0, 0.55), COLIS_RANGE = new Vector3(0.98, 0, -0.39)   // le gros colis (repère de la poste)
 const SUR_LES_CAISSES = new Vector3(1.03, 0.28, -0.485)   // le téléphone (repère du quai)
 const SAC_DE_L_ANE = new Vector3(-1.32, 0, 0.02)       // contre lui (repère du quai ; lui : tournee.ts, VISITEURS)
 const AU_LARGE = new Vector3(2.6, 0, -6.5), A_QUAI = new Vector3(2.9, 0, -2.9)      // le voilier (repère du quai)

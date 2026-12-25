@@ -133,7 +133,7 @@ export function monterRadeau(page: PagePont) {
     page.noeud = null
   }
   /** Noisette attend près du tas, côté amont, tant qu'on porte les troncs : sa place du chantier est sur le chemin de Plume. */
-  const PRES_DU_TAS: [number, number] = [-3.75, 9.1]
+  const PRES_DU_TAS: [number, number] = [-3.75, 8.95]
   /** Moka s'écarte pendant ce temps : de sa place, on ne verrait pas les bouts des troncs, et l'enfant doit pouvoir les compter. */
   const A_COTE_DU_CHANTIER: [number, number] = [-2.6, 12.6]
   /** Du chantier au tas, le long de la grève : ni dans les troncs, ni dans le plan. */
@@ -157,9 +157,11 @@ export function monterRadeau(page: PagePont) {
     const o = page.M(`tronc.${k}`)
     const n = Number(page.etat.faits['radeau.troncs'] ?? 0) + 1
     // devant le tronc, côté aval (entre le tas et le chantier), face à lui
-    const devant = new Vector3(o.position.x, 0, o.position.z + 0.42)
+    // … et derrière ceux qui sont encore au tas devant lui : ses ailes y entraient
+    const auTas = page.TRONCS.filter((x) => x !== k && page.M(`tronc.${x}`).racine.parent !== page.radeau.groupe).map((x) => page.M(`tronc.${x}`).position.z)
+    const devant = new Vector3(o.position.x, 0, Math.max(o.position.z + 0.42, Math.max(...auTas, -Infinity) + 0.36))
     devant.y = hauteur(devant.x, devant.z)
-    await page.sautiller(page.plume, [...[...PORTER_TRONC].reverse().map(([x, z]) => page.auSol(x, z)), devant], 0.3)
+    await page.sautiller(page.plume, [...[...PORTER_TRONC].reverse().map(([x, z]) => page.auSol(x, z)), page.auSol(devant.x, devant.z + 0.2), devant], 0.3)      // elle arrive de face, ses ailes au-dessus d'aucun tronc
     page.trajets.delete(page.plume)
     page.plume.racine.position.copy(devant)
     page.plume.racine.rotation.y = Math.PI
@@ -225,7 +227,10 @@ export function monterRadeau(page: PagePont) {
     await liane.sortir(0, placeChantier('moka').p)
     page.lacets.set(page.B('moka'), 1.8)
     await page.dire(PAROLES_LIANE.arrivee[1].qui, PAROLES_LIANE.arrivee[1].texte, false, 'rire')
+    const ailes = page.gens.get('plume')!.vie.retenue
+    ailes.set('battre', 0)      // la berge est à portée d'aile
     await liane.sortir(1, page.auSol(-3.0, 13.15))
+    ailes.delete('battre')
     page.suivreLiane = false
     liane.relever(2)
     for (const id of ['plume', 'noisette']) page.lacets.set(page.B(id), 1.75)

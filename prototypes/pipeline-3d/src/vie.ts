@@ -22,6 +22,9 @@ export interface FormeSaut {
   recue: number
   /** combien on s'accroupit à l'élan et à la réception (0 à 1, pose « accroupir ») */
   accroupi: number
+  /** Entrer dans un trou étroit ou en sortir : on passe au-dessus du bord avant de tomber tout droit, ou l'on monte tout droit
+   *  avant de passer le bord (le point le plus bas est au fond). */
+  aplomb?: boolean
 }
 /** Le grand saut (du bateau au quai), et le petit saut d'un oiseau qui se déplace. */
 export const GRAND: FormeSaut = { hauteur: 0.32, elan: 0.35, vol: 0.6, recue: 0.35, accroupi: 0.5 }
@@ -40,6 +43,10 @@ export function sauter(t: number, de: Vector3, a: Vector3, f: FormeSaut): ImageS
     const k = (t - t1) / f.vol
     const pos = de.clone().lerp(a, k)
     pos.y += Math.sin(Math.PI * k) * f.hauteur
+    if (f.aplomb) {
+      const [haut, bas, u] = de.y > a.y ? [de, a, k] : [a, de, 1 - k], cote = Math.min(1, u / 0.55), chute = Math.max(0, (u - 0.55) / 0.45)
+      pos.lerpVectors(haut, bas, cote).setY(haut.y + (bas.y - haut.y) * chute * chute + f.hauteur * Math.sin(Math.PI * cote))
+    }
     // l'élan se déplie au décollage, les jambes se replient un peu avant de toucher
     return { pos, accroupi: f.accroupi * (1 - entre(t, t1, t1 + 0.1)) + 0.25 * f.accroupi * entre(t, t2 - 0.12, t2), enLair: true }
   }
