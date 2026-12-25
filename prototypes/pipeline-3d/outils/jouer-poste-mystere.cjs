@@ -43,6 +43,16 @@ const fs = require('fs')
   async function matin() {
     await vue('tableau')
     await photo('tableau')
+    // Une longue réplique posée dans la bulle : les trois questions restent dégagées, et ne se touchent pas entre elles.
+    const couverts = await p.evaluate(() => {
+      const bulle = document.querySelector('#bulle'), dit = document.querySelector('#dit'), avant = [bulle.hidden, dit.textContent]
+      bulle.hidden = false
+      dit.textContent = 'Touche le vieux meuble pour le pousser, ou une question du tableau pour une piste.'
+      const boites = [bulle, ...document.querySelectorAll('#titres button'), document.querySelector('#reculer')].map((e) => e.getBoundingClientRect())
+      ;[bulle.hidden, dit.textContent] = avant
+      return boites.some((a, i) => boites.slice(i + 1).some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom))
+    })
+    verifier(!couverts, 'la bulle laisse voir les trois questions')
     await p.click('#titres [data-touche="piste.comment"]')
     await vue('large')
     await dit('Le bruit d’hier venait du vieux meuble')
@@ -77,6 +87,7 @@ const fs = require('fs')
     await dit('Fermée par en dessous')
     await bouton('#reculer')
     await vue('large')
+    await dit('On guette ce soir, ou on cherche encore')                        // la question vient avec les boutons…
     await photo('apres-le-meuble')
     // La loupe : deux fois.
     for (const [a, c, bon, mauvais] of [['encre-violette', 'lettres-attachees', 'pas-la-meme', 'la-meme'], ['poeme-bleu', 'porte-fermee', 'pas-la-meme', null], ['encre-violette', 'porte-fermee', 'la-meme', null]]) {
@@ -108,9 +119,10 @@ const fs = require('fs')
     verifier((await etat()).ecartes.includes('rosalie'), 'Rosalie écartée au retour')
     await photo('retour')
     await bouton('#reculer')
+    const questions = async () => (await etat()).journal.filter((l) => l.includes('On guette ce soir')).length, avant = await questions()
     await bouton('[data-choix="guetter"]')
     await attendre(() => window.mystere.etat().faits['guet.fait'], 'le guet joué', 40000)
-    verifier(true, 'Guetter ce soir')
+    verifier((await questions()) === avant, 'Guetter ce soir : la question ne revient pas après le choix')   // … jamais après
   }
   async function nom(seul) {
     await main('le matin du nom')
