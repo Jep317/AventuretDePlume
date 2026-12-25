@@ -466,9 +466,22 @@ const NUIT: Enquete = {
   alpage: souvenirs.bilan('alpage') ?? 'protege', observatoire: souvenirs.bilan('observatoire') ?? 'protege',
   pomme: params.get('pomme') !== '0', poeme: ENCHAINE ? souvenirs.lire().indices.includes('indice.poeme-bleu') : params.get('poeme') !== '0',
 }
+/** `#etape=ranger` (essai, 25/12) : tous les indices de l'enquête à ranger dans les trois cases, dans l'ordre de l'histoire, quelques-uns
+ *  à la fois sur la tablette. Ce que l'enfant n'a jamais tout ensemble : pour juger le classement (page des indices). */
+const RANGER = params.get('etape') === 'ranger', PAR_FOIS = 3
+const DANS_L_ORDRE = ['encre-violette', 'grosses-lettres', 'odeur-de-mure', 'tache-violette', 'porte-fermee', 'poeme-bleu', 'laine-violette', 'lettres-attachees', 'berenice-etoiles', 'merci-pour-la-nuit', 'terre-fraiche', 'regle-des-gardiens', 'derniere-gardienne', 'patte-violette', 'clochette']
+const encoreARanger = [...DANS_L_ORDRE]
+const quelquesUns = (e: Etat): Etat => ({ ...e, sait: [...e.sait, ...encoreARanger.splice(0, PAR_FOIS).map((i) => `indice.${i}`)] })
+const aRanger = (e: Etat): Etat => quelquesUns({
+  ...e,
+  faits: { ...e.faits, ...Object.fromEntries(DANS_L_ORDRE.map((i) => [`enquete.pose.${i}`, false])) },
+  joues: Object.fromEntries(Object.entries(e.joues).filter(([m]) => !m.startsWith('au-tableau.'))),
+  sait: e.sait.filter((i) => !DANS_L_ORDRE.includes(i.slice(7))),
+})
 /** Où l'enfant en est : le début du matin, le milieu de l'enquête (il revient d'une visite), ou le matin du nom. */
 function partieDeDepart(): Etat {
   const s = souvenirs.lire(), etape = params.get('etape')
+  if (RANGER) return aRanger(partieDuMystere(NUIT, 'indices'))
   if (etape === 'nom' || (ENCHAINE && s.faits['guet.fait'])) return matinALaPoste(NUIT, 'le-matin-du-nom')
   if (ENCHAINE && s.indices.includes('indice.merci-pour-la-nuit')) return partieDuMystere(NUIT, 'matin')
   return matinALaPoste(NUIT, 'trois-pistes')
@@ -805,6 +818,7 @@ async function prendreUnPapier(n: number, p: Papier): Promise<void> {
   P.tenu = null
   accorderLImage()
   await attendre(0.9)
+  if (RANGER && !quiAttend().length && encoreARanger.length) { etat = quelquesUns(etat); accorderLImage() }
   if (!quiAttend().length) { guide = false; await voir('large') } else guide = false
 }
 let luTenir: (() => void) | null = null
