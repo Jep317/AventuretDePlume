@@ -214,7 +214,7 @@ function bondir(c: Cachette, depuis: Vector3, l0: number, u: number): void {
   }
   lacet = l0 + Math.atan2(Math.sin(l1 - l0), Math.cos(l1 - l0)) * u
   // Au comptoir, ailes repliées avant de passer près des casiers.
-  if (c !== 'porte') bras(Math.max(0.001, 1 - (c === 'comptoir' ? entre(u, 0.25, 0.45) : entre(u, 0.55, 0.9))))
+  if (c !== 'porte') bras(Math.max(0.001, 1 - (c === 'comptoir' ? entre(u, 0.05, 0.25) : entre(u, 0.55, 0.9))))
 }
 function dejaCachee(c: Cachette): void {
   cachette = c
