@@ -400,10 +400,10 @@ export function monterRadeau(page: PagePont) {
       page.noter(`→ ${page.etat.lieu}`)
       void voirB('chantier', 1.8)
       // Noisette d'abord (elle contourne le chantier côté berge), puis Plume.
-      page.lacets.set(page.B('moka'), placeChantier('moka').lacet)
       await page.sautiller(page.B('noisette'), [page.auSol(-4.3, 12.2), page.auSol(-4.3, 11.2), ...AU_TAS.map(([x, z]) => page.auSol(x, z))], 0.4)
       page.lacets.set(page.B('noisette'), 0)
-      await page.sautiller(page.plume, [page.auSol(-3.75, 12.95), page.auSol(-4.2, 12.55), placeChantier('plume').p], 0.35)
+      await page.sautiller(page.plume, [page.auSol(-3.85, 13.15), page.auSol(-4.35, 12.6), placeChantier('plume').p], 0.35)
+      page.lacets.set(page.B('moka'), placeChantier('moka').lacet)      // une fois Plume passée : sa queue balaie la grève
     } else {
       // Le sentier : tous descendent jusqu'à la grève ; les écureuils devant.
       void page.dire(PAROLES_LIANE.apied.qui, PAROLES_LIANE.apied.texte, false, 'rire')

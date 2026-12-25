@@ -31,7 +31,11 @@ export function monterPlanches(page: PagePont) {
     const o = page.T.objets.get(`planche.${id}`)!
     const fente = page.places.suivant()!
     // Devant la planche, face au râtelier (vers l'aval).
-    await page.sautiller(page.plume, [new Vector3(o.position.x, page.PASSE_Y, 0.75), devantPlanche(o)], 0.25)      // par le milieu : son aile entrait dans le garde-corps
+    await page.sautiller(page.plume, [new Vector3(o.position.x, page.PASSE_Y, 0.75)], 0.25)      // par le milieu : son aile entrait dans le garde-corps
+    // Elle se tourne là, au large des planches, puis s'approche de face : en se tournant tout près, sa hanche y entrait.
+    const l0 = page.plume.racine.rotation.y, tour = Math.atan2(Math.sin(l0), Math.cos(l0))
+    for (let k = 1; k <= 8; k++) { page.lacets.set(page.plume, tour * (1 - page.lisse(k / 8))); await page.attendre(0.035) }
+    await page.sautiller(page.plume, [devantPlanche(o)], 0.25)
     const g = porterPlanche(id, fente)
     page.noter(`Plume porte la planche de ${page.NOMS[id]} (${g.choix.sauts} sauts, chute ${g.choix.chute} m)`)
     // Pendant qu'elle porte, Augustin va déjà à la place suivante sur sa poutre (raccourci, 21/12).

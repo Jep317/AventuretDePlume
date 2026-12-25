@@ -1815,7 +1815,7 @@ function image(dt: number): void {
     if (cordeTenue) {
       const o = M('corde').position
       cordeDansSesAiles ??= plume.racine.worldToLocal(o.clone())
-      cordeDansSesAiles.lerp(plume.racine.worldToLocal(dansLesAiles(0.46).add(new Vector3(0, -0.08, 0))), Math.min(1, dt * 16))
+      cordeDansSesAiles.lerp(plume.racine.worldToLocal(dansLesAiles(0.56).add(new Vector3(0, -0.08, 0))), Math.min(1, dt * 16))
       o.copy(plume.racine.localToWorld(cordeDansSesAiles.clone()))
       M('corde').tour.setFromAxisAngle(new Vector3(0, 1, 0), Math.atan2(o.x - plume.racine.position.x, o.z - plume.racine.position.z))      // les deux bouts qui dépassent, du côté opposé à son ventre
     } else cordeDansSesAiles = null
