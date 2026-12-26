@@ -9,6 +9,7 @@ import numpy as np
 
 from fabrique.base import Bo, C, Cy, E, T, V, Rx, Ry, Rz, hexa
 from fabrique.ouvrage import Objet
+from objets._petites_betes import doux, fond, meler, net, oeil, pattes_coccinelle, tache, tete_coccinelle
 
 
 def _bas(o, maille=0.35):
@@ -68,19 +69,37 @@ def _vers_porte(x, y, z):
 
 def coucou_oiseau():
     """Le coucou : un petit oiseau jaune et brun au bec ouvert. Origine au milieu de son corps."""
-    o = Objet('poste_coucou_oiseau', 'Coucou', image=64, mode='assemble', lisse=True)
-    K = o.couleurs(corps='#F2C230', aile='#A8642A', bec='#E8792A', oeil='#1E1E24', joue='#F7A6A0')
+    o = Objet('poste_coucou_oiseau', 'Coucou', image=256, voxel=0.0013, tris=1100, mode='fondu', lisse=True)
     p = _vers_porte
-    o.forme(E('corps', None, p(0, -0.004, -0.012), V(0.024, 0.034, 0.022), couleur=K['corps']))
-    o.forme(E('tete', None, p(0, 0.018, 0.018), V(0.02, 0.02, 0.02), couleur=K['corps']))
-    o.forme(C('bec_haut', None, p(0, 0.02, 0.034), p(0, 0.024, 0.056), 0.007, 0.002, couleur=K['bec']))
-    o.forme(C('bec_bas', None, p(0, 0.014, 0.034), p(0, 0.006, 0.05), 0.005, 0.0015, couleur=K['bec']))
+
+    def plumage(P):
+        x, av, h = np.abs(P[:, 0]), P[:, 1], -P[:, 2]                      # av : vers la pièce ; h : la hauteur
+        col = meler(fond(P, '#F5C83A'), '#E0A02C', doux(h - 0.5 * av, 0.016, 0.03))
+        col = meler(col, '#FFE9A6', (1 - doux(x, 0.009, 0.015)) * doux(av - 0.7 * h, 0.012, 0.02) * (1 - doux(h, 0.002, 0.008)))
+        return meler(col, '#F2917F', 0.75 * (1 - doux(np.hypot(x - 0.0165, h - 0.0145), 0.0015, 0.0052)) * doux(av, 0.02, 0.026))
+
+    def plumes(P):
+        h, av = -P[:, 2], P[:, 1]
+        col = fond(P, '#B06E30')
+        for i, b in enumerate((0.006, -0.004, -0.014)):                          # trois rangs de plumes, en festons
+            f = b - 0.003 * np.abs(np.sin((av + 0.004 * i) * np.pi / 0.011))
+            col = meler(col, '#7A4620', 1 - doux(np.abs(h - f), 0.0006, 0.0016))
+        return col
+    k = dict(paint=plumage)
+    o.forme(E('corps', None, p(0, -0.004, -0.012), V(0.024, 0.032, 0.0225), **k))
+    o.forme(E('tete', None, p(0, 0.021, 0.018), V(0.022, 0.0215, 0.021), **k))
+    net(o)
+    # le bec grand ouvert (il chante) : le dedans rouge entre les deux moitiés
+    o.forme(C('bec_haut', None, p(0, 0.022, 0.035), p(0, 0.027, 0.056), 0.0068, 0.0014, couleur='#EE8A32', maille=0.5), 'net')
+    o.forme(C('bec_bas', None, p(0, 0.0155, 0.035), p(0, 0.009, 0.051), 0.0055, 0.0014, couleur='#D9742A', maille=0.5), 'net')
+    o.forme(E('gorge', None, p(0, 0.019, 0.0385), V(0.0042, 0.0045, 0.0042), couleur='#B23A32', maille=0.4), 'net')
     for s in (-1, 1):
-        o.forme(E(f'oeil{s}', None, p(s * 0.012, 0.026, 0.03), V(0.004, 0.004, 0.004), couleur=K['oeil']))
-        o.forme(E(f'joue{s}', None, p(s * 0.015, 0.012, 0.028), V(0.005, 0.003, 0.005), couleur=K['joue']))
-        o.forme(E(f'aile{s}', None, p(s * 0.022, -0.002, -0.016), V(0.006, 0.026, 0.016), couleur=K['aile']))
-    o.forme(E('queue', None, p(0, 0.004, -0.044), V(0.012, 0.022, 0.004), couleur=K['aile']))
-    _bas(o, 0.4)
+        oeil(o, f'oeil{s}', p(s * 0.0125, 0.0275, 0.0305), 0.0068, p(s * 0.55, 0.12, 1), haut=p(0, 1, 0))
+        o.forme(E(f'aile{s}', None, p(s * 0.0225, -0.003, -0.016), V(0.0055, 0.025, 0.0165), paint=plumes, maille=0.6), 'net')
+    for i, (av, h) in enumerate(((0.02, 0.053), (0.011, 0.052), (0.003, 0.047))):       # la huppe
+        o.forme(C(f'huppe{i}', None, p(0, 0.038, 0.017 - 0.004 * i), p(0, h, av - 0.006), 0.0038, 0.0012, couleur='#B06E30', maille=0.4), 'net')
+    for s in (-1, 0, 1):
+        o.forme(C(f'queue{s}', None, p(0.003 * s, 0.0, -0.036), p(0.011 * s, 0.008, -0.064), 0.006, 0.0055, plat=0.35, face=p(0, 1, 0.3), couleur='#8A5226' if s else '#B06E30', maille=0.5), 'net')
     return o
 
 
@@ -106,20 +125,19 @@ def boule_papier():
 def coccinelle():
     """Une coccinelle (grosse comme un bouton, un peu plus grosse que nature) : rouge à points noirs. Elle
     regarde +x. Origine sous ses pattes."""
-    o = Objet('poste_coccinelle', 'Coccinelle', image=64, mode='assemble', lisse=True)
-    K = o.couleurs(rouge='#D8302C', noir='#1E1E24', blanc='#FBF6EC')
+    o = Objet('poste_coccinelle', 'Coccinelle', image=256, mode='assemble', lisse=True)
 
     def points(P):
-        col = np.tile(K['rouge'], (len(P), 1))
-        for c in ((0.006, 0.025, 0.012), (0.006, 0.025, -0.012), (-0.012, 0.022, 0.014), (-0.012, 0.022, -0.014), (0.0, 0.03, 0.0)):
-            col[np.linalg.norm(P - V(*c), axis=1) < 0.0065] = K['noir']
-        col[np.abs(P[:, 2]) < 0.0012] = K['noir']
-        return col
-    o.forme(E('dos', None, V(-0.003, 0.012, 0), V(0.024, 0.017, 0.021), paint=points))
-    o.forme(E('tete', None, V(0.021, 0.008, 0), V(0.008, 0.007, 0.011), couleur=K['noir']))
-    for s in (-1, 1):
-        o.forme(E(f'oeil{s}', None, V(0.027, 0.01, s * 0.005), V(0.0025, 0.0025, 0.0025), couleur=K['blanc']))
-    _bas(o, 0.4)
+        Q = np.stack([P[:, 0], P[:, 1], np.abs(P[:, 2])], axis=1)
+        col = meler(fond(P, '#DB352D'), '#F0604A', 0.6 * doux(P[:, 1], 0.02, 0.031))
+        for c, r in (((0.008, 0.0225, 0.0125), 0.0052), ((-0.0125, 0.0245, 0.0095), 0.0056), ((-0.007, 0.0125, 0.0205), 0.0045), ((0.013, 0.0265, 0.0), 0.0045)):
+            col = meler(col, '#231F24', tache(Q, c, r, 0.12))
+        return meler(col, '#231F24', (1 - doux(Q[:, 2], 0.0006, 0.0013)) * doux(P[:, 1], 0.01, 0.012))
+    o.forme(E('dos', None, V(-0.003, 0.0105, 0), V(0.0245, 0.0195, 0.0215), coupe=0.005, paint=points, maille=0.8))
+    o.forme(E('ventre', None, V(-0.002, 0.006, 0), V(0.023, 0.0045, 0.019), couleur='#231F24', maille=0.5))
+    net(o)
+    tete_coccinelle(o, 0.0215, 0.0125)
+    pattes_coccinelle(o, 0.006, 0.0195)
     return o
 
 
@@ -297,4 +315,3 @@ def baguette():
     o.forme(C('baguette', None, V(-0.24, 0.022, 0), V(0.24, 0.022, 0), 0.024, paint=entailles))
     _bas(o, 0.45)
     return o
-

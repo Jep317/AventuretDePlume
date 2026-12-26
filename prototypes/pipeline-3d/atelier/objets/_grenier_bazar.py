@@ -12,10 +12,13 @@
 # Rien n'est écrit (ni lettre ni mot) : ce sont des jouets et des outils, pas des indices.
 import numpy as np
 
-from fabrique.base import Bo, C, Cy, E, Rx, Ry, Rz, T, V
+from fabrique.base import Bo, C, Cy, E, Rx, Ry, Rz, T, V, poil_sur, sphere_mesh, unit
 from fabrique.ouvrage import Objet
 from objets._grenier import DX, DZ, JAMBETTE, PENTE
 from objets._quai import douelles
+from objets._petites_betes import doux, fond, meler, net, oeil, trait
+
+BAT_OEIL, BAT_ECART, BAT_RAYON = (-0.1115, 0.0235), 0.0115, 0.0072      # la chauve-souris : le centre des yeux (y, z), leur écart, leur rayon
 
 FOND = -DZ + 0.03          # devant le pignon du fond
 
@@ -246,17 +249,52 @@ def araignee():
 
 
 def chauve_souris():
-    """La chauve-souris qui dort, tête en bas, pendue sous la panne faîtière : origine aux pieds (en haut)."""
-    o = Objet('grenier_chauve_souris', 'Chauve-souris', image=64, mode='assemble', lisse=False)
-    K = o.couleurs(poil='#5B4A55', peau='#3B3038', oreille='#7A6670', nez='#2A2228')
-    o.forme(E('corps', None, V(0, -0.06, 0), V(0.028, 0.045, 0.024), couleur=K['poil'], maille=0.4))
-    o.forme(E('tete', None, V(0, -0.115, 0.004), V(0.022, 0.02, 0.02), couleur=K['poil'], maille=0.3))
-    o.forme(E('museau', None, V(0, -0.125, 0.022), V(0.008, 0.007, 0.006), couleur=K['nez'], maille=0.3))
+    """La chauve-souris qui dort, tête en bas, pendue sous la panne faîtière : origine aux pieds (en haut). Ses paupières
+    sont à part (accroche « paupieres ») : elle ouvre de grands yeux quand on la touche (src/farces.ts)."""
+    o = Objet('grenier_chauve_souris', 'Chauve-souris', image=256, voxel=0.0015, tris=1500, mode='fondu', lisse=True)
+
+    def pelage(P):
+        x, h, z = np.abs(P[:, 0]), -P[:, 1], P[:, 2]                          # h : de haut en bas
+        col = meler(fond(P, '#6E5566'), '#5A4456', doux(-z, 0.0, 0.02))
+        col = poil_sur(col, P, pas=0.0016, force=0.18, axe=(0, 1, 0))
+        col = meler(col, '#B99AA2', (1 - doux(np.hypot(x / 0.017, (h - 0.066) / 0.028), 0.75, 1.1)) * doux(z, 0.008, 0.016))      # le poitrail
+        col = meler(col, '#C9A6A6', (1 - doux(np.hypot(x / 0.0135, (h - 0.1225) / 0.0095), 0.8, 1.1)) * doux(z, 0.02, 0.026))      # le museau
+        col = meler(col, '#E58F8F', 0.55 * (1 - doux(np.hypot(x - 0.0175, h - 0.1195), 0.001, 0.0045)) * doux(z, 0.012, 0.018))
+        t = (h - 0.134) / 0.03                                               # le dedans des oreilles
+        return meler(col, '#D99AA0', (1 - doux(np.abs(x - 0.0165 - 0.009 * t) - 0.0062 * (1 - t), -0.001, 0.0012)) * doux(h, 0.137, 0.141) * doux(z, 0.002, 0.004))
+    k = dict(paint=pelage)
+    o.forme(E('corps', None, V(0, -0.06, 0), V(0.0275, 0.044, 0.0245), **k))
+    o.forme(E('tete', None, V(0, -0.115, 0.005), V(0.0265, 0.0235, 0.0235), **k))
+    o.forme(E('museau', None, V(0, -0.122, 0.0245), V(0.0115, 0.008, 0.0085), **k))
     for s in (-1, 1):
-        o.forme(E(f'oreille{s}', None, V(s * 0.013, -0.142, 0.0), V(0.008, 0.016, 0.004), R=Rz(s * 0.3), couleur=K['oreille'], maille=0.3))
-        o.forme(Cm(f'patte{s}', None, V(s * 0.008, -0.02, 0), V(s * 0.005, 0.0, 0), 0.003, couleur=K['peau']))
+        o.forme(C(f'oreille{s}', None, V(s * 0.0155, -0.13, 0.002), V(s * 0.0255, -0.161, 0.0), 0.0125, 0.003, plat=0.4, face=V(0, 0, 1), **k))
+    net(o)
+    for s in (-1, 1):
+        oeil(o, f'oeil{s}', (s * BAT_ECART, *BAT_OEIL), BAT_RAYON, (0.28 * s, 0, 1), iris='#5A3A22', clair='#B07A3A')
+        o.forme(C(f'patte{s}', None, V(s * 0.008, -0.022, 0), V(s * 0.0065, -0.002, 0), 0.0028, couleur='#3B3038', maille=0.4), 'net')
+        for i in (-1, 0, 1):                                                  # les griffes, refermées sur la poutre
+            o.forme(C(f'griffe{s}{i}', None, V(s * 0.0065 + i * 0.0022, -0.003, 0), V(s * 0.0065 + i * 0.003, 0.001, 0.005), 0.0013, 0.0008, couleur='#3B3038', maille=0.35), 'net')
         o.accroche(f'aile{"_g" if s < 0 else "_d"}', (s * 0.022, -0.035, 0.0), normale=(0, 1, 0), haut=(0, 0, -1))
+        trait(o, f'sourire{s}', ((0, -0.1255, 0.0325), (s * 0.003, -0.1268, 0.0316), (s * 0.006, -0.1255, 0.0302)), 0.0007, '#3B2830')
+    o.forme(E('nez', None, V(0, -0.1195, 0.0335), V(0.0036, 0.0026, 0.0026), couleur='#3B2830', maille=0.45), 'net')
+    o.accroche('paupieres', (0, *BAT_OEIL), normale=(0, 1, 0), haut=(0, 0, -1))
     o.zone('chauve_souris', [0, -0.08, 0], [0.07, 0.08, 0.05])
+    return o
+
+
+def chauve_souris_paupieres():
+    """Ses deux paupières : origine au milieu des yeux, elles tournent ensemble autour de x. Fabriquées fermées (elle dort) ;
+    la page les ouvre vers le bas, le haut de sa tête (elle est pendue)."""
+    o = Objet('grenier_chauve_souris_paupieres', 'Paupières de la chauve-souris', image=64, mode='assemble', lisse=True)
+    r = BAT_RAYON * 1.06
+    v, f = sphere_mesh(20, 8, upto=1.75)
+    v = np.stack([v[:, 0], -v[:, 2], v[:, 1]], axis=1) * r                       # la calotte regarde +z
+    for s in (-1, 1):
+        def peint(P, s=s):
+            x, y = P[:, 0] / r - BAT_ECART * s / r, P[:, 1] / r
+            return meler(fond(P, '#7E6374'), '#2E2028', 1 - doux(np.abs(y - 0.3 + 0.45 * (x - 0.15 * s) ** 2), 0.05, 0.11))
+        o.forme(E(f'pivot{s}', None, V(BAT_ECART * s, 0, 0), V(0.002, 0.002, 0.002), couleur='#7E6374', maille=0.3))      # caché dans l'œil
+        o.coque(f'paupiere{s}', None, v + V(BAT_ECART * s, 0, 0), f, peint)
     return o
 
 
@@ -264,11 +302,20 @@ def aile(cote):
     """Une aile de chauve-souris, repliée le long du corps au repos (la page l'ouvre en la tournant autour de y) :
     origine à l'épaule ; l'aile s'étend vers -y (le bas du corps pendu) et un peu vers l'extérieur (x du côté)."""
     s = -1 if cote == 'g' else 1
-    o = Objet(f'grenier_chauve_souris_aile_{cote}', 'Aile de chauve-souris', image=64, mode='assemble', lisse=False)
-    K = o.couleurs(peau='#4A3B45', os='#2E252B')
-    o.forme(Bo('membrane', None, V(s * 0.012, -0.045, 0.012), V(0.012, 0.045, 0.002), couleur=K['peau']))
-    o.forme(Bo('membrane2', None, V(s * 0.03, -0.035, 0.008), V(0.012, 0.035, 0.002), R=Ry(-s * 0.4), couleur=K['peau']))
-    o.forme(Cm('doigt', None, V(0, 0, 0), V(s * 0.03, -0.09, 0.012), 0.002, couleur=K['os']))
+    o = Objet(f'grenier_chauve_souris_aile_{cote}', 'Aile de chauve-souris', image=128, voxel=0.0012, tris=500, mode='fondu', lisse=True)
+    bouts = ((0.004, -0.088, 0.014), (0.022, -0.082, 0.012), (0.037, -0.064, 0.006))      # trois doigts en éventail
+
+    def peau(P):
+        d = np.min([np.linalg.norm(np.cross(P - V(0, 0, 0.006), unit(V(s * x, y, z) - V(0, 0, 0.006))), axis=1) for x, y, z in bouts], axis=0)
+        return meler(fond(P, '#5A4456'), '#8C6A7C', 0.6 * doux(d, 0.001, 0.007))
+    for i, (x, y, z) in enumerate(bouts):
+        o.forme(C(f'membrane{i}', None, V(s * 0.004, -0.008, 0.006), V(s * x * 0.86, y * 0.86, z), 0.009, 0.0105, plat=0.22, face=V(-0.3 * s, 0, 1), paint=peau))
+    for i in (0, 1):                                                         # la peau tendue entre deux doigts, en feston
+        x, y, z = (np.array(bouts[i]) + np.array(bouts[i + 1])) / 2 * 0.8
+        o.forme(C(f'voile{i}', None, V(s * 0.004, -0.008, 0.006), V(s * x, y, z + 0.001), 0.009, 0.0125, plat=0.16, face=V(-0.3 * s, 0, 1), paint=peau))
+    net(o)
+    for i, (x, y, z) in enumerate(bouts):
+        o.forme(C(f'doigt{i}', None, V(0, 0, 0.004), V(s * x, y, z + 0.0008), 0.0021, 0.001, couleur='#3B3038', maille=0.4), 'net')
     return o
 
 

@@ -636,6 +636,27 @@ seulement loin de la zone de jeu et hors du premier plan. *Propre au lieu* : `ha
 `_poutres.bois_vieux`, à passer ensemble) ; les fagots des crans (objets à toucher, même traitement pour tous) ;
 `qg_dehors_nuit` (un fond peint de nuit vu par la fenêtre, pas un sol). Poids : hutte +6 %, tempête +4 %.
 
+### La roche sans facettes (26/12, entrée des grottes)
+
+Jérémie (26/12, sur l'entrée des grottes) : « surface de grotte bizarre, texture de cailloux avec face visible ». Les
+facettes vont aux arbres, aux buissons et au terrain ; sur une roche vue de près, elles font des ballons cousus.
+La règle 2 de la charte (« facettes douces ») ne vaut donc plus pour la roche de près.
+
+- **Généralisé** : `atelier/fabrique/roche.py`. Une roche est UNE peau continue et lisse (`o.coque`), pas des boules
+  empilées : `relief(P)` (grosses masses au dessus presque plat séparées par des creux nets, bancs de strates, grain
+  large), `poser(B, N, doux)` qui pousse une surface de base jusqu'à la roche, `rocher(c, r)` pour un bloc entier, et
+  `peinture(mousse, haut)` qui relit le MÊME relief (creux et dessous des bancs plus sombres, mousse en haut) : la
+  couleur tombe sur la forme, sans grain serré ni fissures peintes. Côté pages, `rochers(liste, h, couleur, true)`
+  de `src/relief.ts` : des blocs lisses (une boule taillée par des plans, arêtes arrondies ; vingt triangles pour un
+  caillou). Sans ce `true`, les rochers à facettes d'avant, inchangés dans tous les autres lieux.
+- **Propre à la scène** : la forme de l'affleurement de `grottes_bouche` (un éventail autour de l'arche, qui passe
+  par-dessus et replonge dans la colline ; le bord de l'arche reste franc, `doux`), ses six blocs tombés, le lierre
+  qui suit la roche (`devant(x, y)`), et le dessus (`chapeau`) : passé la crête, la roche porte l'herbe de la colline, d'un seul tenant et de la teinte du terrain. Jérémie (26/12) : « le dessus fait bizarre, il y a de l'herbe, c'est abrupt ? On ne sait pas » ; une tache de mousse vive sur un flanc ne se lit pas, un dessus se lit quand il continue le sol voisin.
+- **Coût** : l'objet passe de 13 000 à 23 600 triangles, la page de 6,70 à 6,86 Mo. Robot des grottes (voie D) et
+  `fluidite-exacte` verts. Cadence au téléphone pas mesurée.
+- **À la deuxième fois** : un autre lieu qui veut sa roche lisse reprend `roche.py` tel quel ; si Jérémie le demande
+  partout, `rochers()` passe à `lisse` par défaut et les façades de roche (`pierre`) sont refaites une à une.
+
 ## Carnet : ce que chaque tableau a appris
 
 **Tableau 1, la poste (20 décembre)**. Annoncé propre : peau 0 traversée sur 612 images, pince sur
@@ -5998,3 +6019,17 @@ du village le relief de l'île (`ile-relief.ts`), à l'échelle 1 : collines, bo
 - **Leçons** : une demi-boule tournée de 90° ne découvre que la moitié de l'œil (il faut environ 150°) ; une patte qui s'allonge sort du corps,
   elle ne s'étire pas ; la queue bat vers l'extérieur, jamais dans le flanc.
 - *Propre à lui* : les mesures et les rayures. *Limite* : assis, ses pieds de derrière se soulèvent un peu. Pas essayé sur un vrai téléphone.
+
+## Les petits animaux du décor, refaits (26/12, Jérémie : « Chat, mains d'oiseaux, animaux »)
+
+- **Lesquels** : mésange, coucou, moineau, hirondelle, abeille, deux coccinelles, chauve-souris, ourson du toboggan. Mêmes noms, mêmes
+  tailles, mêmes places : aucune scène à régler de nouveau.
+- **Commun** : `atelier/objets/_petites_betes.py`. `oeil` (la bille au bord clair, iris, pupille, deux reflets), `doux` et `meler` (peinture
+  sans marche), `net` (le morceau des choses fines), `patte_oiseau`, `trait`, `tete_coccinelle`, `demi_dome` (un élytre). Une nouvelle petite
+  bête part de là : le corps est UNE peau fondue (voxel ≈ taille / 40), peinte d'après la place du point.
+- **Les yeux font tout** : à cette taille, un œil d'un quart de la tête, tourné entre l'avant et le côté, se lit de face comme de profil.
+- **Paupières** : la chauve-souris dort les yeux fermés et les ouvre quand on la touche (`grenier_chauve_souris_paupieres`, partie
+  « paupieres » de la farce `chauve-souris`), comme le chat.
+- **Défaut trouvé** : les ailes de l'abeille partaient toutes deux du même côté, et `envoler`, `bourdonner` battaient une aile vers le haut,
+  l'autre vers le bas. Règle : l'aile s'étend vers son +x, l'accroche la tourne de son côté, et les deux tournent alors du MÊME signe autour de z.
+- *Pas fait* : l'hirondelle garde les ailes ouvertes, posée sur son nid ; vus de loin, ces animaux restent petits à l'écran.

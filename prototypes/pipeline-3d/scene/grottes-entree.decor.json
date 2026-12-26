@@ -170,6 +170,17 @@
    "echelle": 2.0
   },
   {
+   "id": "chauve-souris.paupieres",
+   "objet": "grenier_chauve_souris_paupieres",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "chauve-souris",
+   "accroche": "paupieres",
+   "echelle": 2.0
+  },
+  {
    "id": "stalagmites",
    "objet": "nature_stalagmites",
    "en": [

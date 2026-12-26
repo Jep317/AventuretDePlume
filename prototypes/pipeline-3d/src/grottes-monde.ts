@@ -92,7 +92,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
     [sx - 0.45, sz - 0.45, 0.5], [sx + 0.35, sz - 0.6, 0.45], [sx - 0.1, sz - 0.95, 0.6], [-3.9, -1.5, 0.55], [-4.3, 0.6, 0.4], [4.1, 1.6, 0.35],
     [6.2, 0.2, 0.45], [9.5, 4.6, 0.5], [12.5, 3.6, 0.6], [-5.5, -3.8, 0.9], [-2.8, -4.2, 0.8], [3.6, -3.6, 0.7],
     ...semer(40, -30, 30, -30, 26, (x, z) => hauteur(x, z) < 2.5 && !terrasse(x, z) && !surChemin(x, z, 0.9) && !surRuisseau(x, z, 0.7) && !devant(x, z) && Math.abs(x - riviereX(z)) > 5, 8).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.15] as [number, number, number]),
-  ], hauteur, hexton('pierre', 2.1)))
+  ], hauteur, hexton('pierre', 1.9), true))
   groupe.add(bosquet(semer(600, -280, 280, -280, 160, (x, z) => { const y = hauteur(x, z); return y > -6 && y < 30 && Math.hypot(x, z) > 38 }, 13).map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), hauteur, hexton('sapin', 1.6)))
   const arbres = new Group()
   groupe.add(arbres)
@@ -128,7 +128,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
     ...semer(18, -3.4, 3.4, BOUCHE_Z, 2.6, (x, z) => !(Math.abs(x) < 1.2 && z < 0.2), 34).map(([x, z], i) => [x, z, 0.03 + (i % 4) * 0.01] as [number, number, number]),
     ...semer(25, 0, 9, 1, 15, (x, z) => { const d = pres(CHEMIN, x, z)[0]; return d > 0.45 && d < 0.9 }, 35).map(([x, z], i) => [x, z, 0.035 + (i % 4) * 0.015] as [number, number, number]),
     ...semer(60, 2, 24, -3, 8, (x, z) => surRuisseau(x, z, 0.32), 36).map(([x, z], i) => [x, z, 0.05 + (i % 3) * 0.03] as [number, number, number]),
-  ], hauteur, hexton('pierre', 2.2)))
+  ], hauteur, hexton('pierre', 2.2), true))
   // les petits détails de forme (src/details.ts ; Jérémie : « plein de petits détails » plutôt que des textures) :
   // arbustes variés, tas de cailloux, jeunes arbres, bois mort, fleurettes ; jamais sur la terrasse ni le chemin, et rien
   // de haut entre la caméra et la bouche
