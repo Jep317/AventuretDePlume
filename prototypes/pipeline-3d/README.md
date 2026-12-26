@@ -3737,6 +3737,18 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&mach
 - **Resté au début du tableau** : l'arrivée en bateau, les grottes et le bateau des loutres (courts).
 - **À mesurer sur un vrai téléphone** : la durée de chaque attente.
 
+### Se promener entre deux parties en ligne (26/12)
+
+- **Le besoin** : la partie ouverte finie, l'enfant explorait le village, mais le chemin du moulin lui répondait « la suite est
+  fermée » alors qu'il avait déjà réparé le pont.
+- **La promenade** : `jouer.ts` (`suitePromenade`) passe du village (`tournee.html#promenade`) au pont
+  (`pont.html#promenade&voie=…`), aux grottes et au bateau. Rien n'est gardé : ni la partie, ni les souvenirs
+  (`src/souvenirs.ts` ne garde rien dans une page `#promenade`).
+- **Le pont comme il l'a laissé** : `src/pont-promenade.ts` le fabrique par le moteur d'après la voie de la rivière ; aucune sauvegarde à
+  convertir, une partie déjà arrêtée là le retrouve aussi.
+- **Règle** : un lieu où l'enfant est déjà allé reste ouvert ; seul ce qu'il n'a pas encore vu peut dire « encore fermé ».
+- Robots : `jouer-fin-traversee.cjs --seulement pont`, `jouer-pont.cjs --page ../../dist/pont.html --voie PR-augustin`.
+
 ### Les étoiles, les panneaux, les pelotes (lot JA2, 22/12)
 
 Trois jeux annexes « là-haut », joués par la page de la montée (`montagne.ts`) dans les pages des lieux
