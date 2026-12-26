@@ -14,6 +14,8 @@ export function monterVillage(page: PagePont) {
   /** Le chemin du village : la journée s'achève ; Plume dort au village ; le lendemain matin elle passe devant la
    * boulangerie (Rosalie, sans farine si le moulin ralentit), puis revient au pont. */
   async function auVillage(): Promise<void> {
+    // En promenade, le village est à côté, dans sa page (jouer.ts) ; ni nuit, ni lendemain.
+    if (page.PROMENADE && ENCHAINE) { await page.fondu(1); signalerFin({ vers: 'village' }); return new Promise<void>(() => {}) }
     while (page.etat.moment !== 'soir') page.etat = play(page.H, page.etat, page.ctx, { type: 'attendre', jusqua: page.etat.moment === 'matin' ? 'apres-midi' : 'soir' })
     // TJ-R : après la halte, le soir, Margot annonce la tempête et le moteur ramène Plume à la poste (la nuit commence) :
     // cette page ne montre pas la nuit ; elle finit là, au lieu de dormir par-dessus la tempête.
