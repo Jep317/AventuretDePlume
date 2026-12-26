@@ -107,7 +107,7 @@ import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/geste
 import { dictatedWord, textToShow } from '../../../src/adventure/noyau/textes'
 import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, AUBERGISTE, BUTS_PROLOGUE, CHERCHE_L_AUBERGE, HEURE_DE_DORMIR, TROP_TARD, CHOIX_DE_LA_PLACE, DEVANT_LA_BOITE, ET_LE_BANC, LIS_L_ENVELOPPE, QUI_EST_QUI, RAPPEL_DU_MOT, RELANCES_PROLOGUE, etapeDuBut, type But, type Relance } from '../../../src/adventure/histoire/prologue'
+import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, AUBERGISTE, BUTS_PROLOGUE, CHERCHE_L_AUBERGE, HEURE_DE_DORMIR, TOURNEE_PRETE, TROP_TARD, CHOIX_DE_LA_PLACE, DEVANT_LA_BOITE, ET_LE_BANC, LIS_L_ENVELOPPE, QUI_EST_QUI, RAPPEL_DU_MOT, RELANCES_PROLOGUE, etapeDuBut, type But, type Relance } from '../../../src/adventure/histoire/prologue'
 import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
@@ -941,12 +941,10 @@ async function lireBoite(n: number, c: string): Promise<Touchable | null> {
   $('#ecrit').hidden = !texte
   await lecture.approcher(decor!.T.meubles.get(`boite.${c}`)!, 'nom', texte, STYLE_BOITE)
   encore(n)
-  majGlisser()
   const choix = new Promise<Touchable | null>((r) => (finLecture = r))
   expliquerLaBoite(n, choix)
   const t = await choix
   lue = null
-  $('#boite-glisser').hidden = true
   // Une lettre glissée dans la rue : l'image va droit à la boîte et à qui répond (issueMontree), sans repasser par le plan d'avant.
   if (t && !COURRIER && faires.get(t.vers)?.case) lecture.quitter()
   else await lecture.revenir()
@@ -955,7 +953,7 @@ async function lireBoite(n: number, c: string): Promise<Touchable | null> {
 }
 /** Devant la boîte : comment y glisser une lettre, dit la première fois, puis redit si l'enfant hésite devant l'une d'elles. */
 function expliquerLaBoite(n: number, choix: Promise<unknown>): void {
-  if (COURRIER || motEnMain || !aDonnerIci().length) return
+  if (COURRIER || !aDonnerIci().length) return
   if (!ditsArrivee.has(DEVANT_LA_BOITE.aChoisir.cle)) voix.libre(direGlisser(n))
   relancer(choix, DELAIS.map((apres) => ({ apres, dire: () => direGlisser(n) })), () => !!voix.parle)
 }
@@ -965,26 +963,19 @@ function direGlisser(n: number): Promise<void> {
   ditsArrivee.add(d.cle)
   return suspendre(dire(n, d.qui, d.texte, true))
 }
-/** La lettre en main (ou le mot doux) glissée dans la boîte lue de près : la boîte touchée, ou le bouton quand il y en a un. */
-function glisserIci(): boolean {
-  if (!lue || !finLecture) return false
-  if (motEnMain) { finir({ vers: `mot:${lue}` }); return true }
-  const t = choisie ? (boitesALire(ouverts()), livrer.get(lue)) : undefined
+/** Ce que joue la lettre en main, donnée à cette boîte ou à son habitant ; rien si elle ne se donne pas ici. */
+const remise = (c: string): Touchable | undefined => (choisie ? (boitesALire(ouverts()), livrer.get(c)) : undefined)
+/** La lettre en main glissée dans la boîte lue de près, en la touchant : pas de bouton (Jérémie, 23/12 et 26/12). */
+function glisserIci(): void {
+  const t = lue && finLecture ? remise(lue) : undefined
   if (t) finir(t)
-  return !!t
-}
-/** Le bouton « Glisser » : pour le mot doux et le courrier du jour. Pendant la tournée, toucher la boîte suffit (Jérémie, 23/12). */
-function majGlisser(): void {
-  const t = COURRIER && lue && choisie ? (boitesALire(ouverts()), livrer.get(lue)) : undefined
-  $('#boite-glisser').hidden = !t && !motEnMain
-  $('#boite-glisser').textContent = motEnMain ? '💌 Glisser le mot' : '✉️ Glisser la lettre'
 }
 const finir = (t: Touchable | null) => { const f = finLecture; finLecture = null; f?.(t) }
 $('#boite-revenir').onclick = () => finir(null)
-$('#boite-glisser').onclick = $('#ecrit').onclick = () => { glisserIci() }
+$('#ecrit').onclick = glisserIci
 
 // ─── Les jeux annexes d'ici : le mot doux dans la rue, l'album à la poste ─────────────────────────────────────────
-/** Un mot doux en main : les boîtes proposent d'y glisser le mot. */
+/** Un mot doux en main : toucher une boîte ou un habitant le lui donne. */
 let motEnMain = false
 let lacherMot: (() => void) | null = null
 /** Mila propose quand les lettres de la rue sont remises (jamais au milieu de la tournée des boîtes). */
@@ -1115,8 +1106,8 @@ async function jouerAnnexe(n: number, quoi: string): Promise<void> {
 /** La page, telle que la reçoivent ses morceaux (src/tournee-*.ts). */
 const page: PageTournee = {
   inviter, decorDe, noter, rentrer, toucherZones, devantDe, revenirEnVue, aDonnerIci, dire, fondu, ambiance, poserPlume, arriver, majDecor,
-  approcherDe, allerVers, poemeADonner, aller, feter, majEnseignes, boitesALire, longer, lireBoite, glisserDansLaFente, direArrivee, attendreToucher,
-  direBut, jouerAnnexe, partir, sacoche, finirLeCourrier, derouler, montrerLecture, voirTout, quitter,
+  approcherDe, allerVers, poemeADonner, aller, feter, majEnseignes, boitesALire, longer, lireBoite, donnerEnMain, glisserDansLaFente, direArrivee, attendreToucher,
+  direBut, jouerAnnexe, lettreAuRebord, prendreAuRebord, partir, sacoche, finirLeCourrier, derouler, montrerLecture, voirTout, quitter,
   get etat() { return etat },
   set etat(v) { etat = v },
   get H() { return H },
@@ -1310,7 +1301,7 @@ let chante: number | null = null, regardChant: Vector3 | null = null
 // ─── Le petit théâtre, sur la place ──────────────────────────────────────────────────────────────────────────────
 let theatre: Theatre | null = null
 const lettresDeLaRue = () => ['l1', 'l2', 'l3', 'l4', 'l5'].every((l) => etat.joues[`livrer.${l}`])
-const { theatreOuvert, jouerAuTheatre, dresserTheatre, passer, lumiere, THEATRE_DEDANS, representer } = monterTheatre(page)   // le petit théâtre
+const { theatreOuvert, jouerAuTheatre, dresserTheatre, passer, lumiere, THEATRE_DEDANS, representer, surLaLettre, toucherLaLettre } = monterTheatre(page)   // le petit théâtre
 const { jouerLeGouter, offrirA, quitterBoutique, lesPlats, majPanier } = monterGourmandises(page)   // la boutique, le panier, offrir
 const corpsDe = (id: string) => (id === 'plume' ? plume : decor?.gens.get(id)?.b)
 /** Devant quelqu'un, à hauteur de bec. */
@@ -1432,7 +1423,6 @@ function sacoche(): void {
     largeVoulu = false
     if (pret) montrerTout()
     else sacoche()
-    if (lue) majGlisser()
     // Une lettre touchée dans la rue, sans avoir encore entendu quoi en faire : on le dit, une fois.
     if (choisie && ici.pres && !Object.values(DEVANT_LA_BOITE).some((d) => ditsArrivee.has(d.cle))) voix.libre(direGlisser(partie))
   }, VERSION === 'P1' ? (l) => ADRESSES_DES_LETTRES[l] : undefined)
@@ -1805,6 +1795,64 @@ async function glisserDansLaFente(n: number, c: string, sens: number): Promise<v
   }
   encore(n)
 }
+/**
+ * La lettre (ou le mot doux) donnée en main propre (Jérémie, 26/12 : « personnage ou boîte aux lettres ») : la mascotte rejoint
+ * l'habitant, lui tend l'enveloppe, il la prend et la regarde un instant.
+ */
+let tendue: { m: Object3D; qui: string; t: number; tenir: () => void } | null = null
+/** Milo joue derrière une palissade : on lui parle par-dessus. */
+const DEVANT_LA_PALISSADE = -1.85
+/** Le déroulé, en secondes : elle la sort, la tend, il la prend, il la regarde. */
+const TENDUE = { sortie: 0.6, passe: 1.0, prise: 1.6, fin: 2.4 }
+async function donnerEnMain(n: number, qui: string): Promise<void> {
+  $('#longer-g').hidden = $('#longer-d').hidden = boutonLarge.hidden = true
+  const g = decor!.gens.get(qui), modele = decor!.objet('lettre.l5')?.racine
+  if (!g || !modele) return approcherDe(n, qui)
+  // Tout près, juste devant lui (la rue d'abord, sans frôler les boîtes) ; l'œil de côté, pour voir les deux et leurs mains.
+  // (Milo : de l'autre côté, un réverbère passe devant.)
+  const cote = qui === 'milo' ? -1 : 1
+  const pied = g.b.racine.position, v = tete(g.b), d = pourParler(plume, g.b), depart0 = plume.racine.position.clone().setY(0)
+  const ou = new Vector3(pied.x - cote * 0.3 * d, 0, Math.max(pied.z + 0.95 * d, DEVANT_LA_PALISSADE)), rue = Math.max(depart0.z, pied.z + 1.15, ou.z)
+  const haut = (v.y + tete(plume).y) / 2
+  presX = null
+  void cam.aller([v.x + cote * 1.65, haut + 0.4, ou.z + 0.5, (v.x + ou.x) / 2, haut - 0.12, (v.z + ou.z) / 2], 1.2)
+  await sautiller(jalonner([depart0, new Vector3(depart0.x, 0, rue), new Vector3(ou.x, 0, rue), ou], 0.45))
+  encore(n)
+  lacet = Math.atan2(pied.x - ou.x, pied.z - ou.z)
+  await attendre(0.2)
+  encore(n)
+  const m = modele.clone(true)
+  m.visible = true
+  m.position.set(0, -10, 0)
+  R.monde.add(m)
+  viePlume.libre = false
+  try { await new Promise<void>((tenir) => { tendue = { m, qui, t: 0, tenir } }) }
+  finally { tendue = null; m.removeFromParent(); viePlume.libre = true }
+  encore(n)
+}
+/** L'enveloppe tendue, et les deux mains qui se la passent, à chaque image. */
+function imageTendue(dt: number): void {
+  const x = tendue, b = x && decor?.gens.get(x.qui)?.b
+  if (!x || !b) return
+  x.t += dt
+  const E = TENDUE, doux = (a: number, z: number) => { const u = Math.min(1, Math.max(0, (x.t - a) / (z - a))); return u * u * (3 - 2 * u) }
+  // Ses deux bouts dépassent des corps : devant chacun, à mi-hauteur (le long bec d'Hector passe au-dessus). Tout près l'un de
+  // l'autre, c'est le même endroit : elle change de main sans bouger ; Milo, derrière sa palissade, la reçoit de plus loin.
+  const pp = plume.racine.position, pb = b.racine.position, vers = new Vector3(pb.x - pp.x, 0, pb.z - pp.z).normalize()
+  const devant = (p: Personnage, sens: number) => p.racine.position.clone().addScaledVector(vers, sens * (pourParler(p, p, 0) / 2 + 0.15)).setY(tete(p).y * 0.7)
+  const range = doux(E.fin - 0.3, E.fin)
+  x.m.position.lerpVectors(devant(plume, 1), devant(b, -1), doux(E.passe, E.prise)).addScaledVector(vers, range * 0.04)
+  x.m.scale.setScalar(1.2 * (0.3 + 0.7 * doux(0, 0.35)) * (1 - range * 0.99))
+  // En long entre eux, à plat : chacun la tient par le bout de son côté, par-dessous.
+  x.m.quaternion.setFromAxisAngle(new Vector3(0, 1, 0), Math.atan2(vers.x, vers.z)).multiply(DE_COTE)
+  const main = (p: Personnage, k: number) => {
+    const bout = x.m.position.clone().addScaledVector(vers, (p === plume ? -1 : 1) * 0.085).setY(x.m.position.y - 0.015)
+    mainVers(p, p.duMonde(x.m.position.clone()).x >= 0 ? 'L' : 'R', bout, new Vector3(0, 1, 0), new Vector3(0, 0, 1), k)
+  }
+  main(plume, Math.min(doux(0, E.sortie), 1 - doux(E.prise, E.prise + 0.3)))
+  main(b, Math.min(doux(E.sortie, E.prise), 1 - range))
+  if (x.t >= E.fin) x.tenir()
+}
 const DE_COTE = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2)
 /** L'enveloppe puis la main, à chaque image (après vivre() : le corps est posé). */
 function imageEnveloppe(dt: number): void {
@@ -1951,7 +1999,7 @@ let regardeCasquette = false
 let sceneCasquette = false
 
 /** Ce qui se voit quand le moteur a répondu au geste (avant la suite du moment). */
-async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promise<void> {
+async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue, enMain = false): Promise<void> {
   noter(`touché : ${t.vers} → le moteur répond « ${o.id} »${o.montre ? ` (${o.montre})` : ''}`)
   if (f.moment === 'fin-du-prologue') return casquetteDuTiroir(n)
   if (f.moment === 'a-l-auberge') return allerALAuberge(n)
@@ -1993,6 +2041,11 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
       void feter('joie', 0.6)
       return
     }
+  }
+  else if (f.case && enMain) {
+    await donnerEnMain(n, f.case)
+    // S'il reste une lettre, on revient près des boîtes, à sa hauteur (montrerTout).
+    presX = decor!.gens.get(f.case)!.b.racine.position.x
   }
   else if (f.case) await montrerLaReponse(n, f.case, t)
   else await allerVers(n, t, 0.5)
@@ -2161,6 +2214,46 @@ async function revenirEnVue(n: number, ...par: [number, number][]): Promise<void
   encore(n)
 }
 
+/** Un geste de l'enfant, jusqu'à ce que le moteur attende la suite. */
+async function faireLeGeste(n: number, f: Faire, t: Touchable, enMain = false): Promise<void> {
+  // Un geste : le moment commence (s'il n'est pas déjà en cours), puis la case ou la chose touchée devient une
+  // issue PAR LE MOTEUR (la bonne boîte, ou l'aide).
+  if (!etat.enCours) {
+    const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && x.moment === f.moment)!
+    etat = begin(H, etat, seance.ctx, a)
+  }
+  const w = waiting(H, etat, seance.ctx) as Attente
+  const g = w.pas as Geste
+  const issue = f.case ? issueAt(H, g, f.case) : f.issue!
+  etat = step(H, etat, seance.ctx, issue)
+  await issueMontree(n, f, t, g.issues.find((o) => o.id === issue)!, enMain)
+  // Une mauvaise boîte : la lettre revient dans la sacoche, le moment se rejouera (rien n'a changé).
+  const w2 = waiting(H, etat, seance.ctx)
+  if (f.case && w2?.pas.t === 'geste' && w2.quittable) { etat = leave(H, etat, seance.ctx); choisie = null }
+  await derouler(n)
+}
+const A_LA_FENETRE = 'lettre-de-la-fenetre'
+/** De la place : la lettre posée à la fenêtre de la boulangerie est là, et le moteur veut bien qu'on la prenne. */
+function lettreAuRebord(): boolean {
+  if (COURRIER || APRES || ENQUETE || etat.lieu !== 'village.place' || etat.enCours || etat.joues[A_LA_FENETRE]) return false
+  return listActions(H, play(H, etat, seance.ctx, { type: 'aller', vers: BOULANGERIE }), seance.ctx).some((a) => a.type === 'jouer' && a.moment === A_LA_FENETRE)
+}
+/** Plume va la chercher (touchée de la porte du théâtre, src/tournee-theatre.ts) : la boulangerie, la fenêtre, la sacoche. */
+async function prendreAuRebord(n: number): Promise<void> {
+  const de = etat.lieu, attendu = butIci()?.vers
+  // Tout droit vers la devanture, à côté : son chemin habituel part du milieu de la place.
+  await partir(n, { vers: BOULANGERIE, chemin: [[5.15, -1.6], [5.6, -1.4]] })
+  etat = aller(etat, { type: 'aller', vers: BOULANGERIE })
+  choisie = null
+  butDit.deplacer(etat.lieu, attendu)
+  await arriver(n, etat.lieu, de)
+  majDecor()
+  await derouler(n)
+  const t = ouverts().plus.find((x) => faires.get(x.vers)?.moment === A_LA_FENETRE)
+  if (t) await faireLeGeste(n, faires.get(t.vers)!, t)
+  sacoche()
+}
+
 let essaye = false
 const garderPartie = () => APRES || !!MOTS_CHOISIS || garder(etat, COURRIER ? { lues: [...lues], heure: ditHeure ? ['1'] : [], fini: courrierFini ? ['1'] : [] } : { dits: [...ditsArrivee] })
 /** Une partie : on se promène tant qu'on veut (le moteur dit ce qui est ouvert, et ce qu'il y a à faire). */
@@ -2179,9 +2272,11 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
   }
   let joue: { jeu: string; long: boolean } | null = null
   const jouerUnJeu = async (jeu: string) => {
-    const debut = performance.now()
+    const debut = performance.now(), la = etat.lieu
     await jouerAnnexe(n, jeu)
-    joue = { jeu, long: (performance.now() - debut) / 1000 > JEU_LONG }
+    // Le jeu a mené ailleurs (la lettre touchée pendant la visite du théâtre) : c'est de là que le but se dit.
+    if (etat.lieu !== la) aDire = 'geste'
+    else joue = { jeu, long: (performance.now() - debut) / 1000 > JEU_LONG }
     respirer()
   }
   await direEnsuite('arrivee')
@@ -2273,11 +2368,14 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     pret = false
     touche = null
     if (t.vers === 'heure') { nav.cacher(); await passerLHeure(n); continue }
+    // Un habitant touché, une lettre en main : elle lui est donnée.
+    const enMain = t.vers.startsWith('main:')
+    if (enMain) { nav.cacher(); t = remise(t.vers.slice(5))! }
     // Une boîte touchée : on la lit de près ; puis on revient, ou on y glisse la lettre choisie.
     if (t.vers.startsWith('lire:')) {
       nav.cacher()
       // Une lettre en main : toucher la boîte l'y glisse, tout de suite (Jérémie, 23/12) ; sinon, on lit son nom de près.
-      const c = t.vers.slice(5), donnee = choisie && !COURRIER ? (boitesALire(ouverts()), livrer.get(c)) : undefined
+      const c = t.vers.slice(5), donnee = remise(c)
       if (donnee) boiteLue = true
       const suite = donnee ?? (await lireBoite(n, c))
       if (!suite) continue
@@ -2303,21 +2401,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     }
     if (f) {
       nav.cacher()
-      // Un geste : le moment commence (s'il n'est pas déjà en cours), puis la case ou la chose touchée devient une
-      // issue PAR LE MOTEUR (la bonne boîte, ou l'aide).
-      if (!etat.enCours) {
-        const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && x.moment === f.moment)!
-        etat = begin(H, etat, seance.ctx, a)
-      }
-      const w = waiting(H, etat, seance.ctx) as Attente
-      const g = w.pas as Geste
-      const issue = f.case ? issueAt(H, g, f.case) : f.issue!
-      etat = step(H, etat, seance.ctx, issue)
-      await issueMontree(n, f, t, g.issues.find((o) => o.id === issue)!)
-      // Une mauvaise boîte : la lettre revient dans la sacoche, le moment se rejouera (rien n'a changé).
-      const w2 = waiting(H, etat, seance.ctx)
-      if (f.case && w2?.pas.t === 'geste' && w2.quittable) { etat = leave(H, etat, seance.ctx); choisie = null }
-      await derouler(n)
+      await faireLeGeste(n, f, t, enMain)
       if (f.moment === 'a-l-auberge') {
         // La nuit passe ; enchaîné (ou `#matin`) : la fin de la journée, puis le matin sur la place, jusqu'au chemin du moulin.
         if (ENCHAINE || params.has('matin')) return matin(n)
@@ -2529,7 +2613,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   chante = regardChant = null
   chambre?.ouvrir(false)
   // Une boîte lue de près quand on recommence : on referme.
-  if (lue) { lue = null; finLecture = null; $('#boite-glisser').hidden = true; void lecture.revenir(0.01) }
+  if (lue) { lue = null; finLecture = null; void lecture.revenir(0.01) }
   fermerPanneau()
   cacherBoutons()
   document.querySelectorAll('.billet, .billet-haut').forEach((x) => x.remove())
@@ -2611,6 +2695,7 @@ const gensLibres = () => farcesOuvertes({ parle: false, defi: !$('#lecture').hid
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
+  if (surLaLettre(rayon)) { canvas.style.cursor = 'pointer'; return }
   const v = vieOuverte() && !!autourDeNous()?.vie.survoler(rayon, true)
   const n = nav.survoler(!v && pret && touche ? rayon : null)
   const f = !!autourDeNous()?.farces.survoler(!v && !n && farcesLibres() ? rayon : null)
@@ -2626,13 +2711,60 @@ function cheminFerme(): { qui: string; texte: string } | null {
   if (auDodo()) return etat.lieu === 'village.place' && !etat.enCours && ici.touchables.some((x) => x.vers !== 'dormir' && surZone(rayon, x, objetIci)) ? TROP_TARD : null
   const F = FERMES[ici.lieu] ?? {}
   const t = ici.touchables.find((x) => F[x.vers] && !nav.ouverts.some((o) => o.vers === x.vers) && surZone(rayon, x, objetIci))
-  return t ? F[t.vers][etat.joues['fin-du-prologue'] ? 'soir' : 'tournee'] : null
+  return t ? F[t.vers][aValider() ? 'barnabe' : 'tournee'] : null
+}
+/** Le doigt est sur le panneau d'un chemin fermé, DEVANT ce qu'il ouvrirait : de la place, MOULIN cache la porte de la
+ *  boulangerie, et le toucher y menait (26/12). */
+function panneauDevant(t: Touchable): boolean {
+  const F = FERMES[ici.lieu] ?? {}
+  return ici.touchables.some((x) => F[x.vers] && !nav.ouverts.some((o) => o.vers === x.vers) && surZone(rayon, x, objetIci, 0) && (x.objets ?? []).some((ref) => {
+    const h = rayon.intersectObject(objetIci(ref.split('#')[0])!.racine, true)[0]
+    return !!h && h.distance < nav.distance(rayon, t)
+  }))
+}
+/** Il ne reste qu'à voir Barnabé : ce qu'il faut est remis, et aucune lettre n'attend dans la sacoche. */
+const aValider = () => evalCondition(H, etat, seance.ctx, TOURNEE_PRETE) && !etat.sacoche.some((o) => o in ADRESSES_DES_LETTRES)
+/** Un chemin encore fermé, touché : pourquoi elle n'y va pas, puis où aller à la place (Jérémie, 26/12). */
+async function direFerme(n: number, ferme: { qui: string; texte: string }): Promise<void> {
+  const lieu = etat.lieu, but = butIci()
+  // Le soir, la porte de l'auberge montre tout de suite son rond doré.
+  if (ferme === TROP_TARD && !rondDeLAuberge) { rondDeLAuberge = true; montrerTout() }
+  if (aValider() && but?.vers) montrerChemin(but.vers)
+  try { await dire(n, ferme.qui, ferme.texte, true) } finally { montrerChemin(null) }
+  // Il reste des lettres : le but du moment, s'il est encore là pour l'entendre.
+  if (but && ferme !== TROP_TARD && ferme !== PLUS_TARD && !aValider() && etat.lieu === lieu && pret && butIci() === but) await direBut(n, but)
 }
 nav.prendre = (t) => { if (pret && touche) { const f = touche; touche = null; pret = false; f(t) } }      // touchée pendant qu'on parlait encore (src/passer.ts)
+/** L'habitant que vise un doigt posé dans la zone d'une boîte aux lettres, ou null si c'est bien la boîte. */
+function devantLaBoite(t: Touchable, e: PointerEvent): string | null {
+  const s = droles.sousLoin(rayon)
+  // Son habitant dépasse DERRIÈRE la boîte (la zone de la boîte, large, le couvre) : le doigt plus près de sa tête que de la
+  // boîte, et pas sur la boîte elle-même, le vise (Jérémie, 23/12 : chacun dit son nom).
+  const g = s && decor?.gens.get(s.id)?.b, b0 = nav.ecran(t.vers, R.camera, canvas), boite = objetIci(t.objets![0])?.racine
+  const loinDe = (x: number, y: number) => Math.hypot(e.clientX - x, e.clientY - y)
+  let plusPres = false
+  if (g && b0 && boite && !rayon.intersectObject(boite, true).length) {
+    const q = g.versMonde(g.position('head')).project(R.camera), r = canvas.getBoundingClientRect()
+    plusPres = loinDe(r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height) < loinDe(b0.x, b0.y)
+  }
+  return s && (plusPres || s.loin < nav.distance(rayon, t) - 0.05) ? s.id : null
+}
+/** Une lettre de la rue ou un mot doux en main : l'habitant touché, à qui le donner. (Au courrier du jour, les gens se touchent déjà.) */
+function receveur(t: Touchable | null, e: PointerEvent): string | null {
+  if (COURRIER || !(motEnMain || choisie)) return null
+  const vise = t?.objets?.[0].startsWith('perso:') ? t.objets[0].slice(6)
+    : t?.vers.startsWith('lire:') ? devantLaBoite(t, e)
+    : t && (/[:#]/.test(t.vers) || t.vers === 'dormir' || nav.sousLeRond(rayon)) ? null
+    : droles.sous(rayon)
+  if (!vise) return null
+  return (motEnMain ? CASES.some((c) => c.id === vise && c.etiquette) : remise(vise)) ? vise : null
+}
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
   if (visites.toucher(rayon)) return                 // un mot de la page qu'on lit, la loupe
+  // (Ce toucher-là ne sert qu'à elle : il ne fait pas aussi sauter la réplique suivante, src/passer.ts.)
+  if (toucherLaLettre(rayon)) { e.stopPropagation(); return }
   // Une boîte lue de près, une lettre en main : la toucher l'y glisse.
   if (lue) { if (rayon.intersectObject(decor!.objet(`boite.${lue}`)!.racine, true).length) glisserIci(); return }
   // (Tant que son carnet se lit, le chat du banc ouvre son jeu : src/siestes.ts.)
@@ -2640,21 +2772,20 @@ canvas.addEventListener('pointerup', (e) => {
   const bete = vieOuverte() && !auChat ? autourDeNous()?.vie.toucher(rayon, true) : null
   if (bete) { noter(`pour le plaisir : ${bete}`); return }
   let t = pret && touche ? nav.toucher(rayon) : null
+  if (t && !nav.sousLeRond(rayon) && panneauDevant(t) && cheminFerme()) t = null
+  const a = pret && touche ? receveur(t, e) : null
+  if (a) {
+    // Pas pour lui, et on ne sait pas encore qui c'est : il dit d'abord son nom ; la lettre reste en main.
+    const r = !motEnMain && LETTRES[choisie!] !== a && droles.inconnu(a) && gensLibres() ? droles.toucher(rayon, a) : null
+    if (r) { dire(partie, r.qui, r.texte).catch(() => {}); return }
+    t = { vers: `main:${a}` }
+  }
   // Une boîte aux lettres à lire CACHÉE par son habitant (Hector devant la sienne) : le doigt sur l'habitant lui parle ;
   // la boîte se touche à côté de lui. Seulement une boîte à lire, jamais un chemin ni ce que l'histoire attend d'autre.
   if (t && t.vers.startsWith('lire:') && farcesLibres()) {
-    const s = droles.sousLoin(rayon)
-    // Son habitant dépasse DERRIÈRE la boîte (la zone de la boîte, large, le couvre) : le doigt plus près de sa tête que de la
-    // boîte, et pas sur la boîte elle-même, lui parle (Jérémie, 23/12 : chacun dit son nom).
-    const g = s && decor?.gens.get(s.id)?.b, b0 = nav.ecran(t.vers, R.camera, canvas), boite = objetIci(t.objets![0])?.racine
-    const loinDe = (x: number, y: number) => Math.hypot(e.clientX - x, e.clientY - y)
-    let plusPres = false
-    if (g && b0 && boite && !rayon.intersectObject(boite, true).length) {
-      const q = g.versMonde(g.position('head')).project(R.camera), r = canvas.getBoundingClientRect()
-      plusPres = loinDe(r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height) < loinDe(b0.x, b0.y)
-    }
-    if (s && (plusPres || s.loin < nav.distance(rayon, t) - 0.05)) {
-      const r = droles.toucher(rayon, s.id)
+    const s = devantLaBoite(t, e)
+    if (s) {
+      const r = droles.toucher(rayon, s)
       if (r) { dire(partie, r.qui, r.texte).catch(() => {}); return }
       t = null
     }
@@ -2677,7 +2808,7 @@ canvas.addEventListener('pointerup', (e) => {
     const b = vieOuverte() ? autourDeNous()?.vie.toucher(rayon) : null; if (b) { noter(`pour le plaisir : ${b}`); return }
     // Le panneau d'un chemin encore fermé (le moulin, avant la fin de la tournée) : Plume dit pourquoi elle n'y va pas.
     const ferme = pret && farcesLibres() ? cheminFerme() : null
-    if (ferme) { dire(partie, ferme.qui, ferme.texte).catch(() => {}); return }
+    if (ferme) { direFerme(partie, ferme).catch(() => {}); return }
     t = pret && touche ? nav.aCote(rayon) : null   // le doigt juste à côté de ce que l'histoire attend
     if (!t) return
   }
@@ -2771,6 +2902,7 @@ function image(dt: number): void {
   ponton?.tenirLaBarre()
   imageCasquette(dt)
   imageEnveloppe(dt)
+  imageTendue(dt)
   imagePortillon(dt)
   if (decor === decors.get('place')) coinSouhaits?.tenir()
   if (ici.lieu === THEATRE_DEDANS) theatre?.image(dt)
@@ -2816,20 +2948,26 @@ declare global { interface Window { tournee: unknown } }
 window.tournee = {
   /** Une visite de l'enquête : les mots de la page lue et où les toucher, la comparaison (robots). */
   visite: () => ({ ...visites.etat(canvas), sait: etat.sait, ecrits: R.ecrits() }),
+  /** L'enveloppe donnée en main : à qui, où elle est, et la distance des deux mains à l'enveloppe (robots). */
+  tendue: () => tendue && { qui: tendue.qui, t: tendue.t, mains: [plume, decor!.gens.get(tendue.qui)!.b].map((b) => +Math.min(...(['handL', 'handR'] as const).map((k) => b.versMonde(b.position(k)).distanceTo(tendue!.m.position))).toFixed(3)), ecart: +plume.racine.position.distanceTo(decor!.gens.get(tendue.qui)!.b.racine.position).toFixed(2) },
   /** L'enveloppe que la mascotte met dans une boîte : où elle est, et la distance de sa main à l'enveloppe (robots). */
   enveloppe: () => enveloppe && { t: enveloppe.t, visible: enveloppe.m.visible, ...(() => { const q = enveloppe.m.position.clone().project(R.camera); return { x: q.x, y: q.y } })(), main: +plume.versMonde(plume.position(enveloppe.cote === 'L' ? 'handL' : 'handR')).distanceTo(enveloppe.m.position).toFixed(3) },
-  etat: () => ({ colis: COURRIER ? colisSansEtiquette(etat) : [], etiquettes: colis.mots, semaine: $('#jour').hidden ? null : $('#jour').textContent, heure: boutonHeure.hidden ? null : boutonHeure.textContent, lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit:not([hidden]) button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lues: [...lues], lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent, glisser: !$('#boite-glisser').hidden } : null, annexes: annexes.lire(), panneau: panneauOuvert(), lettresVues: Object.keys(LETTRES_VUES).filter((id) => [...decors.values()].some((d) => { let v = !!d.objet(id); for (let x: Object3D | null = d.objet(id)?.racine ?? null; x; x = x.parent) v &&= x.visible; return v })), livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, but: (() => { const b = butIci(); return b && { cle: b.dit.cle, texte: b.dit.texte, vers: b.vers || null, mot: !!b.mot } })(), bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
+  etat: () => ({ colis: COURRIER ? colisSansEtiquette(etat) : [], etiquettes: colis.mots, semaine: $('#jour').hidden ? null : $('#jour').textContent, heure: boutonHeure.hidden ? null : boutonHeure.textContent, lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit:not([hidden]) button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lues: [...lues], lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent } : null, annexes: annexes.lire(), panneau: panneauOuvert(), lettresVues: Object.keys(LETTRES_VUES).filter((id) => [...decors.values()].some((d) => { let v = !!d.objet(id); for (let x: Object3D | null = d.objet(id)?.racine ?? null; x; x = x.parent) v &&= x.visible; return v })), livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, but: (() => { const b = butIci(); return b && { cle: b.dit.cle, texte: b.dit.texte, vers: b.vers || null, mot: !!b.mot } })(), bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   /** Un point de l'écran qui touche un chemin fermé (robots : le soir, les autres chemins de la place). */
   parle: () => !!voix.parle,
-  ouFerme: (vers: string) => {
+  ouFerme: (vers: string, milieu = false) => {
     const t = ici.touchables.find((x) => x.vers === vers)!, q = canvas.getBoundingClientRect(), r = new Raycaster()
+    const la: { x: number; y: number }[] = []
     for (let y = 0.1; y < 0.95; y += 0.02) for (let x = 0.03; x < 0.97; x += 0.02) {
       r.setFromCamera(new Vector2(x * 2 - 1, 1 - y * 2), R.camera)
       const ou = { x: q.left + x * q.width, y: q.top + y * q.height }
-      if (surZone(r, t, objetIci, 0) && document.elementFromPoint(ou.x, ou.y) === canvas) return ou
+      if (surZone(r, t, objetIci, 0) && document.elementFromPoint(ou.x, ou.y) === canvas) la.push(ou)
     }
-    return null
+    if (!milieu || !la.length) return la[0] ?? null
+    // Le plus au milieu : au bord d'un panneau, le doigt prendrait aussi la chose voisine.
+    const mx = la.reduce((k, o) => k + o.x, 0) / la.length, my = la.reduce((k, o) => k + o.y, 0) / la.length
+    return la.sort((a, b) => Math.hypot(a.x - mx, a.y - my) - Math.hypot(b.x - mx, b.y - my))[0]
   },
   // La lettre du rebord de la boulangerie (robots) : vue ou non, et où à l'écran.
   lettreRebord: () => auVent.map(({ o, ou }) => {

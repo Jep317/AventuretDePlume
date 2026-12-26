@@ -1,4 +1,4 @@
-// Dans la tournée, rue de Mirabou : le mot doux de Mila, qu'on glisse dans une boîte aux lettres (mot-doux.ts).
+// Dans la tournée, rue de Mirabou : le mot doux de Mila, qu'on glisse dans une boîte aux lettres ou qu'on donne en main (mot-doux.ts).
 import { $ } from './page'
 import { A_QUI } from './mot-doux.textes'
 import { DELAIS, relancer } from './relance'
@@ -8,13 +8,17 @@ import type { Touchable } from './navigation'
 import type { PageTournee } from './tournee-page'
 
 export function monterMotDoux(page: PageTournee) {
-  /** Le mot en main, on longe les boîtes de près ; on en lit une, puis on y glisse le mot ou on revient. */
+  /** Le dernier mot est donné à la personne elle-même, pas à sa boîte. */
+  let enMain = false
+  /** Le mot en main, on longe la rue de près : toucher une boîte l'y glisse, toucher quelqu'un le lui donne, comme les lettres
+   *  de la tournée (Jérémie, 26/12). */
   async function choisirBoite(n: number, mot: string): Promise<string | null> {
     let arreter: (r: 'changer' | null) => void = () => {}
     const arret = new Promise<'changer' | null>((r) => (arreter = r))
     const tenu = tenirMot(mot, () => arreter('changer'), () => arreter(null))
     page.lacherMot = () => { page.motEnMain = false; page.lacherMot = null; tenu.lacher() }
     page.motEnMain = true
+    const aQui = () => page.direAnnexe(n, A_QUI.qui, A_QUI.texte)
     try {
       for (;;) {
         const o = page.boitesALire({ vers: new Set(), plus: [] })
@@ -25,27 +29,33 @@ export function monterMotDoux(page: PageTournee) {
         const toucheIci = new Promise<Touchable>((r) => (page.touche = r))
         page.pret = true
         const attente = Promise.race([toucheIci, arret])
-        relancer(attente, [{ apres: DELAIS[0], dire: () => page.direAnnexe(n, A_QUI.qui, A_QUI.texte) }], () => !!page.voix.parle)
+        relancer(attente, [{ apres: DELAIS[0], dire: aQui }], () => !!page.voix.parle)
         const t = await attente
         page.encore(n)
         page.pret = false
         page.touche = null
         page.nav.cacher()
         if (t === null || t === 'changer') return t
-        tenu.libre(false)
-        $('#longer-g').hidden = $('#longer-d').hidden = true
-        const suite = await page.lireBoite(n, t.vers.slice(5))
-        page.encore(n)
-        tenu.libre(true)
-        if (suite?.vers.startsWith('mot:')) return suite.vers.slice(4)
+        // « main:<id> » (l'habitant) ou « lire:<id> » (sa boîte).
+        enMain = t.vers.startsWith('main:')
+        const a = t.vers.slice(5)
+        // Mila, qui l'a écrit : c'est à quelqu'un d'autre qu'on le donne.
+        if (enMain && a === 'mila') { await aQui(); page.encore(n); continue }
+        return a
       }
     } finally {
       page.lacherMot?.()
       $('#longer-g').hidden = $('#longer-d').hidden = true
     }
   }
-  /** Le mot tombe dans la boîte : Plume devant, un petit cœur se colle, et on regarde la personne. */
+  /** Le mot tombe dans la boîte, ou passe de la main de Plume à celle de l'habitant ; un petit cœur se colle, et on regarde la personne. */
   async function remettreMot(n: number, a: string): Promise<void> {
+    if (enMain) {
+      await page.donnerEnMain(n, a)
+      majMotDoux()
+      page.seRejouir(a)
+      return
+    }
     await page.glisserDansLaFente(n, a, page.COTE_BOITE[a] ?? 1)
     majMotDoux()
     await page.attendre(0.6)

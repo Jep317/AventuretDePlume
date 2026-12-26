@@ -88,6 +88,10 @@ export interface PageTournee {
   /** Pas dans un moment de l'histoire (la question de Barnabé, « Ta tournée est finie ? », peut attendre). */
   readonly jeuxDeLaPoste: () => boolean
   readonly lettresDeLaRue: () => boolean
+  /** De la place : la lettre posée à la fenêtre de la boulangerie est là, et le moteur veut bien qu'on la prenne. */
+  lettreAuRebord(): boolean
+  /** Plume va la chercher : la boulangerie, la fenêtre, la lettre dans la sacoche. */
+  prendreAuRebord(n: number): Promise<void>
   readonly attendentLeMenu: () => boolean
   /** Les lettres de la sacoche qu'on peut donner ICI (un moment proposé les demande). */
   aDonnerIci(): string[]
@@ -236,11 +240,13 @@ export interface PageTournee {
   /** Le Capitaine a vu la bouteille de cette visite. */
   bouteilleVue: boolean
   lacherMot: (() => void) | null
-  /** Un mot doux en main : les boîtes proposent d'y glisser le mot. */
+  /** Un mot doux en main : toucher une boîte ou un habitant le lui donne. */
   motEnMain: boolean
   boitesALire(o: { vers: Set<string>; plus: Touchable[]; }): { vers: Set<string>; plus: Touchable[]; }
   /** Lit la boîte de près ; rend ce qu'il faut jouer ensuite (la lettre glissée dans cette case) ou null (revenir). */
   lireBoite(n: number, c: string): Promise<Touchable | null>
+  /** L'enveloppe donnée en main propre : la mascotte rejoint l'habitant et la lui tend. */
+  donnerEnMain(n: number, qui: string): Promise<void>
   glisserDansLaFente(n: number, c: string, sens: number): Promise<void>
   /** De quel côté de sa boîte Plume se tient : jamais entre deux boîtes voisines (elle cacherait un nom). */
   readonly COTE_BOITE: Record<string, 1 | -1>

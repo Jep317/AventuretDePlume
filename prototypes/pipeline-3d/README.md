@@ -1572,8 +1572,10 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   clic sur les boîtes directement ». Désormais, dans la rue, **toucher une boîte = la lire de près** (geste commun
   `lire.ts`, `Lecture`, troisième usage après le pont) : la caméra vient en face de l'étiquette « nom », le nom
   s'écrit aussi en grand en bas (la bulle parle en haut) ; « ◀ Revenir ». Une lettre en main, toucher la boîte (de près ou de loin) l'y glisse, sans
-  bouton (Jérémie, 23/12 : « une mécanique inutile ») ; le moteur juge la case. Le bouton « Glisser » ne reste que pour le
-  mot doux et le courrier du jour. Toutes les boîtes se lisent, avec ou sans lettre : rien ne
+  bouton (Jérémie, 23/12 : « une mécanique inutile ») ; le moteur juge la case. Pareil pour le mot doux et le courrier du
+  jour : plus aucun bouton « Glisser ». **Toucher l'habitant vaut toucher sa boîte** (Jérémie, 26/12 : « personnage ou boîte aux
+  lettres ») : l'enveloppe passe de main en main (`receveur`, `donnerEnMain`) ; si la lettre n'est pas pour lui et qu'on ne le
+  connaît pas encore, il dit d'abord son nom. Toutes les boîtes se lisent, avec ou sans lettre : rien ne
   désigne la bonne. La voix ne lit pas le nom. Les boîtes à lire ne forcent pas le cadrage du plan large (voirTout).
 - **Les noms se déchiffrent aussi en longeant la rue** (23/12), sans toucher à la taille de la boîte ni de l'étiquette
   (Jérémie a refusé un écriteau plus grand, « mal intégré », et une boîte plus grosse) : `plaque(…, plein)` remplit la
@@ -3794,6 +3796,11 @@ rideau ; le cahier garde neuf pièces à revoir et la préférée (`trace('theat
   vraie place ; Hector, Lucien et Milo, prêtés à la place, y restent donc quand on y va (`dresserTheatre`, `mettreATable`).
   Avant, ils rentraient rue de Mirabou, et le théâtre restait vide dans l'image. `tournee.ouSeTient(id)` le vérifie.
 - « Passer ⏭ » est toujours là pendant la pièce.
+- *Une chose utile qu'on voit pendant un jeu se touche pendant ce jeu* (26/12, Jérémie) : de la porte du théâtre, on voit de près la
+  lettre de la boulangerie. La toucher, pendant une réplique, une question ou une marche, arrête la visite et Plume va la prendre
+  (`toucherLaLettre`, `prendreAuRebord`). Pour arrêter un jeu en route : ce qui en reste attend pour toujours (`tantQue`), les boutons et la
+  voix se coupent, et une proposition restée sans réponse pourra être refaite. Dans la salle, on ne la voit plus : rien à toucher.
+  Robot : `outils/jouer-theatre.cjs --lettre --pixel7`.
 - *Essayer* : `tournee.html#annexe=theatre&annexes=neuf`. Robot : `outils/jouer-theatre.cjs` (`--pixel7`, `--piece
   hector,foret,boite,dodo`, `--spectacle` : la représentation seule, une image par réplique, avec `SONDE=`). Sans carte
   graphique, il fige la 3D pendant qu'un panneau est ouvert : sinon chaque toucher attend une image.
@@ -4823,6 +4830,19 @@ accueilli. Bien sûr on lui dit où aller précisément à l'oral. » Remplace l
 - *Qui accueille* : `AUBERGISTE` (prologue.ts), Rosalie en attendant le vrai aubergiste ; `CHEZ_L_AUBERGISTE` (tournee.ts) dit d'où il vient.
 - *Robots* : jouer-tournee (`--soir` : cette fin seule), jouer-tournee-lettres, jouer-prologue, jouer-fin-journee. Un parcours borné à N jours ne voit pas une
   fin qui fait dormir : voir `auSoir` dans robot.test.ts.
+
+### Un chemin fermé dit où aller à la place (26/12)
+
+Jérémie : Plume disait « je finis d'abord ma tournée » alors que tout était distribué ; il ne manquait que d'aller voir Barnabé.
+Un refus dit donc l'étape où l'on en est (`FERMES`, chemins-dits.textes.ts ; `direFerme`, tournee.ts) :
+
+- il reste des lettres : « je finis d'abord ma tournée », puis le but du moment est redit ;
+- tout ce qu'il faut est remis (`aValider`) : aller voir Barnabé à la poste, et le chemin de la poste se montre ;
+- le soir : dormir à l'auberge (`TROP_TARD`), et la porte montre son rond doré tout de suite.
+
+Le panneau MOULIN passe devant la porte de la boulangerie : le doigt sur le panneau, c'est le moulin (`panneauDevant`).
+
+Robot : `outils/jouer-moulin-ferme.cjs tournee|barnabe|soir [--pixel7]` (une minute chacun).
 
 ## Remarquer, puis choisir d'y aller (23/12, le matin sur la place)
 
