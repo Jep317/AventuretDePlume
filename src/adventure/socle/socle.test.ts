@@ -352,7 +352,7 @@ describe('socle : le bilan du document', () => {
   })
 })
 
-describe('palier de lecture : montée prudente', () => {
+describe('palier de lecture', () => {
   const n = (k: number) => Object.fromEntries(Array.from({ length: k }, (_, i) => [`x${i}`, 2]))
   const fausses = (k: number): Source[] => Array.from({ length: k }, (_, i) => ({ id: `x${i}`, type: 'dictee', nom: '', mots: {} }))
 
@@ -360,14 +360,14 @@ describe('palier de lecture : montée prudente', () => {
     expect(acquiredDictations({ d1: 3, d2: 2, d3: 1, 'd7-plus': 3, 'l26-1a': 3 })).toBe(2)
   })
 
-  it('palier 2 à 5 dictées acquises, 3 à 12, 4 à 17, 5 à 22', () => {
-    expect(SEUILS_PALIER).toEqual([[5, 22], [4, 17], [3, 12], [2, 5]])
+  it('palier 2 à 4 dictées acquises, 3 à 8, 4 à 12, 5 à 16', () => {
+    expect(SEUILS_PALIER).toEqual([[5, 16], [4, 12], [3, 8], [2, 4]])
     const palier = (k: number) => readingLevel(n(k), 'auto', fausses(30))
-    expect([0, 4, 5, 11, 12, 16, 17, 21, 22, 30].map(palier)).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5, 5])
+    expect([0, 3, 4, 7, 8, 11, 12, 15, 16, 30].map(palier)).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5, 5])
   })
 
-  it('aujourd’hui, avec dix dictées à 2 étoiles : palier 2', () => {
-    expect(readingLevel(Object.fromEntries(DEFAULT_DICTEES.map((d) => [d.id, 2])))).toBe(2)
+  it('aujourd’hui, avec dix dictées à 2 étoiles : palier 3, textes moyens', () => {
+    expect(readingLevel(Object.fromEntries(DEFAULT_DICTEES.map((d) => [d.id, 2])))).toBe(3)
   })
 
   it('le réglage de l’espace parent a le dernier mot', () => {
@@ -391,9 +391,9 @@ describe('la longueur des textes de l’aventure, d’après la sauvegarde du je
     expect(passedDictations(partie(7))).toBe(7)
   })
 
-  it('monte toute seule : moyens à 12 dictées, longs à 22', () => {
-    expect([startOf('P1'), startOf('P3'), startOf('P5')]).toEqual([0, 12, 22])
-    expect([0, 11, 12, 21, 22].map((n) => textVersion(partie(n, 'auto')))).toEqual(['P1', 'P1', 'P3', 'P3', 'P5'])
+  it('monte toute seule : moyens à 8 dictées, longs à 16', () => {
+    expect([startOf('P1'), startOf('P3'), startOf('P5')]).toEqual([0, 8, 16])
+    expect([0, 7, 8, 15, 16].map((n) => textVersion(partie(n, 'auto')))).toEqual(['P1', 'P1', 'P3', 'P3', 'P5'])
   })
 
   it('le réglage du parent a le dernier mot, dans les deux sens', () => {

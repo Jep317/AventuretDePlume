@@ -10,15 +10,15 @@ export type ReglagePalier = Palier | 'auto'
 
 /**
  * Nombre de dictées acquises (2 étoiles ou plus) à partir duquel chaque palier
- * est atteint. Règle « montée prudente », choisie par le parent le 19/12 :
- * mieux vaut un premier essai trop facile que trop dur.
+ * est atteint. Choisi par le parent le 26/12 : textes moyens à 8 dictées,
+ * longs à 16 (avant : 12 et 22).
  * La liste bonus et les exercices de lecture ne comptent pas ici.
  */
 export const SEUILS_PALIER: [Palier, number][] = [
-  [5, 22],
-  [4, 17],
-  [3, 12],
-  [2, 5],
+  [5, 16],
+  [4, 12],
+  [3, 8],
+  [2, 4],
 ]
 
 export function acquiredDictations(etoiles: Record<string, number>, sources: Source[] = SOURCES): number {
