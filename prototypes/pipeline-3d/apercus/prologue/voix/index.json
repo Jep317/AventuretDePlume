@@ -21112,5 +21112,324 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "522d226b": {
+  "qui": "plume",
+  "texte": "Chaque phrase dit un endroit où il dort. Si tu passes par là, touche-le !",
+  "fichier": "522d226b.mp3",
+  "sim": 1.0,
+  "entendu": "Chaque phrase dit un endroit où il dort. Si tu passes par là, touche-le.",
+  "duree": 3.67,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4b268f71": {
+  "qui": "plume",
+  "texte": "Oui ! Oh… il ouvre un œil, et il s’en va !",
+  "fichier": "4b268f71.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, oh, il ouvre un oeil et il s'en va.",
+  "duree": 2.38,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "e1ea0859": {
+  "qui": "plume",
+  "texte": "Il dort chaque jour ailleurs. Continuons l’histoire : si tu le vois dormir, touche-le !",
+  "fichier": "e1ea0859.mp3",
+  "sim": 1.0,
+  "entendu": "Il dort chaque jour ailleurs. Continuons l'histoire. Si tu le vois dormir, touche-le.",
+  "duree": 5.18,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cd111c53": {
+  "qui": "plume",
+  "texte": "Son carnet reste en haut, si tu veux le lire.",
+  "fichier": "cd111c53.mp3",
+  "sim": 1.0,
+  "entendu": "Son carnet reste en haut, si tu veux le lire.",
+  "duree": 2.42,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f3996109": {
+  "qui": "plume",
+  "texte": "Regarde où il dort. Quelle phrase va avec cet endroit ?",
+  "fichier": "f3996109.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde où il dort, quelle phrase va avec cet endroit ?",
+  "duree": 2.57,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ee95e17f": {
+  "qui": "plume",
+  "texte": "Chut… Le voilà ! Il ronfle.",
+  "fichier": "ee95e17f.mp3",
+  "sim": 1.0,
+  "entendu": "Chut, le voilà, il ronfle.",
+  "duree": 1.86,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fd20be3c": {
+  "qui": "plume",
+  "texte": "Je le repose. Il est très bien, là.",
+  "fichier": "fd20be3c.mp3",
+  "sim": 1.0,
+  "entendu": "Je le repose. Il est très bien là.",
+  "duree": 1.89,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "d3afe2e1": {
+  "qui": "plume",
+  "texte": "Le chat dort encore ! Et là, sur le banc… un tout petit carnet.",
+  "fichier": "d3afe2e1.mp3",
+  "sim": 1.0,
+  "entendu": "Le chat dort encore. Et là, sur le banc, un tout petit carnet.",
+  "duree": 3.47,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "df276422": {
+  "qui": "plume",
+  "texte": "Chaque jour, il y écrit où il a dormi. Tu veux jouer ?",
+  "fichier": "df276422.mp3",
+  "sim": 1.0,
+  "entendu": "Chaque jour, il y écrit où il a dormi. Tu veux jouer ?",
+  "duree": 2.59,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "19f872b5": {
+  "qui": "plume",
+  "texte": "Hum… Regarde bien autour de lui, et relis.",
+  "fichier": "19f872b5.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, regarde bien autour de lui et relis.",
+  "duree": 2.56,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "a33a154f": {
+  "qui": "plume",
+  "texte": "C’est bien ici ! Plus qu’une sieste à trouver.",
+  "fichier": "a33a154f.mp3",
+  "sim": 1.0,
+  "entendu": "C'est bien ici, plus qu'une sieste à trouver.",
+  "duree": 2.32,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "a3ee70e5": {
+  "qui": "plume",
+  "texte": "C’est bien ici ! Encore deux siestes à trouver.",
+  "fichier": "a3ee70e5.mp3",
+  "sim": 1.0,
+  "entendu": "C'est bien ici, encore deux siestes à trouver.",
+  "duree": 2.72,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "24fcfb02": {
+  "qui": "plume",
+  "texte": "C’est bien ici ! Encore trois siestes à trouver.",
+  "fichier": "24fcfb02.mp3",
+  "sim": 1.0,
+  "entendu": "C'est bien ici. Encore trois siestes à trouver.",
+  "duree": 2.52,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "aad89e1d": {
+  "qui": "plume",
+  "texte": "C’est bien ici ! Encore quatre siestes à trouver.",
+  "fichier": "aad89e1d.mp3",
+  "sim": 1.0,
+  "entendu": "C'est bien ici, encore 4 siestes à trouver.",
+  "duree": 2.57,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "209f8e74": {
+  "qui": "plume",
+  "texte": "C’est bien ici ! Encore cinq siestes à trouver.",
+  "fichier": "209f8e74.mp3",
+  "sim": 1.0,
+  "entendu": "C'est bien ici. Encore cinq siestes à trouver.",
+  "duree": 2.85,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "3a717d57": {
+  "qui": "plume",
+  "texte": "Sept siestes ! On a trouvé tous ses coins secrets.",
+  "fichier": "3a717d57.mp3",
+  "sim": 0.98,
+  "entendu": "Cette sieste, on a trouvé tous ses coins secrets.",
+  "duree": 2.57,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "31fc4ab4": {
+  "qui": "plume",
+  "texte": "Oh, il a écrit une ligne de plus…",
+  "fichier": "31fc4ab4.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, il a écrit une ligne de plus.",
+  "duree": 1.91,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cf1014bb": {
+  "qui": "plume",
+  "texte": "Tiens… je n’étais pas là pour faire quelque chose avec ce banc ? Touche-le, pour voir !",
+  "fichier": "cf1014bb.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, je n'étais pas là pour faire quelque chose avec ce banc. Touche-le pour voir.",
+  "duree": 3.63,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "48bb0183": {
+  "qui": "plume",
+  "texte": "Toutes mes lettres sont remises ! Touche la poste : on va le dire à Barnabé.",
+  "fichier": "48bb0183.mp3",
+  "sim": 1.0,
+  "entendu": "Toutes mes lettres sont remises. Touche la poste, on va le dire à Barnabé.",
+  "duree": 3.92,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b38c8359": {
+  "qui": "plume",
+  "texte": "Toutes mes lettres sont remises ! On retourne à la poste, le dire à Barnabé ?",
+  "fichier": "b38c8359.mp3",
+  "sim": 0.99,
+  "entendu": "Toutes mes lettres sont remises. On retourne à la poste de dire à Barnabé ?",
+  "duree": 3.66,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "5db95731": {
+  "qui": "plume",
+  "texte": "On peut encore se promener. Et pour finir ma tournée, touche la poste : on va voir Barnabé.",
+  "fichier": "5db95731.mp3",
+  "sim": 1.0,
+  "entendu": "On peut encore se promener. Et pour finir ma tournée, touche la poste, on va voir Barnabé.",
+  "duree": 4.17,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "cea83a00": {
+  "qui": "plume",
+  "texte": "Pour finir ma tournée, on retourne voir Barnabé, à la poste.",
+  "fichier": "cea83a00.mp3",
+  "sim": 1.0,
+  "entendu": "Pour finir ma tournée, on retourne voir Barnabé à la poste.",
+  "duree": 3.46,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "accdbe9e": {
+  "qui": "plume",
+  "texte": "Le moulin, c’est loin. D’abord, je vais voir Barnabé à la poste, pour finir ma tournée !",
+  "fichier": "accdbe9e.mp3",
+  "sim": 1.0,
+  "entendu": "Le moulin, c'est loin. D'abord, je vais voir Barnabé à la poste pour finir ma tournée.",
+  "duree": 4.12,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
  }
 }
