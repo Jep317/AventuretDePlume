@@ -1596,6 +1596,10 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   toucher, jamais pendant une parole ou une marche) ; **un choix important se fait par des boutons écrits clairs**
   (le texte `bouton` des options des fiches), pas en devinant une zone de l'image. Un chemin qui fait quitter le
   tableau ou sauter du temps se confirme par deux boutons (« Rentrer au village » / « Rester ici »).
+- **Un jeu annexe fait oublier pourquoi on était venu** (Jérémie, 26/12) : en le quittant, le but de l'histoire est redit s'il reste
+  à faire. Dans `tournee.ts`, `jouerUnJeu` : après le chat, `ET_LE_BANC` (le banc, tant que sa lettre attend) ; après un jeu de plus de
+  20 s (`JEU_LONG`), le but, même déjà dit. Robot : `jouer-siestes.cjs banc`. Pas encore fait au pont, à la rive est ni en montagne,
+  où seule la relance de 20 s redit le but.
 - « Ne jamais désigner la réponse » (ci-dessous) ne vaut que pour la **pédagogie** (lecture, défis) : ni doigt ni
   lueur sur la bonne réponse. Dire où aller, ce n'est pas donner la réponse.
 - Un tableau ne se finit jamais sur un décor muet : la dernière réplique dit ce qui vient ensuite.
@@ -5451,7 +5455,7 @@ Trois jeux tenus par les enfants d'Augustin. Règles et panneaux : `src/lino-lit
 - **Rendu commun.** `tenue(id)` dans `lieu-pilote.ts` : un autre personnage dort, nage ou travaille tant que la page le dit.
 - **Resté propre à la scène.** La voix de l'écho, ce que Copeau porte, les « z », la bouteille qui flotte.
 - **Robots.** `jouer-ja10.cjs echo-farceur|copeau`, `jouer-bouteilles.cjs premiere|derniere`,
-  `jouer-siestes.cjs premiere|pain|poste|rue|port|pont|halte|retour`.
+  `jouer-siestes.cjs premiere|banc|pain|poste|rue|port|pont|halte|retour`.
 - **Ce qui a coûté le plus.** Placer le chat pour qu'on le voie dans chaque vue sans le montrer.
 
 ## Le moteur de la fête (24/12, lot FM)
