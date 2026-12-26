@@ -15,7 +15,8 @@ jouerAnnexe({ nom: 'sorties', parties: Object.keys(CAS), siens: Object.values(CA
   const [jeu, fleche, la] = CAS[partie], encore = partie === 'rosalie-encore'
   if (encore) await p.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ version: 1, vus: ['propose.boulangerie'], reussis: { boulangerie: 1 }, timbres: ['boulangerie'], traces: {} })), require('./heros.cjs').cle('plume.aventure.annexes.essai'))
   await p.goto(adresse(jeu, encore ? '' : '&annexes=neuf'))
-  if (encore) await toucher('annexe:boulangerie')
+  // Elle a déjà servi : elle demande d'elle-même, ou on la touche.
+  if (encore && !(await p.waitForSelector('[data-choix="servir"]', { timeout: 30000 }).catch(() => null))) await toucher('annexe:boulangerie')
   await p.waitForSelector(encore ? '[data-choix="servir"]' : '[data-choix="annexe-non"]')
   await p.waitForTimeout(2500)
   const ronds = await p.evaluate(() => window.chemins().ronds)
