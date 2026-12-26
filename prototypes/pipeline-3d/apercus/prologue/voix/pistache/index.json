@@ -8097,5 +8097,304 @@
    "nom": "enthousiasme",
    "force": 1
   }
+ },
+ "1e678610": {
+  "qui": "firmin",
+  "texte": "Ah, Pistache ! Copeau dit « Hm. » du matin au soir. Je n’y comprends rien !",
+  "fichier": "1e678610.mp3",
+  "sim": 0.98,
+  "entendu": "« Ah, pistache ? » Kupo dit. « Hum, du matin au soir. Je n'y comprends rien. »",
+  "duree": 5.96,
+  "exag": 0.86,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "ccf4eb15": {
+  "qui": "copeau",
+  "texte": "Merci, Pistache.",
+  "fichier": "ccf4eb15.mp3",
+  "sim": 1.0,
+  "entendu": "Merci, pistache.",
+  "duree": 1.94,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "8fd02908": {
+  "qui": "pistache",
+  "texte": "Regardons bien Copeau. Lis les phrases, et choisis celle qui dit ce qu’il fait.",
+  "fichier": "8fd02908.mp3",
+  "sim": 1.0,
+  "entendu": "Regardons bien Coppo. Lis les phrases et choisis celle qui dit ce qu'il fait.",
+  "duree": 4.74,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "633f79d2": {
+  "qui": "pistache",
+  "texte": "Ce n’est pas ça. Regardons-le encore.",
+  "fichier": "633f79d2.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas ça. Regardons-le encore.",
+  "duree": 3.42,
+  "exag": 0.65,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "e9583b14": {
+  "qui": "pistache",
+  "texte": "Copeau parle peu. Mais il dit beaucoup !",
+  "fichier": "e9583b14.mp3",
+  "sim": 1.0,
+  "entendu": "Copot parle peu, mais il dit beaucoup.",
+  "duree": 2.46,
+  "exag": 0.73,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b8848962": {
+  "qui": "pistache",
+  "texte": "Regarde ses dents, et ce qu’il y a devant lui.",
+  "fichier": "b8848962.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses dents et ce qu'il y a devant lui.",
+  "duree": 2.75,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "14050a61": {
+  "qui": "pistache",
+  "texte": "Regarde son pull, et regarde autour de lui.",
+  "fichier": "14050a61.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde son pull et regarde autour de lui.",
+  "duree": 4.9,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6f04d6a5": {
+  "qui": "pistache",
+  "texte": "Regarde bien dans ses mains.",
+  "fichier": "6f04d6a5.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde bien dans ses mains.",
+  "duree": 1.45,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d0c448d7": {
+  "qui": "pistache",
+  "texte": "Regarde ce qu’il a dans les mains.",
+  "fichier": "d0c448d7.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ce qu'il a dans les mains.",
+  "duree": 1.55,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3a383da4": {
+  "qui": "pistache",
+  "texte": "Regarde ses yeux, et regarde où il est.",
+  "fichier": "3a383da4.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses yeux et regarde où il est.",
+  "duree": 2.25,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ed6a599d": {
+  "qui": "pistache",
+  "texte": "Regarde ses bras, et regarde où il est.",
+  "fichier": "ed6a599d.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses bras et regarde où il est.",
+  "duree": 4.18,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5a7013c5": {
+  "qui": "pistache",
+  "texte": "Le pont est réparé, et nous voilà sur l’autre rive ! Bravo, toi !",
+  "fichier": "5a7013c5.mp3",
+  "sim": 1.0,
+  "entendu": "Le pont est réparé et nous voilà sur l'autre rive. Bravo, toi !",
+  "duree": 3.9,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "682e17a5": {
+  "qui": "pistache",
+  "texte": "Augustin et Firmin ont travaillé ensemble, et nous voilà sur l’autre rive !",
+  "fichier": "682e17a5.mp3",
+  "sim": 1.0,
+  "entendu": "Augustin et Firmin ont travaillé ensemble et nous voilà sur l'autre rive.",
+  "duree": 4.25,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "a5db72d5": {
+  "qui": "pistache",
+  "texte": "Le petit train roule de nouveau, et nous voilà sur l’autre rive !",
+  "fichier": "a5db72d5.mp3",
+  "sim": 1.0,
+  "entendu": "Le petit train roule de nouveau et nous voilà sur l'autre rive.",
+  "duree": 4.1,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "ba14f8bc": {
+  "qui": "pistache",
+  "texte": "Le barrage des castors tient bon, et nous voilà sur l’autre rive !",
+  "fichier": "ba14f8bc.mp3",
+  "sim": 1.0,
+  "entendu": "Le barrage des Castors tient bon, et nous voilà sur l'autre rive.",
+  "duree": 4.54,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "d372b224": {
+  "qui": "pistache",
+  "texte": "Notre radeau a bien flotté, et nous voilà sur l’autre rive !",
+  "fichier": "d372b224.mp3",
+  "sim": 1.0,
+  "entendu": "Notre radeau a bien flotté et nous voilà sur l'autre rive.",
+  "duree": 4.02,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "7820ebf6": {
+  "qui": "pistache",
+  "texte": "On a passé la rivière par-dessous ! Merci, Mamie Bérénice !",
+  "fichier": "7820ebf6.mp3",
+  "sim": 1.0,
+  "entendu": "On a passé la rivière par-dessous. Merci, mamie Bérénice.",
+  "duree": 3.62,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "cea2b6fe": {
+  "qui": "pistache",
+  "texte": "Quelle belle traversée en bateau ! Merci, les loutres !",
+  "fichier": "cea2b6fe.mp3",
+  "sim": 1.0,
+  "entendu": "« Quelle belle traversée en bateau ! Merci les loutres ! »",
+  "duree": 3.74,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "705f95b1": {
+  "qui": "pistache",
+  "texte": "Il me reste encore deux lettres à porter… On cherchera le bon chemin ensemble !",
+  "fichier": "705f95b1.mp3",
+  "sim": 1.0,
+  "entendu": "Il me reste encore deux lettres à porter. On cherchera le bon chemin ensemble.",
+  "duree": 3.9,
+  "exag": 0.71,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "09c72bf7": {
+  "qui": "pistache",
+  "texte": "Pour la suite, il faut attendre un peu ! Tu peux aussi jouer l’histoire depuis le début avec une autre mascotte.",
+  "fichier": "09c72bf7.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la suite, il faut attendre un peu. Tu peux aussi jouer l'histoire depuis le début avec une autre mascotte.",
+  "duree": 5.94,
+  "exag": 0.65,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "79839064": {
+  "qui": "pistache",
+  "texte": "La suite de l’histoire est encore fermée ! Tu peux continuer à explorer le village, ou revenir à la carte. Une autre mascotte peut aussi jouer depuis le début.",
+  "fichier": "79839064.mp3",
+  "sim": 1.0,
+  "entendu": "La suite de l'histoire est encore fermée. Tu peux continuer à explorer le village ou revenir à la carte. Une autre mascotte peut aussi jouer depuis le début.",
+  "duree": 7.15,
+  "exag": 0.65,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "bed55373": {
+  "qui": "pistache",
+  "texte": "Par là, c’est la suite de l’histoire. Elle est encore fermée ! En attendant, on peut se promener au village.",
+  "fichier": "bed55373.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, c'est la suite de l'histoire. Elle est encore fermée. En attendant, on peut se promener au village.",
+  "duree": 6.5,
+  "exag": 0.65,
+  "cfg": 0.35,
+  "emotion": null
  }
 }

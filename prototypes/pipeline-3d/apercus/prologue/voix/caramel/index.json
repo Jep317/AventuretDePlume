@@ -8176,5 +8176,304 @@
    "nom": "enthousiasme",
    "force": 1
   }
+ },
+ "8637826c": {
+  "qui": "firmin",
+  "texte": "Ah, Caramel ! Copeau dit « Hm. » du matin au soir. Je n’y comprends rien !",
+  "fichier": "8637826c.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, caramel ! Copo dit « hum » du matin au soir. Je n'y comprends rien.",
+  "duree": 4.96,
+  "exag": 0.86,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "cdc4c367": {
+  "qui": "copeau",
+  "texte": "Merci, Caramel.",
+  "fichier": "cdc4c367.mp3",
+  "sim": 1.0,
+  "entendu": "Merci Caramel,",
+  "duree": 1.3,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "fb61d398": {
+  "qui": "caramel",
+  "texte": "Regardons bien Copeau. Lis les phrases, et choisis celle qui dit ce qu’il fait.",
+  "fichier": "fb61d398.mp3",
+  "sim": 1.0,
+  "entendu": "Regardons bien Copo, lis les phrases et choisis celle qui dit ce qu'il fait.",
+  "duree": 4.72,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7d4ea0a2": {
+  "qui": "caramel",
+  "texte": "Ce n’est pas ça. Regardons-le encore.",
+  "fichier": "7d4ea0a2.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas ça, regardons-le encore.",
+  "duree": 2.38,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "61c04184": {
+  "qui": "caramel",
+  "texte": "Copeau parle peu. Mais il dit beaucoup !",
+  "fichier": "61c04184.mp3",
+  "sim": 1.0,
+  "entendu": "Coppo parle peu, mais il dit beaucoup.",
+  "duree": 2.89,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "feba7b72": {
+  "qui": "caramel",
+  "texte": "Regarde ses dents, et ce qu’il y a devant lui.",
+  "fichier": "feba7b72.mp3",
+  "sim": 1.0,
+  "entendu": "regarde ses dents et ce qu'il y a devant lui.",
+  "duree": 3.54,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c34d35f1": {
+  "qui": "caramel",
+  "texte": "Regarde son pull, et regarde autour de lui.",
+  "fichier": "c34d35f1.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde son pull et regarde autour de lui.",
+  "duree": 2.85,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "47225235": {
+  "qui": "caramel",
+  "texte": "Regarde bien dans ses mains.",
+  "fichier": "47225235.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde bien dans ses mains.",
+  "duree": 1.59,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "64615867": {
+  "qui": "caramel",
+  "texte": "Regarde ce qu’il a dans les mains.",
+  "fichier": "64615867.mp3",
+  "sim": 1.0,
+  "entendu": "regarde ce qu'il a dans les mains.",
+  "duree": 2.44,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ce09b074": {
+  "qui": "caramel",
+  "texte": "Regarde ses yeux, et regarde où il est.",
+  "fichier": "ce09b074.mp3",
+  "sim": 1.0,
+  "entendu": "regarde ses yeux et regarde où il est",
+  "duree": 3.47,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6ec6ab8d": {
+  "qui": "caramel",
+  "texte": "Regarde ses bras, et regarde où il est.",
+  "fichier": "6ec6ab8d.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses bras et regarde où il est.",
+  "duree": 2.8,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "feb71795": {
+  "qui": "caramel",
+  "texte": "Le pont est réparé, et nous voilà sur l’autre rive ! Bravo, toi !",
+  "fichier": "feb71795.mp3",
+  "sim": 1.0,
+  "entendu": "le pont est réparé et nous voilà sur l'autre rive bravo toi",
+  "duree": 4.35,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "be6606d5": {
+  "qui": "caramel",
+  "texte": "Augustin et Firmin ont travaillé ensemble, et nous voilà sur l’autre rive !",
+  "fichier": "be6606d5.mp3",
+  "sim": 1.0,
+  "entendu": "Augustin et Firmin ont travaillé ensemble et nous voilà sur l'autre rive.",
+  "duree": 5.29,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "89f9e425": {
+  "qui": "caramel",
+  "texte": "Le petit train roule de nouveau, et nous voilà sur l’autre rive !",
+  "fichier": "89f9e425.mp3",
+  "sim": 1.0,
+  "entendu": "Le petit train roule de nouveau et nous voilà sur l'autre rive.",
+  "duree": 3.91,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "3416af0c": {
+  "qui": "caramel",
+  "texte": "Le barrage des castors tient bon, et nous voilà sur l’autre rive !",
+  "fichier": "3416af0c.mp3",
+  "sim": 1.0,
+  "entendu": "Le barrage des castors tient bon, et nous voilà sur l'autre rive.",
+  "duree": 4.41,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "333f2194": {
+  "qui": "caramel",
+  "texte": "Notre radeau a bien flotté, et nous voilà sur l’autre rive !",
+  "fichier": "333f2194.mp3",
+  "sim": 1.0,
+  "entendu": "Notre radeau a bien flotté et nous voilà sur l'autre rive.",
+  "duree": 3.99,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "2614a1a6": {
+  "qui": "caramel",
+  "texte": "On a passé la rivière par-dessous ! Merci, Mamie Bérénice !",
+  "fichier": "2614a1a6.mp3",
+  "sim": 0.961,
+  "entendu": "On a passé la rivière par-dessous. Merci, mamie Berenice.",
+  "duree": 4.78,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "b641da0e": {
+  "qui": "caramel",
+  "texte": "Quelle belle traversée en bateau ! Merci, les loutres !",
+  "fichier": "b641da0e.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle belle traversée en bateau ! Merci, les loutres !",
+  "duree": 3.92,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "c6d06d41": {
+  "qui": "caramel",
+  "texte": "Il me reste encore deux lettres à porter… On cherchera le bon chemin ensemble !",
+  "fichier": "c6d06d41.mp3",
+  "sim": 1.0,
+  "entendu": "Il me reste encore deux lettres à porter. On cherchera le bon chemin ensemble.",
+  "duree": 4.23,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "d1fd3327": {
+  "qui": "caramel",
+  "texte": "Pour la suite, il faut attendre un peu ! Tu peux aussi jouer l’histoire depuis le début avec une autre mascotte.",
+  "fichier": "d1fd3327.mp3",
+  "sim": 0.977,
+  "entendu": "la suite il faut attendre un peu tu peux aussi jouer l'histoire depuis le début avec une autre mascotte",
+  "duree": 6.36,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "78061414": {
+  "qui": "caramel",
+  "texte": "La suite de l’histoire est encore fermée ! Tu peux continuer à explorer le village, ou revenir à la carte. Une autre mascotte peut aussi jouer depuis le début.",
+  "fichier": "78061414.mp3",
+  "sim": 1.0,
+  "entendu": "la suite de l'histoire est encore fermée tu peux continuer à explorer le village ou revenir à la carte une autre mascotte peut aussi jouer depuis le début",
+  "duree": 10.16,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "6ab85ac3": {
+  "qui": "caramel",
+  "texte": "Par là, c’est la suite de l’histoire. Elle est encore fermée ! En attendant, on peut se promener au village.",
+  "fichier": "6ab85ac3.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, c'est la suite de l'histoire. Elle est encore fermée. En attendant, on peut se promener au village.",
+  "duree": 6.84,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
  }
 }

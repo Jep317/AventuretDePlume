@@ -8163,5 +8163,304 @@
    "nom": "enthousiasme",
    "force": 1
   }
+ },
+ "03de75cd": {
+  "qui": "firmin",
+  "texte": "Ah, Roussette ! Copeau dit « Hm. » du matin au soir. Je n’y comprends rien !",
+  "fichier": "03de75cd.mp3",
+  "sim": 1.0,
+  "entendu": "« Ah ! Roussette ! » Copot dit. « Hum ! » du matin au soir. « Je n'y comprends rien ! »",
+  "duree": 5.92,
+  "exag": 0.86,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "15715b92": {
+  "qui": "copeau",
+  "texte": "Merci, Roussette.",
+  "fichier": "15715b92.mp3",
+  "sim": 1.0,
+  "entendu": "Merci, Roussette.",
+  "duree": 2.22,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "70c828d3": {
+  "qui": "roussette",
+  "texte": "Regardons bien Copeau. Lis les phrases, et choisis celle qui dit ce qu’il fait.",
+  "fichier": "70c828d3.mp3",
+  "sim": 1.0,
+  "entendu": "Regardons bien Coppo, lis les phrases et choisis celle qui dit ce qu'il fait.",
+  "duree": 5.28,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "dfb1da3d": {
+  "qui": "roussette",
+  "texte": "Ce n’est pas ça. Regardons-le encore.",
+  "fichier": "dfb1da3d.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas ça. Regardons-le encore.",
+  "duree": 2.6,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "fcd13da1": {
+  "qui": "roussette",
+  "texte": "Copeau parle peu. Mais il dit beaucoup !",
+  "fichier": "fcd13da1.mp3",
+  "sim": 1.0,
+  "entendu": "Kopo parle peu, mais il dit beaucoup.",
+  "duree": 2.8,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "667a384b": {
+  "qui": "roussette",
+  "texte": "Regarde ses dents, et ce qu’il y a devant lui.",
+  "fichier": "667a384b.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses dents et ce qu'il y a devant lui.",
+  "duree": 3.05,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "10805d06": {
+  "qui": "roussette",
+  "texte": "Regarde son pull, et regarde autour de lui.",
+  "fichier": "10805d06.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde son pull et regarde autour de lui.",
+  "duree": 3.16,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "174ded48": {
+  "qui": "roussette",
+  "texte": "Regarde bien dans ses mains.",
+  "fichier": "174ded48.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde bien dans ses mains.",
+  "duree": 3.16,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "233828b2": {
+  "qui": "roussette",
+  "texte": "Regarde ce qu’il a dans les mains.",
+  "fichier": "233828b2.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ce qu'il a dans les mains.",
+  "duree": 2.0,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "db5f6057": {
+  "qui": "roussette",
+  "texte": "Regarde ses yeux, et regarde où il est.",
+  "fichier": "db5f6057.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses yeux et regarde où il est.",
+  "duree": 3.1,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7f13dd2a": {
+  "qui": "roussette",
+  "texte": "Regarde ses bras, et regarde où il est.",
+  "fichier": "7f13dd2a.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses bras et regarde où il est.",
+  "duree": 3.64,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1a9334ca": {
+  "qui": "roussette",
+  "texte": "Le pont est réparé, et nous voilà sur l’autre rive ! Bravo, toi !",
+  "fichier": "1a9334ca.mp3",
+  "sim": 1.0,
+  "entendu": "Le pont est réparé, et nous voilà sur l'autre rive. Bravo, toi !",
+  "duree": 4.44,
+  "exag": 0.87,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "1a085cd2": {
+  "qui": "roussette",
+  "texte": "Augustin et Firmin ont travaillé ensemble, et nous voilà sur l’autre rive !",
+  "fichier": "1a085cd2.mp3",
+  "sim": 1.0,
+  "entendu": "Augustin et Firmin ont travaillé ensemble et nous voilà sur l'autre rive.",
+  "duree": 4.45,
+  "exag": 0.87,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "3f9fc192": {
+  "qui": "roussette",
+  "texte": "Le petit train roule de nouveau, et nous voilà sur l’autre rive !",
+  "fichier": "3f9fc192.mp3",
+  "sim": 1.0,
+  "entendu": "Le petit train roule de nouveau et nous voilà sur l'autre rive.",
+  "duree": 4.3,
+  "exag": 0.87,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "904dea71": {
+  "qui": "roussette",
+  "texte": "Le barrage des castors tient bon, et nous voilà sur l’autre rive !",
+  "fichier": "904dea71.mp3",
+  "sim": 1.0,
+  "entendu": "Le barrage des Castors tient bon et nous voilà sur l'autre rive.",
+  "duree": 5.08,
+  "exag": 0.87,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "af6dbfb1": {
+  "qui": "roussette",
+  "texte": "Notre radeau a bien flotté, et nous voilà sur l’autre rive !",
+  "fichier": "af6dbfb1.mp3",
+  "sim": 1.0,
+  "entendu": "Notre radeau a bien flotté et nous voilà sur l'autre rive.",
+  "duree": 3.6,
+  "exag": 0.87,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "f124d625": {
+  "qui": "roussette",
+  "texte": "On a passé la rivière par-dessous ! Merci, Mamie Bérénice !",
+  "fichier": "f124d625.mp3",
+  "sim": 1.0,
+  "entendu": "On a passé la rivière par-dessous. Merci, mamie Bérénice.",
+  "duree": 4.08,
+  "exag": 0.87,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "27c504c5": {
+  "qui": "roussette",
+  "texte": "Quelle belle traversée en bateau ! Merci, les loutres !",
+  "fichier": "27c504c5.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle belle traversée en bateau ! Merci, les loutres.",
+  "duree": 3.84,
+  "exag": 0.87,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "d4331306": {
+  "qui": "roussette",
+  "texte": "Il me reste encore deux lettres à porter… On cherchera le bon chemin ensemble !",
+  "fichier": "d4331306.mp3",
+  "sim": 1.0,
+  "entendu": "Il me reste encore deux lettres à porter. On cherchera le bon chemin ensemble.",
+  "duree": 5.36,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "7631749e": {
+  "qui": "roussette",
+  "texte": "Pour la suite, il faut attendre un peu ! Tu peux aussi jouer l’histoire depuis le début avec une autre mascotte.",
+  "fichier": "7631749e.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la suite, il faut t'attendre un peu. Tu peux aussi jouer l'histoire depuis le début avec une autre mascotte.",
+  "duree": 6.08,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f00c3f37": {
+  "qui": "roussette",
+  "texte": "La suite de l’histoire est encore fermée ! Tu peux continuer à explorer le village, ou revenir à la carte. Une autre mascotte peut aussi jouer depuis le début.",
+  "fichier": "f00c3f37.mp3",
+  "sim": 1.0,
+  "entendu": "La suite de l'histoire est encore fermée. Tu peux continuer à explorer le village ou revenir à la carte. Une autre mascotte peut aussi jouer depuis le début.",
+  "duree": 10.8,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "8f89fd52": {
+  "qui": "roussette",
+  "texte": "Par là, c’est la suite de l’histoire. Elle est encore fermée ! En attendant, on peut se promener au village.",
+  "fichier": "8f89fd52.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, c'est la suite de l'histoire. Elle est encore fermée. En attendant, on peut se promener au village.",
+  "duree": 7.0,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
  }
 }

@@ -22989,5 +22989,542 @@
    "nom": "enthousiasme",
    "force": 1
   }
+ },
+ "0bc7123c": {
+  "qui": "plume",
+  "texte": "Regardons bien Copeau. Lis les phrases, et choisis celle qui dit ce qu’il fait.",
+  "fichier": "0bc7123c.mp3",
+  "sim": 1.0,
+  "entendu": "Regardons bien Coppo, lis les phrases et choisis celle qui dit ce qu'il fait.",
+  "duree": 5.56,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "daae408e": {
+  "qui": "plume",
+  "texte": "Ce n’est pas ça. Regardons-le encore.",
+  "fichier": "daae408e.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas ça. Regardons-le encore.",
+  "duree": 2.28,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b3efdc30": {
+  "qui": "plume",
+  "texte": "Copeau parle peu. Mais il dit beaucoup !",
+  "fichier": "b3efdc30.mp3",
+  "sim": 1.0,
+  "entendu": "Copo parle peu, mais il dit beaucoup.",
+  "duree": 2.8,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "4bf99fa6": {
+  "qui": "plume",
+  "texte": "Regarde ses dents, et ce qu’il y a devant lui.",
+  "fichier": "4bf99fa6.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses dents et ce qu'il y a devant lui.",
+  "duree": 2.65,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c50d824d": {
+  "qui": "plume",
+  "texte": "Regarde son pull, et regarde autour de lui.",
+  "fichier": "c50d824d.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde son pull et regarde autour de lui.",
+  "duree": 4.24,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "89c19671": {
+  "qui": "plume",
+  "texte": "Regarde bien dans ses mains.",
+  "fichier": "89c19671.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde bien dans ses mains,",
+  "duree": 1.55,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4638e893": {
+  "qui": "plume",
+  "texte": "Regarde ce qu’il a dans les mains.",
+  "fichier": "4638e893.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ce qu'il a dans les mains.",
+  "duree": 2.84,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cca25100": {
+  "qui": "plume",
+  "texte": "Regarde ses yeux, et regarde où il est.",
+  "fichier": "cca25100.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses yeux et regarde où il est.",
+  "duree": 3.48,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8498a389": {
+  "qui": "plume",
+  "texte": "Regarde ses bras, et regarde où il est.",
+  "fichier": "8498a389.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses bras et regarde où il est.",
+  "duree": 2.76,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fe86148d": {
+  "qui": "brindille",
+  "texte": "C’est facile, pourtant ! Copeau dit toujours ce qu’il fait.",
+  "fichier": "fe86148d.mp3",
+  "sim": 1.0,
+  "entendu": "« C'est facile, pourtant. » Copo dit toujours ce qu'il fait.",
+  "duree": 4.96,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f3c4ad77": {
+  "qui": "brindille",
+  "texte": "Il parle tout le temps, Firmin. C’est toi qui ne le regardes pas !",
+  "fichier": "f3c4ad77.mp3",
+  "sim": 1.0,
+  "entendu": "Il parle tout le temps, Firmin. C'est toi qui ne le regardes pas.",
+  "duree": 4.32,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "42943b3a": {
+  "qui": "brindille",
+  "texte": "Regardez mon grand coup de queue !",
+  "fichier": "42943b3a.mp3",
+  "sim": 1.0,
+  "entendu": "Regardez mon grand coup de queue.",
+  "duree": 1.75,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "1fa9f1ec": {
+  "qui": "brindille",
+  "texte": "Oh, pardon, Copeau ! Je t’ai arrosé !",
+  "fichier": "1fa9f1ec.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, pardon, copeau, je t'ai arrosé.",
+  "duree": 3.76,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "88b6ea04": {
+  "qui": "brindille",
+  "texte": "Miam ! Merci, Copeau. C’est l’heure du goûter !",
+  "fichier": "88b6ea04.mp3",
+  "sim": 0.98,
+  "entendu": "Mayam, merci Copo, c'est l'heure du goûter.",
+  "duree": 3.88,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "0e075a29": {
+  "qui": "brindille",
+  "texte": "Copeau ! Qu’est-ce que tu fais, là-bas ?",
+  "fichier": "0e075a29.mp3",
+  "sim": 1.0,
+  "entendu": "— Copo, qu'est-ce que tu fais là-bas ?",
+  "duree": 2.32,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "11076760": {
+  "qui": "brindille",
+  "texte": "Attends-moi, Copeau ! J’arrive !",
+  "fichier": "11076760.mp3",
+  "sim": 1.0,
+  "entendu": "Attends-moi, copot, j'arrive.",
+  "duree": 3.4,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b9148c90": {
+  "qui": "firmin",
+  "texte": "Ah, Plume ! Copeau dit « Hm. » du matin au soir. Je n’y comprends rien !",
+  "fichier": "b9148c90.mp3",
+  "sim": 0.97,
+  "entendu": "« Ah, plume ! » Kupo dit. « Hum, du matin au soir, je n'y comprends rien. »",
+  "duree": 5.6,
+  "exag": 0.86,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "8368f909": {
+  "qui": "firmin",
+  "texte": "Il… il a parlé ! Vous avez entendu ?",
+  "fichier": "8368f909.mp3",
+  "sim": 1.0,
+  "entendu": "Il. Il a parlé. Vous avez entendu ?",
+  "duree": 2.7,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "a1c941df": {
+  "qui": "firmin",
+  "texte": "Eh bien, Copeau ? Qu’est-ce que tu fais ?",
+  "fichier": "a1c941df.mp3",
+  "sim": 1.0,
+  "entendu": "Eh bien, copo, qu'est-ce que tu fais ?",
+  "duree": 2.2,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a1ab488d": {
+  "qui": "firmin",
+  "texte": "Ah, il travaille ! Très bien. Moi, je surveille.",
+  "fichier": "a1ab488d.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, il travaille. Très bien. Moi, je surveille.",
+  "duree": 3.1,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "583e448c": {
+  "qui": "firmin",
+  "texte": "Tiens, revoilà Copeau ! Qu’est-ce que tu nous apportes ?",
+  "fichier": "583e448c.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, revoilà Coppo, qu'est-ce que tu nous apportes ?",
+  "duree": 2.88,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "81fb74f3": {
+  "qui": "firmin",
+  "texte": "Ah, Copeau ! Tu viens m’aider ?",
+  "fichier": "81fb74f3.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, Kopo, tu viens m'aider?",
+  "duree": 1.9,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a0589933": {
+  "qui": "firmin",
+  "texte": "Parfait ! Tu portes, et moi, je dirige.",
+  "fichier": "a0589933.mp3",
+  "sim": 1.0,
+  "entendu": "Parfait. Tu portes et moi, je dirige.",
+  "duree": 3.36,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "61d71cf3": {
+  "qui": "firmin",
+  "texte": "Et maintenant, je vous raconte la grande crue. Il pleuvait, il pleuvait…",
+  "fichier": "61d71cf3.mp3",
+  "sim": 1.0,
+  "entendu": "Et maintenant, je vous raconte la grande crue. Il pleuvait, il pleuvait.",
+  "duree": 4.96,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "c9bc9711": {
+  "qui": "firmin",
+  "texte": "Quoi ? Mais c’était le meilleur moment !",
+  "fichier": "c9bc9711.mp3",
+  "sim": 1.0,
+  "entendu": "Quoi ? Mais c'était le meilleur moment.",
+  "duree": 2.1,
+  "exag": 0.86,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "3941a03d": {
+  "qui": "copeau",
+  "texte": "Hm.",
+  "fichier": "3941a03d.mp3",
+  "sim": 1.0,
+  "entendu": "Hum.",
+  "duree": 1.02,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "242c50e4": {
+  "qui": "copeau",
+  "texte": "Hm ?",
+  "fichier": "242c50e4.mp3",
+  "sim": 0.4,
+  "entendu": "Hmm.",
+  "duree": 0.86,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3f94d94b": {
+  "qui": "copeau",
+  "texte": "Merci, Plume.",
+  "fichier": "3f94d94b.mp3",
+  "sim": 1.0,
+  "entendu": "Merci Plume.",
+  "duree": 2.34,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "9c4a2069": {
+  "qui": "plume",
+  "texte": "Le pont est réparé, et nous voilà sur l’autre rive ! Bravo, toi !",
+  "fichier": "9c4a2069.mp3",
+  "sim": 1.0,
+  "entendu": "Le pont est réparé et nous voilà sur l'autre rive. Bravo toi !",
+  "duree": 3.75,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "b17d7e21": {
+  "qui": "plume",
+  "texte": "Augustin et Firmin ont travaillé ensemble, et nous voilà sur l’autre rive !",
+  "fichier": "b17d7e21.mp3",
+  "sim": 1.0,
+  "entendu": "Augustin et Firmin ont travaillé ensemble et nous voilà sur l'autre rive.",
+  "duree": 4.56,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "957b69b1": {
+  "qui": "plume",
+  "texte": "Le petit train roule de nouveau, et nous voilà sur l’autre rive !",
+  "fichier": "957b69b1.mp3",
+  "sim": 1.0,
+  "entendu": "Le petit train roule de nouveau et nous voilà sur l'autre rive.",
+  "duree": 3.76,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "6c52f1a8": {
+  "qui": "plume",
+  "texte": "Le barrage des castors tient bon, et nous voilà sur l’autre rive !",
+  "fichier": "6c52f1a8.mp3",
+  "sim": 1.0,
+  "entendu": "Le barrage des Castors tient bon et nous voilà sur l'autre rive.",
+  "duree": 4.36,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "4b1e9010": {
+  "qui": "plume",
+  "texte": "Notre radeau a bien flotté, et nous voilà sur l’autre rive !",
+  "fichier": "4b1e9010.mp3",
+  "sim": 1.0,
+  "entendu": "Notre radeau a bien flotté et nous voilà sur l'autre rive.",
+  "duree": 4.44,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "d7bacf1a": {
+  "qui": "plume",
+  "texte": "On a passé la rivière par-dessous ! Merci, Mamie Bérénice !",
+  "fichier": "d7bacf1a.mp3",
+  "sim": 0.97,
+  "entendu": "On a passé la rivière par-dessous. Merci Mamie Berenice.",
+  "duree": 3.96,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "40279fa2": {
+  "qui": "plume",
+  "texte": "Quelle belle traversée en bateau ! Merci, les loutres !",
+  "fichier": "40279fa2.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle belle traversée en bateau. Merci les loutres.",
+  "duree": 3.3,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "a5d1691d": {
+  "qui": "plume",
+  "texte": "Il me reste encore deux lettres à porter… On cherchera le bon chemin ensemble !",
+  "fichier": "a5d1691d.mp3",
+  "sim": 1.0,
+  "entendu": "Il me reste encore deux lettres à porter. On cherchera le bon chemin ensemble.",
+  "duree": 4.72,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "72ab52fb": {
+  "qui": "plume",
+  "texte": "Pour la suite, il faut attendre un peu ! Tu peux aussi jouer l’histoire depuis le début avec une autre mascotte.",
+  "fichier": "72ab52fb.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la suite, il faut attendre un peu. Tu peux aussi jouer l'histoire depuis le début avec une autre mascotte.",
+  "duree": 5.76,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "cb3f7470": {
+  "qui": "plume",
+  "texte": "La suite de l’histoire est encore fermée ! Tu peux continuer à explorer le village, ou revenir à la carte. Une autre mascotte peut aussi jouer depuis le début.",
+  "fichier": "cb3f7470.mp3",
+  "sim": 1.0,
+  "entendu": "La suite de l'histoire est encore fermée. Tu peux continuer à explorer le village ou revenir à la carte. Une autre mascotte peut aussi jouer depuis le début.",
+  "duree": 8.04,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "8e1916e7": {
+  "qui": "plume",
+  "texte": "Par là, c’est la suite de l’histoire. Elle est encore fermée ! En attendant, on peut se promener au village.",
+  "fichier": "8e1916e7.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, c'est la suite de l'histoire. Elle est encore fermée. En attendant, on peut se promener au village.",
+  "duree": 6.48,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
  }
 }
