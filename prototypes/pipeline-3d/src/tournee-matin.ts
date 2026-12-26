@@ -14,6 +14,7 @@ import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import { jalonner, type Touchable } from './navigation'
 import { ENCHAINE, garder, signalerFin } from './enchaine'
+import { LENDEMAIN_OUVERT } from './parties'
 import { souvenirs } from './souvenirs'
 import { VITE, type PageTournee } from './tournee-page'
 
@@ -42,6 +43,15 @@ export function monterMatin(page: PageTournee) {
     page.noter(`(nuit) jour ${page.etat.jour}, ${page.etat.moment}`)
     await finDeJournee({ jour: 'tournee', etat: page.etat, dire: (q, t) => page.voix.dire(q, t), vite: VITE > 1, muet: params.has('muet') })
     page.encore(n)
+    if (ENCHAINE && !LENDEMAIN_OUVERT) {     // la suite n'est pas encore en ligne : l'enfant la reprendra à son réveil
+      garder(page.etat, { dits: [...page.ditsArrivee], reveil: true })
+      souvenirs.retenir(page.H, page.seance.etat, page.etat)
+      return signalerFin({ vers: 'a-suivre' })
+    }
+    await seReveiller(n)
+  }
+  /** Le lendemain de la première journée (repris ici quand cette partie s'est ouverte après coup). */
+  async function seReveiller(n: number): Promise<void> {
     await leLendemain(n)
     await leMatin(n)
   }
@@ -166,5 +176,5 @@ export function monterMatin(page: PageTournee) {
     $('#quoi').textContent = 'Plume part au moulin (la suite : pont.html).'
   }
 
-  return { rejoindreMargot, lireLaGazette, matin, leLendemain, afficherLeJournal, versLeMoulin, leMatin }
+  return { rejoindreMargot, lireLaGazette, matin, seReveiller, leLendemain, afficherLeJournal, versLeMoulin, leMatin }
 }

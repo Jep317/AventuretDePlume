@@ -216,6 +216,9 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     e = await toucher('jouer:remettre.l7', 't6-barnabe')
     verif(e.enCours === 'tournee-finie' && e.fiches.includes('option:pas-encore') && e.fiches.includes('option:fini'), `T6 : pas de question (${JSON.stringify(e)})`)
     verif(e.journal.some((x) => x.includes('Barnabé : Alors, ta tournée est finie ?')), 'T6 : la question n’est pas dite')
+    // Il ne manque que celle du filet : son indice est redit, juste avant la question (Jérémie, 26/12).
+    const ordre = ['Il en reste encore à trouver', 'au bout du quai, je crois voir autre chose', 'Alors, ta tournée est finie ?'].map((x) => e.journal.findLastIndex((l) => l.includes(x)))
+    verif(ordre[0] >= 0 && ordre[1] === ordre[0] + 1 && ordre[2] === ordre[1] + 1, `T6 : l’indice de la dernière lettre n’est pas redit (${ordre})`)
     await p.waitForSelector('#fin-tournee button[data-option="pas-encore"]', { state: 'visible', timeout: 5000 })
     await capture('t6-tournee-pas-encore')
     await p.click('#fin-tournee button[data-option="pas-encore"]')

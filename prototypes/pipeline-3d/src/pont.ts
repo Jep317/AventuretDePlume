@@ -79,6 +79,7 @@ import { monterRiviere } from './riviere-monde'
 import { monterRocher, solCascade } from './cascade'
 import type { Coin } from './passage-coin'
 import { rocherPousse } from './passage-rocher'
+import { motsVisibles } from './passage-jeu'
 import { aLeSouvenir } from './passages'
 import { JEU as LINO_LIT } from './lino-lit'
 import { panneauOuvert } from './panneau'
@@ -1861,7 +1862,7 @@ window.pont = {
   },
   ordre: () => [...ORDRE],
   /** Le passage de Gribouille (outils/jouer-passages.cjs). */
-  passage: () => ({ coin: !!coin, lire: !!aLu && !$('#lecture-pres').hidden, panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
+  passage: () => ({ coin: !!coin, lire: motsVisibles(), panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
   /** Lire de près pour choisir : la hauteur des mots à l'écran (null : pas ouvert). */
   pres: () => pres.etat(),
   paires: () => PAIRES.map((x) => [...x]),

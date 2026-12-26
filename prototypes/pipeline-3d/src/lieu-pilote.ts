@@ -110,7 +110,7 @@ export class LieuPilote {
   private readonly lecture: Lecture
   private readonly ecran = boites()
   private aLu: (() => void) | null = null
-  /** « Lire avec Plume » : la page du moteur fait lire la voix (réglé par elle). */
+  /** « Lire avec Plume » : la page du moteur fait lire la voix (réglé par elle) ; '' : elle se tait. */
   lireAvec: ((texte: string) => void) | null = null
   private enLecture = ''
   readonly canvas: HTMLCanvasElement
@@ -239,18 +239,18 @@ export class LieuPilote {
   cesser(): void { this.fermer() }
   /** Ce que la page prête au passage d'une mascotte (src/passage-jeu.ts) ; `dire` : la voix de la page du moteur. */
   pagePassage(dire: Paroles): PageJeu {
-    let suite: ((t: Touchable) => void) | null = null, parle = false
+    let parle = false
     return {
       dire: async (r) => { parle = true; try { await dire(r.qui, r.texte) } finally { parle = false } },
       toucher: (t) => {
         this.ouvertsIci = t
         this.nav.montrer({ ...this.o.lieu, touchables: t }, new Set(t.map((x) => x.vers)), this.objet)
         this.pret = true
-        return new Promise((ok) => (this.touche = suite = (x) => { this.fermer(); ok(x) }))
+        return new Promise((ok) => (this.touche = (x) => { this.fermer(); ok(x) }))
       },
       fermer: () => this.fermer(),
       occupee: () => parle || this.enTrainDeLire,
-      pause: (oui) => { this.pret = !oui && this.touche === suite },
+      lireAvec: (t) => this.lireAvec?.(t ?? ''),
       noter: () => {},
     }
   }

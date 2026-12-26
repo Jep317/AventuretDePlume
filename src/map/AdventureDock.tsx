@@ -8,6 +8,9 @@ import { Plume } from '../components/Plume'
 import { PATIENCE, troisPossible } from '../trois/chargement'
 import { CADRE_PONTON, type Ponton } from '../trois/ponton'
 
+/** Ce que dit Plume tant que le bateau n'est pas arrivé. */
+export const PAS_ENCORE = 'Le bateau n’est pas encore là… Continue tes dictées, il arrivera bientôt !'
+
 export type DockState = 'avant' | 'premiere' | 'ensuite' | 'courrier'
 
 const WOOD = '#B98A5E'
@@ -291,7 +294,7 @@ export function AdventureIntro({ state, onClose }: { state: DockState; onClose: 
   useEffect(() => setStep(0), [state])
   const lines =
     state === 'avant'
-      ? [{ who: 'plume', text: 'Le bateau n’est pas encore là… Continue tes dictées, il arrivera bientôt !' }]
+      ? [{ who: 'plume', text: PAS_ENCORE }]
       : state === 'premiere'
         ? [
             { who: 'ondine', text: 'Ohé, Plume ! Je suis Ondine. J’ai une lettre pour toi : une lettre toute violette !' },
@@ -318,7 +321,7 @@ export function AdventureIntro({ state, onClose }: { state: DockState; onClose: 
         <p className="intro-line">
           <b>{l.who === 'ondine' ? 'Ondine' : 'Plume'} :</b> {l.text}
         </p>
-        <p className="intro-note">Réplique proposée, à relire.</p>
+        {state !== 'avant' && <p className="intro-note">Réplique proposée, à relire.</p>}
         <div className="overlay-actions">
           {state === 'avant' ? (
             <button type="button" className="btn btn-primary" onClick={onClose}>

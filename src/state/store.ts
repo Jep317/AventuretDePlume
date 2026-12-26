@@ -331,6 +331,24 @@ function persist() {
   }
 }
 
+/**
+ * L'aventure en 3D est une autre page, qui change les gemmes de la sauvegarde (prototypes/pipeline-3d/src/annexes.ts).
+ * Le jeu relit donc la sauvegarde quand le navigateur le ressort tel quel (bouton retour) ou qu'un autre onglet l'a
+ * écrite : sinon sa copie en mémoire effacerait ce que l'enfant vient de gagner.
+ */
+function reread() {
+  state = load()
+  listeners.forEach((l) => l())
+}
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) reread()
+  })
+  window.addEventListener('storage', (e) => {
+    if (e.key === SAVE_KEY && e.newValue) reread()
+  })
+}
+
 export function getState() {
   return state
 }

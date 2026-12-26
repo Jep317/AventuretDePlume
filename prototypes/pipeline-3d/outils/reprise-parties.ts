@@ -75,6 +75,8 @@ garder('tournee-lettres-sauf-filet', 'tournee.html', e, { lieu: e.lieu, lettresV
 e = mener(H1, neuve, (x) => x.faits.prologue === 'fini', 3)
 if (e.lieu !== 'village.place') e = play(H1, e, c, { type: 'aller', vers: 'village.place' })
 while (e.moment !== 'matin') e = play(H1, e, c, { type: 'dormir' })
+// La première partie finie en ligne (src/parties.ts) : la suite s'est ouverte, Plume se réveille.
+garder('tournee-reveil', 'tournee.html', e, { lieu: 'village.place', moment: 'matin', ouverts: ['jouer:gazette-1', 'riviere.rive-ouest'], pret: true }, { reveil: true, dits: [] })
 if (listActions(H1, e, c).some((a) => a.type === 'jouer' && a.moment === 'des-cris-au-loin')) e = poser(H1, faire(H1, e, 'des-cris-au-loin'))
 garder('tournee-matin', 'tournee.html', e, { lieu: 'village.place', moment: 'matin', ouverts: ['jouer:gazette-1', 'riviere.rive-ouest'], pret: true }, { matin: true, dits: [] })
 
@@ -121,6 +123,8 @@ garder('pont-reconcilies', 'pont.html', reconcilier(H, c, apres), { reconcilies:
 const D = depart(H, c, 'pont')
 const halte = poser(H, aller(H, D.etat, 'riviere.rive-est'))
 garder('rive-est-halte', 'rive-est.html#arrivee=pont', halte, { montre: 'riviere.rive-est', pret: true })
+// La deuxième partie finie en ligne (src/parties.ts) : la suite s'est ouverte, Plume est à la halte.
+garder('rive-est-reveil', 'rive-est.html#arrivee=pont', halte, { montre: 'riviere.rive-est', pret: true }, { reveil: true, dits: [] })
 e = halte
 while (e.moment !== 'soir') e = play(H, e, c, { type: 'attendre', jusqua: 'soir' })
 garder('rive-est-soir', 'rive-est.html#arrivee=pont', e, { montre: 'riviere.rive-est', soir: 1, pret: true })

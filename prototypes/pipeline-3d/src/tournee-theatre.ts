@@ -1,11 +1,13 @@
 // Dans la tournée, sur la place : le petit théâtre, sa porte, et la troupe qui joue la pièce de l'enfant (theatre.ts, theatre-scene.ts).
-import { cahier, jouerTheatre } from './theatre'
+import { annexes } from './annexes'
+import { cahier, jouerTheatre, JEU } from './theatre'
 import { affichesDehors, type AffichesDehors } from './theatre-objets'
 import { DETOUR, ENTRER, PLACE_PLUME, PRES_PORTE, Theatre, VUE_PORTE_THEATRE, VUE_SCENE } from './theatre-scene'
+import { cacherBoutons } from './boutons'
 import type { Piece as Histoire } from './theatre.textes'
-import { Vector3 } from 'three'
+import { Vector3, type Raycaster } from 'three'
 import { enRoute } from './envolee'
-import { jalonner } from './navigation'
+import { auDoigt, jalonner } from './navigation'
 import { BOULANGERIE, type Decor, PLACE, VITE, type PageTournee } from './tournee-page'
 
 export function monterTheatre(page: PageTournee) {
@@ -47,12 +49,47 @@ export function monterTheatre(page: PageTournee) {
   passer.onclick = () => { page.voix.couper(); page.theatre?.abreger() }
   document.body.append(passer)
 
+  // ─── La lettre du rebord, juste à côté de la porte ───
+  // De la porte du théâtre, on voit de près la lettre posée à la fenêtre de la boulangerie. La toucher, à n'importe quel moment tant
+  // qu'on est dehors, arrête là la visite, et Plume va la chercher (Jérémie, 26/12).
+  let visite: { n: number; prendre: () => void } | null = null
+  /** Le doigt est-il sur la lettre (ou juste à côté : elle est petite au téléphone) ? */
+  function surLaLettre(rayon: Raycaster): boolean {
+    const o = visite?.n === page.partie ? page.decor?.objet('lettre')?.racine : undefined
+    if (!o?.visible) return false
+    if (rayon.intersectObject(o, true).length) return true
+    const a = o.getWorldPosition(new Vector3()).project(page.R.camera), b = rayon.ray.at(1, new Vector3()).project(page.R.camera)
+    return a.z < 1 && Math.hypot(((a.x - b.x) * innerWidth) / 2, ((a.y - b.y) * innerHeight) / 2) < (auDoigt() ? 36 : 16)
+  }
+  /** Le doigt sur l'image pendant la visite ; vrai : c'était la lettre. */
+  function toucherLaLettre(rayon: Raycaster): boolean {
+    if (!surLaLettre(rayon)) return false
+    visite!.prendre()
+    return true
+  }
   async function jouerAuTheatre(n: number): Promise<void> {
+    const dejaPropose = annexes.vu(`propose.${JEU}`)
+    let partie = false
+    const prise = new Promise<'lettre'>((r) => { visite = page.lettreAuRebord() ? { n, prendre: () => { partie = true; visite = null; r('lettre') } } : null })
+    // La lettre touchée, ce qui restait de la visite attend pour toujours : plus rien ne se dit, ne bouge, ni ne s'ouvre.
+    const tantQue = <X>(p: Promise<X>): Promise<X> => p.then((x) => (partie ? new Promise<X>(() => {}) : x))
+    if ((await Promise.race([visiter(n, tantQue, () => partie), prise])) !== 'lettre') { visite = null; return }
+    page.encore(n)
+    page.voix.couper()
+    cacherBoutons()
+    page.bulle(null)
+    page.viePlume.retenue.delete('battre')
+    page.noter('la lettre du rebord : la visite du théâtre s’arrête')
+    // Il n'a pas répondu à Hector, qui pourra lui redemander plus tard.
+    if (!dejaPropose) annexes.oublier(`propose.${JEU}`)
+    await page.prendreAuRebord(n)
+  }
+  async function visiter(n: number, tantQue: <X>(p: Promise<X>) => Promise<X>, partie: () => boolean): Promise<void> {
     const reussi = await jouerTheatre({
-      dire: Object.assign((qui: string, texte: string) => page.direAnnexe(n, qui, texte), { couper: () => page.voix.couper() }),
-      taire: () => page.voix.couper(),
-      approcher: () => page.suspendre(approcherTheatre(n)),
-      entrer: () => page.suspendre(entrerAuTheatre(n)),
+      dire: Object.assign((qui: string, texte: string) => (partie() ? new Promise<void>(() => {}) : tantQue(page.direAnnexe(n, qui, texte))), { couper: () => page.voix.couper() }),
+      taire: () => { if (!partie()) page.voix.couper() },
+      approcher: () => tantQue(page.suspendre(approcherTheatre(n))),
+      entrer: () => page.suspendre(entrerAuTheatre(n, tantQue)),
       lireEnsemble: (texte) => { page.voix.couper(); void page.voix.dire('plume', texte, { lireEnsemble: true }) },
       jouer: (p) => page.suspendre(representer(n, p)),
     })
@@ -66,10 +103,10 @@ export function monterTheatre(page: PageTournee) {
       return
     }
     // Devant la porte, l'angle est ouvert ; il se referme en revenant au plan large.
-    await page.suspendre(page.cam.aller([...page.ici.vue, page.ici.fov ?? 32], 1.1).then(() => page.encore(n)))
+    await tantQue(page.suspendre(page.cam.aller([...page.ici.vue, page.ici.fov ?? 32], 1.1).then(() => page.encore(n))))
     page.ambiance(page.decor!, page.ici)
     page.cam.poser(page.ici.vue)
-    await page.revenirEnVue(n, ...DETOUR.toReversed())
+    await tantQue(page.revenirEnVue(n, ...DETOUR.toReversed()))
   }
   /** Plume rejoint Hector devant le théâtre ; on voit la porte ouverte, les affiches, et Lucien qui dort. */
   async function approcherTheatre(n: number): Promise<void> {
@@ -80,13 +117,14 @@ export function monterTheatre(page: PageTournee) {
     page.lacet = PRES_PORTE[2]
   }
   /** On entre : Plume passe la porte, le noir, puis la salle, son rideau fermé ; Hector et Lucien y sont déjà. */
-  async function entrerAuTheatre(n: number): Promise<void> {
+  async function entrerAuTheatre(n: number, tantQue: <X>(p: Promise<X>) => Promise<X>): Promise<void> {
     // Entre Hector et Lucien, les ailes repliées (Jérémie, 24/12) : à pied, car un vol les ouvre malgré `retenue`.
     page.viePlume.retenue.set('battre', 0)
     const chemin = jalonner([page.plume.racine.position.clone().setY(0), ...ENTRER.map(([x, z]) => new Vector3(x, 0, z))], 0.4)
     page.trajet = { s: enRoute(chemin, page.plume, page.viePlume, { vole: false }), t: 0, tenir: () => {} }
-    await page.attendre(Math.min(page.trajet!.s.duree, 2))
+    await tantQue(page.attendre(Math.min(page.trajet!.s.duree, 2)))
     page.encore(n)
+    visite = null          // le noir vient : on ne voit plus la lettre
     await page.fondu(1)
     page.encore(n)
     page.trajet = null
@@ -131,5 +169,5 @@ export function monterTheatre(page: PageTournee) {
     page.encore(n)
   }
 
-  return { theatreOuvert, jouerAuTheatre, dresserTheatre, passer, lumiere, THEATRE_DEDANS, representer }
+  return { theatreOuvert, jouerAuTheatre, dresserTheatre, passer, lumiere, THEATRE_DEDANS, representer, surLaLettre, toucherLaLettre }
 }

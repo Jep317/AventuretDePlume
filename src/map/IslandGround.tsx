@@ -3,6 +3,7 @@ import { lire } from '../trois/chargement'
 import { FINESSE, TACTILE, webgl } from '../trois/moteur'
 import { BORD, peindreIle, type PlanIle } from '../trois/ile'
 import { CUITES } from './cuites'
+import { JEU_3D } from '../enLigne'
 
 /** Les îles déjà peintes (revenir sur la carte est immédiat). */
 const done = new Map<string, HTMLImageElement>()
@@ -89,7 +90,7 @@ let can: boolean | null = null
 /** Peut-on peindre les îles en relief ici ? (`#2d` garde l'ancienne carte, pour comparer.) */
 export function reliefPossible(): boolean {
   if (can === null) {
-    can = !/(^|[#&])2d\b/.test(location.hash) && webgl()
+    can = JEU_3D && !/(^|[#&])2d\b/.test(location.hash) && webgl()
   }
   return can
 }

@@ -9,7 +9,7 @@ Tout est dit à voix haute : l'enfant n'a pas besoin de savoir lire pour jouer.
 - **Sans connexion** : ouvrir le fichier `index.html` produit par `npm run build` (dossier `dist/`) dans Chrome, Edge ou Safari. Ce fichier unique contient tout le jeu.
 - Sur tablette ou téléphone, depuis la version en ligne : « Ajouter à l'écran d'accueil ». Le jeu fonctionne ensuite hors ligne.
 
-La progression est enregistrée dans le navigateur de l'appareil. L'espace parent permet de l'exporter et de l'importer en JSON.
+La progression est enregistrée dans le navigateur de l'appareil. L'espace parent permet de l'exporter et de l'importer en JSON, avec les parties de l'aventure (`src/state/saveFile.ts`).
 
 ## Déroulement pour l'enfant
 
@@ -41,6 +41,7 @@ npm install
 npm run dev      # serveur de développement
 npm test         # tests du moteur pédagogique
 npm run build    # produit dist/index.html (fichier unique)
+npm run build:en-ligne   # ce que publie GitHub Pages : le jeu et l'aventure en 3D jusqu'à la partie ouverte (après `npm ci` dans prototypes/pipeline-3d)
 ```
 
 React + TypeScript + Vite, sans serveur ni compte. Organisation :
@@ -74,3 +75,26 @@ Les tests `layout.test.ts` vérifient qu'aucune pastille ne se superpose et qu'a
 ## Crédits
 
 - Moteur d'écoute expérimental (réglages, lecture de mots) : [Pronunciada](https://github.com/moglearn/pronunciada) de Moglearn, licence Apache 2.0, chargé depuis jsDelivr. Modèle acoustique ZIPA (Zhu et al., « ZIPA: A family of efficient models for multilingual phone recognition », [lingjzhu/zipa](https://github.com/lingjzhu/zipa)), licence CC BY 4.0, téléchargé depuis le dépôt Hugging Face du projet. Prononciations françaises : ipa-dict (MIT), via `scripts/pronunciada-targets.py`.
+
+## L'aventure en ligne, partie par partie
+
+Tout le code de l'aventure en 3D est dans `main`, mais seules les parties ouvertes sont publiées. Le réglage est en tête de
+`outils/en-ligne.cjs` : `PARTIE` (la dernière ouverte), les pages que chacune ajoute, et `JEU_3D` (la carte, la maison et les
+mascottes du jeu en 3D). Le lien d'essai (`prototypes/pipeline-3d/outils/lien.cjs`) montre toujours tout.
+
+- Partie 1 : du bateau d'Ondine à la récompense de la première journée. L'enfant voit alors « À suivre ! », et sa partie est gardée ; une autre mascotte peut jouer depuis le début.
+- Partie 2 (ouverte le 26/12) : le lendemain, le pont, et l'autre rive par n'importe quel chemin ; la récompense de la traversée, puis « À suivre ! ». Contrôle : `npm run build:en-ligne`, puis `node outils/jouer-fin-traversee.cjs` (dans `prototypes/pipeline-3d`).
+- Ouvrir la suivante : ajouter ses pages à `PARTIES`, augmenter `PARTIE` ; si elle s'arrête elle aussi en chemin, lui donner sa fin
+  comme `AUTRE_RIVE_OUVERTE` (`prototypes/pipeline-3d/src/parties.ts`). « Reprendre » mène alors l'enfant à la suite.
+- Une seule bourse : les gemmes de l'aventure sont celles du jeu (`BourseDuJeu`, `prototypes/pipeline-3d/src/annexes.ts`).
+- Contrôle de la partie 1 : `PARTIE=1 npm run build:en-ligne`, puis `node outils/jouer-prologue.cjs --lien ../../dist --partie1` (dans `prototypes/pipeline-3d`).
+
+## Les mascottes 3D bougent d'elles-mêmes (les voltes)
+
+De face, un objet du dos ne se voit pas en 3D. `src/trois/voltes.ts` contient les animations qui tournent la mascotte (profil,
+trois quarts, demi-tour, défilé, pirouette, roue…), la font décoller (ailes ou sac fusée) et lui font ôter son chapeau.
+- Toute seule : `Portrait.flaner` (`portraits.ts`), quand l'écran est calme ; jamais pendant qu'elle parle, dans les 5 secondes
+  après un toucher, si elle est triste, ni deux mascottes à la fois.
+- Au vestiaire : mettre un objet du dos (ou l'essayer avant l'achat, ou le gagner au coffre : `show`) lance le défilé.
+- Nouvelle volte : l'ajouter à `V`, puis à `voltes()` ; un test vérifie qu'elle finit de face et à sa place.
+- Nouveau chapeau qui s'ôte : son id dans `CHAPEAUX`. Seuls les objets modelés s'ôtent, pas les vignettes « papier ».
