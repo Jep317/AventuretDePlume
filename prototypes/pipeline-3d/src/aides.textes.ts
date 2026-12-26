@@ -30,5 +30,5 @@ export const MONTRE = [
 ]
 export const ROUES = [d('noisette', 'Dix et douze commencent pareil. Lis le mot jusqu’au bout.', 'malice')]
 export const COLIS = [d('hector', 'Les étiquettes commencent toutes pareil. Lis-les jusqu’au bout.')]
-export const PRIX = [d('hector', 'Cherche le nombre dans le catalogue. Puis compte tes gemmes, une par une.')]
+export const PRIX = [d('hector', 'Cherche le prix dans le catalogue. Puis compte tes gemmes, une par une.')]
 export const REMONTAGE = [d('plume', 'Regarde ce qui est déjà fait. Sur la notice, qu’est-ce qui vient juste après ?')]
