@@ -6933,5 +6933,19 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "ab1e0571": {
+  "qui": "paillette",
+  "texte": "C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.",
+  "fichier": "ab1e0571.mp3",
+  "sim": 1.0,
+  "entendu": "C'est toi qui me guide.  Touche le ron jaune avec la flèche et j'y vais.",
+  "duree": 4.61,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Dictee } from '../engine/types'
 import type { Go } from '../App'
-import { say, sayText } from '../audio/voice'
-import { Btn, FullscreenBtn, GemCounter, PlumeSays, StarCounter, Stars } from '../components/ui'
-import { BackIcon, ChestIcon, GearIcon, HangerIcon } from '../components/Icons'
-import { markIntroSeen, progressOf, useSave } from '../state/store'
+import { line, say, sayParts, sayText } from '../audio/voice'
+import { cry } from '../audio/sfx'
+import type { CompanionId } from '../data/companions'
+import { Btn, FullscreenBtn, GemCounter, Overlay, PlumeSays, RepeatBtn, StarCounter, Stars } from '../components/ui'
+import { BackIcon, CheckIcon, ChestIcon, CrossIcon, GearIcon, HangerIcon } from '../components/Icons'
+import { chooseCompanion, markIntroSeen, progressOf, useSave } from '../state/store'
 import { ChestModal } from './ChestModal'
 import { Plume } from '../components/Plume'
+import { DIALOGUES } from '../data/dialogues'
 import type { Portrait } from '../trois/portraits'
 import { layoutArchipelago, type MapLayout } from '../map/layout'
 import { ISLANDS, islandOf } from '../map/islands'
@@ -43,6 +46,8 @@ export function MapScreen({ go }: { go: Go }) {
   const pending = useSave((s) => s.pendingChests)
   const [text, setText] = useState('')
   const [chest, setChest] = useState(false)
+  /** Le compagnon touché devant la maison, qui demande s'il prend la place de l'autre. */
+  const [ami, setAmi] = useState<CompanionId | null>(null)
   const rowRef = useRef<HTMLDivElement>(null)
 
   // Chaque île est calculée à part, à partir des seules données (voir map/layout.ts).
@@ -100,6 +105,16 @@ export function MapScreen({ go }: { go: Go }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const askFriend = (id: CompanionId) => {
+    setAmi(id)
+    sayParts([...(cry(id) ? [{ pause: 550 }] : []), { text: line('companionAsk') }])
+  }
+  const answerFriend = (yes: boolean) => {
+    if (yes && ami) chooseCompanion(ami)
+    setAmi(null)
+    setText(say(yes ? 'companionSwitch' : 'companionKeep'))
+  }
+
   const showIsland = (id: string) => {
     if (petit) {
       const p = placeDe(id === 'home' ? '.home-house' : `[data-island="${id}"] [data-id="${current}"], [data-island="${id}"] .map-sign`)
@@ -112,7 +127,7 @@ export function MapScreen({ go }: { go: Go }) {
     if (id === 'home') {
       const home = document.querySelector<HTMLElement>('[data-island="home"]')
       if (home && !petit) window.scrollTo({ top: home.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' })
-      setText(sayText('Voici l’île de Plume, avec la maison des compagnons !'))
+      setText(sayText('Voici l’île de Plume, avec la maison des compagnons !' + (save.companions.length > 1 ? ' Touche un ami devant la maison pour changer de mascotte.' : '')))
       return
     }
     const m = maps.find((x) => x.isl.id === id)
@@ -181,7 +196,7 @@ export function MapScreen({ go }: { go: Go }) {
         </div>
         {/* L'île de Plume (maison des compagnons) sous les îles, pas à côté (Jérémie, 20/12). */}
         <div className="home-row">
-          <HomeIsland onOpen={() => go({ name: 'house' })} />
+          <HomeIsland onOpen={() => go({ name: 'house' })} onFriend={askFriend} />
         </div>
         </div>
       </div>
@@ -204,6 +219,26 @@ export function MapScreen({ go }: { go: Go }) {
         <MapArrows />
       )}
       {chest && <ChestModal onClose={() => setChest(false)} />}
+      {ami && (
+        <Overlay onClose={() => answerFriend(false)}>
+          <div className="confirm-buy friend-ask">
+            <Plume companion={ami} mood="joy" size={150} />
+            <div className="friend-ask-side">
+              <p>
+                {DIALOGUES.companionAsk[0]} <RepeatBtn size="sm" />
+              </p>
+              <div className="overlay-actions">
+                <Btn label="Non" onClick={() => answerFriend(false)} size="lg">
+                  <CrossIcon size={36} /> Non
+                </Btn>
+                <Btn label="Oui" onClick={() => answerFriend(true)} variant="ok" size="lg">
+                  <CheckIcon size={36} /> Oui
+                </Btn>
+              </div>
+            </div>
+          </div>
+        </Overlay>
+      )}
     </main>
   )
 }

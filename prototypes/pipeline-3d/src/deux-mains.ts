@@ -17,6 +17,16 @@ export function mainVers(b: Personnage, cote: Cote, point: Vector3, paume: Vecto
   b.racine.updateMatrixWorld(true)
 }
 
+/** Les ailes (ou les bras) jointes devant soi, pour un passage large comme le corps : le pont des piétons, le portillon de l'aire
+ *  de jeux. `k` : 0 libre, 1 jointes. À appeler à chaque image, après vivre(). */
+export function joindreAiles(b: Personnage, k: number): void {
+  if (k <= 0.001) return
+  for (const c of ['L', 'R'] as const) {
+    const x = c === 'L' ? 1 : -1
+    mainVers(b, c, b.versMonde(new Vector3(x * 0.07, 0.38, 0.3)), new Vector3(0, 0, -1), new Vector3(-x, 0.3, 0.2).normalize(), k, -2)
+  }
+}
+
 /** Une main sur le côté d'un objet rond de rayon `rayon` (mètres du monde), tenu devant soi en `centre`. */
 export function mainAuCote(b: Personnage, cote: Cote, centre: Vector3, rayon: number, k: number): void {
   if (k <= 0.001) return

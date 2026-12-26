@@ -116,7 +116,8 @@ const surEtabli = (l: { p: Vector3; q: Quaternion }) => () => {
   etabli.racine.updateMatrixWorld(true)
   return { p: l.p.clone().applyMatrix4(etabli.racine.matrixWorld), q: etabli.racine.getWorldQuaternion(new Quaternion()).multiply(l.q) }
 }
-const dansLeSac = () => ({ p: plume.racine.position.clone().add(new Vector3(0.12, 0.3, 0.05)), q: plume.racine.quaternion.clone() })
+/** Où une roue disparaît : contre elle, devant ; plus loin, la roue encore grande lui entrait dans le ventre. */
+const dansLeSac = () => ({ p: plume.versMonde(new Vector3(0.1, 0.36, 0.36)), q: plume.racine.quaternion.clone() })
 async function dansLaSacoche(o: Objet): Promise<void> {
   void L.vies.get(plume)!.jouer('joie')
   await passer(o, dansLeSac, 0.8, 0.35, 0.15)
