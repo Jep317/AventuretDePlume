@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { ReglageTextes } from '../adventure/socle/palier'
 import { DEFAULT_DICTEES } from '../data/dictees'
 import { byOrder } from '../map/activities'
 import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_FIRST_STEPS, GEMS_PER_DICTATION_PART, GEMS_PER_STAR, HEARTS_BLUE_STAR, HEARTS_CHALLENGE, HEARTS_MAX, HEARTS_READING, HEARTS_TRAINING, READING_GEMS } from '../data/rewards'
@@ -25,6 +26,7 @@ export interface Settings {
   rate: number // vitesse de la voix
   sayContext: boolean // dire une phrase d'exemple après le mot
   layout: 'abc' | 'azerty'
+  textes: ReglageTextes // longueur des textes à lire dans l'aventure
   showBubbles: boolean // afficher le texte des bulles (la voix dit toujours tout)
   sayLetters: boolean // dire le nom de la lettre touchée
   micOn: boolean // lecture à voix haute : Plume écoute avec le micro
@@ -113,6 +115,7 @@ export function defaultSave(): SaveData {
       rate: 0.9,
       sayContext: true,
       layout: 'abc',
+      textes: 'auto',
       showBubbles: true,
       sayLetters: true,
       micOn: true,

@@ -48,7 +48,7 @@ const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi} : ${JSO
     }
     verifier(pres > 0.25, 'elle contourne le banc', pres)
     await p.waitForSelector('.annexe.gazette', { timeout: 240000 })
-    await p.click('.annexe.gazette .vert', { force: true })
+    await require('./fin-journee-robot.cjs').fermerLaGazette(p)
     await p.waitForSelector('.carte-image', { timeout: 60000 })
     await p.click('[data-image="pont"]', { force: true })
   }

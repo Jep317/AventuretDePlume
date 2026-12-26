@@ -7,10 +7,11 @@ import { repairGame } from '../../../src/adventure/noyau/etat'
 import type { Contexte, Etat } from '../../../src/adventure/noyau/types'
 import { sanitizeGame } from '../../../src/adventure/sauvegarde'
 import { COMPAGNONS, HEROS } from './heros'
+import { VERSION } from './page'
 import { cheminVers, filer, H, type VoieNuit } from './nuit-partie'
 
 /** La mascotte de la partie : Boulon sait redresser la roue. */
-export const ctx: Contexte = { compagnon: COMPAGNONS[HEROS] ?? 'owl', portes: [], outils: [] }
+export const ctx: Contexte = { compagnon: COMPAGNONS[HEROS] ?? 'owl', portes: [], outils: [], version: VERSION }
 
 /** Va jusqu'à `lieu` sans rien montrer du chemin (les lieux traversés se jouent tout seuls). */
 export function mener(e: Etat, lieu: string): Etat {

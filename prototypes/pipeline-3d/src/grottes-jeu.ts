@@ -45,6 +45,7 @@ import { souvenirs } from './souvenirs'
 import { Echo, clochette, tinter } from './echo'
 import { monterEntree, monterGalerie } from './grottes-monde'
 import { CHEMINS, cheminCorde, hauteur, le_long, surParoi } from './grottes-relief'
+import { ChoixDePres } from './choix-de-pres'
 import { Lecture, ecrire, type Style } from './lire'
 import { farcesOuvertes, jouerSon, pourLeRobot } from './farces'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
@@ -100,7 +101,7 @@ const PROPOSE = {
 // ─── Le moteur : une partie menée jusqu'au lendemain du prologue, puis à l'entrée des grottes ─────────
 const H = AVENTURE
 const ix = indexOf(H)
-const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [], version: VERSION }
 const MOMENTS = new Set(['entree-des-grottes', 'la-galerie'])
 /** Fait avancer le moteur sans rien montrer (le chemin du village à la colline : une autre page le joue). */
 function sansMontrer(e: Etat): Etat {
@@ -273,7 +274,12 @@ const texteDe = (defi: string) => (textToShow(H, etat, defi, VERSION) ?? textToS
 const INSCRIPTION = texteDe('inscription-de-la-cloche')
 ecrire(R.renderer, M('cloche-des-grottes'), 'inscription', INSCRIPTION, PIERRE, INSCRIPTION.length <= 18 ? 1 : 4)   // « Tire vite 3 fois. » sur une seule ligne
 const PLAQUES = ix.defis.get('plaques-du-carrefour')!.versions[VERSION]!.parObjet!
-for (const nom of ['sortie', 'salle']) ecrire(R.renderer, M('carrefour'), nom, PLAQUES[nom], BOIS, 2)
+/** Des lignes courtes : le bout des plaques est caché par le pilier. */
+const enLignes = (t: string) => t.replace(/ (du haut|des cristaux|par la)/g, '\n$1')
+const motsDuCarrefour = ['sortie', 'salle'].map((nom) => ({ id: `case:${nom}`, plaque: ecrire(R.renderer, M('carrefour'), nom, enLignes(PLAQUES[nom]), BOIS, 3) }))
+// Les deux plaques se lisent de près pour choisir : dans la vue du carrefour, elles sont trop petites au téléphone.
+const pres = new ChoixDePres(cam)
+nav.reperes.caches = () => pres.ouvert
 $('#j-ai-lu').onclick = () => { voix.couper(); const f = aLu; aLu = null; f?.() }
 let aLire = INSCRIPTION
 $('#lire-ensemble').onclick = () => { voix.couper(); void voix.dire('plume', aLire, { lireEnsemble: true }) }
@@ -873,7 +879,12 @@ async function laGalerie(): Promise<void> {
     if (!w || w.pas.t !== 'geste') break
     const pas = w.pas as Geste
     noter('le carrefour : sortie, salle')
+    if (!CRISTAUX_DIRECT) await pres.ouvrir(motsDuCarrefour, { cacher: [plume.racine, mamie.racine], duree: 1.2 / VITE })
     const t = CRISTAUX_DIRECT ? { vers: 'case:sortie' } : await attendreToucher([{ vers: 'case:sortie', objets: ['carrefour#sortie'] }, { vers: 'case:salle', objets: ['carrefour#salle'] }])
+    if (pres.ouvert) {
+      pres.fermer()
+      void voir('carrefour', 1.2)
+    }
     const cas = t.vers.slice(5)
     const issue = issueAt(H, pas, cas)
     noter(`touché : la plaque « ${cas} » → le moteur répond « ${issue} »`)
@@ -989,7 +1000,8 @@ canvas.addEventListener('pointerup', (e) => {
   // L'utile d'abord (ce que l'histoire attend) ; la farce seulement si le doigt n'a rien trouvé.
   if (ecouter) return ecouter(coteTouche(e))
   if (sonnerie) { if (surPierre(rayon) && $('#lecture-pres').hidden) sonnerie.relire(); return }
-  const t = pret && touche ? nav.toucher(rayon) : null
+  const lu = pret && touche ? pres.touche(rayon) : null
+  const t = (lu && nav.ouverts.find((x) => x.vers === lu)) || (pret && touche ? nav.toucher(rayon) : null)
   if (t) return touche!(t)
   const fa = farcesLibres() ? entree.farces.toucher(rayon) : null
   if (fa) return noter(`farce : ${fa}`)
@@ -1041,6 +1053,7 @@ function image(dt: number): void {
   lueurPierre.o.intensity = lueurPierre.force * (1.5 + 0.5 * Math.sin(horloge * 4))
   voix.image(dt)
   cam.image(dt)
+  pres.image(dt)
   for (const [b, tr] of trajets) {
     tr.t += dt
     const a = tr.s.a(tr.t)
@@ -1125,6 +1138,7 @@ window.grottes = {
     bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, noir, journal: [...journal],
     evenements: etat.journal.flatMap((j) => j.evenements.map((v) => v.id)),
   }),
+  pres: () => pres.etat(),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   /** Où sont la corde de la cloche et sa pierre à l'écran (pour le robot). */
   ouCorde: () => ecranDe(zoneCorde),

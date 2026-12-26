@@ -11,7 +11,7 @@ import { BoxGeometry, Mesh, MeshStandardMaterial, Quaternion, Raycaster, Vector3
 import { Camera } from './camera'
 import { BONNE_CAROTTE, monterJardin } from './jardin-cache'
 import { LieuPilote, placeDe, type Place } from './lieu-pilote'
-import { ecrire } from './lire'
+import { ecrire, lignesPour } from './lire'
 import { CHEMIN, distLigne, aLaPosition, ILE } from './murmures-relief'
 import { monterMurmures, YEUX } from './murmures-monde'
 import { jalonner, type DeclLieu } from './navigation'
@@ -706,7 +706,7 @@ L.piloter({
   regler(e) {
     W.habitee(true)
     W.voieB(e.voie === 'B')
-    if (typeof e.poeme === 'string' && !poemeEcrit) { ecrire(R.renderer, poeme, 'texte', e.poeme, { matiere: 'pierre', ecriture: 'imprimerie' }, 4); poemeEcrit = true }
+    if (typeof e.poeme === 'string' && !poemeEcrit) { ecrire(R.renderer, poeme, 'texte', e.poeme, { matiere: 'pierre', ecriture: 'imprimerie' }, lignesPour(e.poeme, 4)); poemeEcrit = true }
     poeme.racine.visible = !e.poemeRamasse
     poserEcureuils(ecureuilsLa = !e.balancoireConnue)
     if (typeof e.poemeSigne === 'string') ecrirePoeme(e.poemeSigne)

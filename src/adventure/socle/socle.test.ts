@@ -3,7 +3,7 @@ import { DEFAULT_DICTEES } from '../../data/dictees'
 import { AVENTURE } from '../histoire/index'
 import { MOTS_D_ACTION } from '../histoire/mots'
 import { ECRITURES, ecritureOf, neededFor, parseSplit, plain, spelled } from './ecritures'
-import { acquiredDictations, readingLevel, SEUILS_PALIER, versionOf } from './palier'
+import { acquiredDictations, passedDictations, readingLevel, SEUILS_PALIER, startOf, textVersion, versionOf } from './palier'
 import { buildSocle, counts, newWritings, readability, thresholdOf, writingsOf } from './socle'
 import { SOURCES, sourceOf, type Source } from './sources'
 import { verifyWords } from './verifier-mots'
@@ -377,6 +377,32 @@ describe('palier de lecture : montée prudente', () => {
 
   it('texte court aux paliers 1 et 2, moyen aux paliers 3 et 4, long au palier 5', () => {
     expect(([1, 2, 3, 4, 5] as const).map(versionOf)).toEqual(['P1', 'P1', 'P3', 'P3', 'P5'])
+  })
+})
+
+describe('la longueur des textes de l’aventure, d’après la sauvegarde du jeu', () => {
+  const partie = (n: number, textes?: unknown) => ({
+    dictees: [...Array.from({ length: 25 }, (_, i) => ({ id: `x${i}` })), { id: 'liste', kind: 'liste' }],
+    progress: { ...Object.fromEntries(Array.from({ length: n }, (_, i) => [`x${i}`, { bestStars: 2 }])), x24: { bestStars: 1 }, liste: { bestStars: 3 }, 'l26-1a': { bestStars: 3 } },
+    ...(textes === undefined ? {} : { settings: { textes } }),
+  })
+
+  it('compte les dictées réussies, celles du parent comprises ; ni les listes, ni la lecture, ni une seule étoile', () => {
+    expect(passedDictations(partie(7))).toBe(7)
+  })
+
+  it('monte toute seule : moyens à 12 dictées, longs à 22', () => {
+    expect([startOf('P1'), startOf('P3'), startOf('P5')]).toEqual([0, 12, 22])
+    expect([0, 11, 12, 21, 22].map((n) => textVersion(partie(n, 'auto')))).toEqual(['P1', 'P1', 'P3', 'P3', 'P5'])
+  })
+
+  it('le réglage du parent a le dernier mot, dans les deux sens', () => {
+    expect(textVersion(partie(0, 'P5'))).toBe('P5')
+    expect(textVersion(partie(24, 'P1'))).toBe('P1')
+  })
+
+  it('sauvegarde absente, ancienne ou abîmée : jamais d’erreur, textes courts', () => {
+    for (const s of [{}, { settings: null }, partie(3), partie(3, 'géant'), { dictees: 'x', progress: null }, { dictees: [null, {}, { id: 'd1' }], progress: { d1: null } }]) expect(textVersion(s)).toBe('P1')
   })
 })
 

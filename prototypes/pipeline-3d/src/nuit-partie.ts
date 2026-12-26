@@ -9,10 +9,11 @@ import { newGame } from '../../../src/adventure/noyau/etat'
 import { search } from '../../../src/adventure/noyau/explorer'
 import type { Action, Contexte, Etat } from '../../../src/adventure/noyau/types'
 import { AVENTURE } from '../../../src/adventure/histoire'
+import { VERSION } from './page'
 
 /** Toute l'histoire (la rive est et les grottes sont de la tranche 3). */
 export const H = AVENTURE
-export const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+export const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [], version: VERSION }
 
 /** Les voies du pont, comme la page les nomme (#voie=) : A, B, passe, aucune (C, D, E : la dispute reste ouverte). */
 export type VoieNuit = 'A' | 'B' | 'passe' | 'aucune'

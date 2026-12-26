@@ -9,6 +9,7 @@
 import { Mesh, PerspectiveCamera, Vector3, type WebGLRenderer } from 'three'
 import type { Camera, Vue } from './camera'
 import { insecable, plaque, poser } from './etiquette'
+import { SEUIL } from './lisible'
 import type { Objet } from './tableau'
 
 export type Matiere = 'papier' | 'bois' | 'pierre' | 'craie'
@@ -29,6 +30,9 @@ function teintes(s: Style): { encre: string; fond: string | null; effet?: 'craie
   if (s.matiere === 'pierre') return { encre: '#2E2C2A', fond: null }
   return { encre: '#2B1A0E', fond: null }                    // peint sur le bois
 }
+
+/** Combien de lignes au plus : `court` pour un texte court, davantage pour un moyen ou un long, qui sinon s'écrirait tout petit. */
+export const lignesPour = (texte: string, court: number): number => (texte.length > 45 ? 7 : court)
 
 /** Écrit `texte` sur l'étiquette `nom` de l'objet ; rend la plaque (déjà posée dans l'objet). `lignes` : au plus. `famille` : les
  *  mots parmi lesquels on choisit, tous à la même taille (etiquette.ts). */
@@ -60,6 +64,16 @@ export function vueDePres(objet: Objet, nom: string, camera: PerspectiveCamera, 
   return [p.x, p.y, p.z, c.x, c.y, c.z]
 }
 
+/** De combien s'approcher : `marge`, ou plus près si un texte long y serait écrit trop petit au téléphone (src/lisible.ts). La
+ *  feuille reste toujours entière dans l'image. */
+export function margeLisible(objet: Objet, nom: string, texte: string, aspect: number, marge: number): number {
+  const e = objet.fiche.etiquettes?.find((x) => x.nom === nom)
+  let haut = 0
+  objet.racine.traverse((o) => { const x = o.userData.ecrit as { texte: string; haut: number } | undefined; if (x?.texte === texte) haut = x.haut })
+  if (!e || !haut) return marge
+  return Math.min(marge, Math.max(1.04, (haut * 412) / (SEUIL * Math.max(e.hauteur, e.largeur / aspect))))
+}
+
 /** La lecture de près : s'approcher, montrer le texte en grand, revenir. */
 export class Lecture {
   private avant: Vue | null = null
@@ -70,7 +84,8 @@ export class Lecture {
   async approcher(objet: Objet, nom: string, texte: string, s: Style, duree = 1.4, marge = 1.25): Promise<void> {
     this.avant ??= this.camera.vue()
     this.ecran.boite.hidden = true
-    await this.camera.aller(vueDePres(objet, nom, this.camera.R.camera as PerspectiveCamera, marge), duree, { brute: true })
+    const oeil = this.camera.R.camera as PerspectiveCamera
+    await this.camera.aller(vueDePres(objet, nom, oeil, margeLisible(objet, nom, texte, oeil.aspect, marge)), duree, { brute: true })
     this.ecran.texte.textContent = insecable(texte)
     this.ecran.boite.className = `lecture-pres ${s.matiere} ${s.ecriture}`
     this.ecran.boite.hidden = false

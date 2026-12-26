@@ -12,7 +12,7 @@ import { Aiguilles } from './aiguilles'
 import { attendreAuBanc } from './attendre'
 import { Camera } from './camera'
 import { LieuPilote, VITE, type Place } from './lieu-pilote'
-import { ecrire } from './lire'
+import { ecrire, lignesPour } from './lire'
 import type { DeclLieu } from './navigation'
 import { monterObservatoire } from './observatoire-monde'
 import { hauteur } from './observatoire-relief'
@@ -142,7 +142,7 @@ L.piloter({
     const s = e.moment === 'soir'
     if (s !== soir) { soir = s; ciel.mettre(s ? 1 : 0) }
     miroirs(bilan)
-    if (typeof e.motPorte === 'string' && !motEcrit) { ecrire(R.renderer, M('tour'), 'porte.mot', e.motPorte, { matiere: 'papier', ecriture: 'imprimerie' }, 3); motEcrit = true }
+    if (typeof e.motPorte === 'string' && !motEcrit) { ecrire(R.renderer, M('tour'), 'porte.mot', e.motPorte, { matiere: 'papier', ecriture: 'imprimerie' }, lignesPour(e.motPorte, 3)); motEcrit = true }
     if (e.reveille && !debout) seLever()
     if (!e.reveille && !debout) W.couche(true)
   },

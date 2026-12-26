@@ -53,7 +53,7 @@ import type { Point } from './reprise'
 import { farcesOuvertes, jouerSon, pourLeRobot } from './farces'
 import { hauteur, QUAI, solDeLaHalte as sol } from './halte-relief'
 import { monterHalte, type EtatBarometre } from './halte-monde'
-import { Lecture, ecrire, type Style } from './lire'
+import { Lecture, ecrire, type Style, lignesPour } from './lire'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage } from './personnage'
 import { LongueVue, viser } from './regarder'
@@ -87,7 +87,7 @@ await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 // ─── Le moteur : la tranche 3 (radeau, grottes, bateau), une partie menée jusqu'à l'arrivée choisie ─────────────
 const H = upToTranche(AVENTURE, 3)
 const ix = indexOf(H)
-const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [], version: VERSION }
 const D = depart(H, ctx, ARRIVEE)
 let etat: Etat = D.etat
 /** La partie telle que la page la fabrique, dernier pas compris (qui a conduit le bateau y est supposé) : src/souvenirs.ts. */
@@ -132,7 +132,7 @@ const PANNEAU = casesDe('butoir').find((c) => c.id === 'panneau')?.etiquette ?? 
 ecrire(R.renderer, M('butoir'), 'panneau', PANNEAU, IMPRIME_BOIS, 2)
 const texteDe = (defi: string, objet?: string) => (textToShow(H, etat, defi, VERSION, objet) ?? textToShow(H, etat, defi, 'P3', objet))?.texte ?? ''
 const MOT: Style = { matiere: 'papier', ecriture: 'attachee' }
-ecrire(R.renderer, M('station'), 'mot', texteDe('barometre'), MOT, 4)
+ecrire(R.renderer, M('station'), 'mot', texteDe('barometre'), MOT, lignesPour(texteDe('barometre'), 4))
 
 // ─── Les lieux : la halte et la lisière, un même repère ; ce qui s'y touche ──────────────────────────────────
 /** Les zones au sol des fichiers de lieu sont posées sur le terrain (le relief change d'un chemin à l'autre). */

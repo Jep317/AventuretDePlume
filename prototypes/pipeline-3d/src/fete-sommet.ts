@@ -43,7 +43,7 @@ import { ecrire } from './lire'
 import { aPied, Marche, sautille } from './marche'
 import type { DeclLieu } from './navigation'
 import { ctx, H } from './nuit-partie'
-import { $, params, pleinEcran, surErreur, tenirJournal } from './page'
+import { $, params, pleinEcran, surErreur, tenirJournal, VERSION } from './page'
 import { preparerDire } from './parole'
 import type { Personnage } from './personnage'
 import { Plateau, vignettes, type Jeton } from './plateau'
@@ -133,7 +133,7 @@ const W = await monterSommet(R, legers.res, legers.png, await octets(MINIATURES)
 const gourmandise = F.menu.gourmandise && `../modele/objets/gourmandise_${F.menu.gourmandise}.json` in FICHES ? `gourmandise_${F.menu.gourmandise}` : null
 const D = await monterFete(R, W, entiers.res, entiers.png, F, gourmandise)
 const plume = W.T.persos.get('plume')!
-const REGLE = textToShow(H, etat, 'regle-gravee', 'P3')?.texte ?? ''
+const REGLE = textToShow(H, etat, 'regle-gravee', VERSION)?.texte ?? ''
 ecrire(R.renderer, W.M('lanterne'), 'regle', REGLE, { matiere: 'pierre', ecriture: 'gravee' }, 3)
 const images = vignettes(R, D.modeles)
 
@@ -533,7 +533,7 @@ const SOIR = await monterLaSoiree({
   R, L, W, D, F, foule, plume, res: entiers.res, png: entiers.png, gens, barnabe, de, places: PLACES, aSaPlace, marcher, tousVers, poserMamie, lacetDe: (m) => vers(m.b.racine.position, foyer), vues: VUES, deLoin: DE_LOIN,
   plan, dire, redire, derouler, geste, jouer, propose, joue, choisir: (o) => { etat = step(H, etat, ctx, o) },
   relancerIci: (attendu, l = [redire, redire]) => void relancer(attendu, l.map((dire, i) => ({ apres: RAPIDE ? 4 : DELAIS[i], dire: () => { const d = dire(); voix.libre(d); return d } })), () => !!voix.parle || !$('#bulle').hidden),
-  garder: () => garder(etat, { accroches, servis }), fait: (id) => etat.faits[id], texte: (defi) => textToShow(H, etat, defi, 'P3')?.texte ?? '',
+  garder: () => garder(etat, { accroches, servis }), fait: (id) => etat.faits[id], texte: (defi) => textToShow(H, etat, defi, VERSION)?.texte ?? '',
   attente: (a) => { attente = a }, jetons: (l) => plateau!.montrer(l), cacherJetons: () => plateau!.cacher(), applaudir,
   finDeConsigne: () => { voix.couper(); voix.consigne = null; $('#bulle').hidden = true },
   don, musique: (n, v, f) => void son.musique(n, v, f), chaude, recit, noter, muet: params.has('muet'),

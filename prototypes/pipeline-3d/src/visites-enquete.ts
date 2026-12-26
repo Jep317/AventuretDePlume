@@ -243,7 +243,8 @@ export class Visites {
     return [place(-0.125), place(0.125)]
   }
   private async poserLesDeux(h: Hote): Promise<void> {
-    const v = h.version, R = this.cam.R.renderer, violette = DEFIS_MONTAGNE.find((d) => d.id === 'lettre-violette-2')!
+    // Deux feuilles côte à côte : le début des textes longs suffit pour comparer les écritures, et reste assez grand.
+    const v = h.version === 'P5' ? 'P3' : h.version, R = this.cam.R.renderer, violette = DEFIS_MONTAGNE.find((d) => d.id === 'lettre-violette-2')!
     void h.cam.aller(VUE_ROSALIE, 1.2)
     const t = this.table!.racine.position
     await h.venir(PLUME_ROSALIE, [t.x, t.z - 0.6])
@@ -255,7 +256,7 @@ export class Visites {
     const l = this.lettre!.racine
     l.position.copy(l.parent!.worldToLocal(h.plume.versMonde(h.plume.position('chest'))))
     l.visible = true
-    await this.C.poser(ecritAComparer(R, this.lettre!, 'texte', texteDe(violette, 'P1'), VIOLETTE))
+    await this.C.poser(ecritAComparer(R, this.lettre!, 'texte', texteDe(violette, v), VIOLETTE))
   }
   private async comparer(h: Hote, g: Geste): Promise<void> {
     const encore = () => h.dire('plume', COMPARER.relance, true)
