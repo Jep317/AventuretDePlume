@@ -36,9 +36,6 @@ export function brancherPiste(L: LieuPilote, muet: boolean): { image(t: number, 
       aller: async (points, regard) => { await L.sautiller(points, 0.35); if (regard) L.tourner(regard) },
       vue: (v, duree) => L.voir(v, duree),
       attendre: L.attendre,
-      lire: async (o, texte, style) => {
-        await L.lire(o, 'pres', texte, style)
-      },
       // Le terrier est sous la forêt, au même endroit : tout le reste se cache, le soleil baisse.
       entrer: async (c, texte) => {
         await noir(true)
@@ -113,7 +110,7 @@ export function brancherPiste(L: LieuPilote, muet: boolean): { image(t: number, 
           await p.attendre(0.9)
           p.noter('le passage s’ouvre')
           await p.dire(T.ouverte, 'joie')
-          await visiterLeCoin(p, (terrier ??= monterTerrier()), { textes: T, texte: long ? MOT_TERRIER.long : MOT_TERRIER.court, objets: OBJETS_TERRIER, bon: BON_TRESOR, bouton: '📜 Le petit mot' })
+          await visiterLeCoin(p, (terrier ??= monterTerrier()), { textes: T, texte: long ? MOT_TERRIER.long : MOT_TERRIER.court, objets: OBJETS_TERRIER, bon: BON_TRESOR })
           await p.dire(T.fin)
         }
       }

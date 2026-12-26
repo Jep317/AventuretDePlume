@@ -550,10 +550,7 @@ async function leJardin(p: PageJeu, long: boolean): Promise<void> {
   await L.allerA([place.x, place.z, Math.atan2(d.x - place.x, d.z - place.z) + 0.5])
   await p.dire(T.jardin)
   await p.dire(T.mots)
-  const lire = async () => { await L.lire(jardin.pancarte, 'mots', mots, style); await L.voir('jardin', 0.8) }
-  await lire()
-  await p.dire(T.consigne)
-  await choisirEnLisant(p, { objets: jardin.carottes.map((id) => ({ id, objet: 'carotte.' + id + '#tout' })), bon: BONNE_CAROTTE, lire, relis: T.relis, relance: T.relanceCarottes, bouton: 'Relire la pancarte' })
+  await choisirEnLisant(p, { objets: jardin.carottes.map((id) => ({ id, objet: 'carotte.' + id + '#tout' })), bon: BONNE_CAROTTE, texte: mots, consigne: () => p.dire(T.consigne), relis: T.relis, relance: T.relanceCarottes })
   await jardin.tirer(BONNE_CAROTTE, plume.versMonde(plume.position('head')).add(new Vector3(0, -0.2, 0)))
   await Promise.all([troisBonds(), p.dire(T.trouve)])
   await p.dire(T.retour)

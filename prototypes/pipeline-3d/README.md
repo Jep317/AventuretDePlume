@@ -3570,6 +3570,9 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&horl
   pilotée (la montée) l'a par `LieuPilote.pagePassage(dire)` et `passage` de la `Scene` ; la voix et le souvenir restent à la page
   du moteur. `enPlus` : des objets à toucher qui ne viennent pas de l'atelier. `figer`, `avancer`, `rendre` : tout lieu piloté se
   joue pas à pas, sans attendre le rendu.
+- *Le geste prouve la lecture : pas de « J'ai lu »* (Jérémie, 26/12) : quand l'enfant doit toucher ce que l'écrit demande, les mots
+  restent à l'écran avec « Lire avec Plume » pendant tout le choix (`choisirEnLisant`, `#mots-passage`), et toucher un objet suffit.
+  « J'ai lu » ne sert plus qu'à refermer un papier qui cache l'image.
 - *Un seul mot décide, jamais le même genre* : la couleur (Pistache), la taille (Rubis), la place (Caramel), la forme (Paillette).
 - *Quand le passage se présente* : après l'histoire du lieu, jamais au milieu (la poste rangée ; le papier bleu ramassé ; la plaque
   « sortie » lue). Puis le but est redit. L'horloge et le ravin se touchent ensuite quand on veut.

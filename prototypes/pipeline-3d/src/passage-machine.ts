@@ -59,7 +59,7 @@ export async function laVieilleMachine(p: PageMachine, long: boolean): Promise<v
   await p.dire(MACHINE.va)
   await p.aller([m.trappe.clone()], m.trappe.clone().add(new Vector3(0, 0, 1)))
   await p.descendre(-0.75, 0.8)
-  await visiterLeCoin(p, (atelier ??= monterAtelier()), { textes: MACHINE, texte: long ? TABLEAU_NOIR.long : TABLEAU_NOIR.court, objets: OBJETS_ATELIER, bon: BON_OBJET, bouton: '📜 Le tableau' })
+  await visiterLeCoin(p, (atelier ??= monterAtelier()), { textes: MACHINE, texte: long ? TABLEAU_NOIR.long : TABLEAU_NOIR.court, objets: OBJETS_ATELIER, bon: BON_OBJET })
   // De retour sur le quai, à côté de la trappe qui se referme ; la machine, elle, reste réveillée.
   m.ouvrirTrappe(false)
   p.son('toc')
