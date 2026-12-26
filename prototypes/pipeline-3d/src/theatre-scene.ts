@@ -31,7 +31,7 @@ export const VUE_PORTE_THEATRE = [3.75, 1.35, 0.15, 4.75, 1.2, -4.2, 50], PRES_P
 export const DETOUR: [number, number][] = [[1.5, 0.1], [2.2, -1.2]]
 /** Le chemin de Plume pour entrer (la porte est grande ouverte), un peu à gauche, au large d’Hector (Jérémie, 24/12). Elle
  *  s'arrête avant le seuil, que l'image finit noire : plus loin, son front entrait dans la façade (26/12). */
-export const ENTRER: [number, number][] = [[4.8, -3.2], [4.925, -3.74]]
+export const ENTRER: [number, number][] = [[4.8, -3.2], [4.925, -3.6]]
 /** En attendant, dehors (repère de la façade) : Hector devant sa porte, Lucien qui dort debout de l'autre côté. */
 const DEHORS: Record<string, Place> = { hector: [0.64, 0.98, -0.3], lucien: [-1.0, 0.92, 0.25] }
 /** Dans la salle, rideau fermé. */

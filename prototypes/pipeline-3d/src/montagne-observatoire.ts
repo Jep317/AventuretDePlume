@@ -182,14 +182,17 @@ L.piloter({
   async soir() {
     const l = b0.rotation.y, d = new Vector3(Math.sin(l), 0, Math.cos(l))
     const devant: Place = [b0.position.x + d.x * 0.6, b0.position.z + d.z * 0.6, l]
+    // La terrasse est derrière le dossier : elle fait le tour par le bout du banc, à l'aller et au retour.
+    const bout: [number, number] = [b0.position.x + d.z * 1.05, b0.position.z - d.x * 1.05]
     // Plus petite que l'assise n'est haute, elle y SAUTE (debout au sol, le banc lui passait dans le ventre), au bord : la queue tient
     // devant le dossier. Assise, elle se pose à la hauteur de ses pattes (`assise` 0).
     const bord = b0.position.clone().addScaledVector(d, 0.19).setY(b0.position.y + 0.3)
     await attendreAuBanc({
       plume, ciel, assise: 0, pause: L.attendre, duree: 3.5,
-      aller: async () => { void L.voir('banc', 1.6); await L.allerA(devant); await L.attendre(0.3); await L.bondir([bord], SUR_LE_BANC, l) },
+      aller: async () => { void L.voir('banc', 1.6); await L.allerA(devant, [bout]); await L.attendre(0.3); await L.bondir([bord], SUR_LE_BANC, l) },
     })
     await L.bondir([L.auSol(devant[0], devant[1])], SUR_LE_BANC, l)
+    await L.sautiller([L.auSol(...bout)])
     soir = true
     miroirs(bilan)
   },

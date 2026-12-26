@@ -75,7 +75,7 @@ const PIED = new Vector3(0, 0, -0.62)
 const MARCHES = (() => {
   const r = new Raycaster(), o = M('marches').racine
   o.updateWorldMatrix(true, true)
-  return [0.09, -0.18].map((z) => { r.set(new Vector3(0, 1.1, z), new Vector3(0, -1, 0)); return new Vector3(0, r.intersectObject(o, true)[0]?.point.y ?? 0, z) })
+  return [0.09, -0.14].map((z) => { r.set(new Vector3(0, 1.1, z), new Vector3(0, -1, 0)); return new Vector3(0, r.intersectObject(o, true)[0]?.point.y ?? 0, z) })
 })()
 const DEHORS = new Vector3(0, TROU.y + 0.75, 0.1)
 /** Le trou est plus étroit que sa tête : elle y rapetisse, comme à la poste (poste-mystere.ts). */
