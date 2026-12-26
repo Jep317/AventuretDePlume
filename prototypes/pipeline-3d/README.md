@@ -3967,6 +3967,16 @@ Seul : `montagne-alpage.html#planer` (ou `#planer=retour`), qui enchaîne l'alle
 - *Leçon : un panneau qui cache celui qui parle montre son visage* (Jérémie, 26/12 : « il n'y a pas de client ? »). Le client
   est derrière le panneau des sacs : `composerSomme` et `rendreMonnaie` prennent `client` (nom, portrait). Portraits légers :
   `outils/portraits.cjs <nom>`, réduits à 160 px en `modele/portraits/<nom>.jpg` (les `.png` partent tous dans le plan de la nuit).
+- *Leçon : rejouable ne suffit pas, il faut que cela se voie* (Jérémie, 26/12 : « qu'on puisse rejouer la boulangerie, comme le
+  théâtre »). Rosalie redemande à chaque arrivée chez elle dès qu'un goûter a été servi ; sa boutique
+  entière se touche, comme la façade du théâtre. Et une partie FABRIQUÉE par la page (`#promenade`, après la tempête) n'a pas
+  joué tous les moments : une condition sur `etat.joues` y ferme un jeu sans le dire. L'essayer aussi là. Servir ne rapporte
+  jamais de gemmes, seulement une gourmandise ; le timbre, une fois. Robot : `jouer-boulangerie.cjs rejouer`.
+- *Leçon : qui rejoue est à l'aise, le calcul monte* (Jérémie, 26/12). Trois goûters écrits à la main, puis des commandes tirées
+  au sort dont les sommes grandissent (7 à 12, puis 10 à 19) et des sacs de vingt : `gouter-commandes.ts`. Le rang fixe le tirage.
+- *Leçon : varier les nombres ne suffit pas, il faut varier la situation* (Jérémie, 26/12 : « à chaque fois rendre la monnaie »).
+  Un client change d'avis quand son plateau est prêt (il enlève, ajoute, échange : second billet, le plateau reste garni), un
+  autre n'a pas assez, deux amis paient la moitié. La monnaie revient une fois par goûter au plus (`PROGRAMME`).
 - *Bogue trouvé au passage* : `revenirEnVue` prenait le lacet de Plume pour sa profondeur et la posait dans la fontaine.
 - *Laissé de côté* : la farine qui manque et les crêpes de châtaignes (voie des castors) ; cette page ne connaît pas
   encore la voie choisie au pont.
