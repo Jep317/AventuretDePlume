@@ -104,4 +104,6 @@ export function hauteurPlage(x: number, z: number): number {
   if (surCheminPlage(x, z, 0.3)) y -= 0.12
   return y
 }
-export const teintePlage = (x: number, y: number, z: number, pente: number, b: number): Color => teinteLittoral(x, y, z, pente, b, surCheminPlage(x, z))
+export const teintePlage = (x: number, y: number, z: number, pente: number, b: number): Color => teinteLittoral(x, y, z, pente, b)
+/** Là où la terre battue se peint (chemins.ts, cheminDoux) : au-dessus du sable sec, bords à peine irréguliers. */
+export const terreDeLaPlage = (x: number, z: number): boolean => surCheminPlage(x, z, 0.3 * (bruit(x, z, 1.4) - 0.5)) && hauteurPlage(x, z) > EAU_HAUTE + 0.35

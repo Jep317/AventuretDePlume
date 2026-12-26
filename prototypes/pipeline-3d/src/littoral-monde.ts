@@ -10,9 +10,10 @@ import { Aiguilles } from './aiguilles'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { lireFarces, monterFarces, type Farces } from './farces'
 import { Eau, Maree, flotter } from './eau'
-import { BOIS, cheminPlage, cotePlage, EAU_HAUTE, hauteurPlage, hauteurPonton, MAREE, PONTON, surCheminPlage, teintePlage, teintePonton, cotePonton } from './littoral-relief'
+import { BOIS, cheminPlage, cotePlage, EAU_HAUTE, hauteurPlage, hauteurPonton, MAREE, PONTON, surCheminPlage, teintePlage, teintePonton, terreDeLaPlage, cotePonton } from './littoral-relief'
 import { nature as details } from './details'
-import { hexton } from './matieres'
+import { cheminDoux } from './chemins'
+import { hexton, ton } from './matieres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes, type Hauteur } from './relief'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -58,7 +59,7 @@ type Plus = Partial<Pick<DefTableau, 'meubles' | 'objets' | 'personnages'>> & { 
   pancarte?: boolean }
 
 /** Ce qui est commun aux deux lieux : monter le tableau et son décor dans un groupe, le terrain, la mer, ce qui flotte. */
-async function monter(R: Rendu, res: Ressources, png: (c: string) => string, scene: unknown, decorJson: unknown, plus: Plus, h: Hauteur, teinte: Parameters<typeof terrain>[1], zone: [number, number, number, number], mer: [Vector3, Vector3]) {
+async function monter(R: Rendu, res: Ressources, png: (c: string) => string, scene: unknown, decorJson: unknown, plus: Plus, h: Hauteur, teinte: Parameters<typeof terrain>[1], zone: [number, number, number, number], mer: [Vector3, Vector3], chemin?: (x: number, z: number) => boolean) {
   const DECOR = lire(decorJson)
   const base = scene as unknown as DefTableau
   const def = ajouter({ ...base, meubles: [...base.meubles, ...(plus.meubles ?? [])], objets: [...base.objets, ...(plus.objets ?? [])], personnages: [...base.personnages.filter((p) => !plus.sansPlume || p.id !== 'plume'), ...(plus.personnages ?? [])] }, DECOR)
@@ -73,7 +74,8 @@ async function monter(R: Rendu, res: Ressources, png: (c: string) => string, sce
   for (const d of DECOR) if (d.socle) R.monde.add(rochers([[d.en[0], d.en[1], d.socle]], () => EAU_HAUTE - 0.1 - d.socle!, hexton('pierre', 1.8)))
   // le terrain, de près et au loin
   const [x0, x1, z0, z1] = zone
-  R.monde.add(terrain(h, teinte, { x0, x1, z0, z1, pas: 0.4 }))
+  const PRES = { x0, x1, z0, z1, pas: 0.4 }, pres = terrain(h, teinte, PRES)
+  R.monde.add(chemin ? cheminDoux(pres, chemin, [ton('terre', 2.2), ton('terre', 2.6)], PRES) : pres)
   R.monde.add(terrain(h, teinte, { x0: -320, x1: 320, z0: -320, z1: 320, pas: 5, trou: [x0 + 1, x1 - 1, z0 + 1, z1 - 1] }))
   // la mer : une seule nappe, très large, qui monte et descend d'un bloc
   const nappe = new Eau(mer, { largeur: 900, vitesse: 0.08, motif: 1.8, couleur: '#4A93B8', clair: '#A9D6E8', opacite: 0.9 })
@@ -223,7 +225,7 @@ export async function monterPonton(R: Rendu, res: Ressources, png: (c: string) =
 // ─── La crique de la plage est ───────────────────────────────────────────────────────────────────────────────
 export async function monterPlage(R: Rendu, res: Ressources, png: (c: string) => string, plus: Plus = {}): Promise<MondePlage> {
   const h = hauteurPlage
-  const { T, poses, groupe, nappe, farces } = await monter(R, res, png, scenePlage, decorPlage, plus, h, teintePlage, [-24, 24, -30, 20], [new Vector3(0, EAU_HAUTE, -20), new Vector3(0, EAU_HAUTE, 520)])
+  const { T, poses, groupe, nappe, farces } = await monter(R, res, png, scenePlage, decorPlage, plus, h, teintePlage, [-24, 24, -30, 20], [new Vector3(0, EAU_HAUTE, -20), new Vector3(0, EAU_HAUTE, 520)], terreDeLaPlage)
   const M = (id: string) => T.meubles.get(id)!
   // les rochers des deux avancées, ceux de l'estran
   const avancee = (x: number, z: number) => Math.abs(x) > 4.6 && z > cotePlage(x) - 3 && z < cotePlage(x) + 2.5

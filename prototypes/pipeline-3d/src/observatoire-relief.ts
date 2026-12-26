@@ -124,7 +124,12 @@ export function hauteur(x: number, z: number): number {
 }
 
 /** Les couleurs du terrain (charte des matières : nappe, pente, lointain). */
-export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
+/** Là où la terre battue se peint (chemins.ts, cheminDoux) : le sentier, sauf l'herbe rase de la terrasse et l'eau. */
+export function terreBattue(x: number, z: number): boolean {
+  return surChemin(x, z, 0.05 + 0.3 * (bruit(x, z, 1.4) - 0.5)) && dansTerrasse(x, z) >= 0.97 && distLigne(x, z, SOURCE)[0] >= LARGEUR_SOURCE / 2 + 0.3
+    && !(Math.abs(x - riviereX(z)) < riviereLargeur(z) / 2 + 1.0 && hauteur(x, z) < riviereNiveau(z) + 0.5)
+}
+export function teinte(x: number, y: number, z: number, p: number, b: number, avecChemin = true): Color {
   const large = bruit(x + 31, z - 7, 7)
   const yH = y + Y0                                                         // la hauteur dans le repère de la halte
   if (yH < MER_HALTE + 0.7 && z - OZ > 30) return lointain(nappe('sable', b, 1.2, 2.2), Math.hypot(x, z - 10))
@@ -135,7 +140,7 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
   if (yH > 52) c = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)
   else if (yH > 36) c = nappe('pierre', large, 1, 2)
   else if (dansTerrasse(x, z) < 0.97) c = nappe('herbe', large * 0.6 + b * 0.4, 1.6, 2.4)            // l'herbe rase de la terrasse
-  else if (surChemin(x, z, 0.05)) c = nappe('terre', b, 2.1, 2.7)
+  else if (avecChemin && surChemin(x, z, 0.05)) c = nappe('terre', b, 2.1, 2.7)
   else c = pente(large * 0.7 + b * 0.3, p, [0.9, 1.2, 1.25, 1.7])
   return lointain(c, Math.hypot(x, z - 12))
 }

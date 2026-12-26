@@ -5905,6 +5905,21 @@ Tour des graphismes du 26/12 : le ciel était le même bleu pâle uni partout. `
 - Pour comparer : `#ciel=non` dans l'adresse. Test : `src/ciel.test.ts`.
 - Limite connue : l'arrivée en bateau a ses propres nuages (des modèles) ; les deux styles peuvent se côtoyer dans le haut de l'image.
 
+## Les sols : bords fondus et herbe qui varie (26/12, lot 5 du tour des graphismes)
+
+Avant, un chemin étroit peint triangle par triangle avait un bord en dents de scie, et l'herbe d'un pré une seule teinte.
+
+- **Commun à tous les terrains** (`terrain`, `src/relief.ts`), sans rien écrire dans les pages : chaque sommet prend la moyenne des
+  triangles qui le touchent (herbe, terre, roche, sable et neige se fondent ; les facettes se lisent par la lumière), et
+  `varierHerbe` fait glisser le vert par grandes plages. Seul le vert bouge. Une paroi raide et le
+  noir d'un trou gardent leur couleur (leçon de la crique : l'herbe du haut coulait en traînées sur la falaise).
+- **Un chemin** se peint toujours par `cheminDoux` (`src/chemins.ts`), jamais dans la `teinte` du terrain proche : le relief du lieu
+  donne `terreBattue(x, z)` (sans l'eau ni ses galets) et sa `teinte` a un dernier argument pour ne plus peindre le chemin. Ajouté
+  à la halte (jusqu'à l'observatoire), à l'entrée des grottes, à l'observatoire et à la crique ; le fondu est plus large partout.
+- Coût : autant de triangles qu'avant ; une petite image et une matière à dessin propre par terrain à chemin.
+- *Laissé* : les sols fabriqués à l'atelier (place, rue, gare, quai) : leurs pavés ont un vrai bord et leur herbe varie déjà.
+- Tests : `src/relief.test.ts`.
+
 ## Le lointain du village : la vraie île derrière la gare et la place (26/12)
 
 Tour des graphismes du 26/12 : derrière la gare, l'herbe était plate jusqu'au ciel. `src/village-lointain.ts` pose autour des sols

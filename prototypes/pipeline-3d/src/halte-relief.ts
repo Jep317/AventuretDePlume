@@ -162,7 +162,14 @@ export function hauteur(x: number, z: number): number {
 }
 
 /** Les couleurs du terrain (charte des matières, README § 9 : nappes douces prises dans la palette, comme aux grottes). */
-export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
+/** Là où la terre battue se peint (chemins.ts, cheminDoux) : les chemins, sauf dans l'eau et sur ses galets. */
+export function terreBattue(x: number, z: number): boolean {
+  if (!surChemin(x, z)) return false
+  const y = hauteur(x, z), [d, s] = distLigne(x, z, RUISSEAU)
+  return !(d < largeurRuisseau(x, z) / 2 + 0.25 + 0.2 * presDuPont(x, z) && y < niveauRuisseau(s) + 0.15)
+    && !(Math.abs(x - riviereX(z)) < riviereLargeur(z) / 2 + 1.2 && y < riviereNiveau(z) + 0.5)
+}
+export function teinte(x: number, y: number, z: number, p: number, b: number, avecChemins = true): Color {
   const large = bruit(x + 40, z - 13, 7)                                                 // de grandes taches (7 m)
   if (y < MER + 0.7 && z > 30) return lointain(nappe('sable', b, 1.5, 2.5), Math.hypot(x, z))   // la plage
   const dr = Math.abs(x - riviereX(z))
@@ -173,7 +180,7 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
   let k: Color
   if (y > 46) k = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)
   else if (y > 28) k = nappe('pierre', large, 1, 2)
-  else if (surChemin(x, z)) k = nappe('terre', b, 2.2, 2.8)
+  else if (avecChemins && surChemin(x, z)) k = nappe('terre', b, 2.2, 2.8)
   else {
     k = pente(large * 0.7 + b * 0.3, p, [0.85, 1.15, 1.2, 1.6])
     if (y > 14) k.lerp(ton('herbe', 0.6), doux(14, 24, y) * 0.5 * (1 - doux(0.9, 1.2, p)))

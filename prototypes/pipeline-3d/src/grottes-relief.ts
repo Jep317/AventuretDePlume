@@ -83,7 +83,9 @@ export function hauteur(x: number, z: number): number {
 /** Le creux de la bouche (atelier/objets/grottes_bouche.py) : son sol est noir, rien n'y pousse. */
 export const dansLaGorge = (x: number, z: number): boolean => z < BOUCHE_Z - 0.05 && z > BOUCHE_Z - 2.4 && Math.abs(x) < (z > BOUCHE_Z - 0.7 ? 0.8 : 1.1)
 /** Les couleurs du terrain (charte des matières, README § 9 : nappes douces prises dans la palette). */
-export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
+/** Là où la terre battue se peint (chemins.ts, cheminDoux) : bords à peine irréguliers. */
+export const terreBattue = (x: number, z: number): boolean => !dansLaGorge(x, z) && pres(CHEMIN, x, z)[0] < 0.55 + 0.35 * (bruit(x, z, 1.4) - 0.5) && pres(RUISSEAU, x, z)[0] >= 0.6
+export function teinte(x: number, y: number, z: number, p: number, b: number, avecChemin = true): Color {
   if (dansLaGorge(x, z)) return new Color('#050507')          // le sol de la gorge, dans la bouche : noir
   const [dr] = pres(RUISSEAU, x, z)
   const large = bruit(x + 40, z - 13, 7)                                                 // de grandes taches (7 m)
@@ -92,7 +94,7 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
   let c: Color
   if (y > 46) c = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)
   else if (y > 28) c = nappe('pierre', large, 1, 2)
-  else if (pres(CHEMIN, x, z)[0] < 0.55) c = nappe('terre', b, 2.2, 2.8)
+  else if (avecChemin && pres(CHEMIN, x, z)[0] < 0.55) c = nappe('terre', b, 2.2, 2.8)
   else c = pente(large * 0.7 + b * 0.3, p, [1.0, 1.3, 1.25, 1.7])
   return lointain(c, Math.hypot(x, z - 10))
 }
