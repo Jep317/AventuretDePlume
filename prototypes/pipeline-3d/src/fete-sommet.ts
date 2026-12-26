@@ -167,7 +167,8 @@ don.visible = false
 }
 /** 0 : dans les mains de Mamie ; 1 : dans les ailes de Plume. `k` : les mains sont dessus (0 à 1). */
 const passage = { u: 0, uVoulu: 0, k: 0, kVoulu: 0 }
-const devantLui = (b: Personnage) => b.versMonde(new Vector3(0, 0.5 * b.fiche.taille, 0.3 * b.fiche.taille))
+/** Devant celui qui tient ; Plume a le ventre rond : un peu plus loin, le pied de la lampe y entrait. */
+const devantLui = (b: Personnage) => b.versMonde(new Vector3(0, 0.5 * b.fiche.taille, (b === plume ? 0.385 : 0.3) * b.fiche.taille))
 const glisser = (x: number, vers: number, pas: number) => x + Math.sign(vers - x) * Math.min(Math.abs(vers - x), pas)
 
 // ─── La marche des invités, et où chacun regarde ──────────────────────────────────────────────────────────

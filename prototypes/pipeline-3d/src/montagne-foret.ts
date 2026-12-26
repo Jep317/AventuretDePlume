@@ -675,7 +675,7 @@ const chanson = {
     pepinDehors(true)
     musiqueIci('flute-pepin', 0.45)
     void L.voir('chanson', 1.6)
-    await L.allerA([JOUE.x - 1.35, JOUE.z + 0.35, 0.9])
+    await L.allerA([JOUE.x - 1.35, JOUE.z + 0.65, 1.0])      // un pas devant la souche du poème : plus près, elle avait le ventre et l'aile dedans
     musiqueIci(null, 0, 1.2)
     pepinDehors(false)
   },

@@ -156,7 +156,9 @@ export class PorterPoser implements Geste {
     this.arrivee = { pos: C, q: new Quaternion().setFromAxisAngle(Y, lacetLa).multiply(qPorte) }
 
     // Se baisser le moins possible : pour passer les mains sous l'objet, puis pour le poser.
-    this.uPrise = this.dosage(this.ici, this.depart)
+    // Une chose haute (le haut du râtelier) : penché à fond, sa tête entrait dedans, et dans la planche d'à côté.
+    const haute = this.depart.pos.y - this.ici.pos.y > epaule[1] - 0.12
+    this.uPrise = Math.min(this.dosage(this.ici, this.depart), haute ? BAS_POSE : 1)
     let haut = 0
     this.uPose = Math.min(this.dosage(this.la, this.arrivee), BAS_POSE)
     if (!this.atteint(this.la, this.arrivee, this.uPose)) {
@@ -292,8 +294,8 @@ export class PorterPoser implements Geste {
     b.racine.position.copy(pos)
     b.racine.rotation.y = lacet
     b.racine.updateMatrixWorld(true)
-    // 2. Le corps : baissé pour prendre, droit pour porter (les sauts plient les jambes), baissé pour poser.
-    const u = this.uPrise * (entre(t, d(0.1), T.prend - d(0.2)) - entre(t, T.leve - d(0.3), T.leve + d(0.25))) + this.uPose * (entre(t, T.tourne - d(0.2), T.pose) - entre(t, T.lache + SORTIE + d(0.2), T.fin))
+    // 2. Le corps : baissé pour prendre, redressé avant que l'objet n'arrive devant lui (sous sa tête), droit pour porter (les sauts plient les jambes), baissé pour poser.
+    const u = this.uPrise * (entre(t, d(0.1), T.prend - d(0.2)) - entre(t, T.leve - d(0.6), T.leve - d(0.05))) + this.uPose * (entre(t, T.tourne - d(0.2), T.pose) - entre(t, T.lache + SORTIE + d(0.2), T.fin))
     baisser(b, t, u, t >= tr && t < T.arrive ? saut * CHARGE.accroupi : 0)
     // Qui marche : le bassin, les jambes et le buste suivent le pas ; ses bras, eux, tiennent l'objet (plus bas).
     const corps = new Vector3()

@@ -1759,8 +1759,8 @@ function image(dt: number): void {
     // Le morceau tenu se tourne vers la caméra, devant les ailes : sa moitié de mot se lit toujours (avant, l'aile la
     // cachait selon l'angle).
     const p = pres.ouvert ? aCote() : dansLesAiles(), n = R.camera.position.clone().sub(p).normalize()
-    horsDuVentre(tenu.position.lerp(p, Math.min(1, dt * 10)))
     tenu.tour.slerp(FACE.setFromUnitVectors(HAUT, n).multiply(GR.dansLaCase(PAIRES[0][1]).q), Math.min(1, dt * 8))
+    horsDuVentre(tenu.position.lerp(p, Math.min(1, dt * 10)), tenu)
     tenu.racine.updateMatrixWorld(true)
   }
   // J1 : la lucarne s'ouvre ou se ferme doucement ; les poutres tirées, ou qui bougent (l'urgence).

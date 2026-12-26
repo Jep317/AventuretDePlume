@@ -384,6 +384,9 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   elle fait encore 60 cm : passage plus étroit, ailes jointes devant elle (`ailesJointes`, pont.ts), 44 cm. Trou à sa taille :
   un saut `aplomb` (vie.ts), qui monte et tombe tout droit. Un objet qu'elle tient se suit dans SON repère (pont.ts, la
   corde) : suivi dans le monde, il lui passe à travers dès qu'elle se tourne.
+- *Ce qui va dans ses ailes s'arrête devant elle* (26/12) : viser `versMonde(0, 0.4, 0.36)`, jamais `racine.position` plus un
+  peu : un coquillage, une roue y entraient dans son ventre ou sa tête. Une feuille vue de la tranche s'avance de sa
+  demi-largeur (`horsDuVentre`, pont-grenier.ts). Qui porte (`porter.ts`) se redresse avant que l'objet passe sous sa tête.
 - *La place où l'on s'arrête est libre* (`placeLibre` de `navigation.ts`) : devant une chose touchée, dehors, Plume recule
   jusqu'à ce que son corps, ailes au repos (36 cm), ne touche plus rien de solide.
 
