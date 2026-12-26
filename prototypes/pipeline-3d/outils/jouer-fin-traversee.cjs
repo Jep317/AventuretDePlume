@@ -103,14 +103,28 @@ async function viser(p, f, ou, quoi) {
       }
       let q = await auPont(), r = await q.evaluate(() => window.pont.etat())
       console.log('    ouvert au pont : ' + r.ouverts.join(', '))
-      verif(r.voie === voie && ['aller:riviere.grenier', 'aller:riviere.berge-aux-saules', 'aller:grottes.entree', 'aller:village.place'].every((x) => r.ouverts.includes(x)), `${nom} : le pont de la promenade : ${JSON.stringify([r.voie, r.pont, r.ouverts])}`)
+      verif(r.voie === voie && [...(voie === 'partagee' ? [] : ['aller:riviere.grenier']), 'aller:riviere.berge-aux-saules', 'aller:grottes.entree', 'aller:village.place'].every((x) => r.ouverts.includes(x)), `${nom} : le pont de la promenade : ${JSON.stringify([r.voie, r.pont, r.ouverts])}`)
       await p.waitForTimeout(2500)
       await photo('promenade-pont')
-      if (r.ouverts.includes('chemin:est')) {
-        await viser(p, q, () => window.pont.ou('chemin:est'), 'le chemin de l’est')
-        await q.waitForFunction(() => document.body.textContent.includes('Elle est encore fermée'), null, { timeout: 60000 })
+      // À pied jusqu'à la halte, où la suite est fermée, et retour.
+      verif(!r.ouverts.includes('chemin:est'), `${nom} : le pont de la promenade mène à la suite`)
+      if (r.ouverts.includes('chemin:halte')) {
+        await viser(p, q, () => window.pont.ou('chemin:halte'), 'le chemin de la halte')
+        await p.waitForFunction(() => window.prologue.etat().page.startsWith('rive-est.html#promenade') && !window.prologue.etat().carte, null, { timeout: 240000 })
+        const h = p.frames().find((f) => f.url().includes('/rive-est.html'))
+        await h.waitForFunction(() => window.rive?.etat()?.pret, null, { timeout: 240000 })
+        await p.waitForTimeout(2500)
+        await photo('promenade-halte')
+        const e = await h.evaluate(() => ({ ...window.rive.etat(), ronds: window.rive.ronds().map((x) => x.vers) }))
+        console.log('    ronds à la halte : ' + e.ronds.join(', '))
+        verif(e.ronds.every((x) => ['train', 'riviere.rive-ouest'].includes(x)) && e.ouverts.includes('train') === (voie === 'augustin'), `${nom} : la halte de la promenade : ${JSON.stringify([e.ronds, e.ouverts])}`)
+        await viser(p, h, () => window.rive.ou('ferme:foret.lisiere'), 'la forêt')
+        await h.waitForFunction(() => document.body.textContent.includes('Elle est encore fermée'), null, { timeout: 60000 })
         await photo('promenade-suite-fermee')
-        await q.waitForFunction(() => window.pont.etat().pret, null, { timeout: 120000 })
+        await h.waitForFunction(() => window.rive.etat().pret, null, { timeout: 120000 })
+        await viser(p, h, () => window.rive.ou('riviere.rive-ouest'), 'le chemin du pont')
+        await h.click('#choix-ecrit button[data-choix="partir"]', { force: true, timeout: 60000 })
+        q = await auPont()
       }
       // Aux grottes et retour, puis au village : le pont est toujours là.
       await viser(p, q, () => window.pont.ou('aller:grottes.entree'), 'le sentier des grottes')

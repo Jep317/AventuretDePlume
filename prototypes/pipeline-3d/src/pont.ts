@@ -107,7 +107,6 @@ import { monterRencontres } from './pont-rencontres'
 import { monterChoix } from './pont-choix'
 import { monterReprise } from './pont-reprise'
 import { partieDePromenade, resteDePromenade } from './pont-promenade'
-import { SUITE_FERMEE } from './chemins-dits.textes'
 import './page.css'
 import './tri.css'
 import './arrivee.css'
@@ -1392,7 +1391,7 @@ function ailleurs(): { t: Touchable[]; grenier: Option[]; berge: Option[] } {
   }
 }
 /** Plume dit les chemins ouverts ici, chacun son rond qui sautille (src/chemins-dits.ts). */
-const chemins = (relance = false) => direLesChemins({ lieu: ici, ouverts: () => (pret ? nav.ouverts.map((t) => t.vers).filter((v) => !PROMENADE || v !== 'chemin:est') : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(qui, texte) }, relance)
+const chemins = (relance = false) => direLesChemins({ lieu: ici, ouverts: () => (pret ? nav.ouverts.map((t) => t.vers) : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(qui, texte) }, relance)
 const relances = (...l: (() => Promise<void>)[]): Relance[] => l.map((dire, i) => ({ apres: DELAIS[Math.min(i, DELAIS.length - 1)], dire }))
 const estOuvert = () => listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === 'riviere.rive-est')
 
@@ -1492,8 +1491,8 @@ async function carrefour(): Promise<string> {
   if (!propose('la-dispute')) t.push({ vers: 'passage:rocher', objets: ['rocher#tout'] })
   if (linoLa()) t.push({ vers: `annexe:${LINO_LIT}`, objets: ['perso:lino'], devant: true })
   const est = estOuvert()
-  // En promenade, l'autre rive est la suite, encore fermée : son chemin répond, mais rien n'y invite.
-  if (est) t.push({ vers: 'chemin:est', objets: ['chemin-est'], ...(PROMENADE ? { repere: false } : {}) })
+  // En promenade, le même chemin mène à la halte, qui se visite comme en descendant du train ; la suite reste fermée là-bas.
+  if (est) t.push({ vers: PROMENADE ? 'chemin:halte' : 'chemin:est', objets: ['chemin-est'] })
   const porte = est && firminPorte()
   if (porte) { t.push({ vers: 'dos:firmin', objets: ['perso:firmin'], repere: true }); void firminAuBord('ouest', 3) }
   await leChat.installer(LIEUX['riviere.rive-ouest'].groupe, 'riviere.rive-ouest', LIEUX['riviere.rive-ouest'].sol)
@@ -1610,7 +1609,7 @@ async function rive(): Promise<void> {
       await derouler()
       v = await choisirUneVoie(true)
     } else if (v === 'choix') v = await choisirUneVoie(false)
-    if (v === 'chemin:est') { if (!PROMENADE) return finir(); await dire(SUITE_FERMEE.qui, SUITE_FERMEE.texte, true); continue }
+    if (v === 'chemin:est' || v === 'chemin:halte') return finir()
     if (v === 'train:rive-est') return finir(true)
     if (v === 'train') { if (await auTrain()) return finir(true); continue }
     if (v === 'annexe:vide-grenier') { await jouerAPart('vide-grenier', dire); continue }
@@ -1704,6 +1703,7 @@ async function finir(enTrain = false): Promise<void> {
   const fini = enTrain ? 'Le petit train a passé la rivière !' : etat.faits.radeau === 'au-ponton' && etat.faits['pont.etat'] !== 'repare' && !etat.faits.passerelle ? 'Le radeau des écureuils a traversé !'
     : etat.faits['voisins.reconcilies'] ? 'Augustin et Firmin sont réconciliés !'
     : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'Le barrage des castors tient bon !'
+  if (PROMENADE && ENCHAINE) { await fondu(1); return signalerFin({ vers: 'halte-a-pied' }) }
   if (ENCHAINE) { await fondu(1); souvenirs.retenir(H, DEPART, etat, arrivee); return signalerFin({ vers: 'rive-est', arrivee, ...pourLaSuite(), ...(enTrain ? { train: '1' } : {}) }) }
   $('#fin p').textContent = fini
   $('#fin').hidden = false
