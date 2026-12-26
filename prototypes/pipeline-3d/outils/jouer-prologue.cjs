@@ -313,6 +313,9 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   }
   await g.waitForFunction(() => window.pont.etat().pont === 'repare', null, { timeout: 240000 })
   await capture('pont-repare')
+  // À pied, ou en train (26/12) : à pied.
+  await g.waitForSelector('#choix-ecrit button[data-choix="pont:a-pied"]', { timeout: 240000 })
+  await g.click('#choix-ecrit button[data-choix="pont:a-pied"]')
   // Lot PF2 : après la traversée, Firmin (aller l'aider) ou le chemin de l'est (la suite) : le chemin.
   await pretPont()
   // (La caméra peut partir juste après la visée : le doigt tombe à côté du rond. On retouche, comme l'enfant.)

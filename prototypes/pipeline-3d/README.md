@@ -3864,6 +3864,10 @@ Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel 
   `TrainVivant` (l'objet petit_train d'un seul tenant : il suffit de lui donner l'image). Sans lui, les roues sont pleines.
 - *Devenu commun à l'atelier* : `doux=True` sur une forme d'un morceau assemblé la rend ronde à la lumière (chaudière, dôme),
   ses fonds plats restant plats, sans arrondir les planches d'à côté.
+- *Le pont réparé : en train, ou à pied* (Jérémie, 26/12) : la dernière planche posée, deux boutons avant de traverser (`passerEnTrain`,
+  pont.ts) ; le train attend dans l'image (vue `train-attend`). En train, on ne descend qu'à la rive est (`auTrain(['rive-est'])`), puis la
+  page finit comme à pied. Avant, Plume traversait toute seule et le bouton du train ne venait qu'en revenant au moulin. Robot :
+  `jouer-pont.cjs --voie TRA` (en train), `A` (à pied), `TRB` (le train du carrefour), reprise `pont-A-passer`.
 - *Limites* : de la rive est et de la montagne, Mirabou et Le Moulin ne sont que des escales (ces pages ne savent pas montrer la
   suite) ; les répliques neuves n'ont pas de voix enregistrée.
 
