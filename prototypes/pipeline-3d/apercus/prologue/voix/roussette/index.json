@@ -7560,5 +7560,201 @@
    "nom": "enthousiasme",
    "force": 1
   }
+ },
+ "f4ea61ea": {
+  "qui": "lino",
+  "texte": "Roussette, j’apprends à lire ! Mais parfois, je dis un mot pour un autre.",
+  "fichier": "f4ea61ea.mp3",
+  "sim": 1.0,
+  "entendu": "Roussette, j'apprends à lire, mais parfois je dis un mot pour un autre.",
+  "duree": 5.59,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "3115c606": {
+  "qui": "lino",
+  "texte": "J’ai lu toute l’histoire ! Merci, Roussette !",
+  "fichier": "3115c606.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai lu toute l'histoire. Merci, Roussette.",
+  "duree": 2.92,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "07614ba9": {
+  "qui": "lulu",
+  "texte": "Roussette ! J’ai écrit des mots dans ma marelle. Mais tout est mélangé !",
+  "fichier": "07614ba9.mp3",
+  "sim": 1.0,
+  "entendu": "Roussettes! J'ai écrit des mots dans ma marrelle, mais tout est mélangé!",
+  "duree": 4.35,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "7c5cfe7a": {
+  "qui": "roussette",
+  "texte": "Je réécoute Lino, et je suis avec mon doigt.",
+  "fichier": "7c5cfe7a.mp3",
+  "sim": 1.0,
+  "entendu": "Je réécoute Lino et je suis avec mon doigt.",
+  "duree": 3.33,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "8b3bb5cb": {
+  "qui": "roussette",
+  "texte": "Je suis chaque mot avec mon doigt pendant que Lino lit.",
+  "fichier": "8b3bb5cb.mp3",
+  "sim": 1.0,
+  "entendu": "Je suis chaque mot avec mon doigt pendant que l'inolie.",
+  "duree": 3.37,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fb864dcb": {
+  "qui": "roussette",
+  "texte": "Je relis la question, puis chaque fin.",
+  "fichier": "fb864dcb.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis la question, puis chaque fin.",
+  "duree": 2.77,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "af4ccfb3": {
+  "qui": "roussette",
+  "texte": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "fichier": "af4ccfb3.mp3",
+  "sim": 1.0,
+  "entendu": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "duree": 3.36,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "147ba04a": {
+  "qui": "roussette",
+  "texte": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "fichier": "147ba04a.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "duree": 3.87,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "fb7fb240": {
+  "qui": "roussette",
+  "texte": "Je relis le début. Quel mot vient après ?",
+  "fichier": "fb7fb240.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le début. Quel mot vient après ?",
+  "duree": 2.66,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e67b6c5d": {
+  "qui": "roussette",
+  "texte": "Une phrase commence par une majuscule.",
+  "fichier": "e67b6c5d.mp3",
+  "sim": 1.0,
+  "entendu": "Une phrase commence par une majuscule.",
+  "duree": 2.67,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "790343bf": {
+  "qui": "roussette",
+  "texte": "Non, pas encore ce mot. Je relis le début.",
+  "fichier": "790343bf.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas encore ce mot. Je relis le début.",
+  "duree": 2.77,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0cf136ea": {
+  "qui": "roussette",
+  "texte": "Le dernier mot a un point derrière lui.",
+  "fichier": "0cf136ea.mp3",
+  "sim": 1.0,
+  "entendu": "Le dernier mot a un point derrière lui.",
+  "duree": 1.83,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c89d89b7": {
+  "qui": "roussette",
+  "texte": "Lulu joue à la marelle, sur la place. On va sauter avec elle ?",
+  "fichier": "c89d89b7.mp3",
+  "sim": 1.0,
+  "entendu": "Lulu joue à la marelle sur la place. On va sauter avec elle.",
+  "duree": 3.52,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f589b2eb": {
+  "qui": "roussette",
+  "texte": "Lino est à la poste, avec ses blagues. On va l’écouter ?",
+  "fichier": "f589b2eb.mp3",
+  "sim": 1.0,
+  "entendu": "Lino est à la poste avec ses blagues. On va l'écouter ?",
+  "duree": 4.24,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
