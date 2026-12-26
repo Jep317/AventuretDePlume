@@ -63,21 +63,19 @@ export function vueDePres(objet: Objet, nom: string, camera: PerspectiveCamera, 
 }
 
 /** La vue `v`, avancée si un texte long y serait écrit trop petit au téléphone (src/lisible.ts) : juste assez pour qu'il se lise,
- *  la feuille toujours entière dans l'image. Rend aussi la distance de l'œil. */
-function assezPres(objet: Objet, nom: string, texte: string, camera: PerspectiveCamera, v: Vue): { vue: Vue; distance: number } {
+ *  la feuille toujours entière dans l'image. `plusPres` : la distance la plus courte permise d'habitude sur cette page. Rend aussi la distance de l'œil. */
+function assezPres(objet: Objet, nom: string, texte: string, camera: PerspectiveCamera, v: Vue, plusPres: number): { vue: Vue; distance: number } {
   const e = objet.fiche.etiquettes!.find((x) => x.nom === nom)!
   let haut = 0
   objet.racine.traverse((o) => { const x = o.userData.ecrit as { texte: string; haut: number } | undefined; if (x?.texte === texte) haut = x.haut })
   const oeil = new Vector3().fromArray(v), vise = new Vector3().fromArray(v, 3), t = 2 * Math.tan((camera.fov * Math.PI) / 360)
-  const la = Math.max(PLUS_PRES, oeil.distanceTo(vise))
+  const la = Math.max(plusPres, oeil.distanceTo(vise))
   const lisible = (haut * objet.echelle * 412) / (SEUIL * t), entiere = (1.04 * objet.echelle * Math.max(e.hauteur, e.largeur / camera.aspect)) / t
   if (!haut || lisible >= la) return { vue: v, distance: la }
-  const d = Math.min(la, Math.max(lisible, entiere, 0.2))
+  const d = Math.min(la, Math.max(lisible, entiere, Math.min(0.2, plusPres)))      // jamais plus loin que la vue demandée (une montre se lit à 12 cm)
   oeil.sub(vise).setLength(d).add(vise)
   return { vue: [oeil.x, oeil.y, oeil.z, vise.x, vise.y, vise.z], distance: d }
 }
-/** La caméra commune ne vient pas plus près (rendu.ts, minDistance). */
-const PLUS_PRES = 0.4
 
 /** La lecture de près : s'approcher, montrer le texte en grand, revenir. */
 export class Lecture {
@@ -92,8 +90,8 @@ export class Lecture {
     this.avant ??= this.camera.vue()
     this.ecran.boite.hidden = true
     const oeil = this.camera.R.camera as PerspectiveCamera, orbite = this.camera.R.orbit
-    const { vue, distance } = assezPres(objet, nom, texte, oeil, vueDePres(objet, nom, oeil, marge))
     this.plusPres ??= orbite.minDistance
+    const { vue, distance } = assezPres(objet, nom, texte, oeil, vueDePres(objet, nom, oeil, marge), this.plusPres)
     orbite.minDistance = Math.min(this.plusPres, distance)
     await this.camera.aller(vue, duree, { brute: true })
     this.ecran.texte.textContent = insecable(texte)
