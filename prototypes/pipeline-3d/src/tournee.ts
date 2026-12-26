@@ -2530,7 +2530,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   if (lue) { lue = null; finLecture = null; $('#boite-glisser').hidden = true; void lecture.revenir(0.01) }
   fermerPanneau()
   cacherBoutons()
-  document.querySelectorAll('.billet').forEach((x) => x.remove())
+  document.querySelectorAll('.billet, .billet-haut').forEach((x) => x.remove())
   document.body.classList.remove('en-boutique')
   auMatin = false
   journalAffiche?.removeFromParent()

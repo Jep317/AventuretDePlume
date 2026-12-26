@@ -26,8 +26,8 @@ jouerAnnexe({ nom: 'boulangerie', parties: ['gouter', 'offrir', 'acheter', 'ardo
   const billet = (x) => p.waitForFunction((x) => document.querySelector('.billet-texte')?.textContent.includes(x), x)
   // Rien de ce qu'on touche ne doit être sous le billet, et chaque chose doit être assez grosse pour le doigt.
   const dessous = async () => {
-    const r = await p.evaluate(() => { const c = document.querySelector('.billet').getBoundingClientRect(); return { d: c.bottom, r: c.right, z: window.tournee.etat().ouverts.map((v) => [v, window.tournee.ou(v)]) } })
-    const caches = r.z.filter(([, o]) => !o || (o.x < r.r && o.y < r.d)).map(([v]) => v)
+    const r = await p.evaluate(() => ({ c: [...document.querySelectorAll('.billet, .billet-haut')].map((e) => e.getBoundingClientRect().toJSON()), z: window.tournee.etat().ouverts.map((v) => [v, window.tournee.ou(v)]) }))
+    const caches = r.z.filter(([, o]) => !o || r.c.some((c) => o.x > c.left && o.x < c.right && o.y > c.top && o.y < c.bottom)).map(([v]) => v)
     verif(!caches.length, 'sous le billet ou hors de l’écran : ' + caches.join(', '))
     const xs = r.z.filter(([v]) => !v.includes('place.')).map(([, o]) => o.x)
     const pas = Math.min(...xs.slice(1).map((x, i) => x - xs[i]))
@@ -44,7 +44,7 @@ jouerAnnexe({ nom: 'boulangerie', parties: ['gouter', 'offrir', 'acheter', 'ardo
     verif(!(await p.locator('[data-choix="annexe-oui"]').count()), 'Rosalie redemande')
     await toucher('annexe:boulangerie'); await choix('annexe-oui')
     // Arrêter au milieu : on ressort, rien n'est perdu.
-    await billet('baguettes'); await zone('tarte'); await p.click('.billet >> text=Arrêter')
+    await billet('baguettes'); await zone('tarte'); await p.click('.billet-haut >> text=Arrêter')
     await p.waitForFunction(() => window.tournee.etat().decor === 'village.boulangerie' && window.tournee.etat().pret)
     await toucher('annexe:boulangerie'); await choix('annexe-oui')
     await billet('baguettes'); await pret()
@@ -55,7 +55,7 @@ jouerAnnexe({ nom: 'boulangerie', parties: ['gouter', 'offrir', 'acheter', 'ardo
     await p.click('.billet .vert'); await note('Je relis'); await p.click('.billet .vert'); await note('ne demande pas'); await capture('aide')
     await p.click('.billet .vert'); await note('ce qui est bon'); await p.waitForTimeout(1000)   // ce qui est refusé quitte le plateau
     await zone('chou'); await zone('place.1'); await zone('baguette')
-    await p.click('.billet >> text=Lire avec'); await p.click('.billet .vert')
+    await p.click('.billet-haut >> text=Lire avec'); await p.click('.billet .vert')
     await payer([2, 2], 'payer'); await dit('Rien ne dépasse')
     await billet('Deux brioches'); await zone('brioche'); await zone('brioche'); await capture('milo'); await p.click('.billet .vert'); await payer([5, 1])
     await billet('un sablé'); for (const z of ['brioche', 'sable', 'brioche']) await zone(z)
