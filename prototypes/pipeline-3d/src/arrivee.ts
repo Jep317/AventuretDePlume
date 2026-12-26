@@ -33,7 +33,8 @@ import { POLICES } from './lire'
 import { lisse } from './gestes'
 import { depart as cheminDe, lireLieu, Navigation, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage, type Couche } from './personnage'
-import { monterIle, monterMer } from './ile-monde'
+import { monterIle, refletIle } from './ile-monde'
+import { monterMer, Sillage } from './mer'
 import { octets, rendu } from './rendu'
 import { Attentes } from './temps-page'
 import { avantLaCasquette } from './vestiaire'
@@ -118,16 +119,21 @@ const ILE = new Vector3(7, EAU, -54)
 const CAP = new Vector3(0, 0, -1)
 R.monde.add(ileMonde.groupe)
 // La mer jusqu'à l'horizon (la mer du décor du quai s'arrête à 60 m, avec un bord qui se voyait : cachée ici).
-const large = monterMer()
+const large = monterMer(refletIle(ileMonde.groupe))
 large.groupe.position.y = EAU - 0.03
-R.monde.add(large.groupe)
+const sillage = new Sillage({ proue: 1.2, poupe: -1.2, demi: 0.45 })
+sillage.groupe.position.y = EAU - 0.01
+sillage.groupe.rotation.y = Math.PI / 2          // la proue vers la côte, comme le bateau
+R.monde.add(large.groupe, sillage.groupe)
 /** Le port, là où l'île est maintenant : ce que Plume et Ondine regardent. */
 const ile = (): Vector3 => ileMonde.groupe.position.clone().add(new Vector3(-6, 0, 6))
 
 function montrerScene(s: 'mer' | 'quai'): void {
   for (const o of decorQuai) o.visible = s === 'quai'
   for (const o of decorMer) o.visible = s === 'mer'
-  ileMonde.groupe.visible = large.groupe.visible = s === 'mer'
+  ileMonde.groupe.visible = sillage.groupe.visible = s === 'mer'
+  // la même mer vivante au quai, un rien au-dessus de l'eau peinte du décor (elle, immobile)
+  large.groupe.position.y = s === 'mer' ? EAU - 0.03 : EAU + 0.012
   // En mer, l'air est clair : on voit jusqu'à la montagne ; au quai, la brume ferme le fond comme avant.
   Object.assign(R.monde.fog as Fog, s === 'mer' ? { near: 45, far: 190 } : { near: 20, far: 70 })
   R.camera.far = s === 'mer' ? 400 : 150
@@ -332,12 +338,14 @@ function placerBateau(): void {
     ileMonde.groupe.position.copy(ILE).addScaledVector(CAP, -avanceBateau)
     ileMonde.image(horloge)
     large.image(horloge, avanceBateau)
+    sillage.image(horloge, Math.min(1, vite))
   } else {
     const k = lisse(accoste)
     // Il glisse en biais, un peu au large : le long du quai, les mains passaient dans les pieux (jusqu'à 6 cm).
     bateau.position.set(amarre.x - 2.6 * (1 - k), amarre.y + Math.sin(horloge * 1.3) * 0.008, amarre.z - 0.45 * (1 - k))
     bateau.racine.rotation.set(Math.sin(horloge * 0.9) * 0.012, 0, 0)
     animerDecor(decors, horloge)
+    large.image(horloge)
   }
   bateau.racine.updateMatrixWorld(true)
   ondine.suivre()

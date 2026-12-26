@@ -1,7 +1,8 @@
 // L'île entière sur une page à part : pour la régler (vue du bateau, vue d'en haut) et pour dessiner la CARTE
 // (outils/carte-ile.cjs prend l'image d'en haut et y écrit les noms aux places du plan, src/ile-plan.ts).
 import { Color, Fog, Vector3 } from 'three'
-import { monterIle, monterMer, ECHELLE } from './ile-monde'
+import { monterIle, ECHELLE } from './ile-monde'
+import { monterMer } from './mer'
 import { hauteur } from './ile-relief'
 import * as PLAN from './ile-plan'
 import { params } from './page'
