@@ -37,7 +37,7 @@ import sansGrottes from './attente/mascottes/grottes.webp'
 import plumeSuite from './attente/fin-suite.webp'
 import sansSuite from './attente/mascottes/fin-suite.webp'
 import { oublierLesJournees } from './fin-journee'
-import { PHRASE_A_SUIVRE, PHRASE_LONGUE, phraseVers } from './attente.textes'
+import { PHRASE_A_SUIVRE, PHRASE_A_SUIVRE_AU_VILLAGE, PHRASE_LONGUE, phraseVers } from './attente.textes'
 import { ambianceVoulue, garderAmbiance } from './ambiance'
 import { lireDAvance, suspendre } from './avance'
 import { pourHeros } from './heros-textes'
@@ -225,12 +225,14 @@ let courrier = false
  *  quand la nuit de tempête est passée ; `#apres-tempete` seul l'ouvre tout de suite. */
 const VILLAGE: Tableau = { page: 'tournee.html#apres-tempete', bouton: '🎨 Entrer ▶', titre: 'Le village après la tempête' }
 const tempetePassee = (page: string) => /^(montagne|horloge|preparatifs|sentier-jeu|fete-sommet)\.html|#apres-tempete/.test(page) || deLEnquete(page)
+/** Le même village avant la tempête : à la fin de la partie ouverte en ligne (`aSuivre`), l'enfant continue à explorer s'il veut. */
+const PROMENADE: Tableau = { page: 'tournee.html#promenade', bouton: '🧭 Entrer ▶', titre: 'Le village de Mirabou' }
 let village = false
-function ouvrirVillage(touche: boolean): void {
+function ouvrirVillage(touche: boolean, tableau = VILLAGE): void {
   village = true
-  liste = [VILLAGE]
+  liste = [tableau]
   charger(0)
-  ecran(VILLAGE.titre!)
+  ecran(tableau.titre!)
   seul = touche
   if (touche) { $('#aller').hidden = true; pleinEcran() }
 }
@@ -484,14 +486,18 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
 }
 /** La partie ouverte en ligne est finie (src/parties.ts). On ne propose pas de rejouer : cela effacerait la partie gardée pour
  *  la suite. Une autre mascotte, choisie au vestiaire, a la sienne et commence au début (src/reprise.ts). Le courrier du jour,
- *  proposé depuis le pont, le reste. */
+ *  proposé depuis le pont, le reste, et le village avec ses petits jeux aussi : l'enfant continue à explorer s'il veut, ou
+ *  revient à la carte (Jérémie, 26/12). */
 function aSuivre(page: string): void {
   cadre?.remove()
   cadre = null
   ecran('À suivre !', true)
   document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
-  boutonsDuBas([["🏝️ Retour à l'île", () => { taireEnChemin(); location.assign(MAISON) }], ...(tourneeFaite(page) ? [[boutonCourrier[0], () => { taireEnChemin(); ouvrirCourrier(true) }] as [string, () => void]] : [])])
-  direEnChemin(PHRASE_A_SUIVRE)
+  const village = tourneeFaite(page)
+  const carte: [string, () => void] = ['🗺️ Revenir à la carte', () => location.assign(MAISON)]
+  const boutons = village ? [['🧭 Continuer à explorer', () => ouvrirVillage(true, PROMENADE)] as [string, () => void], carte, boutonCourrier] : [carte]
+  boutonsDuBas(boutons.map(([texte, f]) => [texte, () => { taireEnChemin(); f() }]))
+  direEnChemin(village ? PHRASE_A_SUIVRE_AU_VILLAGE : PHRASE_A_SUIVRE)
 }
 function boutonsDuBas(l: [string, () => void][]): void {
   const p = document.createElement('div')

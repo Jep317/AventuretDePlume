@@ -11,14 +11,14 @@ import { Vector3 } from 'three'
 import { jalonner } from './navigation'
 import { ecarter } from './ecart'
 import { jouerSon } from './farces'
-import { APRES, COURRIER, type PageTournee } from './tournee-page'
+import { COURRIER, TEMPETE_PASSEE, type PageTournee } from './tournee-page'
 
 export function monterCouleurs(page: PageTournee) {
 
   // ─── Mirabou en couleurs (jeu 4) ─────────────────────────────────────────────────────────────────────────────────
   /** Lili est là (dans la rue, ou venue avec nous repeindre ailleurs) : seulement après la tempête. Installée sur
    *  la place près de Lucie, elle profite : elle ne propose rien, et ne prend pas le doigt qui vise la poste derrière elle. */
-  const facadesOuvert = () => APRES && !page.etat.enCours && !!page.decor?.gens.has('lili') && (page.etat.lieu !== 'village.place' || liliSuit)
+  const facadesOuvert = () => TEMPETE_PASSEE && !page.etat.enCours && !!page.decor?.gens.has('lili') && (page.etat.lieu !== 'village.place' || liliSuit)
   /** Lili nous suit d'un lieu à l'autre pendant qu'on repeint ; où elle se met en arrivant. */
   let liliSuit = false
   const LILI: Record<string, [number, number, number]> = { 'village.boulangerie': [-0.7, 1.7, 0.7], 'village.place': [-0.75, 0.75, 0.6] }
@@ -103,7 +103,7 @@ export function monterCouleurs(page: PageTournee) {
     if (lieu !== 'village.place' || page.auMatin || COURRIER || !page.lettresDeLaRue()) return
     const rue = await page.decorDe('village.rue-de-mirabou')
     page.inviter('lucie', rue, d, new Vector3(COIN.LUCIE[0], 0, COIN.LUCIE[1]), COIN.LUCIE[2])
-    if (APRES && !liliSuit && page.coinSouhaits!.montre) page.inviter('lili', rue, d, new Vector3(COIN.LUCIE[0], 0, COIN.LUCIE[1]), 0)
+    if (TEMPETE_PASSEE && !liliSuit && page.coinSouhaits!.montre) page.inviter('lili', rue, d, new Vector3(COIN.LUCIE[0], 0, COIN.LUCIE[1]), 0)
     sInstaller()
   }
   const sInstaller = () => page.coinSouhaits!.installer(['lucie', ...(liliSuit ? [] : ['lili'])].flatMap((id) => { const g = page.decor!.gens.get(id); return g ? [g.b] : [] }))

@@ -156,7 +156,7 @@ import { PLUME_ROSALIE, VISITES } from './visites-enquete'
 import { POEMES } from './poeme-rosalie'
 import { BUTS_MYSTERE } from '../../../src/adventure/histoire/mystere'
 import type { Point } from './reprise'
-import { APRES, Abandon, BOULANGERIE, COURRIER, type Decor, ENQUETE, type Faire, type Gens, type Invite, MOTS_CHOISIS, PONTON, VITE, type PageTournee } from './tournee-page'
+import { APRES, Abandon, BOULANGERIE, COURRIER, type Decor, ENQUETE, type Faire, type Gens, type Invite, MOTS_CHOISIS, PONTON, PROMENADE, TEMPETE_PASSEE, VITE, type PageTournee } from './tournee-page'
 import { monterPoste } from './tournee-poste'
 import { monterPhare } from './tournee-phare'
 import { monterHorloge } from './tournee-horloge'
@@ -267,7 +267,7 @@ if (ENQUETE) {
   LIEUX.set(BOULANGERIE, { ...LIEUX.get(BOULANGERIE)!, plume: [...PLUME_ROSALIE, 0.9] })
 }
 if (APRES) {
-  HABITANTS.rue.push({ id: 'lili', en: [0.3, -1.15], lacet: 0.1 })
+  if (TEMPETE_PASSEE) HABITANTS.rue.push({ id: 'lili', en: [0.3, -1.15], lacet: 0.1 })
   // Les enfants d'Augustin sont descendus au village (lot JA7) : Lulu à sa marelle, Lino à la poste.
   HABITANTS.place.push({ id: 'lulu', en: [MARELLE_PLACE.LULU[0], MARELLE_PLACE.LULU[1]], lacet: MARELLE_PLACE.LULU[2] })
   HABITANTS.poste = [{ id: 'lino', en: LINO_ICI, lacet: LINO_LACET }]
@@ -380,7 +380,7 @@ let trainDeLaGare: TrainVivant | null = null
 let horlogeDeLaGare: GrandeHorloge | null = null
 let aSonne = ''
 function mettreLaGareALHeure(lieu: string): void {
-  horlogeDeLaGare?.regler(etatDeLHorloge(APRES), heureDuMoment(etat.moment))
+  horlogeDeLaGare?.regler(etatDeLHorloge(TEMPETE_PASSEE), heureDuMoment(etat.moment))
   const quand = `${etat.jour}|${etat.moment}`
   if (!horlogeReparee() || aSonne === quand || !['village.rue-de-mirabou', 'village.place'].includes(lieu)) return
   aSonne = quand
@@ -471,7 +471,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   // Un lieu dehors décrit par son fichier de décor (la place, la rue : lot H) ; la boulangerie a aussi son tableau (lot I).
   const base = cle === 'boulangerie' ? ((await import('../scene/boulangerie.json')).default as unknown as DefTableau) : { nom: cle, meubles: [], objets: [], personnages: [], jeu: 0.002 }
   const DECOR = lireDecor(fichierDecor(cle))
-  if (APRES && cle === 'rue') DECOR.push({ id: 'pots', objet: 'rue_pots_peinture', en: [0.85, -1.3], lacet: -0.2 })
+  if (TEMPETE_PASSEE && cle === 'rue') DECOR.push({ id: 'pots', objet: 'rue_pots_peinture', en: [0.85, -1.3], lacet: -0.2 })
   if (ENQUETE && cle === 'boulangerie') DECOR.push(...lireDecor((await import('../scene/visites.decor.json')).default))
   // La boulangerie garde sa lettre sur le rebord (la recette de Rosalie).
   const T = await Tableau.monter(ajouterDecor({ ...base, objets: cle === 'boulangerie' ? base.objets : [], personnages: habitants(cle) }, DECOR), res)
@@ -480,7 +480,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   // Les noms des boîtes, les enseignes, les bras du poteau (fiches).
   ecrire(R.renderer, (id) => T.meubles.get(cle === 'boulangerie' && id === 'facade.boulangerie' ? 'boulangerie' : id))
   ranger(T, g)
-  await facades.monter(T, CHEZ, async (f) => R.image(PNG['../modele/objets/' + f]), APRES)
+  await facades.monter(T, CHEZ, async (f) => R.image(PNG['../modele/objets/' + f]), TEMPETE_PASSEE)
   if (cle === 'place') g.add((coinSouhaits = await monterSouhaits()).groupe, (invention = new InventionDeLaPlace()).groupe)
   const sol = detailsDuSol(cle)            // touffes, fleurettes, cailloux (charte des matières, lot V)
   if (sol) g.add(sol)
@@ -550,7 +550,7 @@ function majEnseignes(): void {
   const faites = couleurs().enseignes as Enseigne[], place = decors.get('place')?.T.meubles.get('facade.auberge')
   // La fenêtre de Plume, à l'étage : ce qu'elle a gardé du vide-grenier d'Augustin (jeu annexe 16).
   if (place) objetGarde = poserObjetGarde(place.racine, objetGarde)
-  if (place && (APRES || faites.includes('auberge'))) {
+  if (place && (TEMPETE_PASSEE || faites.includes('auberge'))) {
     planchePosee?.removeFromParent()
     place.racine.add((planchePosee = planche(R.renderer, faites.includes('auberge') ? ENSEIGNES.auberge.ecrit : 'Au …… ………')))
   }
@@ -2143,7 +2143,8 @@ function compterRelances(dt: number): void {
 }
 /** Vrai si quelque chose s'est dit. */
 async function direArrivee(n: number, revenir = false): Promise<boolean> {
-  if (APRES && !ditsArrivee.has(ARRIVEE.texte)) { ditsArrivee.add(ARRIVEE.texte); await dire(n, ARRIVEE.qui, ARRIVEE.texte) }
+  const bienvenue = PROMENADE ? OU_ALLER.promenade : ARRIVEE
+  if (APRES && !ditsArrivee.has(bienvenue.texte)) { ditsArrivee.add(bienvenue.texte); await dire(n, bienvenue.qui, bienvenue.texte) }
   if (COURRIER || APRES) return false
   // Un petit indice de lettre cachée (en arrivant ; `geste` : aussi après un geste), puis le but suivant, s'il est nouveau ici.
   let seul = false, dit = false
@@ -2259,7 +2260,7 @@ const garderPartie = () => APRES || !!MOTS_CHOISIS || garder(etat, COURRIER ? { 
 /** Une partie : on se promène tant qu'on veut (le moteur dit ce qui est ouvert, et ce qu'il y a à faire). */
 async function promenade(n: number, depart0: string | null): Promise<void> {
   // Repris à la poste après le tiroir : Plume a déjà la casquette de Barnabé sur la tête.
-  if (COURRIER || etat.joues['fin-du-prologue']) await porterCasquette()
+  if (COURRIER || PROMENADE || etat.joues['fin-du-prologue']) await porterCasquette()
   await arriver(n, etat.lieu, depart0)
   majDecor()
   await derouler(n)
@@ -2338,7 +2339,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       relancer(toucheIci, [...DELAIS.map((apres, i) => ({ apres, dire: () => direLa(i) })), { apres: DELAIS[1], dire: () => chemins(n, true) }], () => !!voix.parle || !!aLu)
     }
     if ((COURRIER || APRES) && !etat.enCours) void chemins(n)
-    if (APRES) relancer(toucheIci, [...DELAIS.map((apres) => ({ apres, dire: () => { const r = OU_ALLER[!annexes.aReussi(FACADES) ? 'facades' : !annexes.aReussi(SOUHAITS) ? 'souhaits' : !annexes.aReussi(MARELLE) ? 'marelle' : !annexes.aReussi(BLAGUES) ? 'blagues' : 'promenade']; return suspendre(dire(n, r.qui, r.texte, true)) } })), { apres: DELAIS[1], dire: () => chemins(n, true) }], () => !!voix.parle)
+    if (APRES) relancer(toucheIci, [...DELAIS.map((apres) => ({ apres, dire: () => { const r = OU_ALLER[TEMPETE_PASSEE && !annexes.aReussi(FACADES) ? 'facades' : !annexes.aReussi(SOUHAITS) ? 'souhaits' : !annexes.aReussi(MARELLE) ? 'marelle' : !annexes.aReussi(BLAGUES) ? 'blagues' : 'promenade']; return suspendre(dire(n, r.qui, r.texte, true)) } })), { apres: DELAIS[1], dire: () => chemins(n, true) }], () => !!voix.parle)
     const attente = Promise.race([toucheIci, guetterRelance()])
     if (question && !params.has('calme')) relancer(attente, [{ apres: DELAIS[0], dire: () => suspendre(dire(n, question.qui, question.texte, true)) }], () => !!voix.parle)
     // Pendant la tournée, l'enfant qui hésite : le but redit ; puis, sur la place, les choix qu'il a.
