@@ -236,6 +236,8 @@ export interface PagePont {
   aLEst: boolean
   readonly estOuvert: () => boolean
   readonly rocher: Rocher
+  /** Le gros rocher se montre une fois, le pont fini, avant que Plume passe de l'autre côté. */
+  rocherAvantDeTraverser(): Promise<void>
   /** La petite cascade derrière le gros rocher (passage de Gribouille) : montée la première fois qu'on y entre. */
   coin: Coin | null
   readonly ouvreAller: (vers: string) => boolean

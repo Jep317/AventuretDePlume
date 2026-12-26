@@ -3648,6 +3648,10 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&mach
 - *Un battant qui s'ouvre* (trappe, porte) : regarder l'image OUVERTE, pas seulement fermée. Celui du quai traversait la machine ; il
   s'ouvre du côté libre. Une lueur (toujours face à la caméra) se pose au ras de sa source, sinon elle tache ce qui est derrière.
 - *L'écrit court* des passages : une seule consigne, positive (« pas la feuille » retiré) ; la version longue garde « mais laisse… ».
+- *Un passage se montre avant qu'on quitte son lieu, jamais après* (Jérémie, 26/12 : le gros rocher ramenait Plume sur la rive qu'elle
+  venait de quitter). `rocherAvantDeTraverser` : le pont fini (les planches, ou à trois), juste avant la traversée ; sinon au
+  carrefour. `HEROS=gribouille jouer-pont.cjs --voie A` et `--voie CH` le vérifient (avec HEROS, le robot ouvre `apercus/prologue` :
+  refaire le lien d'abord, ou donner `SERVEUR=`).
 - *À relire en jeu* : toutes les répliques et les trois écrits (PROPOSÉS, sans voix enregistrée).
 
 ### L'aventure entière en une page privée claude.ai (24/12, « je reste bloqué sur le titre »)

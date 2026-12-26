@@ -151,6 +151,7 @@ export function monterPlanches(page: PagePont) {
       if (g) void page.gens.get(d.qui)?.vie.jouer(g)
       await page.dire(d.qui, d.texte, true, d.qui === 'augustin' ? 'non' : undefined)
     }
+    await page.rocherAvantDeTraverser()
     for (const id of page.ENFANTS) void page.gens.get(id)!.vie.jouer('applaudir')
     await traverserLePont()
   }
