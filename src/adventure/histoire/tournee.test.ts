@@ -135,6 +135,23 @@ describe('tournée du village : les répliques V1 à V19', () => {
     // La question est la dernière chose entendue avant les boutons.
     expect(moment('tournee-finie').pas.at(-2)).toMatchObject({ t: 'dit', cle: 'V18c', consigne: true })
   })
+  it('chez Barnabé, une seule lettre à trouver : son indice est redit avant la question ; à deux ou aucune, non', () => {
+    const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+    const EN_PLUS = ['lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-du-filet']
+    const dits = (...manquent: string[]) => {
+      const joues = Object.fromEntries(['lettre-sous-le-banc', 'lettre-des-caisses', ...EN_PLUS].filter((m) => !manquent.includes(m)).map((m) => [m, 1]))
+      const e = { ...start(H, newGame(H, 'owl', 7), ctx), joues } as unknown as ReturnType<typeof newGame>
+      return moment('tournee-finie').pas.flatMap((p) => (p.t === 'dit' && (!p.si || evalCondition(H, e, ctx, p.si)) ? [p.texte] : []))
+    }
+    const RESTE = 'Il en reste encore à trouver…', QUESTION = 'Alors, ta tournée est finie ?'
+    const indice = (cle: string) => ARRIVEES_PROLOGUE.find((a) => a.dit.cle === cle)!.dit.texte
+    expect(dits('lettre-du-tilleul')).toEqual([RESTE, indice('V6a'), QUESTION])
+    expect(dits('lettre-de-la-fenetre')).toEqual([RESTE, indice('V3b'), QUESTION])
+    expect(dits('lettre-du-filet')).toEqual([RESTE, indice('V15a'), QUESTION])
+    expect(dits('lettre-du-tilleul', 'lettre-du-filet')).toEqual([RESTE, QUESTION])
+    expect(dits(...EN_PLUS)).toEqual([RESTE, QUESTION])
+    expect(dits()).toEqual([QUESTION])
+  })
   it('trouver une lettre : Plume le dit (V4, V6, V13, V15, V16)', () => {
     const trouve = (id: string) => geste(id).issues.find((o) => !o.aide)?.dit
     expect([trouve('lettre-sous-le-banc'), trouve('lettre-du-tilleul'), trouve('lettre-de-la-fenetre'), trouve('lettre-des-caisses'), trouve('lettre-du-filet')].map((d) => [d?.qui, d?.cle])).toEqual([
