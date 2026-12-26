@@ -104,7 +104,8 @@ jouerAnnexe({ nom: 'boulangerie', parties: ['gouter', 'offrir', 'acheter', 'rejo
 
   if (partie === 'rejouer') {
     await p.addInitScript(() => { if (!/^(file|http)/.test(location.protocol)) return; const k = 'plume.aventure.annexes.essai'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ version: 1, reussis: { boulangerie: 5 }, timbres: ['boulangerie'], traces: {}, gemmes: 6, vus: ['album', 'propose.boulangerie', 'propose.mot-doux', 'propose.reves', 'propose.theatre', 'propose.ardoise', 'propose.souhaits', 'propose.marelle', 'propose.gazette', 'propose.siestes'] })) })
-    const aller = async (vers) => { await toucher(vers); await p.waitForFunction((v) => window.tournee.etat().lieu === v, vers) }
+    // Le doigt sur le rond doré : au milieu de la boulangerie, il y a le panneau MOULIN, qui mène ailleurs.
+    const aller = async (vers) => { await pret(); await p.waitForTimeout(1200); const r = await p.evaluate((v) => window.chemins().ronds.find((x) => x.vers === v) ?? window.tournee.ou(v), vers); verif(r, `pas de chemin vers ${vers}`); await p.mouse.click(r.x, r.y); await p.waitForFunction((v) => window.tournee.etat().lieu === v, vers) }
     // Il LIT le billet, comme l'enfant : les commandes sont tirées au sort (src/gouter-commandes.ts).
     const PRIX = { croissant: 2, baguette: 2, brioche: 3, chou: 1, sable: 1, chausson: 4, tarte: 5 }, N = { un: 1, une: 1, deux: 2, trois: 3 }
     const lire = async (avant) => {
