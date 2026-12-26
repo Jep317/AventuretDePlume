@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Relecture de l’aventure</title>
-<meta name="claude:search" content="Page de relecture d'un jeu d'aventure 3D pour enfants. On suit l'histoire dans l'ordre, avec ses embranchements selon les choix, puis on ouvre un tableau pour voir la caméra, écouter toutes les voix, lire les documents, écouter musiques et bruitages, revoir les animations, mascotte par mascotte. Sur chaque élément, un bouton Modifier envoie une demande. Autres noms : relecture, storyboard, script du jeu.">
+<meta name="claude:search" content="Page de relecture d'un jeu d'aventure 3D pour enfants. On suit l'histoire dans l'ordre, avec ses embranchements selon les choix, puis on ouvre un tableau pour voir la caméra, écouter toutes les voix, lire les documents en version courte, moyenne ou longue (aussi côte à côte), écouter musiques et bruitages, revoir les animations, mascotte par mascotte. Sur chaque élément, un bouton Modifier envoie une demande. Autres noms : relecture, storyboard, script du jeu.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;700&family=Playwrite+FR+Trad&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c2126);--ink:light-dark(#17302f,#e8f3f1);--doux:light-dark(#526d6b,#9dbab7);--mer:light-dark(#0f6470,#0a343c);--surmer:#fff;--case:light-dark(#e8f4f3,#14323a);--trait:light-dark(#bcd6d3,#2b525b);--corail:light-dark(#c93f22,#ff8a6b);--surcorail:light-dark(#fff,#2a0d05);--papier:light-dark(#fff8e1,#f5e9c6);--jaune:#ffc93c}
@@ -32,11 +32,19 @@ main{padding-block:20px 120px}
 .chapitre{margin-top:34px}
 .chapitre>h2{margin-bottom:12px}
 .onglets{display:flex;gap:8px;margin-bottom:14px}
-.onglets a{flex:1;min-height:48px;display:grid;place-items:center;text-align:center;border-radius:12px;background:var(--case);color:inherit;text-decoration:none;font-weight:700}
+.onglets{flex-wrap:wrap}.onglets a{flex:1 1 130px;padding-inline:8px;line-height:1.2;min-height:48px;display:grid;place-items:center;text-align:center;border-radius:12px;background:var(--case);color:inherit;text-decoration:none;font-weight:700}
 .onglets [aria-current]{background:var(--mer);color:#fff}
 .el.jeu .ligne{grid-template-columns:minmax(0,1fr) auto}
 .jouer{min-height:44px;display:inline-flex;align-items:center;padding-inline:18px;border-radius:22px;background:var(--mer);color:#fff;font-weight:700;text-decoration:none}
 .jeu .bas{display:flex;gap:14px;align-items:center;font-size:14px}.jeu .bas a{color:inherit;min-height:44px;display:inline-flex;align-items:center}
+/* la longueur des textes à lire */
+.longueurs{margin-block:12px}.longueurs>span{display:block;font-size:14px;color:var(--doux);margin-bottom:4px}
+.longueurs>div{display:flex;flex-wrap:wrap;gap:6px}.longueurs button{flex:1 1 70px;padding-inline:6px;border:2px solid var(--trait);background:var(--bg);font-weight:700}
+.longueurs [aria-pressed=true]{background:var(--mer);border-color:var(--mer);color:#fff}
+.cotes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:6px}
+.cotes h4{margin:0;font-size:13.5px;font-weight:400;color:var(--doux);line-height:1.3}.cotes .papier{margin-top:4px;padding:10px;overflow-wrap:break-word}
+.cotes .de{display:block;font-size:13.5px;color:var(--doux);margin-top:8px}
+.pareil{font-size:14px;color:var(--doux);margin:4px 0 0;border:2px dashed var(--trait);border-radius:8px;padding:10px}
 #cherche{width:100%;min-height:48px;border:2px solid var(--trait);border-radius:14px;background:var(--bg);padding:8px 14px;font-size:16px}
 /* le chemin */
 .fleche{width:0;margin:0 auto;border-left:3px dashed var(--trait);height:22px;position:relative}
@@ -216,6 +224,21 @@ const direReste = ({ tout, reste }) => (reste === tout ? (tout > 1 ? `⚠ Tout e
 const direFaites = ({ tout }) => (tout ? '✓ Voix toutes enregistrées' : '')
 /** « Seulement ce qui reste à enregistrer » : la même case dans les deux onglets. */
 let seulReste = garde.lire('seulReste', false)
+
+// ─── La longueur des textes à lire ───
+const LONGUEURS = [['P1', 'Courts', 'court'], ['P3', 'Moyens', 'moyen'], ['P5', 'Longs', 'long']]
+/** Celle qu'on relit ('' : les trois), et celles qu'on met côte à côte. */
+let longueur = garde.lire('longueur', ''), cotes = garde.lire('cotes', innerWidth < 700 ? ['P1', 'P5'] : ['P1', 'P3', 'P5'])
+const refaire = (id) => { const y = scrollY; afficher(true); scrollTo(0, y); document.getElementById(id)?.focus({ preventScroll: true }) }
+const boutonsLongueur = (titre, l, choisi, toucher) => el('div', { className: 'longueurs', role: 'group', ariaLabel: titre }, el('span', {}, titre), el('div', {}, l.map(([k, t]) => el('button', { type: 'button', id: 'longueur-' + k, ariaPressed: String(choisi(k)), onclick: () => { toucher(k); refaire('longueur-' + k) } }, t))))
+const choixLongueur = (titre = 'Textes à lire') => boutonsLongueur(titre, [...LONGUEURS, ['', 'Les trois']], (k) => k === longueur, (k) => { longueur = k; garde.ecrire('longueur', k) })
+const papier = (d, t) => el('div', { className: 'papier' + (d.w === 'attachee' ? ' attachee' : '') }, t)
+/** Ce que montre un écrit : la longueur choisie, ou tout ce qui est écrit. */
+function lesTextes(d) {
+  const nom = LONGUEURS.find(([k]) => k === longueur)
+  if (!nom || !d.v) return d.l
+  return [...d.v[longueur].map(([de, t]) => [`Texte ${nom[2]}${de ? ', ' + de : ''}`, t]), ...d.l.filter(([n]) => /^Réponses/.test(n))]
+}
 function tri(l, quoi) {
   const n = l.filter((x) => x.reste).length, k = el('input', { type: 'checkbox', id: 'seul-reste', checked: seulReste, onchange: () => { seulReste = k.checked; garde.ecrire('seulReste', seulReste); const y = scrollY; afficher(true); scrollTo(0, y); $('#seul-reste')?.focus({ preventScroll: true }) } })
   return el('div', { className: 'tri' }, el('p', {}, n ? `⚠ ${n} ${quoi} sur ${l.length} ont encore des voix de synthèse avec ${nomDe('plume', heros)}.` : `✓ Aucune voix de synthèse avec ${nomDe('plume', heros)}.`), n || seulReste ? el('label', {}, k, 'Montrer seulement ceux-là') : null)
@@ -233,7 +256,7 @@ function dessinerPanier() {
   $('#panier').hidden = !n || ici === 'demandes'
   $('#panier-texte').textContent = n > 1 ? `${n} demandes prêtes` : '1 demande prête'
 }
-const PUCES = { v: ['Changer le texte', 'Refaire la voix', 'Changer l’émotion', 'À supprimer'], d: ['Changer le texte', 'Trop long', 'Trop difficile', 'À supprimer'], s: ['Trop fort', 'Pas assez fort', 'Changer le son', 'À supprimer'], f: ['Pas assez drôle', 'Trop rapide', 'Changer le son', 'À supprimer'], i: ['Recadrer la caméra', 'Changer le décor', 'Un défaut à l’image'], n: ['Changer le nom', 'Changer le caractère'], m: ['Changer la scène', 'Changer le geste', 'À supprimer'], c: ['Changer l’histoire', 'Changer les choix', 'Ajouter quelque chose'] }
+const PUCES = { l: ['Changer le court', 'Changer le moyen', 'Changer le long', 'Mots trop difficiles'], v: ['Changer le texte', 'Refaire la voix', 'Changer l’émotion', 'À supprimer'], d: ['Changer le texte', 'Trop long', 'Trop difficile', 'À supprimer'], s: ['Trop fort', 'Pas assez fort', 'Changer le son', 'À supprimer'], f: ['Pas assez drôle', 'Trop rapide', 'Changer le son', 'À supprimer'], i: ['Recadrer la caméra', 'Changer le décor', 'Un défaut à l’image'], n: ['Changer le nom', 'Changer le caractère'], m: ['Changer la scène', 'Changer le geste', 'À supprimer'], c: ['Changer l’histoire', 'Changer les choix', 'Ajouter quelque chose'] }
 /** Le bouton « Modifier » et sa case de commentaire. `cible` : {genre, titre, repere} (le repère sert à qui fera le changement). */
 function modifier(cible, hote) {
   const k = cible.repere, deja = envoyees.find((x) => x.reperes?.includes(k))
@@ -340,7 +363,7 @@ function vueChemin() {
   const montres = D.cases.filter((c) => !c.heros || heros === 'plume' || c.heros === heros)
   const suite = el('div', {}, seulReste ? D.chapitres.map((ch) => { const l = montres.filter((c) => c.ch === ch.id && compter(c).reste); return l.length ? el('section', { className: 'chapitre' }, el('h2', {}, ch.titre), el('div', { className: 'grille' }, l.map((c) => tuile(c)))) : null }) : D.chapitres.map((ch) => el('section', { className: 'chapitre' }, el('h2', {}, ch.titre), ch.aCote ? el('div', { className: 'grille' }, D.cases.filter((c) => c.ch === ch.id && (!c.heros || heros === 'plume' || c.heros === heros)).map((c) => tuile(c))) : chemin(ch))))
   const v = Object.values(D.voix).length
-  return [onglets(''), q, el('p', { className: 'note', style: 'margin-top:10px' }, `${D.cases.length} tableaux, ${v} répliques, ${Object.keys(D.docs).length} écrits. Page mise à jour le ${new Date(D.fait).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. `, el('a', { href: '#demandes', style: 'color:inherit' }, 'Mes demandes')), tri(montres.map((c) => compter(c)), 'tableaux'), res, suite]
+  return [onglets(''), q, el('p', { className: 'note', style: 'margin-top:10px' }, `${D.cases.length} tableaux, ${v} répliques, ${Object.keys(D.docs).length} écrits. Page mise à jour le ${new Date(D.fait).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. `, el('a', { href: '#demandes', style: 'color:inherit' }, 'Mes demandes')), choixLongueur(), tri(montres.map((c) => compter(c)), 'tableaux'), res, suite]
 }
 const nu = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase()
 function chercher(q, res) {
@@ -354,14 +377,33 @@ function chercher(q, res) {
   res.replaceChildren(el('p', { className: 'note', style: 'margin-top:14px' }, l.length ? `${l.length === 60 ? 'Les 60 premières' : l.length} trouvées` : 'Rien trouvé. Essaie un mot plus court.'), ...l)
 }
 
+// ─── Les textes côte à côte ───
+function vueTextes() {
+  const vus = new Set(), rangs = (c) => [
+    ...c.blocs.flatMap((b) => b.l).filter((x) => x.k === 'd' && D.docs[x.id].v && !vus.has(x.id) && vus.add(x.id)).map((x) => ({ ...D.docs[x.id], repere: `document ${x.id}` })),
+    ...D.variantes.filter((x) => x.c === c.id).map((x) => ({ ...x, dit: true, repere: `parole « ${x.v.P1[0][1]} »` }))]
+  const mots = (l) => l.map(([, t]) => t).join(' ').split(/\s+/).filter((m) => /[\p{L}\p{N}]/u.test(m)).length
+  const rang = (d, c) => {
+    const e = el('div', { className: 'el' }), montrees = LONGUEURS.filter(([k]) => cotes.includes(k)), textes = montrees.map(([k]) => JSON.stringify(d.v[k]))
+    e.append(el('div', { className: 'ligne sans' }, el('div', {}, el('span', { className: 'qui' }, d.b), d.dit ? el('small', {}, ' parole, dite à voix haute') : ''), modifier({ genre: 'l', case: c, titre: `Longueurs de « ${d.b} »`, repere: `${d.repere} (longueurs), tableau ${c.id}` }, e)),
+      el('div', { className: 'cotes' }, montrees.map(([k, , nom], i) => { const p = textes.indexOf(textes[i]); return el('div', {}, el('h4', {}, `Texte ${nom}, ${mots(d.v[k])} mots`), p < i ? el('p', { className: 'pareil' }, `Le même que le ${montrees[p][2]}.`) : d.v[k].flatMap(([de, t]) => [de ? el('span', { className: 'de' }, de) : null, papier(d, t)]).filter(Boolean)) })))
+    return e
+  }
+  const parties = D.chapitres.flatMap((ch) => D.cases.filter((c) => c.ch === ch.id)).map((c) => [c, rangs(c)]).filter(([, l]) => l.length)
+  return [onglets('textes'), el('p', { className: 'note' }, `${parties.reduce((n, [, l]) => n + l.length, 0)} textes changent avec les progrès : courts au début, moyens à partir de ${D.seuils.P3} dictées réussies, longs à partir de ${D.seuils.P5}. Les autres répliques des personnages sont les mêmes dans les trois.`),
+    boutonsLongueur('Mettre côte à côte', LONGUEURS, (k) => cotes.includes(k), (k) => { const l = LONGUEURS.map(([x]) => x).filter((x) => (x === k) !== cotes.includes(x)); if (l.length) { cotes = l; garde.ecrire('cotes', l) } }),
+    ...parties.map(([c, l]) => el('section', { className: 'bloc' }, el('h3', {}, el('a', { href: lien(c.id), style: 'color:inherit' }, c.titre)), l.map((d) => rang(d, c)))),
+    el('section', { className: 'bloc' }, el('h3', {}, 'Écrits de l’histoire identiques dans les trois longueurs'), D.memes.map((id) => el('div', { className: 'el' }, el('span', { className: 'qui' }, D.docs[id].b), D.docs[id].l.filter(([n]) => !/^Réponses/.test(n)).map(([, t]) => papier(D.docs[id], t)))))]
+}
+
 // ─── Les jeux et défis, chacun joué seul ───
-const onglets = (la) => el('nav', { className: 'onglets', ariaLabel: 'Vues de la page' }, [['', 'L’histoire'], ['jeux', 'Jeux et défis'], ['collisions', 'Collisions']].map(([h, t]) => el('a', { href: '#' + h, 'aria-current': h === la ? 'page' : null }, t)))
+const onglets = (la) => el('nav', { className: 'onglets', ariaLabel: 'Vues de la page' }, [['', 'L’histoire'], ['jeux', 'Jeux et défis'], ['textes', 'Textes côte à côte'], ['collisions', 'Collisions']].map(([h, t]) => el('a', { href: '#' + h, 'aria-current': h === la ? 'page' : null }, t)))
 // Le lien ★ sur claude.ai : son adresse ne transmet qu'un nom simple après #, que src/paquets.ts relit (tout autre signe : -xx).
-const enJeu = (essai, h) => 'https://claude.ai/artifact/1asAz9abjU8mpDpMvXCBBy#aller-' + `jouer.html#${essai}${h === 'plume' ? '' : '&heros=' + h}`.replace(/[^A-Za-z0-9]/g, (c) => '-' + c.charCodeAt(0).toString(16).padStart(2, '0'))
+const enJeu = (essai, h) => 'https://claude.ai/artifact/1asAz9abjU8mpDpMvXCBBy#aller-' + `jouer.html#${essai}${h === 'plume' ? '' : '&heros=' + h}${longueur ? '&version=' + longueur : ''}`.replace(/[^A-Za-z0-9]/g, (c) => '-' + c.charCodeAt(0).toString(16).padStart(2, '0'))
 const boutonJouer = (d) => el('a', { className: 'jouer', href: enJeu(d.essai, d.heros ?? heros), target: '_blank', rel: 'noopener', ariaLabel: 'Jouer : ' + d.titre }, 'Jouer')
 function vueJeux() {
   const voixDuJeu = (d) => compter(laCase(d.tableau), d.module), groupes = D.jeux.map((g) => ({ ...g, l: seulReste ? g.l.filter((d) => voixDuJeu(d).reste) : g.l })).filter((g) => g.l.length)
-  return [onglets('jeux'), el('p', { className: 'note' }, `Chaque bouton lance le jeu tout de suite, avec ${nomDe('plume', heros)}. Rien n’est gardé dans la partie de l’enfant.`), tri(D.jeux.flatMap((g) => g.l).map(voixDuJeu), 'jeux'),
+  return [onglets('jeux'), el('p', { className: 'note' }, `Chaque bouton lance le jeu tout de suite, avec ${nomDe('plume', heros)}. Rien n’est gardé dans la partie de l’enfant.`), choixLongueur('Jouer avec les textes'), tri(D.jeux.flatMap((g) => g.l).map(voixDuJeu), 'jeux'),
     el('div', { className: 'sauts', style: 'margin-top:10px' }, groupes.map((g, i) => el('a', { href: '#jeux', onclick: (e) => { e.preventDefault(); $('#groupe-' + i).scrollIntoView() } }, g.titre.replace(/^Courrier : l/, 'L')))),
     ...groupes.map((g, i) => el('section', { className: 'bloc', id: 'groupe-' + i, style: 'scroll-margin-top:80px' }, el('h3', {}, g.titre, g.si ? el('small', {}, g.si) : ''), g.l.map((d) => {
       const e = el('div', { className: 'el jeu' }), c = laCase(d.tableau), v = voixDuJeu(d)
@@ -468,9 +510,11 @@ function ligne(x, c, ailleurs) {
     cible = { genre: 'v', titre: `Réplique de ${couleur} : « ${r.texte} »`, repere: `voix ${x.id} (${r.qui}), tableau ${c.id}` }
   } else if (x.k === 'd') {
     const d = D.docs[x.id]
-    dit.append(el('span', { className: 'qui' }, d.b), ...(x.si ? [el('small', {}, ' ' + x.si)] : []), ...d.l.flatMap(([n, t]) => [n ? el('span', { className: 'niveau' }, n) : null, el('div', { className: 'papier ' + (d.w === 'attachee' && !/^Réponses/.test(n) ? 'attachee' : '') }, t)]).filter(Boolean))
+    dit.append(el('span', { className: 'qui' }, d.b), ...(x.si ? [el('small', {}, ' ' + x.si)] : []), ...lesTextes(d).flatMap(([n, t]) => [n ? el('span', { className: 'niveau' }, n) : null, el('div', { className: 'papier ' + (d.w === 'attachee' && !/^Réponses/.test(n) ? 'attachee' : '') }, t)]).filter(Boolean))
     if (x.i) dit.append(imageLente(x.i, { className: 'film', alt: 'Vu dans le jeu' }))
-    cible = { genre: 'd', titre: `Écrit « ${d.b} »`, repere: `document ${x.id}, tableau ${c.id}` }
+    // Les images viennent des robots, qui jouent en textes courts.
+    if (x.i && d.v && longueur && longueur !== 'P1' && JSON.stringify(d.v[longueur]) !== JSON.stringify(d.v.P1)) dit.append(el('small', {}, 'L’image montre le texte court.'))
+    cible = { genre: 'd', titre: `Écrit « ${d.b} »`, repere: `document ${x.id}${d.v && longueur ? ` (${longueur})` : ''}, tableau ${c.id}` }
   } else if (x.k === 'b') {
     dit.append(el('small', {}, 'Boutons à l’écran'), el('div', { className: 'choix' }, x.t.map((t) => el('span', {}, t))))
     if (x.i) { dit.style.cursor = 'pointer'; dit.onclick = () => regarder(x) }
@@ -541,7 +585,7 @@ function vueTableau(c) {
   const chocs = collisionsDe(c)
   corps.append(el('section', { className: 'bloc', id: 'bloc-collisions' }, el('h3', {}, 'Collisions', el('small', {}, controle(c) + (chocs.length || !D.collisions.vus[c.id] ? '' : ', aucune collision vue'))), chocs.map((x) => carte(x, c))))
   const essai = c.essai ? enJeu(c.essai, h) : null, aJouer = c.id === 'courrier' ? [] : D.jeux.flatMap((g) => g.l).filter((d) => d.tableau === c.id)
-  const outils = el('div', { className: 'rang' }, el('label', {}, fond, 'Avec le fond sonore'), essai ? el('a', { href: essai, target: '_blank', rel: 'noopener', style: 'color:inherit' }, 'Voir en jeu') : null, aJouer.length || c.id === 'courrier' ? el('a', { href: '#jeux', style: 'color:inherit' }, 'Jeux et défis') : null),
+  const outils = el('div', { className: 'rang' }, el('label', {}, fond, 'Avec le fond sonore'), essai ? el('a', { href: essai, target: '_blank', rel: 'noopener', style: 'color:inherit' }, longueur ? `Voir en jeu, textes ${LONGUEURS.find(([k]) => k === longueur)[1].toLowerCase()}` : 'Voir en jeu') : null, aJouer.length || c.id === 'courrier' ? el('a', { href: '#jeux', style: 'color:inherit' }, 'Jeux et défis') : null),
     seuls = aJouer.length ? el('div', { className: 'rang', style: 'margin:8px 0 12px' }, aJouer.map((d) => { const b = boutonJouer(d); b.textContent = 'Jouer : ' + d.titre; return b })) : null
   const sauts = el('div', { className: 'sauts' }, chocs.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-collisions').scrollIntoView() } }, `Collisions (${chocs.length})`) : null, c.farces.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-farces').scrollIntoView() } }, 'Animations') : null, c.sons.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-sons').scrollIntoView() } }, 'Musiques et bruitages') : null)
   rep.append(el('div', { className: 'rang' }, vueLa ? el('span', {}, el('span', {}, 'Cette vue '), modifier({ genre: 'i', case: c, titre: 'Vue de la caméra', get repere() { return `image de la caméra, tableau ${c.id}` } }, rep)) : null))
@@ -549,6 +593,7 @@ function vueTableau(c) {
   const surTableau = el('div', { className: 'rang' }, el('span', {}, 'Tout ce tableau'))
   surTableau.append(modifier({ genre: 'c', case: c, titre: 'Le tableau entier', repere: `tableau ${c.id}` }, tete))
   tete.append(surTableau)
+  if (c.blocs.some((b) => b.l.some((x) => D.docs[x.id]?.v))) tete.append(choixLongueur())
   const v = compter(c)
   if (v.reste) {
     const voir = el('button', { type: 'button', ariaPressed: 'false', onclick: () => { const seul = corps.classList.toggle('reste'); voir.setAttribute('aria-pressed', String(seul)); voir.textContent = seul ? 'Tout montrer' : 'Montrer seulement celles-là'; if (seul) $('.manque', corps)?.scrollIntoView({ block: 'center' }) } }, 'Montrer seulement celles-là')
@@ -576,12 +621,12 @@ function afficher(memeEndroit) {
   if (!memeEndroit && ici != null) places[ici] = scrollY
   arreter(); couperFonds()
   const c = veut.startsWith('t-') && laCase(veut.slice(2))
-  ici = c ? veut : ['demandes', 'jeux', 'collisions'].includes(veut) ? veut : ''
+  ici = c ? veut : ['demandes', 'jeux', 'textes', 'collisions'].includes(veut) ? veut : ''
   $('#titre').hidden = !!ici
   $('#retour').hidden = !ici
-  vue.replaceChildren(...(c ? vueTableau(c) : ici === 'jeux' ? vueJeux() : ici === 'collisions' ? vueCollisions() : ici ? vueDemandes() : vueChemin()))
+  vue.replaceChildren(...(c ? vueTableau(c) : ici === 'jeux' ? vueJeux() : ici === 'textes' ? vueTextes() : ici === 'collisions' ? vueCollisions() : ici ? vueDemandes() : vueChemin()))
   dessinerPanier()
-  if (!memeEndroit) scrollTo(0, ici && !['jeux', 'collisions'].includes(ici) ? 0 : places[ici] ?? 0)
+  if (!memeEndroit) scrollTo(0, ici && !['jeux', 'textes', 'collisions'].includes(ici) ? 0 : places[ici] ?? 0)
 }
 $('#retour').onclick = () => { location.hash = '' }
 $('#voir-panier').onclick = () => { location.hash = 'demandes' }
