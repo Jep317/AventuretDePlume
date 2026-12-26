@@ -21084,5 +21084,19 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "4b8bdcc0": {
+  "qui": "plume",
+  "texte": "C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.",
+  "fichier": "4b8bdcc0.mp3",
+  "sim": 1.0,
+  "entendu": "C'est toi qui me guide.  Touche le ron jaune avec la flèche et j'y vais.",
+  "duree": 3.56,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

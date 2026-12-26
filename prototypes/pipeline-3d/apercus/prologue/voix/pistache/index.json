@@ -6965,5 +6965,19 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "239ff9ac": {
+  "qui": "pistache",
+  "texte": "C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.",
+  "fichier": "239ff9ac.mp3",
+  "sim": 1.0,
+  "entendu": "C'est toi qui me guide, touche le ron jaune avec la flèche, éjivez !",
+  "duree": 3.32,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

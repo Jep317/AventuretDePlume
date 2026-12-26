@@ -7044,5 +7044,19 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "000d9fdc": {
+  "qui": "caramel",
+  "texte": "C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.",
+  "fichier": "000d9fdc.mp3",
+  "sim": 1.0,
+  "entendu": "C'est toi qui me guides. Touche le rond jaune avec la flèche et j'y vais.",
+  "duree": 4.92,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
