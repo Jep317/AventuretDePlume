@@ -8396,5 +8396,201 @@
   "exag": 0.65,
   "cfg": 0.35,
   "emotion": null
+ },
+ "c3317185": {
+  "qui": "lino",
+  "texte": "Pistache, j’apprends à lire ! Mais parfois, je dis un mot pour un autre.",
+  "fichier": "c3317185.mp3",
+  "sim": 1.0,
+  "entendu": "Pistache, j'apprends à lire, mais parfois je dis un mot pour un autre.",
+  "duree": 5.2,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "c1583d81": {
+  "qui": "lino",
+  "texte": "J’ai lu toute l’histoire ! Merci, Pistache !",
+  "fichier": "c1583d81.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai lu toute l'histoire. Merci, pistache.",
+  "duree": 3.32,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "78a2aac8": {
+  "qui": "lulu",
+  "texte": "Pistache ! J’ai écrit des mots dans ma marelle. Mais tout est mélangé !",
+  "fichier": "78a2aac8.mp3",
+  "sim": 1.0,
+  "entendu": "Pistache, j'ai écrit des mots dans ma marrelle, mais tout est mélangé.",
+  "duree": 4.62,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "349d4987": {
+  "qui": "pistache",
+  "texte": "Je réécoute Lino, et je suis avec mon doigt.",
+  "fichier": "349d4987.mp3",
+  "sim": 1.0,
+  "entendu": "Je réécoute Lino et je suis avec mon doigt.",
+  "duree": 2.64,
+  "exag": 0.65,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "50fbb95c": {
+  "qui": "pistache",
+  "texte": "Je suis chaque mot avec mon doigt pendant que Lino lit.",
+  "fichier": "50fbb95c.mp3",
+  "sim": 1.0,
+  "entendu": "Je suis chaque mot avec mon doigt, pendant que Linoli.",
+  "duree": 2.29,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "876459f2": {
+  "qui": "pistache",
+  "texte": "Je relis la question, puis chaque fin.",
+  "fichier": "876459f2.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis la question, puis chaque fin.",
+  "duree": 1.99,
+  "exag": 0.65,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "4869af96": {
+  "qui": "pistache",
+  "texte": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "fichier": "4869af96.mp3",
+  "sim": 1.0,
+  "entendu": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "duree": 3.06,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "73063e25": {
+  "qui": "pistache",
+  "texte": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "fichier": "73063e25.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "duree": 3.05,
+  "exag": 0.65,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c9c2f9af": {
+  "qui": "pistache",
+  "texte": "Je relis le début. Quel mot vient après ?",
+  "fichier": "c9c2f9af.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le début. Quel mot vient après ?",
+  "duree": 2.35,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a37f10d4": {
+  "qui": "pistache",
+  "texte": "Une phrase commence par une majuscule.",
+  "fichier": "a37f10d4.mp3",
+  "sim": 1.0,
+  "entendu": "Une phrase commence par une majuscule.",
+  "duree": 1.8,
+  "exag": 0.65,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "3b7dae4a": {
+  "qui": "pistache",
+  "texte": "Non, pas encore ce mot. Je relis le début.",
+  "fichier": "3b7dae4a.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas encore ce mot. Je relis le début.",
+  "duree": 2.68,
+  "exag": 0.65,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ccfc5cd5": {
+  "qui": "pistache",
+  "texte": "Le dernier mot a un point derrière lui.",
+  "fichier": "ccfc5cd5.mp3",
+  "sim": 1.0,
+  "entendu": "Le dernier mot a un point derrière lui.",
+  "duree": 1.82,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8338ace2": {
+  "qui": "pistache",
+  "texte": "Lulu joue à la marelle, sur la place. On va sauter avec elle ?",
+  "fichier": "8338ace2.mp3",
+  "sim": 1.0,
+  "entendu": "Lulu joue à la marrelle sur la place. On va sauter avec elle.",
+  "duree": 3.44,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7e23a2c2": {
+  "qui": "pistache",
+  "texte": "Lino est à la poste, avec ses blagues. On va l’écouter ?",
+  "fichier": "7e23a2c2.mp3",
+  "sim": 1.0,
+  "entendu": "Lino est à la poste, avec ses blagues. On va l'écouter ?",
+  "duree": 3.21,
+  "exag": 0.66,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

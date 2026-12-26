@@ -23526,5 +23526,1447 @@
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": null
+ },
+ "c47c5243": {
+  "qui": "lino",
+  "texte": "Mamie pose le bateau sur la table.",
+  "fichier": "c47c5243.mp3",
+  "sim": 1.0,
+  "entendu": "Mami pose le bateau sur la table.",
+  "duree": 1.63,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e6840447": {
+  "qui": "lino",
+  "texte": "Mamie pose le gâteau sur la table.",
+  "fichier": "e6840447.mp3",
+  "sim": 0.95,
+  "entendu": "Manipose le gâteau sur la table.",
+  "duree": 1.64,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "45bd4f8d": {
+  "qui": "lino",
+  "texte": "Un petit rat saute sur la chaise.",
+  "fichier": "45bd4f8d.mp3",
+  "sim": 1.0,
+  "entendu": "Un petit rat saute sur la chaise.",
+  "duree": 2.08,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "67714e52": {
+  "qui": "lino",
+  "texte": "Un petit chat saute sur la chaise.",
+  "fichier": "67714e52.mp3",
+  "sim": 1.0,
+  "entendu": "un petit chat, saute sur la chaise.",
+  "duree": 2.5,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "24aca938": {
+  "qui": "lino",
+  "texte": "Il met sa natte dans la crème.",
+  "fichier": "24aca938.mp3",
+  "sim": 1.0,
+  "entendu": "Il met sa natte dans la crème.",
+  "duree": 1.63,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2b5db3b6": {
+  "qui": "lino",
+  "texte": "Il met sa patte dans la crème.",
+  "fichier": "2b5db3b6.mp3",
+  "sim": 1.0,
+  "entendu": "Il met sa patte dans la crème.",
+  "duree": 1.83,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ba229499": {
+  "qui": "lino",
+  "texte": "Le chat se cache sous le radis !",
+  "fichier": "ba229499.mp3",
+  "sim": 0.93,
+  "entendu": "Le chat se cache tout le radis.",
+  "duree": 1.6,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ae88313b": {
+  "qui": "lino",
+  "texte": "Le chat se cache sous le tapis !",
+  "fichier": "ae88313b.mp3",
+  "sim": 0.96,
+  "entendu": "Le chat se casse sous le tapis !",
+  "duree": 1.84,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6139ecb1": {
+  "qui": "lino",
+  "texte": "Papi met son grand château.",
+  "fichier": "6139ecb1.mp3",
+  "sim": 1.0,
+  "entendu": "Papi met son grand château.",
+  "duree": 1.82,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d42304e2": {
+  "qui": "lino",
+  "texte": "Papi met son grand chapeau.",
+  "fichier": "d42304e2.mp3",
+  "sim": 1.0,
+  "entendu": "Papi met son grand chapeau.",
+  "duree": 1.42,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c734bdb9": {
+  "qui": "lino",
+  "texte": "Un gros poison tire sur le fil.",
+  "fichier": "c734bdb9.mp3",
+  "sim": 0.95,
+  "entendu": "Un gros poisson tire sur le fil.",
+  "duree": 2.27,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c1821152": {
+  "qui": "lino",
+  "texte": "Un gros poisson tire sur le fil.",
+  "fichier": "c1821152.mp3",
+  "sim": 1.0,
+  "entendu": "Un gros poisson tire sur le fil.",
+  "duree": 2.06,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9dceb852": {
+  "qui": "lino",
+  "texte": "Le poisson repart avec sa boîte.",
+  "fichier": "9dceb852.mp3",
+  "sim": 1.0,
+  "entendu": "Le poisson repart avec sa boîte,",
+  "duree": 1.7,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "799e1de8": {
+  "qui": "lino",
+  "texte": "Le poisson repart avec sa botte.",
+  "fichier": "799e1de8.mp3",
+  "sim": 1.0,
+  "entendu": "Le poisson repart avec sa botte.",
+  "duree": 2.22,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8137f958": {
+  "qui": "lino",
+  "texte": "Un soir, le bouton frappe à la porte.",
+  "fichier": "8137f958.mp3",
+  "sim": 1.0,
+  "entendu": "Un soir, le bouton frappe à la porte.",
+  "duree": 2.45,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6df23c55": {
+  "qui": "lino",
+  "texte": "Un soir, le mouton frappe à la porte.",
+  "fichier": "6df23c55.mp3",
+  "sim": 1.0,
+  "entendu": "Un soir, le mouton frappe à la porte.",
+  "duree": 2.48,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f07f4b8b": {
+  "qui": "lino",
+  "texte": "Le matin, une boule a pondu dedans !",
+  "fichier": "f07f4b8b.mp3",
+  "sim": 1.0,
+  "entendu": "Le matin, une boule a pondu dedans.",
+  "duree": 2.12,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c9540611": {
+  "qui": "lino",
+  "texte": "Le matin, une poule a pondu dedans !",
+  "fichier": "c9540611.mp3",
+  "sim": 1.0,
+  "entendu": "Le matin, une poule a pondu dedans.",
+  "duree": 2.4,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c5c5636d": {
+  "qui": "lino",
+  "texte": "Plume, j’apprends à lire ! Mais parfois, je dis un mot pour un autre.",
+  "fichier": "c5c5636d.mp3",
+  "sim": 0.99,
+  "entendu": "plus j'apprends à lire mais parfois je dis un mot pour un autre.",
+  "duree": 5.03,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "c62e0269": {
+  "qui": "lino",
+  "texte": "Tu veux bien suivre pendant que je lis ?",
+  "fichier": "c62e0269.mp3",
+  "sim": 1.0,
+  "entendu": "Tu veux bien suivre pendant que je lis ?",
+  "duree": 2.38,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5756f4e8": {
+  "qui": "lino",
+  "texte": "Je me suis entraîné ! J’ai une nouvelle histoire. Tu m’écoutes ?",
+  "fichier": "5756f4e8.mp3",
+  "sim": 1.0,
+  "entendu": "je me suis entraînée, j'ai une nouvelle histoire. Tu m'écoutes ?",
+  "duree": 3.17,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "515e256d": {
+  "qui": "lino",
+  "texte": "Maintenant, je lis presque tout ! Tu m’écoutes encore ?",
+  "fichier": "515e256d.mp3",
+  "sim": 1.0,
+  "entendu": "Maintenant je lis presque tout. Tu m'écoutes encore ?",
+  "duree": 3.83,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0aedc460": {
+  "qui": "lino",
+  "texte": "J’aime trop mes histoires ! On en relit une ?",
+  "fichier": "0aedc460.mp3",
+  "sim": 0.96,
+  "entendu": "J'aime trop mes histoires, on en revit une.",
+  "duree": 3.22,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "e34a9c50": {
+  "qui": "lino",
+  "texte": "D’accord ! Je m’entraîne tout seul en attendant.",
+  "fichier": "e34a9c50.mp3",
+  "sim": 1.0,
+  "entendu": "D'accord, je m'entraîne tout seul en attendant.",
+  "duree": 2.36,
+  "exag": 0.59,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "d78613e6": {
+  "qui": "lino",
+  "texte": "Si je me trompe, touche le mot que j’ai mal lu. Sinon, touche « Bien lu » !",
+  "fichier": "d78613e6.mp3",
+  "sim": 0.99,
+  "entendu": "Si je me trompe, touche le mot que j'ai mal lu, sinon touche bien le.",
+  "duree": 4.8,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "f61185db": {
+  "qui": "lino",
+  "texte": "Ah oui ! Je recommence.",
+  "fichier": "f61185db.mp3",
+  "sim": 1.0,
+  "entendu": "Ah oui, je recommence.",
+  "duree": 2.12,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e7930c92": {
+  "qui": "lino",
+  "texte": "Oups ! Tu as raison.",
+  "fichier": "e7930c92.mp3",
+  "sim": 0.95,
+  "entendu": "Coupe, tu as raison.",
+  "duree": 1.46,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "2a060da2": {
+  "qui": "lino",
+  "texte": "Oh, c’est vrai ! Attends…",
+  "fichier": "2a060da2.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, c'est vrai. Attends.",
+  "duree": 1.97,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "2b91a51e": {
+  "qui": "lino",
+  "texte": "Tout est bon ? Youpi !",
+  "fichier": "2b91a51e.mp3",
+  "sim": 0.91,
+  "entendu": "Tout est bon, yuppie.",
+  "duree": 1.48,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "581743ae": {
+  "qui": "lino",
+  "texte": "J’ai tout bien lu ! Je grandis !",
+  "fichier": "581743ae.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai tout bien lu. Je grandis.",
+  "duree": 2.72,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "24d526d6": {
+  "qui": "lino",
+  "texte": "Ce mot-là, je l’ai bien lu. Écoute encore.",
+  "fichier": "24d526d6.mp3",
+  "sim": 1.0,
+  "entendu": "Ce mot-là, je l'ai bien lu. Écoute encore.",
+  "duree": 2.5,
+  "exag": 0.59,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "73d357b8": {
+  "qui": "lino",
+  "texte": "Hum… Il y a un mot bizarre dans ma phrase. Écoute encore.",
+  "fichier": "73d357b8.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, il y a un mot bizarre dans ma phrase, écoute encore.",
+  "duree": 4.34,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "c6c558cd": {
+  "qui": "lino",
+  "texte": "J’ai lu toute l’histoire ! Merci, Plume !",
+  "fichier": "c6c558cd.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai lu toute l'histoire, merci Plume.",
+  "duree": 2.97,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "6df86ee7": {
+  "qui": "lino",
+  "texte": "Trois erreurs seulement ! La dernière fois, il y en avait quatre !",
+  "fichier": "6df86ee7.mp3",
+  "sim": 1.0,
+  "entendu": "Trois erreurs seulement. La dernière fois, il y en avait quatre.",
+  "duree": 3.9,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "789d00d2": {
+  "qui": "lino",
+  "texte": "Un jour, je lirai devant tout le village. Même pas peur ! Enfin… un peu.",
+  "fichier": "789d00d2.mp3",
+  "sim": 1.0,
+  "entendu": "Un jour, je lirai devant tout le village. Même pas peur.  Enfin, un peu.",
+  "duree": 6.13,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "041daf15": {
+  "qui": "lino",
+  "texte": "Mamie arrive avec son balai.",
+  "fichier": "041daf15.mp3",
+  "sim": 1.0,
+  "entendu": "Mami arrive avec son balai.",
+  "duree": 1.51,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "64267cc3": {
+  "qui": "lino",
+  "texte": "Il attend longtemps au bord de la rivière.",
+  "fichier": "64267cc3.mp3",
+  "sim": 1.0,
+  "entendu": "Il attend longtemps au bord de la rivière.",
+  "duree": 2.01,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "11cef855": {
+  "qui": "lino",
+  "texte": "Papi glisse et tombe dans l’eau !",
+  "fichier": "11cef855.mp3",
+  "sim": 0.89,
+  "entendu": "à pied glisse et tombe dans l'eau.",
+  "duree": 2.24,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5a3db3b1": {
+  "qui": "lino",
+  "texte": "Il a froid et il veut dormir au chaud.",
+  "fichier": "5a3db3b1.mp3",
+  "sim": 1.0,
+  "entendu": "Il a froid et il veut dormir au chaud.",
+  "duree": 2.42,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9e2589a3": {
+  "qui": "lino",
+  "texte": "La fermière lui prête son pyjama.",
+  "fichier": "9e2589a3.mp3",
+  "sim": 1.0,
+  "entendu": "La fermière lui prête son pyjama.",
+  "duree": 2.43,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "559baf1f": {
+  "qui": "lino",
+  "texte": "Tout le monde rit, et le mouton aussi.",
+  "fichier": "559baf1f.mp3",
+  "sim": 1.0,
+  "entendu": "Tout le monde rie.  Et le mouton aussi.",
+  "duree": 1.95,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3544d3bd": {
+  "qui": "lino",
+  "texte": "Barnabé ne rit jamais, avec sa patte dans le plâtre. J’ai des blagues pour lui !",
+  "fichier": "3544d3bd.mp3",
+  "sim": 1.0,
+  "entendu": "Barnabé ne rit jamais, avec sa patte dans le plâtre. J'ai des blagues pour lui.",
+  "duree": 4.41,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "6ea6dd6c": {
+  "qui": "lino",
+  "texte": "Mais j’ai perdu la fin de chaque blague. Tu m’aides ?",
+  "fichier": "6ea6dd6c.mp3",
+  "sim": 1.0,
+  "entendu": "Mais j'ai perdu la fin de chaque blague. Tu m'aides ?",
+  "duree": 2.78,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "21901adf": {
+  "qui": "lino",
+  "texte": "J’ai encore des blagues sans fin ! On fait rire Barnabé ?",
+  "fichier": "21901adf.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore des blagues sans fin. On fait rire, Barnabé ?",
+  "duree": 3.47,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "1f1016de": {
+  "qui": "lino",
+  "texte": "D’accord ! Je garde mes blagues au chaud.",
+  "fichier": "1f1016de.mp3",
+  "sim": 1.0,
+  "entendu": "D'accord, je garde mes blagues au chaud.",
+  "duree": 2.32,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f0566e3c": {
+  "qui": "lino",
+  "texte": "Lis les trois fins, et choisis celle qui fait rire !",
+  "fichier": "f0566e3c.mp3",
+  "sim": 1.0,
+  "entendu": "Lis les trois fins et choisis celle qui fait rire.",
+  "duree": 3.32,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "b05dd09f": {
+  "qui": "lino",
+  "texte": "J’en ai une autre !",
+  "fichier": "b05dd09f.mp3",
+  "sim": 1.0,
+  "entendu": "J'en ai une autre.",
+  "duree": 1.01,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "b01c713f": {
+  "qui": "lino",
+  "texte": "La dernière, c’est pour Barnabé !",
+  "fichier": "b01c713f.mp3",
+  "sim": 1.0,
+  "entendu": "La dernière, c'est pour Barnabé.",
+  "duree": 2.39,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "71ede619": {
+  "qui": "lino",
+  "texte": "Oui, ça se peut… Mais ce n’est pas drôle !",
+  "fichier": "71ede619.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, ça se peut, mais ce n'est pas drôle.",
+  "duree": 2.53,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2da302eb": {
+  "qui": "lino",
+  "texte": "Euh… Ça n’a rien à voir avec ma question !",
+  "fichier": "2da302eb.mp3",
+  "sim": 0.98,
+  "entendu": "Ça n'a rien à voir avec ma question.",
+  "duree": 2.43,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "d572176c": {
+  "qui": "lino",
+  "texte": "Hi hi ! C’est ça ! Je vais la raconter.",
+  "fichier": "d572176c.mp3",
+  "sim": 0.97,
+  "entendu": "Oui, c'est ça, je vais la raconter.",
+  "duree": 3.22,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "33b5a003": {
+  "qui": "lino",
+  "texte": "On a réussi ! Barnabé a ri !",
+  "fichier": "33b5a003.mp3",
+  "sim": 1.0,
+  "entendu": "On a réussi ! Barnabé a ri,",
+  "duree": 2.44,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "fc375c2d": {
+  "qui": "lino",
+  "texte": "Quelle lettre est toujours mouillée ?",
+  "fichier": "fc375c2d.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle lettre est toujours mouillée ?",
+  "duree": 1.5,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "5b911caa": {
+  "qui": "lino",
+  "texte": "La lettre O, comme de l’eau !",
+  "fichier": "5b911caa.mp3",
+  "sim": 1.0,
+  "entendu": "la lettre au comde de l'eau.",
+  "duree": 2.01,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "03d05b64": {
+  "qui": "lino",
+  "texte": "Quel fruit les poissons détestent-ils ?",
+  "fichier": "03d05b64.mp3",
+  "sim": 1.0,
+  "entendu": "Quels fruits les poissons détestent-ils ?",
+  "duree": 3.22,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "49ceb7df": {
+  "qui": "lino",
+  "texte": "La pêche !",
+  "fichier": "49ceb7df.mp3",
+  "sim": 1.0,
+  "entendu": "La pêche.",
+  "duree": 0.99,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "bc32f46a": {
+  "qui": "lino",
+  "texte": "Pourquoi les oiseaux volent-ils vers le sud ?",
+  "fichier": "bc32f46a.mp3",
+  "sim": 1.0,
+  "entendu": "Pourquoi ? Les oiseaux volent-ils vers le sud ?",
+  "duree": 3.26,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "6d39adcd": {
+  "qui": "lino",
+  "texte": "Parce qu’à pied, c’est trop long !",
+  "fichier": "6d39adcd.mp3",
+  "sim": 1.0,
+  "entendu": "Parce qu'à pied, c'est trop long.",
+  "duree": 1.87,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "e8887645": {
+  "qui": "lino",
+  "texte": "Qui fait le tour du monde en restant dans son coin ?",
+  "fichier": "e8887645.mp3",
+  "sim": 1.0,
+  "entendu": "qui fait le tour du monde en restant dans son coin.",
+  "duree": 3.04,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "a558746e": {
+  "qui": "lino",
+  "texte": "Un timbre !",
+  "fichier": "a558746e.mp3",
+  "sim": 1.0,
+  "entendu": "Un timbre,",
+  "duree": 0.85,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "0b506b44": {
+  "qui": "lino",
+  "texte": "Que dit un zéro à un huit ?",
+  "fichier": "0b506b44.mp3",
+  "sim": 1.0,
+  "entendu": "que dit un 0 à un 8.",
+  "duree": 2.37,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "bb346818": {
+  "qui": "lino",
+  "texte": "Jolie ceinture !",
+  "fichier": "bb346818.mp3",
+  "sim": 1.0,
+  "entendu": "Joli ceinture.",
+  "duree": 1.08,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "fcbbc8ea": {
+  "qui": "lino",
+  "texte": "Qu’est-ce qui est jaune et qui attend ?",
+  "fichier": "fcbbc8ea.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qui est jaune et qui attend ?",
+  "duree": 1.51,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "362b4cb5": {
+  "qui": "lino",
+  "texte": "Jonathan !",
+  "fichier": "362b4cb5.mp3",
+  "sim": 0.33,
+  "entendu": "Je n'attends.",
+  "duree": 0.88,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "1d32df6a": {
+  "qui": "lino",
+  "texte": "Pourquoi les plongeurs sautent-ils en arrière ?",
+  "fichier": "1d32df6a.mp3",
+  "sim": 1.0,
+  "entendu": "Pourquoi les plongeurs sautent-ils en arrière,",
+  "duree": 2.86,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "05e9f187": {
+  "qui": "lino",
+  "texte": "Sinon, ils tombent dans le bateau !",
+  "fichier": "05e9f187.mp3",
+  "sim": 1.0,
+  "entendu": "sinon ils tombent dans le bateau.",
+  "duree": 1.98,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "797cefc3": {
+  "qui": "lino",
+  "texte": "Quel est l’oiseau le plus heureux ?",
+  "fichier": "797cefc3.mp3",
+  "sim": 1.0,
+  "entendu": "Quel est l'oiseau le plus heureux ?",
+  "duree": 1.64,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "77c21d1f": {
+  "qui": "lino",
+  "texte": "Le hibou, car sa femme est chouette !",
+  "fichier": "77c21d1f.mp3",
+  "sim": 1.0,
+  "entendu": "Le hibou, car sa femme est chouette.",
+  "duree": 2.67,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "2035b620": {
+  "qui": "lulu",
+  "texte": "Plume ! J’ai écrit des mots dans ma marelle. Mais tout est mélangé !",
+  "fichier": "2035b620.mp3",
+  "sim": 1.0,
+  "entendu": "Plume ! J'ai écrit des mots dans ma marrelle, mais tout est mélangé !",
+  "duree": 4.32,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "03251994": {
+  "qui": "lulu",
+  "texte": "Tu sautes sur la phrase avec moi ?",
+  "fichier": "03251994.mp3",
+  "sim": 1.0,
+  "entendu": "Tu sautes sur la phrase avec moi ?",
+  "duree": 1.81,
+  "exag": 0.64,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3192539f": {
+  "qui": "lulu",
+  "texte": "J’ai dessiné une nouvelle marelle ! Tu sautes ?",
+  "fichier": "3192539f.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai dessiné une nouvelle marelle. Tu sautes ?",
+  "duree": 3.09,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "ccdf9e67": {
+  "qui": "lulu",
+  "texte": "D’accord ! La marelle reste là.",
+  "fichier": "ccdf9e67.mp3",
+  "sim": 1.0,
+  "entendu": "D'accord, la marèle reste là.",
+  "duree": 2.09,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b77a88e8": {
+  "qui": "lulu",
+  "texte": "Touche les mots dans l’ordre de la phrase, et puis saute au Ciel !",
+  "fichier": "b77a88e8.mp3",
+  "sim": 1.0,
+  "entendu": "Touche les mots dans l'ordre de la phrase et puis saute au ciel.",
+  "duree": 3.87,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "57667941": {
+  "qui": "lulu",
+  "texte": "Encore une phrase ! Elle est plus longue.",
+  "fichier": "57667941.mp3",
+  "sim": 1.0,
+  "entendu": "Encore une phrase. Elle est plus longue.",
+  "duree": 2.15,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fe39e405": {
+  "qui": "lulu",
+  "texte": "La phrase est finie ! Saute au Ciel !",
+  "fichier": "fe39e405.mp3",
+  "sim": 1.0,
+  "entendu": "La phrase est finie, saute au ciel !",
+  "duree": 2.04,
+  "exag": 0.83,
+  "cfg": 0.23,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "470a11f6": {
+  "qui": "lulu",
+  "texte": "Bravo ! Tu sautes comme un mulot !",
+  "fichier": "470a11f6.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo, tu sautes comme un mulot.",
+  "duree": 2.17,
+  "exag": 0.83,
+  "cfg": 0.23,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "e6788b59": {
+  "qui": "lulu",
+  "texte": "Au Ciel ! Au Ciel !",
+  "fichier": "e6788b59.mp3",
+  "sim": 1.0,
+  "entendu": "Au ciel ! Au ciel !",
+  "duree": 2.69,
+  "exag": 0.83,
+  "cfg": 0.23,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2bc95162": {
+  "qui": "lulu",
+  "texte": "Gagné ! Tu as sauté toute la marelle !",
+  "fichier": "2bc95162.mp3",
+  "sim": 1.0,
+  "entendu": "« Gagné ! Tu as sauté toute la marelle ! »",
+  "duree": 2.57,
+  "exag": 0.95,
+  "cfg": 0.2,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "21d9e138": {
+  "qui": "lulu",
+  "texte": "Les petits mulots sautent.",
+  "fichier": "21d9e138.mp3",
+  "sim": 1.0,
+  "entendu": "Les petits mulots sautent !",
+  "duree": 1.48,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "ebd72f17": {
+  "qui": "lulu",
+  "texte": "Un chat gris dort dehors.",
+  "fichier": "ebd72f17.mp3",
+  "sim": 1.0,
+  "entendu": "Un chat gris dort dehors.",
+  "duree": 2.05,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "d826bda6": {
+  "qui": "lulu",
+  "texte": "Ma sœur mange une pomme rouge.",
+  "fichier": "d826bda6.mp3",
+  "sim": 1.0,
+  "entendu": "Ma sœur mange une pomme rouge.",
+  "duree": 1.92,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f42a9ea0": {
+  "qui": "lulu",
+  "texte": "Le train siffle fort.",
+  "fichier": "f42a9ea0.mp3",
+  "sim": 1.0,
+  "entendu": "Le train siffle fort.",
+  "duree": 1.94,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "89e7d9cb": {
+  "qui": "lulu",
+  "texte": "Papa lave ses grandes bottes.",
+  "fichier": "89e7d9cb.mp3",
+  "sim": 1.0,
+  "entendu": "Papa, lave ses grandes bottes.",
+  "duree": 2.05,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "2aeb33de": {
+  "qui": "lulu",
+  "texte": "Une souris danse sous la lune.",
+  "fichier": "2aeb33de.mp3",
+  "sim": 1.0,
+  "entendu": "Une souris danse sous la lune.",
+  "duree": 2.13,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f96e2f4f": {
+  "qui": "barnabe",
+  "texte": "Hmpf.",
+  "fichier": "f96e2f4f.mp3",
+  "sim": 0.22,
+  "entendu": "Hum.",
+  "duree": 0.33,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1
+  }
+ },
+ "e12f93e4": {
+  "qui": "barnabe",
+  "texte": "Hmpf… Je ne ris pas. J’ai une plume dans la gorge.",
+  "fichier": "e12f93e4.mp3",
+  "sim": 0.87,
+  "entendu": "Hum, je ne ris pas. J'ai une plume dans la gorge.",
+  "duree": 2.62,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "6f56e36e": {
+  "qui": "barnabe",
+  "texte": "Hhh… hmpf ! Non, non. Je tousse.",
+  "fichier": "6f56e36e.mp3",
+  "sim": 0.63,
+  "entendu": "Hum, non, non, je tousse.",
+  "duree": 3.18,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 2
+  }
+ },
+ "e42070c2": {
+  "qui": "barnabe",
+  "texte": "Ha… Ha ha… HA HA HA ! Arrête, ça secoue le plâtre !",
+  "fichier": "e42070c2.mp3",
+  "sim": 1.0,
+  "entendu": "Ha, ha, ha, ha, ha, ha. Arrête, ça secoue le plâtre.",
+  "duree": 3.12,
+  "exag": 0.79,
+  "cfg": 0.39,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "537bfde7": {
+  "qui": "barnabe",
+  "texte": "Ouf… Je n’avais pas ri depuis ma chute. Merci, les petits.",
+  "fichier": "537bfde7.mp3",
+  "sim": 1.0,
+  "entendu": "Ouf, je n'avais pas ri depuis ma chute. Merci, les petits.",
+  "duree": 2.69,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "8477304e": {
+  "qui": "hector",
+  "texte": "Ho. Ho. Ho. Voilà, j’ai ri. C’était fort drôle.",
+  "fichier": "8477304e.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, oh, oh, voilà, j'ai ri, c'était fort drôle.",
+  "duree": 3.42,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "ae39bd5c": {
+  "qui": "lucien",
+  "texte": "Ha ha… ha… Oh, rire, ça fatigue… Bonne nuit.",
+  "fichier": "ae39bd5c.mp3",
+  "sim": 0.97,
+  "entendu": "Ah, ah, oh, rire, ça fatigue, bonne nuit.",
+  "duree": 6.11,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "baa767f6": {
+  "qui": "mila",
+  "texte": "Hi hi hi ! Elle est trop bien ! Je vais la dire à tout le monde !",
+  "fichier": "baa767f6.mp3",
+  "sim": 1.0,
+  "entendu": "Hi, hi, hi, elle est trop bien. Je vais la dire à tout le monde.",
+  "duree": 4.09,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "221329db": {
+  "qui": "plume",
+  "texte": "Je réécoute Lino, et je suis avec mon doigt.",
+  "fichier": "221329db.mp3",
+  "sim": 0.98,
+  "entendu": "Je réécoute Ino et je suis avec mon doigt.",
+  "duree": 2.46,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "688e6bc8": {
+  "qui": "plume",
+  "texte": "Je suis chaque mot avec mon doigt pendant que Lino lit.",
+  "fichier": "688e6bc8.mp3",
+  "sim": 1.0,
+  "entendu": "Je suis chaque mot avec mon doigt pendant que l'inoli.",
+  "duree": 2.49,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "38d5a82e": {
+  "qui": "plume",
+  "texte": "Je relis la question, puis chaque fin.",
+  "fichier": "38d5a82e.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis la question, puis chaque fin.",
+  "duree": 2.09,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "5865f85a": {
+  "qui": "plume",
+  "texte": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "fichier": "5865f85a.mp3",
+  "sim": 1.0,
+  "entendu": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "duree": 2.9,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5b4de6f9": {
+  "qui": "plume",
+  "texte": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "fichier": "5b4de6f9.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "duree": 3.19,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "cc793943": {
+  "qui": "plume",
+  "texte": "Je relis le début. Quel mot vient après ?",
+  "fichier": "cc793943.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le début. Quel mot vient après?",
+  "duree": 3.25,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8a1e6af8": {
+  "qui": "plume",
+  "texte": "Une phrase commence par une majuscule.",
+  "fichier": "8a1e6af8.mp3",
+  "sim": 1.0,
+  "entendu": "Une phrase commence par une majuscule.",
+  "duree": 1.76,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2cafccc6": {
+  "qui": "plume",
+  "texte": "Non, pas encore ce mot. Je relis le début.",
+  "fichier": "2cafccc6.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas encore ce mot. Je relis le début.",
+  "duree": 2.67,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ac698169": {
+  "qui": "plume",
+  "texte": "Le dernier mot a un point derrière lui.",
+  "fichier": "ac698169.mp3",
+  "sim": 1.0,
+  "entendu": "Le dernier mot a un point derrière lui.",
+  "duree": 2.22,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9d79c4ae": {
+  "qui": "plume",
+  "texte": "Lulu joue à la marelle, sur la place. On va sauter avec elle ?",
+  "fichier": "9d79c4ae.mp3",
+  "sim": 1.0,
+  "entendu": "Lulu joue à la marelle sur la place. On va sauter avec elle ?",
+  "duree": 3.08,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c87fa856": {
+  "qui": "plume",
+  "texte": "Lino est à la poste, avec ses blagues. On va l’écouter ?",
+  "fichier": "c87fa856.mp3",
+  "sim": 1.0,
+  "entendu": "Lino est à la poste avec ses blagues. On va l'écouter ?",
+  "duree": 2.75,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

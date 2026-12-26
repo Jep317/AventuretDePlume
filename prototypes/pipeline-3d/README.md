@@ -3341,6 +3341,10 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   (hauteur × 1,1 à 1,8, mélodie × 1,3 à 1,9), puis l'effort du cri par ffmpeg (égaliseur + 8 dB vers 3 kHz, compression) ; pour
   crier vraiment, cette même référence sert aussi de timbre (exag 1,1, cfg 0,3) ; pour appeler, le timbre d'origine (0,9 et 0,4).
   Ne pas allonger une voyelle dans le texte (« Pluuume ») : le mot se perd. Scripts et prises : `aventure/voix/dispute-forte/` du dossier partagé.
+- *Deux mots qui se confondent* (« bateau » pour « gâteau », Lino, 26/12) : la transcription devine le mot probable (« poisson » pour « poison »). Imposer
+  les deux textes à Whisper sur les DEUX sons de la paire et additionner les écarts : le penchant pour un des mots s’annule. Au-dessus
+  de 12, les deux mots se distinguent. Scripts : `aventure/voix/lino-marelle/` du dossier partagé (`contraste.py`, `juger1.py`).
+- *Une voix qui mange ses mots* (Lino) : référence rendue plus chantante (`vivre`, mélodie × 1,5), timbre d’origine, `exag` 0,65 au plus, `cfg` 0,5.
 - *Le volume des sons courts* : `loudnorm` les rate sous 2 s (la dispute était 3 dB plus bas que le reste). Régler le gain avec
   `ebur128` puis un limiteur (`finir.py` du même dossier) : environ -18 LUFS pour parler, -16 pour appeler, -13,5 pour crier.
 - *Une réplique joyeuse qui sonne triste* (Caramel, 23/12, « on dirait qu'elle est déprimée ») : référence d'intonation faite
