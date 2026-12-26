@@ -68,7 +68,7 @@ export function monterReprise(page: PagePont) {
       for (const id of ['firmin', 'brindille', 'copeau'] as const) nageant(id, page.BOUDENT[id].clone(), 0)
       page.castorsDos()
     } else page.amener('firmin', 'riviere.hutte', page.FIRMIN_H.clone().setY(page.HU.sol(page.FIRMIN_H.x, page.FIRMIN_H.z)), 0.6)
-    if (v === 'augustin' && page.etat.faits['pont.etat'] === 'repare') { page.monde.train.roule = true; page.monde.train.depart = page.horloge }
+    if (v === 'augustin' && page.etat.faits['pont.etat'] === 'repare' && ou !== 'A') { page.monde.train.roule = true; page.monde.train.depart = page.horloge }
 
     if (ou === 'A') {
       page.augustin.racine.position.copy(page.PLACES.augustinPoutre)

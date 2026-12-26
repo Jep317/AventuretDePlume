@@ -28,7 +28,7 @@ export const arrivee = (h: Histoire, c: Contexte, d: Depart): Etat =>
   pasAPas(h, 'aller' in d.dernier ? begin(h, d.etat, c, { type: 'aller', vers: d.dernier.aller }) : step(h, d.etat, c, d.dernier.issue), c)
 
 /** Une partie au lendemain de la fin du prologue, sur la rive ouest (la découverte du pont jouée). */
-function auPont(h: Histoire, c: Contexte): Etat {
+export function auPont(h: Histoire, c: Contexte): Etat {
   let e = start(h, newGame(h, c.compagnon, 7), c)
   for (const a of search(h, c, { depuis: e, but: (x) => x.faits.prologue === 'fini', jourMax: 2 }) ?? []) e = play(h, e, c, a)
   if (e.lieu !== 'village.place') e = play(h, e, c, { type: 'aller', vers: 'village.place' })
@@ -37,7 +37,7 @@ function auPont(h: Histoire, c: Contexte): Etat {
 
 /** Jouer un moment proposé, puis ses gestes par leurs issues, dans l'ordre (une issue : une chaîne ; une case visée
  *  par un défi « dans l'ordre » : une fonction qui la trouve). Sans issues : on s'arrête au premier geste. */
-function faire(h: Histoire, c: Contexte, e: Etat, m: string, ...issues: (string | ((e: Etat) => string))[]): Etat {
+export function faire(h: Histoire, c: Contexte, e: Etat, m: string, ...issues: (string | ((e: Etat) => string))[]): Etat {
   const a = listActions(h, e, c).find((x) => x.type === 'jouer' && x.moment === m)
   if (!a) throw new Error(`le moteur ne propose pas « ${m} »`)
   e = pasAPas(h, begin(h, e, c, a), c)
@@ -46,8 +46,8 @@ function faire(h: Histoire, c: Contexte, e: Etat, m: string, ...issues: (string 
 }
 const aller = (h: Histoire, c: Contexte, e: Etat, ...vers: string[]) => { for (const v of vers) e = pasAPas(h, begin(h, e, c, { type: 'aller', vers: v }), c); return e }
 
-export function depart(h: Histoire, c: Contexte, d: Arrivee): Depart {
-  let e = auPont(h, c)
+/** `e` : la partie à la rive ouest, le pont découvert, si la page l'a déjà. */
+export function depart(h: Histoire, c: Contexte, d: Arrivee, e: Etat = auPont(h, c)): Depart {
   const f = (m: string, ...i: (string | ((e: Etat) => string))[]) => (e = faire(h, c, e, m, ...i))
   switch (d) {
     case 'pont': {
