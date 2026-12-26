@@ -41,6 +41,7 @@ jeuxSoir|jouer-poste-jeux.cjs soir --taille 915x412
 ardoise|jouer-boulangerie.cjs ardoise --pixel7
 gouter|jouer-boulangerie.cjs gouter --pixel7
 offrir|jouer-boulangerie.cjs offrir
+rejouer|jouer-boulangerie.cjs rejouer --pixel7
 annMont|jouer-annexes-montagne.cjs --dossier apercus/prologue --jeu etoiles --taille 915x412
 annMachine|jouer-annexes-montagne.cjs --dossier apercus/prologue --jeu machine --taille 915x412
 annChanson|jouer-annexes-montagne.cjs --dossier apercus/prologue --jeu chanson --taille 915x412

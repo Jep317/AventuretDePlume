@@ -2766,8 +2766,10 @@ voyait pas où toucher pour aider les castors. Enchaînement validé (21/12, 0 h
 - **La dispute de près** (nouveau moment `la-dispute`) : seulement au toucher d'Augustin, de Firmin ou du tas de
   poutres ; Firmin monte sur la berge à côté d'Augustin ; chacun dit en une phrase ce qu'il ferait des poutres ; P2
   annonce le choix. Les voies (`lire-la-notice`, `chez-firmin`, `proposer-la-passe`) demandent `dispute.entendue`.
-- **Le choix en boutons écrits** (`#choix-voie`, tous pareils) : Aider Augustin, Aider Firmin, (Partager les poutres
-  si le vieux plan est recollé), Pas encore. Les boutons viennent de ce que le moteur ouvre.
+- **Le choix en boutons écrits** (revu le 26/12, `attendreChoix` dans pont.ts) : dès les deux appels, « Augustin et Firmin »,
+  « Lola, monter au grenier », « Une autre solution, descendre à la berge » ; après la dispute, « Aider Augustin », « Aider Firmin »,
+  (les deux, si le vieux plan est recollé), « Aucun des deux », qui ouvre le grenier, la berge, rester, revenir. Les boutons viennent
+  de ce que le moteur ouvre ; l'identifiant est le `vers` de la chose, donc le bouton survolé l'éclaire.
 - Voie A plus courte : porter-poser 1,6 fois plus vite (depuis le 23/12, la vitesse est dans porter.ts même), Augustin va à la place pendant que Plume
   porte, un seul mot par planche dit pendant qu'elle revient. Mauvaise planche : elle tombe à l'eau, Brindille nage
   jusqu'à elle et la renvoie d'un coup de queue en arc sur le passage (vue `repeche`).
@@ -2786,6 +2788,17 @@ Leçon : une réplique se dit dans l'image, visage visible, et la caméra est as
 Leçons : une sortie « imposée » se fait en ne montrant qu'elle dans l'image (pas de bouton) ; un choix qui engage la
 suite se dit à voix haute et se fait en boutons écrits, le toucher d'un personnage n'engage jamais une voie.
 
+
+**Revu le 26/12** (Jérémie : la flèche « La berge », juste sous Augustin et Firmin, faisait descendre sans retour en croyant les
+aider ; elle y était deux fois ; sur les boutons, on ne voyait pas qui était qui) :
+- un chemin dont le rond tombe sous des personnages à qui l'on a affaire se confond avec eux : tant que ce choix reste à faire, le
+  chemin est un bouton, pas un rond ;
+- un bouton qui parle de quelqu'un montre son visage : `visages` d'une option (src/boutons.ts), images de modele/portraits
+  (`<nom>.jpg`, 160 points, tiré du `.png` par outils/portraits.cjs) ;
+- au doigt, on ne survole pas : `montrer` d'une option fait du premier toucher un « voir » (la chose s'éclaire, une réplique dit ce
+  qu'on y fait), du second un « y aller ». À la souris, un seul clic. Toucher la chose dans l'image vaut un toucher du bouton ;
+- un chemin pris se rebrousse tant que rien n'est fini : « Revenir au pont » en haut de la berge et sur la grève (robot : voie `RB`) ;
+  ce qui est bâti reste.
 
 ### La place vit aussi dans la tournée jouable (22/12, retour de Jérémie du 21/12 à 23 h 35)
 - *Besoin* : « les oiseaux sur la place ne bougent plus et ne s'envolent plus au clic », « le chat non plus […] pouvoir
@@ -3954,6 +3967,16 @@ Seul : `montagne-alpage.html#planer` (ou `#planer=retour`), qui enchaîne l'alle
 - *Leçon : un panneau qui cache celui qui parle montre son visage* (Jérémie, 26/12 : « il n'y a pas de client ? »). Le client
   est derrière le panneau des sacs : `composerSomme` et `rendreMonnaie` prennent `client` (nom, portrait). Portraits légers :
   `outils/portraits.cjs <nom>`, réduits à 160 px en `modele/portraits/<nom>.jpg` (les `.png` partent tous dans le plan de la nuit).
+- *Leçon : rejouable ne suffit pas, il faut que cela se voie* (Jérémie, 26/12 : « qu'on puisse rejouer la boulangerie, comme le
+  théâtre »). Rosalie redemande à chaque arrivée chez elle dès qu'un goûter a été servi ; sa boutique
+  entière se touche, comme la façade du théâtre. Et une partie FABRIQUÉE par la page (`#promenade`, après la tempête) n'a pas
+  joué tous les moments : une condition sur `etat.joues` y ferme un jeu sans le dire. L'essayer aussi là. Servir ne rapporte
+  jamais de gemmes, seulement une gourmandise ; le timbre, une fois. Robot : `jouer-boulangerie.cjs rejouer`.
+- *Leçon : qui rejoue est à l'aise, le calcul monte* (Jérémie, 26/12). Trois goûters écrits à la main, puis des commandes tirées
+  au sort dont les sommes grandissent (7 à 12, puis 10 à 19) et des sacs de vingt : `gouter-commandes.ts`. Le rang fixe le tirage.
+- *Leçon : varier les nombres ne suffit pas, il faut varier la situation* (Jérémie, 26/12 : « à chaque fois rendre la monnaie »).
+  Un client change d'avis quand son plateau est prêt (il enlève, ajoute, échange : second billet, le plateau reste garni), un
+  autre n'a pas assez, deux amis paient la moitié. La monnaie revient une fois par goûter au plus (`PROGRAMME`).
 - *Bogue trouvé au passage* : `revenirEnVue` prenait le lacet de Plume pour sa profondeur et la posait dans la fontaine.
 - *Laissé de côté* : la farine qui manque et les crêpes de châtaignes (voie des castors) ; cette page ne connaît pas
   encore la voie choisie au pont.

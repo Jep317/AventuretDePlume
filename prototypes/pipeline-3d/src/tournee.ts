@@ -996,8 +996,9 @@ let lacherMot: (() => void) | null = null
 /** Mila propose quand les lettres de la rue sont remises (jamais au milieu de la tournée des boîtes). */
 const motDouxOuvert = () => etat.lieu === 'village.rue-de-mirabou' && !etat.enCours && !!decor?.gens.has('mila') && !!etat.joues['lettre-du-tilleul'] && !aDonnerIci().length
 const albumAPresenter = () => etat.lieu === 'village.poste' && !!decor?.gens.has('barnabe') && annexes.timbres().length > 0 && !annexes.vu(VU_ALBUM)
-/** Rosalie propose son goûter quand sa recette est rendue. */
-const gouterOuvert = () => etat.lieu === 'village.boulangerie' && !etat.enCours && !!decor?.gens.has('rosalie') && !!etat.joues['remettre.recette']
+/** Rosalie propose son goûter quand sa recette est rendue ; la tournée finie, toujours : la partie que fabrique la page
+ *  (la promenade, après la tempête) ne rejoue pas la recette, et sa boulangerie restait muette (Jérémie, 26/12). */
+const gouterOuvert = () => etat.lieu === 'village.boulangerie' && !etat.enCours && !!decor?.gens.has('rosalie') && (APRES || !!etat.joues['remettre.recette'])
 /** Hector et Milo sont à la table de l'auberge quand ils ont leur lettre (pas le matin où l'on part au moulin). */
 let auMatin = false
 /** Le soir du prologue : plus qu'une chose à faire, aller dormir à l'auberge (les jeux et les autres chemins attendent demain). */
@@ -1024,7 +1025,7 @@ function annexesATrouver(o: { vers: Set<string>; plus: Touchable[] }): { vers: S
   }
   if (theatreOuvert()) { plus(`annexe:${THEATRE}`, 'facade.theatre'); o.plus.at(-1)!.objets!.push('perso:hector') }
   const pris = (id: string) => o.plus.some((t) => t.objets?.includes(`perso:${id}`))          // l'histoire d'abord
-  if (gouterOuvert() && !pris('rosalie')) plus('annexe:boulangerie', 'perso:rosalie')
+  if (gouterOuvert() && !pris('rosalie')) { plus(`annexe:${GOUTER}`, 'perso:rosalie'); o.plus.at(-1)!.objets!.push('boulangerie') }          // sa boutique aussi, comme le théâtre
   if (grainesOuvertes() && !pris('capitaine')) plus(`annexe:${JEU_JARDIN}`, 'perso:capitaine')
   if (etat.lieu === 'village.place' && jardinConnu()) plus(`annexe:${JEU_JARDIN}:place`, 'pancarte')
   if (revesOuverts()) { plus(`annexe:${REVES}`, 'perso:lucie'); if (!panier().length) plus(`annexe:${REVES}:lucien`, 'perso:lucien') }
@@ -2325,9 +2326,12 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     respirer()
   }
   await direEnsuite('arrivee')
+  let chezRosalie = false
   for (;;) {
     encore(n)
     garderPartie()
+    const entreChezRosalie = etat.lieu === BOULANGERIE && !chezRosalie
+    chezRosalie = etat.lieu === BOULANGERIE
     if (!SANS_ANNEXES && !COURRIER && albumAPresenter() && !etat.enCours && !auDodo()) { await jouerAnnexe(n, 'album'); continue }
     if (!SANS_ANNEXES && !COURRIER && !etat.enCours && horlogeAPresenter() && !aJouerSeul() && !auDodo()) { await jouerAnnexe(n, 'horloge'); continue }
     if (!SANS_ANNEXES && !COURRIER && reponseLa && jeuxDeLaPoste() && !auDodo()) { await jouerAnnexe(n, 'reponse'); respirer(); continue }
@@ -2363,6 +2367,9 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     const annexe = SANS_ANNEXES || COURRIER || auDodo() ? null : albumAPresenter() ? 'album' : propose.find((jeu) => jeu === voulu) ?? propose[0]
     if (annexe === 'album') { await jouerAnnexe(n, annexe); continue }
     if (annexe) { await jouerUnJeu(annexe); continue }
+    // Qui a déjà servi un goûter et revient chez Rosalie : elle demande à chaque fois ce qu'il veut faire. Rien ne disait
+    // qu'on pouvait recommencer (Jérémie, 26/12 : « rejouer la boulangerie plusieurs fois, comme le théâtre »).
+    if (entreChezRosalie && !SANS_ANNEXES && !ENQUETE && !auDodo() && gouterOuvert() && annexes.aReussi(GOUTER)) { await jouerUnJeu(GOUTER); continue }
     // Une autre bouteille est arrivée depuis la dernière visite : le Capitaine le dit, une fois.
     if (!bouteilleVue && bouteilleLa()) { bouteilleVue = true; await dire(n, ENCORE_UNE.qui, ENCORE_UNE.texte, true) }
     // La question de Barnabé attend de près : le plan large revient, pour que Milo et le mur de cartes restent à portée de doigt.
