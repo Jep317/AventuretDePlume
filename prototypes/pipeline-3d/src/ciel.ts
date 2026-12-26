@@ -87,6 +87,7 @@ export function poserCiel(monde: Scene, camera: PerspectiveCamera): (t: number) 
     const part = partDeJour(monde.background)
     if (part < 0.01) { if (ciel) ciel.visible = false; return }
     ciel ??= creer()          // peint à la première image de plein jour : une page d'intérieur ne paie rien
+    if (ciel.parent && ciel.parent !== monde) monde.add(ciel)          // un lieu en cours de montage (littoral-monde, hutte-monde) l'avait pris dans son groupe
     ciel.visible = true
     ciel.material.opacity = part
     ciel.position.copy(camera.position)
