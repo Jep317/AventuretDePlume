@@ -48,6 +48,15 @@ export class TitresDuTableau {
     })
   }
 
-  /** Le bord gauche des titres : ce que la bulle ne doit pas dépasser. */
-  gauche(): number { return this.boutons.qui.getBoundingClientRect().left }
+  /** Tant que les trois questions sont à l'écran, la bulle tient à leur gauche : large, elle les couvrait (Jérémie, 25/12).
+   *  `page` : celle qui porte la bulle (la page du moteur, quand le tableau est dans un cadre). `--place-bulle` : bulle.css. */
+  rangerLaBulle(page: Document = document): void {
+    const haut = page.querySelector<HTMLElement>('#tri-haut')
+    if (!haut) return
+    const place = this.boite.hidden || this.boutons.qui.hidden ? 0 : Math.floor(this.boutons.qui.getBoundingClientRect().left - haut.getBoundingClientRect().left - 10)
+    const voulu = place > 0 ? `${place}px` : ''
+    if (haut.style.getPropertyValue('--place-bulle') === voulu) return
+    if (voulu) haut.style.setProperty('--place-bulle', voulu)
+    else haut.style.removeProperty('--place-bulle')
+  }
 }

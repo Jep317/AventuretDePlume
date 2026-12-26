@@ -66,6 +66,7 @@ import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHau
 import { respirer } from './proposer'
 import { Cadres, quand, type Scene } from './pilote'
 import { DELAIS, relancer } from './relance'
+import { avecRelanceDuTableau } from './relances-tableau'
 import { direSurvol, relier } from './liens-boutons'
 import { D_OU_VIENT_LA_POMME, OU_LA_POSER } from './pomme.textes'
 import { DEJA_DONNEE, PLUS_HAUT } from './poteau.textes'
@@ -630,9 +631,7 @@ async function journee(): Promise<void> {
 async function auSoir(): Promise<void> {
   while (auTableau().some((p) => !p.epingle)) {
     attente = 'papiers'
-    const relance = setInterval(() => { const c = voix.consigne; if (c && !voix.parle) void dire(c.qui, c.texte) }, (VITE ? 4 : 30) * 1000)
-    const [id, c] = (await scene!.geste!('papiers')).split(':')
-    clearInterval(relance)
+    const [id, c] = (await avecRelanceDuTableau(scene!.geste!('papiers'), 'papiers', { dire: (qui, texte) => dire(qui, texte, true), occupee: () => !!voix.parle, vite: VITE })).split(':')
     attente = 'occupe'
     noter(`au tableau : ${id} → ${c}`)
     const m = `au-tableau.${PAPIERS.find((p) => p.id === id)!.indice.slice(7)}`

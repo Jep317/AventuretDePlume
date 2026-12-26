@@ -138,7 +138,7 @@ let vue: NomVue = 'large'
 function voir(nom: NomVue, duree = 1.1): Promise<void> {
   vue = nom
   $('#titres').hidden = $('#noms').hidden = true
-  rangerLaBulle()
+  titres.rangerLaBulle()
   const v = VUES[nom].length > 6 ? VUES[nom] : [...VUES[nom], ANGLE]
   return (duree ? cam.aller(v, duree, { brute: true }) : (cam.poser(v, true), Promise.resolve())).then(() => { if (vue === nom) ecriteaux() })
 }
@@ -167,14 +167,8 @@ function ecriteaux(): void {
     e.style.top = `${y}px`
   }
   if (!$('#titres').hidden) titres.montrer(R.camera, canvas)
-  rangerLaBulle()
+  titres.rangerLaBulle()
   if (!$('#noms').hidden) document.querySelectorAll<HTMLElement>('#noms span').forEach((e) => { e.textContent = nomDuSuspect(e.dataset.nom as Suspect); e.hidden = poste.estEcarte(e.dataset.nom as Suspect); poserA(e, panneau, `suspect.${e.dataset.nom}`) })
-}
-/** Tant que les trois questions sont à l'écran, la bulle tient à leur gauche : large, elle les couvrait (Jérémie, 25/12). */
-function rangerLaBulle(): void {
-  const place = titres.gauche() - $('#tri-haut').getBoundingClientRect().left - 10
-  if ($('#titres').hidden) $('#tri-haut').style.removeProperty('--place-bulle')
-  else $('#tri-haut').style.setProperty('--place-bulle', `${Math.floor(place)}px`)
 }
 addEventListener('resize', () => { cam.ouverture(); ecriteaux() })
 const nomDuSuspect = (s: Suspect) => (s === 'flute' && etat.faits['pepin.rencontre'] ? NOMS.pepin : NOMS.suspects[s])
@@ -818,7 +812,7 @@ let luTenir: (() => void) | null = null
 $('#j-ai-lu').onclick = () => { signalerAgi(); luTenir?.() }
 async function lire1(p: Papier): Promise<void> {
   $('#titres').hidden = true
-  rangerLaBulle()
+  titres.rangerLaBulle()
   await lecture.approcher(p.o, 'texte', p.texte, p.style)
   await new Promise<void>((ok) => { luTenir = ok; donnerLaMain() })
   luTenir = null

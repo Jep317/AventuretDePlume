@@ -27,6 +27,7 @@ import { SonDesLieux } from './ambiance-lieux'
 import { $, params, pleinEcran, surErreur, tenirJournal, VERSION } from './page'
 import { preparerDire } from './parole'
 import { DELAIS, relancer } from './relance'
+import { avecRelanceDuTableau } from './relances-tableau'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { textToShow } from '../../../src/adventure/noyau/textes'
@@ -578,6 +579,8 @@ async function avecRelance<T>(attendu: Promise<T>): Promise<T> {
   })()
   try { return await attendu } finally { fini = true }
 }
+/** Devant la lettre et le tableau : leur phrase à eux, même si aucune consigne n'a été dite (partie reprise). */
+const relanceDuTableau = { dire: (qui: string, texte: string) => { noter(`(relance) ${nomDe(qui)} : ${texte}`); return dire(qui, texte, true) }, occupee: () => !!voix.parle, vite: VITE }
 async function laLettreEtLeTableau(): Promise<void> {
   if (pageDe(etat.lieu)?.page !== pageCourante) await montrerLieu(etat.lieu)
   // Ramasser la lettre : le moteur pose le défi (lu avec Plume, sans voix) puis le geste ; la page montre le texte de près.
@@ -585,7 +588,7 @@ async function laLettreEtLeTableau(): Promise<void> {
   await derouler()
   let g = waiting(H, etat, ctx)!
   attente = 'geste'
-  const lue = await avecRelance(scene!.geste!(g.pas.t === 'geste' ? g.pas.sur : 'lettre-par-terre'))
+  const lue = await avecRelanceDuTableau(scene!.geste!(g.pas.t === 'geste' ? g.pas.sur : 'lettre-par-terre'), 'lettre', relanceDuTableau)
   attente = 'occupe'
   noter(`Lettre : ${lue}`)
   etat = step(H, etat, ctx, lue)
@@ -598,7 +601,7 @@ async function laLettreEtLeTableau(): Promise<void> {
     g = waiting(H, etat, ctx)!
     if (g.pas.t !== 'geste') throw new Error('au-tableau : un geste était attendu')
     attente = 'geste'
-    const c = await avecRelance(scene!.geste!(g.pas.sur))
+    const c = await avecRelanceDuTableau(scene!.geste!(g.pas.sur), 'papiers', relanceDuTableau)
     attente = 'occupe'
     noter(`Case : ${c}`)
     const issue = g.pas.issues.find((o) => o.id === c)

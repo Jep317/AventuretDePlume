@@ -89,6 +89,9 @@ R.orbit.minDistance = 0.12                              // lire de près : le pa
 const CARTON: Style = { matiere: 'papier', ecriture: 'imprimerie' }
 const titresPeints = CASES.map((c) => ecrire(R.renderer, tableau, `enquete.${c}`, QUESTIONS[c], CARTON, 1))
 const titres = new TitresDuTableau($('#titres'), tableau, (c) => { if (P.tenu && (!PILOTEE || attendu)) journal.push(poserTenu(`case.${c}`)) })
+// La bulle est à la page du moteur ; le cadre endormi (un autre lieu est montré), elle reprend toute sa largeur.
+const pageDeLaBulle = PILOTEE ? parent.document : document
+if (PILOTEE) new MutationObserver(() => { if (document.documentElement.dataset.dort) { titres.cacher(); titres.rangerLaBulle(pageDeLaBulle) } }).observe(document.documentElement, { attributeFilter: ['data-dort'] })
 /** Le tableau se construit avec les répliques : les `n` premières questions sont écrites. */
 const titresEcrits = (n: number) => { titresPeints.forEach((m, i) => { m.visible = i < n }); titres.ecrits(CASES.slice(0, n)) }
 const lecture = new Lecture(cam, { boite: $('#lecture-pres'), texte: $('#ecrit') })
@@ -262,6 +265,7 @@ function poser(t: number, dt: number): void {
   // De près, les titres se lisent sur l'image, avec leur petite phrase.
   if (vueCourante === 'tableau' && tableau.racine.visible && $('#lecture-pres').hidden) titres.montrer(R.camera, canvas)
   else titres.cacher()
+  titres.rangerLaBulle(pageDeLaBulle)
 }
 
 $('#chiffres').onclick = () => { $('#mesures').hidden = !$('#mesures').hidden }

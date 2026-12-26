@@ -5722,4 +5722,6 @@ La poste (`poste-mystere.html`) est le centre : on en part et on y revient. La t
 - Un indice que deux cases défendent porte `aussi` ; la case choisie est gardée (`enquete.case.<indice>`, `caseEpinglee`).
 - Les cartes de « Deviner » gardent leurs noms courts (`cartes`) ; le papier du tableau porte une phrase (`papiers`) ; un vrai écrit est commenté par Plume (`remarques`).
 - Un élément mesuré ne s'anime pas en taille : la bulle, calée sur le titre pendant son animation, le couvrait.
+- **Une relance a sa phrase à elle** (26/12) : redire la dernière consigne laisse muette une partie reprise ou un essai direct, qui n'en a entendu aucune. Devant la lettre et le tableau : `relances-tableau.ts`, phrases dans `tableau.textes.ts`.
+- La bulle tient à gauche des titres dans toutes les pages (`titres.rangerLaBulle(page)`, `--place-bulle` dans bulle.css), même quand le tableau est dans un cadre et la bulle dans la page du moteur ; le cadre endormi la libère.
 - Essai direct : `nuit.html#lettre` ; robots : jouer-nuit --matin, jouer-ranger, jouer-poste-mystere --matin.
