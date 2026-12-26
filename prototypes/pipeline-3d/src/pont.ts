@@ -573,6 +573,7 @@ const page: PagePont = {
   get ici() { return ici },
   get estOuvert() { return estOuvert },
   get rocher() { return rocher },
+  get rocherAvantDeTraverser() { return rocherAvantDeTraverser },
   get pret() { return pret },
   set pret(v) { pret = v },
   get touche() { return touche },
@@ -1217,6 +1218,8 @@ async function derouler(): Promise<void> {
     const w = waiting(H, etat, ctx)
     if (!w || w.pas.t === 'choix' || w.pas.t === 'geste') return
     const p = w.pas
+    // Le pont des piétons est fini : le rocher se montre avant qu'Augustin la laisse passer.
+    if (w.moment.id === 'pont-partage' && p.t === 'dit' && p.texte.startsWith('Passe la première')) await rocherAvantDeTraverser()
     if (p.t === 'dit' && DISPUTE[p.texte]) await direDispute(p.qui as 'augustin' | 'firmin', p.texte, DISPUTE[p.texte])
     else if (p.t === 'dit' && SORTES.some((s) => s.cle === p.cle)) {
       // Le chantier à trois : on nomme une sorte de morceaux, les deux tailles clignotent ensemble.
@@ -1375,7 +1378,6 @@ async function auBoutDuPont(): Promise<string> {
   lacets.set(plume, chezCastors ? 0.6 : Math.PI / 2)
   etatDuPont()
   void voir(chezCastors ? 'h-est' : firminPorte() ? 'est-dos' : 'est', 1.6)
-  if (!chezCastors && rocherAPresenter()) await auRocher(true)
   if (!butDit) { butDit = true; voix.libre(dire(GUIDE.versLEst.qui, GUIDE.versLEst.texte, true)) }
   // Réconcilié, Firmin nage au bord et propose de porter Plume (22/12).
   const porte = !chezCastors && firminPorte()
@@ -1517,7 +1519,7 @@ async function allerAuxGrottes(): Promise<boolean> {
   await sautiller(plume, SENTIER_GROTTES.slice(0, 4).map(([x, z]) => auSol(x, z)), 0.4)
   return true
 }
-const { rocherAPresenter, auRocher, linoPropose, linoLit, linoLa } = monterRencontres(page)   // le gros rocher, Lino lit
+const { rocherAPresenter, rocherAvantDeTraverser, auRocher, linoPropose, linoLit, linoLa } = monterRencontres(page)   // le gros rocher, Lino lit
 
 // ─── Lino lit (jeu annexe 8, lot JA7) : au bout du pont, dès que la dispute est entendue ─────────────────────────────
 async function partirVers(vers: 'grottes' | 'bateau', texte: string): Promise<void> {

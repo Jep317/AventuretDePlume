@@ -16,14 +16,16 @@ export function monterRencontres(page: PagePont) {
   // ─── Le gros rocher derrière le moulin et la petite cascade (le passage de Gribouille) ─────────────────────────────
   const VERS_ROCHER = params.has('rocher')
   let rocherVu = false
-  /** Il se présente de lui-même une seule fois, quand une voie est finie ou que l'enfant se promène sur la rive (jamais
-   *  avant d'avoir entendu la dispute) ; ensuite, il se touche quand on veut. */
+  /** Il se présente de lui-même une seule fois : le pont fini, juste AVANT de traverser, ou quand l'enfant se promène sur
+   *  la rive (jamais avant d'avoir entendu la dispute) ; ensuite, il se touche quand on veut. Jamais une fois de l'autre
+   *  côté : il ramenait Plume sur la rive qu'elle venait de quitter (Jérémie, 26/12). */
   const rocherAPresenter = () => !rocherVu && (VERS_ROCHER || (!SANS_ANNEXES && !page.propose('la-dispute') && !annexes.vu('passage.rocher')))
   async function auRocher(appeler: boolean): Promise<void> {
     rocherVu = true
     annexes.voir('passage.rocher')
     await leGrosRocher(pageRocher, VERSION === 'P5', appeler)
   }
+  const rocherAvantDeTraverser = async (): Promise<void> => { if (rocherAPresenter()) await auRocher(true) }
   // ─── Lino lit (jeu annexe 8, lot JA7) : au bout du pont, dès que la dispute est entendue ─────────────────────────────
   const VERS_LINO_LIT = params.get('annexe') === LINO_LIT
   let linoVu = false
@@ -123,5 +125,5 @@ export function monterRencontres(page: PagePont) {
     }),
   }
 
-  return { rocherAPresenter, auRocher, linoPropose, linoLit, linoLa }
+  return { rocherAPresenter, rocherAvantDeTraverser, auRocher, linoPropose, linoLit, linoLa }
 }
