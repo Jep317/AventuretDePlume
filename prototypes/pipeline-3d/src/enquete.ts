@@ -29,6 +29,7 @@ import POSTE from '../scene/poste.decor.json'
 import QG from '../scene/qg.decor.json'
 import ENQUETE from '../scene/enquete.decor.json'
 import TEXTES from '../scene/enquete.textes.json'
+import { sortie } from './reglages-parent'
 import './page.css'
 import './gestes-pont.css'
 
@@ -298,7 +299,7 @@ function gratter(): void {
     for (let i = 0; i < d.length; i++) { const t = (i / a.sampleRate) % 0.6; d[i] = t < 0.3 ? (Math.random() * 2 - 1) * Math.sin((Math.PI * t) / 0.3) * (Math.sin(t * 190) > 0 ? 1 : 0.15) : 0 }
     const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain()
     s.buffer = n; f.type = 'bandpass'; f.frequency.value = 900; g.gain.value = 0.5
-    s.connect(f).connect(g).connect(a.destination)
+    s.connect(f).connect(g).connect(sortie(a))
     s.onended = () => void a.close()
     s.start()
   } catch { /* pas de son ici : le récit l'écrit */ }

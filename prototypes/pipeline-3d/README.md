@@ -3376,7 +3376,8 @@ qui joue l'histoire ne les connaît pas, et une histoire finie sans eux est comp
   ne propose qu'UNE fois (`peutProposer`), et jamais dans les trois minutes qui suivent un autre jeu (`respirer`) ;
   ensuite on le touche. Jamais au milieu d'une tâche de l'histoire.
 - *Écrire un mot* (`src/ecrire.ts`) : `ecrireMot({ mot, qui, dire })`. Seulement un mot des dictées (`motAEcrire` lève une
-  erreur sinon). Correction et aides : celles de l'entraînement du jeu. Le mot est dit, jamais écrit (la bulle de la
+  erreur sinon). Correction et aides : celles de l'entraînement du jeu. Les mots, leurs indices et
+  leur prononciation sont ceux du parent (« Les réglages du parent », à la fin de ce carnet). Le mot est dit, jamais écrit (la bulle de la
   page se cache). « tout à coup » : un mot par ligne.
 - *Choisir une carte en la lisant* (`src/cartes.ts`) : `choisirCarte({ titre, cartes, prendre, classe, classeCarte })`, avec
   « Lire avec Plume » et, au besoin, un bouton de plus par carte (lot JA3).
@@ -5719,3 +5720,11 @@ La poste (`poste-mystere.html`) est le centre : on en part et on y revient. La t
 - **Tout est dans `main`, la suite n'est pas publiée** : `outils/en-ligne.cjs` (à la racine) construit les seules pages des parties ouvertes (`lien.cjs --pages …`) et dit laquelle aux pages (`VITE_PARTIE_OUVERTE`, lu par `src/parties.ts`). Sans ce réglage, tout est ouvert : le lien ★ et les robots ne changent pas.
 - **Finir une partie** : la page garde un point au bord de la suite (`plus.reveil`), puis `signalerFin({ vers: 'a-suivre' })`. jouer.ts montre « À suivre ! », aussi quand l'enfant revient, et dit d'attendre un peu ; il ne propose pas de rejouer (cela effacerait ce point), mais dit qu'une autre mascotte peut jouer depuis le début : elle a sa propre partie. Partie ouverte plus tard : « Reprendre » part de là.
 - **Robots** : `jouer-prologue.cjs --lien ../../dist --partie1` ; `jouer-reprise.cjs --seulement tournee-reveil` (la suite vient de s'ouvrir).
+
+## Les réglages du parent (26/12)
+
+L'aventure suit ce que le parent a réglé dans le jeu (`plume.save`, lue à l'ouverture de la page, jamais écrite). Sans sauvegarde, rien ne change.
+
+- **Le volume** (`src/reglages-parent.ts`) : la voix prend `volumeDuParent()` ; tout son fabriqué se branche sur `sortie(ctx)`, jamais sur `ctx.destination` (un test le refuse).
+- **Le clavier** : `ecrireMot` montre l'ordre ABC ou AZERTY. Au téléphone debout, dix touches par rangée font 32 points de large.
+- **Les dictées** (`src/adventure/socle/dictees-du-parent.ts`) : `DICTEES_DU_PARENT` remplace `DEFAULT_DICTEES` pour choisir et dicter un mot. Une scène écrite pour un mot précis le garde, même retiré par le parent. `DEFAULT_DICTEES` reste la source des voix à enregistrer ; un mot ajouté par le parent est dit par la voix du navigateur.

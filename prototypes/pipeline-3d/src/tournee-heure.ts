@@ -84,7 +84,8 @@ export function monterHeure(page: PageTournee) {
     const premier = !Object.keys(page.etat.joues).some(page.estEtiquetage)
     void page.cam.aller(page.colis.vue(), 1.2)
     const reussi = await page.suspendre(ecrireMot({
-      mot, qui: 'barnabe', titre: 'Écris le mot sur l’étiquette.', ...(premier ? { avant: PAROLES.MOT_SECRET.texte } : {}),
+      // (`impose` : le mot déjà dicté reste celui du colis, même si le parent l'a retiré de ses dictées depuis.)
+      mot, impose: true, qui: 'barnabe', titre: 'Écris le mot sur l’étiquette.', ...(premier ? { avant: PAROLES.MOT_SECRET.texte } : {}),
       dire: Object.assign((qui: string, texte: string) => page.direAnnexe(n, qui, texte), { couper: () => page.voix.couper() }),
     }))
     page.encore(n)
