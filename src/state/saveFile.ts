@@ -51,6 +51,25 @@ export function restoreSave({ save, adventure }: { save: SaveData; adventure: Ad
   replaceAll(save)
 }
 
+/** Où chaque mascotte en est de l'histoire (prototypes/pipeline-3d/src/reprise.ts) : cette clé pour Plume, `.pistache`… pour les autres. */
+const STORY = PREFIX + 'reprise.essai'
+
+/** Les mascottes qui ont une histoire commencée, par la clé de leur partie. */
+export function startedStories(): { key: string; name: string }[] {
+  return Object.keys(adventureEntries())
+    .filter((k) => k === STORY || k.startsWith(STORY + '.'))
+    .sort()
+    .map((key) => {
+      const model = key.slice(STORY.length + 1) || 'plume'
+      return { key, name: model[0].toUpperCase() + model.slice(1) }
+    })
+}
+
+/** Remet l'histoire d'une mascotte au début. Ses choix et ses journées s'oublient au nouveau départ (jouer.ts) ; ses jeux et ses timbres restent. */
+export function restartStory(key: string) {
+  localStorage.removeItem(key)
+}
+
 function putAdventure(entries: Adventure) {
   for (const k of Object.keys(adventureEntries())) localStorage.removeItem(k)
   for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v)

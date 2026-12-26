@@ -461,8 +461,8 @@ function relirePont(v: string | undefined): typeof pontQuitte {
 function relirePoint(v: string | undefined): Point | null {
   try { const p: unknown = JSON.parse(v || 'null'); return estPoint(p) ? p : null } catch { return null }
 }
-/** Une partie gardée : « Reprendre » ou « Recommencer du début » (confirmé : un toucher de trop n'efface pas la partie,
- *  qui n'est remplacée qu'au départ du nouveau premier tableau). Le tableau gardé se charge pendant ce temps. */
+/** Une partie gardée : « Reprendre », avec le courrier et le village quand ils sont ouverts. Pas de bouton pour recommencer
+ *  du début (Jérémie, 26/12) : il est dans l'espace parent du jeu. Le tableau gardé se charge pendant ce temps. */
 function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): void {
   voieRiviere = g.transmis.voie ?? 'aucune'
   avecPlan = g.transmis.plan === '1'
@@ -477,15 +477,9 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
   const r = i < 0 ? liste.length - 1 : i
   liste[r] = { ...liste[r], bouton: '▶ Reprendre' }
   charger(r, g.point)
-  const deuxBoutons = () => {
-    ecran(TITRE)
-    boutonsDuBas([...(tourneeFaite(g.tableau.page) ? [boutonCourrier] : []), ...(tempetePassee(g.tableau.page) ? [boutonVillage] : []), ['↻ Recommencer du début', () => {
-      ecran('Recommencer toute l’histoire ?')
-      $('#aller').hidden = true
-      boutonsDuBas([['Non, je reprends', deuxBoutons], ['Oui, depuis le début', neuve]])
-    }]])
-  }
-  deuxBoutons()
+  ecran(TITRE)
+  const autres = [...(tourneeFaite(g.tableau.page) ? [boutonCourrier] : []), ...(tempetePassee(g.tableau.page) ? [boutonVillage] : [])]
+  if (autres.length) boutonsDuBas(autres)
 }
 /** La partie ouverte en ligne est finie (src/parties.ts). On ne propose pas de rejouer : cela effacerait la partie gardée pour
  *  la suite. Une autre mascotte, choisie au vestiaire, a la sienne et commence au début (src/reprise.ts). Le courrier du jour,
