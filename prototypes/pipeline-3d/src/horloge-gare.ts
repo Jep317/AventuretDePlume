@@ -21,6 +21,7 @@ import { lireLieu, type DeclLieu } from './navigation'
 import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { detailsDuSol } from './sol-village'
+import { lointainDuVillage, PORTEE } from './village-lointain'
 import { obstaclesDes, Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import D_GARE from '../scene/gare.decor.json'
 import L_GARE from '../scene/gare.lieu.json'
@@ -35,9 +36,9 @@ import './page.css'
 import './halte.css'
 import './gestes-pont.css'
 
-const GLB = import.meta.glob(['../modele/{plume,hector,rosalie,margot}/{plume,hector,rosalie,margot}.glb', '../modele/objets/{rue,village,gare,horloge}_*.glb', '../modele/objets/{place_maison,ile_reliefs,place_papillon,place_banc,place_moineau,place_moineau_aile,quai_reverbere,quai_pot_fleurs,lettre,train_gare,train_quai,petit_train,voie_ferree,ponton_aiguille_heures,ponton_aiguille_minutes}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,hector,rosalie,margot}/{plume,hector,rosalie,margot}.png', '../modele/objets/{rue,village,gare,horloge}_*.png', '../modele/objets/{place_maison,ile_reliefs,place_papillon,place_banc,place_moineau,place_moineau_aile,quai_reverbere,quai_pot_fleurs,lettre,train_gare,train_quai,petit_train,voie_ferree,ponton_aiguille_heures,ponton_aiguille_minutes}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,hector,rosalie,margot}/{plume,hector,rosalie,margot}.json', '../modele/objets/{rue,village,gare,horloge}_*.json', '../modele/objets/{place_maison,ile_reliefs,place_papillon,place_banc,place_moineau,place_moineau_aile,quai_reverbere,quai_pot_fleurs,lettre,train_gare,train_quai,petit_train,voie_ferree,ponton_aiguille_heures,ponton_aiguille_minutes}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,hector,rosalie,margot}/{plume,hector,rosalie,margot}.glb', '../modele/objets/{rue,village,gare,horloge}_*.glb', '../modele/objets/{place_maison,place_papillon,place_banc,place_moineau,place_moineau_aile,quai_reverbere,quai_pot_fleurs,lettre,train_gare,train_quai,petit_train,voie_ferree,ponton_aiguille_heures,ponton_aiguille_minutes}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,hector,rosalie,margot}/{plume,hector,rosalie,margot}.png', '../modele/objets/{rue,village,gare,horloge}_*.png', '../modele/objets/{place_maison,place_papillon,place_banc,place_moineau,place_moineau_aile,quai_reverbere,quai_pot_fleurs,lettre,train_gare,train_quai,petit_train,voie_ferree,ponton_aiguille_heures,ponton_aiguille_minutes}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,hector,rosalie,margot}/{plume,hector,rosalie,margot}.json', '../modele/objets/{rue,village,gare,horloge}_*.json', '../modele/objets/{place_maison,place_papillon,place_banc,place_moineau,place_moineau_aile,quai_reverbere,quai_pot_fleurs,lettre,train_gare,train_quai,petit_train,voie_ferree,ponton_aiguille_heures,ponton_aiguille_minutes}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
 await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
@@ -45,7 +46,7 @@ await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 const R = rendu(document.querySelector<HTMLCanvasElement>('#vue')!, true)
 R.monde.background = new Color('#CFE7F3')
 R.monde.fog = new Fog('#CFE7F3', 32, 75)
-R.camera.far = 110
+R.camera.far = PORTEE
 R.orbit.minDistance = 0.1                      // de près : une montre fait 9 cm
 R.orbit.maxDistance = 22
 let soleil!: DirectionalLight
@@ -71,6 +72,7 @@ for (const o of dehors.T.meubles.values()) if (o.racine.parent === R.monde) vill
 village.add(dehors.T.persos.get('rosalie')!.racine, dehors.T.persos.get('margot')!.racine, agite.T.persos.get('hector')!.racine, agite.T.objets.get('montre')!.racine)
 const details = detailsDuSol('rue')
 if (details) village.add(details)
+village.add(lointainDuVillage('rue'))
 separerArbres(village)
 R.monde.add(village)
 ecrire(R.renderer, (id) => dehors.T.meubles.get(id))

@@ -20,6 +20,7 @@ import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { separerArbres } from './arbres'
 import { detailsDuSol } from './sol-village'
+import { lointainDuVillage, PORTEE } from './village-lointain'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import './page.css'
 import { lisse } from './courbes'
@@ -38,7 +39,7 @@ await chargerPolices({ Andika: andika })
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 R.monde.background = new Color('#CFE7F3')
 R.monde.fog = new Fog('#CFE7F3', 32, 75)          // assez loin pour voir le bout de la rue depuis la place
-R.camera.far = 110
+R.camera.far = PORTEE
 R.camera.updateProjectionMatrix()
 R.orbit.maxDistance = 22
 let soleil!: DirectionalLight
@@ -76,6 +77,7 @@ async function monter(nom: NomLieu): Promise<Lieu> {
   for (const r of racines) groupe.add(r)
   const sol = detailsDuSol(nom)            // touffes, fleurettes, cailloux (charte des matières, lot V)
   if (sol) groupe.add(sol)
+  if (nom === 'place') groupe.add(lointainDuVillage('place'))          // une fois : la rue est dans le même monde
   separerArbres(groupe)          // aucun arbre dans un autre
   R.monde.add(groupe)
   groupe.updateMatrixWorld(true)
