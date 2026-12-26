@@ -21084,5 +21084,19 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "c0db7bea": {
+  "qui": "plume",
+  "texte": "Touche le bouton vert pour continuer.",
+  "fichier": "c0db7bea.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le bouton vert pour continuer.",
+  "duree": 3.4,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

@@ -7048,5 +7048,19 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "86096892": {
+  "qui": "boulon",
+  "texte": "Touche le bouton vert pour continuer.",
+  "fichier": "86096892.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le bouton vert pour continuer.",
+  "duree": 2.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }
