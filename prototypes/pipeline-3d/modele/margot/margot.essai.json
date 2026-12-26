@@ -1,7 +1,7 @@
 {
  "personnage": "margot",
  "pieces": [],
- "points": 21325,
+ "points": 27500,
  "jointes": [
   "margot : hips et upperArmL",
   "margot : hips et upperArmR",
@@ -22,13 +22,13 @@
    "quoi": "mouvement « pencher »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.0063742609302418
+   "pliure": 0.0054557160379551176
   },
   {
    "quoi": "mouvement « saluer »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.015105062917638978
+   "pliure": 0.015184186262430278
   },
   {
    "quoi": "mouvement « oui »",
@@ -46,7 +46,7 @@
    "quoi": "mouvement « joie »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.013751244029290595
+   "pliure": 0.01371169690700193
   },
   {
    "quoi": "mouvement « triste »",
@@ -64,13 +64,13 @@
    "quoi": "mouvement « etirer »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.020767585138347998
+   "pliure": 0.020780453431380897
   },
   {
    "quoi": "mouvement « sursauter »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.007038858344175324
+   "pliure": 0.007012229985985764
   },
   {
    "quoi": "mouvement « incliner »",
@@ -82,19 +82,19 @@
    "quoi": "mouvement « accroupir »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.028954396136632223
+   "pliure": 0.02868197148677671
   },
   {
    "quoi": "mouvement « montrerL »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.0043330347719880485
+   "pliure": 0.0043332914000810486
   },
   {
    "quoi": "mouvement « montrerR »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.00338947884124344
+   "pliure": 0.0030047435959557837
   },
   {
    "quoi": "mouvement « trepigner »",
@@ -112,7 +112,7 @@
    "quoi": "mouvement « battre »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.017187920022565775
+   "pliure": 0.016822232352705656
   },
   {
    "quoi": "mouvement « derriere »",
@@ -139,6 +139,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « ravi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « surpris »",
    "propre": true,
    "endroits": [],
@@ -152,6 +158,12 @@
   },
   {
    "quoi": "expression « fache »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « peur »",
    "propre": true,
    "endroits": [],
    "pliure": 0
@@ -209,7 +221,7 @@
    "de": 0,
    "a": 1.9,
    "propreDe": 0,
-   "propreA": 0.9025000000000001,
+   "propreA": 0.95,
    "bute": "peau (handL) × hips.ventre"
   },
   {
@@ -245,7 +257,7 @@
    "de": 0,
    "a": 1.9,
    "propreDe": 0,
-   "propreA": 0.9025000000000001,
+   "propreA": 0.95,
    "bute": "peau (handR) × hips.ventre"
   },
   {

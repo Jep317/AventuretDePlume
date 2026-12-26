@@ -3,7 +3,7 @@
  "pieces": [
   "bonnet_nuit"
  ],
- "points": 24149,
+ "points": 30845,
  "jointes": [
   "plume : hips et upperArmL",
   "plume : hips et upperArmR",
@@ -24,13 +24,13 @@
    "quoi": "mouvement « pencher »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.007589476882987958
+   "pliure": 0.0049497894566177675
   },
   {
    "quoi": "mouvement « saluer »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.015330833047365666
+   "pliure": 0.01522824883791378
   },
   {
    "quoi": "mouvement « oui »",
@@ -48,7 +48,7 @@
    "quoi": "mouvement « joie »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.012022050391247086
+   "pliure": 0.012225379331337665
   },
   {
    "quoi": "mouvement « triste »",
@@ -66,13 +66,13 @@
    "quoi": "mouvement « etirer »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.01938432527609031
+   "pliure": 0.01876265803103232
   },
   {
    "quoi": "mouvement « sursauter »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.006041974710571067
+   "pliure": 0.006144342448471568
   },
   {
    "quoi": "mouvement « incliner »",
@@ -84,19 +84,19 @@
    "quoi": "mouvement « accroupir »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.03137361589067785
+   "pliure": 0.03137355988724675
   },
   {
    "quoi": "mouvement « montrerL »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.0043923560997613555
+   "pliure": 0.004406350550484023
   },
   {
    "quoi": "mouvement « montrerR »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.004031240075881386
+   "pliure": 0.004033567700086337
   },
   {
    "quoi": "mouvement « trepigner »",
@@ -114,13 +114,13 @@
    "quoi": "mouvement « battre »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.017299766257728666
+   "pliure": 0.017245107067426425
   },
   {
    "quoi": "mouvement « derriere »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.005170981991223081
+   "pliure": 0.005167120896790157
   },
   {
    "quoi": "expression « neutre »",
@@ -130,6 +130,12 @@
   },
   {
    "quoi": "expression « content »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « ravi »",
    "propre": true,
    "endroits": [],
    "pliure": 0
@@ -148,6 +154,12 @@
   },
   {
    "quoi": "expression « fache »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « peur »",
    "propre": true,
    "endroits": [],
    "pliure": 0
@@ -205,7 +217,7 @@
    "de": 0,
    "a": 1.9,
    "propreDe": 0,
-   "propreA": 0.8549999999999999,
+   "propreA": 0.9025000000000001,
    "bute": "peau (handL) × hips.ventre"
   },
   {
@@ -241,7 +253,7 @@
    "de": 0,
    "a": 1.9,
    "propreDe": 0,
-   "propreA": 0.8549999999999999,
+   "propreA": 0.9025000000000001,
    "bute": "peau (handR) × hips.ventre"
   },
   {

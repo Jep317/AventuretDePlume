@@ -1,7 +1,7 @@
 {
  "personnage": "hector",
  "pieces": [],
- "points": 21781,
+ "points": 28234,
  "jointes": [
   "hector : hips et upperArmL",
   "hector : hips et upperArmR"
@@ -17,13 +17,13 @@
    "quoi": "mouvement « pencher »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.00886613064646074
+   "pliure": 0.008597910889661654
   },
   {
    "quoi": "mouvement « saluer »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.018193961792788847
+   "pliure": 0.01841720997539781
   },
   {
    "quoi": "mouvement « oui »",
@@ -41,7 +41,7 @@
    "quoi": "mouvement « joie »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.017850689963364492
+   "pliure": 0.017788523628747336
   },
   {
    "quoi": "mouvement « triste »",
@@ -59,37 +59,37 @@
    "quoi": "mouvement « etirer »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.020469963863641534
+   "pliure": 0.02040282863198297
   },
   {
    "quoi": "mouvement « sursauter »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.00509386734528831
+   "pliure": 0.005066739866026076
   },
   {
    "quoi": "mouvement « incliner »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.010440906628269702
+   "pliure": 0.01016498931551856
   },
   {
    "quoi": "mouvement « accroupir »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.02812769936048246
+   "pliure": 0.02804306694592241
   },
   {
    "quoi": "mouvement « montrerL »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.00443869711371972
+   "pliure": 0.004396801570842248
   },
   {
    "quoi": "mouvement « montrerR »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.004478566194389467
+   "pliure": 0.0051353894610837655
   },
   {
    "quoi": "mouvement « trepigner »",
@@ -107,13 +107,13 @@
    "quoi": "mouvement « battre »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.019573843634837523
+   "pliure": 0.019568913395721057
   },
   {
    "quoi": "mouvement « derriere »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.0067496770690944384
+   "pliure": 0.00642847863507092
   },
   {
    "quoi": "expression « neutre »",
@@ -123,6 +123,12 @@
   },
   {
    "quoi": "expression « content »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « ravi »",
    "propre": true,
    "endroits": [],
    "pliure": 0
@@ -141,6 +147,12 @@
   },
   {
    "quoi": "expression « fache »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « peur »",
    "propre": true,
    "endroits": [],
    "pliure": 0
@@ -198,7 +210,7 @@
    "de": 0,
    "a": 1.9,
    "propreDe": 0,
-   "propreA": 0.95,
+   "propreA": 0.9974999999999999,
    "bute": "peau (handL) × hips.ventre"
   },
   {
@@ -234,7 +246,7 @@
    "de": 0,
    "a": 1.9,
    "propreDe": 0,
-   "propreA": 0.95,
+   "propreA": 0.9974999999999999,
    "bute": "peau (handR) × hips.ventre"
   },
   {

@@ -48,7 +48,8 @@ def decrire(vrai=True, jeu=None):
                                                           ('foreArm', el, 0.04, 0.11, 0.03, 0.34, 'dark'), ('foreArm', el, 0.075, 0.1, 0.028, 0.28, 'deep')]):
             a = o + y * d - Zf * 0.018 - Zp * 0.004 * j
             p.forme(C(f'penne{j}{nom}', os_ + nom, a, a + l * (d * math.cos(tilt) - Zf * math.sin(tilt)), w, w * 0.45, plat=0.3, face=Zp, couleur=K[key]))
-        p.main(nom, PLUMES, paume=dict(r=(0.046, 0.036, 0.013), y=0.03, couleur=K['deep']), doigts=dict(couleur=K['deep'], plat=0.5, bout=K['light']), centre=0.05, demi=0.013)
+        p.main(nom, PLUMES, paume=dict(r=(0.046, 0.036, 0.013), y=0.03, couleur=K['deep']), doigts=dict(plat=0.5), centre=0.05, demi=0.013,
+               plumes=dict(fond=K['deep'], bout=K['light'], dessus=K['dark']))
         hp, kn, an = m['hp'], m['kn'], m['an']
         p.forme(C('cuisse' + nom, 'thigh' + nom, hp, kn, 0.056, 0.032, couleur=K['cream'], proxy='membre'))
         p.forme(C('jambe' + nom, 'shin' + nom, kn, an, 0.023, 0.021, couleur=K['leg'], proxy='membre'))

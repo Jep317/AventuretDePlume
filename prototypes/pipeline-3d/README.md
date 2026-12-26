@@ -144,6 +144,15 @@ Dans l'ordre :
    Les formes d'un même morceau (`'corps'`, `'tete'`, `'machoire'`) sont FONDUES en une seule peau.
 4. **Les mains** : `p.main(côté, style, paume=…, doigts=…)` : trois doigts à deux phalanges et un
    pouce, décrits par leurs écarts, longueurs et angles ouverts et fermés.
+   **Un oiseau n'a pas de doigts (26/12)** : `plumes=dict(fond=, bout=, dessus=)` met à la place un bout d'aile
+   (`Personnage._plumes` : trois grandes plumes qui se recouvrent, une petite devant qui sert de pouce, trois couvertures
+   sur le dos de la main). Les os, les charnières et le rayon de prise ne changent pas : tout ce qui se tient en main se
+   tient pareil. Chaque plume est un morceau à part (sinon la fusion les soude), pris sur le budget de triangles du corps.
+   Les plumes ne dépassent pas la longueur des anciens doigts : 1 cm de plus et elles entrent dans la table et la manivelle.
+   Pour Plume, Margot, Hector, Rubis et leurs copies du jeu ; à reprendre pour tout nouvel oiseau.
+   Après un changement de Plume ou de Rubis : `outils/compagnons.ts` (exercices) et `outils/mascottes.ts` (lien ★).
+   L'atelier dit maintenant combien de points de l'image servent à deux endroits de la peau (des taches) : au-delà de
+   300, baisser `p.depliage` (50 pour les oiseaux à plumes).
 5. **Le visage** : `p.oeil(…)` (une calotte de boule sur un os : il regarde ; une paupière sur
    charnière), `p.machoire(pivot, bout, ouverture, formes)` (un morceau à part : la bouche s'ouvre
    vraiment, l'intérieur est peint tout seul), les os `brow` et `p.sourcils()`, les os `ear`.
