@@ -32,8 +32,8 @@
 // Mirabou et retour (Rive est n'est pas proposée, la voie est coupée) ; le train jusqu'au village, la nuit, le retour au
 // pont. `TRA` : A d'abord, puis « Passer le pont en train » (une escale à Mirabou d'abord) : la page finit à la rive est.
 // `TRB` : A, le pont passé à pied, retour au moulin ; le train du carrefour passe la rivière.
-// `PR-augustin`, `PR-firmin`, `PR-partagee` (26/12, #promenade) : le pont rouvert pour le plaisir, cette voie faite ; le chemin de
-// l'est dit que la suite est fermée, le radeau ramène au moulin, puis le grenier. Avec `--page ../../dist/pont.html` : le jeu en ligne.
+// `PR-augustin`, `PR-firmin`, `PR-partagee` (26/12, #promenade) : le pont rouvert pour le plaisir, cette voie faite ; le radeau
+// ramène au moulin, puis le grenier, et le chemin de la halte passe la rivière. Avec `--page ../../dist/pont.html` : le jeu en ligne.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG|GR|PO|TR|TRA|TRB|RB|PR-augustin|PR-firmin|PR-partagee] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { devices } = require('playwright')
 const { args, val, lancerNavigateur } = require('./robot.cjs')
@@ -577,16 +577,14 @@ fs.mkdirSync(dossier, { recursive: true })
   if (voie.startsWith('PR-')) {
     if (e.voie !== voie.slice(3) || e.lieu !== 'riviere.rive-ouest') throw new Error(`promenade : voie ${e.voie}, lieu ${e.lieu}`)
     bilan.push(`promenade ; ouvert : ${e.ouverts}`)
-    if (e.boutons.includes('chemin:est')) throw new Error('un bouton mène à la suite fermée')
-    await toucher('chemin:est')
-    await attendre(() => window.pont.etat().journal.some((j) => j.includes('Elle est encore fermée')))
-    await pret()
+    if (e.boutons.includes('chemin:est') || e.ouverts.includes('chemin:est') || !e.ouverts.includes('chemin:halte')) throw new Error(`promenade : la halte, pas la suite : ${e.ouverts}`)
     if (!args.includes('--court')) {
       await voieDuRadeau(true)
       if (e.morceaux === 0) { premiereFois = false; await grenier(6); await pret() }
       if ((await etat()).fin) throw new Error('la promenade a fini')
     }
     await jamaisSurLeTrou()
+    await toucher('chemin:halte'); await fin()
     if (fautes.length) throw new Error(fautes.join('\n'))
     console.log(bilan.join('\n') + '\nOK, aucune erreur')
     await b.close()

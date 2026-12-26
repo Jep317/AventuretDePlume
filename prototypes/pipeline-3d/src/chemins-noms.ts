@@ -16,6 +16,7 @@ const NOMS: Record<string, string> = {
   'riviere.hutte': 'Le barrage',
   'riviere.rive-est': 'La halte',
   'chemin:est': 'La forêt',
+  'chemin:halte': 'La halte',
   'grottes.entree': 'Les grottes',
   'grottes.galerie': 'Les grottes',
   'grottes.terrier': 'Le terrier',
