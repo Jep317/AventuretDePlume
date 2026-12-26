@@ -3886,8 +3886,9 @@ Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel 
   le jouer par `outils/train-robot.cjs`.
 - *En se promenant après la fin* (26/12, `#promenade`) : au bout de la rue de Mirabou, « La gare » ouvre le train tout de suite, sans
   le quai ni la place de la gare. Au moulin s'ouvre la visite du pont ; à la rive est, celle de la halte (`rive-est.html#promenade`),
-  où les chemins de la suite répondent `HALTE_FERMEE`. Pont pas réparé : Hector dit que le train s'arrête avant la rivière. Rien
-  n'est gardé. Robot : `outils/jouer-train-promenade.cjs augustin|partagee|firmin|aucune`, sur `dist/`.
+  où les chemins de la suite répondent `HALTE_FERMEE`. Pont pas réparé : Hector dit que le train s'arrête avant la rivière. À pied, le pont mène à la même
+  halte (`chemin:halte`, dans `pont.ts` ; `halte-a-pied`, dans `jouer.ts`) ; le petit train n'y est que si le pont est celui
+  d'Augustin. Rien n'est gardé. Robots : `outils/jouer-fin-traversee.cjs`, `outils/jouer-train-promenade.cjs augustin|partagee|firmin|aucune`, sur `dist/`.
 - *Devenu commun* : `REPLATS` et `NUS` (riviere-relief.ts), des places aplanies ou sans herbe dans le terrain de la rivière ;
   une page ouverte par-dessus une autre qui dort ; les couleurs et la locomotive du petit train (`petit_train.py`).
 - *Propre à la scène* : wagons, volets roulants, surprises, fumée, plans du voyage.
