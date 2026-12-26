@@ -32,6 +32,8 @@
 // Mirabou et retour (Rive est n'est pas proposée, la voie est coupée) ; le train jusqu'au village, la nuit, le retour au
 // pont. `TRA` : A d'abord, puis « Passer le pont en train » (une escale à Mirabou d'abord) : la page finit à la rive est.
 // `TRB` : A, le pont passé à pied, retour au moulin ; le train du carrefour passe la rivière.
+// `PR-augustin`, `PR-firmin`, `PR-partagee` (26/12, #promenade) : le pont rouvert pour le plaisir, cette voie faite ; le chemin de
+// l'est dit que la suite est fermée, le radeau ramène au moulin, puis le grenier. Avec `--page ../../dist/pont.html` : le jeu en ligne.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG|GR|PO|TR|TRA|TRB] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { devices } = require('playwright')
 const { args, val, lancerNavigateur } = require('./robot.cjs')
@@ -58,11 +60,11 @@ fs.mkdirSync(dossier, { recursive: true })
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
   const voieDemandee = val('--voie', 'A')
   if (voieDemandee.startsWith('TR')) poserLeTrain('dist-pont')
-  const apres = { TS: '&apres-tempete', TP: '&apres-tempete=plan', C: '&corde', CL: '&sans-corde', F: '&firmin', CH: '&chantier', CH3: '&chantier=3' }[voieDemandee] ?? ''
+  const apres = { TS: '&apres-tempete', TP: '&apres-tempete=plan', C: '&corde', CL: '&sans-corde', F: '&firmin', CH: '&chantier', CH3: '&chantier=3' }[voieDemandee] ?? (voieDemandee.startsWith('PR-') ? `&promenade&voie=${voieDemandee.slice(3)}&corde` : '')
   await require('./heros.cjs').choisir(p)
   // Un petit jeu se propose en chemin (Lino, au retour sur le pont) : « Une autre fois », et l'histoire continue.
   await p.addInitScript(() => setInterval(() => { const e = document.querySelector('[data-choix="annexe-non"], #choix-ecrit [data-choix="continuer"]'); if (e?.getClientRects().length) e.click() }, 400))      // (« continuer » : Gribouille laisse le gros rocher)
-  await p.goto(require('./heros.cjs').adresse('pont', path.join(__dirname, '../dist-pont/pont.html')) + '#vite=' + val('--vite', '6') + '&muet' + apres, { timeout: 300000 })
+  await p.goto(require('./heros.cjs').adresse('pont', path.resolve(val('--page', path.join(__dirname, '../dist-pont/pont.html')))) + '#vite=' + val('--vite', '6') + '&muet' + apres, { timeout: 300000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.pont.etat())
@@ -257,6 +259,15 @@ fs.mkdirSync(dossier, { recursive: true })
     await attendre(() => window.pont.etat().radeau === 'au-ponton' || window.pont.etat().enCours === null)
     await p.waitForTimeout(2500)
     await capture('radeau-a-l-eau')
+    if (voie.startsWith('PR-')) {
+      await attendre(() => window.pont.etat().pret && window.pont.etat().ouverts.includes('aller:village.place'))
+      await p.waitForTimeout(1500)
+      await capture('radeau-retour')
+      e = await etat()
+      if (e.lieu !== 'riviere.rive-ouest' || e.radeau !== 'au-ponton' || e.fin) throw new Error(`promenade : après le radeau, ${e.lieu}, ${e.radeau}`)
+      bilan.push('radeau : traversée, puis retour au moulin')
+      return
+    }
     await attendre(() => window.pont.etat().fin, null)
     await capture('fin-radeau')
     e = await etat()
@@ -529,6 +540,24 @@ fs.mkdirSync(dossier, { recursive: true })
     await surLeDos('est', true)
     await toucher('chemin:est')
     await fin()
+    if (fautes.length) throw new Error(fautes.join('\n'))
+    console.log(bilan.join('\n') + '\nOK, aucune erreur')
+    await b.close()
+    return
+  }
+  if (voie.startsWith('PR-')) {
+    if (e.voie !== voie.slice(3) || e.lieu !== 'riviere.rive-ouest') throw new Error(`promenade : voie ${e.voie}, lieu ${e.lieu}`)
+    bilan.push(`promenade ; ouvert : ${e.ouverts}`)
+    if (e.boutons.includes('chemin:est')) throw new Error('un bouton mène à la suite fermée')
+    await toucher('chemin:est')
+    await attendre(() => window.pont.etat().journal.some((j) => j.includes('Elle est encore fermée')))
+    await pret()
+    if (!args.includes('--court')) {
+      await voieDuRadeau(true)
+      if (e.morceaux === 0) { premiereFois = false; await grenier(6); await pret() }
+      if ((await etat()).fin) throw new Error('la promenade a fini')
+    }
+    await jamaisSurLeTrou()
     if (fautes.length) throw new Error(fautes.join('\n'))
     console.log(bilan.join('\n') + '\nOK, aucune erreur')
     await b.close()
