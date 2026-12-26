@@ -3909,6 +3909,12 @@ Seul : `montagne-alpage.html#planer` (ou `#planer=retour`), qui enchaîne l'alle
   téléphone. Les flèches ◀ ▶ du panier vont de l'une à l'autre, cadrées de près, sans dire à qui offrir.
 - *Leçon : deux touchables l'un devant l'autre.* Les bras du poteau couvraient l'ardoise : c'est `Touchable.devant` qui
   départage, pas un déplacement du décor.
+- *Leçon : ce qui se lit va près de ce qui se touche* (Jérémie, 26/12). Le billet, en haut à gauche, ne se voyait pas : il est
+  sous les étiquettes du comptoir et clignote cinq fois à son arrivée (`.au-comptoir`, panneau.css). C'est la consigne qui
+  attire l'œil, jamais la bonne assiette. Les boutons d'aide et le mot de Plume restent en haut.
+- *Leçon : un panneau qui cache celui qui parle montre son visage* (Jérémie, 26/12 : « il n'y a pas de client ? »). Le client
+  est derrière le panneau des sacs : `composerSomme` et `rendreMonnaie` prennent `client` (nom, portrait). Portraits légers :
+  `outils/portraits.cjs <nom>`, réduits à 160 px en `modele/portraits/<nom>.jpg` (les `.png` partent tous dans le plan de la nuit).
 - *Bogue trouvé au passage* : `revenirEnVue` prenait le lacet de Plume pour sa profondeur et la posait dans la fontaine.
 - *Laissé de côté* : la farine qui manque et les crêpes de châtaignes (voie des castors) ; cette page ne connaît pas
   encore la voie choisie au pont.
