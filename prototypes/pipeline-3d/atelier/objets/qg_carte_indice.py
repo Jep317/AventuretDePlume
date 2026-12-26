@@ -8,6 +8,6 @@ L, H = 0.1, 0.068
 
 def decrire():
     K = dict(papier='#FBF7EC', dos='#EFE6D0', bord='#D9654B')
-    o = papier('qg_carte_indice', 'Carte d\'indice (carton)', L, H, K, epaisseur=0.002, marge=0.011)
+    o = papier('qg_carte_indice', 'Carte d\'indice (carton)', L, H, K, epaisseur=0.002, marge=0.011, image=512)
     punaise(o, 0, -H / 2 + 0.008, '#C9A040')
     return o

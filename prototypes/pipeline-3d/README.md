@@ -4147,6 +4147,23 @@ Mesuré sur le lien ★ à 915 × 412 : les mots du casier, des fagots, des piqu
 - *Propre aux scènes* : le poteau et le baromètre se referment au toucher pour laisser voir la réaction de Plume ; au
   grenier, le morceau tenu se range à côté du cadre. Le plan de la nuit relève du lot CR3.
 
+### Un objet vu de près est net (lot 8 du tour des graphismes, 26/12)
+
+Mesuré en jouant à 915 × 412 : combien de points de l'image de l'objet par point d'écran (1 : net ; sous 0,3 : flou visible si un bord
+est PEINT ; une forme d'une seule couleur reste nette à toute distance). Le vrai flou : la poste (0,1), le casier de tri, la carte d'indice.
+
+- **D'abord fabriquer le bord, pas agrandir l'image.** Une case, un tiroir, une plaquette dessinés en vraies planches sont nets de
+  tout près et ne coûtent aucun point d'image. Commun : `atelier/objets/_casier.py`, `cases(...)` (meuble à cases CREUSES : le casier
+  de tri et les casiers du mur) ; `Objet.volume(...)` garde le bloc plein pour les contrôles de gestes (mêmes volumes qu'avant).
+- **Ensuite `o.nettete(cachee)`** (`ouvrage.py`) : les formes d'une seule couleur et les faces que personne ne voit prennent un quart de
+  la finesse, la place va à ce qui est dessiné. Seulement après, agrandir (`image=`) : nos aplats se compriment très bien, mais une image
+  de 2048 prend 16 Mo de plus sur la carte graphique qu'une de 1024 : une seule par tableau, pour la pièce entière.
+- **Résultat** : mur de la poste 0,17 → 0,53, panneau des suspects 0,84 → 1,49 ; + 35 Ko environ à lire pour cinq objets.
+  `plaque` : une ligne de plus de 30 cm s'écrit sur 1024 points (la pierre de la cloche).
+- *Leçons* : un seuil de peinture posé juste sur une face la mouchette (garder 2 à 3 mm) ; un meuble creusé montre ce qui le traversait (le
+  liège derrière les casiers : `fond` plus épais) ; un paquet dans une case du mur, jamais dans le casier du défi (il désignerait).
+- *Laissé* : la roche des grottes, les buissons, le train, les fagots (aplats ou taches douces : pas de flou visible).
+
 ### Ce que Plume montre passe devant ce qu'elle porte (22/12, retour de Jérémie : la barbe cachait la lettre violette)
 
 - **`SortirMontrer` (`src/sortir.ts`) mesure les pièces portées** (`devant()` : leurs vrais sommets, à la verticale de

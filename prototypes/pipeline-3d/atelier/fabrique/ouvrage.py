@@ -498,6 +498,19 @@ class Objet(Ouvrage):
         super().__init__(ident, nom, image, voxel)
         self.morceau('objet', tris=tris, mode=mode, lisse=lisse)
         self.info = dict(prises=[], appuis=[], pose=dict(hauteur=0.0))
+        self.volumes_seuls = []
+        self.cachee = None
+
+    def nettete(self, cachee=True):
+        """Un objet vu de près : son image se garde pour ce qui est dessiné. Les formes d'une seule couleur y prennent peu
+        de place ; `cachee(centres, normales)` dit en plus quels triangles personne ne voit (le dos d'un mur, d'un papier).
+        À essayer AVANT d'agrandir l'image ; plus net encore : fabriquer le bord au lieu de le peindre."""
+        self.cachee = cachee
+
+    def volume(self, part):
+        """Un volume de contrôle qui ne se voit pas : un meuble CREUX garde le bloc plein que les gestes connaissent
+        (on y entre par une fente déclarée), pendant que ses planches sont dessinées une à une."""
+        self.volumes_seuls.append(part)
 
     def prise(self, nom, genre, **kw):
         """Comment une main prend l'objet. genre 'paume' : chose ronde tenue contre la paume (rayon, centre)."""

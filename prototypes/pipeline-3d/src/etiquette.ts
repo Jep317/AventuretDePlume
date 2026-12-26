@@ -17,7 +17,8 @@ export const insecable = (texte: string): string => texte.replace(/« /g, '«\u0
  *  `haut` : la taille de l'écriture de celui qui écrit (du haut d'un « l » au bas d'un « p », en mètres), au plus ; sinon, la
  *  plus grande qui tient. */
 export function plaque(renderer: WebGLRenderer, texte: string, police: string, l: number, h: number, encre: string, fond: string | null, lignes = 1, effet?: 'craie' | 'grave', famille: string[] = [], plein = false, haut = Infinity): Mesh {
-  const px = lignes > 1 ? 1024 : 512, py = Math.round((px * h) / l)
+  // Une longue ligne (plus de 30 cm) se lit de près sur presque tout l'écran : autant de finesse que plusieurs lignes.
+  const px = lignes > 1 || l > 0.3 ? 1024 : 512, py = Math.round((px * h) / l)
   const c = document.createElement('canvas')
   c.width = px
   c.height = py

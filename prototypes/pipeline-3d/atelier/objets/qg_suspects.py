@@ -26,6 +26,7 @@ def decrire():
     K = o.couleurs(cadre='#6E4A2E', liege='#C9965A', liege2='#B98448', liege3='#D6A66B', laine='#B8432F', titre='#F6EFDC',
                    punaise='#3D6FB3', ombre='#8A5E36', bande='#A9794A', feuille='#FBF7EC', filet='#C9B890', clou='#4A4A4E')
     o.decor()
+    o.nettete(lambda C, n: n[:, 2] < 0.5)      # on ne voit que sa face
     mi = (BAS + HAUT) / 2
 
     def liege(P):
