@@ -7312,5 +7312,131 @@
   "exag": 0.65,
   "cfg": 0.35,
   "emotion": null
+ },
+ "a9dfe623": {
+  "qui": "pistache",
+  "texte": "Je regarde bien l’image. Quel titre vais-je imprimer ?",
+  "fichier": "a9dfe623.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien l'image.  Quel titre vais-je imprimer ?",
+  "duree": 3.14,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c5b16995": {
+  "qui": "pistache",
+  "texte": "Je lis les trois titres, puis j’en touche un.",
+  "fichier": "c5b16995.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis les trois titres, puis j'en touche un.",
+  "duree": 2.47,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "67d1399d": {
+  "qui": "pistache",
+  "texte": "Je regarde l’image, et je relis chaque mot.",
+  "fichier": "67d1399d.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde l'image et je relis chaque mot.",
+  "duree": 2.14,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "de74d6a7": {
+  "qui": "hector",
+  "texte": "Ah, je préfère. Merci, Pistache.",
+  "fichier": "de74d6a7.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je préfère ! Merci ! Pistache !",
+  "duree": 2.57,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "9ea9559f": {
+  "qui": "lucie",
+  "texte": "Bravo, Pistache ! Et bravo, Margot !",
+  "fichier": "9ea9559f.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo, pistache et bravo, Margaux !",
+  "duree": 3.03,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "43981196": {
+  "qui": "pistache",
+  "texte": "Je regarde la photo, et je cherche sa légende.",
+  "fichier": "43981196.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde la photo et je cherche sa légende.",
+  "duree": 2.82,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0839da58": {
+  "qui": "pistache",
+  "texte": "Je mets de côté celles que j’ai déjà essayées.",
+  "fichier": "0839da58.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets de côté celle que j'ai déjà essayé.",
+  "duree": 1.91,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b86b6ab8": {
+  "qui": "pistache",
+  "texte": "Je lis chaque légende jusqu’au bout, puis j’en touche une.",
+  "fichier": "b86b6ab8.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis chaque légende jusqu'au bout, puis j'en touche une.",
+  "duree": 2.38,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "a27a7586": {
+  "qui": "pistache",
+  "texte": "Non, pas celle-là. Je regarde bien la photo, et je relis.",
+  "fichier": "a27a7586.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas celle-là. Je regarde bien la photo et je relis.",
+  "duree": 4.21,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

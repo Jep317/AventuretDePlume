@@ -7266,5 +7266,131 @@
   "exag": 0.51,
   "cfg": 0.45,
   "emotion": null
+ },
+ "e336e528": {
+  "qui": "paillette",
+  "texte": "Je regarde bien l’image. Quel titre vais-je imprimer ?",
+  "fichier": "e336e528.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien l'image.  Quel titre vais-je imprimer ?",
+  "duree": 4.11,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7090b534": {
+  "qui": "paillette",
+  "texte": "Je lis les trois titres, puis j’en touche un.",
+  "fichier": "7090b534.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis les trois titres, puis j'en touche un.",
+  "duree": 2.94,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0e1f8314": {
+  "qui": "paillette",
+  "texte": "Je regarde l’image, et je relis chaque mot.",
+  "fichier": "0e1f8314.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde l'image et je relis chaque mot.",
+  "duree": 3.16,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2ad95e06": {
+  "qui": "hector",
+  "texte": "Ah, je préfère. Merci, Paillette.",
+  "fichier": "2ad95e06.mp3",
+  "sim": 1.0,
+  "entendu": "A, je préfère, merci paillettes.",
+  "duree": 2.17,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "de478a98": {
+  "qui": "lucie",
+  "texte": "Bravo, Paillette ! Et bravo, Margot !",
+  "fichier": "de478a98.mp3",
+  "sim": 0.98,
+  "entendu": "Bravo paillettes et bravo margots.",
+  "duree": 2.16,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "4b1bd539": {
+  "qui": "paillette",
+  "texte": "Je regarde la photo, et je cherche sa légende.",
+  "fichier": "4b1bd539.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde la photo et je cherche sa légende.",
+  "duree": 4.01,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "65d09947": {
+  "qui": "paillette",
+  "texte": "Je mets de côté celles que j’ai déjà essayées.",
+  "fichier": "65d09947.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets de côté celle que j'ai déjà essayé.",
+  "duree": 2.45,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f0d94ffb": {
+  "qui": "paillette",
+  "texte": "Je lis chaque légende jusqu’au bout, puis j’en touche une.",
+  "fichier": "f0d94ffb.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis chaque légende jusqu'au bout, puis j'en touche une.",
+  "duree": 3.56,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "8b0998cb": {
+  "qui": "paillette",
+  "texte": "Non, pas celle-là. Je regarde bien la photo, et je relis.",
+  "fichier": "8b0998cb.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas celle-là. Je regarde bien la photo et je relis.",
+  "duree": 3.82,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }
