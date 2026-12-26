@@ -64,6 +64,7 @@ def decrire():
         o.forme(Bo(f'toit{i}', None, V(0, H + 0.3, s * 0.62), V(LX + 0.18, 0.05, 0.78), R=Rx(s * 0.5), paint=tuiles))
     o.forme(Bo('pignon_o', None, V(-LX + EP / 2, H + 0.18, 0), V(EP / 2, 0.2, LZ * 0.55), couleur=K['blanc']))
     o.forme(Bo('cheminee', None, V(-0.8, H + 0.75, -0.45), V(0.14, 0.4, 0.14), paint=sb))
+    o.accroche('foyer', (-0.8, H + 1.16, -0.45), normale=(0, 1, 0), haut=(0, 0, -1))       # la fumée : src/petites-vies.ts
     # La porte, à l'ouest.
     o.forme(Bo('porte', None, V(-LX - 0.005, 0.95, 0.55), V(0.02, 0.6, 0.36), paint=planche((0, 1, 0))))
     o.forme(E('poignee', None, V(-LX - 0.03, 0.95, 0.3), V(0.015, 0.015, 0.015), couleur=K['fer'], maille=0.3))

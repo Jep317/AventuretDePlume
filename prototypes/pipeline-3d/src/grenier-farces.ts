@@ -6,9 +6,10 @@
 // Restent ici les animations propres au grenier (la chauve-souris est devenue commune au lot F4, 22/12, pour la bouche des grottes) : l'araignée au bout de son fil, la toupie, la tour
 // de cubes ; et, sans toucher, la poussière qui danse dans le rayon de jour de la lucarne.
 // Rien ici ne touche au puzzle : la page n'appelle `toucher` que si le doigt n'a rien trouvé du puzzle.
-import { AdditiveBlending, BufferAttribute, BufferGeometry, CylinderGeometry, Mesh, MeshBasicMaterial, Points, PointsMaterial, Vector3, type Object3D } from 'three'
+import { CylinderGeometry, Mesh, MeshBasicMaterial, Vector3, type Object3D } from 'three'
 import decorGrenier from '../scene/grenier.decor.json'
 import { lireFarces, lisse, monterFarces, q, X, Y, Z, type Anim, type Farces } from './farces'
+import { monterPoussiere } from './poussiere'
 import type { Objet } from './tableau'
 
 export type { Farces } from './farces'
@@ -93,25 +94,10 @@ const ANIMS_GRENIER: Record<string, Anim> = {
 /** Monte les farces du grenier. `M` : un meuble du décor par son id ; `ou` : le groupe du lieu. */
 export function monterFarcesGrenier(M: (id: string) => Objet | undefined, ou: Object3D): Farces {
   // La poussière dans le rayon de jour (de la lucarne vers la table) : des grains qui flottent, sans fin.
-  const GRAINS = 70
-  const pos = new Float32Array(GRAINS * 3)
-  const graine = Array.from({ length: GRAINS }, (_, i) => [((i * 37) % 97) / 97, ((i * 53) % 89) / 89, ((i * 71) % 83) / 83, i * 1.7])
-  const geo = new BufferGeometry()
-  geo.setAttribute('position', new BufferAttribute(pos, 3))
-  const poussiere = new Points(geo, new PointsMaterial({ color: '#FFE9B8', size: 0.008, transparent: true, opacity: 0.6, depthWrite: false, blending: AdditiveBlending }))
-  poussiere.frustumCulled = false
-  ou.add(poussiere)
+  const poussiere = monterPoussiere({ de: [-1.25, 0.95, -0.58], a: [-0.1, 0.4, -0.46], haut: 0.16, profond: 0.3 })
+  ou.add(poussiere.objet)
   return monterFarces(M, ou, lireFarces(decorGrenier), {
     anims: ANIMS_GRENIER,
-    ambiance(t) {
-      for (let i = 0; i < GRAINS; i++) {
-        const [a, b, c, ph] = graine[i]
-        const s = (a + t * 0.015 + 0.02 * Math.sin(t * 0.3 + ph)) % 1
-        pos[i * 3] = -1.25 + s * 1.15 + 0.03 * Math.sin(t * 0.5 + ph)
-        pos[i * 3 + 1] = 0.95 - s * 0.55 + (b - 0.5) * 0.32 + 0.03 * Math.sin(t * 0.4 + ph * 2)
-        pos[i * 3 + 2] = -0.88 + c * 0.6 + s * 0.12 + 0.02 * Math.cos(t * 0.45 + ph)
-      }
-      geo.attributes.position.needsUpdate = true
-    },
+    ambiance: poussiere.image,
   })
 }

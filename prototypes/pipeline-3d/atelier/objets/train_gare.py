@@ -37,6 +37,7 @@ def decrire():
         for s in (-1, 1):
             o.forme(Bo(f'pignon{k}{s}', None, V(s * 3.1, 2.86 + k * 0.17, -1.3), V(0.09, 0.09, 1.12 - k * 0.235), couleur=K['mur']))
     o.forme(Bo('cheminee', None, V(-2.0, 3.8, -1.75), V(0.18, 0.42, 0.18), paint=pierres))
+    o.accroche('foyer', (-2.0, 4.23, -1.75), normale=(0, 1, 0), haut=(0, 0, -1))       # la fumée : src/petites-vies.ts
     # Les deux façades, la place (+z) et le quai (-z) : la porte vitrée au milieu, deux fenêtres à volets de chaque côté.
     # `f(z)` : la profondeur devant le mur de cette façade, dans le repère de l'objet.
     for c, sens, mur in (('', 1, -0.05), ('q', -1, -2.55)):
