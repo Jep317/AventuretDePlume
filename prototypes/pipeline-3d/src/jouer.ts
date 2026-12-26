@@ -232,12 +232,13 @@ const PROMENADE: Tableau = { page: 'tournee.html#promenade', bouton: '🧭 Entre
 /** Le pont de la promenade (src/pont-promenade.ts), avec la voie de l'enfant. */
 const PONT_PROMENADE = (): Tableau => ({ page: `pont.html#promenade&voie=${voieRiviere === 'aucune' ? souvenirs.voie() ?? 'aucune' : voieRiviere}`, bouton: '🌉 Entrer ▶', titre: 'Le pont du moulin' })
 /** En promenade, on va et vient entre le village, le pont, les grottes et le bateau, sans bouton ; le pont est retrouvé comme on
- *  l'a laissé tant que cette page est ouverte. De l'autre rive (la suite), on revient au pont. */
+ *  l'a laissé tant que cette page est ouverte. Le petit train mène aussi à la halte de l'autre rive (rive-est.ts, PROMENADE) ;
+ *  des autres façons de passer la rivière, on revient au pont. */
 function suitePromenade(page: string, s: Record<string, string> | undefined): Tableau {
   pointDeSuite = null
-  if (page.startsWith('pont.html')) {
-    pontQuitte = { page, point }
-    const vers = { village: PROMENADE.page, grottes: 'grottes-jeu.html#promenade', bateau: 'bateau.html#promenade' }[s?.vers ?? '']
+  if (page.startsWith('pont.html')) pontQuitte = { page, point }
+  if (/^(pont|tournee|rive-est)\.html/.test(page)) {
+    const vers = { village: PROMENADE.page, halte: 'rive-est.html#promenade&arrivee=pont&train', grottes: 'grottes-jeu.html#promenade', bateau: 'bateau.html#promenade' }[s?.vers ?? '']
     if (vers) return { page: vers, bouton: 'Entrer ▶', enchaine: true }
   }
   pointDeSuite = pontQuitte?.point ?? null

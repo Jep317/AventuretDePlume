@@ -34,7 +34,7 @@
 // `TRB` : A, le pont passé à pied, retour au moulin ; le train du carrefour passe la rivière.
 // `PR-augustin`, `PR-firmin`, `PR-partagee` (26/12, #promenade) : le pont rouvert pour le plaisir, cette voie faite ; le chemin de
 // l'est dit que la suite est fermée, le radeau ramène au moulin, puis le grenier. Avec `--page ../../dist/pont.html` : le jeu en ligne.
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG|GR|PO|TR|TRA|TRB] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG|GR|PO|TR|TRA|TRB|PR-augustin|PR-firmin|PR-partagee] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { devices } = require('playwright')
 const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')

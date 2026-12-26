@@ -3867,6 +3867,10 @@ Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel 
   `node outils/jouer-train.cjs [--lent] [--taille 915x412 --doigt]` ; `jouer-pont.cjs --voie TR` (Mirabou, le village) et `TRA` (la
   rive est après A) ; `jouer-rive-est.cjs --tout` et `jouer-montagne.cjs --voie A` prennent aussi le train. Tout robot peut
   le jouer par `outils/train-robot.cjs`.
+- *En se promenant après la fin* (26/12, `#promenade`) : au bout de la rue de Mirabou, « La gare » ouvre le train tout de suite, sans
+  le quai ni la place de la gare. Au moulin s'ouvre la visite du pont ; à la rive est, celle de la halte (`rive-est.html#promenade`),
+  où les chemins de la suite répondent `HALTE_FERMEE`. Pont pas réparé : Hector dit que le train s'arrête avant la rivière. Rien
+  n'est gardé. Robot : `outils/jouer-train-promenade.cjs augustin|partagee|firmin|aucune`, sur `dist/`.
 - *Devenu commun* : `REPLATS` et `NUS` (riviere-relief.ts), des places aplanies ou sans herbe dans le terrain de la rivière ;
   une page ouverte par-dessus une autre qui dort ; les couleurs et la locomotive du petit train (`petit_train.py`).
 - *Propre à la scène* : wagons, volets roulants, surprises, fumée, plans du voyage.
