@@ -7703,5 +7703,426 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "dd71ad4f": {
+  "qui": "boulon",
+  "texte": "Hop ! Je la porte jusqu’à la charrette !",
+  "fichier": "dd71ad4f.mp3",
+  "sim": 1.0,
+  "entendu": "Hop, je la porte jusqu'à la charrette.",
+  "duree": 1.87,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "02d51f42": {
+  "qui": "boulon",
+  "texte": "Hop ! Je la porte jusqu’au brancard des castors !",
+  "fichier": "02d51f42.mp3",
+  "sim": 1.0,
+  "entendu": "Hop, je la porte jusqu'au brancard des castors.",
+  "duree": 2.45,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0fbcfbcc": {
+  "qui": "boulon",
+  "texte": "Touche le carnet ouvert, sur la table.",
+  "fichier": "0fbcfbcc.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le carnet ouvert sur la table.",
+  "duree": 2.14,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0da21241": {
+  "qui": "boulon",
+  "texte": "Touche un carton. Barnabé te dira le mot qui manque.",
+  "fichier": "0da21241.mp3",
+  "sim": 1.0,
+  "entendu": "Touche un carton. Barnabé te dira le mot qui manque.",
+  "duree": 2.69,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "90174415": {
+  "qui": "boulon",
+  "texte": "Les cartons sont partis. Pour aller sur la place, touche la porte !",
+  "fichier": "90174415.mp3",
+  "sim": 1.0,
+  "entendu": "Les cartons sont partis. Pour aller sur la place, touche la porte.",
+  "duree": 3.52,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "0f54f8cb": {
+  "qui": "boulon",
+  "texte": "Touche une caisse pour la charger. Ou touche les lumières, sur la table.",
+  "fichier": "0f54f8cb.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une caisse pour la charger ou touche les lumières sur la table.",
+  "duree": 4.41,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0a104a3d": {
+  "qui": "boulon",
+  "texte": "Touche une caisse. Je la porterai !",
+  "fichier": "0a104a3d.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une caisse, je la porterai.",
+  "duree": 2.0,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cf97d7b7": {
+  "qui": "boulon",
+  "texte": "Touche les lumières, sur la table du Capitaine.",
+  "fichier": "cf97d7b7.mp3",
+  "sim": 1.0,
+  "entendu": "Touche les lumières sur la table du capitaine.",
+  "duree": 2.89,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "81f9bbee": {
+  "qui": "boulon",
+  "texte": "Tout est prêt. Touche le chargement quand tu veux partir !",
+  "fichier": "81f9bbee.mp3",
+  "sim": 1.0,
+  "entendu": "Tout est prêt, touche le chargement quand tu veux partir.",
+  "duree": 3.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "02523469": {
+  "qui": "boulon",
+  "texte": "Voilà tout ce qu’on a pour la fête. Touche un dessin, je te raconte !",
+  "fichier": "02523469.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà tout ce qu'on a pour la fête. Touche un dessin, je te raconte.",
+  "duree": 4.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b1225b60": {
+  "qui": "boulon",
+  "texte": "Pépin jouera de la flûte. On aura de la musique à la fête !",
+  "fichier": "b1225b60.mp3",
+  "sim": 1.0,
+  "entendu": "Pépin jouera de la flûte, on aura de la musique à la fête.",
+  "duree": 4.14,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "e7edb2e0": {
+  "qui": "boulon",
+  "texte": "Une lumière pour la Lanterne ! Choisis ce que tu veux. Et on charge les caisses.",
+  "fichier": "e7edb2e0.mp3",
+  "sim": 1.0,
+  "entendu": "Une lumière pour la lanterne. Choisis ce que tu veux et on charge les caisses.",
+  "duree": 4.62,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "aeb67b89": {
+  "qui": "boulon",
+  "texte": "On peut mélanger deux lumières. Tu en veux une autre ?",
+  "fichier": "aeb67b89.mp3",
+  "sim": 1.0,
+  "entendu": "On peut mélanger deux lumières. Tu en veux une autre ?",
+  "duree": 2.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "649bec65": {
+  "qui": "boulon",
+  "texte": "Tout est chargé ! Il reste à choisir la lumière.",
+  "fichier": "649bec65.mp3",
+  "sim": 1.0,
+  "entendu": "Tout est chargé, il reste à choisir la lumière.",
+  "duree": 2.78,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e3e7b70c": {
+  "qui": "boulon",
+  "texte": "Belle lumière ! Il reste des caisses à charger.",
+  "fichier": "e3e7b70c.mp3",
+  "sim": 1.0,
+  "entendu": "Belle lumière, il reste des caisses à charger.",
+  "duree": 3.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "0a21189d": {
+  "qui": "boulon",
+  "texte": "Et là, le sentier monte vers le sommet.",
+  "fichier": "0a21189d.mp3",
+  "sim": 1.0,
+  "entendu": "Et là, le sentier monte vers le sommet.",
+  "duree": 2.16,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a2847d07": {
+  "qui": "boulon",
+  "texte": "Encore une lettre violette ! Elle dit le chemin.",
+  "fichier": "a2847d07.mp3",
+  "sim": 1.0,
+  "entendu": "Encore une lettre violette. Elle dit le chemin.",
+  "duree": 2.29,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "c3b4bf1a": {
+  "qui": "boulon",
+  "texte": "Une lettre violette ! Moi, je sais de qui… Chut !",
+  "fichier": "c3b4bf1a.mp3",
+  "sim": 1.0,
+  "entendu": "Une lettre violette. Moi, je sais de qui. Chuu.",
+  "duree": 3.22,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "tout bas"
+  }
+ },
+ "e7ba1740": {
+  "qui": "boulon",
+  "texte": "Qui marche devant avec nous ? Choisis qui tu veux.",
+  "fichier": "e7ba1740.mp3",
+  "sim": 1.0,
+  "entendu": "qui marche devant avec nous, choisis qui tu veux.",
+  "duree": 4.82,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7f5d3403": {
+  "qui": "boulon",
+  "texte": "Je passe devant ! J’ouvre l’œil.",
+  "fichier": "7f5d3403.mp3",
+  "sim": 1.0,
+  "entendu": "Je passe devant, j'ouvre l'œil.",
+  "duree": 1.7,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "f588c8c3": {
+  "qui": "boulon",
+  "texte": "Lis la lettre, puis le panneau. Quel chemin faut-il prendre ?",
+  "fichier": "f588c8c3.mp3",
+  "sim": 1.0,
+  "entendu": "lit la lettre, puis le panneau, quel chemin faut-il prendre ?",
+  "duree": 3.58,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c51a4d3c": {
+  "qui": "boulon",
+  "texte": "Hum, je ne crois pas. On relit : on est au premier panneau.",
+  "fichier": "c51a4d3c.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, je ne crois pas. On relit. On est au premier panneau.",
+  "duree": 2.97,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a90397a5": {
+  "qui": "boulon",
+  "texte": "Je regarde bien le mot. Il commence comme « salade ».",
+  "fichier": "a90397a5.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien le mot, il commence comme salade.",
+  "duree": 2.87,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "823cf88b": {
+  "qui": "boulon",
+  "texte": "Hum, je ne crois pas. On relit : on est au deuxième panneau.",
+  "fichier": "823cf88b.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, je ne crois pas. On relit. On est au deuxième panneau.",
+  "duree": 3.04,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7acae340": {
+  "qui": "boulon",
+  "texte": "Je regarde bien le mot. Il finit comme « mouton ».",
+  "fichier": "7acae340.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien le mot, il finit comme mouton.",
+  "duree": 2.7,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d75b6457": {
+  "qui": "boulon",
+  "texte": "Hum, je ne crois pas. On relit : on est au dernier panneau.",
+  "fichier": "d75b6457.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, je ne crois pas. On relit. On est au dernier panneau.",
+  "duree": 3.7,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0e0f14d8": {
+  "qui": "boulon",
+  "texte": "Je regarde bien le mot. Il commence comme « clou ».",
+  "fichier": "0e0f14d8.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien le mot. Il commence comme clou.",
+  "duree": 2.52,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "88b79146": {
+  "qui": "boulon",
+  "texte": "Touche une décoration. Puis touche l’endroit où tu la veux !",
+  "fichier": "88b79146.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une décoration, puis touche l'endroit où tu la veux.",
+  "duree": 3.35,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "eca9fc9e": {
+  "qui": "boulon",
+  "texte": "On décore comme tu veux ! Et on dresse la grande table.",
+  "fichier": "eca9fc9e.mp3",
+  "sim": 1.0,
+  "entendu": "On décore comme tu veux et on dresse la grande table.",
+  "duree": 2.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "466abf77": {
+  "qui": "boulon",
+  "texte": "C’était toi, Mamie Bérénice ? Oh, quelle surprise !",
+  "fichier": "466abf77.mp3",
+  "sim": 1.0,
+  "entendu": "C'était toi, mamie Bérénice. Oh, quelle surprise.",
+  "duree": 3.22,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3
+  }
  }
 }

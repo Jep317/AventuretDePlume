@@ -7767,5 +7767,426 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "98745a82": {
+  "qui": "gribouille",
+  "texte": "Hop ! Je la porte jusqu’à la charrette !",
+  "fichier": "98745a82.mp3",
+  "sim": 1.0,
+  "entendu": "Hop ! Je la porte jusqu'à la charrette !",
+  "duree": 2.22,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "3ce5c549": {
+  "qui": "gribouille",
+  "texte": "Hop ! Je la porte jusqu’au brancard des castors !",
+  "fichier": "3ce5c549.mp3",
+  "sim": 1.0,
+  "entendu": "Hop ! Je la porte jusqu'au brancard des castors.",
+  "duree": 4.01,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "677b6da5": {
+  "qui": "gribouille",
+  "texte": "Touche le carnet ouvert, sur la table.",
+  "fichier": "677b6da5.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le carnet ouvert sur la table.",
+  "duree": 2.47,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6a782c1c": {
+  "qui": "gribouille",
+  "texte": "Touche un carton. Barnabé te dira le mot qui manque.",
+  "fichier": "6a782c1c.mp3",
+  "sim": 1.0,
+  "entendu": "Touche un carton. Barnabé te dira le mot qui manque.",
+  "duree": 3.18,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4576652e": {
+  "qui": "gribouille",
+  "texte": "Les cartons sont partis. Pour aller sur la place, touche la porte !",
+  "fichier": "4576652e.mp3",
+  "sim": 1.0,
+  "entendu": "Les cartons sont partis. Pour aller sur la place, touche la porte.",
+  "duree": 4.16,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "784912d2": {
+  "qui": "gribouille",
+  "texte": "Touche une caisse pour la charger. Ou touche les lumières, sur la table.",
+  "fichier": "784912d2.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une caisse pour la charger ou touche les lumières sur la table.",
+  "duree": 4.41,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "77b8928a": {
+  "qui": "gribouille",
+  "texte": "Touche une caisse. Je la porterai !",
+  "fichier": "77b8928a.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une caisse. Je la porterai.",
+  "duree": 2.22,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "62bbe934": {
+  "qui": "gribouille",
+  "texte": "Touche les lumières, sur la table du Capitaine.",
+  "fichier": "62bbe934.mp3",
+  "sim": 1.0,
+  "entendu": "Touche les lumières sur la table du capitaine.",
+  "duree": 2.76,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e0c1ab1f": {
+  "qui": "gribouille",
+  "texte": "Tout est prêt. Touche le chargement quand tu veux partir !",
+  "fichier": "e0c1ab1f.mp3",
+  "sim": 1.0,
+  "entendu": "Tout est prêt. Touche le chargement quand tu veux partir.",
+  "duree": 3.18,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "0733e446": {
+  "qui": "gribouille",
+  "texte": "Voilà tout ce qu’on a pour la fête. Touche un dessin, je te raconte !",
+  "fichier": "0733e446.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà tout ce qu'on a pour la fête. Touche un dessin, je te raconte.",
+  "duree": 3.4,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2b57bf4b": {
+  "qui": "gribouille",
+  "texte": "Pépin jouera de la flûte. On aura de la musique à la fête !",
+  "fichier": "2b57bf4b.mp3",
+  "sim": 1.0,
+  "entendu": "Pépin jouera de la flûte. On aura de la musique à la fête.",
+  "duree": 3.37,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "bb65b2fd": {
+  "qui": "gribouille",
+  "texte": "Une lumière pour la Lanterne ! Choisis ce que tu veux. Et on charge les caisses.",
+  "fichier": "bb65b2fd.mp3",
+  "sim": 1.0,
+  "entendu": "Une lumière pour la lanterne. Choisis ce que tu veux et on charge les caisses.",
+  "duree": 4.55,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ebf11a68": {
+  "qui": "gribouille",
+  "texte": "On peut mélanger deux lumières. Tu en veux une autre ?",
+  "fichier": "ebf11a68.mp3",
+  "sim": 1.0,
+  "entendu": "On peut mélanger deux lumières. Tu en veux une autre ?",
+  "duree": 2.35,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "d0350ff8": {
+  "qui": "gribouille",
+  "texte": "Tout est chargé ! Il reste à choisir la lumière.",
+  "fichier": "d0350ff8.mp3",
+  "sim": 1.0,
+  "entendu": "Tout est chargé. Il reste à choisir la lumière.",
+  "duree": 2.86,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "af44cd4b": {
+  "qui": "gribouille",
+  "texte": "Belle lumière ! Il reste des caisses à charger.",
+  "fichier": "af44cd4b.mp3",
+  "sim": 1.0,
+  "entendu": "Belle lumière ! Il reste des caisses à charger.",
+  "duree": 2.85,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "68e1c87a": {
+  "qui": "gribouille",
+  "texte": "Et là, le sentier monte vers le sommet.",
+  "fichier": "68e1c87a.mp3",
+  "sim": 1.0,
+  "entendu": "Et là, le sentier monte vers le sommet.",
+  "duree": 2.3,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f1977c6e": {
+  "qui": "gribouille",
+  "texte": "Encore une lettre violette ! Elle dit le chemin.",
+  "fichier": "f1977c6e.mp3",
+  "sim": 1.0,
+  "entendu": "Encore une lettre violette. Elle dit le chemin.",
+  "duree": 2.85,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "3dd45ffd": {
+  "qui": "gribouille",
+  "texte": "Une lettre violette ! Moi, je sais de qui… Chut !",
+  "fichier": "3dd45ffd.mp3",
+  "sim": 1.0,
+  "entendu": "Une lettre violette. Moi, je sais de qui chus.",
+  "duree": 4.32,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "tout bas"
+  }
+ },
+ "bd228fdd": {
+  "qui": "gribouille",
+  "texte": "Qui marche devant avec nous ? Choisis qui tu veux.",
+  "fichier": "bd228fdd.mp3",
+  "sim": 1.0,
+  "entendu": "Qui marche devant avec nous, choisis qui tu veux.",
+  "duree": 2.65,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1f31681a": {
+  "qui": "gribouille",
+  "texte": "Je passe devant ! J’ouvre l’œil.",
+  "fichier": "1f31681a.mp3",
+  "sim": 1.0,
+  "entendu": "Je passe devant. J'ouvre l'œil.",
+  "duree": 2.09,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "b7b3c008": {
+  "qui": "gribouille",
+  "texte": "Lis la lettre, puis le panneau. Quel chemin faut-il prendre ?",
+  "fichier": "b7b3c008.mp3",
+  "sim": 1.0,
+  "entendu": "Lis la lettre, puis le panneau. Quel chemin faut-il prendre ?",
+  "duree": 3.81,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d995eff3": {
+  "qui": "gribouille",
+  "texte": "Hum, je ne crois pas. On relit : on est au premier panneau.",
+  "fichier": "d995eff3.mp3",
+  "sim": 1.0,
+  "entendu": "Hum ? Je ne crois pas. On relit. On est au premier panneau.",
+  "duree": 4.54,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3a4c1dba": {
+  "qui": "gribouille",
+  "texte": "Je regarde bien le mot. Il commence comme « salade ».",
+  "fichier": "3a4c1dba.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien le mot. Il commence comme salade.",
+  "duree": 2.77,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "73806372": {
+  "qui": "gribouille",
+  "texte": "Hum, je ne crois pas. On relit : on est au deuxième panneau.",
+  "fichier": "73806372.mp3",
+  "sim": 1.0,
+  "entendu": "Hum ? Je ne crois pas. On relit. On est au deuxième panneau.",
+  "duree": 3.34,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6eec451d": {
+  "qui": "gribouille",
+  "texte": "Je regarde bien le mot. Il finit comme « mouton ».",
+  "fichier": "6eec451d.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien le mot. Il finit comme mouton.",
+  "duree": 2.66,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6704e8c8": {
+  "qui": "gribouille",
+  "texte": "Hum, je ne crois pas. On relit : on est au dernier panneau.",
+  "fichier": "6704e8c8.mp3",
+  "sim": 1.0,
+  "entendu": "Hum ? Je ne crois pas. On relit. On est au dernier panneau.",
+  "duree": 3.29,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c820f373": {
+  "qui": "gribouille",
+  "texte": "Je regarde bien le mot. Il commence comme « clou ».",
+  "fichier": "c820f373.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien le mot. Il commence comme clou.",
+  "duree": 2.75,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8892e0e3": {
+  "qui": "gribouille",
+  "texte": "Touche une décoration. Puis touche l’endroit où tu la veux !",
+  "fichier": "8892e0e3.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une décoration, puis touche l'endroit où tu la veux.",
+  "duree": 3.47,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "6ee6e8cd": {
+  "qui": "gribouille",
+  "texte": "On décore comme tu veux ! Et on dresse la grande table.",
+  "fichier": "6ee6e8cd.mp3",
+  "sim": 1.0,
+  "entendu": "On décore comme tu veux et on dresse la grande table.",
+  "duree": 3.36,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "341298bc": {
+  "qui": "gribouille",
+  "texte": "C’était toi, Mamie Bérénice ? Oh, quelle surprise !",
+  "fichier": "341298bc.mp3",
+  "sim": 1.0,
+  "entendu": "C'était toi, mamie Bérénice. Oh, quelle surprise !",
+  "duree": 4.52,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3
+  }
  }
 }
