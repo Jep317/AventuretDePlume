@@ -24,6 +24,18 @@ const CHEMINS = {
 const seulement = val('--seulement', Object.keys(CHEMINS).join(',')).split(',')
 const REPRISE = cle('plume.aventure.reprise.essai')
 
+/** Toucher ce que rend `ou` (dans le cadre `f`), une fois l'image posée. */
+async function viser(p, f, ou, quoi) {
+  let m = null
+  for (let k = 0, avant = null; k < 60; k++, avant = m) {
+    m = await f.evaluate(ou)
+    if (m && avant && Math.hypot(m.x - avant.x, m.y - avant.y) < 1) break
+    await p.waitForTimeout(300)
+  }
+  verif(m, `${quoi} ne se touche pas`)
+  await p.mouse.click(m.x, m.y)
+}
+
 ;(async () => {
   const s = require('./serveur.cjs').servir(path.resolve(val('--lien', path.join(__dirname, '../../../dist'))))
   const b = await lancerNavigateur()
@@ -56,7 +68,7 @@ const REPRISE = cle('plume.aventure.reprise.essai')
     const aSuivre = async (n) => {
       await p.waitForFunction(() => document.querySelector('.titre').textContent === 'À suivre !' && document.querySelector('#carte .fin'), null, { timeout: 60000 })
       const boutons = await p.$$eval('#carte button', (l) => l.filter((x) => x.getClientRects().length).map((x) => x.textContent))
-      verif(boutons.join() === '🧭 Continuer à explorer,🗺️ Revenir à la carte,📬 Le courrier du jour', `${nom} : les boutons de la fin : ${boutons}`)
+      verif(boutons.join() === '🧭 Continuer à explorer,🌉 Retourner au pont,🗺️ Revenir à la carte,📬 Le courrier du jour', `${nom} : les boutons de la fin : ${boutons}`)
       await photo(n)
     }
     const garde = () => p.evaluate((k) => localStorage.getItem(k), REPRISE)
@@ -77,21 +89,39 @@ const REPRISE = cle('plume.aventure.reprise.essai')
       verif(e.lieu === 'village.rue-de-mirabou' && !e.ouverts.includes('annexe:facades'), `${nom} : la promenade : ${JSON.stringify([e.lieu, e.ouverts])}`)
       console.log('    ouvert dans la rue : ' + e.ouverts.join(', '))
       await photo('promenade')
-      // Sur la place, le chemin du moulin mène à la suite : la mascotte dit qu'elle est encore fermée.
+      // Sur la place, le chemin du moulin mène au pont, avec la voie de l'enfant (Jérémie, 26/12) ; de là, on rentre au village.
       const o = await v.evaluate(() => window.tournee.ou('village.place'))
       await p.mouse.click(o.x, o.y)
       await v.waitForFunction(() => window.tournee.etat().lieu === 'village.place' && window.tournee.etat().pret, null, { timeout: 120000 })
-      let m = null
-      for (let k = 0, avant = null; k < 40; k++, avant = m) {
-        m = await v.evaluate(() => window.tournee.ouFerme('riviere.rive-ouest', true))
-        if (m && avant && Math.hypot(m.x - avant.x, m.y - avant.y) < 1) break
-        await p.waitForTimeout(400)
-      }
-      verif(m, `${nom} : le chemin du moulin ne se touche pas`)
-      await p.mouse.click(m.x, m.y)
-      await v.waitForFunction(() => window.tournee.etat().journal.some((l) => l.includes('Elle est encore fermée')), null, { timeout: 60000 })
-      await photo('promenade-suite-fermee')
       console.log('    ouvert sur la place : ' + (await v.evaluate(() => window.tournee.etat().ouverts)).join(', '))
+      await viser(p, v, () => window.tournee.ou('riviere.rive-ouest'), 'le chemin du moulin')
+      const auPont = async () => {
+        await p.waitForFunction(() => window.prologue.etat().page.startsWith('pont.html#promenade') && !window.prologue.etat().carte, null, { timeout: 240000 })
+        const f = p.frames().find((x) => x.url().includes('/pont.html'))
+        await f.waitForFunction(() => window.pont?.etat().pret, null, { timeout: 240000 })
+        return f
+      }
+      let q = await auPont(), r = await q.evaluate(() => window.pont.etat())
+      console.log('    ouvert au pont : ' + r.ouverts.join(', '))
+      verif(r.voie === voie && ['aller:riviere.grenier', 'aller:riviere.berge-aux-saules', 'aller:grottes.entree', 'aller:village.place'].every((x) => r.ouverts.includes(x)), `${nom} : le pont de la promenade : ${JSON.stringify([r.voie, r.pont, r.ouverts])}`)
+      await p.waitForTimeout(2500)
+      await photo('promenade-pont')
+      if (r.ouverts.includes('chemin:est')) {
+        await viser(p, q, () => window.pont.ou('chemin:est'), 'le chemin de l’est')
+        await q.waitForFunction(() => document.body.textContent.includes('Elle est encore fermée'), null, { timeout: 60000 })
+        await photo('promenade-suite-fermee')
+        await q.waitForFunction(() => window.pont.etat().pret, null, { timeout: 120000 })
+      }
+      // Aux grottes et retour, puis au village : le pont est toujours là.
+      await viser(p, q, () => window.pont.ou('aller:grottes.entree'), 'le sentier des grottes')
+      await q.click('button:has-text("Aller aux grottes")', { force: true, timeout: 60000 })
+      await p.waitForFunction(() => window.prologue.etat().page === 'grottes-jeu.html#promenade' && !window.prologue.etat().carte, null, { timeout: 240000 })
+      const g = p.frames().find((x) => x.url().includes('/grottes-jeu.html'))
+      await g.evaluate(() => parent.postMessage({ plume: true, fin: true, suite: { vers: 'riviere' } }, '*'))
+      q = await auPont()
+      await viser(p, q, () => window.pont.ou('aller:village.place'), 'le chemin du village')
+      await q.click('button:has-text("Rentrer au village")', { force: true, timeout: 60000 })
+      await p.waitForFunction(() => window.prologue.etat().page === 'tournee.html#promenade' && !window.prologue.etat().carte, null, { timeout: 240000 })
       verif((await garde()) === avant, `${nom} : la promenade a touché à la partie de l'histoire`)
       await p.click('#maison', { force: true })
       await p.waitForURL((u) => !u.pathname.endsWith('jouer.html'), { timeout: 60000 })
