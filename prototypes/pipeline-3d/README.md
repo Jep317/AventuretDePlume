@@ -4828,6 +4828,8 @@ Un refus dit donc l'étape où l'on en est (`FERMES`, chemins-dits.textes.ts ; `
 - tout ce qu'il faut est remis (`aValider`) : aller voir Barnabé à la poste, et le chemin de la poste se montre ;
 - le soir : dormir à l'auberge (`TROP_TARD`), et la porte montre son rond doré tout de suite.
 
+Le panneau MOULIN passe devant la porte de la boulangerie : le doigt sur le panneau, c'est le moulin (`panneauDevant`).
+
 Robot : `outils/jouer-moulin-ferme.cjs tournee|barnabe|soir [--pixel7]` (une minute chacun).
 
 ## Remarquer, puis choisir d'y aller (23/12, le matin sur la place)

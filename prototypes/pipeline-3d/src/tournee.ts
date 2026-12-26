@@ -2627,6 +2627,15 @@ function cheminFerme(): { qui: string; texte: string } | null {
   const t = ici.touchables.find((x) => F[x.vers] && !nav.ouverts.some((o) => o.vers === x.vers) && surZone(rayon, x, objetIci))
   return t ? F[t.vers][aValider() ? 'barnabe' : 'tournee'] : null
 }
+/** Le doigt est sur le panneau d'un chemin fermé, DEVANT ce qu'il ouvrirait : de la place, MOULIN cache la porte de la
+ *  boulangerie, et le toucher y menait (26/12). */
+function panneauDevant(t: Touchable): boolean {
+  const F = FERMES[ici.lieu] ?? {}
+  return ici.touchables.some((x) => F[x.vers] && !nav.ouverts.some((o) => o.vers === x.vers) && surZone(rayon, x, objetIci, 0) && (x.objets ?? []).some((ref) => {
+    const h = rayon.intersectObject(objetIci(ref.split('#')[0])!.racine, true)[0]
+    return !!h && h.distance < nav.distance(rayon, t)
+  }))
+}
 /** Il ne reste qu'à voir Barnabé : ce qu'il faut est remis, et aucune lettre n'attend dans la sacoche. */
 const aValider = () => evalCondition(H, etat, seance.ctx, TOURNEE_PRETE) && !etat.sacoche.some((o) => o in ADRESSES_DES_LETTRES)
 /** Un chemin encore fermé, touché : pourquoi elle n'y va pas, puis où aller à la place (Jérémie, 26/12). */
@@ -2653,6 +2662,7 @@ canvas.addEventListener('pointerup', (e) => {
   const bete = vieOuverte() && !auChat ? autourDeNous()?.vie.toucher(rayon, true) : null
   if (bete) { noter(`pour le plaisir : ${bete}`); return }
   let t = pret && touche ? nav.toucher(rayon) : null
+  if (t && !nav.sousLeRond(rayon) && panneauDevant(t) && cheminFerme()) t = null
   // Une boîte aux lettres à lire CACHÉE par son habitant (Hector devant la sienne) : le doigt sur l'habitant lui parle ;
   // la boîte se touche à côté de lui. Seulement une boîte à lire, jamais un chemin ni ce que l'histoire attend d'autre.
   if (t && t.vers.startsWith('lire:') && farcesLibres()) {
