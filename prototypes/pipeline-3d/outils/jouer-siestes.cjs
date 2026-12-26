@@ -1,6 +1,7 @@
 // Le robot des siestes du chat (jeu annexe 21, lot JA11), dans les trois pages construites, au doigt :
 //   premiere : (tournée) on dit « une autre fois », on touche le chat, le carnet, une mauvaise phrase, la bonne ; le banc est vide ;
 //              le carnet se relit par son bouton ;
+//   banc     : (tournée, la lettre du banc pas encore trouvée) après le jeu, Plume rappelle le banc ; on y prend la lettre ;
 //   pain     : (tournée, registre préparé) la boulangerie ;
 //   poste, rue : (tournée, registre préparé) la poste (pendant que Barnabé attend la réponse), la rue de Mirabou ;
 //   port     : (tournée, registre préparé) le bout du quai ;
@@ -17,6 +18,7 @@ fs.mkdirSync(dossier, { recursive: true })
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 const PARTIES = {
   premiere: { page: 'tournee', deja: null },
+  banc: { page: 'tournee', deja: null },
   pain: { page: 'tournee', deja: ['dimanche'] },
   poste: { page: 'tournee', deja: ['dimanche', 'lundi'] },
   rue: { page: 'tournee', deja: ['dimanche', 'lundi', 'mardi'] },
@@ -72,7 +74,7 @@ let rater
   const fini = P.deja?.length === 7
   const r = { version: 1, reussis: fini ? { siestes: 1 } : {}, timbres: fini ? ['siestes'] : [], traces: P.deja ? { siestes: P.deja } : {}, gemmes: 6, vus }
   await p.addInitScript(({ k, r }) => { if (/^(file|http)/.test(location.protocol) && !localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(r)) }, { k: cle, r })
-  await p.goto(`${require('./heros.cjs').adresse(P.page, path.resolve(__dirname, `../dist-${P.page}/${P.page}.html`))}#annexe=siestes&vite=8&muet&calme${partie === 'halte' ? '&arrivee=pont' : ''}`)
+  await p.goto(`${require('./heros.cjs').adresse(P.page, path.resolve(__dirname, `../dist-${P.page}/${P.page}.html`))}#${partie === 'banc' ? 'livrer' : 'annexe=siestes'}&vite=8&muet&calme${partie === 'halte' ? '&arrivee=pont' : ''}`)
   if (partie === 'premiere') {
     await p.waitForSelector('[data-choix="annexe-non"]'); await p.waitForTimeout(700); await capture('proposition')
     const joues = (await etat()).joues.join()
@@ -82,6 +84,7 @@ let rater
     await choisir('dimanche', true); await dit('sieste trouvée : dimanche')
     await dit('une sieste de plus')
     verif(!(await p.isVisible('.annexe')), 'le carnet s’est ouvert tout seul')
+    verif(!(await journal()).includes('avec ce banc'), 'Plume parle du banc, sa lettre est déjà trouvée')
     await p.waitForFunction(() => window.tournee.etat().pret); await p.waitForTimeout(700); await capture('banc-vide')
     verif(!(await etat()).ouverts.includes('annexe:siestes'), 'le chat est encore sur le banc')
     await p.click('#carnet-chat'); await p.waitForSelector('.carnet-chat p.ligne-carnet >> text=Lundi'); await capture('carnet')
@@ -90,6 +93,12 @@ let rater
     for (let k = 0; k < 5; k++) await p.click('.carnet-chat [aria-label="Page d’avant"]'); await p.waitForSelector('.carnet-chat .vue'); await capture('relu'); await p.click('.annexe .vert')
     verif((await etat()).joues.join() === joues, 'le jeu a fait avancer l’histoire')
     verif((await traces()).join() === 'dimanche', 'registre : ' + (await traces()))
+  } else if (partie === 'banc') {
+    // De la rue, les lettres encore en main : le chat propose son jeu dès l'arrivée sur la place.
+    await p.waitForFunction(() => window.tournee?.etat().pret); await toucher('village.place')
+    await p.waitForSelector('[data-choix="annexe-oui"]'); await p.waitForTimeout(700); await p.click('[data-choix="annexe-oui"]')
+    await choisir('dimanche'); await dit('une sieste de plus'); await dit('avec ce banc ?'); await capture('le-banc')
+    await toucher('jouer:lettre-sous-le-banc'); await dit('Elle était bien cachée')
   } else if (partie === 'pain') {
     await p.waitForFunction(() => window.tournee?.etat().pret); await aller('village.boulangerie'); await trouver('lundi')
   } else if (partie === 'poste') {

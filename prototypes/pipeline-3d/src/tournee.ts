@@ -71,6 +71,7 @@ import { monterJardin, pancarteJardin, type JardinMonde } from './jardin-monde'
 import { JEU as JEU_JARDIN } from './jardin'
 import { JEU as REVES } from './reves'
 import { JEU as BATEAU_PAPIER, tanguer } from './bateau-papier'
+import { cacherMots, motsVisibles } from './passage-jeu'
 import { MUR_HORLOGE } from './passages.textes'
 import { GrandeHorloge } from './gare-monde'
 import { etatDeLHorloge, heureDuMoment, horlogeReparee } from './horloge-partout'
@@ -106,7 +107,7 @@ import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/geste
 import { dictatedWord, textToShow } from '../../../src/adventure/noyau/textes'
 import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, AUBERGISTE, BUTS_PROLOGUE, CHERCHE_L_AUBERGE, HEURE_DE_DORMIR, TROP_TARD, CHOIX_DE_LA_PLACE, DEVANT_LA_BOITE, LIS_L_ENVELOPPE, QUI_EST_QUI, RAPPEL_DU_MOT, RELANCES_PROLOGUE, etapeDuBut, type But, type Relance } from '../../../src/adventure/histoire/prologue'
+import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, AUBERGISTE, BUTS_PROLOGUE, CHERCHE_L_AUBERGE, HEURE_DE_DORMIR, TROP_TARD, CHOIX_DE_LA_PLACE, DEVANT_LA_BOITE, ET_LE_BANC, LIS_L_ENVELOPPE, QUI_EST_QUI, RAPPEL_DU_MOT, RELANCES_PROLOGUE, etapeDuBut, type But, type Relance } from '../../../src/adventure/histoire/prologue'
 import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
@@ -305,7 +306,7 @@ plume.obstacles = () => {
 // Margot, qui ne fait que passer à la poste (fin du tri) : src/passage-margot.ts.
 const TM = await Tableau.monter({ nom: 'Margot', meubles: [], objets: [], personnages: [{ id: 'margot', modele: 'margot', en: [0, 0] }], jeu: 0.002 }, res)
 await R.habiller(TM, (c) => PNG['../modele/' + c])
-const margot = new PassageMargot(TM.persos.get('margot')!)
+const margot = new PassageMargot(TM.persos.get('margot')!, R.camera)
 
 // ─── Les décors : montés la première fois qu'on y va, gardés ensuite ─────────────────────────────
 const decors = new Map<string, Decor>()
@@ -2057,24 +2058,39 @@ function compterRelances(dt: number): void {
     if (t >= r.apres) { ditsArrivee.add(r.dit.cle); const f = reveil; reveil = null; f(r); return }
   }
 }
-async function direArrivee(n: number, revenir = false): Promise<void> {
+/** Vrai si quelque chose s'est dit. */
+async function direArrivee(n: number, revenir = false): Promise<boolean> {
   if (APRES && !ditsArrivee.has(ARRIVEE.texte)) { ditsArrivee.add(ARRIVEE.texte); await dire(n, ARRIVEE.qui, ARRIVEE.texte) }
-  if (COURRIER || APRES) return
+  if (COURRIER || APRES) return false
   // Un petit indice de lettre cachée (en arrivant ; `geste` : aussi après un geste), puis le but suivant, s'il est nouveau ici.
-  let seul = false
+  let seul = false, dit = false
   if (!auDodo() && !ENQUETE) for (const a of ARRIVEES_PROLOGUE) {
     if ((revenir && !a.geste) || a.lieu !== etat.lieu || ditsArrivee.has(a.dit.cle) || !evalCondition(H, etat, seance.ctx, a.si)) continue
     ditsArrivee.add(a.dit.cle)
     seul ||= !!a.seul
+    dit = true
     if (revenir) await revenirEnVue(n)
     voix.libre(dire(n, a.dit.qui, a.dit.texte, true))     // l'enfant a la main tout de suite
   }
   const b = butIci()
   // Déjà dit : on laisse l'enfant montrer qu'il sait où aller (la relance attend).
-  if (!b || !butDit.aDire(etapeDuBut(b), revenir) || seul) return
+  if (!b || !butDit.aDire(etapeDuBut(b), revenir) || seul) return dit
   // Après un geste : Plume revient au milieu de l'image pour le dire (à la poste, le plan montre déjà tout).
   if (revenir && etat.lieu !== 'village.poste') await revenirEnVue(n)
   voix.libre(direBut(n, b))
+  return true
+}
+/** Un jeu annexe fait oublier pourquoi on était venu (Jérémie, 26/12). Après celui du chat : le banc, si sa lettre attend encore (un
+ *  refus en arrivant laisse la place au but). Après un jeu qui a duré : le but, même s'il est déjà dit. Vrai si elle l'a dit. */
+const JEU_LONG = 20 / VITE
+function rappelerLeBanc(n: number, jeu: string, enArrivant: boolean): boolean {
+  if (jeu !== SIESTES || (enArrivant && !siestesEnCours()) || etat.enCours || auDodo() || ENQUETE || etat.lieu !== ET_LE_BANC.lieu || !evalCondition(H, etat, seance.ctx, ET_LE_BANC.si)) return false
+  voix.libre(dire(n, ET_LE_BANC.dit.qui, ET_LE_BANC.dit.texte, true))
+  return true
+}
+function redireLeBut(n: number): void {
+  const b = params.has('calme') ? null : butIci()
+  if (b) voix.libre(direBut(n, b))
 }
 /** Le but suivant de la tournée, ici (BUTS_PROLOGUE) ; aucun pendant un moment en cours (un choix, un geste). */
 const butIci = (): But | null => (COURRIER || APRES || etat.enCours ? null : (ENQUETE ? BUTS_MYSTERE : BUTS_PROLOGUE).find((b) => b.lieu === etat.lieu && evalCondition(H, etat, seance.ctx, b.si)) ?? null)
@@ -2131,6 +2147,13 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     if (COURRIER || APRES) return direArrivee(n, quoi === 'geste')
     if (aDire !== 'arrivee') aDire = quoi
   }
+  let joue: { jeu: string; long: boolean } | null = null
+  const jouerUnJeu = async (jeu: string) => {
+    const debut = performance.now()
+    await jouerAnnexe(n, jeu)
+    joue = { jeu, long: (performance.now() - debut) / 1000 > JEU_LONG }
+    respirer()
+  }
   await direEnsuite('arrivee')
   for (;;) {
     encore(n)
@@ -2141,7 +2164,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     // À la poste, un jeu se propose AVANT la question de Barnabé (« Ta tournée est finie ? ») : après, ce serait le soir.
     if (!SANS_ANNEXES && !COURRIER && jeuxDeLaPoste() && !etat.enCours && !aDonnerIci().length && lettresDeLaRue() && !etat.joues['fin-du-prologue']) {
       const jeu = [params.get('annexe') ?? '', TROUVES, CARTE, BLAGUES].find((j) => (j === TROUVES || j === CARTE || (j === BLAGUES && blaguesOuvertes())) && peutProposer(j))
-      if (jeu) { await jouerAnnexe(n, jeu); respirer(); continue }
+      if (jeu) { await jouerUnJeu(jeu); continue }
     }
     const seul = aJouerSeul()
     if (seul && !etat.enCours) {
@@ -2165,14 +2188,20 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     const voulu = params.get('annexe') ?? ''          // celui qu'on est venu essayer passe devant
     const propose = ([[FACADES, facadesOuvert], [MOT_DOUX, motDouxOuvert], [GOUTER, gouterOuvert], [THEATRE, theatreOuvert], [ARDOISE, ardoiseOuverte], [JEU_JARDIN, grainesOuvertes], [REVES, revesOuverts], [SOUHAITS, souhaitsOuverts], [BLAGUES, blaguesOuvertes], [MARELLE, marelleOuverte], [GAZETTE, gazetteOuverte], [PHOTOS_CAPITAINE, photosOuvertes], [BOUTEILLES, bouteilleLa], [SIESTES, () => siestesOuvertes() && !siestesEnCours()]] as const).filter(([jeu, ouvert]) => ouvert() && peutProposer(jeu)).map(([jeu]) => jeu)
     // (`#annexe=bateau-papier` : tout de suite au bord du ruisseau.)
-    if (voulu === BATEAU_PAPIER && !essaye) { essaye = true; await jouerAnnexe(n, `${JEU_JARDIN}:bateau`); respirer(); continue }
+    if (voulu === BATEAU_PAPIER && !essaye) { essaye = true; await jouerUnJeu(`${JEU_JARDIN}:bateau`); continue }
     const annexe = SANS_ANNEXES || COURRIER || auDodo() ? null : albumAPresenter() ? 'album' : propose.find((jeu) => jeu === voulu) ?? propose[0]
-    if (annexe) { await jouerAnnexe(n, annexe); if (annexe !== 'album') respirer(); continue }
+    if (annexe === 'album') { await jouerAnnexe(n, annexe); continue }
+    if (annexe) { await jouerUnJeu(annexe); continue }
     // Une autre bouteille est arrivée depuis la dernière visite : le Capitaine le dit, une fois.
     if (!bouteilleVue && bouteilleLa()) { bouteilleVue = true; await dire(n, ENCORE_UNE.qui, ENCORE_UNE.texte, true) }
     // La question de Barnabé attend de près : le plan large revient, pour que Milo et le mur de cartes restent à portée de doigt.
     if (etat.enCours && jeuxDeLaPoste()) void cam.aller(planLarge(), 0.9)
-    if (aDire) { const quoi = aDire as 'arrivee' | 'geste'; aDire = null; await direArrivee(n, quoi === 'geste') }
+    if (aDire || joue) {
+      const quoi = aDire as 'arrivee' | 'geste' | null, fini = joue as { jeu: string; long: boolean } | null
+      aDire = joue = null
+      const dit = (!!fini && rappelerLeBanc(n, fini.jeu, !!quoi)) || (!!quoi && (await direArrivee(n, quoi === 'geste')))
+      if (!dit && fini?.long) redireLeBut(n)
+    }
     // Les boutons ne viennent jamais sans la voix : la question avait pu être sautée avec la réplique d'avant, ou l'enfant
     // revient d'un jeu, ou il reprend sa partie (Jérémie, 23/12 : « n'est pas dit par Barnabé »).
     const question = questionDuChoix()
@@ -2224,7 +2253,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       if (!suite) continue
       t = suite
     }
-    if (t.vers.startsWith('annexe:')) { nav.cacher(); await jouerAnnexe(n, t.vers.slice(7)); respirer(); continue }
+    if (t.vers.startsWith('annexe:')) { nav.cacher(); await jouerUnJeu(t.vers.slice(7)); continue }
     motARelire.eteindre()
     let f = faires.get(t.vers)
     if (f?.moment === 'suivre.d7-1' && etat.moment !== 'soir') {
@@ -2487,8 +2516,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   machine?.brancher(null)
   machine?.ouvrirTrappe(false)
   viePlume.tenir('montrerL', 0)
-  $('#passage-ensemble').hidden = $('#passage-lu').hidden = true
-  $('#boite-revenir').hidden = false
+  cacherMots()
   passer.hidden = true
   lumiere.style.opacity = '0'
   lacherMot?.()
@@ -2805,7 +2833,7 @@ window.tournee = {
   visiter: (lieu: string) => arriver(partie, lieu, null),
   jardin: () => jardin,
   /** Le passage de Boulon : la machine, et si l'on est dans l'atelier. */
-  passage: () => ({ marche: machine?.marche ?? 0, trappe: machine?.ouverture ?? 0, coin: !!coin, lire: !$('#passage-lu').hidden && !$('#lecture-pres').hidden, panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
+  passage: () => ({ marche: machine?.marche ?? 0, trappe: machine?.ouverture ?? 0, coin: !!coin, lire: motsVisibles(), panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
   casquette: casquetteDansTete,
   /** Le mot que Barnabé dicte (robots). */
   motDicte: () => (etat.enCours && estEtiquetage(etat.enCours.moment) ? dictatedWord(H, etat, `courrier.${etat.enCours.moment.slice('etiqueter.'.length)}`) : null),

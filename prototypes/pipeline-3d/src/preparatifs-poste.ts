@@ -110,9 +110,10 @@ async function sEnvoler(): Promise<void> {
   await vol.vers([margot.racine.position.clone(), v(0.95, 0.75, 1.2), v(0.5, 0.95, 1.1)], 0.9)          // devant la table : Plume est derrière
   for (const o of pile.slice(0, 2)) enBec.push({ o, de: o.position.clone() })
   await L.attendre(0.35)
-  await vol.vers([margot.racine.position.clone(), v(0.05, 1.1, 0.75), v(-0.1, 1.15, -0.3), ...FENETRE], 1.35)
+  const { passe, sorti } = vol.partir([margot.racine.position.clone(), v(0.05, 1.1, 0.75), v(-0.1, 1.15, -0.3), ...FENETRE], 1.35, R.camera)
+  await passe
+  await Promise.race([sorti, L.attendre(1.2)])          // dehors, derrière le mur
   cacherMargot()
-  await L.attendre(0.6)
   ouvrir = 0
 }
 function cacherMargot(): void {
