@@ -118,7 +118,7 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'dit', qui: 'augustin', texte: 'Avec les poutres, je refais mon pont. Le petit train pourra passer !', emotion: { nom: 'determination', force: 2 } },
       { t: 'dit', qui: 'firmin', texte: 'Avec les poutres, je refais mon barrage. Ma hutte sera au sec !', emotion: { nom: 'determination', force: 2 } },
       { t: 'temps', montre: 'Plume regarde l’un, puis l’autre ; elle hésite' },
-      // P2 : le choix est dit. La page propose ensuite « Aider Augustin », « Aider Firmin », « Pas encore » (et
+      // P2 : le choix est dit. La page propose ensuite « Aider Augustin », « Aider Firmin », « Aucun des deux » (et
       // « Partager les poutres » si le vieux plan est recollé), selon ce que le moteur ouvre.
       { t: 'dit', qui: 'plume', texte: 'Les poutres, c’est pour le pont ou pour le barrage. Pas les deux… Qui est-ce que j’aide ?', emotion: { nom: 'inquietude', force: 1, nuance: 'elle hésite' }, consigne: true, cle: 'P2' },
       { t: 'effets', effets: [{ apprendre: 'dispute.augustin-firmin' }, { evenement: 'dispute.entendue' }] },
