@@ -23,6 +23,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 .ecran button:not(:disabled) { animation: respire 2.2s ease-in-out infinite; }
 .ecran button.clair { background: rgba(255, 250, 240, 0.85); box-shadow: none; animation: none; font-size: clamp(16px, 3.5vmin, 22px); }
 .fin { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+/* La fin de la partie ouverte, téléphone couché : les boutons côte à côte, sinon le titre sort de l'écran. */
+@media (orientation: landscape) and (max-height: 500px) { .a-suivre .fin { flex-flow: row wrap; justify-content: center; } }
 @keyframes respire { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 /* Retour à l'île et plein écran : petits ronds posés sur l'image, en bas à gauche. */
 #outils { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 8px; z-index: 20; }

@@ -12,6 +12,9 @@ const PLACE = plume('Par là, je retourne sur la place.'), QUAI = plume('Par là
 export const FERMES: Record<string, Record<string, { tournee: { qui: string; texte: string }; barnabe: { qui: string; texte: string } }>> = {
   'village.place': { 'riviere.rive-ouest': { tournee: plume('Le moulin, c’est loin. Je finis d’abord ma tournée !'), barnabe: plume('Le moulin, c’est loin. D’abord, je vais voir Barnabé à la poste, pour finir ma tournée !') } },
 }
+/** En promenade après la fin de la partie ouverte en ligne, un chemin qui mène à la suite (Jérémie, 26/12 : « une réplique
+ *  quand il essaye d'aller à la suite pour lui dire c'est bloqué »). PROPOSÉE. */
+export const SUITE_FERMEE = plume('Par là, c’est la suite de l’histoire. Elle est encore fermée ! En attendant, on peut se promener au village.')
 
 export const PAR_OU = plume('Voyons, par où je pourrais aller ?')
 export const CHEMINS: Record<string, Record<string, { qui: string; texte: string }>> = {
