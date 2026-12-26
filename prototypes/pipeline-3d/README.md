@@ -3742,7 +3742,7 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&mach
 - **Règle** : une page nouvelle appelle `garder` / `relireEtat`, et ajoute un endroit à `outils/reprise-parties.ts` (une
   partie fabriquée par le moteur, et ce que `etat()` de la page doit dire après la reprise).
   Robot : `node outils/jouer-reprise.cjs [--lien dossier] [--seulement pont] [--part 1/3]` (24 essais, 2 à 3 min en trois parts).
-- **L'accueil** : « Reprendre », sans bouton pour recommencer du début (retiré à la demande de Jérémie, 26/12) : c'est dans l'espace parent du jeu (`restartStory`, src/state/saveFile.ts). Une autre mascotte commence sa propre partie.
+- **L'accueil** : « Reprendre », sans bouton pour recommencer du début (retiré à la demande de Jérémie, 26/12) : c'est dans l'espace parent du jeu (`restartStory`, src/state/saveFile.ts). **Règle (Jérémie, 26/12) : l'enfant ne peut jamais effacer sa sauvegarde par erreur.** Tout ce qui efface ou remet à zéro une partie est dans l'espace parent, confirmé. Une autre mascotte commence sa propre partie.
 - **L'attente** (src/attente.ts) : l'image du lieu où Plume va, son nom, trois plumes qui sautillent ; dans jouer, nuit et montagne.
   Images prises dans le jeu, `src/attente/*.webp` (1100 × 510, 412 ko en tout), à refaire si le décor change beaucoup.
   Le matin après la tempête, un ciel sans lieu : l'image dirait d'avance ce que la nuit a cassé. Un tableau qui

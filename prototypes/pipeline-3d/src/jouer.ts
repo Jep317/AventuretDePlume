@@ -351,7 +351,9 @@ function ecran(titre: string | null, quitter = false): void {
     const ile = document.createElement('button'); ile.textContent = "🏝️ Retour à l'île"; ile.onclick = () => location.assign(MAISON)
     const encore = document.createElement('button'); encore.textContent = '↻ Rejouer'; encore.className = 'clair'; encore.onclick = neuve
     if (courrier) { encore.textContent = '▶ Continuer l’histoire'; encore.onclick = retourALHistoire }
-    p.append(ile, encore)
+    // « Rejouer » écraserait la partie gardée : seulement dans un essai, qui n'écrit rien. L'enfant ne peut jamais effacer
+    // sa sauvegarde (Jérémie, 26/12) ; recommencer se fait dans l'espace parent.
+    p.append(ile, ...(courrier || demande ? [encore] : []))
     $('.boite').append(p)
   }
 }
