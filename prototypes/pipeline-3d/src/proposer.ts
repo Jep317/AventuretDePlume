@@ -17,6 +17,17 @@ export const respirer = () => { derniere = performance.now() / 1000 }
  *  jeu, pas un robot). Le jeu reste là entre-temps : on peut toujours aller lui parler. */
 export const peutProposer = (id: string) => !SANS_ANNEXES && performance.now() / 1000 - derniere >= REPIT && disponible(id) && !annexes.aReussi(id) && !annexes.vu(`propose.${id}`)
 
+/** Pendant qu'on propose, les chemins du lieu restent là (Jérémie, 26/12, chez Rosalie et au théâtre : « on ne sait pas par où
+ *  sortir »). La page les montre et les range ; en toucher un vaut « Une autre fois » : elle cache les boutons, puis y va. */
+interface Sorties { montrer(): void; ranger(): void; /** L'enfant s'en va. */ prise(): boolean }
+let sorties: Sorties | null = null
+export const preterSorties = (s: Sorties): void => { sorties = s }
+/** Pose une question devant les chemins (`parti` : l'enfant s'en est allé avant qu'elle soit posée). */
+export async function devantLesSorties<X>(poser: (parti: () => boolean) => Promise<X>): Promise<X> {
+  sorties?.montrer()
+  try { return await poser(() => !!sorties?.prise()) } finally { sorties?.ranger() }
+}
+
 interface Proposition {
   jeu: string
   qui: string
@@ -31,11 +42,13 @@ interface Proposition {
   approcher?: () => Promise<void>
 }
 /** Pose la question ; vrai si l'enfant veut jouer. */
-export async function proposer(o: Proposition): Promise<boolean> {
+export const proposer = (o: Proposition): Promise<boolean> => devantLesSorties((parti) => poserLaQuestion(o, parti))
+async function poserLaQuestion(o: Proposition, parti: () => boolean): Promise<boolean> {
   annexes.voir(`propose.${jeuDe(o.jeu).id}`)
   const venir = o.approcher?.()
   for (const r of o.repliques.slice(0, -1)) await o.dire(o.qui, r)
   await venir
+  if (parti()) return false
   const question = o.repliques.at(-1)!
   // Les boutons viennent avec la question : on peut répondre sans attendre la fin de la phrase.
   const reponse = montrerBoutons([{ id: 'annexe-oui', texte: o.oui ?? OUI }, { id: 'annexe-non', texte: o.non ?? NON }])
