@@ -111,11 +111,12 @@ async function ramasser(): Promise<void> {
     const cote = COQUILLAGES.some(([a, b], i) => reste.includes(`coq.${i}`) && Math.hypot(a - x - 0.25, b - z + 0.35) < 0.4) ? -1 : 1
     await L.allerA([x + 0.25 * cote, z - 0.35, -0.4 * cote])
     jouerSon('ding')
+    // Jusque devant elle, pas dans son ventre : le couvercle lui entrait dans la tête.
     const de = o.position.clone(), t0 = L.horloge
     for (let k = 0; k < 1;) {
       await L.attendre(0.001)
       k = Math.min(1, (L.horloge - t0) / 0.5)
-      o.position.lerpVectors(de, L.plume.racine.position.clone().add(new Vector3(0, 0.45, 0.1)), k).y += 0.3 * Math.sin(Math.PI * k)
+      o.position.lerpVectors(de, L.plume.versMonde(new Vector3(0, 0.42, 0.38)), k).y += 0.3 * Math.sin(Math.PI * k)
       o.scale.setScalar(2.4 * (1 - 0.8 * k * k))
     }
     o.visible = false

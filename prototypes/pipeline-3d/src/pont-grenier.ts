@@ -1,5 +1,5 @@
 // Au pont, le grenier du moulin (lot J1) : le vieux plan déchiré à recoller avec Lola, puis la passe au tas de poutres.
-import { Quaternion, Vector3 } from 'three'
+import { Box3, Quaternion, Vector3, type Mesh } from 'three'
 import { leave, step, waiting } from '../../../src/adventure/noyau/actions'
 import { issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
 import type { Touchable } from './navigation'
@@ -23,19 +23,37 @@ export function monterLeGrenier(page: PagePont) {
   }
   /** Ce que Plume tient : devant elle, du côté de la caméra, à `loin` du milieu de son corps, toujours, même quand elle tourne
    *  (plus près, la feuille ou la corde lui entrait dans le ventre). */
-  const dansLesAiles = (loin = 0.36) => {
-    const r = page.plume.racine, vers = page.R.camera.position.clone().sub(r.position).setY(0).normalize().multiplyScalar(0.8)
-    return vers.add(new Vector3(Math.sin(r.rotation.y), 0, Math.cos(r.rotation.y)).multiplyScalar(0.5)).normalize().multiplyScalar(loin).add(r.position).add(new Vector3(0, 0.42, 0))
+  const dansLesAiles = (loin?: number) => {
+    const r = page.plume.racine, vers = page.R.camera.position.clone().sub(r.position).setY(0).normalize().multiplyScalar(0.8), face = new Vector3(Math.sin(r.rotation.y), 0, Math.cos(r.rotation.y))
+    vers.addScaledVector(face, 0.5).normalize()
+    // De côté, son aile dépasse de son corps : la feuille se tient au-delà.
+    return vers.multiplyScalar(loin ?? 0.36 + 0.14 * Math.abs(vers.x * face.z - vers.z * face.x)).add(r.position).add(new Vector3(0, 0.42, 0))
   }
   /** Un morceau qui passe trop près de Plume la contourne (elle se tourne ou sautille plus vite qu'il ne la suit). */
-  const horsDuVentre = (p: Vector3): Vector3 => {
+  const horsDuVentre = (p: Vector3, o: Objet): Vector3 => {
     const r = page.plume.racine.position, x = p.x - r.x, z = p.z - r.z, d = Math.hypot(x, z)
-    if (d > 0.01 && d < 0.35 && p.y > r.y && p.y < r.y + 0.9) { p.x = r.x + (x / d) * 0.35; p.z = r.z + (z / d) * 0.35 }
+    if (d < 0.01) return p
+    // Vue de la tranche (à plat, ou de côté), la feuille s'avance vers elle de toute sa demi-largeur.
+    const u = new Vector3(x / d, 0, z / d), b = demiFeuille(o), loin = Math.max(0.35, 0.25 + b.x * Math.abs(u.dot(new Vector3(1, 0, 0).applyQuaternion(o.tour))) + b.z * Math.abs(u.dot(new Vector3(0, 0, 1).applyQuaternion(o.tour))))
+    if (d < loin && p.y > r.y && p.y < r.y + 0.9) { p.x = r.x + u.x * loin; p.z = r.z + u.z * loin }
     return p
+  }
+  const demis = new Map<Objet, Vector3>()
+  /** La moitié de la largeur et de la longueur d'un morceau (son repère). */
+  const demiFeuille = (o: Objet): Vector3 => {
+    let b = demis.get(o)
+    if (!b) {
+      const boite = new Box3()
+      o.racine.updateMatrixWorld(true)
+      const inv = o.racine.matrixWorld.clone().invert()
+      o.racine.traverse((m) => { const g = (m as Mesh).geometry; if (g) { g.computeBoundingBox(); boite.union(g.boundingBox!.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld))) } })
+      demis.set(o, (b = boite.getSize(new Vector3()).multiplyScalar(0.5 * o.racine.scale.x)))
+    }
+    return b
   }
   function envoler(o: Objet, a: Vector3, q: Quaternion, d: number): Promise<void> {
     const de = o.position.clone(), q0 = o.tour.clone()
-    return piste(d, (t) => { const u = page.lisse(Math.min(1, t / d)); o.position.lerpVectors(de, a, u); o.position.y += Math.sin(u * Math.PI) * 0.08; horsDuVentre(o.position); o.tour.slerpQuaternions(q0, q, u) })
+    return piste(d, (t) => { const u = page.lisse(Math.min(1, t / d)); o.position.lerpVectors(de, a, u); o.position.y += Math.sin(u * Math.PI) * 0.08; o.tour.slerpQuaternions(q0, q, u); horsDuVentre(o.position, o) })
   }
   const recolles = new Set<string>()
   const FACE = new Quaternion(), HAUT = new Vector3(0, 1, 0)
