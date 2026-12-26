@@ -7393,6 +7393,188 @@
    "force": 1
   }
  },
+ "139b931f": {
+  "qui": "paillette",
+  "texte": "Je lis le billet, je lis les wagons, et je touche le bon.",
+  "fichier": "139b931f.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis le billet, je lis les wagons et je touche le bon.",
+  "duree": 3.65,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ebf188d2": {
+  "qui": "paillette",
+  "texte": "Je relis le billet : qu’est-ce qu’il veut, dans le train ?",
+  "fichier": "ebf188d2.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le billet. Qu'est-ce qu'il veut dans le train ?",
+  "duree": 3.07,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cb54b30b": {
+  "qui": "paillette",
+  "texte": "Chef de halte, c’est un vrai métier ! Tchou, tchou !",
+  "fichier": "cb54b30b.mp3",
+  "sim": 1.0,
+  "entendu": "Chef de HALT, c'est un vrai métier.  Tchou, tchou!",
+  "duree": 4.18,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "56f00736": {
+  "qui": "paillette",
+  "texte": "Tu entends ? Le petit train siffle pour nous !",
+  "fichier": "56f00736.mp3",
+  "sim": 1.0,
+  "entendu": "Tu entends ? Le petit train siffle pour nous.",
+  "duree": 2.46,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "52213d48": {
+  "qui": "paillette",
+  "texte": "Oh, merci ! Je le mets à ma fenêtre, à l’auberge.",
+  "fichier": "52213d48.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, merci, je le mets à ma fenêtre, à l'auberge.",
+  "duree": 3.16,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b2523e69": {
+  "qui": "paillette",
+  "texte": "Je touche ce que je veux garder.",
+  "fichier": "b2523e69.mp3",
+  "sim": 1.0,
+  "entendu": "Je touche ce que je veux garder.",
+  "duree": 1.88,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b8307b39": {
+  "qui": "paillette",
+  "texte": "Le grenier est vide, et Augustin est content !",
+  "fichier": "b8307b39.mp3",
+  "sim": 1.0,
+  "entendu": "Le grenier est vide et Augustin est content.",
+  "duree": 2.85,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f2d77655": {
+  "qui": "paillette",
+  "texte": "Regarde ! La mer monte, la mer monte !",
+  "fichier": "f2d77655.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde, la mer monte, la mer monte !",
+  "duree": 2.97,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "3b2b7a7e": {
+  "qui": "paillette",
+  "texte": "Oh, des coquillages ! Touche-les, on les ramasse.",
+  "fichier": "3b2b7a7e.mp3",
+  "sim": 1.0,
+  "entendu": "Oh ! Des coquillages !  Touche-les, on les ramasse.",
+  "duree": 3.4,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "10221284": {
+  "qui": "paillette",
+  "texte": "Je sens bon le sel !",
+  "fichier": "10221284.mp3",
+  "sim": 1.0,
+  "entendu": "Je sens bon le sel.",
+  "duree": 1.32,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "50c4385e": {
+  "qui": "paillette",
+  "texte": "Fais tourner la grande aiguille. La petite suit.",
+  "fichier": "50c4385e.mp3",
+  "sim": 1.0,
+  "entendu": "Fais tourner la grande aiguille, la petite suie.",
+  "duree": 2.63,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "bf798bde": {
+  "qui": "paillette",
+  "texte": "Je mets la grande aiguille à sa place. Trouve l’heure, toi !",
+  "fichier": "bf798bde.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets la grande aiguille à sa place.  Trouve-leur toi !",
+  "duree": 3.3,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "2fc09804": {
+  "qui": "paillette",
+  "texte": "La petite aiguille montre l’heure. La grande, en haut : heure pile. En bas : et demie.",
+  "fichier": "2fc09804.mp3",
+  "sim": 1.0,
+  "entendu": "La petite aiguille montre l'heure, la grande en haut, heure pile, en bas et demi.",
+  "duree": 6.12,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
  "c07967e9": {
   "qui": "paillette",
   "texte": "Où est-ce que je vais d’abord ?",
@@ -7448,5 +7630,304 @@
    "nom": "enthousiasme",
    "force": 1
   }
+ },
+ "59f54f37": {
+  "qui": "firmin",
+  "texte": "Ah, Paillette ! Copeau dit « Hm. » du matin au soir. Je n’y comprends rien !",
+  "fichier": "59f54f37.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, paillettes, copeaux, dit hum du matin au soir, je n'y comprends rien.",
+  "duree": 5.2,
+  "exag": 0.86,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "30b3e380": {
+  "qui": "copeau",
+  "texte": "Merci, Paillette.",
+  "fichier": "30b3e380.mp3",
+  "sim": 1.0,
+  "entendu": "Merci Paillettes.",
+  "duree": 1.26,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "7644e07d": {
+  "qui": "paillette",
+  "texte": "Regardons bien Copeau. Lis les phrases, et choisis celle qui dit ce qu’il fait.",
+  "fichier": "7644e07d.mp3",
+  "sim": 1.0,
+  "entendu": "Regardons bien Copo, lis les phrases et choisis celle qui dit ce qu'il fait.",
+  "duree": 5.1,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4ecdd66b": {
+  "qui": "paillette",
+  "texte": "Ce n’est pas ça. Regardons-le encore.",
+  "fichier": "4ecdd66b.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas ça. Regardons-le encore.",
+  "duree": 2.8,
+  "exag": 0.51,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "9ae77a57": {
+  "qui": "paillette",
+  "texte": "Copeau parle peu. Mais il dit beaucoup !",
+  "fichier": "9ae77a57.mp3",
+  "sim": 1.0,
+  "entendu": "Copo parle peu, mais il dit beaucoup.",
+  "duree": 2.4,
+  "exag": 0.63,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "151e3d05": {
+  "qui": "paillette",
+  "texte": "Regarde ses dents, et ce qu’il y a devant lui.",
+  "fichier": "151e3d05.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses dents et ce qu'il y a devant lui.",
+  "duree": 2.95,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "48155528": {
+  "qui": "paillette",
+  "texte": "Regarde son pull, et regarde autour de lui.",
+  "fichier": "48155528.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde son pull et regarde autour de lui.",
+  "duree": 4.68,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6135dba6": {
+  "qui": "paillette",
+  "texte": "Regarde bien dans ses mains.",
+  "fichier": "6135dba6.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde bien dans ses mains.",
+  "duree": 2.9,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "da2abba8": {
+  "qui": "paillette",
+  "texte": "Regarde ce qu’il a dans les mains.",
+  "fichier": "da2abba8.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ce qu'il a dans les mains.",
+  "duree": 2.5,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3f11fe25": {
+  "qui": "paillette",
+  "texte": "Regarde ses yeux, et regarde où il est.",
+  "fichier": "3f11fe25.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses yeux et regarde où il est.",
+  "duree": 2.55,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "45edcfac": {
+  "qui": "paillette",
+  "texte": "Regarde ses bras, et regarde où il est.",
+  "fichier": "45edcfac.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses bras et regarde où il est.",
+  "duree": 2.95,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4e2ab294": {
+  "qui": "paillette",
+  "texte": "Le pont est réparé, et nous voilà sur l’autre rive ! Bravo, toi !",
+  "fichier": "4e2ab294.mp3",
+  "sim": 1.0,
+  "entendu": "Le pont est réparé et nous voilà sur l'autre rive. Bravo, toi !",
+  "duree": 4.5,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "94de0d50": {
+  "qui": "paillette",
+  "texte": "Augustin et Firmin ont travaillé ensemble, et nous voilà sur l’autre rive !",
+  "fichier": "94de0d50.mp3",
+  "sim": 1.0,
+  "entendu": "Augustin et Firmin ont travaillé ensemble et nous voilà sur l'autre rive.",
+  "duree": 5.04,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "d7ddb0d8": {
+  "qui": "paillette",
+  "texte": "Le petit train roule de nouveau, et nous voilà sur l’autre rive !",
+  "fichier": "d7ddb0d8.mp3",
+  "sim": 1.0,
+  "entendu": "Le petit train roule de nouveau et nous voilà sur l'autre rive.",
+  "duree": 4.05,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "17c2ddd7": {
+  "qui": "paillette",
+  "texte": "Le barrage des castors tient bon, et nous voilà sur l’autre rive !",
+  "fichier": "17c2ddd7.mp3",
+  "sim": 1.0,
+  "entendu": "Le barrage des Castors tient bon et nous voilà sur l'autre rive.",
+  "duree": 5.12,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "96eee85f": {
+  "qui": "paillette",
+  "texte": "Notre radeau a bien flotté, et nous voilà sur l’autre rive !",
+  "fichier": "96eee85f.mp3",
+  "sim": 1.0,
+  "entendu": "Notre radeau a bien flotté et nous voilà sur l'autre rive.",
+  "duree": 5.08,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "216325ff": {
+  "qui": "paillette",
+  "texte": "On a passé la rivière par-dessous ! Merci, Mamie Bérénice !",
+  "fichier": "216325ff.mp3",
+  "sim": 0.99,
+  "entendu": "On a passé la rivière par-dessous. Merci mamie Bérenice.",
+  "duree": 4.36,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "cfec6223": {
+  "qui": "paillette",
+  "texte": "Quelle belle traversée en bateau ! Merci, les loutres !",
+  "fichier": "cfec6223.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle belle traversée en bateau. Merci les loutres.",
+  "duree": 4.56,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "b6486e08": {
+  "qui": "paillette",
+  "texte": "Il me reste encore deux lettres à porter… On cherchera le bon chemin ensemble !",
+  "fichier": "b6486e08.mp3",
+  "sim": 1.0,
+  "entendu": "Il me reste encore deux lettres à porter. On cherchera le bon chemin ensemble.",
+  "duree": 5.32,
+  "exag": 0.61,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "ac624838": {
+  "qui": "paillette",
+  "texte": "Pour la suite, il faut attendre un peu ! Tu peux aussi jouer l’histoire depuis le début avec une autre mascotte.",
+  "fichier": "ac624838.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la suite, il faut attendre un peu. Tu peux aussi jouer l'histoire depuis le début avec une autre mascotte.",
+  "duree": 5.95,
+  "exag": 0.51,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "19a46e49": {
+  "qui": "paillette",
+  "texte": "La suite de l’histoire est encore fermée ! Tu peux continuer à explorer le village, ou revenir à la carte. Une autre mascotte peut aussi jouer depuis le début.",
+  "fichier": "19a46e49.mp3",
+  "sim": 1.0,
+  "entendu": "La suite de l'histoire est encore fermée. Tu peux continuer à explorer le village ou revenir à la carte. Une autre mascotte peut aussi jouer depuis le début.",
+  "duree": 9.96,
+  "exag": 0.51,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "55822780": {
+  "qui": "paillette",
+  "texte": "Par là, c’est la suite de l’histoire. Elle est encore fermée ! En attendant, on peut se promener au village.",
+  "fichier": "55822780.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, c'est la suite de l'histoire. Elle est encore fermée. En attendant, on peut se promener au village.",
+  "duree": 6.24,
+  "exag": 0.51,
+  "cfg": 0.45,
+  "emotion": null
  }
 }

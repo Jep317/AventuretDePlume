@@ -7477,6 +7477,188 @@
    "force": 1
   }
  },
+ "a360f4be": {
+  "qui": "rubis",
+  "texte": "Je lis le billet, je lis les wagons, et je touche le bon.",
+  "fichier": "a360f4be.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis le billet, je lis les wagons et je touche le bon.",
+  "duree": 4.14,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "bfe826fd": {
+  "qui": "rubis",
+  "texte": "Je relis le billet : qu’est-ce qu’il veut, dans le train ?",
+  "fichier": "bfe826fd.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le billet, qu'est-ce qu'il veut dans le train ?",
+  "duree": 2.55,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "798c8ec0": {
+  "qui": "rubis",
+  "texte": "Chef de halte, c’est un vrai métier ! Tchou, tchou !",
+  "fichier": "798c8ec0.mp3",
+  "sim": 1.0,
+  "entendu": "Chef de HALT, c'est un vrai métier, tchou, tchou !",
+  "duree": 3.25,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "65be2415": {
+  "qui": "rubis",
+  "texte": "Tu entends ? Le petit train siffle pour nous !",
+  "fichier": "65be2415.mp3",
+  "sim": 1.0,
+  "entendu": "Tu entends ? Le petit train siffle pour nous.",
+  "duree": 2.52,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f8f13b7d": {
+  "qui": "rubis",
+  "texte": "Oh, merci ! Je le mets à ma fenêtre, à l’auberge.",
+  "fichier": "f8f13b7d.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, merci ! Je le mets à ma fenêtre, à l'auberge.",
+  "duree": 3.29,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "526a78c6": {
+  "qui": "rubis",
+  "texte": "Je touche ce que je veux garder.",
+  "fichier": "526a78c6.mp3",
+  "sim": 1.0,
+  "entendu": "Je touche ce que je veux garder.",
+  "duree": 1.33,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "bdf0f966": {
+  "qui": "rubis",
+  "texte": "Le grenier est vide, et Augustin est content !",
+  "fichier": "bdf0f966.mp3",
+  "sim": 1.0,
+  "entendu": "Le grenier est vide et Augustin est content.",
+  "duree": 2.95,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "c6d39ba2": {
+  "qui": "rubis",
+  "texte": "Regarde ! La mer monte, la mer monte !",
+  "fichier": "c6d39ba2.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde, la mer monte, la mer monte !",
+  "duree": 2.36,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "fdd7b687": {
+  "qui": "rubis",
+  "texte": "Oh, des coquillages ! Touche-les, on les ramasse.",
+  "fichier": "fdd7b687.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, des coquillages ! Touche-les, on les ramasse !",
+  "duree": 2.98,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "6d2e90e2": {
+  "qui": "rubis",
+  "texte": "Mes plumes sentent le sel !",
+  "fichier": "6d2e90e2.mp3",
+  "sim": 1.0,
+  "entendu": "Mais plus me sentent le sel !",
+  "duree": 1.5,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "40b0e45d": {
+  "qui": "rubis",
+  "texte": "Fais tourner la grande aiguille. La petite suit.",
+  "fichier": "40b0e45d.mp3",
+  "sim": 1.0,
+  "entendu": "Fait tourner la grande aiguille. La petite suit.",
+  "duree": 2.18,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "37ecc6e5": {
+  "qui": "rubis",
+  "texte": "Je mets la grande aiguille à sa place. Trouve l’heure, toi !",
+  "fichier": "37ecc6e5.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets la grande aiguille à sa place.  Trouve l'heure, toi!",
+  "duree": 3.19,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b9759d7f": {
+  "qui": "rubis",
+  "texte": "La petite aiguille montre l’heure. La grande, en haut : heure pile. En bas : et demie.",
+  "fichier": "b9759d7f.mp3",
+  "sim": 1.0,
+  "entendu": "La petite aiguille montre l'heure, la grande en haut, heure pile, en bas et demi.",
+  "duree": 4.66,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
  "b461b3cc": {
   "qui": "rubis",
   "texte": "Où est-ce que je vais d’abord ?",
@@ -7532,5 +7714,304 @@
    "nom": "enthousiasme",
    "force": 1
   }
+ },
+ "d113be24": {
+  "qui": "firmin",
+  "texte": "Ah, Rubis ! Copeau dit « Hm. » du matin au soir. Je n’y comprends rien !",
+  "fichier": "d113be24.mp3",
+  "sim": 0.95,
+  "entendu": "Ah, Ruby, Copo dit « Hum » du matin au soir. Je n'y comprends rien.",
+  "duree": 4.92,
+  "exag": 0.86,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "b3f299eb": {
+  "qui": "copeau",
+  "texte": "Merci, Rubis.",
+  "fichier": "b3f299eb.mp3",
+  "sim": 1.0,
+  "entendu": "Merci Rubi.",
+  "duree": 0.95,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "7f9cbc5c": {
+  "qui": "rubis",
+  "texte": "Regardons bien Copeau. Lis les phrases, et choisis celle qui dit ce qu’il fait.",
+  "fichier": "7f9cbc5c.mp3",
+  "sim": 1.0,
+  "entendu": "Regardons bien Copo. Lis les phrases et choisis celle qui dit ce qu'il fait.",
+  "duree": 4.2,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "50d1266e": {
+  "qui": "rubis",
+  "texte": "Ce n’est pas ça. Regardons-le encore.",
+  "fichier": "50d1266e.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas ça. Regardons-le encore.",
+  "duree": 2.34,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "412425d0": {
+  "qui": "rubis",
+  "texte": "Copeau parle peu. Mais il dit beaucoup !",
+  "fichier": "412425d0.mp3",
+  "sim": 1.0,
+  "entendu": "Copo parle peu, mais il dit beaucoup.",
+  "duree": 2.66,
+  "exag": 0.73,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "acaa07c6": {
+  "qui": "rubis",
+  "texte": "Regarde ses dents, et ce qu’il y a devant lui.",
+  "fichier": "acaa07c6.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses dents et ce qu'il y a devant lui.",
+  "duree": 3.94,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3662832d": {
+  "qui": "rubis",
+  "texte": "Regarde son pull, et regarde autour de lui.",
+  "fichier": "3662832d.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde son pull et regarde autour de lui.",
+  "duree": 3.58,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "dad6b351": {
+  "qui": "rubis",
+  "texte": "Regarde bien dans ses mains.",
+  "fichier": "dad6b351.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde bien dans ses mains.",
+  "duree": 3.14,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e6896433": {
+  "qui": "rubis",
+  "texte": "Regarde ce qu’il a dans les mains.",
+  "fichier": "e6896433.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ce qu'il a dans les mains.",
+  "duree": 1.75,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e465ef60": {
+  "qui": "rubis",
+  "texte": "Regarde ses yeux, et regarde où il est.",
+  "fichier": "e465ef60.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses yeux et regarde où il est.",
+  "duree": 4.02,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e23bb769": {
+  "qui": "rubis",
+  "texte": "Regarde ses bras, et regarde où il est.",
+  "fichier": "e23bb769.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ses bras ! Et regarde où il est !",
+  "duree": 2.4,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "98807ac9": {
+  "qui": "rubis",
+  "texte": "Le pont est réparé, et nous voilà sur l’autre rive ! Bravo, toi !",
+  "fichier": "98807ac9.mp3",
+  "sim": 1.0,
+  "entendu": "Le pont est réparé et nous voilà sur l'autre rive. Bravo, toi !",
+  "duree": 3.94,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "181a8e81": {
+  "qui": "rubis",
+  "texte": "Augustin et Firmin ont travaillé ensemble, et nous voilà sur l’autre rive !",
+  "fichier": "181a8e81.mp3",
+  "sim": 1.0,
+  "entendu": "Augustin et Firmin ont travaillé ensemble et nous voilà sur l'autre rive.",
+  "duree": 3.65,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "f5cf04d1": {
+  "qui": "rubis",
+  "texte": "Le petit train roule de nouveau, et nous voilà sur l’autre rive !",
+  "fichier": "f5cf04d1.mp3",
+  "sim": 1.0,
+  "entendu": "Le petit train roule de nouveau et nous voilà sur l'autre rive.",
+  "duree": 3.9,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "05fcaa48": {
+  "qui": "rubis",
+  "texte": "Le barrage des castors tient bon, et nous voilà sur l’autre rive !",
+  "fichier": "05fcaa48.mp3",
+  "sim": 1.0,
+  "entendu": "Le barrage des Castors tient bon et nous voilà sur l'autre rive.",
+  "duree": 4.54,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "c3553130": {
+  "qui": "rubis",
+  "texte": "Notre radeau a bien flotté, et nous voilà sur l’autre rive !",
+  "fichier": "c3553130.mp3",
+  "sim": 1.0,
+  "entendu": "Notre radeau a bien flotté et nous voilà sur l'autre rive.",
+  "duree": 3.82,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "a1a7e9ba": {
+  "qui": "rubis",
+  "texte": "On a passé la rivière par-dessous ! Merci, Mamie Bérénice !",
+  "fichier": "a1a7e9ba.mp3",
+  "sim": 0.97,
+  "entendu": "On a passé la rivière par-dessous. Merci, Mamie Berenice.",
+  "duree": 4.3,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "32c960c2": {
+  "qui": "rubis",
+  "texte": "Quelle belle traversée en bateau ! Merci, les loutres !",
+  "fichier": "32c960c2.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle belle traversée en bateau ! Merci les loutres !",
+  "duree": 3.15,
+  "exag": 0.97,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "aa28513d": {
+  "qui": "rubis",
+  "texte": "Il me reste encore deux lettres à porter… On cherchera le bon chemin ensemble !",
+  "fichier": "aa28513d.mp3",
+  "sim": 1.0,
+  "entendu": "Il me reste encore deux lettres à porter, on cherchera le bon chemin ensemble.",
+  "duree": 4.58,
+  "exag": 0.71,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "1829ce5b": {
+  "qui": "rubis",
+  "texte": "Pour la suite, il faut attendre un peu ! Tu peux aussi jouer l’histoire depuis le début avec une autre mascotte.",
+  "fichier": "1829ce5b.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la suite, il faut attendre un peu. Tu peux aussi jouer l'histoire depuis le début avec une autre mascotte.",
+  "duree": 5.94,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "a6a62b10": {
+  "qui": "rubis",
+  "texte": "La suite de l’histoire est encore fermée ! Tu peux continuer à explorer le village, ou revenir à la carte. Une autre mascotte peut aussi jouer depuis le début.",
+  "fichier": "a6a62b10.mp3",
+  "sim": 1.0,
+  "entendu": "La suite de l'histoire est encore fermée. Tu peux continuer à explorer le village ou revenir à la carte. Une autre mascotte peut aussi jouer depuis le début.",
+  "duree": 9.4,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "5266dd47": {
+  "qui": "rubis",
+  "texte": "Par là, c’est la suite de l’histoire. Elle est encore fermée ! En attendant, on peut se promener au village.",
+  "fichier": "5266dd47.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, c'est la suite de l'histoire. Elle est encore fermée. En attendant, on peut se promener au village.",
+  "duree": 6.38,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
  }
 }
