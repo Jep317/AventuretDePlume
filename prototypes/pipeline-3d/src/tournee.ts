@@ -1838,14 +1838,14 @@ function imageTendue(dt: number): void {
   // Ses deux bouts dépassent des corps : devant chacun, à mi-hauteur (le long bec d'Hector passe au-dessus). Tout près l'un de
   // l'autre, c'est le même endroit : elle change de main sans bouger ; Milo, derrière sa palissade, la reçoit de plus loin.
   const pp = plume.racine.position, pb = b.racine.position, vers = new Vector3(pb.x - pp.x, 0, pb.z - pp.z).normalize()
-  const devant = (p: Personnage, sens: number) => p.racine.position.clone().addScaledVector(vers, sens * (pourParler(p, p, 0) / 2 + 0.15)).setY(tete(p).y * 0.6)
+  const devant = (p: Personnage, sens: number) => p.racine.position.clone().addScaledVector(vers, sens * (pourParler(p, p, 0) / 2 + 0.15)).setY(tete(p).y * 0.7)
   const range = doux(E.fin - 0.3, E.fin)
   x.m.position.lerpVectors(devant(plume, 1), devant(b, -1), doux(E.passe, E.prise)).addScaledVector(vers, range * 0.04)
-  x.m.scale.setScalar(1.5 * (0.3 + 0.7 * doux(0, 0.35)) * (1 - range * 0.99))
+  x.m.scale.setScalar(1.2 * (0.3 + 0.7 * doux(0, 0.35)) * (1 - range * 0.99))
   // En long entre eux, à plat : chacun la tient par le bout de son côté, par-dessous.
   x.m.quaternion.setFromAxisAngle(new Vector3(0, 1, 0), Math.atan2(vers.x, vers.z)).multiply(DE_COTE)
   const main = (p: Personnage, k: number) => {
-    const bout = x.m.position.clone().addScaledVector(vers, (p === plume ? -1 : 1) * 0.11).setY(x.m.position.y - 0.012)
+    const bout = x.m.position.clone().addScaledVector(vers, (p === plume ? -1 : 1) * 0.085).setY(x.m.position.y - 0.015)
     mainVers(p, p.duMonde(x.m.position.clone()).x >= 0 ? 'L' : 'R', bout, new Vector3(0, 1, 0), new Vector3(0, 0, 1), k)
   }
   main(plume, Math.min(doux(0, E.sortie), 1 - doux(E.prise, E.prise + 0.3)))
