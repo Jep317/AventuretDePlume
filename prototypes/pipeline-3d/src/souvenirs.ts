@@ -161,6 +161,9 @@ export function rangement(): { stock: Stock | null; secours: Stock } {
   const adresse = new URLSearchParams(page.location.hash.slice(1))
   let stock: Stock | null = null
   try { stock = ESSAIS.some((x) => adresse.has(x)) ? null : localStorage } catch { /* le navigateur refuse */ }
+  // En promenade (`#promenade` : une page rouverte pour le plaisir), les souvenirs se lisent, mais rien ne s'y ajoute.
+  const s = stock
+  if (s && new URLSearchParams(location.hash.slice(1)).has('promenade')) stock = { getItem: (k) => s.getItem(k), setItem: () => {}, removeItem: () => {} }
   return { stock, secours: (page.souvenirsDEssai ??= memoire()) }
 }
 const ici = rangement()

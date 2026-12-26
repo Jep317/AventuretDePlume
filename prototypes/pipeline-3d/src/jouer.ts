@@ -89,6 +89,7 @@ const LIEUX: Record<string, { image: string; nom: string }> = {
 }
 // Pendant l'enquête, on revient au village par la place, pas dans la poste ; et dans la forêt, pas à la halte.
 const LIEUX_ENQUETE: typeof LIEUX = {
+  'tournee.html#promenade': { image: imagePosteDehors, nom: 'Le village de Mirabou' },
   'tournee.html#enquete': { image: imagePosteDehors, nom: 'Au village' },
   'montagne.html#pepin': { image: imageForet, nom: 'Dans la forêt des Murmures' },
 }
@@ -228,9 +229,24 @@ const VILLAGE: Tableau = { page: 'tournee.html#apres-tempete', bouton: '🎨 Ent
 const tempetePassee = (page: string) => /^(montagne|horloge|preparatifs|sentier-jeu|fete-sommet)\.html|#apres-tempete/.test(page) || deLEnquete(page)
 /** Le même village avant la tempête : à la fin de la partie ouverte en ligne (`aSuivre`), l'enfant continue à explorer s'il veut. */
 const PROMENADE: Tableau = { page: 'tournee.html#promenade', bouton: '🧭 Entrer ▶', titre: 'Le village de Mirabou' }
+/** Le pont de la promenade (src/pont-promenade.ts), avec la voie de l'enfant. */
+const PONT_PROMENADE = (): Tableau => ({ page: `pont.html#promenade&voie=${voieRiviere === 'aucune' ? souvenirs.voie() ?? 'aucune' : voieRiviere}`, bouton: '🌉 Entrer ▶', titre: 'Le pont du moulin' })
+/** En promenade, on va et vient entre le village, le pont, les grottes et le bateau, sans bouton ; le pont est retrouvé comme on
+ *  l'a laissé tant que cette page est ouverte. De l'autre rive (la suite), on revient au pont. */
+function suitePromenade(page: string, s: Record<string, string> | undefined): Tableau {
+  pointDeSuite = null
+  if (page.startsWith('pont.html')) {
+    pontQuitte = { page, point }
+    const vers = { village: PROMENADE.page, grottes: 'grottes-jeu.html#promenade', bateau: 'bateau.html#promenade' }[s?.vers ?? '']
+    if (vers) return { page: vers, bouton: 'Entrer ▶', enchaine: true }
+  }
+  pointDeSuite = pontQuitte?.point ?? null
+  return { ...PONT_PROMENADE(), titre: undefined, enchaine: true }
+}
 let village = false
 function ouvrirVillage(touche: boolean, tableau = VILLAGE): void {
   village = true
+  pontQuitte = null
   liste = [tableau]
   charger(0)
   ecran(tableau.titre!)
@@ -376,7 +392,7 @@ addEventListener('message', (e) => {
   if (m.fin && m.suite?.vers === 'a-suivre') return auBordDeLaSuite(liste[rang].page, { reveil: true }) ? aSuivre(liste[rang].page) : location.reload()
   if (m.fin && courrier) { cadre?.remove(); cadre = null; ecran('À bientôt pour le courrier !', true); return }
   if (m.fin) {
-    if (rang + 1 >= liste.length && !params.has('seulement') && !params.has('depart')) { const t = suite(liste[rang].page, m.suite, m.etat); if (t) liste.push(t) }
+    if (rang + 1 >= liste.length && !params.has('seulement') && !params.has('depart')) { const t = village && liste[rang].page.includes('#promenade') ? suitePromenade(liste[rang].page, m.suite) : suite(liste[rang].page, m.suite, m.etat); if (t) liste.push(t) }
     if (rang + 1 < liste.length) {
       charger(rang + 1, pointDeSuite)
       garderPartie()
@@ -493,7 +509,7 @@ function aSuivre(page: string): void {
   document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
   const village = tourneeFaite(page)
   const carte: [string, () => void] = ['🗺️ Revenir à la carte', () => location.assign(MAISON)]
-  const boutons = village ? [['🧭 Continuer à explorer', () => ouvrirVillage(true, PROMENADE)] as [string, () => void], carte, boutonCourrier] : [carte]
+  const boutons = village ? [['🧭 Continuer à explorer', () => ouvrirVillage(true, PROMENADE)] as [string, () => void], ['🌉 Retourner au pont', () => ouvrirVillage(true, PONT_PROMENADE())] as [string, () => void], carte, boutonCourrier] : [carte]
   boutonsDuBas(boutons.map(([texte, f]) => [texte, () => { taireEnChemin(); f() }]))
   direEnChemin(village ? PHRASE_A_SUIVRE_AU_VILLAGE : PHRASE_A_SUIVRE)
   guetterLaSuite(() => $('.titre').textContent === 'À suivre !' && !$('#carte').hidden && !cadre)
@@ -505,6 +521,7 @@ function boutonsDuBas(l: [string, () => void][]): void {
   $('.boite').append(p)
 }
 const gardee = demande || !stockage ? null : lireReprise(stockage, PAGES)
+voieRiviere = gardee?.transmis.voie ?? 'aucune'            // le pont de la promenade la montre
 conductrice = estConductrice(gardee?.transmis.conduit)     // le courrier la lit, même ouvert tout droit
 if (params.has('depart')) void ouvrirDefi(params.get('depart')!)
 else if (params.has('courrier')) ouvrirCourrier(false)
