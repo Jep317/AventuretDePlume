@@ -381,9 +381,16 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   `GESTES_LIBRES`. Les ailes d'un oiseau se serrent d'elles-mêmes contre lui là où c'est étroit (`repliAiles`, 24/12), geste
   ou pas, du moins qu'il faut : une porte, une trappe, deux caisses. Il suffit que la page donne `obstacles` à Plume ; elle ne
   l'a pas d'office quand elle est montée à part de son décor (tournee.ts, horloge-gare.ts : on le lui donne à la main). Serrée,
-  elle fait encore 60 cm : passage plus étroit, ailes jointes devant elle (`ailesJointes`, pont.ts), 44 cm. Trou à sa taille :
+  elle fait encore 60 cm : passage plus étroit, ailes jointes devant elle (`joindreAiles`, deux-mains.ts : pont, portillon des jeux), 44 cm. Trou à sa taille :
   un saut `aplomb` (vie.ts), qui monte et tombe tout droit. Un objet qu'elle tient se suit dans SON repère (pont.ts, la
   corde) : suivi dans le monde, il lui passe à travers dès qu'elle se tourne.
+- *Ce qui va dans ses ailes s'arrête devant elle* (26/12) : viser `versMonde(0, 0.4, 0.36)`, jamais `racine.position` plus un
+  peu : un coquillage, une roue y entraient dans son ventre ou sa tête. Une feuille vue de la tranche s'avance de sa
+  demi-largeur (`horsDuVentre`, pont-grenier.ts). Qui porte (`porter.ts`) se redresse avant que l'objet passe sous sa tête.
+- *Trois vues par Jérémie en jouant* (26/12, rue de Mirabou). Les obstacles donnés à Plume sont ceux de TOUS les décors visibles :
+  le mur de la poste est dans la place, et elle y entrait depuis la rue. Une main qui porte un papier se penche AVEC lui, doigts à
+  plat (`fermer` à 0), et le papier ne paraît qu'une fois la main là (`imageEnveloppe`, tournee.ts). Un enclos se passe à pied,
+  ailes jointes, à 35 cm de la barrière, sans rien poser sur ce passage (le ballon y était). Mesurer TOUTE la livraison, pas un seul geste.
 - *La place où l'on s'arrête est libre* (`placeLibre` de `navigation.ts`) : devant une chose touchée, dehors, Plume recule
   jusqu'à ce que son corps, ailes au repos (36 cm), ne touche plus rien de solide.
 
@@ -1562,8 +1569,10 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   clic sur les boîtes directement ». Désormais, dans la rue, **toucher une boîte = la lire de près** (geste commun
   `lire.ts`, `Lecture`, troisième usage après le pont) : la caméra vient en face de l'étiquette « nom », le nom
   s'écrit aussi en grand en bas (la bulle parle en haut) ; « ◀ Revenir ». Une lettre en main, toucher la boîte (de près ou de loin) l'y glisse, sans
-  bouton (Jérémie, 23/12 : « une mécanique inutile ») ; le moteur juge la case. Le bouton « Glisser » ne reste que pour le
-  mot doux et le courrier du jour. Toutes les boîtes se lisent, avec ou sans lettre : rien ne
+  bouton (Jérémie, 23/12 : « une mécanique inutile ») ; le moteur juge la case. Pareil pour le mot doux et le courrier du
+  jour : plus aucun bouton « Glisser ». **Toucher l'habitant vaut toucher sa boîte** (Jérémie, 26/12 : « personnage ou boîte aux
+  lettres ») : l'enveloppe passe de main en main (`receveur`, `donnerEnMain`) ; si la lettre n'est pas pour lui et qu'on ne le
+  connaît pas encore, il dit d'abord son nom. Toutes les boîtes se lisent, avec ou sans lettre : rien ne
   désigne la bonne. La voix ne lit pas le nom. Les boîtes à lire ne forcent pas le cadrage du plan large (voirTout).
 - **Les noms se déchiffrent aussi en longeant la rue** (23/12), sans toucher à la taille de la boîte ni de l'étiquette
   (Jérémie a refusé un écriteau plus grand, « mal intégré », et une boîte plus grosse) : `plaque(…, plein)` remplit la

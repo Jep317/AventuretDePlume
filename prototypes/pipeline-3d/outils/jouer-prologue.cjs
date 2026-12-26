@@ -185,7 +185,6 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
     await p.waitForTimeout(500)
     e = await etat()
     verif(e.boite.nom.toLowerCase() === c, `la boîte ${c} montre « ${e.boite.nom} »`)
-    verif(!e.boite.glisser, `boîte ${c} : le bouton « Glisser » est là pendant la tournée`)
     if (nom) await capture(nom)
     await f.click('#boite-revenir')
     await f.waitForFunction(() => !window.tournee.etat().boite, null, { timeout: 15000 })

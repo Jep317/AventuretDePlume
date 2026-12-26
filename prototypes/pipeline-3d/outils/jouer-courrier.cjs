@@ -316,11 +316,8 @@ const route = (de, a) => {
           await fermer()
         }
         if (qui === 'milo') {
-          // Par sa boîte aux lettres : on lit le nom, puis on y glisse la lettre.
+          // Par sa boîte aux lettres : la toucher y vaut sa main.
           await toucher('lire:milo')
-          await attendre((x) => x.boite?.glisser, 'glisser la lettre')
-          await vue(`jour${jour}-boite`)
-          await f.click('#boite-glisser')
         } else {
           // Au fond de la rue, Hector passe devant eux : on s'approche d'abord, avec la flèche, comme l'enfant.
           if (qui === 'mila') for (let j = 0; j < 2 && !(await f.isDisabled('#longer-g')); j++) { await f.click('#longer-g'); await p.waitForTimeout(700) }
