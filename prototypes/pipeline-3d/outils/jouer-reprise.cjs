@@ -3,6 +3,7 @@
 //     touche « Reprendre », et le tableau doit rendre la main là où l'enfant était (planches, fagots, lettres… en place) ;
 //   - le PARCOURS (`parcours`) : jouer vraiment (sacoche, une lettre), recharger la page, reprendre ; les
 //     sauvegardes illisibles ; et la sauvegarde du vrai jeu, qui ne doit pas bouger d'un octet ;
+//   - la FIN (`fin`) : aucun bouton n'y efface la partie gardée ;
 //   - les MASCOTTES (`mascottes`) : chacune a sa partie, et reprend la sienne quand on revient à elle.
 // HEROS=pistache devant : les mêmes essais avec cette mascotte, choisie au vestiaire du jeu.
 // Usage : [CHROMIUM=…] node outils/jouer-reprise.cjs [--lien dossier] [--seulement pont,parcours] [--part 1/3] [--captures dossier]
@@ -56,7 +57,7 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     if (p) await p.context().close()
   }
 
-  const liste = [...parties.map((x) => x.nom), 'village', 'parcours', 'mascottes', 'illisibles'].filter((n) => !seulement.length || seulement.some((x) => n.startsWith(x))).filter((_, i) => i % parts === part - 1)
+  const liste = [...parties.map((x) => x.nom), 'village', 'parcours', 'mascottes', 'fin', 'illisibles'].filter((n) => !seulement.length || seulement.some((x) => n.startsWith(x))).filter((_, i) => i % parts === part - 1)
   // Le village après la tempête (jeux annexes 4 et 13) : ouvert depuis la reprise, il ne touche pas à la partie gardée.
   if (liste.includes('village')) await essai('village', async () => {
     const x = parties.find((y) => y.page.includes('apres-tempete')), partie = JSON.stringify({ version: 1, tableau: { page: x.page, bouton: 'Continuer ▶' }, transmis: x.transmis, point: { etat: x.etat, plus: x.plus } })
@@ -121,6 +122,21 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     f = await tri(); await libre()
     const e = await f.evaluate(() => window.tri.etat())
     verif(e.lettres === 1 && e.moment === 'trier.l2', `repris : ${e.lettres} lettre(s), ${e.moment}`)
+    return p
+  })
+
+  // La fin de l'histoire : aucun bouton n'y efface la partie gardée (Jérémie, 26/12).
+  if (liste.includes('fin')) await essai('fin', async () => {
+    const p = await page({ [CLE]: JSON.stringify({ version: 1, tableau: { page: 'sentier-jeu.html', bouton: 'x' }, transmis: {}, point: null }) })
+    await pret(p)
+    await p.click('#aller', { force: true })
+    const avant = await p.evaluate((k) => localStorage.getItem(k), CLE)
+    await p.frames().find((y) => y.url().includes('/sentier-jeu.html')).evaluate(() => parent.postMessage({ plume: true, fin: true, suite: { vers: 'fin' } }, '*'))
+    await p.waitForFunction(() => document.querySelector('.titre')?.textContent.includes('est à toi'), null, { timeout: 20000 })
+    await p.screenshot({ path: `${captures}/fin.jpg`, type: 'jpeg', quality: 80 })
+    const b = await p.locator('#carte .fin button').allInnerTexts()
+    verif(b.length > 0 && !b.some((t) => /Rejouer|Recommencer/.test(t)), 'boutons de la fin : ' + b.join(', '))
+    verif((await p.evaluate((k) => localStorage.getItem(k), CLE)) === avant, 'la partie gardée a changé')
     return p
   })
 
