@@ -29,7 +29,10 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: prototypes/pipeline-3d
+      # Le parcours complet du prologue (robot.test.ts) garde plus de 4 Go de parties en mémoire, la limite de Node ici.
       - run: npm test
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
       - run: npm run build:en-ligne
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
