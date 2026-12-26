@@ -45,6 +45,7 @@ import { $, brancherPleinEcran, params, pleinEcran } from './page'
 import { Voix } from './voix'
 import { souvenirs } from './souvenirs'
 import { auBordDeLaSuite } from './parties'
+import { guetterLaSuite } from './mise-a-jour'
 import { CLE_COURRIER, ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
 
 // Les images d'attente : avec Plume, ou sans si une mascotte joue.
@@ -332,6 +333,7 @@ function charger(i: number, depuis: Point | null = null): void {
 function ecran(titre: string | null, quitter = false): void {
   $('#carte').hidden = false
   const carte = $('#carte')
+  carte.classList.remove('a-suivre')
   // La fin du lien : une image du jeu, comme entre deux lieux (jamais l'écran noir).
   const lieu = quitter ? { image: imageSuite, nom: titre ?? '' } : lieuDe(liste[rang])
   carte.classList.toggle('noir', !lieu && (rang > 0 || quitter))
@@ -370,7 +372,8 @@ addEventListener('message', (e) => {
     b.disabled = false
     b.textContent = liste[rang].bouton
   }
-  if (m.fin && m.suite?.vers === 'a-suivre') return aSuivre(liste[rang].page)
+  // (Un tableau d'une version d'avant, gardé par le navigateur, peut croire la suite fermée : la partie, elle, la connaît.)
+  if (m.fin && m.suite?.vers === 'a-suivre') return auBordDeLaSuite(liste[rang].page, { reveil: true }) ? aSuivre(liste[rang].page) : location.reload()
   if (m.fin && courrier) { cadre?.remove(); cadre = null; ecran('À bientôt pour le courrier !', true); return }
   if (m.fin) {
     if (rang + 1 >= liste.length && !params.has('seulement') && !params.has('depart')) { const t = suite(liste[rang].page, m.suite, m.etat); if (t) liste.push(t) }
@@ -492,12 +495,14 @@ function aSuivre(page: string): void {
   cadre?.remove()
   cadre = null
   ecran('À suivre !', true)
+  $('#carte').classList.add('a-suivre')
   document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
   const village = tourneeFaite(page)
   const carte: [string, () => void] = ['🗺️ Revenir à la carte', () => location.assign(MAISON)]
   const boutons = village ? [['🧭 Continuer à explorer', () => ouvrirVillage(true, PROMENADE)] as [string, () => void], carte, boutonCourrier] : [carte]
   boutonsDuBas(boutons.map(([texte, f]) => [texte, () => { taireEnChemin(); f() }]))
   direEnChemin(village ? PHRASE_A_SUIVRE_AU_VILLAGE : PHRASE_A_SUIVRE)
+  guetterLaSuite(() => $('.titre').textContent === 'À suivre !' && !$('#carte').hidden && !cadre)
 }
 function boutonsDuBas(l: [string, () => void][]): void {
   const p = document.createElement('div')

@@ -42,7 +42,7 @@
 // (src/objets-trouves.ts), et les cartes postales de Barnabé (src/carte-postale.ts), avec leur mur.
 // `#annexe=objets-trouves`, `carte-postale`, `mot-doux`, `boulangerie`, `ardoise`, `theatre`, `facades`, `souhaits` : la page s'ouvre au bon endroit, la tournée déjà faite.
 import { direLesChemins } from './chemins-dits'
-import { FERMES } from './chemins-dits.textes'
+import { FERMES, SUITE_FERMEE } from './chemins-dits.textes'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
@@ -2706,12 +2706,13 @@ canvas.addEventListener('pointermove', (e) => {
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); autourDeNous()?.vie.survoler(null); autourDeNous()?.farces.survoler(null); canvas.style.cursor = '' })
 function cheminFerme(): { qui: string; texte: string } | null {
-  if (COURRIER || APRES || auMatin) return null
+  if (COURRIER || TEMPETE_PASSEE || auMatin) return null
   if (ENQUETE) return ici.touchables.some((x) => !EN_VILLE.includes(x.vers) && surZone(rayon, x, objetIci)) ? PLUS_TARD : null
   // Le soir, les autres chemins de la place attendent demain.
   if (auDodo()) return etat.lieu === 'village.place' && !etat.enCours && ici.touchables.some((x) => x.vers !== 'dormir' && surZone(rayon, x, objetIci)) ? TROP_TARD : null
   const F = FERMES[ici.lieu] ?? {}
   const t = ici.touchables.find((x) => F[x.vers] && !nav.ouverts.some((o) => o.vers === x.vers) && surZone(rayon, x, objetIci))
+  if (t && PROMENADE) return SUITE_FERMEE
   return t ? F[t.vers][aValider() ? 'barnabe' : 'tournee'] : null
 }
 /** Le doigt est sur le panneau d'un chemin fermé, DEVANT ce qu'il ouvrirait : de la place, MOULIN cache la porte de la
@@ -2730,10 +2731,10 @@ async function direFerme(n: number, ferme: { qui: string; texte: string }): Prom
   const lieu = etat.lieu, but = butIci()
   // Le soir, la porte de l'auberge montre tout de suite son rond doré.
   if (ferme === TROP_TARD && !rondDeLAuberge) { rondDeLAuberge = true; montrerTout() }
-  if (aValider() && but?.vers) montrerChemin(but.vers)
+  if (ferme !== SUITE_FERMEE && aValider() && but?.vers) montrerChemin(but.vers)
   try { await dire(n, ferme.qui, ferme.texte, true) } finally { montrerChemin(null) }
   // Il reste des lettres : le but du moment, s'il est encore là pour l'entendre.
-  if (but && ferme !== TROP_TARD && ferme !== PLUS_TARD && !aValider() && etat.lieu === lieu && pret && butIci() === but) await direBut(n, but)
+  if (but && ferme !== TROP_TARD && ferme !== PLUS_TARD && ferme !== SUITE_FERMEE && !aValider() && etat.lieu === lieu && pret && butIci() === but) await direBut(n, but)
 }
 nav.prendre = (t) => { if (pret && touche) { const f = touche; touche = null; pret = false; f(t) } }      // touchée pendant qu'on parlait encore (src/passer.ts)
 /** L'habitant que vise un doigt posé dans la zone d'une boîte aux lettres, ou null si c'est bien la boîte. */
@@ -2808,7 +2809,7 @@ canvas.addEventListener('pointerup', (e) => {
     if (farcesLibres() && autourDeNous() === decors.get('place') && invention?.toucher(rayon)) { noter('pour le plaisir : invention'); return }
     const b = vieOuverte() ? autourDeNous()?.vie.toucher(rayon) : null; if (b) { noter(`pour le plaisir : ${b}`); return }
     // Le panneau d'un chemin encore fermé (le moulin, avant la fin de la tournée) : Plume dit pourquoi elle n'y va pas.
-    const ferme = pret && farcesLibres() ? cheminFerme() : null
+    const ferme = pret && (PROMENADE ? gensLibres() : farcesLibres()) ? cheminFerme() : null
     if (ferme) { direFerme(partie, ferme).catch(() => {}); return }
     t = pret && touche ? nav.aCote(rayon) : null   // le doigt juste à côté de ce que l'histoire attend
     if (!t) return

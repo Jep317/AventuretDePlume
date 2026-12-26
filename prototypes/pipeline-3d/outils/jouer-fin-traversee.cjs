@@ -69,7 +69,7 @@ const REPRISE = cle('plume.aventure.reprise.essai')
     verif((await p.evaluate(() => JSON.parse(localStorage.getItem('plume.save')).gems)) === 27, `${nom} : les 20 gemmes ne sont pas dans la bourse, une seule fois`)
     if (nom === seulement[0]) {
       // Continuer à explorer : le village d'avant la tempête, sans toucher à la partie gardée ; la maison ramène à la carte.
-      await p.click('text=Continuer à explorer', { force: true })
+      await p.click('button:has-text("Continuer à explorer")', { force: true })
       await p.waitForFunction(() => window.prologue.etat().page === 'tournee.html#promenade' && !window.prologue.etat().carte, null, { timeout: 240000 })
       const v = p.frames().find((x) => x.url().includes('/tournee.html'))
       await v.waitForFunction(() => window.tournee?.etat().pret, null, { timeout: 240000 })
@@ -77,12 +77,27 @@ const REPRISE = cle('plume.aventure.reprise.essai')
       verif(e.lieu === 'village.rue-de-mirabou' && !e.ouverts.includes('annexe:facades'), `${nom} : la promenade : ${JSON.stringify([e.lieu, e.ouverts])}`)
       console.log('    ouvert dans la rue : ' + e.ouverts.join(', '))
       await photo('promenade')
+      // Sur la place, le chemin du moulin mène à la suite : la mascotte dit qu'elle est encore fermée.
+      const o = await v.evaluate(() => window.tournee.ou('village.place'))
+      await p.mouse.click(o.x, o.y)
+      await v.waitForFunction(() => window.tournee.etat().lieu === 'village.place' && window.tournee.etat().pret, null, { timeout: 120000 })
+      let m = null
+      for (let k = 0, avant = null; k < 40; k++, avant = m) {
+        m = await v.evaluate(() => window.tournee.ouFerme('riviere.rive-ouest', true))
+        if (m && avant && Math.hypot(m.x - avant.x, m.y - avant.y) < 1) break
+        await p.waitForTimeout(400)
+      }
+      verif(m, `${nom} : le chemin du moulin ne se touche pas`)
+      await p.mouse.click(m.x, m.y)
+      await v.waitForFunction(() => window.tournee.etat().journal.some((l) => l.includes('Elle est encore fermée')), null, { timeout: 60000 })
+      await photo('promenade-suite-fermee')
+      console.log('    ouvert sur la place : ' + (await v.evaluate(() => window.tournee.etat().ouverts)).join(', '))
       verif((await garde()) === avant, `${nom} : la promenade a touché à la partie de l'histoire`)
       await p.click('#maison', { force: true })
       await p.waitForURL((u) => !u.pathname.endsWith('jouer.html'), { timeout: 60000 })
       await p.goto(s.base + 'jouer.html#vite=6&muet&sans-annexes')
       await aSuivre('a-suivre-revenu')
-      await p.click('text=Le courrier du jour', { force: true })
+      await p.click('button:has-text("Le courrier du jour")', { force: true })
       await p.waitForFunction(() => window.prologue.etat().page === 'tournee.html#courrier' && !window.prologue.etat().carte, null, { timeout: 240000 })
       verif((await garde()) === avant, `${nom} : le courrier a touché à la partie de l'histoire`)
       await photo('courrier')
