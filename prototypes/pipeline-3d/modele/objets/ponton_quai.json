@@ -1,0 +1,1 @@
+{"id":"ponton_quai","nom":"Le quai du ponton","genre":"objet","images":{"":"ponton_quai.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":80,"triangles":120,"os":0,"image":[1024,1024],"formes":10,"blender":"5.3.1","glb":9608,"png":202946,"secondes":3.0},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.753}}

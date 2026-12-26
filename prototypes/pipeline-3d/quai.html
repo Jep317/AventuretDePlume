@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Prologue en 3D : les objets du quai</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, objets du quai du port fabriqués par script avec Blender : le décor du quai (planches, bord de pierre, pieux, bitte d'amarrage), les caisses, le bateau des loutres sans les loutres, tout le décor autour (cabane du pêcheur, filet, casiers, tonneaux, réverbère, poteau indicateur, barque, bouées), le lointain (phare, îlots, voiliers, nuages, mouettes) et l'île vue de loin pour l'ouverture en mer, la lettre violette avec son étiquette où le jeu écrit le texte du défi ; le bout du quai (jetée, grand filet où une lettre est prise, banc du capitaine Écaille, corde enroulée). Plume pour l'échelle. Boutons du temps : nuit, pluie, tempête avec vent, éclairs et lanterne de Plume, matin mouillé.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="large">Le quai</button><button data-vue="jeu">Jeu</button><button data-vue="gauche">Pêcheur</button><button data-vue="droite">Vers la poste</button><button data-vue="loin">Le large</button><button data-vue="mer">En mer</button><button data-vue="caisses">Caisses</button><button data-vue="lettre">Lettre</button><button data-vue="bateau">Bateau</button><button data-vue="bout">Bout du quai</button><button data-vue="filet">Filet</button><button data-vue="capitaine">Capitaine</button>
+      </span>
+      <span class="groupe"><button id="texte">Texte du défi</button><button data-voir="plume">Plume</button><button data-voir="volumes">Volumes</button></span>
+      <span class="groupe"><button data-temps="jour">Jour</button><button data-temps="nuit">Nuit</button><button data-temps="gris">Pluie</button><button data-temps="tempete">Tempête</button><button data-temps="matin">Le matin d'après</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/quai.ts"></script>
+  </body>
+</html>

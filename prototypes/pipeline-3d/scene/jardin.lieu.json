@@ -1,0 +1,9 @@
+{
+ "lieu": "village.jardin",
+ "titre": "Sur le chemin du moulin : le jardin des mots, le petit ruisseau (jeux annexes 6 et 23)",
+ "decor": "jardin",
+ "vue": [0.45, 2.7, 7.4, 0.2, 0.9, -1.0],
+ "brume": 190,
+ "plume": [-1.75, 1.35, 0.35],
+ "touchables": []
+}

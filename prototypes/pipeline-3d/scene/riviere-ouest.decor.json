@@ -1,0 +1,368 @@
+{
+ "lieu": "riviere.rive-ouest",
+ "note": "La rive ouest et le pont du moulin (lot PC). La rivière coule de -z (amont : rapide, hutte, barrage) vers +z (aval : saules, mer) ; le pont va le long de x en z = 0 (ouest -x : moulin, chemin de la place, gare ; est +x : halte, forêt). Un seul pont : la voie du petit train côté amont (z = -0,45), le passage des piétons surélevé côté aval (z = 0,86). Le terrain, l'eau, les arbres et le lointain sont faits par la page (src/riviere-relief.ts) ; « modele.* » : les arbres que la page répète. États du pont : emporte, planches-1 à 5, repare. Lot PF (21/12) : le trou du passage fait cinq planches de 20 cm (au milieu, x de -0,5 à 0,5), le râtelier d'Augustin est sur le passage juste à l'ouest du trou, le long du bord aval (planches en long : Plume passe devant, les prend face à l'aval, se tourne et les porte en travers jusqu'au trou), le poteau de la notice au bout ouest du pont ; la hauteur du poteau est celle du terrain (la page la pose). Lot T1 (pont en trois voies, 21/12) : le tas des grosses poutres du vieux pont échouées sur la berge ouest en aval du pont (« poutres », origine à l'arête de la berge) et les deux poutres qu'on tire (« poutre.augustin », côté pont ; « poutre.firmin », côté aval) ; le pont des piétons de la voie partagée (« pietons », caché sauf dans cet état) ; les deux battants de la lucarne du grenier, accrochés au moulin (« battant.g », « battant.d »). La lueur violette de la lucarne est posée par la page (accroche « lueur » du moulin). src/riviere-monde.ts : lucarne, lueur, pietons, poutres.",
+ "decor": [
+  {
+   "id": "pont",
+   "objet": "pont",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "casse",
+   "objet": "pont_casse",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "repare",
+   "objet": "pont_repare",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "planche.1",
+   "objet": "pont_planche",
+   "en": [
+    -0.4,
+    0.86
+   ],
+   "y": 0.29,
+   "lacet": 1.5708
+  },
+  {
+   "id": "planche.2",
+   "objet": "pont_planche",
+   "en": [
+    -0.2,
+    0.86
+   ],
+   "y": 0.29,
+   "lacet": 1.5708
+  },
+  {
+   "id": "planche.3",
+   "objet": "pont_planche",
+   "en": [
+    0.0,
+    0.86
+   ],
+   "y": 0.29,
+   "lacet": 1.5708
+  },
+  {
+   "id": "planche.4",
+   "objet": "pont_planche",
+   "en": [
+    0.2,
+    0.86
+   ],
+   "y": 0.29,
+   "lacet": 1.5708
+  },
+  {
+   "id": "planche.5",
+   "objet": "pont_planche",
+   "en": [
+    0.4,
+    0.86
+   ],
+   "y": 0.29,
+   "lacet": 1.5708
+  },
+  {
+   "id": "ratelier",
+   "objet": "pont_ratelier",
+   "en": [
+    -1.2,
+    1.36
+   ],
+   "y": 0.35,
+   "lacet": 3.1416
+  },
+  {
+   "id": "panneau-grottes",
+   "objet": "alpage_panneau",
+   "en": [
+    -11.55,
+    -2.5
+   ],
+   "lacet": 0.4
+  },
+  {
+   "id": "poteau",
+   "objet": "poteau_notice",
+   "en": [
+    -6.7,
+    1.95
+   ],
+   "lacet": 0.3
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    -8.55,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    -14.55,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    -20.55,
+    0
+   ]
+  },
+  {
+   "id": "pont.ruisseau",
+   "objet": "voie_pont",
+   "en": [
+    -19.47,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    8.55,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    14.55,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    20.55,
+    0
+   ]
+  },
+  {
+   "id": "train",
+   "objet": "petit_train",
+   "en": [
+    -8.5,
+    -0.45
+   ],
+   "y": 0.16
+  },
+  {
+   "id": "moulin",
+   "objet": "moulin",
+   "en": [
+    -6.5,
+    -3.0
+   ]
+  },
+  {
+   "id": "roue",
+   "objet": "moulin_roue",
+   "en": [
+    -3.7,
+    -4.3
+   ],
+   "y": -0.55
+  },
+  {
+   "id": "poutres",
+   "objet": "pont_poutres",
+   "en": [
+    -5.95,
+    3.0
+   ]
+  },
+  {
+   "id": "poutre.augustin",
+   "objet": "pont_poutre",
+   "en": [
+    -5.95,
+    2.4
+   ]
+  },
+  {
+   "id": "poutre.firmin",
+   "objet": "pont_poutre",
+   "en": [
+    -5.95,
+    4.3
+   ]
+  },
+  {
+   "id": "pietons",
+   "objet": "pont_pietons",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "battant.g",
+   "objet": "moulin_lucarne_battant",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "moulin",
+   "accroche": "battant.g"
+  },
+  {
+   "id": "battant.d",
+   "objet": "moulin_lucarne_battant",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "moulin",
+   "accroche": "battant.d"
+  },
+  {
+   "id": "modele.sapin",
+   "objet": "arbre_sapin",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "modele.arbre",
+   "objet": "village_arbre",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "village",
+   "objet": "riviere_village",
+   "en": [
+    -31,
+    0.1
+   ]
+  },
+  {
+   "id": "nenuphar",
+   "objet": "berge_nenuphar",
+   "en": [
+    3.2,
+    3.0
+   ],
+   "y": -1.6,
+   "echelle": 1.5
+  },
+  {
+   "id": "grenouille",
+   "objet": "berge_grenouille",
+   "en": [
+    3.2,
+    3.0
+   ],
+   "y": -1.588,
+   "lacet": -2.2,
+   "echelle": 1.5
+  },
+  {
+   "id": "poisson",
+   "objet": "berge_poisson",
+   "en": [
+    1.0,
+    -5.0
+   ],
+   "y": -1.66,
+   "lacet": 1.4
+  },
+  {
+   "id": "sapin-pomme",
+   "objet": "arbre_sapin",
+   "en": [
+    6.3,
+    -4.6
+   ],
+   "y": 0.088,
+   "echelle": 1.5,
+   "lacet": 0.4
+  },
+  {
+   "id": "pomme-pin",
+   "objet": "berge_pomme_pin",
+   "en": [
+    5.59,
+    -3.46
+   ],
+   "y": 0.75,
+   "lacet": 0.8
+  },
+  {
+   "id": "roseaux-demoiselle",
+   "objet": "hutte_roseaux",
+   "en": [
+    4.0,
+    -2.2
+   ],
+   "y": -1.55,
+   "lacet": 2.2
+  },
+  {
+   "id": "demoiselle",
+   "objet": "hutte_libellule",
+   "en": [
+    4.07,
+    -2.15
+   ],
+   "y": -0.72,
+   "lacet": -0.6
+  }
+ ],
+ "farces": [
+  {
+   "id": "grenouille",
+   "anim": "plouf",
+   "r": {
+    "loin": 0.4,
+    "haut": 0.25,
+    "eau": 0.03
+   }
+  },
+  {
+   "id": "poisson",
+   "anim": "sautEau",
+   "r": {
+    "haut": 0.55,
+    "loin": 0.8
+   }
+  },
+  {
+   "id": "pomme-pin",
+   "anim": "tomber",
+   "r": {
+    "haut": 0.58,
+    "roule": 0.3
+   }
+  },
+  {
+   "id": "demoiselle",
+   "anim": "envoler",
+   "son": "bzz",
+   "r": {
+    "haut": 0.7,
+    "large": 0.6
+   }
+  }
+ ]
+}

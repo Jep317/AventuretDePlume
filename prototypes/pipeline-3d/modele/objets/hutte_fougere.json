@@ -1,0 +1,1 @@
+{"id":"hutte_fougere","nom":"Une fougère","genre":"objet","images":{"":"hutte_fougere.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":1260,"triangles":2240,"os":0,"image":[128,128],"formes":70,"blender":"5.3.1","glb":171252,"png":1538,"secondes":0.3},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.432}}

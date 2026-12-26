@@ -1,0 +1,1 @@
+{"id":"hutte_roseaux","nom":"Une touffe de roseaux","genre":"objet","images":{"":"hutte_roseaux.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":604,"triangles":1112,"os":0,"image":[256,256],"formes":24,"blender":"5.3.1","glb":90816,"png":2603,"secondes":0.3},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.38}}

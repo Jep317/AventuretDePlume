@@ -41,6 +41,7 @@ npm install
 npm run dev      # serveur de développement
 npm test         # tests du moteur pédagogique
 npm run build    # produit dist/index.html (fichier unique)
+npm run build:en-ligne   # ce que publie GitHub Pages : le jeu et l'aventure en 3D jusqu'à la partie ouverte (après `npm ci` dans prototypes/pipeline-3d)
 ```
 
 React + TypeScript + Vite, sans serveur ni compte. Organisation :
@@ -74,3 +75,15 @@ Les tests `layout.test.ts` vérifient qu'aucune pastille ne se superpose et qu'a
 ## Crédits
 
 - Moteur d'écoute expérimental (réglages, lecture de mots) : [Pronunciada](https://github.com/moglearn/pronunciada) de Moglearn, licence Apache 2.0, chargé depuis jsDelivr. Modèle acoustique ZIPA (Zhu et al., « ZIPA: A family of efficient models for multilingual phone recognition », [lingjzhu/zipa](https://github.com/lingjzhu/zipa)), licence CC BY 4.0, téléchargé depuis le dépôt Hugging Face du projet. Prononciations françaises : ipa-dict (MIT), via `scripts/pronunciada-targets.py`.
+
+## L'aventure en ligne, partie par partie
+
+Tout le code de l'aventure en 3D est dans `main`, mais seules les parties ouvertes sont publiées. Le réglage est en tête de
+`outils/en-ligne.cjs` : `PARTIE` (la dernière ouverte), les pages que chacune ajoute, et `JEU_3D` (la carte, la maison et les
+mascottes du jeu en 3D). Le lien d'essai (`prototypes/pipeline-3d/outils/lien.cjs`) montre toujours tout.
+
+- Partie 1 : du bateau d'Ondine à la récompense de la première journée. L'enfant voit alors « À suivre ! », et sa partie est gardée ; une autre mascotte peut jouer depuis le début.
+- Ouvrir la suivante : ajouter ses pages à `PARTIES`, augmenter `PARTIE` ; si elle s'arrête elle aussi en chemin, lui donner sa fin
+  comme `LENDEMAIN_OUVERT` (`prototypes/pipeline-3d/src/parties.ts`). « Reprendre » mène alors l'enfant à la suite.
+- Une seule bourse : les gemmes de l'aventure sont celles du jeu (`BourseDuJeu`, `prototypes/pipeline-3d/src/annexes.ts`).
+- Contrôle : `node outils/jouer-prologue.cjs --lien ../../dist --partie1` (dans `prototypes/pipeline-3d`).

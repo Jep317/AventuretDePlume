@@ -1,0 +1,412 @@
+{
+ "lieu": "riviere.grenier",
+ "note": "Le grenier du moulin (lot T1 du pont en trois voies, 21/12). Repère : atelier/objets/_grenier.py (origine au milieu du plancher, faîtage le long de z, on regarde vers -z ; la lucarne sur le pan -x, à gauche). Places du grenier : « plume » devant la table (vers -z), « lola » à la lucarne (vers -x) ; accroche « cachette » sur l'entrait du fond (là où Lola a trouvé l'enveloppe). Le cadre est posé sur la table (dessus à 30 cm) ; ses cases sont « place.1 » à « place.6 » (gauche à droite, rang du haut puis du bas), chacune avec une bande à sa gauche qui porte l'étiquette du même nom (le début d'un mot). Les six morceaux sont tombés de l'enveloppe, par terre de part et d'autre de la table (« morceau.k » : celui de la case k ; la page de jeu les nomme d'après le moteur, morceau.<fin>) ; chacun porte « fin » (la fin d'un mot) sur son bord gauche. L'enveloppe est sur la table (accroche « lueur » : l'encre brillante). Lumière et lueur : src/grenier-monde.ts. Bric-à-brac (demande de Jérémie, 21/12 : un grenier plein de choses) : « bazar » (tout ce qui ne bouge pas, en un objet), toiles d'araignée, tonneaux, chaise ; farces au toucher (déclarées ci-dessous dans « farces », src/farces.ts ; les animations propres au grenier dans src/grenier-farces.ts) : araignee, chauve-souris (+ aile.g, aile.d), cheval, coffre (+ couvercle, diable), sac, toupie, lanterne, cube.1-4.",
+ "decor": [
+  {
+   "id": "grenier",
+   "objet": "grenier",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "table",
+   "objet": "grenier_table",
+   "en": [
+    -0.08,
+    -0.25
+   ]
+  },
+  {
+   "id": "cadre",
+   "objet": "grenier_cadre",
+   "en": [
+    -0.1,
+    -0.25
+   ],
+   "y": 0.3
+  },
+  {
+   "id": "enveloppe",
+   "objet": "grenier_enveloppe",
+   "en": [
+    0.435,
+    -0.32
+   ],
+   "y": 0.3,
+   "lacet": 1.45
+  },
+  {
+   "id": "morceau.1",
+   "objet": "grenier_morceau1",
+   "en": [
+    -0.92,
+    0.05
+   ],
+   "lacet": 0.5
+  },
+  {
+   "id": "morceau.2",
+   "objet": "grenier_morceau2",
+   "en": [
+    0.98,
+    -0.45
+   ],
+   "lacet": -0.35
+  },
+  {
+   "id": "morceau.3",
+   "objet": "grenier_morceau3",
+   "en": [
+    -0.2,
+    0.4
+   ],
+   "lacet": 0.35
+  },
+  {
+   "id": "morceau.4",
+   "objet": "grenier_morceau4",
+   "en": [
+    0.9,
+    0.2
+   ],
+   "lacet": 1.2
+  },
+  {
+   "id": "morceau.5",
+   "objet": "grenier_morceau5",
+   "en": [
+    -0.62,
+    0.55
+   ],
+   "lacet": -0.8
+  },
+  {
+   "id": "morceau.6",
+   "objet": "grenier_morceau6",
+   "en": [
+    0.62,
+    0.62
+   ],
+   "lacet": 0.25
+  },
+  {
+   "id": "bazar",
+   "objet": "grenier_bazar",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "objet": "grenier_toile",
+   "en": [
+    -1.67,
+    -2.165
+   ],
+   "y": 0.005
+  },
+  {
+   "objet": "grenier_toile",
+   "en": [
+    1.67,
+    -2.165
+   ],
+   "y": 0.005,
+   "lacet": 3.1416
+  },
+  {
+   "objet": "grenier_toile_toit",
+   "en": [
+    -1.66,
+    -2.165
+   ],
+   "y": 0.6
+  },
+  {
+   "objet": "grenier_toile_toit",
+   "en": [
+    1.66,
+    -2.165
+   ],
+   "y": 0.6,
+   "lacet": 3.1416
+  },
+  {
+   "objet": "grenier_toile_faite",
+   "en": [
+    0,
+    -2.165
+   ],
+   "y": 1.9
+  },
+  {
+   "objet": "grenier_toile",
+   "en": [
+    0.05,
+    -1.55
+   ],
+   "y": 1.335,
+   "echelle": 0.5
+  },
+  {
+   "objet": "grenier_toile",
+   "en": [
+    -0.05,
+    0
+   ],
+   "y": 1.335,
+   "echelle": 0.5,
+   "lacet": 3.1416
+  },
+  {
+   "objet": "grenier_toile",
+   "en": [
+    0.05,
+    1.55
+   ],
+   "y": 1.335,
+   "echelle": 0.5
+  },
+  {
+   "id": "araignee",
+   "objet": "grenier_araignee",
+   "en": [
+    -0.35,
+    -1.55
+   ],
+   "y": 1.14
+  },
+  {
+   "id": "chauve-souris",
+   "objet": "grenier_chauve_souris",
+   "en": [
+    0.0,
+    -0.75
+   ],
+   "y": 1.92
+  },
+  {
+   "id": "chauve-souris.aile.g",
+   "objet": "grenier_chauve_souris_aile_g",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "chauve-souris",
+   "accroche": "aile_g"
+  },
+  {
+   "id": "chauve-souris.aile.d",
+   "objet": "grenier_chauve_souris_aile_d",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "chauve-souris",
+   "accroche": "aile_d"
+  },
+  {
+   "id": "cheval",
+   "objet": "grenier_cheval",
+   "en": [
+    -1.16,
+    0.72
+   ],
+   "lacet": 0.7
+  },
+  {
+   "id": "coffre",
+   "objet": "grenier_coffre",
+   "en": [
+    0.95,
+    -1.78
+   ]
+  },
+  {
+   "id": "coffre.couvercle",
+   "objet": "grenier_coffre_couvercle",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "coffre",
+   "accroche": "charniere"
+  },
+  {
+   "id": "coffre.diable",
+   "objet": "grenier_diable",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "coffre",
+   "accroche": "dedans"
+  },
+  {
+   "id": "sac",
+   "objet": "grenier_sac",
+   "en": [
+    1.42,
+    -0.62
+   ],
+   "lacet": 0.4
+  },
+  {
+   "id": "toupie",
+   "objet": "grenier_toupie",
+   "en": [
+    0.42,
+    0.3
+   ],
+   "lacet": 0.6
+  },
+  {
+   "id": "lanterne",
+   "objet": "grenier_lanterne",
+   "en": [
+    -0.42,
+    0.0
+   ],
+   "y": 1.225
+  },
+  {
+   "id": "cube.1",
+   "objet": "grenier_cube",
+   "en": [
+    1.47,
+    0.12
+   ],
+   "lacet": 0.1
+  },
+  {
+   "id": "cube.2",
+   "objet": "grenier_cube",
+   "en": [
+    1.47,
+    0.12
+   ],
+   "y": 0.07,
+   "lacet": 0.5
+  },
+  {
+   "id": "cube.3",
+   "objet": "grenier_cube",
+   "en": [
+    1.47,
+    0.12
+   ],
+   "y": 0.14,
+   "lacet": 1.2
+  },
+  {
+   "id": "cube.4",
+   "objet": "grenier_cube",
+   "en": [
+    1.47,
+    0.12
+   ],
+   "y": 0.21,
+   "lacet": 2.0
+  },
+  {
+   "objet": "quai_tonneau",
+   "en": [
+    -1.3,
+    -1.95
+   ],
+   "lacet": 0.3
+  },
+  {
+   "objet": "quai_tonneau",
+   "en": [
+    -1.05,
+    -2.0
+   ],
+   "y": 0.0,
+   "lacet": 1.1,
+   "echelle": 0.85
+  },
+  {
+   "objet": "chaise",
+   "en": [
+    -0.95,
+    1.85
+   ],
+   "lacet": 2.4
+  }
+ ],
+ "farces": [
+  {
+   "id": "araignee",
+   "anim": "araignee",
+   "son": "tic"
+  },
+  {
+   "id": "chauve-souris",
+   "anim": "chauve-souris",
+   "son": "flap"
+  },
+  {
+   "id": "cheval",
+   "anim": "basculer",
+   "pres": "avant la règle des 30 cm (grenier rempli, 21/12) ; l'utile est cherché d'abord (pont.ts) et le robot G du pont vérifie que le puzzle garde son toucher"
+  },
+  {
+   "id": "coffre",
+   "anim": "diable",
+   "objets": [
+    "coffre",
+    "coffre.couvercle"
+   ]
+  },
+  {
+   "id": "sac",
+   "anim": "nuage",
+   "pres": "avant la règle des 30 cm (grenier rempli, 21/12) ; l'utile est cherché d'abord (pont.ts) et le robot G du pont vérifie que le puzzle garde son toucher"
+  },
+  {
+   "id": "toupie",
+   "anim": "toupie",
+   "son": "fiou",
+   "pres": "avant la règle des 30 cm (grenier rempli, 21/12) ; l'utile est cherché d'abord (pont.ts) et le robot G du pont vérifie que le puzzle garde son toucher"
+  },
+  {
+   "id": "lanterne",
+   "anim": "balancer",
+   "r": {
+    "repos": 0.03,
+    "vitRepos": 0.7,
+    "phase": 1
+   }
+  },
+  {
+   "id": "cubes",
+   "anim": "cubes",
+   "objets": [
+    "cube.1",
+    "cube.2",
+    "cube.3",
+    "cube.4"
+   ],
+   "son": "roule",
+   "pres": "avant la règle des 30 cm (grenier rempli, 21/12) ; l'utile est cherché d'abord (pont.ts) et le robot G du pont vérifie que le puzzle garde son toucher"
+  }
+ ],
+ "utiles": [
+  {
+   "nom": "trappe",
+   "centre": [
+    0.12,
+    0.07,
+    0.85
+   ],
+   "taille": [
+    0.46,
+    0.14,
+    0.46
+   ]
+  }
+ ]
+}

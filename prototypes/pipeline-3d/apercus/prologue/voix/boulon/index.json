@@ -1,0 +1,7052 @@
+{
+ "11607318": {
+  "qui": "boulon",
+  "texte": "Je peux faire un tour de petit train.",
+  "fichier": "11607318.mp3",
+  "sim": 0.88,
+  "entendu": "Je peux faire un tour du petit train.",
+  "duree": 1.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "31221026": {
+  "qui": "boulon",
+  "texte": "Regarde, Lola ! Une passe, sur le côté du barrage !",
+  "fichier": "31221026.mp3",
+  "sim": 1,
+  "entendu": "Regarde Lola, une passe sur le côté du barrage.",
+  "duree": 3.35,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "60945304": {
+  "qui": "boulon",
+  "texte": "Il cherche son cheval.",
+  "fichier": "60945304.mp3",
+  "sim": 1,
+  "entendu": "il cherche son cheval",
+  "duree": 1.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "66727514": {
+  "qui": "boulon",
+  "texte": "La commande est prête ! Il reste un peu de laine pour une écharpe.",
+  "fichier": "66727514.mp3",
+  "sim": 1,
+  "entendu": "La commande est prête. Il reste un peu de laine pour une écharpe.",
+  "duree": 4.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "95832922": {
+  "qui": "rosalie",
+  "texte": "D’accord, petit robot. La porte est toujours ouverte !",
+  "fichier": "95832922.mp3",
+  "sim": 1,
+  "entendu": "D'accord, petit robot, la porte est toujours ouverte.",
+  "duree": 3.54,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "97626196": {
+  "qui": "boulon",
+  "texte": "Je pars vers le barrage des castors ?",
+  "fichier": "97626196.mp3",
+  "sim": 1,
+  "entendu": "Je pars vers le barrage des castors.",
+  "duree": 2.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "99846693": {
+  "qui": "boulon",
+  "texte": "J’entends la rivière. On arrive bientôt !",
+  "fichier": "99846693.mp3",
+  "sim": 1,
+  "entendu": "J'entends la rivière. On arrive bientôt.",
+  "duree": 3.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b0b48abc": {
+  "qui": "boulon",
+  "texte": "Je relis le tableau, puis je touche un objet.",
+  "fichier": "b0b48abc.mp3",
+  "sim": 1,
+  "entendu": "Je relis le tableau, puis je touche un objet.",
+  "duree": 2.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9da297d3": {
+  "qui": "boulon",
+  "texte": "Oh ! Une lettre tout en haut de l’arbre. Je saute !",
+  "fichier": "9da297d3.mp3",
+  "sim": 1,
+  "entendu": "Oh, une lettre tout en haut de l'arbre, je saute.",
+  "duree": 3.28,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "514f0add": {
+  "qui": "boulon",
+  "texte": "Je suis tout mouillé !",
+  "fichier": "514f0add.mp3",
+  "sim": 1,
+  "entendu": "Je suis tout mouillé.",
+  "duree": 1.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "elle rit"
+  }
+ },
+ "c67a4daa": {
+  "qui": "boulon",
+  "texte": "Il y a une chose que le billet ne demande pas.",
+  "fichier": "c67a4daa.mp3",
+  "sim": 0.91,
+  "entendu": "Il y a une chose que le biais ne demande pas.",
+  "duree": 3.24,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "9ec788f1": {
+  "qui": "boulon",
+  "texte": "Et toi, tu m’aides à le découvrir ?",
+  "fichier": "9ec788f1.mp3",
+  "sim": 1,
+  "entendu": "Et toi, tu m'aides à le découvrir ?",
+  "duree": 2.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "2568ddd6": {
+  "qui": "boulon",
+  "texte": "Merci ! En route pour la poste !",
+  "fichier": "2568ddd6.mp3",
+  "sim": 1,
+  "entendu": "Merci. En route pour la poste.",
+  "duree": 2.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "45a2248b": {
+  "qui": "boulon",
+  "texte": "Oh non… Ça fait mal ?",
+  "fichier": "45a2248b.mp3",
+  "sim": 1,
+  "entendu": "Oh non, ça fait mal !",
+  "duree": 2.16,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "8a7bc378": {
+  "qui": "boulon",
+  "texte": "Lis les prénoms sur le casier. Touche la bonne case !",
+  "fichier": "8a7bc378.mp3",
+  "sim": 1,
+  "entendu": "Lis les prénoms sur le casier.  Touche la bonne case.",
+  "duree": 5.28,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "582185eb": {
+  "qui": "boulon",
+  "texte": "Relis le mot de Margot.",
+  "fichier": "582185eb.mp3",
+  "sim": 1,
+  "entendu": "Relis le mot de Margot.",
+  "duree": 2.56,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "5fadca2d": {
+  "qui": "boulon",
+  "texte": "Quelle journée ! On va dormir à l’auberge, ou on se promène encore ?",
+  "fichier": "5fadca2d.mp3",
+  "sim": 1,
+  "entendu": "Quelle journée ? On va dormir à l'auberge ou on se promène encore ?",
+  "duree": 5.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "un peu fatiguée"
+  }
+ },
+ "e7cbe893": {
+  "qui": "boulon",
+  "texte": "On voit toute la montagne d’ici !",
+  "fichier": "e7cbe893.mp3",
+  "sim": 1,
+  "entendu": "On voit toute la montagne d'ici.",
+  "duree": 1.84,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "530a01f6": {
+  "qui": "boulon",
+  "texte": "C’est loin, là-haut… Je les porterai un autre jour.",
+  "fichier": "530a01f6.mp3",
+  "sim": 1,
+  "entendu": "C'est loin, là-haut, je les porterai un autre jour.",
+  "duree": 3.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "30f1fad1": {
+  "qui": "boulon",
+  "texte": "J’ai une idée : le vieux plan du grenier !",
+  "fichier": "30f1fad1.mp3",
+  "sim": 0.89,
+  "entendu": "J'ai une idée, le yeux-plan du grenier.",
+  "duree": 4.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "ba025362": {
+  "qui": "boulon",
+  "texte": "La place du village ! Relis le mot de Margot : où faut-il chercher ?",
+  "fichier": "ba025362.mp3",
+  "sim": 0.92,
+  "entendu": "la place du village, relive le mot de Margot, ou faut-il chercher.",
+  "duree": 5.08,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "d45ad048": {
+  "qui": "boulon",
+  "texte": "Margot a dit : il y en a une qui file vers le port !",
+  "fichier": "d45ad048.mp3",
+  "sim": 0.92,
+  "entendu": "Margot a dit, il y en a une qui filent vers le port.",
+  "duree": 3.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "2acae408": {
+  "qui": "boulon",
+  "texte": "Je range les lettres dans ma sacoche. Touche une lettre, puis touche à qui la donner.",
+  "fichier": "2acae408.mp3",
+  "sim": 1,
+  "entendu": "Je range les lettres dans ma sacoche, touche une lettre, puis touche à qui la donner.",
+  "duree": 4.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "574c931f": {
+  "qui": "boulon",
+  "texte": "Tu entends ? Quelqu’un joue de la flûte.",
+  "fichier": "574c931f.mp3",
+  "sim": 0.88,
+  "entendu": "Tu entends ? Quelqu'un joue de la fruite.",
+  "duree": 2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "chuchoté"
+  }
+ },
+ "9ee99cea": {
+  "qui": "boulon",
+  "texte": "Il reste la lettre du professeur.",
+  "fichier": "9ee99cea.mp3",
+  "sim": 0.92,
+  "entendu": "Il reste de la lettre du professeur.",
+  "duree": 2.76,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "0a77109b": {
+  "qui": "boulon",
+  "texte": "Bonsoir, professeur ! J’ai une lettre pour vous.",
+  "fichier": "0a77109b.mp3",
+  "sim": 1,
+  "entendu": "Bonsoir, professeur. J'ai une lettre pour vous.",
+  "duree": 3.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "4301c182": {
+  "qui": "boulon",
+  "texte": "Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.",
+  "fichier": "4301c182.mp3",
+  "sim": 0.94,
+  "entendu": "Attends, j'ai encore la pomme de Lucie. Je la pose sur la pierre plate pour Chaussrette.",
+  "duree": 5,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "se souvient"
+  }
+ },
+ "b07046f5": {
+  "qui": "boulon",
+  "texte": "Tu ne plonges pas, hein ?",
+  "fichier": "b07046f5.mp3",
+  "sim": 1,
+  "entendu": "Tu ne plonges pas, hein ?",
+  "duree": 1.35,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "468cc146": {
+  "qui": "boulon",
+  "texte": "Touche les lettres pour écrire le mot.",
+  "fichier": "468cc146.mp3",
+  "sim": 1,
+  "entendu": "touche les lettres pour écrire le mot.",
+  "duree": 3.32,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "a38283df": {
+  "qui": "boulon",
+  "texte": "Presque ! Tu peux essayer encore.",
+  "fichier": "a38283df.mp3",
+  "sim": 1,
+  "entendu": "Presque, tu peux essayer encore.",
+  "duree": 2.45,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "97cc2ead": {
+  "qui": "boulon",
+  "texte": "Tout est juste, mais il y a trop de lettres à la fin.",
+  "fichier": "97cc2ead.mp3",
+  "sim": 0.92,
+  "entendu": "Tout est juste, mais il y a trop de lettres à la saint.",
+  "duree": 3.84,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "4e8c53ee": {
+  "qui": "boulon",
+  "texte": "Regarde bien comment on l’écrit, puis touche Valider.",
+  "fichier": "4e8c53ee.mp3",
+  "sim": 1,
+  "entendu": "Regarde bien comment on l'écrit, puis touche Valider.",
+  "duree": 3.65,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "a299d4b3": {
+  "qui": "boulon",
+  "texte": "Je te pose une étiquette. À toi pour la suite !",
+  "fichier": "a299d4b3.mp3",
+  "sim": 1,
+  "entendu": "Je te pose une étiquette, à toi pour la suite.",
+  "duree": 4.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b962569d": {
+  "qui": "boulon",
+  "texte": "Un timbre ! C’est pour l’album de Barnabé, à la poste.",
+  "fichier": "b962569d.mp3",
+  "sim": 1,
+  "entendu": "Un timbre, c'est pour l'album de Barnabé à La Poste.",
+  "duree": 3.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "784d510b": {
+  "qui": "boulon",
+  "texte": "Je relis mon billet, puis je lis les wagons.",
+  "fichier": "784d510b.mp3",
+  "sim": 1,
+  "entendu": "Je relis mon billet, puis je lis les wagons.",
+  "duree": 3.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f6d4ba3f": {
+  "qui": "boulon",
+  "texte": "Miam, des petites prunes ! Mais ce n’est pas mon wagon.",
+  "fichier": "f6d4ba3f.mp3",
+  "sim": 1,
+  "entendu": "Miam, des petites prunes, mais ce n'est pas mon wagon.",
+  "duree": 4.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "bdef48b8": {
+  "qui": "boulon",
+  "texte": "Le vent souffle fort, ici ! On plane, ou on marche ?",
+  "fichier": "bdef48b8.mp3",
+  "sim": 0.95,
+  "entendu": "Le vent souffle fort, ici. On plane, on marche.",
+  "duree": 4.84,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "8099a2f1": {
+  "qui": "boulon",
+  "texte": "Chaque pancarte est à sa place !",
+  "fichier": "8099a2f1.mp3",
+  "sim": 1,
+  "entendu": "Chaque pancarte est à sa place.",
+  "duree": 1.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "55e5bef1": {
+  "qui": "boulon",
+  "texte": "Les pancartes vertes sont à leur place. Cherche les autres.",
+  "fichier": "55e5bef1.mp3",
+  "sim": 0.9,
+  "entendu": "Les pancartes vertes sont à leur place, cherchez les autres.",
+  "duree": 4.84,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "fac34827": {
+  "qui": "boulon",
+  "texte": "Où dorment les brebis ?",
+  "fichier": "fac34827.mp3",
+  "sim": 1,
+  "entendu": "où dorment les brebis.",
+  "duree": 1.65,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "64ec8aee": {
+  "qui": "boulon",
+  "texte": "Ferme bien la barrière !",
+  "fichier": "64ec8aee.mp3",
+  "sim": 1,
+  "entendu": "Ferme bien la barrière.",
+  "duree": 4.16,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "90f61ae5": {
+  "qui": "boulon",
+  "texte": "Ne touche pas les miroirs avec tes doigts.",
+  "fichier": "90f61ae5.mp3",
+  "sim": 1,
+  "entendu": "Ne touche pas les miroirs avec tes doigts.",
+  "duree": 2.35,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "60dcb1e6": {
+  "qui": "boulon",
+  "texte": "Attention, l’escalier descend !",
+  "fichier": "60dcb1e6.mp3",
+  "sim": 1,
+  "entendu": "Attention, l'escalier descend.",
+  "duree": 2.76,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "6da8034f": {
+  "qui": "boulon",
+  "texte": "Le pont est tombé… Viens, on va voir !",
+  "fichier": "6da8034f.mp3",
+  "sim": 1,
+  "entendu": "Le pont est tombé. Viens, on va voir.",
+  "duree": 3.92,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "inquiète"
+  }
+ },
+ "b0d704b7": {
+  "qui": "boulon",
+  "texte": "J’ai vu la Grande Lanterne de tout près ! Quelle belle journée !",
+  "fichier": "b0d704b7.mp3",
+  "sim": 1,
+  "entendu": "J'ai vu la grande lanterne de tout près.  Quelle belle journée.",
+  "duree": 4.44,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "5b612d1b": {
+  "qui": "boulon",
+  "texte": "Il y a trop de pelotes. Tu peux en reposer.",
+  "fichier": "5b612d1b.mp3",
+  "sim": 0.9,
+  "entendu": "Il y a trop de pelottes. Tu peux en reposer.",
+  "duree": 2.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "807eca3d": {
+  "qui": "boulon",
+  "texte": "La laine de Gisèle est toujours là. On prépare sa commande ?",
+  "fichier": "807eca3d.mp3",
+  "sim": 0.91,
+  "entendu": "La laine de Giselle est toujours là.  On prépare sa commande.",
+  "duree": 3.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d404dd0f": {
+  "qui": "boulon",
+  "texte": "Alors, ils vont chanter.",
+  "fichier": "d404dd0f.mp3",
+  "sim": 1,
+  "entendu": "Alors ils vont chanter.",
+  "duree": 1.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "28888bfc": {
+  "qui": "boulon",
+  "texte": "Tout à coup, il tombe beaucoup d’eau !",
+  "fichier": "28888bfc.mp3",
+  "sim": 1,
+  "entendu": "Tout à coup, il tombe beaucoup d'eau.",
+  "duree": 3.16,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  }
+ },
+ "02785a7f": {
+  "qui": "boulon",
+  "texte": "Lucien est au bord de la mer.",
+  "fichier": "02785a7f.mp3",
+  "sim": 1,
+  "entendu": "Lucien est au bord de la mer.",
+  "duree": 2.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "0f504891": {
+  "qui": "boulon",
+  "texte": "Elle a très chaud.",
+  "fichier": "0f504891.mp3",
+  "sim": 1,
+  "entendu": "Elle a très chaud.",
+  "duree": 1.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "f6e39225": {
+  "qui": "boulon",
+  "texte": "Ce n’est pas le même mot. Je relis l’adresse.",
+  "fichier": "f6e39225.mp3",
+  "sim": 1,
+  "entendu": "Ce n'est pas le même mot. Je relis l'adresse.",
+  "duree": 2.55,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2747b4a5": {
+  "qui": "boulon",
+  "texte": "Et maintenant, je fais quoi ?",
+  "fichier": "2747b4a5.mp3",
+  "sim": 1,
+  "entendu": "Et maintenant, je fais quoi ?",
+  "duree": 2.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c2c88b56": {
+  "qui": "boulon",
+  "texte": "Je peux m’asseoir sur le banc, jusqu’au soir.",
+  "fichier": "c2c88b56.mp3",
+  "sim": 1,
+  "entendu": "Je peux m'asseoir sur le banc jusqu'au soir.",
+  "duree": 3.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fddfe40e": {
+  "qui": "boulon",
+  "texte": "Margot est au village, elle ne m’entend pas. Et si l’hirondelle de l’abri allait la chercher ?",
+  "fichier": "fddfe40e.mp3",
+  "sim": 0.95,
+  "entendu": "Margot est au village, elle ne m'entend pas.  Et si l'urondale de l'abri allait la chercher ?",
+  "duree": 5.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b3ca2fa9": {
+  "qui": "boulon",
+  "texte": "Elle vole vite ! Il faut l’envoyer chercher Margot.",
+  "fichier": "b3ca2fa9.mp3",
+  "sim": 1,
+  "entendu": "Elle vole vite. Il faut l'envoyer chercher Margot.",
+  "duree": 3.84,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "898b6f11": {
+  "qui": "boulon",
+  "texte": "Ça souffle ! Vite, à l’abri !",
+  "fichier": "898b6f11.mp3",
+  "sim": 1,
+  "entendu": "Ça souffle vite à l'abri.",
+  "duree": 2.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "6862c809": {
+  "qui": "boulon",
+  "texte": "Ça balance un peu… J’aime bien !",
+  "fichier": "6862c809.mp3",
+  "sim": 1,
+  "entendu": "Ça balance un peu, j'aime bien.",
+  "duree": 3.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "94fdd6e8": {
+  "qui": "boulon",
+  "texte": "Mon courrier m’attend de l’autre côté du pont.",
+  "fichier": "94fdd6e8.mp3",
+  "sim": 1,
+  "entendu": "Mon courrier m'attend de l'autre côté du pont.",
+  "duree": 3.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b3ae6f70": {
+  "qui": "boulon",
+  "texte": "À qui va-t-elle plaire ? Rosalie m’a prêté son carnet.",
+  "fichier": "b3ae6f70.mp3",
+  "sim": 1,
+  "entendu": "A qui va-t-elle plaire ? Rosalie m'a prêté son carnet.",
+  "duree": 3.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e39410e2": {
+  "qui": "boulon",
+  "texte": "Il y a quelque chose en trop. Je compte encore.",
+  "fichier": "e39410e2.mp3",
+  "sim": 1,
+  "entendu": "Il y a quelque chose en trop. Je compte encore.",
+  "duree": 2.92,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "3aba73a4": {
+  "qui": "boulon",
+  "texte": "Mon panier est plein. Je vais d’abord offrir ce que j’ai.",
+  "fichier": "3aba73a4.mp3",
+  "sim": 1,
+  "entendu": "Mon panier est plein. Je vais d'abord offrir ce que j'ai.",
+  "duree": 4.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "02f57bae": {
+  "qui": "boulon",
+  "texte": "Toutes les lettres sont données ! Je retourne voir Barnabé à la poste.",
+  "fichier": "02f57bae.mp3",
+  "sim": 1,
+  "entendu": "Toutes les lettres sont données. Je retourne voir Barnabé à la poste.",
+  "duree": 3.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "5589adb1": {
+  "qui": "boulon",
+  "texte": "Une réponse ! Ça fait chaud au cœur.",
+  "fichier": "5589adb1.mp3",
+  "sim": 1,
+  "entendu": "Une réponse, ça fait chaud au cœur.",
+  "duree": 3.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "9dc37f30": {
+  "qui": "boulon",
+  "texte": "Je mets de côté ce que j’ai déjà essayé.",
+  "fichier": "9dc37f30.mp3",
+  "sim": 1,
+  "entendu": "Je mets de côté ce que j'ai déjà essayé.",
+  "duree": 2.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b98f24a4": {
+  "qui": "boulon",
+  "texte": "Tout mon courrier est fini ! Je retourne voir Barnabé à la poste.",
+  "fichier": "b98f24a4.mp3",
+  "sim": 1,
+  "entendu": "Tout mon courrier est fini.  Je retourne voir Barnabé à la poste.",
+  "duree": 3.7,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2b28fd0e": {
+  "qui": "lucie",
+  "texte": "Merci, Boulon ! Tiens, une pomme pour la route.",
+  "fichier": "2b28fd0e.mp3",
+  "sim": 1,
+  "entendu": "Merci Boulon, tiens, une pomme pour la route.",
+  "duree": 3.1,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "douce, ensommeillée"
+  }
+ },
+ "8a403bda": {
+  "qui": "augustin",
+  "texte": "Passe le premier, Boulon !",
+  "fichier": "8a403bda.mp3",
+  "sim": 1,
+  "entendu": "passe le premier boulon.",
+  "duree": 1.68,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "cd42cc25": {
+  "qui": "barnabe",
+  "texte": "Et ces deux lettres-là attendent là-haut. Va, Boulon !",
+  "fichier": "cd42cc25.mp3",
+  "sim": 0.9,
+  "entendu": "Et ces deux lettres-là attendent là-haut.  Va, boulons !",
+  "duree": 3.1,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "5dfd46ba": {
+  "qui": "hector",
+  "texte": "Bonjour Boulon ! Choisis ton billet.",
+  "fichier": "5dfd46ba.mp3",
+  "sim": 1,
+  "entendu": "Bonjour Boulon, choisis ton billet.",
+  "duree": 2.92,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": null
+ },
+ "6a214833": {
+  "qui": "anatole",
+  "texte": "Tu m’aides à retrouver mes étoiles, petit robot ?",
+  "fichier": "6a214833.mp3",
+  "sim": 1,
+  "entendu": "Tu m'aides à retrouver mes étoiles, petit robot ?",
+  "duree": 3.12,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4917904b": {
+  "qui": "hector",
+  "texte": "Ton histoire n’est pas finie, petit robot. On continue ?",
+  "fichier": "4917904b.mp3",
+  "sim": 1,
+  "entendu": "Ton histoire n'est pas finie, petit robot, on continue !",
+  "duree": 3.96,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e1dd10a1": {
+  "qui": "rosalie",
+  "texte": "À bientôt, petit robot !",
+  "fichier": "e1dd10a1.mp3",
+  "sim": 1,
+  "entendu": "A bientôt petit robot !",
+  "duree": 1.94,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "2cd97a6f": {
+  "qui": "lucie",
+  "texte": "Merci, petit robot. J’en garde un bout pour Lucien.",
+  "fichier": "2cd97a6f.mp3",
+  "sim": 1,
+  "entendu": "Merci petit robot, j'en garde un bout pour Lucien.",
+  "duree": 3.28,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "c748cdf8": {
+  "qui": "rosalie",
+  "texte": "Petit robot ! C’est l’heure du goûter, et j’ai les pattes dans la pâte !",
+  "fichier": "c748cdf8.mp3",
+  "sim": 1,
+  "entendu": "Petit robot, c'est l'heure du goûter et j'ai les pattes dans la pâte.",
+  "duree": 4.5,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1,
+   "nuance": "pressée"
+  }
+ },
+ "3528bfe8": {
+  "qui": "mamie-berenice",
+  "texte": "C’est moi, petit robot. Il pleut jusque dans ma maison… Je peux m’abriter ici ?",
+  "fichier": "3528bfe8.mp3",
+  "sim": 0.94,
+  "entendu": "C'est moi, petit robot. Il pleut jusque dans ma maison, je peux m'avriter ici.",
+  "duree": 4.3,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "douce, trempée"
+  }
+ },
+ "f5d90d6d": {
+  "qui": "milo",
+  "texte": "Boulon ! Je garde les objets trouvés. Mais je ne sais plus à qui ils sont !",
+  "fichier": "f5d90d6d.mp3",
+  "sim": 1,
+  "entendu": "Boulon, je garde les objets trouvés, mais je ne sais plus à qui ils sont.",
+  "duree": 5.52,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "il rit de lui-même"
+  }
+ },
+ "b08cd38d": {
+  "qui": "boulon",
+  "texte": "Oh, regarde ! Mon petit bateau de papier !",
+  "fichier": "b08cd38d.mp3",
+  "sim": 1,
+  "entendu": "Oh, regarde, mon petit bateau de papier.",
+  "duree": 2.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "a8df84b3": {
+  "qui": "boulon",
+  "texte": "Bip, bip ! C’est elle ! Et la lampe du phare se rallume !",
+  "fichier": "a8df84b3.mp3",
+  "sim": 1,
+  "entendu": "Bip bip c'est elle et la lampe du phare se rallume.",
+  "duree": 4.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "556202d9": {
+  "qui": "boulon",
+  "texte": "Ma sacoche est trop lourde pour sauter par-dessus l’eau.",
+  "fichier": "556202d9.mp3",
+  "sim": 1,
+  "entendu": "Ma sacoche est trop lourde pour sauter par dessus l'eau.",
+  "duree": 3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "déçue"
+  }
+ },
+ "3273b0cb": {
+  "qui": "boulon",
+  "texte": "L’autre rive ! Je n’y suis jamais allé.",
+  "fichier": "3273b0cb.mp3",
+  "sim": 1,
+  "entendu": "L'autre rive, je n'y suis jamais allé.",
+  "duree": 4.04,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "db57cedf": {
+  "qui": "boulon",
+  "texte": "Je rentre au village pour ce soir ?",
+  "fichier": "db57cedf.mp3",
+  "sim": 1,
+  "entendu": "Je rentre au village pour ce soir.",
+  "duree": 1.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "371af5e5": {
+  "qui": "boulon",
+  "texte": "Oh, qu’elle est jolie ! Je vois un phare… et des petites maisons !",
+  "fichier": "371af5e5.mp3",
+  "sim": 1,
+  "entendu": "Oh, qu'elle est jolie ! Je vois un phare et des petites maisons !",
+  "duree": 5.28,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "b303b60e": {
+  "qui": "boulon",
+  "texte": "On peut l’aider, toi et moi ! Je porte les lettres, et tu m’aides à les lire.",
+  "fichier": "b303b60e.mp3",
+  "sim": 1,
+  "entendu": "On peut l'aider, toi et moi, je porte les lettres et tu m'aides à les lire.",
+  "duree": 4.95,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "chaleureuse"
+  }
+ },
+ "9064c12d": {
+  "qui": "boulon",
+  "texte": "Bravo ! Oui, c’est là !",
+  "fichier": "9064c12d.mp3",
+  "sim": 1,
+  "entendu": "Bravo ! Oui, c'est là !",
+  "duree": 2.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ee5f7536": {
+  "qui": "boulon",
+  "texte": "Une lettre sur le rebord de la fenêtre !",
+  "fichier": "ee5f7536.mp3",
+  "sim": 1,
+  "entendu": "une lettre sur le rebord de la fenêtre.",
+  "duree": 2.75,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "6a3a929c": {
+  "qui": "boulon",
+  "texte": "Ils ont besoin d’aide, tous les deux…",
+  "fichier": "6a3a929c.mp3",
+  "sim": 1,
+  "entendu": "Ils ont besoin d'aide. Tous les deux.",
+  "duree": 2.52,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "3ccf151a": {
+  "qui": "boulon",
+  "texte": "Qu’est-ce qu’il y a à voir, ici ?",
+  "fichier": "3ccf151a.mp3",
+  "sim": 1,
+  "entendu": "Qu'est-ce qu'il y a à voir ici ?",
+  "duree": 2.04,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c9215e41": {
+  "qui": "boulon",
+  "texte": "Une tempête ! Il faut prévenir Margot !",
+  "fichier": "c9215e41.mp3",
+  "sim": 1,
+  "entendu": "Une tempête, il faut prévenir Margot.",
+  "duree": 2.55,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "beb98374": {
+  "qui": "boulon",
+  "texte": "Écrivez-moi ce que vous voulez, chacun. Je vais trouver.",
+  "fichier": "beb98374.mp3",
+  "sim": 1,
+  "entendu": "Écrivez-moi ce que vous voulez chacun. Je vais trouver.",
+  "duree": 4.32,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "8b982058": {
+  "qui": "boulon",
+  "texte": "Lis les noms sur les boîtes, et mets chaque lettre dans la bonne.",
+  "fichier": "8b982058.mp3",
+  "sim": 0.92,
+  "entendu": "Lies les noms sur les boîtes et mets chaque lettre dans la bonne.",
+  "duree": 4.92,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "b6ddfd9e": {
+  "qui": "boulon",
+  "texte": "Quelque chose bouge, là-haut, avec le vent…",
+  "fichier": "b6ddfd9e.mp3",
+  "sim": 1,
+  "entendu": "Quelque chose bouge là-haut avec le vent.",
+  "duree": 3.32,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cfe85c8f": {
+  "qui": "boulon",
+  "texte": "Et mon courrier est pour l’autre rive… Je vais voir !",
+  "fichier": "cfe85c8f.mp3",
+  "sim": 1,
+  "entendu": "et mon courrier est pour l'autre rive. Je vais voir.",
+  "duree": 3.3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "3f781e17": {
+  "qui": "boulon",
+  "texte": "Je garde le plan. Il nous servira !",
+  "fichier": "3f781e17.mp3",
+  "sim": 1,
+  "entendu": "Je garde le plan. Il nous servira.",
+  "duree": 2.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "b9a84cef": {
+  "qui": "boulon",
+  "texte": "Pas de nom… Juste une petite note de musique.",
+  "fichier": "b9a84cef.mp3",
+  "sim": 1,
+  "entendu": "Pas de nom, juste une petite note de musique.",
+  "duree": 2.95,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "9a088e2d": {
+  "qui": "boulon",
+  "texte": "Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.",
+  "fichier": "9a088e2d.mp3",
+  "sim": 0.87,
+  "entendu": "Attends, j'ai encore la pomme de Lucie, je retourne à l'alvage pour chauvrette.",
+  "duree": 5.08,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "se souvient"
+  }
+ },
+ "1a9af00d": {
+  "qui": "boulon",
+  "texte": "Firmin ? Où es-tu ?",
+  "fichier": "1a9af00d.mp3",
+  "sim": 1,
+  "entendu": "Firmin, où es-tu ?",
+  "duree": 1.76,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "21d6970c": {
+  "qui": "boulon",
+  "texte": "Bravo ! Tu as trouvé !",
+  "fichier": "21d6970c.mp3",
+  "sim": 1,
+  "entendu": "Bravo, tu as trouvé !",
+  "duree": 1.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "40ccb162": {
+  "qui": "boulon",
+  "texte": "Le début est juste ! Regarde la case orange : c’est là qu’il faut changer.",
+  "fichier": "40ccb162.mp3",
+  "sim": 1,
+  "entendu": "Le début est juste, regarde, la case orange, c'est là qu'il faut changer.",
+  "duree": 6.04,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "5979e23a": {
+  "qui": "boulon",
+  "texte": "Je t’aide un peu.",
+  "fichier": "5979e23a.mp3",
+  "sim": 1,
+  "entendu": "Je t'aide un peu.",
+  "duree": 1.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d224cc09": {
+  "qui": "boulon",
+  "texte": "Il reste des places vides.",
+  "fichier": "d224cc09.mp3",
+  "sim": 1,
+  "entendu": "il reste des places vides.",
+  "duree": 2.35,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "23f7d945": {
+  "qui": "boulon",
+  "texte": "Oui ! C’est une belle phrase.",
+  "fichier": "23f7d945.mp3",
+  "sim": 1,
+  "entendu": "Oui, c'est une belle phrase.",
+  "duree": 2.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f21c3d60": {
+  "qui": "boulon",
+  "texte": "Comptons ensemble. Regarde le total, et finis !",
+  "fichier": "f21c3d60.mp3",
+  "sim": 1,
+  "entendu": "Comptons ensemble. Regarde le total et finis.",
+  "duree": 2.85,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "68894a27": {
+  "qui": "boulon",
+  "texte": "À qui va-t-il faire plaisir ? Lis les noms sur les boîtes.",
+  "fichier": "68894a27.mp3",
+  "sim": 0.92,
+  "entendu": "À qui va-t-il faire plaisir ?  Dis les noms sur les boîtes.",
+  "duree": 3.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "167febea": {
+  "qui": "boulon",
+  "texte": "Si je touche l’image, le train siffle !",
+  "fichier": "167febea.mp3",
+  "sim": 1,
+  "entendu": "Si je touche l'image, le train siffle.",
+  "duree": 2.3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "816ee217": {
+  "qui": "boulon",
+  "texte": "Tiens, je me vois ! Mais ce n’est pas mon wagon.",
+  "fichier": "816ee217.mp3",
+  "sim": 1,
+  "entendu": "Tiens, je me vois, mais ce n'est pas mon wagon.",
+  "duree": 3.92,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "52520f18": {
+  "qui": "boulon",
+  "texte": "Touche un courant d’air : il me porte plus haut !",
+  "fichier": "52520f18.mp3",
+  "sim": 1,
+  "entendu": "touche, un courant d'air, il me porte plus haut.",
+  "duree": 3.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "06fddfbd": {
+  "qui": "boulon",
+  "texte": "J’en ai remis une à sa place. À toi pour la suite !",
+  "fichier": "06fddfbd.mp3",
+  "sim": 1,
+  "entendu": "J'en ai remis une à sa place.  À toi pour la suite.",
+  "duree": 3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "ac1efe39": {
+  "qui": "boulon",
+  "texte": "Frappe à la porte de Gisèle avant d’entrer.",
+  "fichier": "ac1efe39.mp3",
+  "sim": 1,
+  "entendu": "Frappe à la porte de Gisèle avant d'entrer.",
+  "duree": 2.56,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b162b97f": {
+  "qui": "boulon",
+  "texte": "Où y a-t-il une barrière ?",
+  "fichier": "b162b97f.mp3",
+  "sim": 1,
+  "entendu": "Où y a-t-il une barrière ?",
+  "duree": 3.76,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b01a6747": {
+  "qui": "boulon",
+  "texte": "Où sont les grands miroirs ?",
+  "fichier": "b01a6747.mp3",
+  "sim": 1,
+  "entendu": "Où sont les grands miroirs ?",
+  "duree": 2.32,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "98003c15": {
+  "qui": "boulon",
+  "texte": "Demain, toi et moi, on mène l’enquête !",
+  "fichier": "98003c15.mp3",
+  "sim": 1,
+  "entendu": "Demain, toi et moi, on mène l'enquête.",
+  "duree": 2.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 3
+  }
+ },
+ "8ba3e9a6": {
+  "qui": "boulon",
+  "texte": "De quelle couleur ? Et pour qui ?",
+  "fichier": "8ba3e9a6.mp3",
+  "sim": 1,
+  "entendu": "De quelle couleur ? Et pour qui ?",
+  "duree": 2.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ee435dab": {
+  "qui": "boulon",
+  "texte": "Oh ! Une caisse de laine, avec un mot de Gisèle.",
+  "fichier": "ee435dab.mp3",
+  "sim": 0.9,
+  "entendu": "Oh, une caisse de laine avec un mot de giselle.",
+  "duree": 4.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "e8eb859c": {
+  "qui": "boulon",
+  "texte": "Hector est au bord de la mer.",
+  "fichier": "e8eb859c.mp3",
+  "sim": 1,
+  "entendu": "Héctor est au bord de la mer.",
+  "duree": 3.32,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "8212d5ba": {
+  "qui": "boulon",
+  "texte": "Oh là là… Augustin et Firmin se disputent. Mais pourquoi ?",
+  "fichier": "8212d5ba.mp3",
+  "sim": 0.9,
+  "entendu": "Oh là là ! Augustin et Fierma se disputent ! Mais pourquoi ?",
+  "duree": 5.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "étonnée, à mi-voix"
+  }
+ },
+ "b0fb4caa": {
+  "qui": "boulon",
+  "texte": "Lucien est dans la forêt.",
+  "fichier": "b0fb4caa.mp3",
+  "sim": 1,
+  "entendu": "Lucien est dans la forêt.",
+  "duree": 3.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "f63a9287": {
+  "qui": "boulon",
+  "texte": "Elle trouve un cadeau.",
+  "fichier": "f63a9287.mp3",
+  "sim": 1,
+  "entendu": "elle trouve un cadeau.",
+  "duree": 1.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "db26f417": {
+  "qui": "boulon",
+  "texte": "Je peux regarder dans la longue-vue.",
+  "fichier": "db26f417.mp3",
+  "sim": 1,
+  "entendu": "Je peux regarder dans la longue vue.",
+  "duree": 2.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "09db632a": {
+  "qui": "boulon",
+  "texte": "Là-bas, ma lettre est déjà donnée. Je prends l’autre chemin.",
+  "fichier": "09db632a.mp3",
+  "sim": 1,
+  "entendu": "Là-bas, ma lettre est déjà donnée. Je prends l'autre chemin.",
+  "duree": 3.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "54e21bd4": {
+  "qui": "boulon",
+  "texte": "Là-bas ! La voilà !",
+  "fichier": "54e21bd4.mp3",
+  "sim": 1,
+  "entendu": "Là-bas, la voilà !",
+  "duree": 1.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "7ae200a7": {
+  "qui": "boulon",
+  "texte": "La poste n’est pas loin. On y va !",
+  "fichier": "7ae200a7.mp3",
+  "sim": 0.89,
+  "entendu": "La poche n'est pas loin. On y va!",
+  "duree": 2.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "e560e143": {
+  "qui": "boulon",
+  "texte": "Le vent est parti. On va voir la rivière ?",
+  "fichier": "e560e143.mp3",
+  "sim": 1,
+  "entendu": "Le vent est parti.  On va voir la rivière.",
+  "duree": 3.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "5d4bb694": {
+  "qui": "boulon",
+  "texte": "Encore un tout petit instant…",
+  "fichier": "5d4bb694.mp3",
+  "sim": 1,
+  "entendu": "Encore un tout petit instant.",
+  "duree": 2.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "6e726e99": {
+  "qui": "boulon",
+  "texte": "Voilà l’autre rive ! Où habitent les gens de mes deux lettres ?",
+  "fichier": "6e726e99.mp3",
+  "sim": 1,
+  "entendu": "Voilà l'autre rive où habitent les gens de mes deux lettres.",
+  "duree": 3.3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "73bdaa52": {
+  "qui": "boulon",
+  "texte": "C’est trop bon ! Je mange même les miettes.",
+  "fichier": "73bdaa52.mp3",
+  "sim": 1,
+  "entendu": "C'est trop bon, je mange même les miettes.",
+  "duree": 3.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "16a9254b": {
+  "qui": "boulon",
+  "texte": "Il manque quelque chose. Je compte encore.",
+  "fichier": "16a9254b.mp3",
+  "sim": 1,
+  "entendu": "Il manque quelque chose. Je compte encore.",
+  "duree": 2.55,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7f7c6dd4": {
+  "qui": "boulon",
+  "texte": "Je touche une assiette pour choisir.",
+  "fichier": "7f7c6dd4.mp3",
+  "sim": 1,
+  "entendu": "Je touche une assiette pour choisir.",
+  "duree": 3.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "488c362c": {
+  "qui": "boulon",
+  "texte": "Une tempête ! Il faut prévenir tout le village !",
+  "fichier": "488c362c.mp3",
+  "sim": 1,
+  "entendu": "Une tempête, il faut prévenir tout le village.",
+  "duree": 3.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "9c561ab9": {
+  "qui": "boulon",
+  "texte": "Elle vole vite ! Elle peut porter mon mot au village.",
+  "fichier": "9c561ab9.mp3",
+  "sim": 1,
+  "entendu": "Elle vole vite. Elle peut porter mon mot au village.",
+  "duree": 3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b7047afc": {
+  "qui": "boulon",
+  "texte": "Je relis ma carte, et hop, à la poste !",
+  "fichier": "b7047afc.mp3",
+  "sim": 1,
+  "entendu": "Je relis ma carte et hop, à la poste.",
+  "duree": 4.16,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "47226b19": {
+  "qui": "boulon",
+  "texte": "Je relis l’annonce, puis je touche un objet sur l’étagère.",
+  "fichier": "47226b19.mp3",
+  "sim": 1,
+  "entendu": "Je relis l'annonce, puis je touche un objet sur l'étagère.",
+  "duree": 3.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "77b025f7": {
+  "qui": "boulon",
+  "texte": "Non, rien ici. Je relis le petit mot.",
+  "fichier": "77b025f7.mp3",
+  "sim": 1,
+  "entendu": "Non, rien ici. Je relis le petit mot.",
+  "duree": 4.76,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0ee8598c": {
+  "qui": "barnabe",
+  "texte": "Un robot facteur ? … Bon. On n’a pas le choix.",
+  "fichier": "0ee8598c.mp3",
+  "sim": 1,
+  "entendu": "Un robot facteur ? Bon, on n'a pas le choix.",
+  "duree": 2.72,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "bougon, accepte à contrecœur"
+  }
+ },
+ "57c39507": {
+  "qui": "lola",
+  "texte": "Boulon ! Viens voir ce qu’on a trouvé au grenier !",
+  "fichier": "57c39507.mp3",
+  "sim": 0.9,
+  "entendu": "Boulot, viens voir ce qu'on a trouvé au grenier.",
+  "duree": 3.82,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie de la lucarne"
+  }
+ },
+ "47666faf": {
+  "qui": "barnabe",
+  "texte": "Boulon… Ouvre le tiroir du casier, s’il te plaît.",
+  "fichier": "47666faf.mp3",
+  "sim": 1,
+  "entendu": "Boulon, ouvre le tiroir du casier s'il te plaît.",
+  "duree": 3.48,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "bourru, demande un service"
+  }
+ },
+ "2518a0da": {
+  "qui": "gisele",
+  "texte": "Mes bêtes ont dormi au sec. Merci, Boulon !",
+  "fichier": "2518a0da.mp3",
+  "sim": 1,
+  "entendu": "Mes bêtes ont dormi au sec.  Merci Boulon !",
+  "duree": 4.02,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "09649cd2": {
+  "qui": "mamie-berenice",
+  "texte": "Ding, ding ! Je suis par ici, Boulon !",
+  "fichier": "09649cd2.mp3",
+  "sim": 1,
+  "entendu": "Ding ding, je suis par ici Boulon.",
+  "duree": 2.45,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "a95ff6d2": {
+  "qui": "hector",
+  "texte": "Petit robot ! Nous avons une scène et un rideau rouge. Mais nous n’avons pas d’histoire !",
+  "fichier": "a95ff6d2.mp3",
+  "sim": 1,
+  "entendu": "Petit robot, nous avons une scène et un rideau rouge, mais nous n'avons pas d'histoire.",
+  "duree": 4.84,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "solennel"
+  }
+ },
+ "e89e2ce7": {
+  "qui": "lola",
+  "texte": "Boulon ! Ton courrier, c’est par le chemin qui monte, de l’autre côté !",
+  "fichier": "e89e2ce7.mp3",
+  "sim": 1,
+  "entendu": "Boulon, ton courrier, c'est par le chemin qui monte, de l'autre côté.",
+  "duree": 5.74,
+  "exag": 0.75,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "d9f103f6": {
+  "qui": "firmin",
+  "texte": "Voilà mon plan ! Lis-le, Boulon, et dis-nous où va chaque chose.",
+  "fichier": "d9f103f6.mp3",
+  "sim": 0.85,
+  "entendu": "Voilà mon plan, lis-le, boule-on, et dis-nous, va chaque chose.",
+  "duree": 4.84,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "déroule son plan"
+  }
+ },
+ "91be3b25": {
+  "qui": "mila",
+  "texte": "Psst, petit robot ! J’ai écrit des mots doux, mais je n’ose pas les donner.",
+  "fichier": "91be3b25.mp3",
+  "sim": 0.85,
+  "entendu": "Piste, petit robot, j'ai écrit des mots d'eau, mais je n'ose pas les donner.",
+  "duree": 4.5,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "c7249332": {
+  "qui": "barnabe",
+  "texte": "Choisis bien, Boulon. Lis ce qu’il faut à chaque lieu, et ce que chacun sait faire. Sinon, le lieu sera abîmé.",
+  "fichier": "c7249332.mp3",
+  "sim": 0.91,
+  "entendu": "Choisis bien, bougeons, dis ce qu'il faut à chaque lieu et ce que chacun sait faire, sinon le lieu sera abîmé.",
+  "duree": 5.6,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "30a0fb62": {
+  "qui": "boulon",
+  "texte": "J’ai vu une boîte rouge, sur la place. On va la lire ?",
+  "fichier": "30a0fb62.mp3",
+  "sim": 1,
+  "entendu": "J'ai vu une boîte rouge sur la place. On va la lire.",
+  "duree": 4.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d9d15ec7": {
+  "qui": "boulon",
+  "texte": "Lili a sorti ses pinceaux. On va la voir, dans la rue de Mirabou ?",
+  "fichier": "d9d15ec7.mp3",
+  "sim": 1,
+  "entendu": "Lili a sorti ses pinceaux.  On va la voir dans la rue de Mirabou.",
+  "duree": 4.84,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "85620f18": {
+  "qui": "boulon",
+  "texte": "Chut ! Tu entends ? Ça vient de dessous !",
+  "fichier": "85620f18.mp3",
+  "sim": 1,
+  "entendu": "Chut ! Tu entends ? Ça vient de dessous.",
+  "duree": 2.56,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "à voix basse"
+  }
+ },
+ "09850942": {
+  "qui": "boulon",
+  "texte": "J’ai reçu une lettre. Une lettre toute violette !",
+  "fichier": "09850942.mp3",
+  "sim": 1,
+  "entendu": "J'ai reçu une lettre, une lettre toute violette.",
+  "duree": 4.16,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "ca2745a3": {
+  "qui": "boulon",
+  "texte": "Regarde, j’ai reçu cette lettre.",
+  "fichier": "ca2745a3.mp3",
+  "sim": 1,
+  "entendu": "Regarde, j'ai reçu cette lettre.",
+  "duree": 2.08,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "88de1c79": {
+  "qui": "boulon",
+  "texte": "Bonjour ! Il y a quelqu’un ?",
+  "fichier": "88de1c79.mp3",
+  "sim": 1,
+  "entendu": "Bonjour, il y a quelqu'un ?",
+  "duree": 1.7,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "hésitante, dans la pénombre"
+  }
+ },
+ "c1cc3ee0": {
+  "qui": "boulon",
+  "texte": "Dis, Barnabé, c’est toi qui m’as écrit ?",
+  "fichier": "c1cc3ee0.mp3",
+  "sim": 1,
+  "entendu": "Dis, Barnabé, c'est toi qui m'as écrit.",
+  "duree": 3.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "e091deb8": {
+  "qui": "boulon",
+  "texte": "Une lettre, coincée entre les caisses !",
+  "fichier": "e091deb8.mp3",
+  "sim": 1,
+  "entendu": "une lettre coincée entre les caisses.",
+  "duree": 2.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "088d955d": {
+  "qui": "boulon",
+  "texte": "Je recolle chaque moitié de mot avec son autre moitié.",
+  "fichier": "088d955d.mp3",
+  "sim": 0.9,
+  "entendu": "Je recole chaque moitié de mot avec son autre moitié.",
+  "duree": 3.45,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "69aac08c": {
+  "qui": "boulon",
+  "texte": "La Grande Lanterne ! Son cristal est fendu…",
+  "fichier": "69aac08c.mp3",
+  "sim": 0.86,
+  "entendu": "La grande lanterne, son cristal est fendue.",
+  "duree": 3.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "puis triste"
+  }
+ },
+ "1c88806f": {
+  "qui": "boulon",
+  "texte": "Qui va où ? Je lis leurs mots, et je pose les portraits sur le plan.",
+  "fichier": "1c88806f.mp3",
+  "sim": 0.93,
+  "entendu": "qui là où, je lis leurs mots et je pose les portraits sur le plan.",
+  "duree": 4.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "d63fd142": {
+  "qui": "boulon",
+  "texte": "Allons voir le pont !",
+  "fichier": "d63fd142.mp3",
+  "sim": 1,
+  "entendu": "Allons voir le pont !",
+  "duree": 1.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "45eabdc8": {
+  "qui": "boulon",
+  "texte": "Il en reste encore à trouver…",
+  "fichier": "45eabdc8.mp3",
+  "sim": 1,
+  "entendu": "Il en reste encore à trouver.",
+  "duree": 2.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "1221e6dd": {
+  "qui": "boulon",
+  "texte": "Une lettre est tombée par ici… Elle est peut-être coincée quelque part.",
+  "fichier": "1221e6dd.mp3",
+  "sim": 1,
+  "entendu": "Une lettre est tombée par ici. Elle est peut-être coincée quelque part.",
+  "duree": 4.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "59ff4c45": {
+  "qui": "boulon",
+  "texte": "Oh non… Le pont est vraiment tombé.",
+  "fichier": "59ff4c45.mp3",
+  "sim": 1,
+  "entendu": "Oh non, le pont est vraiment tombé.",
+  "duree": 3.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "consternée"
+  }
+ },
+ "0e532327": {
+  "qui": "boulon",
+  "texte": "Je la ramasse, et je la lis.",
+  "fichier": "0e532327.mp3",
+  "sim": 1,
+  "entendu": "Je la ramasse et je la lis.",
+  "duree": 2.24,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "715a8398": {
+  "qui": "boulon",
+  "texte": "Bonjour, Gisèle ! J’ai une lettre pour vous.",
+  "fichier": "715a8398.mp3",
+  "sim": 0.88,
+  "entendu": "Bonjour, Giselle, j'ai une lettre pour vous.",
+  "duree": 3.84,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "360af43c": {
+  "qui": "boulon",
+  "texte": "Qui écrit ces lettres violettes ? Je vais trouver !",
+  "fichier": "360af43c.mp3",
+  "sim": 1,
+  "entendu": "qui écrit ces lettres violettes, je vais trouver.",
+  "duree": 2.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "intriguée"
+  }
+ },
+ "e3ae8e7f": {
+  "qui": "boulon",
+  "texte": "Une luge ! On redescend au village ?",
+  "fichier": "e3ae8e7f.mp3",
+  "sim": 1,
+  "entendu": "Une luge. On redescend au village.",
+  "duree": 2.84,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "a3d655ae": {
+  "qui": "boulon",
+  "texte": "Bravo ! Tu as réussi !",
+  "fichier": "a3d655ae.mp3",
+  "sim": 1,
+  "entendu": "Bravo, tu as réussi !",
+  "duree": 1.85,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b02284da": {
+  "qui": "boulon",
+  "texte": "Regarde la case orange : la première lettre n’est pas la bonne.",
+  "fichier": "b02284da.mp3",
+  "sim": 0.92,
+  "entendu": "Regardez la case orange. La première lettre n'est pas la bonne.",
+  "duree": 4.04,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "79af9412": {
+  "qui": "boulon",
+  "texte": "Écoute bien chaque son.",
+  "fichier": "79af9412.mp3",
+  "sim": 1,
+  "entendu": "Écoute bien chaque son.",
+  "duree": 1.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "765a8005": {
+  "qui": "boulon",
+  "texte": "Relis ta phrase. Quelque chose n’est pas à sa place.",
+  "fichier": "765a8005.mp3",
+  "sim": 0.91,
+  "entendu": "Relie ta phrase. Quelque chose n'est pas à sa place.",
+  "duree": 3.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "0e2dc6c3": {
+  "qui": "boulon",
+  "texte": "Pose des petits sacs de gemmes sur le comptoir.",
+  "fichier": "0e2dc6c3.mp3",
+  "sim": 0.89,
+  "entendu": "pose des petits seignes de gemmes sur le comptoir.",
+  "duree": 2.55,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "68854b43": {
+  "qui": "boulon",
+  "texte": "Le compte est bon !",
+  "fichier": "68854b43.mp3",
+  "sim": 1,
+  "entendu": "Le compte est bon.",
+  "duree": 1.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "3c5865af": {
+  "qui": "boulon",
+  "texte": "Oh là là… On ne voit plus rien du tout !",
+  "fichier": "3c5865af.mp3",
+  "sim": 1,
+  "entendu": "Oh là là, on ne voit plus rien du tout.",
+  "duree": 3.56,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "a0249a88": {
+  "qui": "boulon",
+  "texte": "Il y a des yeux… partout !",
+  "fichier": "a0249a88.mp3",
+  "sim": 1,
+  "entendu": "Il y a des yeux partout.",
+  "duree": 1.65,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "caf60bbf": {
+  "qui": "boulon",
+  "texte": "Oh pardon, monsieur le mouton !",
+  "fichier": "caf60bbf.mp3",
+  "sim": 1,
+  "entendu": "Oh, pardon, monsieur le mouton.",
+  "duree": 2.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "536aa3d6": {
+  "qui": "boulon",
+  "texte": "Chut… Ici, on dort. Ce n’est pas mon wagon.",
+  "fichier": "536aa3d6.mp3",
+  "sim": 0.86,
+  "entendu": "Je suis ici, on dort. Ce n'est pas mon wagon.",
+  "duree": 3.45,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "cead170e": {
+  "qui": "boulon",
+  "texte": "Oh ! Chevrette a aussi mélangé les pancartes d’ici. Je peux les ranger.",
+  "fichier": "cead170e.mp3",
+  "sim": 1,
+  "entendu": "Oh, chevrette a aussi mélangé les pancartes d'ici. Je peux les ranger.",
+  "duree": 5.56,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "162e3cd2": {
+  "qui": "boulon",
+  "texte": "Il n’en reste que deux. Échange-les !",
+  "fichier": "162e3cd2.mp3",
+  "sim": 1,
+  "entendu": "Il n'en reste que deux.  Échange-les.",
+  "duree": 3.72,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "9fd6d778": {
+  "qui": "boulon",
+  "texte": "Ici, on boit de l’eau fraîche.",
+  "fichier": "9fd6d778.mp3",
+  "sim": 1,
+  "entendu": "Ici, on boit de l'eau fraîche.",
+  "duree": 2.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "4fca39dc": {
+  "qui": "boulon",
+  "texte": "Regarde les étoiles avec un seul œil.",
+  "fichier": "4fca39dc.mp3",
+  "sim": 1,
+  "entendu": "Regarde les étoiles avec un seul œil.",
+  "duree": 3.52,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "766e6a04": {
+  "qui": "boulon",
+  "texte": "On remet ces pancartes à leur place ?",
+  "fichier": "766e6a04.mp3",
+  "sim": 0.86,
+  "entendu": "On remet ses pancartes à leur place.",
+  "duree": 3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5af975c9": {
+  "qui": "boulon",
+  "texte": "Quelle première journée ! On fait une belle équipe, toi et moi.",
+  "fichier": "5af975c9.mp3",
+  "sim": 1,
+  "entendu": "Quelle première journée, on fait une belle équipe, toi et moi.",
+  "duree": 4.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "127cab68": {
+  "qui": "boulon",
+  "texte": "La casquette de Barnabé ! Elle t’attend aussi dans le vestiaire.",
+  "fichier": "127cab68.mp3",
+  "sim": 1,
+  "entendu": "La casquette de Barnabé, elle t'attend aussi dans le vestiaire.",
+  "duree": 4.32,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b2cd5a4c": {
+  "qui": "boulon",
+  "texte": "J’emporte la laine chez Gisèle, à l’alpage.",
+  "fichier": "b2cd5a4c.mp3",
+  "sim": 0.89,
+  "entendu": "J'emporte la laine chez Giselle à l'alpage.",
+  "duree": 2.85,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "060926b8": {
+  "qui": "boulon",
+  "texte": "C’est le bon nombre !",
+  "fichier": "060926b8.mp3",
+  "sim": 1,
+  "entendu": "C'est le bon nombre !",
+  "duree": 1.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "7304283d": {
+  "qui": "boulon",
+  "texte": "C’est sa commande de pelotes. On la prépare ?",
+  "fichier": "7304283d.mp3",
+  "sim": 0.89,
+  "entendu": "c'est sa commande de pelote. On la prépare ?",
+  "duree": 2.65,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "504be034": {
+  "qui": "boulon",
+  "texte": "Il trouve un cadeau.",
+  "fichier": "504be034.mp3",
+  "sim": 1,
+  "entendu": "il trouve un cadeau.",
+  "duree": 1.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "8025f961": {
+  "qui": "boulon",
+  "texte": "Margot est au bord de la mer.",
+  "fichier": "8025f961.mp3",
+  "sim": 1,
+  "entendu": "Margot est au bord de la mer.",
+  "duree": 2.16,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "d824b4ec": {
+  "qui": "boulon",
+  "texte": "D’abord, je choisis une lettre dans ma sacoche.",
+  "fichier": "d824b4ec.mp3",
+  "sim": 1,
+  "entendu": "D'abord, je choisis une lettre dans ma sacoche.",
+  "duree": 2.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2d8604b9": {
+  "qui": "boulon",
+  "texte": "Et mon autre lettre ? Je cherche son chemin aussi.",
+  "fichier": "2d8604b9.mp3",
+  "sim": 1,
+  "entendu": "Et mon autre lettre, je cherche son chemin aussi.",
+  "duree": 3.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6b62ff3c": {
+  "qui": "boulon",
+  "texte": "Ce chemin monte tout en haut. D’abord, mes lettres !",
+  "fichier": "6b62ff3c.mp3",
+  "sim": 1,
+  "entendu": "Ce chemin monte tout en haut d'abord mes lettres.",
+  "duree": 4.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "bd02981e": {
+  "qui": "boulon",
+  "texte": "Margot ! Le baromètre annonce une tempête !",
+  "fichier": "bd02981e.mp3",
+  "sim": 1,
+  "entendu": "Margot, le baromètre, annonce une tempête.",
+  "duree": 2.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "cc3d62ed": {
+  "qui": "boulon",
+  "texte": "Ma sacoche est prête. Et toi ?",
+  "fichier": "cc3d62ed.mp3",
+  "sim": 1,
+  "entendu": "Ma sacoche est prête. Et toi ?",
+  "duree": 2.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "22b6c219": {
+  "qui": "boulon",
+  "texte": "On monte, on monte… Ouf, ça grimpe !",
+  "fichier": "22b6c219.mp3",
+  "sim": 1,
+  "entendu": "On monte, on monte, ouf, ça grimpe !",
+  "duree": 2.95,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "ffb8729b": {
+  "qui": "boulon",
+  "texte": "Mon courrier est pour l’autre rive. Je prends le chemin de la forêt !",
+  "fichier": "ffb8729b.mp3",
+  "sim": 1,
+  "entendu": "Mon courrier est pour l'autre rive. Je prends le chemin de la forêt.",
+  "duree": 4.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d4e6908b": {
+  "qui": "boulon",
+  "texte": "Augustin veut son pont, Firmin veut son barrage… Lequel j’aide ?",
+  "fichier": "d4e6908b.mp3",
+  "sim": 1,
+  "entendu": "Augustin veut son pont, Firmin veut son barrage, lequel j'aide.",
+  "duree": 4.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "14fc99aa": {
+  "qui": "boulon",
+  "texte": "C’est loin, là-haut, et le soir va tomber. J’irai un autre jour.",
+  "fichier": "14fc99aa.mp3",
+  "sim": 1,
+  "entendu": "C'est loin, là-haut, et le soir va tomber.  J'irai un autre jour.",
+  "duree": 6.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "6bcbf2e3": {
+  "qui": "boulon",
+  "texte": "Le plateau est vide. Que dit le billet ?",
+  "fichier": "6bcbf2e3.mp3",
+  "sim": 1,
+  "entendu": "Le plateau est vide, que dit le billet ?",
+  "duree": 2.65,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a02685d6": {
+  "qui": "boulon",
+  "texte": "Je garde ce qui est bon. Que dit encore le billet ?",
+  "fichier": "a02685d6.mp3",
+  "sim": 0.96,
+  "entendu": "Je garde ce qui est bon. Que dit-on encore le billet ?",
+  "duree": 3.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "e2d71ae6": {
+  "qui": "boulon",
+  "texte": "Je relis le billet, puis je touche les assiettes.",
+  "fichier": "e2d71ae6.mp3",
+  "sim": 1,
+  "entendu": "Je relis le billet, puis je touche les assiettes.",
+  "duree": 2.85,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7ba99e61": {
+  "qui": "boulon",
+  "texte": "Qu’est-ce qui est tombé ?",
+  "fichier": "7ba99e61.mp3",
+  "sim": 1,
+  "entendu": "Qu'est-ce qui est tombé ?",
+  "duree": 1.24,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "1db570d8": {
+  "qui": "boulon",
+  "texte": "Je touche une lettre dans ma sacoche, pour la lire.",
+  "fichier": "1db570d8.mp3",
+  "sim": 1,
+  "entendu": "Je touche une lettre dans ma sacoche pour la lire.",
+  "duree": 3.08,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ddaed505": {
+  "qui": "boulon",
+  "texte": "Qui faut-il prévenir ? Je peux relire le mot du professeur.",
+  "fichier": "ddaed505.mp3",
+  "sim": 0.91,
+  "entendu": "Dis, faut-il prévenir ? Je peux relire le mot du professeur.",
+  "duree": 3.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "030fee87": {
+  "qui": "boulon",
+  "texte": "Non, pas celui-là. Je relis l’annonce.",
+  "fichier": "030fee87.mp3",
+  "sim": 1,
+  "entendu": "Non, pas celui-là. Je relis l'annonce.",
+  "duree": 2.75,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "6b5b0b97": {
+  "qui": "boulon",
+  "texte": "Et hop, sorti de l’eau ! Il est tout mouillé.",
+  "fichier": "6b5b0b97.mp3",
+  "sim": 1,
+  "entendu": "Et hop, sorti de l'eau, il est tout mouillé.",
+  "duree": 3.25,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "5fdeb6ce": {
+  "qui": "boulon",
+  "texte": "Ce mot est pour moi ! Je le relis, puis je fais ce qu’il demande.",
+  "fichier": "5fdeb6ce.mp3",
+  "sim": 1,
+  "entendu": "Ce mot est pour moi. Je le relis puis je fais ce qu'il demande.",
+  "duree": 3.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0a93a233": {
+  "qui": "mila",
+  "texte": "Une lettre pour moi ? Merci, petit robot !",
+  "fichier": "0a93a233.mp3",
+  "sim": 1,
+  "entendu": "Une lettre pour moi, merci petit robot.",
+  "duree": 3.12,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "polie"
+  }
+ },
+ "3e7f8bf7": {
+  "qui": "barnabe",
+  "texte": "Ma sœur… Elle m’invite chez elle. Hmpf. Ça fait longtemps. … Merci, Boulon.",
+  "fichier": "3e7f8bf7.mp3",
+  "sim": 0.86,
+  "entendu": "Ma sœur, elle m'invite chez elle.  Hum, ça fait longtemps. Merci boulot.",
+  "duree": 3.85,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "ému, voix qui tremble"
+  }
+ },
+ "3ce72dce": {
+  "qui": "margot",
+  "texte": "Boulon ! Tu entends ? Ça crie, du côté du moulin !",
+  "fichier": "3ce72dce.mp3",
+  "sim": 0.89,
+  "entendu": "Boujon, tu entends ? Ça crie du côté du moulin.",
+  "duree": 3.36,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "intriguée, pressée"
+  }
+ },
+ "1b78224c": {
+  "qui": "mila",
+  "texte": "Bravo ! C’est Boulon qui a tout écrit !",
+  "fichier": "1b78224c.mp3",
+  "sim": 0.88,
+  "entendu": "Bravo ! C'est Boulogne qui a tout écrit.",
+  "duree": 2.9,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "c543ceb5": {
+  "qui": "mila",
+  "texte": "Tu as bien lu, petit robot. Merci !",
+  "fichier": "c543ceb5.mp3",
+  "sim": 1,
+  "entendu": "Tu as bien lu petit robot, merci.",
+  "duree": 3.32,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "0cdee926": {
+  "qui": "barnabe",
+  "texte": "L’équipe est prête ! À toi de partir, Boulon. Margot te dira où on a besoin de toi.",
+  "fichier": "0cdee926.mp3",
+  "sim": 1,
+  "entendu": "L'équipe est prête, à toi de partir, boulon.  Margot te dira où on a besoin de toi.",
+  "duree": 4.68,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "fd1441a6": {
+  "qui": "boulon",
+  "texte": "La tempête est partie. Mais regarde les murs : ils sont tout gris !",
+  "fichier": "fd1441a6.mp3",
+  "sim": 0.92,
+  "entendu": "La tempête est partie, mais regarde des murs, ils sont tout gris.",
+  "duree": 3.5,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "276e99ae": {
+  "qui": "boulon",
+  "texte": "On se promène ! Touche l’endroit où tu veux aller.",
+  "fichier": "276e99ae.mp3",
+  "sim": 1,
+  "entendu": "On se promène. Touche l'endroit où tu veux aller.",
+  "duree": 3.65,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "73542e94": {
+  "qui": "boulon",
+  "texte": "Bip bip ! Boulon est arrivé !",
+  "fichier": "73542e94.mp3",
+  "sim": 1,
+  "entendu": "Bip bip, boulon est arrivé.",
+  "duree": 2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "polie, un peu intimidée"
+  }
+ },
+ "57f83575": {
+  "qui": "boulon",
+  "texte": "Cinq lettres remises ! Bip ! Mission réussie ! Allons le dire à Barnabé, à la poste.",
+  "fichier": "57f83575.mp3",
+  "sim": 0.93,
+  "entendu": "5 lettres remises. BIP, mission réussie. Allons le dire à Barnabé à la poste.",
+  "duree": 6.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "91b8332c": {
+  "qui": "boulon",
+  "texte": "Je le range dans l’album de Barnabé !",
+  "fichier": "91b8332c.mp3",
+  "sim": 1,
+  "entendu": "Je le range dans l'album de Barnabé.",
+  "duree": 2.24,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fc712304": {
+  "qui": "boulon",
+  "texte": "Je ne sais pas. C’est un mystère !",
+  "fichier": "fc712304.mp3",
+  "sim": 1,
+  "entendu": "Je ne sais pas, c'est un mystère.",
+  "duree": 3.56,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "mystérieuse"
+  }
+ },
+ "46f8a3e4": {
+  "qui": "boulon",
+  "texte": "Lis la lettre avec moi. Quand tu as fini, touche le bouton vert.",
+  "fichier": "46f8a3e4.mp3",
+  "sim": 0.92,
+  "entendu": "Lille la lettre avec moi, quand tu as fini, touche le bouton vert.",
+  "duree": 4.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "de5ce85a": {
+  "qui": "boulon",
+  "texte": "Oh ! Qu’est-ce qui t’est arrivé ?",
+  "fichier": "de5ce85a.mp3",
+  "sim": 1,
+  "entendu": "Oh, qu'est-ce qui t'est arrivé ?",
+  "duree": 1.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "8ea2cb6f": {
+  "qui": "boulon",
+  "texte": "Une lettre ! Elle était bien cachée.",
+  "fichier": "8ea2cb6f.mp3",
+  "sim": 1,
+  "entendu": "Une lettre, elle était bien cachée.",
+  "duree": 2.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "7fc54ef1": {
+  "qui": "boulon",
+  "texte": "Une lettre prise dans le filet ! Doucement…",
+  "fichier": "7fc54ef1.mp3",
+  "sim": 1,
+  "entendu": "une lettre prise dans le filet doucement.",
+  "duree": 2.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": "concentrée, à mi-voix"
+  }
+ },
+ "315cab01": {
+  "qui": "boulon",
+  "texte": "Je propose…",
+  "fichier": "315cab01.mp3",
+  "sim": 1,
+  "entendu": "Je propose.",
+  "duree": 1.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "3ce39887": {
+  "qui": "boulon",
+  "texte": "Je lis l’adresse, et je cherche le bon chemin.",
+  "fichier": "3ce39887.mp3",
+  "sim": 1,
+  "entendu": "Je lis l'adresse et je cherche le bon chemin.",
+  "duree": 2.75,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "329d0aee": {
+  "qui": "boulon",
+  "texte": "Où est-ce que je vais, maintenant ?",
+  "fichier": "329d0aee.mp3",
+  "sim": 0.86,
+  "entendu": "ou est-ce que je fais maintenant ?",
+  "duree": 2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "d72d67b6": {
+  "qui": "boulon",
+  "texte": "Je prends une planche.",
+  "fichier": "d72d67b6.mp3",
+  "sim": 1,
+  "entendu": "Je prends une planche.",
+  "duree": 1.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "fa39660c": {
+  "qui": "boulon",
+  "texte": "J’ai une lettre pour quelqu’un, ici !",
+  "fichier": "fa39660c.mp3",
+  "sim": 1,
+  "entendu": "J'ai une lettre pour quelqu'un ici.",
+  "duree": 3.24,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "f6e57b2f": {
+  "qui": "boulon",
+  "texte": "Les poutres, c’est pour le pont ou pour le barrage. Pas les deux… Qui est-ce que j’aide ?",
+  "fichier": "f6e57b2f.mp3",
+  "sim": 1,
+  "entendu": "Les poutres, c'est pour le pont ou pour le barrage.  Pas les deux, qui est-ce que j'aide ?",
+  "duree": 6.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "elle hésite"
+  }
+ },
+ "9448cb4b": {
+  "qui": "boulon",
+  "texte": "Je lis votre mot, et je le porte à Rosalie.",
+  "fichier": "9448cb4b.mp3",
+  "sim": 1,
+  "entendu": "Je lis votre mot et je le porte à Rosalie.",
+  "duree": 4.04,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "3a38ecf5": {
+  "qui": "boulon",
+  "texte": "C’est le soir. Il faut le réveiller !",
+  "fichier": "3a38ecf5.mp3",
+  "sim": 1,
+  "entendu": "C'est le soir, il faut le réveiller.",
+  "duree": 3.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "f0d6e2fa": {
+  "qui": "boulon",
+  "texte": "Toutes les lettres de la rue sont dans leur boîte !",
+  "fichier": "f0d6e2fa.mp3",
+  "sim": 1,
+  "entendu": "Toutes les lettres de la rue sont dans leur boîte.",
+  "duree": 2.25,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "8a66c184": {
+  "qui": "boulon",
+  "texte": "Touche à gauche ou à droite pour éviter les bosses.",
+  "fichier": "8a66c184.mp3",
+  "sim": 1,
+  "entendu": "touche à gauche ou à droite pour éviter les bosses.",
+  "duree": 3.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "5b18896b": {
+  "qui": "boulon",
+  "texte": "Encore un timbre pour l’album de Barnabé !",
+  "fichier": "5b18896b.mp3",
+  "sim": 0.88,
+  "entendu": "Encore un timbre pour l'album de Barnaby.",
+  "duree": 4.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "5d0a7e57": {
+  "qui": "boulon",
+  "texte": "Voilà le mot ! On le retrouvera plus tard pour s’entraîner.",
+  "fichier": "5d0a7e57.mp3",
+  "sim": 1,
+  "entendu": "Voilà le mot. On le retrouvera plus tard pour s'entraîner.",
+  "duree": 2.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "877d30ec": {
+  "qui": "boulon",
+  "texte": "Le début est juste ! Il manque des lettres à la fin.",
+  "fichier": "877d30ec.mp3",
+  "sim": 1,
+  "entendu": "Le début est juste, il manque des lettres à la fin.",
+  "duree": 3.45,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "e87f4fdc": {
+  "qui": "boulon",
+  "texte": "Je te montre une lettre. À toi de continuer !",
+  "fichier": "e87f4fdc.mp3",
+  "sim": 1,
+  "entendu": "Je te montre une lettre à toi de continuer.",
+  "duree": 3.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "981c8d71": {
+  "qui": "boulon",
+  "texte": "Le début est juste ! Continue à partir de là.",
+  "fichier": "981c8d71.mp3",
+  "sim": 1,
+  "entendu": "Le début est juste, continue à partir de là.",
+  "duree": 3.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "0de59ea0": {
+  "qui": "boulon",
+  "texte": "C’est un peu trop. Tu peux reprendre un sac.",
+  "fichier": "0de59ea0.mp3",
+  "sim": 1,
+  "entendu": "C'est un peu trop. Tu peux reprendre un sac.",
+  "duree": 3.04,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "3430539b": {
+  "qui": "boulon",
+  "texte": "Je n’ai pas assez de gemmes. Ce sera pour une autre fois !",
+  "fichier": "3430539b.mp3",
+  "sim": 0.89,
+  "entendu": "Je n'ai pas assez de j'aime, ce sera pour une autre fois.",
+  "duree": 2.7,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "18ac95a2": {
+  "qui": "boulon",
+  "texte": "Tiens… J’ai un peu moins peur !",
+  "fichier": "18ac95a2.mp3",
+  "sim": 0.93,
+  "entendu": "dit tiens, j'ai un peu moins peur.",
+  "duree": 2.72,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f4d23899": {
+  "qui": "boulon",
+  "texte": "Des journaux partout ! Il n’y a pas de place pour moi.",
+  "fichier": "f4d23899.mp3",
+  "sim": 1,
+  "entendu": "Des journaux partout. Il n'y a pas de place pour moi.",
+  "duree": 4.16,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "61ec962e": {
+  "qui": "boulon",
+  "texte": "Aïe, c’est dur ! Ce n’est pas mon wagon.",
+  "fichier": "61ec962e.mp3",
+  "sim": 0.9,
+  "entendu": "Yé, c'est dur, ce n'est pas mon wagon.",
+  "duree": 2.95,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "a8dc9fae": {
+  "qui": "boulon",
+  "texte": "Voilà ! Tout est rangé. Quelle farceuse, cette Chevrette !",
+  "fichier": "a8dc9fae.mp3",
+  "sim": 1,
+  "entendu": "Voilà, tout est rangé.  Quelle farceuse cette chevrette.",
+  "duree": 4.92,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "6de7d969": {
+  "qui": "boulon",
+  "texte": "Chut ! Les brebis dorment ici la nuit.",
+  "fichier": "6de7d969.mp3",
+  "sim": 1,
+  "entendu": "Chut, les brebis dorment ici la nuit.",
+  "duree": 2.85,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "193ae6bb": {
+  "qui": "boulon",
+  "texte": "Où y a-t-il de l’eau ?",
+  "fichier": "193ae6bb.mp3",
+  "sim": 1,
+  "entendu": "Où y a-t-il de l'eau ?",
+  "duree": 3.24,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "475a0b85": {
+  "qui": "boulon",
+  "texte": "Où peut-on s’asseoir ?",
+  "fichier": "475a0b85.mp3",
+  "sim": 1,
+  "entendu": "Ou peut-on s'asseoir ?",
+  "duree": 1.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b21d1470": {
+  "qui": "boulon",
+  "texte": "Je lis les pancartes. J’en touche deux, et elles changent de place.",
+  "fichier": "b21d1470.mp3",
+  "sim": 1,
+  "entendu": "Je lis les pancartes, j'en touche deux et elles changent de place.",
+  "duree": 4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "aed35abc": {
+  "qui": "boulon",
+  "texte": "Quelle nuit ! Toute l’île a travaillé ensemble.",
+  "fichier": "aed35abc.mp3",
+  "sim": 1,
+  "entendu": "Quelle nuit, toute l'île a travaillé ensemble.",
+  "duree": 2.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "c300890b": {
+  "qui": "boulon",
+  "texte": "J’ouvre le carnet de la fête. Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "fichier": "c300890b.mp3",
+  "sim": 1,
+  "entendu": "J'ouvre le carnet de la fête. Qu'est-ce qu'on a trouvé aujourd'hui ?",
+  "duree": 3.72,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "20ffa950": {
+  "qui": "boulon",
+  "texte": "La laine peut attendre. Elle est bien au chaud.",
+  "fichier": "20ffa950.mp3",
+  "sim": 1,
+  "entendu": "La laine peut attendre. Elle est bien au chaud.",
+  "duree": 2.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "e3a7852a": {
+  "qui": "boulon",
+  "texte": "Je lis le mot, puis je prends le bon nombre de pelotes.",
+  "fichier": "e3a7852a.mp3",
+  "sim": 0.92,
+  "entendu": "Je lis le mot, puis je prends le bon nombre de tolates.",
+  "duree": 4.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9b2959b9": {
+  "qui": "boulon",
+  "texte": "Tout à coup, le cheval arrive avec un anorak !",
+  "fichier": "9b2959b9.mp3",
+  "sim": 0.89,
+  "entendu": "Tout à coup, le cheval arrive avec un nanorac.",
+  "duree": 3.36,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  }
+ },
+ "9130d96a": {
+  "qui": "boulon",
+  "texte": "Il a très chaud.",
+  "fichier": "9130d96a.mp3",
+  "sim": 1,
+  "entendu": "Il a très chaud.",
+  "duree": 1.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "4b3d5144": {
+  "qui": "boulon",
+  "texte": "Tout à coup, un gros ballon sort de la boîte !",
+  "fichier": "4b3d5144.mp3",
+  "sim": 1,
+  "entendu": "Tout à coup, un gros ballon sort de la boîte.",
+  "duree": 2.8,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  }
+ },
+ "2c95c7f3": {
+  "qui": "boulon",
+  "texte": "Elle cherche son cheval.",
+  "fichier": "2c95c7f3.mp3",
+  "sim": 1,
+  "entendu": "Elle cherche son cheval.",
+  "duree": 1.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "0c52db38": {
+  "qui": "boulon",
+  "texte": "Je lis l’adresse, puis je touche le même mot sur le poteau.",
+  "fichier": "0c52db38.mp3",
+  "sim": 1,
+  "entendu": "Je lis l'adresse, puis je touche le même mot sur le poteau.",
+  "duree": 3.92,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7bf91e6a": {
+  "qui": "boulon",
+  "texte": "C’est trop loin pour ce soir. J’irai un autre jour.",
+  "fichier": "7bf91e6a.mp3",
+  "sim": 1,
+  "entendu": "C'est trop loin pour ce soir.  J'irai un autre jour.",
+  "duree": 3.08,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6c07c150": {
+  "qui": "boulon",
+  "texte": "Je peux me promener sous les arbres.",
+  "fichier": "6c07c150.mp3",
+  "sim": 1,
+  "entendu": "Je peux me promener sous les arbres.",
+  "duree": 2.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "db4fd9ef": {
+  "qui": "boulon",
+  "texte": "L’hirondelle est dans son nid, sur le toit de l’abri.",
+  "fichier": "db4fd9ef.mp3",
+  "sim": 0.92,
+  "entendu": "l'irondelle est dans son nid sur le toit de l'abri.",
+  "duree": 3.3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "9b913cae": {
+  "qui": "boulon",
+  "texte": "Un pas, puis un autre… Reste près de moi.",
+  "fichier": "9b913cae.mp3",
+  "sim": 1,
+  "entendu": "Un pas, puis un autre, reste près de moi.",
+  "duree": 2.55,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "6ab588e0": {
+  "qui": "boulon",
+  "texte": "Le chemin de la forêt monte, là-bas, au bout du pont.",
+  "fichier": "6ab588e0.mp3",
+  "sim": 1,
+  "entendu": "Le chemin de la forêt monte là-bas au bout du pont.",
+  "duree": 3.84,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "afc7a3f5": {
+  "qui": "boulon",
+  "texte": "Et si je montrais le vieux plan aux deux voisins, près des grosses poutres ?",
+  "fichier": "afc7a3f5.mp3",
+  "sim": 0.93,
+  "entendu": "Et si je montrais le yeux-plan aux deux voisins, près des grosses poutres ?",
+  "duree": 4.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "7dd068fe": {
+  "qui": "boulon",
+  "texte": "La petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.",
+  "fichier": "7dd068fe.mp3",
+  "sim": 0.94,
+  "entendu": "La petite aiguille montre l'heure, la grande tout en haut dit que c'est l'heure pige.",
+  "duree": 5.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8f65fdd0": {
+  "qui": "boulon",
+  "texte": "Ce n’est pas tout à fait ça. Je relis le billet.",
+  "fichier": "8f65fdd0.mp3",
+  "sim": 1,
+  "entendu": "Ce n'est pas tout à fait ça. Je relis le billet.",
+  "duree": 2.84,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "6b758ca8": {
+  "qui": "boulon",
+  "texte": "Le plateau est plein. Touche une gourmandise pour la reposer.",
+  "fichier": "6b758ca8.mp3",
+  "sim": 1,
+  "entendu": "Le plateau est plein.  Touche une gourmandise pour la reposer.",
+  "duree": 3.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "181a8e3d": {
+  "qui": "boulon",
+  "texte": "Il n’y a personne… Alors je fais de mon mieux !",
+  "fichier": "181a8e3d.mp3",
+  "sim": 1,
+  "entendu": "Il n'y a personne. Alors je fais de mon mieux.",
+  "duree": 4.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "un peu seule"
+  }
+ },
+ "4a76ed40": {
+  "qui": "boulon",
+  "texte": "Où habite Gisèle ?",
+  "fichier": "4a76ed40.mp3",
+  "sim": 1,
+  "entendu": "ou habite gisèle.",
+  "duree": 1.55,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "36f876da": {
+  "qui": "boulon",
+  "texte": "À qui est cette lettre ? Je la relis, puis je vais voir la bonne personne.",
+  "fichier": "36f876da.mp3",
+  "sim": 0.93,
+  "entendu": "À qui est cette lettre ? Je la relie, puis je vais voir la bonne personne.",
+  "duree": 4.56,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b55059b3": {
+  "qui": "boulon",
+  "texte": "Elle ne peut aller que chez une personne. À qui j’envoie mon mot ?",
+  "fichier": "b55059b3.mp3",
+  "sim": 1,
+  "entendu": "Elle ne peut aller que chez une personne, à qui j'envoie mon mot.",
+  "duree": 4.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fbe844d2": {
+  "qui": "boulon",
+  "texte": "C’est ça ! J’appelle le propriétaire.",
+  "fichier": "fbe844d2.mp3",
+  "sim": 1,
+  "entendu": "C'est ça, j'appelle le propriétaire.",
+  "duree": 3.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "0d5fb1f3": {
+  "qui": "boulon",
+  "texte": "Il faut que toute l’annonce soit vraie, du début à la fin.",
+  "fichier": "0d5fb1f3.mp3",
+  "sim": 0.88,
+  "entendu": "Il faut que toute l'annonce soiserait du début à la fin.",
+  "duree": 5,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "61560fde": {
+  "qui": "boulon",
+  "texte": "La voilà ! Je la garde pour la petite souris.",
+  "fichier": "61560fde.mp3",
+  "sim": 1,
+  "entendu": "La voilà, je la garde pour la petite souris.",
+  "duree": 2.92,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "af64006d": {
+  "qui": "ondine",
+  "texte": "Terre en vue ! Regarde, Boulon : voilà mon île !",
+  "fichier": "af64006d.mp3",
+  "sim": 1,
+  "entendu": "Terre en vue.  Regarde Boulon.  Voilà mon île.",
+  "duree": 4.02,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "736061d4": {
+  "qui": "augustin",
+  "texte": "Qu’est-ce que tu proposes, Boulon ?",
+  "fichier": "736061d4.mp3",
+  "sim": 1,
+  "entendu": "Qu'est-ce que tu proposes, Boulon ?",
+  "duree": 1.84,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6ccf3bce": {
+  "qui": "lola",
+  "texte": "Boulon ! Ici, en haut !",
+  "fichier": "6ccf3bce.mp3",
+  "sim": 0.57,
+  "entendu": "Boulon, ici, au...",
+  "duree": 2.02,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie de la lucarne"
+  },
+  "finition": "dispute-forte"
+ },
+ "efd90d30": {
+  "qui": "hector",
+  "texte": "Le rideau est prêt, petit robot. On joue encore ?",
+  "fichier": "efd90d30.mp3",
+  "sim": 1,
+  "entendu": "Le rideau est prêt ! Petit robot, on joue encore ?",
+  "duree": 2.92,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e21fd5cc": {
+  "qui": "rosalie",
+  "texte": "Que veux-tu, petit robot ? Les prix sont sur les étiquettes.",
+  "fichier": "e21fd5cc.mp3",
+  "sim": 1,
+  "entendu": "que veux-tu petit robot, les prix sont sur les étiquettes.",
+  "duree": 3.82,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "864e5066": {
+  "qui": "barnabe",
+  "texte": "Tout le monde est parti ? Ferme la porte à clé, Boulon. Et au lit.",
+  "fichier": "864e5066.mp3",
+  "sim": 0.93,
+  "entendu": "Tout le monde est parti, ferme la porte à clé, boulons.  Et au lit...",
+  "duree": 3.72,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bougon, fatigué"
+  }
+ },
+ "98f63b68": {
+  "qui": "margot",
+  "texte": "Ton mot est arrivé tout droit chez moi, Boulon !",
+  "fichier": "98f63b68.mp3",
+  "sim": 0.89,
+  "entendu": "Ton mot est arrivé tout droit chez moi, bourron.",
+  "duree": 2.52,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "ff786d85": {
+  "qui": "boulon",
+  "texte": "Mon petit bateau ! Il a trouvé le port tout seul.",
+  "fichier": "ff786d85.mp3",
+  "sim": 1,
+  "entendu": "Mon petit bateau, il a trouvé le port tout seul.",
+  "duree": 3.32,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "29a3b80e": {
+  "qui": "boulon",
+  "texte": "Le voilà en mer ! Bon vent, petit bateau !",
+  "fichier": "29a3b80e.mp3",
+  "sim": 1,
+  "entendu": "Le voilà en mer. Bon vent, petit bateau.",
+  "duree": 3.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "9f3d7b23": {
+  "qui": "boulon",
+  "texte": "Tiens, une drôle de machine ! Toutes ses lampes sont éteintes.",
+  "fichier": "9f3d7b23.mp3",
+  "sim": 0.9,
+  "entendu": "Tiens, une drôle de machine. Toutes ces lampes sont éteintes.",
+  "duree": 5.16,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "202f732d": {
+  "qui": "boulon",
+  "texte": "Je me branche à la machine ? Ou je reste sur le quai ?",
+  "fichier": "202f732d.mp3",
+  "sim": 1,
+  "entendu": "Je me branche à la machine où je reste sur le quai.",
+  "duree": 3.92,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "236f0468": {
+  "qui": "boulon",
+  "texte": "Bip ! Je me branche… Oh, ça chatouille !",
+  "fichier": "236f0468.mp3",
+  "sim": 1,
+  "entendu": "Bip, je me branche. Oh, ça chatouille !",
+  "duree": 3.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "c6cbe2b4": {
+  "qui": "boulon",
+  "texte": "Elle se réveille ! Et là, une trappe s’ouvre !",
+  "fichier": "c6cbe2b4.mp3",
+  "sim": 1,
+  "entendu": "Elle se réveille et là, une trappe s'ouvre.",
+  "duree": 3.24,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "8eb31f91": {
+  "qui": "boulon",
+  "texte": "Oh ! C’est ici qu’on réparait le phare !",
+  "fichier": "8eb31f91.mp3",
+  "sim": 1,
+  "entendu": "Oh, c'est ici qu'on réparait le phare.",
+  "duree": 3.76,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "ad7cdad8": {
+  "qui": "boulon",
+  "texte": "Il y a un message sur le tableau noir. Je le lis.",
+  "fichier": "ad7cdad8.mp3",
+  "sim": 1,
+  "entendu": "Il y a un message sur le tableau noir, je le lis.",
+  "duree": 3.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7a8fc763": {
+  "qui": "boulon",
+  "texte": "Voilà trois objets. Je touche celui que le tableau demande.",
+  "fichier": "7a8fc763.mp3",
+  "sim": 1,
+  "entendu": "Voilà trois objets. Je touche celui que le tableau demande.",
+  "duree": 3.65,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9f95d6f3": {
+  "qui": "boulon",
+  "texte": "Bzzt… Non, pas celui-là. Je relis bien le tableau.",
+  "fichier": "9f95d6f3.mp3",
+  "sim": 0.9,
+  "entendu": "Bezitz ? Non. Pas celui-là. Je relis bien le tableau.",
+  "duree": 5.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "93d57f78": {
+  "qui": "boulon",
+  "texte": "Il manque encore des gemmes.",
+  "fichier": "93d57f78.mp3",
+  "sim": 0.6,
+  "entendu": "Ils manquent encore des gemmes.",
+  "duree": 1.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "6341d717": {
+  "qui": "boulon",
+  "texte": "Je les rangerai plus tard.",
+  "fichier": "6341d717.mp3",
+  "sim": 1,
+  "entendu": "Je les rangerai plus tard.",
+  "duree": 1.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b760abcb": {
+  "qui": "boulon",
+  "texte": "Miam ! C’est tout chaud !",
+  "fichier": "b760abcb.mp3",
+  "sim": 1,
+  "entendu": "Miam, c'est tout chaud.",
+  "duree": 2.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "51842a3a": {
+  "qui": "boulon",
+  "texte": "Qu’est-ce qui est arrêté ?",
+  "fichier": "51842a3a.mp3",
+  "sim": 1,
+  "entendu": "Qu'est-ce qui est arrêté ?",
+  "duree": 1.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "curieuse"
+  }
+ },
+ "db833105": {
+  "qui": "boulon",
+  "texte": "Hector est dans la forêt.",
+  "fichier": "db833105.mp3",
+  "sim": 1,
+  "entendu": "Héctor est dans la forêt.",
+  "duree": 1.25,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "add3ced9": {
+  "qui": "boulon",
+  "texte": "Vole, petite hirondelle ! Porte vite mon mot !",
+  "fichier": "add3ced9.mp3",
+  "sim": 0.71,
+  "entendu": "Vole, Petit Irondelle, porte-vite mon mot.",
+  "duree": 4.52,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "78708d39": {
+  "qui": "ondine",
+  "texte": "Et voilà, tu es arrivé. Bonne chance, Boulon !",
+  "fichier": "78708d39.mp3",
+  "sim": 0.75,
+  "entendu": "Et voilà, tu es arrivée ! Bonne chance, boulons !",
+  "duree": 3.22,
+  "exag": 0.61,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "d03eaebb": {
+  "qui": "boulon",
+  "texte": "Va, petit bateau ! Bon voyage !",
+  "fichier": "d03eaebb.mp3",
+  "sim": 1,
+  "entendu": "Va petit bateau, bon voyage !",
+  "duree": 2.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b24a9b97": {
+  "qui": "boulon",
+  "texte": "Merci, Ondine ! À bientôt !",
+  "fichier": "b24a9b97.mp3",
+  "sim": 1,
+  "entendu": "Merci, Ondine. À bientôt.",
+  "duree": 2.3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "9f118306": {
+  "qui": "boulon",
+  "texte": "Margot, attends !",
+  "fichier": "9f118306.mp3",
+  "sim": 0.5,
+  "entendu": "Margaux. Attends.",
+  "duree": 1.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "1f556226": {
+  "qui": "boulon",
+  "texte": "Il reste la lettre de Gisèle.",
+  "fichier": "1f556226.mp3",
+  "sim": 1,
+  "entendu": "Il reste la lettre de Gisèle.",
+  "duree": 1.85,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "40b221aa": {
+  "qui": "boulon",
+  "texte": "Oups… Encore les pattes mouillées !",
+  "fichier": "40b221aa.mp3",
+  "sim": 0.8,
+  "entendu": "Oups ! Encore les pâtes mouillées !",
+  "duree": 3.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "b8403022": {
+  "qui": "boulon",
+  "texte": "Il reste deux pancartes mal placées. Relis-les.",
+  "fichier": "b8403022.mp3",
+  "sim": 0.8,
+  "entendu": "Il reste deux pancartes mal placées, relilées.",
+  "duree": 2.92,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b2425060": {
+  "qui": "boulon",
+  "texte": "Par où descend-on ?",
+  "fichier": "b2425060.mp3",
+  "sim": 0.89,
+  "entendu": "par où descend-t-on ?",
+  "duree": 1.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "6f9438e4": {
+  "qui": "boulon",
+  "texte": "Il manque encore des pelotes.",
+  "fichier": "6f9438e4.mp3",
+  "sim": 0.8,
+  "entendu": "Il manque encore des pelottes.",
+  "duree": 2.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "037fd35f": {
+  "qui": "boulon",
+  "texte": "Alors, tout le monde va au lit.",
+  "fichier": "037fd35f.mp3",
+  "sim": 1,
+  "entendu": "Alors, tout le monde va au lit.",
+  "duree": 2.72,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "b6307db8": {
+  "qui": "boulon",
+  "texte": "Ils crient toujours, près des poutres. Je vais les voir !",
+  "fichier": "b6307db8.mp3",
+  "sim": 0.8,
+  "entendu": "Il crie toujours, près des poutres, je vais les voir.",
+  "duree": 3.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "30bb3084": {
+  "qui": "boulon",
+  "texte": "Margot est dans la forêt.",
+  "fichier": "30bb3084.mp3",
+  "sim": 0.8,
+  "entendu": "Margaux est dans la forêt.",
+  "duree": 1.76,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "3dbfcdb8": {
+  "qui": "rosalie",
+  "texte": "Te revoilà, petit robot ! Tu viens m’aider, ou choisir une gourmandise ?",
+  "fichier": "3dbfcdb8.mp3",
+  "sim": 1,
+  "entendu": "Te revoilà petit robot, tu viens m'aider ou choisir une gourmandise ?",
+  "duree": 4.7,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "78d616e4": {
+  "qui": "boulon",
+  "texte": "Bip ! Elle tourne toujours, ma machine !",
+  "fichier": "78d616e4.mp3",
+  "sim": 1,
+  "entendu": "Bip ! Elle tourne toujours ma machine.",
+  "duree": 2.55,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b5c8483d": {
+  "qui": "boulon",
+  "texte": "Il fait trop noir… Bzzt… mes capteurs ne voient rien. Je n’ose pas y aller tout seul.",
+  "fichier": "b5c8483d.mp3",
+  "sim": 0.94,
+  "entendu": "Il fait trop noir, bise, mes capteurs ne voient rien. Je n'ose pas y aller tout seul.",
+  "duree": 5.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "21e6b604": {
+  "qui": "boulon",
+  "texte": "Mmh… J’ai des miettes partout !",
+  "fichier": "21e6b604.mp3",
+  "sim": 0.83,
+  "entendu": "Hum, j'ai des miettes partout.",
+  "duree": 1.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0e18dbc0": {
+  "qui": "boulon",
+  "texte": "Un mot de Margot ! Lis-le : où sont les lettres envolées ?",
+  "fichier": "0e18dbc0.mp3",
+  "sim": 0.82,
+  "entendu": "Un mot de Margot, les leux ou sont les lettres envolées.",
+  "duree": 4.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "0986cded": {
+  "qui": "boulon",
+  "texte": "Il dort jusqu’au soir. On attend sur le banc ?",
+  "fichier": "0986cded.mp3",
+  "sim": 0.8,
+  "entendu": "Ils dorment jusqu'au soir. On attend sur le banc.",
+  "duree": 3.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "29696ff1": {
+  "qui": "boulon",
+  "texte": "Firmin nage là, tout près. Il veut bien me porter !",
+  "fichier": "29696ff1.mp3",
+  "sim": 0.86,
+  "entendu": "Fier ma nage là, tout près, il veut bien me porter.",
+  "duree": 3.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "ab2c079f": {
+  "qui": "boulon",
+  "texte": "Il reste trois pancartes mal placées. Relis-les.",
+  "fichier": "ab2c079f.mp3",
+  "sim": 0.8,
+  "entendu": "Il reste trois pancartes mal placées, relilées.",
+  "duree": 2.95,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "cc352855": {
+  "qui": "boulon",
+  "texte": "Assieds-toi et repose tes pattes.",
+  "fichier": "cc352855.mp3",
+  "sim": 1,
+  "entendu": "Assieds-toi et repose tes pattes.",
+  "duree": 2.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "aad65842": {
+  "qui": "boulon",
+  "texte": "Alors, ils partent en bateau.",
+  "fichier": "aad65842.mp3",
+  "sim": 0.6,
+  "entendu": "Alors, il part en bateau.",
+  "duree": 2.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "1007546d": {
+  "qui": "boulon",
+  "texte": "L’hirondelle de l’abri vole vite. Et si elle portait un mot ?",
+  "fichier": "1007546d.mp3",
+  "sim": 0.8,
+  "entendu": "l'irondelle de l'abri volvite.  Et si elle portait un mot ?",
+  "duree": 4.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ec81ce9a": {
+  "qui": "firmin",
+  "texte": "Hé, Boulon ! Monte sur mon dos, je fais le bateau !",
+  "fichier": "ec81ce9a.mp3",
+  "sim": 0.8,
+  "entendu": "Et boulons, monte sur mon dos, je fais le bateau.",
+  "duree": 4.56,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "6a69e420": {
+  "qui": "moka",
+  "texte": "Boulon ! On descend en volant ?",
+  "fichier": "6a69e420.mp3",
+  "sim": 0.89,
+  "entendu": "On descend en volant.",
+  "duree": 3.44,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "60b4c40b": {
+  "qui": "boulon",
+  "texte": "Je les ai vues voler ! Margot les a suivies !",
+  "fichier": "60b4c40b.mp3",
+  "sim": 0.78,
+  "entendu": "Je les ai vus voler. Margot les a suivi.",
+  "duree": 3.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "0178a4b0": {
+  "qui": "boulon",
+  "texte": "Il me tend sa sacoche. Touche-la pour la prendre !",
+  "fichier": "0178a4b0.mp3",
+  "sim": 0.8,
+  "entendu": "Il me tend sa sacoche.  Touche-la pour l'apprendre.",
+  "duree": 3.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "5003c5a5": {
+  "qui": "boulon",
+  "texte": "Merci, Barnabé. J’en prendrai soin.",
+  "fichier": "5003c5a5.mp3",
+  "sim": 1,
+  "entendu": "Merci Barnabé, j'en prendrai soin.",
+  "duree": 2.35,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "émue"
+  }
+ },
+ "94699b0f": {
+  "qui": "boulon",
+  "texte": "L’alpage ou l’observatoire ? Je choisis mon chemin.",
+  "fichier": "94699b0f.mp3",
+  "sim": 1,
+  "entendu": "l'alpage ou l'observatoire.  Je choisis mon chemin.",
+  "duree": 5.16,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7ee730f4": {
+  "qui": "boulon",
+  "texte": "Les quatre pancartes sont mal placées. Relis-les.",
+  "fichier": "7ee730f4.mp3",
+  "sim": 0.8,
+  "entendu": "Les quatre pancartes sont mal placées, relilées.",
+  "duree": 3.04,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "ef20124a": {
+  "qui": "boulon",
+  "texte": "Avec quoi regarde-t-on les étoiles ?",
+  "fichier": "ef20124a.mp3",
+  "sim": 0.77,
+  "entendu": "Avec quoi regardent-on les étoiles ?",
+  "duree": 5.24,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "3c56eac4": {
+  "qui": "boulon",
+  "texte": "Prends des pelotes : un panier en contient dix.",
+  "fichier": "3c56eac4.mp3",
+  "sim": 0.88,
+  "entendu": "Prends des pelottes, un panier en contient dix.",
+  "duree": 2.76,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "6a07d65e": {
+  "qui": "mila",
+  "texte": "J’ai encore des mots doux, petit robot. On en donne un ?",
+  "fichier": "6a07d65e.mp3",
+  "sim": 0.88,
+  "entendu": "J'ai encore des mots d'eau, petit robot, on en donne un.",
+  "duree": 4.8,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "bcb01399": {
+  "qui": "augustin",
+  "texte": "À toi l’honneur, passe le premier !",
+  "fichier": "bcb01399.mp3",
+  "sim": 1,
+  "entendu": "À toi, l'honneur passe le premier.",
+  "duree": 3.36,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "e2b4eb7a": {
+  "qui": "capitaine",
+  "texte": "Des nouvelles… de mon vieil ami. On a navigué ensemble… il y a si longtemps. Tiens, petit. Une bonne corde, ça sert toujours.",
+  "fichier": "e2b4eb7a.mp3",
+  "sim": 0.91,
+  "entendu": "Des nouvelles, de mon vieil ami, on a navigué ensemble il y a si longtemps.  Tiens petit, une bonne corde s'assert toujours.",
+  "duree": 10.76,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "nostalgique, lent, puis tendre"
+  }
+ },
+ "ae4a10aa": {
+  "qui": "barnabe",
+  "texte": "Avec ma jambe, je ne peux plus faire la tournée. Toi, tu l’as faite comme un vrai facteur. Hmpf. Elle est à toi.",
+  "fichier": "ae4a10aa.mp3",
+  "sim": 1,
+  "entendu": "Avec ma jambe, je ne peux plus faire la tournée.  Toi, tu l'as faite comme un vrai facteur.  Hmpf, elle est à toi.",
+  "duree": 6.56,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, ému, cache son émotion"
+  }
+ },
+ "8f770522": {
+  "qui": "capitaine",
+  "texte": "Merci, petit. Je vais la manger… tout doucement.",
+  "fichier": "8f770522.mp3",
+  "sim": 1,
+  "entendu": "Merci. Petit, je vais la manger tout doucement.",
+  "duree": 4.03,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "1c790fbb": {
+  "qui": "capitaine",
+  "texte": "Doucement, petit… Une corde, ça se respecte.",
+  "fichier": "1c790fbb.mp3",
+  "sim": 1,
+  "entendu": "Doucement, petit, une corde, ça se respecte ?",
+  "duree": 3.82,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "lent, sûr de lui"
+  }
+ },
+ "0826a33a": {
+  "qui": "boulon",
+  "texte": "Regarde ! Des gemmes, pour toi !",
+  "fichier": "0826a33a.mp3",
+  "sim": 0.6,
+  "entendu": "Regarde, j'aime pour toi.",
+  "duree": 2.2,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "ca17a976": {
+  "qui": "boulon",
+  "texte": "Vole, petite hirondelle ! Ramène Margot !",
+  "fichier": "ca17a976.mp3",
+  "sim": 0.6,
+  "entendu": "Vole, petit Tyrandele, ramène Margot.",
+  "duree": 3.2,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "68a5af60": {
+  "qui": "boulon",
+  "texte": "Touche du côté où la clochette a sonné : j’irai à petits pas.",
+  "fichier": "68a5af60.mp3",
+  "sim": 0.77,
+  "entendu": "touche du côté ou la clochette à sonner, j'irai un petit pas.",
+  "duree": 5.28,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "68f88f43": {
+  "qui": "boulon",
+  "texte": "Il dort jusqu’au soir. On va voir Gisèle en attendant ?",
+  "fichier": "68f88f43.mp3",
+  "sim": 0.73,
+  "entendu": "ils dorment jusqu'au soir.  On va voir Giselle en attendant.",
+  "duree": 5.0,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "2ddc3d41": {
+  "qui": "boulon",
+  "texte": "C’est par là ! Je retiens ce chemin.",
+  "fichier": "2ddc3d41.mp3",
+  "sim": 1.0,
+  "entendu": "C'est par là. Je retiens ce chemin.",
+  "duree": 3.25,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "de14a3ca": {
+  "qui": "boulon",
+  "texte": "Je ramasse un bout de papier, et je cherche son autre moitié.",
+  "fichier": "de14a3ca.mp3",
+  "sim": 1.0,
+  "entendu": "Je ramasse un bout de papier et je cherche son autre moitié.",
+  "duree": 4.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7c2afb1c": {
+  "qui": "boulon",
+  "texte": "Je redescends vers le pont ?",
+  "fichier": "7c2afb1c.mp3",
+  "sim": 1.0,
+  "entendu": "Je redescends vers le pont.",
+  "duree": 1.56,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d656a386": {
+  "qui": "boulon",
+  "texte": "Je rentre dans les grottes ?",
+  "fichier": "d656a386.mp3",
+  "sim": 1.0,
+  "entendu": "Je rentre dans les grottes.",
+  "duree": 1.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b70f3b98": {
+  "qui": "barnabe",
+  "texte": "Il faut partir, Boulon ! Touche la porte.",
+  "fichier": "b70f3b98.mp3",
+  "sim": 0.86,
+  "entendu": "Il faut partir, boulon, touche ta porte.",
+  "duree": 2.72,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "52f3f2e1": {
+  "qui": "boulon",
+  "texte": "Je pose chaque portrait sur un lieu. Puis je pars aider, moi aussi.",
+  "fichier": "52f3f2e1.mp3",
+  "sim": 0.92,
+  "entendu": "Je pose chaque portrait sur un lieu, puis je peux aider moi aussi.",
+  "duree": 4.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ba0fd465": {
+  "qui": "boulon",
+  "texte": "Je vais voir le baromètre du professeur, sous l’abri.",
+  "fichier": "ba0fd465.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais voir le baromètre du professeur sous l'abri.",
+  "duree": 2.95,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "5ac7c45d": {
+  "qui": "boulon",
+  "texte": "Je descends vers la crique ?",
+  "fichier": "5ac7c45d.mp3",
+  "sim": 0.8,
+  "entendu": "Je descends vers la cric.",
+  "duree": 1.25,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6fbf3247": {
+  "qui": "boulon",
+  "texte": "Ohé, le bateau ! Bienvenue à Mirabou !",
+  "fichier": "6fbf3247.mp3",
+  "sim": 0.77,
+  "entendu": "Oh et le bateau, bienvenue à Mirabou.",
+  "duree": 4.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "577b7952": {
+  "qui": "boulon",
+  "texte": "Les voilà ! Et elles ne sont même pas cassées.",
+  "fichier": "577b7952.mp3",
+  "sim": 1.0,
+  "entendu": "Les voilà et elles ne sont même pas cassées.",
+  "duree": 4.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "a86bf47d": {
+  "qui": "boulon",
+  "texte": "Ce sentier monte vers les grottes. J’y vais ?",
+  "fichier": "a86bf47d.mp3",
+  "sim": 1.0,
+  "entendu": "ce sentier monte vers les grottes. J'y vais.",
+  "duree": 3.0,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d0e30e7d": {
+  "qui": "boulon",
+  "texte": "Je rentre au village ? Ou je vais voir Ondine, au port ?",
+  "fichier": "d0e30e7d.mp3",
+  "sim": 1.0,
+  "entendu": "Je rentre au village, où je vais voir ondine au port.",
+  "duree": 3.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4eeb8fb8": {
+  "qui": "mamie-berenice",
+  "texte": "Voilà le jour ! Moi, je retourne dans mon noir. À bientôt, Boulon !",
+  "fichier": "4eeb8fb8.mp3",
+  "sim": 0.92,
+  "entendu": "Voilà le jour, moi je retourne dans mon noir, à bientôt boulons !",
+  "duree": 5.24,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "d6aeaa02": {
+  "qui": "boulon",
+  "texte": "La halte du petit train, c’est en haut du sentier.",
+  "fichier": "d6aeaa02.mp3",
+  "sim": 1.0,
+  "entendu": "La halte du petit train, c'est en haut du sentier.",
+  "duree": 3.28,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f325db90": {
+  "qui": "boulon",
+  "texte": "Le banc, à côté de l’abri : je pourrais m’y reposer jusqu’au soir.",
+  "fichier": "f325db90.mp3",
+  "sim": 1.0,
+  "entendu": "Le banc, à côté de l'abri, je pourrais m'y reposer jusqu'au soir.",
+  "duree": 4.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "a83505d8": {
+  "qui": "boulon",
+  "texte": "Je descends au débarcadère ?",
+  "fichier": "a83505d8.mp3",
+  "sim": 1.0,
+  "entendu": "Je descends au débarcadère.",
+  "duree": 1.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f3dc070f": {
+  "qui": "boulon",
+  "texte": "Et Ondine ? Son bateau passe peut-être par la mer…",
+  "fichier": "f3dc070f.mp3",
+  "sim": 0.86,
+  "entendu": "et on dine, son bateau passe peut-être par la mer.",
+  "duree": 3.56,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "289a6800": {
+  "qui": "boulon",
+  "texte": "Il y a une longue-vue, et un poteau plein de chemins…",
+  "fichier": "289a6800.mp3",
+  "sim": 0.92,
+  "entendu": "Il y a une longue vue et un poteau plein de chemin.",
+  "duree": 3.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "69bad0d2": {
+  "qui": "lucien",
+  "texte": "Bonsoir, Boulon ! Tu vois, le soir, je ne dors plus du tout.",
+  "fichier": "69bad0d2.mp3",
+  "sim": 1.0,
+  "entendu": "Bonsoir Boulon, tu vois, le soir je ne dors plus du tout.",
+  "duree": 5.28,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "53d7a657": {
+  "qui": "boulon",
+  "texte": "C’est le matin ! Je relis mon petit mot, puis j’irai voir Barnabé à la poste.",
+  "fichier": "53d7a657.mp3",
+  "sim": 1.0,
+  "entendu": "C'est le matin, je relis mon petit mot, puis j'irai voir Barnabé à la poste.",
+  "duree": 5.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "8e4cfe36": {
+  "qui": "boulon",
+  "texte": "Je porte d’abord toutes mes lettres. Après, je pourrai attendre le soir.",
+  "fichier": "8e4cfe36.mp3",
+  "sim": 1.0,
+  "entendu": "Je porte d'abord toutes mes lettres, après je pourrai attendre le soir.",
+  "duree": 4.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "660d5682": {
+  "qui": "boulon",
+  "texte": "Il y a une grande ouverture toute noire, dans la colline…",
+  "fichier": "660d5682.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une grande ouverture toute noire dans la colline.",
+  "duree": 3.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e795ce9d": {
+  "qui": "boulon",
+  "texte": "Le vent se lève… L’aiguille du baromètre a bougé !",
+  "fichier": "e795ce9d.mp3",
+  "sim": 1.0,
+  "entendu": "Le vent se lève, l'aiguille du baromètre a bougé.",
+  "duree": 2.85,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "dd4b7a22": {
+  "qui": "boulon",
+  "texte": "Un cadeau pour moi ? Oh, merci, merci !",
+  "fichier": "dd4b7a22.mp3",
+  "sim": 1.0,
+  "entendu": "Un cadeau pour moi. Oh, merci, merci.",
+  "duree": 3.3,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "fbb5c7b6": {
+  "qui": "boulon",
+  "texte": "Voilà le soir ! Je relis mon petit mot : où faut-il aller ?",
+  "fichier": "fbb5c7b6.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà le soir. Je relis mon petit mot. Où faut-il aller ?",
+  "duree": 4.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1a0b4852": {
+  "qui": "boulon",
+  "texte": "Ce n’est pas le bon moment. Je relis le petit mot.",
+  "fichier": "1a0b4852.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas le bon moment. Je relis le petit mot.",
+  "duree": 4.52,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5981d1b1": {
+  "qui": "boulon",
+  "texte": "Oh, une chorale de moineaux ! Quel concert !",
+  "fichier": "5981d1b1.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, une chorale de moineaux, quel concert !",
+  "duree": 4.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ca39a81c": {
+  "qui": "boulon",
+  "texte": "Oh ! Il en rêve !",
+  "fichier": "ca39a81c.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, il en rêve !",
+  "duree": 3.08,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "da373485": {
+  "qui": "lola",
+  "texte": "Boulon ! Viens voir au grenier !",
+  "fichier": "da373485.mp3",
+  "sim": 0.8,
+  "entendu": "Boulot, viens voir, au grenier.",
+  "duree": 4.22,
+  "exag": 0.75,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "3d33e038": {
+  "qui": "boulon",
+  "texte": "Mamie Bérénice m’attend devant l’ouverture.",
+  "fichier": "3d33e038.mp3",
+  "sim": 0.86,
+  "entendu": "Mami Bérénice m'attend devant l'ouverture.",
+  "duree": 2.25,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "74a438bc": {
+  "qui": "boulon",
+  "texte": "Ce sentier monte vers la halte du petit train !",
+  "fichier": "74a438bc.mp3",
+  "sim": 1.0,
+  "entendu": "Ce sentier monte vers la halte du petit train.",
+  "duree": 2.3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "dfa250d8": {
+  "qui": "boulon",
+  "texte": "Un petit mot dit parfois quand venir. Si ce n’est pas l’heure, je peux attendre.",
+  "fichier": "dfa250d8.mp3",
+  "sim": 0.91,
+  "entendu": "Un petit mot dit parfois qu'en venir, si ce n'est pas l'heure, je peux attendre.",
+  "duree": 4.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5a890038": {
+  "qui": "boulon",
+  "texte": "Brrr ! Une flaque !",
+  "fichier": "5a890038.mp3",
+  "sim": 0.33,
+  "entendu": "Bro, une flat !",
+  "duree": 2.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "4fbd829a": {
+  "qui": "boulon",
+  "texte": "Allô ? Allô ? Oh, on entend la mer !",
+  "fichier": "4fbd829a.mp3",
+  "sim": 1.0,
+  "entendu": "Allô ? Allô ? Oh, on entend la mer ?",
+  "duree": 3.16,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "3f29eb5c": {
+  "qui": "boulon",
+  "texte": "Oh, le jour de mon petit mot est passé ! Je peux attendre la semaine prochaine.",
+  "fichier": "3f29eb5c.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, le jour de mon petit mot est passé. Je peux attendre la semaine prochaine.",
+  "duree": 4.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8570368e": {
+  "qui": "lucien",
+  "texte": "Ah, ma porte s’ouvre ! Merci, Boulon !",
+  "fichier": "8570368e.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, ma porte s'ouvre. Merci Boulon.",
+  "duree": 4.44,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0d6969ea": {
+  "qui": "boulon",
+  "texte": "Je pourrais prendre cette rue : c’est la rue de Mirabou.",
+  "fichier": "0d6969ea.mp3",
+  "sim": 0.91,
+  "entendu": "Je pourrais prendre cette rue, c'est la rue de Mirabeau.",
+  "duree": 2.93,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "a45ef1b3": {
+  "qui": "boulon",
+  "texte": "Je pourrais entrer à la poste, voir Barnabé.",
+  "fichier": "a45ef1b3.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrai entrer à la poste, voir Barnabé.",
+  "duree": 3.17,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "9b2644a0": {
+  "qui": "boulon",
+  "texte": "Je pourrais passer à la boulangerie. Ça sent bon !",
+  "fichier": "9b2644a0.mp3",
+  "sim": 0.89,
+  "entendu": "Je pourrai passer à la boulangerie. Ça sent bon !",
+  "duree": 2.63,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d3b2fd67": {
+  "qui": "boulon",
+  "texte": "Par ici, je descends au port.",
+  "fichier": "d3b2fd67.mp3",
+  "sim": 1.0,
+  "entendu": "Par ici, je descends au port.",
+  "duree": 1.72,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b0256d47": {
+  "qui": "boulon",
+  "texte": "Par là, je vais au moulin.",
+  "fichier": "b0256d47.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je vais au Moulin.",
+  "duree": 1.59,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "1d438068": {
+  "qui": "boulon",
+  "texte": "Par la porte, je sors sur la place.",
+  "fichier": "1d438068.mp3",
+  "sim": 1.0,
+  "entendu": "Par la porte, je sors sur la place.",
+  "duree": 1.93,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "1d76d204": {
+  "qui": "boulon",
+  "texte": "Par là, je retourne sur la place.",
+  "fichier": "1d76d204.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je retourne sur la place.",
+  "duree": 2.11,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "e7e5f749": {
+  "qui": "boulon",
+  "texte": "Par cette rue, je remonte au village.",
+  "fichier": "e7e5f749.mp3",
+  "sim": 1.0,
+  "entendu": "Par cette rue, je remonte au village.",
+  "duree": 2.27,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b38a96cd": {
+  "qui": "boulon",
+  "texte": "Par ici, je vais au bout du quai.",
+  "fichier": "b38a96cd.mp3",
+  "sim": 1.0,
+  "entendu": "Par ici, je vais au bout du quai.",
+  "duree": 1.71,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "7f0a68f1": {
+  "qui": "boulon",
+  "texte": "Je pourrais aller voir le bateau d’Ondine.",
+  "fichier": "7f0a68f1.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrais aller voir le bateau d'ondine.",
+  "duree": 2.07,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "bd872e7a": {
+  "qui": "boulon",
+  "texte": "Par là, je reviens au quai.",
+  "fichier": "bd872e7a.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je reviens au quai.",
+  "duree": 1.81,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f368c703": {
+  "qui": "boulon",
+  "texte": "De l’autre côté du pont, un chemin va vers la forêt.",
+  "fichier": "f368c703.mp3",
+  "sim": 1.0,
+  "entendu": "De l'autre côté du pont, un chemin va vers la forêt.",
+  "duree": 3.33,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d249cd90": {
+  "qui": "boulon",
+  "texte": "Je pourrais monter au grenier du moulin.",
+  "fichier": "d249cd90.mp3",
+  "sim": 1.0,
+  "entendu": "je pourrais monter au grenier du moulin.",
+  "duree": 1.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "a1416107": {
+  "qui": "boulon",
+  "texte": "Ce sentier descend à la berge aux saules.",
+  "fichier": "a1416107.mp3",
+  "sim": 1.0,
+  "entendu": "ce sentier descend à la berge au sol.",
+  "duree": 1.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "cdc26f5d": {
+  "qui": "boulon",
+  "texte": "Ce sentier monte aux grottes.",
+  "fichier": "cdc26f5d.mp3",
+  "sim": 1.0,
+  "entendu": "Ce sentier monte aux grottes.",
+  "duree": 1.65,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "94c36e68": {
+  "qui": "boulon",
+  "texte": "Par ce chemin, je rentre au village.",
+  "fichier": "94c36e68.mp3",
+  "sim": 1.0,
+  "entendu": "Par ce chemin, je rentre au village.",
+  "duree": 1.99,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "e3e7621a": {
+  "qui": "boulon",
+  "texte": "Ce chemin va sous les arbres.",
+  "fichier": "e3e7621a.mp3",
+  "sim": 1.0,
+  "entendu": "Ce chemin va sous les arbres.",
+  "duree": 1.57,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "3a3486d6": {
+  "qui": "boulon",
+  "texte": "Par là, je redescends vers le pont.",
+  "fichier": "3a3486d6.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je redescends vers le pont.",
+  "duree": 2.06,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "1f48f3a1": {
+  "qui": "boulon",
+  "texte": "Ce chemin descend au débarcadère.",
+  "fichier": "1f48f3a1.mp3",
+  "sim": 1.0,
+  "entendu": "Ce chemin descend au débarcadère.",
+  "duree": 2.3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "ba0c7579": {
+  "qui": "boulon",
+  "texte": "Par ici, je vais au barrage des castors.",
+  "fichier": "ba0c7579.mp3",
+  "sim": 1.0,
+  "entendu": "Par ici, je vais au barrage des castors.",
+  "duree": 2.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "1a0bd7a9": {
+  "qui": "boulon",
+  "texte": "Je pourrais prendre le petit train.",
+  "fichier": "1a0bd7a9.mp3",
+  "sim": 1.0,
+  "entendu": "je pourrais prendre le petit train.",
+  "duree": 1.49,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "e93398e1": {
+  "qui": "boulon",
+  "texte": "Par là, je monte à la halte du petit train.",
+  "fichier": "e93398e1.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je monte à la halte du petit train.",
+  "duree": 2.51,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "ea82c6f0": {
+  "qui": "boulon",
+  "texte": "Par ici, je descends à la crique.",
+  "fichier": "ea82c6f0.mp3",
+  "sim": 0.86,
+  "entendu": "Par ici, je descends à la cric.",
+  "duree": 1.72,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "7593fb9a": {
+  "qui": "boulon",
+  "texte": "Je pourrais retourner dans les grottes.",
+  "fichier": "7593fb9a.mp3",
+  "sim": 0.83,
+  "entendu": "je pourrai retourner dans les grottes.",
+  "duree": 1.55,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "8c0f1820": {
+  "qui": "boulon",
+  "texte": "Ce sentier monte dans la grande forêt.",
+  "fichier": "8c0f1820.mp3",
+  "sim": 1.0,
+  "entendu": "Ce sentier monte dans la grande forêt.",
+  "duree": 2.26,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "39d6c812": {
+  "qui": "boulon",
+  "texte": "Je pourrais entrer dans la grotte.",
+  "fichier": "39d6c812.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrais entrer dans la grotte.",
+  "duree": 1.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d95c18cc": {
+  "qui": "boulon",
+  "texte": "Par là, je redescends à la rivière.",
+  "fichier": "d95c18cc.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je redescends à la rivière.",
+  "duree": 2.14,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "464d0eac": {
+  "qui": "boulon",
+  "texte": "En haut, le sentier monte à l’alpage.",
+  "fichier": "464d0eac.mp3",
+  "sim": 1.0,
+  "entendu": "En haut, le sentier monte à l'alpage.",
+  "duree": 2.11,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "84d02bd3": {
+  "qui": "boulon",
+  "texte": "En bas, le sentier retourne vers la halte.",
+  "fichier": "84d02bd3.mp3",
+  "sim": 1.0,
+  "entendu": "En bas, le sentier retourne vers la halte.",
+  "duree": 2.29,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "96d54f2c": {
+  "qui": "boulon",
+  "texte": "Par là, je redescends dans la forêt.",
+  "fichier": "96d54f2c.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je redescends dans la forêt.",
+  "duree": 2.34,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "9ce67c20": {
+  "qui": "boulon",
+  "texte": "Par ici, je vais à l’observatoire.",
+  "fichier": "9ce67c20.mp3",
+  "sim": 1.0,
+  "entendu": "Par ici, je vais à l'observatoire.",
+  "duree": 2.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "e85745e3": {
+  "qui": "boulon",
+  "texte": "L’escalier redescend vers la halte.",
+  "fichier": "e85745e3.mp3",
+  "sim": 1.0,
+  "entendu": "l'escalier redescend vers la halte.",
+  "duree": 2.37,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "044afdf8": {
+  "qui": "boulon",
+  "texte": "Ce sentier va à l’alpage.",
+  "fichier": "044afdf8.mp3",
+  "sim": 1.0,
+  "entendu": "Ce sentier va à l'alpage.",
+  "duree": 2.02,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "2601a5aa": {
+  "qui": "boulon",
+  "texte": "Voyons, par où je pourrais aller ?",
+  "fichier": "2601a5aa.mp3",
+  "sim": 1.0,
+  "entendu": "Voyons par où je pourrais aller.",
+  "duree": 1.59,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d5b2729a": {
+  "qui": "ondine",
+  "texte": "Bonjour, Boulon ! Regarde comme il danse sur les vagues !",
+  "fichier": "d5b2729a.mp3",
+  "sim": 0.67,
+  "entendu": "Bonjour, boulons. Regarde comme ils dansent sur les vagues.",
+  "duree": 3.72,
+  "exag": 0.9,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "c4399a05": {
+  "qui": "boulon",
+  "texte": "La corde est bien serrée. Il ne partira pas tout seul !",
+  "fichier": "c4399a05.mp3",
+  "sim": 1.0,
+  "entendu": "La corde est bien serrée. Il ne partira pas tout seul.",
+  "duree": 3.18,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "92d08fdc": {
+  "qui": "boulon",
+  "texte": "Je tourne la grande aiguille pour mettre l’heure de mon petit mot.",
+  "fichier": "92d08fdc.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne la grande aiguille pour mettre l'heure de mon petit mot.",
+  "duree": 3.22,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c8dd32a9": {
+  "qui": "barnabe",
+  "texte": "Et un colis de moins dans mes pattes ! Merci, Boulon.",
+  "fichier": "c8dd32a9.mp3",
+  "sim": 1.0,
+  "entendu": "et un colis de moins dans mes pattes.  Merci Boulon.",
+  "duree": 2.15,
+  "exag": 0.62,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "d881576e": {
+  "qui": "boulon",
+  "texte": "Touche une boîte pour lire son nom, puis mets chaque lettre dans la bonne.",
+  "fichier": "d881576e.mp3",
+  "sim": 1.0,
+  "entendu": "touche une boîte pour lire son nom, puis mets chaque lettre dans la bonne.",
+  "duree": 3.69,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "2e93d7ac": {
+  "qui": "boulon",
+  "texte": "Bonjour, l’âne ! Oh, des pommes et des carottes pour tout le village !",
+  "fichier": "2e93d7ac.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour, l'an. Oh, des pommes et des carottes pour tout le village.",
+  "duree": 4.17,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "3654cdbd": {
+  "qui": "boulon",
+  "texte": "Ils galopent déjà partout ! Bienvenue à Mirabou, vous deux !",
+  "fichier": "3654cdbd.mp3",
+  "sim": 1.0,
+  "entendu": "Ils galopent déjà partout.  Bienvenue à Mirabou, vous deux.",
+  "duree": 3.77,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "90a71d2c": {
+  "qui": "boulon",
+  "texte": "Oh, je crois que j’ai vu quelque chose dans l’arbre…",
+  "fichier": "90a71d2c.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, je crois que j'ai vu quelque chose dans l'arbre.",
+  "duree": 2.92,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8d5bd770": {
+  "qui": "boulon",
+  "texte": "Nos lettres sont prêtes ! Touche la porte, on sort sur la place.",
+  "fichier": "8d5bd770.mp3",
+  "sim": 1.0,
+  "entendu": "Nos lettres sont prêtes, touche la porte, on sort sur la place.",
+  "duree": 3.51,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "ab6e28e6": {
+  "qui": "boulon",
+  "texte": "Oh, je vois des boîtes aux lettres, dans cette rue ! Touche la rue de Mirabou : on va distribuer nos lettres.",
+  "fichier": "ab6e28e6.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, je vois des boîtes aux lettres dans cette rue, touche la rue de Mirabou, on va distribuer nos lettres !",
+  "duree": 4.83,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "2454512b": {
+  "qui": "boulon",
+  "texte": "J’ai encore une lettre pour la rue de Mirabou. Touche la rue pour y aller !",
+  "fichier": "2454512b.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore une lettre pour la rue de Mirabou.  Touche la rue pour y aller.",
+  "duree": 3.53,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "f54ff3a2": {
+  "qui": "boulon",
+  "texte": "J’ai encore une lettre pour la rue de Mirabou. On retourne au village ?",
+  "fichier": "f54ff3a2.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore une lettre pour la rue de Mirabou.  On retourne au village.",
+  "duree": 3.24,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "cd636232": {
+  "qui": "boulon",
+  "texte": "Regarde le mot de Margot : il me semble qu’il y a une lettre qu’on n’a pas encore prise.",
+  "fichier": "cd636232.mp3",
+  "sim": 0.95,
+  "entendu": "Regarde le mot de Marco, il me semble qu'il y a une lettre qu'on n'a pas encore prise.",
+  "duree": 4.67,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1984dc39": {
+  "qui": "boulon",
+  "texte": "Nos lettres sont dans leur boîte ! Relis le mot de Margot : il en reste une à trouver. On retourne sur la place ?",
+  "fichier": "1984dc39.mp3",
+  "sim": 0.95,
+  "entendu": "nos lettres sont dans leur boîte.  Rolie le mot de Margot, il en reste une à trouver.  On retourne sur la place.",
+  "duree": 5.62,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "edc7bde8": {
+  "qui": "boulon",
+  "texte": "Il reste une lettre à trouver. Relis le mot de Margot, puis touche la porte.",
+  "fichier": "edc7bde8.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste une lettre à trouver.  Relis le mot de Margot, puis touche la porte.",
+  "duree": 4.07,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8225b138": {
+  "qui": "boulon",
+  "texte": "Relis le mot de Margot : il reste une lettre à trouver. On retourne au village ?",
+  "fichier": "8225b138.mp3",
+  "sim": 1.0,
+  "entendu": "Relis le mot de Margot, il reste une lettre à trouver.  On retourne au village.",
+  "duree": 4.6,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8432b318": {
+  "qui": "boulon",
+  "texte": "Margot a dit qu’une lettre file vers le port. Touche le chemin du port, on y va !",
+  "fichier": "8432b318.mp3",
+  "sim": 0.94,
+  "entendu": "Margaux a dit qu'une lettre filet vers le port.  «Touche le chemin du port, on y va !»",
+  "duree": 5.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "1503c43a": {
+  "qui": "boulon",
+  "texte": "Cinq lettres remises ! Bip ! Mission réussie ! Et Margot en a vu une filer vers le port. On retourne sur la place ?",
+  "fichier": "1503c43a.mp3",
+  "sim": 0.95,
+  "entendu": "Cinq lettres remises.  Bi, mission réussie, et Margot en a vu une filée vers le port.  On retourne sur la place.",
+  "duree": 6.3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a85e3a76": {
+  "qui": "boulon",
+  "texte": "Margot a vu une lettre filer vers le port. On retourne sur la place ?",
+  "fichier": "a85e3a76.mp3",
+  "sim": 1.0,
+  "entendu": "Margot a vu une lettre filée vers le port.  On retourne sur la place.",
+  "duree": 4.61,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "e44a3ecb": {
+  "qui": "boulon",
+  "texte": "Margot a vu une lettre filer vers le port. Touche la porte, on y va !",
+  "fichier": "e44a3ecb.mp3",
+  "sim": 1.0,
+  "entendu": "Margot a vu une lettre filée vers le port.  «Touche la porte, on y va !»",
+  "duree": 4.08,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "7c7e5f73": {
+  "qui": "boulon",
+  "texte": "Margot a vu une lettre filer vers le port. On cherche sur le quai ?",
+  "fichier": "7c7e5f73.mp3",
+  "sim": 1.0,
+  "entendu": "Margot a vu une lettre filée vers le port. On cherche sur le quai.",
+  "duree": 3.59,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "df5adc1e": {
+  "qui": "boulon",
+  "texte": "J’ai une lettre pour quelqu’un de la poste. Touche la poste, on y retourne !",
+  "fichier": "df5adc1e.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour quelqu'un de la poste.  Touche la poste, on y retourne.",
+  "duree": 3.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "0206f0c1": {
+  "qui": "boulon",
+  "texte": "J’ai une lettre pour quelqu’un de la poste. On retourne au village ?",
+  "fichier": "0206f0c1.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour quelqu'un de la poste.  On retourne au village.",
+  "duree": 3.52,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a1ab4490": {
+  "qui": "boulon",
+  "texte": "On peut encore se promener. Quand tu as fini, va voir Barnabé à la poste !",
+  "fichier": "a1ab4490.mp3",
+  "sim": 0.97,
+  "entendu": "On peut encore se promener.  Quand tu as fini, vas voir un Barnabé à la poste.",
+  "duree": 4.19,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "821f6656": {
+  "qui": "boulon",
+  "texte": "Quand tu as fini, on retourne voir Barnabé, à la poste.",
+  "fichier": "821f6656.mp3",
+  "sim": 0.96,
+  "entendu": "Quand tu as fini, on retourne le voir Barnabé à la poste.",
+  "duree": 3.32,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "fff2a5df": {
+  "qui": "boulon",
+  "texte": "D’ici, je peux aller à la poste, à la boulangerie, au port, ou dans la rue de Mirabou.",
+  "fichier": "fff2a5df.mp3",
+  "sim": 1.0,
+  "entendu": "D'ici, je peux aller à la poste, à la boulangerie, au port ou dans la rue de Mirabou.",
+  "duree": 4.97,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0eb631c4": {
+  "qui": "boulon",
+  "texte": "Si tu ne te souviens plus du mot de Margot, touche ici : on peut le relire !",
+  "fichier": "0eb631c4.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus du mot de Nargo, touche ici, on peut le relire.",
+  "duree": 4.04,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "8d250a60": {
+  "qui": "boulon",
+  "texte": "Si tu ne te souviens plus de l’ordre des planches, touche ici : on peut relire la notice !",
+  "fichier": "8d250a60.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de l'ordre des branches, touche ici, on peut relire la notice.",
+  "duree": 5.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "b152b261": {
+  "qui": "boulon",
+  "texte": "Si tu ne te souviens plus de la liste de Firmin, touche ici : on peut la relire !",
+  "fichier": "b152b261.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de la liste de firmes, touche ici, on peut la relire.",
+  "duree": 4.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "242bc2d5": {
+  "qui": "boulon",
+  "texte": "Si tu ne te souviens plus du plan du barrage, touche ici : on peut le relire !",
+  "fichier": "242bc2d5.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan du barrage, touche ici, on peut le relire.",
+  "duree": 4.42,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "d0702931": {
+  "qui": "boulon",
+  "texte": "Le moulin, c’est loin. Je finis d’abord ma tournée !",
+  "fichier": "d0702931.mp3",
+  "sim": 0.91,
+  "entendu": "Le moulin s'est loin, je finis d'abord ma tournée.",
+  "duree": 3.45,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "830e0eb1": {
+  "qui": "boulon",
+  "texte": "Il se fait tard. J’irai voir le moulin demain.",
+  "fichier": "830e0eb1.mp3",
+  "sim": 1.0,
+  "entendu": "Il se fait tard. J'irai voir le moulin demain.",
+  "duree": 2.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f9ce95f4": {
+  "qui": "boulon",
+  "texte": "J’ai encore une lettre à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "f9ce95f4.mp3",
+  "sim": 0.94,
+  "entendu": "J'ai encore une lettre à donner.  L'Ill-Enveloppe, c'est écrit où il faut aller.",
+  "duree": 3.79,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4bff9037": {
+  "qui": "boulon",
+  "texte": "Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "4bff9037.mp3",
+  "sim": 0.9,
+  "entendu": "ni l'enveloppe, c'est écrit où il faut aller.",
+  "duree": 2.5,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d2f1bc1e": {
+  "qui": "boulon",
+  "texte": "Tu cherches qui est qui ? Touche quelqu’un : il te dira son nom.",
+  "fichier": "d2f1bc1e.mp3",
+  "sim": 1.0,
+  "entendu": "Tu cherches qui est qui, touche quelqu'un, il te dira son nom.",
+  "duree": 3.65,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7719fa2e": {
+  "qui": "boulon",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "7719fa2e.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 1.97,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2287fd32": {
+  "qui": "barnabe",
+  "texte": "Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Boulon.",
+  "fichier": "2287fd32.mp3",
+  "sim": 0.95,
+  "entendu": "Toutes les lettres, toutes, mff. Même moi, j'en oubliais toujours une. Bravo Boulon !",
+  "duree": 6.02,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, étonné puis tendre"
+  }
+ },
+ "d900dcb6": {
+  "qui": "boulon",
+  "texte": "Oh ! Il y a un journal tout neuf sur le panneau.",
+  "fichier": "d900dcb6.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, il y a un journal tout neuf sur le panneau.",
+  "duree": 2.71,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "09b7e9d0": {
+  "qui": "boulon",
+  "texte": "On va le lire ? Ou on part tout de suite vers le moulin, avec mes deux lettres ?",
+  "fichier": "09b7e9d0.mp3",
+  "sim": 1.0,
+  "entendu": "On va le lire, ou on part tout de suite vers le moulin avec mes deux lettres.",
+  "duree": 3.53,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "3b6c954b": {
+  "qui": "boulon",
+  "texte": "Le journal est sur le panneau, à côté de la poste. Le chemin du moulin est à droite.",
+  "fichier": "3b6c954b.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal est sur le panneau à côté de la poste.  Le chemin du moulin est à droite.",
+  "duree": 4.58,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "a8e8078e": {
+  "qui": "boulon",
+  "texte": "Tiens, quelque chose bouge avec le vent…",
+  "fichier": "a8e8078e.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, quelque chose bouge avec le vent.",
+  "duree": 2.21,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9e35c8b7": {
+  "qui": "boulon",
+  "texte": "Et là-bas, au bout du quai, je crois voir autre chose…",
+  "fichier": "9e35c8b7.mp3",
+  "sim": 1.0,
+  "entendu": "Et là-bas, au bout du quai, je crois voir autre chose.",
+  "duree": 3.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c25a38fa": {
+  "qui": "boulon",
+  "texte": "Tiens, le filet a attrapé quelque chose…",
+  "fichier": "c25a38fa.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, le filet a attrapé quelque chose.",
+  "duree": 2.73,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0275198b": {
+  "qui": "boulon",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. Touche la rue pour y aller !",
+  "fichier": "0275198b.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabeau.  Touche la rue pour y aller.",
+  "duree": 3.17,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "0e2f6302": {
+  "qui": "boulon",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. On retourne au village ?",
+  "fichier": "0e2f6302.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabou.  On retourne au village.",
+  "duree": 3.61,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "8b6cba7e": {
+  "qui": "boulon",
+  "texte": "Regarde le mot de Margot : il me semble qu’on n’a pas encore tout trouvé.",
+  "fichier": "8b6cba7e.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde le mot de Margot. Il me semble qu'on n'a pas encore tout trouvé.",
+  "duree": 3.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e729fe67": {
+  "qui": "boulon",
+  "texte": "Nos lettres sont dans leur boîte ! Mais relis le mot de Margot : on n’a pas encore tout trouvé. On retourne sur la place ?",
+  "fichier": "e729fe67.mp3",
+  "sim": 1.0,
+  "entendu": "Nos lettres sont dans leur boîte.  Mais relis le mot de Margot, on n'a pas encore tout trouvé.  On retourne sur la place ?",
+  "duree": 6.26,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cad54549": {
+  "qui": "boulon",
+  "texte": "On n’a pas encore tout trouvé. Relis le mot de Margot, puis touche la porte.",
+  "fichier": "cad54549.mp3",
+  "sim": 1.0,
+  "entendu": "On n'a pas encore tout trouvé.  Relis le mot de Margot, puis touche la porte.",
+  "duree": 3.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b79a1e5b": {
+  "qui": "boulon",
+  "texte": "Relis le mot de Margot : on n’a pas encore tout trouvé. On retourne au village ?",
+  "fichier": "b79a1e5b.mp3",
+  "sim": 1.0,
+  "entendu": "Relis le mot de Margot, on n'a pas encore tout trouvé.  On retourne au village ?",
+  "duree": 4.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3bf95214": {
+  "qui": "boulon",
+  "texte": "J’ai encore du courrier à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "3bf95214.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier à donner.  LIS, l'enveloppe, c'est écrit où il faut aller.",
+  "duree": 4.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3e99d38c": {
+  "qui": "boulon",
+  "texte": "Quelle journée ! Il est l’heure de dormir.",
+  "fichier": "3e99d38c.mp3",
+  "sim": 0.88,
+  "entendu": "Quel journée ? Il est l'heure de dormir.",
+  "duree": 2.62,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "6505c16b": {
+  "qui": "boulon",
+  "texte": "On va dormir à l’auberge, sur la place. Touche la porte !",
+  "fichier": "6505c16b.mp3",
+  "sim": 1.0,
+  "entendu": "On va dormir à l'auberge sur la place, touche la porte.",
+  "duree": 2.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "ab69fbb9": {
+  "qui": "boulon",
+  "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
+  "fichier": "ab69fbb9.mp3",
+  "sim": 1.0,
+  "entendu": "L'auberge est au fond de la place, juste à côté du théâtre.  Touche sa porte.",
+  "duree": 3.95,
+  "exag": 0.6,
+  "cfg": 0.5,
+  "emotion": null
+ },
+ "d5fea65b": {
+  "qui": "boulon",
+  "texte": "Cherche le mot AUBERGE, écrit au-dessus de la porte.",
+  "fichier": "d5fea65b.mp3",
+  "sim": 0.86,
+  "entendu": "Cherche le mot au berge écrit au-dessus de la porte.",
+  "duree": 2.7,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b1b5906f": {
+  "qui": "boulon",
+  "texte": "Il est tard. On ira demain ! Ce soir, on dort à l’auberge.",
+  "fichier": "b1b5906f.mp3",
+  "sim": 1.0,
+  "entendu": "Il est tard. On ira demain. Ce soir, on dort à l'auberge.",
+  "duree": 3.58,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "2957763c": {
+  "qui": "boulon",
+  "texte": "Merci ! Je dors déjà debout…",
+  "fichier": "2957763c.mp3",
+  "sim": 1.0,
+  "entendu": "Merci. Je dors déjà debout.",
+  "duree": 1.65,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "aeaffe2d": {
+  "qui": "boulon",
+  "texte": "Ah, je crois voir quelque chose du côté de la boulangerie… On va voir ?",
+  "fichier": "aeaffe2d.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose du côté de la boulangerie. On va voir.",
+  "duree": 3.26,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ae39bb27": {
+  "qui": "boulon",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "ae39bb27.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir. On ne voit plus la branche.",
+  "duree": 3.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "fce5cd57": {
+  "qui": "boulon",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "fce5cd57.mp3",
+  "sim": 1.0,
+  "entendu": "touche ma lanterne, je la lève bien haut.",
+  "duree": 3.31,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "f60afc12": {
+  "qui": "boulon",
+  "texte": "Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "fichier": "f60afc12.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qu'on a trouvé aujourd'hui ?",
+  "duree": 1.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "5de3d0f8": {
+  "qui": "boulon",
+  "texte": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "fichier": "5de3d0f8.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "duree": 4.67,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b2544af2": {
+  "qui": "boulon",
+  "texte": "Dans la lettre de Rosalie, il y avait sa recette : elle fera un gâteau pour la fête !",
+  "fichier": "b2544af2.mp3",
+  "sim": 1.0,
+  "entendu": "Dans la lettre de Rosalie, il y avait sa recette, elle fera un gâteau pour la fête.",
+  "duree": 4.31,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b10f1ed0": {
+  "qui": "boulon",
+  "texte": "On a porté leurs lettres aux habitants : ils viendront à la fête !",
+  "fichier": "b10f1ed0.mp3",
+  "sim": 1.0,
+  "entendu": "On a porté leurs lettres aux habitants, ils viendront à la fête.",
+  "duree": 2.85,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "5db6bdf3": {
+  "qui": "boulon",
+  "texte": "Cette nuit, on s’est tous aidés. On aura encore plus d’invités à la fête !",
+  "fichier": "5db6bdf3.mp3",
+  "sim": 1.0,
+  "entendu": "Cette nuit, on s'est tous aidés, on aura encore plus d'invités à la fête.",
+  "duree": 4.71,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "7ab35903": {
+  "qui": "boulon",
+  "texte": "Les miroirs d’Anatole font une lumière rose : elle éclairera la fête !",
+  "fichier": "7ab35903.mp3",
+  "sim": 1.0,
+  "entendu": "Les miroirs d'Anatole font une lumière rose. Elle éclairera la fête.",
+  "duree": 4.73,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "327dec76": {
+  "qui": "boulon",
+  "texte": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête !",
+  "fichier": "327dec76.mp3",
+  "sim": 1.0,
+  "entendu": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête.",
+  "duree": 4.59,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "c2ac62d7": {
+  "qui": "boulon",
+  "texte": "Gisèle donnera son lait pour faire le gâteau de la fête !",
+  "fichier": "c2ac62d7.mp3",
+  "sim": 0.91,
+  "entendu": "Giselle donnera son lait pour faire le gâteau de la fête.",
+  "duree": 2.86,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b50313af": {
+  "qui": "boulon",
+  "texte": "Un poème signé d’une note de musique : c’est une piste pour la fête !",
+  "fichier": "b50313af.mp3",
+  "sim": 1.0,
+  "entendu": "Un poème signé d'une note de musique, c'est une piste pour la fête.",
+  "duree": 3.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "76c775b2": {
+  "qui": "boulon",
+  "texte": "Gisèle a reçu sa lettre : elle viendra à la fête !",
+  "fichier": "76c775b2.mp3",
+  "sim": 1.0,
+  "entendu": "Gisèle a reçu sa lettre. Elle viendra à la fête.",
+  "duree": 3.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "6ec18310": {
+  "qui": "boulon",
+  "texte": "Si tu ne te souviens plus du plan, touche ici : on peut le relire !",
+  "fichier": "6ec18310.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan, touche ici, on peut le relire.",
+  "duree": 4.13,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "52fbd73d": {
+  "qui": "boulon",
+  "texte": "C’est à moi d’y aller ! Où est-ce qu’on a besoin de moi ?",
+  "fichier": "52fbd73d.mp3",
+  "sim": 1.0,
+  "entendu": "C'est à moi d'y aller.  Où est-ce qu'on a besoin de moi ?",
+  "duree": 2.67,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "be264eda": {
+  "qui": "boulon",
+  "texte": "Je relis le message de Margot… Où est-ce qu’on a besoin de moi ?",
+  "fichier": "be264eda.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le message de Margot. Où est-ce qu'on a besoin de moi ?",
+  "duree": 3.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "3158128b": {
+  "qui": "boulon",
+  "texte": "Je déplace les portraits. Puis je touche « Partir ».",
+  "fichier": "3158128b.mp3",
+  "sim": 1.0,
+  "entendu": "Je déplace les portraits, puis je touche partir.",
+  "duree": 2.56,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "676fb8b7": {
+  "qui": "ondine",
+  "texte": "Accroche-toi, Boulon ! On file vers le large !",
+  "fichier": "676fb8b7.mp3",
+  "sim": 1.0,
+  "entendu": "Accroche-toi Boulon, on file vers le large.",
+  "duree": 3.66,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "f90ebe80": {
+  "qui": "perle",
+  "texte": "Avec Boulon, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !",
+  "fichier": "f90ebe80.mp3",
+  "sim": 1.0,
+  "entendu": "Avec Boulon, on a vu un dauphin, parce qu'on allait tout doucement, je l'ai raconté à tout le village.",
+  "duree": 5.68,
+  "exag": 0.58,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3
+  }
+ },
+ "d228485f": {
+  "qui": "boulon",
+  "texte": "Oh ! Un dauphin !",
+  "fichier": "d228485f.mp3",
+  "sim": 0.67,
+  "entendu": "ou un dauphin.",
+  "duree": 1.4,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "277d3654": {
+  "qui": "boulon",
+  "texte": "Un volet claque ! Touche-le, je vais essayer de l’attraper.",
+  "fichier": "277d3654.mp3",
+  "sim": 1.0,
+  "entendu": "Un volet claque, touche-le, je vais essayer de l'attraper.",
+  "duree": 2.95,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "bcea14ab": {
+  "qui": "boulon",
+  "texte": "C’est trop haut pour moi ! Il faut quelqu’un qui attrape tout, même en haut.",
+  "fichier": "bcea14ab.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop haut pour moi. Il faut quelqu'un qui attrape tout, même en haut.",
+  "duree": 4.02,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, cherche une idée"
+  }
+ },
+ "f31b8de9": {
+  "qui": "boulon",
+  "texte": "Si tu ne te souviens plus de l’ordre, touche ici : on peut relire le plan !",
+  "fichier": "f31b8de9.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de l'ordre, tout ici, on peut relire le plan.",
+  "duree": 4.39,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "9e9fc767": {
+  "qui": "boulon",
+  "texte": "J’ai la corde ! Touche les troncs, et je fais le nœud.",
+  "fichier": "9e9fc767.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai la corde, touche les troncs et je fais le nœud.",
+  "duree": 3.34,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "3b097172": {
+  "qui": "boulon",
+  "texte": "Reste appuyé, on pousse !",
+  "fichier": "3b097172.mp3",
+  "sim": 1.0,
+  "entendu": "Reste appuyé, on pousse.",
+  "duree": 1.66,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "ab91ef1b": {
+  "qui": "boulon",
+  "texte": "Je tiens la corde ! Touche le poteau pour faire un tour, et la corde pour tirer.",
+  "fichier": "ab91ef1b.mp3",
+  "sim": 1.0,
+  "entendu": "Je tiens la corde, touche le poteau pour faire un tour et la corde pour tirer.",
+  "duree": 4.58,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "1df853e8": {
+  "qui": "boulon",
+  "texte": "Oh là là, quel sac de nœuds ! Relis le mot d’Ondine, puis on recommence depuis le début !",
+  "fichier": "1df853e8.mp3",
+  "sim": 0.92,
+  "entendu": "Oh là là ! Quel sac de noeud !  Relis le mot d'ondine, puis on recommence depuis le début.",
+  "duree": 5.75,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "f94e483e": {
+  "qui": "boulon",
+  "texte": "Ondine a écrit comment faire le nœud. Lis bien, dans l’ordre !",
+  "fichier": "f94e483e.mp3",
+  "sim": 0.92,
+  "entendu": "Ondine a écrit comment faire le nœud.  Dis bien, dans l'ordre.",
+  "duree": 3.72,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "3e8310a4": {
+  "qui": "boulon",
+  "texte": "Oups, le nœud a glissé ! On relit le mot d’Ondine, et on recommence depuis le début.",
+  "fichier": "3e8310a4.mp3",
+  "sim": 0.94,
+  "entendu": "Oups, le nœud a guissé.  On relit le mot d'ondine et on recommence depuis le début.",
+  "duree": 4.82,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "2bcef8d2": {
+  "qui": "boulon",
+  "texte": "Relis bien le mot d’Ondine : il dit comment faire le nœud !",
+  "fichier": "2bcef8d2.mp3",
+  "sim": 0.96,
+  "entendu": "Relie bien le mot d'ondine, il se dit comment faire le noeud.",
+  "duree": 3.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "dda9a108": {
+  "qui": "boulon",
+  "texte": "Ils ont écrit chacun un mot. Lis-les : quel barrage leur plaira à tous les deux ?",
+  "fichier": "dda9a108.mp3",
+  "sim": 1.0,
+  "entendu": "Ils ont écrit chacun un mot, l'îlet, quel barrage leur plaira à tous les deux.",
+  "duree": 5.59,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0614a947": {
+  "qui": "boulon",
+  "texte": "Le professeur a laissé un mot. Lis-le !",
+  "fichier": "0614a947.mp3",
+  "sim": 1.0,
+  "entendu": "Le professeur a laissé un mot, « li-le ».",
+  "duree": 2.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "44f090c6": {
+  "qui": "boulon",
+  "texte": "Oh, un papier bleu ! Lis-le avec moi.",
+  "fichier": "44f090c6.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, un papier bleu, lis-le avec moi.",
+  "duree": 2.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "46aa2510": {
+  "qui": "boulon",
+  "texte": "Il y a un mot sur la porte. Lis-le : à quelle heure faut-il le réveiller ?",
+  "fichier": "46aa2510.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un mot sur la porte.  Lis-le, à quelle heure faut-il le réveiller ?",
+  "duree": 3.95,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ed0b6b63": {
+  "qui": "boulon",
+  "texte": "Le journal de Margot ! Lis la nouvelle avec moi.",
+  "fichier": "ed0b6b63.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal de Margot, Lila Nouvelle avec moi.",
+  "duree": 3.02,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "36043d06": {
+  "qui": "boulon",
+  "texte": "J’ai aussi une pomme ! Lucie me l’a donnée pendant ma tournée au village.",
+  "fichier": "36043d06.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai aussi une pomme. Lucie me l'a donnée pendant ma tournée au village.",
+  "duree": 4.17,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "se souvient"
+  }
+ },
+ "0fe48c1b": {
+  "qui": "boulon",
+  "texte": "Elle fera plaisir à Chevrette. Touche la pomme dans ma sacoche.",
+  "fichier": "0fe48c1b.mp3",
+  "sim": 1.0,
+  "entendu": "Elle fera plaisir à chevrette, touche la pomme dans ma sacoche.",
+  "duree": 3.29,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "d0c66386": {
+  "qui": "boulon",
+  "texte": "C’est la pomme que Lucie m’a donnée pendant ma tournée au village.",
+  "fichier": "d0c66386.mp3",
+  "sim": 1.0,
+  "entendu": "C'est la pomme que Lucie m'a donnée pendant ma tournée au village.",
+  "duree": 2.44,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "8e81cbd7": {
+  "qui": "boulon",
+  "texte": "Chevrette aime les pommes ! Touche la pierre plate : je la pose là, pour elle.",
+  "fichier": "8e81cbd7.mp3",
+  "sim": 1.0,
+  "entendu": "Chevrette aime les pommes.  Touche la pierre plate, je la pose là pour elle.",
+  "duree": 4.52,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "cdf77eb1": {
+  "qui": "moka",
+  "texte": "Ohé, Boulon ! Tu veux monter en volant ?",
+  "fichier": "cdf77eb1.mp3",
+  "sim": 0.8,
+  "entendu": "Oh et Boulon, tu veux monter en volant ?",
+  "duree": 2.94,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "81524f83": {
+  "qui": "boulon",
+  "texte": "Les écureuils ont laissé leur sac de noisettes. Je monte comment ?",
+  "fichier": "81524f83.mp3",
+  "sim": 0.91,
+  "entendu": "Les écureuils ont laissé leur sac de noisette. Je monte comment ?",
+  "duree": 3.87,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0e6354c5": {
+  "qui": "moka",
+  "texte": "Coucou, Boulon !",
+  "fichier": "0e6354c5.mp3",
+  "sim": 1.0,
+  "entendu": "Coucou, Boulon,",
+  "duree": 1.55,
+  "exag": 0.65,
+  "cfg": 0.6,
+  "emotion": null
+ },
+ "323021fa": {
+  "qui": "boulon",
+  "texte": "Je tire la corde… et hop, je monte !",
+  "fichier": "323021fa.mp3",
+  "sim": 1.0,
+  "entendu": "Je tire la corde et hop, je monte.",
+  "duree": 3.47,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d8792882": {
+  "qui": "boulon",
+  "texte": "Touche une boîte pour lire son nom.",
+  "fichier": "d8792882.mp3",
+  "sim": 1.0,
+  "entendu": "touche une boîte pour lire son nom.",
+  "duree": 1.68,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a8b290c0": {
+  "qui": "boulon",
+  "texte": "Maintenant, touche la bonne boîte.",
+  "fichier": "a8b290c0.mp3",
+  "sim": 1.0,
+  "entendu": "Maintenant, touche la bonne boîte.",
+  "duree": 1.98,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "e388e867": {
+  "qui": "boulon",
+  "texte": "Tu as une lettre pour ce nom ? Touche la lettre, puis touche la boîte.",
+  "fichier": "e388e867.mp3",
+  "sim": 1.0,
+  "entendu": "Tu as une lettre pour ce nom, touche la lettre, puis touche la boîte.",
+  "duree": 3.84,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "4a8fd12f": {
+  "qui": "boulon",
+  "texte": "Oh, une cloche ! Il y a un mot écrit sur la pierre. Lis-le, il dit quoi faire !",
+  "fichier": "4a8fd12f.mp3",
+  "sim": 0.93,
+  "entendu": "Oh, une cloche ! Il y a un mot écrit sur la pierre. Lille-le ! Il dit quoi faire ?",
+  "duree": 5.02,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "a5a03498": {
+  "qui": "boulon",
+  "texte": "Lis bien la pierre, puis tire sur la corde !",
+  "fichier": "a5a03498.mp3",
+  "sim": 1.0,
+  "entendu": "Lis bien la pierre, puis tire sur la corde.",
+  "duree": 2.93,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "d0fbae1e": {
+  "qui": "boulon",
+  "texte": "Hmm, seul l’écho répond. On relit la pierre, et on recommence depuis le début !",
+  "fichier": "d0fbae1e.mp3",
+  "sim": 0.67,
+  "entendu": "Hum, seuls les cours répondent, on relit la pierre et on recommence depuis le début.",
+  "duree": 4.62,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "62583fa1": {
+  "qui": "boulon",
+  "texte": "Touche la corde pour tirer !",
+  "fichier": "62583fa1.mp3",
+  "sim": 1.0,
+  "entendu": "touche la corde pour tirer.",
+  "duree": 1.33,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "02b0e424": {
+  "qui": "boulon",
+  "texte": "Je lis le mot : combien de pelotes, et de quelle couleur ?",
+  "fichier": "02b0e424.mp3",
+  "sim": 0.91,
+  "entendu": "Je lis le mot combien de pelottes et de quelle couleur.",
+  "duree": 2.94,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5e839673": {
+  "qui": "boulon",
+  "texte": "Il y a une erreur de couleur. Relis la commande !",
+  "fichier": "5e839673.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une erreur de couleur. Relis la commande.",
+  "duree": 2.29,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "ea24132f": {
+  "qui": "boulon",
+  "texte": "Je range les pelotes qui ne vont pas. Relis bien la couleur !",
+  "fichier": "ea24132f.mp3",
+  "sim": 0.92,
+  "entendu": "Je range les pelottes qui ne vont pas.  Relis bien la couleur.",
+  "duree": 3.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "bc20c1c3": {
+  "qui": "boulon",
+  "texte": "C’est trop loin pour moi. Il faudrait un grand saut de lapin !",
+  "fichier": "bc20c1c3.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop loin pour moi. Il faudrait un grand saut de lapin.",
+  "duree": 3.04,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0bdcc9aa": {
+  "qui": "barnabe",
+  "texte": "Hmpf. C’est quoi, dans ta sacoche ? Un timbre ?",
+  "fichier": "0bdcc9aa.mp3",
+  "sim": 0.87,
+  "entendu": "Hum, c'est quoi dans ta sacoche ?  Un timbre ?",
+  "duree": 2.4,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "8c2f2e33": {
+  "qui": "boulon",
+  "texte": "Écoute bien l’écho, puis touche le vrai mot.",
+  "fichier": "8c2f2e33.mp3",
+  "sim": 1.0,
+  "entendu": "Écoute bien l'écho, puis touche le vrai mot.",
+  "duree": 2.47,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "46270e2b": {
+  "qui": "boulon",
+  "texte": "Ohé, l’écho ! Je m’appelle Boulon !",
+  "fichier": "46270e2b.mp3",
+  "sim": 1.0,
+  "entendu": "Ohé, l'écho, je m'appelle Boulon.",
+  "duree": 2.47,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b445c72f": {
+  "qui": "boulon",
+  "texte": "Je demande à l’écho de répéter. Écoute !",
+  "fichier": "b445c72f.mp3",
+  "sim": 0.93,
+  "entendu": "Je demande à l'écoute au répété. Écoute.",
+  "duree": 2.17,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f986f909": {
+  "qui": "boulon",
+  "texte": "L’écho connaît mon nom, maintenant !",
+  "fichier": "f986f909.mp3",
+  "sim": 1.0,
+  "entendu": "L'écho connaît mon nom maintenant.",
+  "duree": 1.62,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "96a2146b": {
+  "qui": "echo",
+  "texte": "Boulon… Boulon… Boulon…",
+  "fichier": "96a2146b.mp3",
+  "sim": 1.0,
+  "entendu": "Boulons, boulons, boulons.",
+  "duree": 1.75,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "90f9acac": {
+  "qui": "boulon",
+  "texte": "C’est drôle ! Mais ce n’est pas la commande. Relis-la !",
+  "fichier": "90f9acac.mp3",
+  "sim": 1.0,
+  "entendu": "C'est drôle, mais ce n'est pas la commande, relis-la !",
+  "duree": 3.03,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "491b2823": {
+  "qui": "boulon",
+  "texte": "Ce qui va bien ne bouge plus.",
+  "fichier": "491b2823.mp3",
+  "sim": 1.0,
+  "entendu": "Ce qui va bien ne bouge plus.",
+  "duree": 1.91,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "12f37c96": {
+  "qui": "boulon",
+  "texte": "Relis la première ligne. Que faut-il fabriquer ?",
+  "fichier": "12f37c96.mp3",
+  "sim": 0.98,
+  "entendu": "Roli, la première ligne, que faut-il fabriquer ?",
+  "duree": 2.72,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "c707ee7d": {
+  "qui": "boulon",
+  "texte": "Relis la deuxième ligne. Que doit-il faire ?",
+  "fichier": "c707ee7d.mp3",
+  "sim": 0.92,
+  "entendu": "On revit la deuxième ligne. Que doit-il faire ?",
+  "duree": 3.37,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "03253703": {
+  "qui": "boulon",
+  "texte": "Relis la troisième ligne. Qu’est-ce qu’il lui faut en plus ?",
+  "fichier": "03253703.mp3",
+  "sim": 1.0,
+  "entendu": "Relie la troisième ligne. Qu'est-ce qu'il lui faut en plus ?",
+  "duree": 3.32,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "c4bc4450": {
+  "qui": "boulon",
+  "texte": "Je tourne un rouleau pour t’aider. À toi de finir !",
+  "fichier": "c4bc4450.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne un rouleau pour t'aider, à toi de finir.",
+  "duree": 2.85,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "7ffe28df": {
+  "qui": "boulon",
+  "texte": "J’enlève des mots qui ne vont pas. Relis bien !",
+  "fichier": "7ffe28df.mp3",
+  "sim": 0.98,
+  "entendu": "j'enlève des mots qui ne vont pas.  Rolie bien !",
+  "duree": 2.9,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "1737afae": {
+  "qui": "boulon",
+  "texte": "Bravo, Pépin ! C’est la plus belle chanson de la forêt !",
+  "fichier": "1737afae.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo Pépin, c'est la plus belle chanson de la forêt.",
+  "duree": 4.75,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "196dc88e": {
+  "qui": "boulon",
+  "texte": "Je vais remettre les morceaux dans l’ordre !",
+  "fichier": "196dc88e.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais remettre les morceaux dans l'ordre.",
+  "duree": 1.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ }
+}

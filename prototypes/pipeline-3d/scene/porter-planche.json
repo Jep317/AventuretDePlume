@@ -1,0 +1,100 @@
+{
+ "nom": "Banc des gestes du pont : Plume prend la planche du haut du râtelier, la porte et la pose sur le premier emplacement du pont d'essai",
+ "unite": "mètre (x vers la droite de l'image, y vers le haut, z vers le spectateur) ; lacet : 0 = tourné vers le spectateur",
+ "meubles": [
+  {
+   "id": "pile",
+   "objet": "pile_planches",
+   "en": [
+    -0.75,
+    -0.35
+   ]
+  },
+  {
+   "id": "pont",
+   "objet": "pont_essai",
+   "en": [
+    0.15,
+    0.05
+   ]
+  }
+ ],
+ "objets": [
+  {
+   "id": "planche.0",
+   "objet": "planche",
+   "sur": "pile",
+   "appui": "etage.0",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "planche.1",
+   "objet": "planche",
+   "sur": "pile",
+   "appui": "etage.1",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "planche.2",
+   "objet": "planche",
+   "sur": "pile",
+   "appui": "etage.2",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "planche.3",
+   "objet": "planche",
+   "sur": "pile",
+   "appui": "etage.3",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "planche.4",
+   "objet": "planche",
+   "sur": "pile",
+   "appui": "etage.4",
+   "en": [
+    0,
+    0
+   ]
+  }
+ ],
+ "personnages": [
+  {
+   "id": "plume",
+   "modele": "plume",
+   "en": [
+    -0.75,
+    -0.02
+   ],
+   "lacet": 3.1416
+  }
+ ],
+ "geste": {
+  "qui": "plume",
+  "fait": "porter-poser",
+  "objet": "planche.4",
+  "main": "L",
+  "dans": "pont",
+  "fente": "place.0",
+  "par": [
+   [
+    -0.35,
+    0.2
+   ]
+  ]
+ },
+ "jeu": 0.002
+}

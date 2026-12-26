@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carte de l'île de l'aventure</title>
+<meta name="claude:search" content="Carte de l'île de l'aventure de Plume, vue de biais, tirée du même modèle 3D que l'île vue du bateau : port, village de Mirabou, gare et ligne du petit train, rivière, pont du moulin, grottes, forêt, montagne, avec les noms, les passages et une échelle en mètres. Dessous, les décisions prises sur la géographie et ce qui reste à trancher.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4fbff,#0b2230);--ink:light-dark(#10303f,#e6f3f8);--mute:light-dark(#4b6774,#9db8c4);--acc:#e0477a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:16px}
+h1{font:600 clamp(28px,5vw,44px)/1.05 Fredoka,sans-serif;margin:8px 0 6px}
+h2{font:600 26px/1.15 Fredoka,sans-serif;margin:28px 0 8px}
+p.lead{color:var(--mute);margin:0;max-width:70ch}
+.map{background:#4590b8;border-radius:14px;overflow-x:auto}
+.map svg{display:block;width:100%;min-width:900px;height:auto}
+svg text{font-family:Nunito,sans-serif}
+.leg{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--mute);margin:10px 0}
+.leg span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;background:var(--c);border:2px solid #10303f}
+.leg span.d::before{background:#fff;border:2px dashed #10303f}
+.ech{display:grid;gap:6px;max-width:760px}.ech div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center}.ech i{display:block;height:12px;border-radius:6px;background:var(--acc)}.ech b{text-align:right;font-variant-numeric:tabular-nums}
+ol{padding-left:22px}li{margin:0 0 12px;max-width:80ch}li b{color:var(--acc)}
+li i{color:var(--mute)}
+.ok{color:var(--mute);font-size:15px}
+</style></head><body>
+<header>
+<h1>Carte de l'île de l'aventure</h1>
+<p class="lead">Mise à jour le 22/12 : la carte est maintenant l'île 3D elle-même, celle qu'on voit du bateau. Mêmes bâtiments que dans le jeu, chacun à sa place. Le phare est au large du port et la place de la gare est ouverte.</p>
+</header>
+<main>
+<div class="map" tabindex="0" aria-label="Carte de l'île, à faire défiler sur un petit écran"><!--CARTE--></div>
+<div class="leg"><span style="--c:#ffd166">Lieu du jeu</span><span class="d">Prévu, pas encore dans le jeu</span></div>
+<p class="ok">Tirets clairs : passages de l'histoire (radeau, bateaux, passerelle). Pointillés violets : sous la terre. Rouge : la suite de la ligne, à décider.</p>
+<h2>Les échelles</h2>
+<!--ECHELLES-->
+
+<h2>Décidé</h2>
+<ol>
+<li><b>La rue mène à la gare.</b> Au bout, elle s'ouvre sur la place de la gare : la gare la ferme, le quai, la voie et le petit train passent derrière. On la voit depuis la rue ; on ne s'y promène pas encore.</li>
+<li><b>Le petit train.</b> Il ne monte pas à la montagne. Ligne : village de la côte (à l'ouest) → gare de Mirabou → pont du moulin → halte de la rive est (bout de ligne). Le village de la côte est toujours accessible ; seul le tronçon après le pont demande un pont solide. Un seul pont pour le train et les piétons.</li>
+<li><b>Le pont.</b> Passage des piétons surélevé côté aval, voie côté amont. La montagne du Grand Sapin est sur la rive est : on y monte à pied, par la forêt.</li>
+
+<li><b>Une île.</b> Pas de Grande Terre.</li>
+<li><b>Hector</b> habite rue de la Gare et travaille à la gare.</li>
+<li><b>La grande horloge</b> est celle de la tour de la gare ; l'horloge détraquée se joue place de la gare.</li>
+<li><b>Le phare</b> est sur un îlot au large, devant le port : on le voit du quai et du ponton, à droite en regardant la mer ; on y ira plus tard avec le bateau d'Ondine.</li>
+<li><b>Les écureuils</b> sont venus chercher du bois côté ouest et sont coincés par le pont cassé ; le radeau sert à rentrer chez eux.</li>
+<li><b>La rivière</b> se jette à l'est du port, visible depuis le bout du quai.</li>
+<li><b>Le phare la nuit de la tempête</b> : une digue de pierre relie l'îlot, à pied à marée basse ; à marée haute, le bateau.</li>
+<li><b>Le tunnel de la poste</b> (lettres violettes de Mamie Bérénice) va des grottes à la cave de la poste en restant côté ouest, sous le village ; seule la grande galerie passe sous la rivière.</li>
+<li><b>Les arrivées sur la rive est</b> (Jérémie, 21/12 21 h 53 : « que chaque arrivée soit logique »). La halte du train est le carrefour de la rive est : la première fois, toutes les traversées y mènent, et c'est là que Plume voit la Lanterne fendue à la longue-vue, lit le poteau et, le soir, le baromètre. <i>Pont</i> (Augustin ou la passe) : on descend du pont droit sur le quai de la halte. <i>Passerelle</i> (Firmin) : elle est en amont, près de la hutte ; un chemin de berge descend la rive est jusqu'à la halte. <i>Radeau</i> : parti de la berge aux saules, en aval, il accoste au débarcadère juste sous la halte. <i>Grottes</i> : la galerie passe sous la rivière et ressort à la lisière, à deux pas de la halte. <i>Bateau</i> : il longe la côte, passe l'embouchure et accoste à la crique de la plage est ; un sentier monte à la lisière puis à la halte. La forêt et la montagne restent fermées jusqu'après la nuit de tempête.</li>
+<li><b>La rue</b> s'appelle « rue de la Gare » (peut changer plus tard). L'auberge reste une façade pour le moment.</li>
+</ol>
+<h2>À décider plus tard</h2>
+<ol>
+<li><b>Après la halte de la rive est, le train ne mène nulle part.</b> À garder en tête : une suite de ligne (le long de la côte est ?) à décider avec les quêtes.</li>
+<li><b>Le village de la côte</b> : à nommer avec ses quêtes.</li>
+</ol>
+<p class="ok">Sources : les décors 3D du jeu (rive ouest, halte, montagne), le moteur et la trame de l'aventure. Pour refaire la carte : src/ile-plan.ts, puis outils/carte-ile.cjs.</p>
+</main>
+</body></html>

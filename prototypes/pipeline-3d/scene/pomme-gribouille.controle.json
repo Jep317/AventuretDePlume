@@ -1,0 +1,146 @@
+{
+ "nom": "Gribouille prend la pomme sur la table basse, la regarde, la repose",
+ "images": 696,
+ "points": 24371,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.02858476315596332,
+   "duree": 8.516666666666666,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.024511448976136174,
+   "duree": 1.2666666666666666,
+   "quand": 9.916666666666666
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.024156294781368055,
+   "duree": 8.983333333333333,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (chest) × head.collerette",
+   "max": 0.023889770860306605,
+   "duree": 8.683333333333334,
+   "quand": 3.933333333333333
+  },
+  {
+   "quoi": "pliure (hips) × upperArmR.brasR",
+   "max": 0.023076603658925138,
+   "duree": 7.15,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (head) × hips.ventre",
+   "max": 0.02096633500843256,
+   "duree": 8.85,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (chest) × head.machoire",
+   "max": 0.01943136258921825,
+   "duree": 8.8,
+   "quand": 6.083333333333333
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.018704072763791553,
+   "duree": 7.216666666666667,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.01789159690285564,
+   "duree": 1.1333333333333333,
+   "quand": 9.916666666666666
+  },
+  {
+   "quoi": "pliure (upperArmR) × hips.ventre",
+   "max": 0.01764313668694037,
+   "duree": 6.65,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (chest) × head.museau",
+   "max": 0.015995502120606887,
+   "duree": 8.75,
+   "quand": 6.083333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.012233685957921351,
+   "duree": 1.6666666666666667,
+   "quand": 9.766666666666667
+  },
+  {
+   "quoi": "pliure (hips) × chest.buste",
+   "max": 0.007220464099094172,
+   "duree": 7.183333333333334,
+   "quand": 3
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.003946056875633754,
+   "duree": 0.43333333333333335,
+   "quand": 9.75
+  }
+ ],
+ "prise": 0.000007888059281323233,
+ "glisse": 0,
+ "horsPortee": 0,
+ "poignet": 0.714141284489852,
+ "choix": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": -0.35,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "penche": 0,
+  "fermeture": {
+   "doigts": [
+    0.7600000000000005,
+    0.47000000000000025,
+    0.9000000000000006
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.052000000000000005,
+  "portee": 0.912592384740384
+ },
+ "recherche": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": -0.35,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "trouve": true,
+  "essayes": 34,
+  "tours": 2,
+  "secondes": 46.1,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.009639435552496274,
+ "secondes": 58.9,
+ "propre": true
+}

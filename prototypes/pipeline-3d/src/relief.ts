@@ -1,0 +1,206 @@
+// Le relief d'un lieu en plein air (lot PC du pont, 21/12). Demande de Jérémie : « pas toujours de grandes
+// plaines plates » ; on est sur une île : des niveaux différents au premier plan et derrière, entre les rives,
+// des collines, des montagnes et la mer visibles au loin. Le terrain n'est pas fabriqué par l'atelier (trop
+// grand, une seule forme) : la page le tire d'une fonction hauteur(x, z) et d'une fonction de teinte, en
+// facettes (même style que les arbres et les objets). Communs :
+//   - terrain(f, zone)  : un maillage en relief, couleurs par sommet, ombres reçues ;
+//   - bruit(x, z)       : un bruit doux et déterministe (0 à 1) pour les bosses et les taches ;
+//   - rochers(liste)    : des rochers à facettes posés sur le terrain (une seule forme répétée) ;
+//   - bosquet(liste)    : une forêt lointaine de sapins simples (une seule forme répétée), pour les pentes au loin.
+// Un lieu garde sa forme dans son propre fichier (src/riviere-relief.ts pour la rive ouest).
+import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, ConeGeometry, DodecahedronGeometry, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+
+export type Hauteur = (x: number, z: number) => number
+/** La couleur d'un point : sa position, sa pente (0 plat, 1 à 45°, plus raide au-delà) et un bruit (0 à 1). */
+type Teinte = (x: number, y: number, z: number, pente: number, n: number) => string | Color
+export interface Zone { x0: number; x1: number; z0: number; z1: number; pas: number; /** sous ce cadre, le terrain s'enfonce (un terrain plus fin le couvre) */ trou?: [number, number, number, number] }
+
+// ─── Le bruit ────────────────────────────────────────────────────────────────────────────────────
+function h2(i: number, j: number): number {
+  let n = (i * 374761393 + j * 668265263) | 0
+  n = Math.imul(n ^ (n >>> 13), 1274126177)
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296
+}
+function valeur(x: number, z: number): number {
+  const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j
+  const s = (t: number) => t * t * (3 - 2 * t)
+  const a = h2(i, j), b = h2(i + 1, j), c = h2(i, j + 1), d = h2(i + 1, j + 1)
+  return a + (b - a) * s(u) + (c - a) * s(v) + (a - b - c + d) * s(u) * s(v)
+}
+/** Un bruit doux (trois octaves), de 0 à 1 ; `echelle` : la taille des bosses en mètres. */
+export function bruit(x: number, z: number, echelle = 6): number {
+  const p = x / echelle, q = z / echelle
+  return (valeur(p, q) * 0.57 + valeur(p * 2.1 + 17, q * 2.1 + 5) * 0.29 + valeur(p * 4.3 + 3, q * 4.3 + 31) * 0.14)
+}
+/** De 0 à 1 entre a et b, en douceur. */
+export const doux = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+
+// ─── Le terrain ──────────────────────────────────────────────────────────────────────────────────
+/** Un terrain en relief sur une grille, en facettes (chaque triangle a sa couleur : celle de son milieu). */
+export function terrain(h: Hauteur, teinte: Teinte, z: Zone): Mesh {
+  const nx = Math.round((z.x1 - z.x0) / z.pas), nz = Math.round((z.z1 - z.z0) / z.pas)
+  const H = (x: number, zz: number) => {
+    const y = h(x, zz)
+    const t = z.trou
+    return t && x > t[0] && x < t[1] && zz > t[2] && zz < t[3] ? y - 6 : y
+  }
+  const ys = new Float32Array((nx + 1) * (nz + 1))
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) ys[j * (nx + 1) + i] = H(z.x0 + i * z.pas, z.z0 + j * z.pas)
+  const pos = new Float32Array(nx * nz * 6 * 3), col = new Float32Array(nx * nz * 6 * 3)
+  const c = new Color()
+  let k = 0
+  const tri = (a: number[], b: number[], d: number[]) => {
+    const mx = (a[0] + b[0] + d[0]) / 3, my = (a[1] + b[1] + d[1]) / 3, mz = (a[2] + b[2] + d[2]) / 3
+    // la pente du triangle : sa normale
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2]
+    const nX = uy * vz - uz * vy, nY = uz * vx - ux * vz, nZ = ux * vy - uy * vx
+    const pente = Math.hypot(nX, nZ) / Math.max(1e-6, Math.abs(nY))
+    const t = teinte(mx, my, mz, pente, bruit(mx, mz, 2.5))
+    c.set(t as Color)
+    for (const p of [a, b, d]) { pos.set(p, k * 3); col.set([c.r, c.g, c.b], k * 3); k++ }
+  }
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const P = (ii: number, jj: number) => [z.x0 + ii * z.pas, ys[jj * (nx + 1) + ii], z.z0 + jj * z.pas]
+    const a = P(i, j), b = P(i + 1, j), d = P(i, j + 1), e = P(i + 1, j + 1)
+    if ((i + j) % 2) { tri(a, d, b); tri(b, d, e) } else { tri(a, d, e); tri(a, e, b) }
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new BufferAttribute(pos, 3))
+  g.setAttribute('color', new BufferAttribute(col, 3))
+  g.computeVertexNormals()
+  const m = new Mesh(g, new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 }))
+  m.receiveShadow = true
+  return m
+}
+
+/** La hauteur du terrain TEL QU'IL EST DESSINÉ par terrain(h, …, zone) : sur un grand pas, le maillage s'écarte de h
+ *  (jusqu'à un mètre et plus sur les pentes du lointain) ; ce qui y est posé doit suivre les triangles, pas h. */
+export function surMaillage(h: Hauteur, z: Zone): Hauteur {
+  return (x, zz) => {
+    const fx = (x - z.x0) / z.pas, fz = (zz - z.z0) / z.pas, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j
+    const H = (ii: number, jj: number) => h(z.x0 + ii * z.pas, z.z0 + jj * z.pas)
+    const a = H(i, j), b = H(i + 1, j), d = H(i, j + 1), e = H(i + 1, j + 1)
+    if ((i + j) % 2) return u + v <= 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v)
+    return v >= u ? a + (e - d) * u + (d - a) * v : a + (b - a) * u + (e - b) * v
+  }
+}
+
+// ─── Un sentier, le lit d'un ruisseau : une bande à bords lisses ─────────────────────────────────
+/** La même ligne [x, z], arrondie, un point tous les `pas` mètres. */
+export function adoucir(ligne: [number, number][], pas = 0.5): [number, number][] {
+  const c = new CatmullRomCurve3(ligne.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal')
+  return c.getSpacedPoints(Math.max(1, Math.round(c.getLength() / pas))).map((p) => [p.x, p.z])
+}
+/** Une bande de sol le long d'une ligne arrondie, posée sur le terrain dessiné (`sol` : surMaillage). Peint dans les triangles
+ *  du terrain, un sentier oblique fait des marches d'escalier ; ici ses bords sont lisses, à peine irréguliers. */
+export function bande(ligne: [number, number][], demi: number, sol: Hauteur, couleur: (b: number, bord: number) => Color): Mesh {
+  const l = adoucir(ligne, 0.25), V = [-1, -0.6, 0, 0.6, 1], pos: number[] = [], col: number[] = [], index: number[] = []
+  l.forEach(([x, z], i) => {
+    const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+    const nx = -(b[1] - a[1]) / n, nz = (b[0] - a[0]) / n
+    V.forEach((v, k) => {
+      const r = v * demi * (0.8 + 0.45 * bruit(x + v * 9, z - v * 9, 1.6)), px = x + nx * r, pz = z + nz * r
+      pos.push(px, sol(px, pz) + (Math.abs(v) === 1 ? -0.01 : 0.05), pz)
+      const c = couleur(bruit(px, pz, 2.5), Math.abs(v))
+      col.push(c.r, c.g, c.b)
+      if (i && k) { const q = i * V.length + k; index.push(q - V.length - 1, q - V.length, q - 1, q - 1, q - V.length, q) }
+    })
+  })
+  const g = new BufferGeometry()
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
+  g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  const m = new Mesh(g, new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: DoubleSide }))
+  m.receiveShadow = true
+  return m
+}
+
+// La couleur est portée par chaque copie (setColorAt) ; le matériau reste blanc, sinon elle compte deux fois
+// (couleur × couleur : rochers et sapins lointains presque noirs ; trouvé par la charte des matières, 21/12).
+// ─── Rochers et forêts lointaines ────────────────────────────────────────────────────────────────
+/** Des rochers à facettes : [x, z, taille] ; posés à la hauteur du terrain (enfoncés d'un tiers). */
+export function rochers(liste: [number, number, number][], h: Hauteur, couleur = '#9A948A'): InstancedMesh {
+  const m = new InstancedMesh(new DodecahedronGeometry(1, 0), new MeshStandardMaterial({ color: '#FFFFFF', flatShading: true, roughness: 0.9 }), liste.length)
+  const q = new Quaternion(), M = new Matrix4()
+  liste.forEach(([x, z, r], i) => {
+    q.setFromAxisAngle(new Vector3(h2(i, 3) - 0.5, 1, h2(i, 7) - 0.5).normalize(), h2(i, 11) * 6.28)
+    M.compose(new Vector3(x, h(x, z) + r * 0.25, z), q, new Vector3(r * (0.9 + h2(i, 5) * 0.5), r * (0.6 + h2(i, 9) * 0.3), r))
+    m.setMatrixAt(i, M)
+    m.setColorAt(i, new Color(couleur).multiplyScalar(0.85 + h2(i, 13) * 0.3))
+  })
+  m.castShadow = m.receiveShadow = true
+  return m
+}
+
+/** Une forêt lointaine : des sapins simples (un cône) en [x, z, taille], posés sur le terrain. */
+export function bosquet(liste: [number, number, number][], h: Hauteur, couleur = '#2F6B3E'): InstancedMesh {
+  // la silhouette des sapins noueux (src/arbres.ts) vue de loin : trois étages aux bords inégaux qui retombent
+  const g = mergeGeometries([0, 1, 2].map((e) => {
+    const c = new ConeGeometry(0.5 - e * 0.12, 0.5, 7, 1, true), P = c.attributes.position
+    c.translate(0, 0.35 + e * 0.23, 0)
+    for (let i = 8; i < P.count; i++) {
+      const k = 0.72 + h2(i % 7, e + 5) * 0.5
+      P.setXYZ(i, P.getX(i) * k, P.getY(i) - h2(i % 7, e + 9) * 0.12, P.getZ(i) * k)
+    }
+    return c
+  }))
+  const m = new InstancedMesh(g, new MeshStandardMaterial({ color: '#FFFFFF', flatShading: true, roughness: 0.9 }), liste.length)
+  m.userData.arbre = 'lointain'          // un arbre pour separerArbres (src/arbres.ts)
+  const M = new Matrix4(), q = new Quaternion()
+  liste.forEach(([x, z, t], i) => {
+    M.compose(new Vector3(x, h(x, z) - 0.2 * t, z), q, new Vector3(t, t * (1.8 + h2(i, 2) * 0.8), t))
+    m.setMatrixAt(i, M)
+    m.setColorAt(i, new Color(couleur).multiplyScalar(0.8 + h2(i, 4) * 0.45))
+  })
+  return m
+}
+
+/** Des points tirés au hasard (déterministe) dans un cadre, gardés si `garder(x, z)` le veut. */
+export function semer(n: number, x0: number, x1: number, z0: number, z1: number, garder: (x: number, z: number) => boolean, graine = 1): [number, number][] {
+  const out: [number, number][] = []
+  for (let i = 0; out.length < n && i < n * 20; i++) {
+    const x = x0 + h2(i, graine) * (x1 - x0), z = z0 + h2(graine, i + 1000) * (z1 - z0)
+    if (garder(x, z)) out.push([x, z])
+  }
+  return out
+}
+
+/** La caméra ne passe jamais sous le sol ni sous l'eau (`sol(x, z)` : la hauteur à ne pas franchir) : sinon, en
+ *  tournant la vue au doigt, on voit le dessous du terrain et la mer plate (berge aux saules, 21/12, retour de Jérémie). */
+export function garderAuDessus(p: Vector3, sol: Hauteur, marge = 0.35): void {
+  const y = sol(p.x, p.z) + marge
+  if (p.y < y) p.y = y
+}
+
+/** Des touffes d'herbe haute (quelques brins en cônes fins, une seule forme répétée) en [x, z, taille], posées sur le
+ *  terrain. Né aux grottes (lot RG, « plus de détails, objets naturels ») : à semer dans tout lieu en plein air. */
+export function touffes(liste: [number, number, number][], h: Hauteur, couleurs = ['#6E9E45', '#86B455', '#5C8A3C', '#9DBA5A']): InstancedMesh {
+  const brins: BufferGeometry[] = []
+  for (let k = 0; k < 6; k++) {
+    const g = new ConeGeometry(0.012, 0.22 + (k % 3) * 0.06, 3)
+    g.translate(0, 0.11 + (k % 3) * 0.03, 0)
+    g.rotateZ(((k % 3) - 1) * 0.35)
+    g.rotateY(k * 1.05)
+    g.translate(Math.cos(k * 1.9) * 0.03, 0, Math.sin(k * 1.9) * 0.03)
+    brins.push(g.index ? g.toNonIndexed() : g)
+  }
+  const n = brins.reduce((s, g) => s + g.attributes.position.count, 0)
+  const pos = new Float32Array(n * 3)
+  let o = 0
+  for (const g of brins) { pos.set(g.attributes.position.array as Float32Array, o); o += g.attributes.position.array.length }
+  const geo = new BufferGeometry()
+  geo.setAttribute('position', new BufferAttribute(pos, 3))
+  geo.computeVertexNormals()
+  const m = new InstancedMesh(geo, new MeshStandardMaterial({ color: '#FFFFFF', flatShading: true, roughness: 0.95 }), liste.length)
+  const M = new Matrix4(), q = new Quaternion(), Y = new Vector3(0, 1, 0)
+  liste.forEach(([x, z, t], i) => {
+    q.setFromAxisAngle(Y, h2(i, 21) * 6.28)
+    M.compose(new Vector3(x, h(x, z) - 0.02, z), q, new Vector3(t, t * (0.8 + h2(i, 23) * 0.6), t))
+    m.setMatrixAt(i, M)
+    m.setColorAt(i, new Color(couleurs[i % couleurs.length]).multiplyScalar(0.85 + h2(i, 25) * 0.3))
+  })
+  m.receiveShadow = true
+  return m
+}

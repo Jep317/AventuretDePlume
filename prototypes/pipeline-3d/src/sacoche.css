@@ -1,0 +1,27 @@
+/* La sacoche à l'écran, UN SEUL modèle pour toutes les pages (CR8 de la critique, 22/12) : en haut à droite, une
+   enveloppe par lettre ; celle qu'on a choisie sort un peu vers la gauche. Un nom court ou une adresse : même écriture. */
+#sacoche { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 8px; z-index: 4; }
+#sacoche[hidden] { display: none; }
+#sacoche .enveloppe { min-width: 92px; max-width: 34vw; min-height: 54px; padding: 4px 12px; border-radius: 6px; background: #fbf5e6; border: 2px solid #d9cbaa; box-shadow: 0 2px 6px rgba(80, 50, 20, 0.18); font-size: 22px; color: #2b3a8c; cursor: pointer; text-align: center; }
+#sacoche .attachee { font-family: 'Playwrite FR Trad', cursive; font-size: 20px; line-height: 2.4; }
+/* La petite adresse sous le nom : en imprimerie ; le nom prend alors moins de hauteur, pour que cinq lettres tiennent. */
+#sacoche .enveloppe:has(.adresse) .attachee { display: block; line-height: 1.9; }
+#sacoche .enveloppe:has(.adresse) .attachee.haute { line-height: 2.3; }
+/* Le nom glisse dans sa ligne, sans agrandir l'enveloppe : vers le bas, la boucle du M ou du R ne touche plus le bord ; vers
+   le haut s'il descend (g, p) sans accent sur sa capitale, pour ne pas mordre sur l'adresse. */
+#sacoche .enveloppe:has(.adresse) .attachee { position: relative; top: 2px; }
+#sacoche .enveloppe:has(.adresse) .attachee.haute { top: 0; }
+#sacoche .enveloppe:has(.adresse) .attachee.basse { top: -4px; }
+#sacoche .adresse { display: block; font-size: 16px; line-height: 1.15; padding-bottom: 3px; color: #5a4a35; }
+#sacoche .enveloppe.choisie { border-color: #e0a526; background: #fff1c4; transform: translateX(-8px); box-shadow: 0 6px 14px rgba(200, 140, 20, 0.35); }
+/* Un objet (la pomme) : un rond et son nom, sans papier ni bord d'enveloppe. */
+#sacoche .enveloppe.objet { align-self: flex-end; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+#sacoche .objet .image { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #8a5a34; border: 3px solid #f3dfb8; box-shadow: 0 2px 6px rgba(80, 50, 20, 0.35); font-size: 36px; line-height: 1; }
+#sacoche .objet .nom { margin-top: 3px; padding: 0 9px; border-radius: 9px; background: rgba(60, 38, 18, 0.82); color: #fff; font-size: 16px; line-height: 1.4; }
+#sacoche .objet.choisie .image { background: #c98a2b; border-color: #ffc93c; box-shadow: 0 0 0 4px rgba(255, 201, 60, 0.45); }
+@media (max-height: 500px) { #sacoche .objet .image { width: 52px; height: 52px; font-size: 29px; } #sacoche .objet .nom { font-size: 15px; } }
+@media (max-height: 500px) { #sacoche { gap: 5px; } #sacoche .enveloppe { min-width: 76px; min-height: 44px; padding: 2px 12px; } #sacoche .attachee { font-size: 17px; } #sacoche .adresse { font-size: 15px; line-height: 1.05; padding-bottom: 2px; }
+  /* Cinq lettres avec leur adresse ne descendent pas plus bas qu'avant : dessous, il y a des boîtes à toucher. */
+  #sacoche:has(.adresse) { gap: 3px; } #sacoche .enveloppe:has(.adresse) { padding: 0 12px; } #sacoche .enveloppe:has(.adresse) .attachee { line-height: 1.75; } #sacoche .enveloppe:has(.adresse) .attachee.haute { line-height: 2.3; } #sacoche .enveloppe:has(.adresse) .attachee.basse { top: -2px; } }
+
+@media (max-height: 500px) { #sacoche .enveloppe.objet { min-width: 0; min-height: 0; padding: 0; } }

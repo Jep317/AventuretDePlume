@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Barnabé et Plume : prototype de personnages animés</title>
+    <meta name="claude:search" content="Prototype d'animation en 3D : un blaireau se réveille, balaie sa maison, écrit une lettre et la donne à une chouette. On regarde la séquence, on la met en pause, on avance dans le temps et on tourne la caméra autour des personnages. Petite scène de dessin animé dans une chambre chaleureuse." />
+    <style>
+      html, body { margin: 0; height: 100%; background: #2b2230; overflow: hidden; font-family: system-ui, sans-serif; }
+      #vue { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="ui"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

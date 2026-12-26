@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pont du moulin en 3D : maquette du pont et de la voie du petit train</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, maquette du pont du moulin sur la rivière : pont de pierre et de bois emporté par la crue (rails tordus qui pendent dans l'eau), puis réparé planche par planche (cinq planches numérotées d'ouest en est), la voie du petit train qui passe sur le même pont, le moulin et sa roue, le petit train qui s'arrête avant le pont cassé ou traverse le pont réparé.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe" id="etats"></span>
+      <span class="groupe" id="vues"></span>
+      <span class="groupe"><button id="train">Le train passe</button><button id="lucarne">Lucarne</button><button id="tirer">Ils tirent</button><button id="plume">Plume</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/riviere.ts"></script>
+  </body>
+</html>

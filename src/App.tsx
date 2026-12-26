@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { BADGES } from './data/rewards'
 import { useToasts } from './state/announce'
 import { SplashScreen } from './screens/SplashScreen'
@@ -13,6 +13,10 @@ import { CollectionScreen } from './screens/CollectionScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { ParentScreen } from './screens/ParentScreen'
 import { HouseScreen } from './screens/HouseScreen'
+import { Paysage } from './components/Paysage'
+import { House3D } from './screens/House3D'
+import { troisPossible } from './trois/chargement'
+import { JEU_3D } from './enLigne'
 import { stopSpeaking } from './audio/voice'
 
 export type Route =
@@ -31,6 +35,12 @@ export type Route =
 
 export type Go = (r: Route) => void
 
+/**
+ * Aperçu de l'aventure (build avec VITE_ADVENTURE_PREVIEW) : l'écran d'essai seul.
+ * Sans cette variable, rien de l'aventure n'entre dans le jeu.
+ */
+const AdventurePreview = import.meta.env.VITE_ADVENTURE_PREVIEW ? lazy(() => import('./adventure/ecran/AventureEssai')) : null
+
 export default function App() {
   const [route, setRoute] = useState<Route>(import.meta.env.VITE_HOUSE_PREVIEW ? { name: 'house' } : { name: 'splash' })
   const go: Go = (r) => {
@@ -41,6 +51,15 @@ export default function App() {
   const toasts = useToasts()
   // Tests automatiques dans un navigateur (bench/e2e) : aller droit à un écran.
   ;(window as unknown as { __plumeGo?: Go }).__plumeGo = go
+
+  if (AdventurePreview)
+    return (
+      <div className="app">
+        <Suspense fallback={null}>
+          <AdventurePreview />
+        </Suspense>
+      </div>
+    )
 
   let screen
   switch (route.name) {
@@ -78,13 +97,15 @@ export default function App() {
       screen = <ParentScreen go={go} />
       break
     case 'house':
-      screen = <HouseScreen go={go} />
+      screen = troisPossible() ? <House3D go={go} /> : <HouseScreen go={go} />
       break
   }
 
   return (
     <div className={`app route-${route.name}`}>
       {screen}
+      {/* L'accueil se joue debout (son bouton couche l'écran) ; les réglages et l'espace parent ont un clavier à taper. */}
+      {JEU_3D && !['splash', 'settings', 'parent'].includes(route.name) && <Paysage />}
       <div className="toasts" aria-live="polite">
         {toasts.map((t) => {
           const b = BADGES.find((x) => x.id === t.id)!

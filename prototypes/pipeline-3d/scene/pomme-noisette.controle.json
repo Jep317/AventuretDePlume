@@ -1,0 +1,110 @@
+{
+ "nom": "Noisette prend la pomme sur la table basse, la regarde, la repose",
+ "images": 696,
+ "points": 27723,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.017756784052394853,
+   "duree": 1.1666666666666667,
+   "quand": 9.95
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.0163388339918169,
+   "duree": 1.0166666666666666,
+   "quand": 9.95
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.014068929349072324,
+   "duree": 5.2,
+   "quand": 9.8
+  },
+  {
+   "quoi": "pliure (chest) × head.tete",
+   "max": 0.01362550010832573,
+   "duree": 9.166666666666666,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.013491519756919916,
+   "duree": 9.133333333333333,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.01088090997793903,
+   "duree": 4.7,
+   "quand": 9.733333333333333
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.007424069817701103,
+   "duree": 1.6666666666666665,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.004675010999676358,
+   "duree": 2.7666666666666666,
+   "quand": 1.9333333333333333
+  }
+ ],
+ "prise": 0.0000010096545377637806,
+ "glisse": 3.1408188772794506e-8,
+ "horsPortee": 0,
+ "poignet": 1.096589781219997,
+ "choix": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 1,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.03,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "penche": 0.05,
+  "fermeture": {
+   "doigts": [
+    0.8800000000000006,
+    0.7100000000000004,
+    0.8800000000000006
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.05224,
+  "portee": 0.9298931403160225
+ },
+ "recherche": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 1,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.03,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "trouve": true,
+  "essayes": 3,
+  "tours": 0,
+  "secondes": 22.4,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.011535809861517764,
+ "secondes": 41.1,
+ "propre": true
+}

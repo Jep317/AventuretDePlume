@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pont en 3D : la hutte et le barrage des castors</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, le pont du moulin, lieu de la hutte des castors : rivière qui coule, barrage avec ses états (ouvert, un cran, deux crans, fermé, avec une passe), chute d'eau, lac qui monte, hutte de branches, tas de six fagots à étiquettes, souche où l'on déroule le vieux plan du moulin, passerelle des castors, saules, sapins, collines et cascade. Plume pour l'échelle.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe" id="vues">
+        <button data-vue="large">Le lieu</button><button data-vue="barrage">Barrage</button><button data-vue="fagots">Fagots</button><button data-vue="plan">Vieux plan</button><button data-vue="hutte">Hutte</button><button data-vue="passerelle">Passerelle</button><button data-vue="loin">Au loin</button>
+      </span>
+      <span class="groupe" id="etats"></span>
+      <span class="groupe"><button data-voir="passerelle">Passerelle</button><button data-voir="plume">Plume</button><button data-voir="places">Places</button><button id="texte">Texte P1</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/hutte.ts"></script>
+  </body>
+</html>

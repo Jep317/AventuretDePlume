@@ -1,0 +1,115 @@
+{
+ "lieu": "village.rue-de-mirabou",
+ "titre": "La rue de Mirabou, du trottoir d'en face : les maisons, les boîtes, l'aire de jeux, le tilleul ; au bout à gauche, la place",
+ "decor": "rue",
+ "vue": [
+  2.6,
+  3.4,
+  2.2,
+  -2.2,
+  1.4,
+  -2.8
+ ],
+ "plume": [
+  -0.6,
+  0.2,
+  0.2
+ ],
+ "touchables": [
+  {
+   "vers": "village.place",
+   "chemin": [
+    [
+     -3.0,
+     0.5
+    ],
+    [
+     -7.0,
+     0.4
+    ],
+    [
+     -10.4,
+     -0.2
+    ]
+   ],
+   "zones": [
+    {
+     "centre": [
+      -4.2,
+      0.03,
+      0.45
+     ],
+     "taille": [
+      1.0,
+      0.06,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "vers": "village.gare",
+   "chemin": [[-0.6, 0.2], [0.7, -0.9], [3.6, 0.1], [6.6, 2.0]],
+   "zones": [{"centre": [0.7, 0.03, -0.95], "taille": [1.0, 0.06, 0.8]}]
+  }
+ ],
+ "vueEtroite": [
+  2.6,
+  3.4,
+  2.2,
+  -2.2,
+  1.4,
+  -2.8
+ ],
+ "fov": 64.0,
+ "clotures": [
+  {
+   "de": [
+    -1.95,
+    -2.2
+   ],
+   "a": [
+    1.95,
+    -2.2
+   ],
+   "passage": [
+    [
+     0.0,
+     -1.6
+    ],
+    [
+     0.0,
+     -2.5
+    ]
+   ]
+  }
+ ],
+ "acces": {
+  "lettre.l5": [
+   [
+    0.0,
+    -1.4
+   ],
+   [
+    0.0,
+    -2.35
+   ],
+   [
+    0.55,
+    -2.35
+   ]
+  ]
+ },
+ "pres": {
+  "de": -6.4,
+  "a": 4.2,
+  "vue": [
+   0,
+   1.05,
+   0.45,
+   0,
+   0.88,
+   -1.6
+  ]
+ }
+}

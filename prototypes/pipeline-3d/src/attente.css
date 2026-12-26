@@ -1,0 +1,14 @@
+/* L'attente entre deux lieux (src/attente.ts) : l'image du lieu, son nom sur un bandeau clair, trois plumes qui sautillent. */
+.ecran.attente, .ecran.noir.attente { background: linear-gradient(#27406b 0%, #7f8fb8 55%, #f0c9a4 100%) center / cover no-repeat; transition: none; align-items: flex-end; }
+.ecran.attente .boite { margin-bottom: clamp(56px, 17vh, 130px); gap: 14px; }
+.ecran.attente .titre { padding: 6px 26px 9px; border-radius: 40px; background: rgba(255, 250, 240, 0.92); color: #2b3a5c; text-shadow: none; box-shadow: 0 4px 14px rgba(20, 24, 40, 0.3); }
+.ecran #phrase { margin: 0; padding: 5px 18px 7px; border-radius: 22px; background: rgba(20, 24, 40, 0.72); color: #fffaf0; font: clamp(18px, 5vh, 26px)/1.3 Andika, sans-serif; }
+.ecran #phrase[hidden] { display: none; }
+.ecran.attente button:disabled { display: none; }
+.ecran.attente #recit-noir:empty { display: none; }
+.ecran.attente #recit-noir { padding: 4px 14px; border-radius: 10px; background: rgba(20, 24, 40, 0.65); color: #f4ecd8; }
+.patience { position: absolute; left: 0; right: 0; bottom: clamp(18px, 6vh, 48px); display: flex; justify-content: center; gap: 14px; }
+.patience i { width: 15px; height: 26px; border-radius: 80% 12% 80% 12%; background: #fffaf0; box-shadow: 0 2px 6px rgba(20, 24, 40, 0.55); animation: sautille 1.2s ease-in-out infinite; }
+.patience i:nth-child(2) { animation-delay: 0.18s; }
+.patience i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes sautille { 0%, 55%, 100% { transform: rotate(18deg); } 28% { transform: translateY(-14px) rotate(-6deg); } }

@@ -1,0 +1,1863 @@
+{
+ "version": 1,
+ "parties": {
+  "owl": {
+   "compagnon": "owl",
+   "graine": 11,
+   "jour": 1,
+   "moment": "matin",
+   "lieu": "port.quai",
+   "faits": {
+    "prologue": "en-cours",
+    "pont.etat": "emporte",
+    "pont.planches": 0,
+    "pile": 5,
+    "pont.solidite": "aucune",
+    "passerelle": false,
+    "barrage": "ouvert",
+    "barrage.crans": 0,
+    "galerie.corde-guide": "absente",
+    "radeau": "aucun",
+    "radeau.troncs": 0,
+    "radeau.attache": false,
+    "bateau.navette": false,
+    "bateau.conductrice": "aucune",
+    "rosalie.a-retrouve-sa-recette": false,
+    "capitaine.a-des-nouvelles": false,
+    "plume.a-repare-le-pont": false,
+    "plume.a-aide-firmin": false,
+    "voisins.reconcilies": false,
+    "plume.a-construit-le-radeau": false,
+    "mamie.a-guide-plume": false,
+    "perle.a-vu-ondine-naviguer": false,
+    "perle.a-conduit-plume": false
+   },
+   "depuis": {},
+   "sait": [],
+   "sacoche": [],
+   "mains": [],
+   "avec": null,
+   "joues": {},
+   "journal": [],
+   "textes": {
+    "lettre-violette-1": "P1"
+   },
+   "melanges": {
+    "tas-de-fagots": [
+     "bouleau-1",
+     "saule-3",
+     "sureau-2",
+     "saule-1",
+     "sureau-1",
+     "saule-2"
+    ]
+   },
+   "enCours": {
+    "moment": "arrivee",
+    "pas": 3,
+    "aides": 0,
+    "entree": {
+     "n": 1,
+     "jour": 1,
+     "moment": "matin",
+     "source": "arrivee",
+     "evenements": [],
+     "change": []
+    },
+    "engage": false,
+    "auto": {
+     "avant": "18t048khc",
+     "sansEffet": []
+    }
+   }
+  },
+  "dragon": {
+   "compagnon": "dragon",
+   "graine": 12,
+   "jour": 1,
+   "moment": "matin",
+   "lieu": "village.poste",
+   "faits": {
+    "prologue": "en-cours",
+    "pont.etat": "emporte",
+    "pont.planches": 0,
+    "pile": 5,
+    "pont.solidite": "aucune",
+    "passerelle": false,
+    "barrage": "ouvert",
+    "barrage.crans": 0,
+    "galerie.corde-guide": "absente",
+    "radeau": "aucun",
+    "radeau.troncs": 0,
+    "radeau.attache": false,
+    "bateau.navette": false,
+    "bateau.conductrice": "aucune",
+    "rosalie.a-retrouve-sa-recette": false,
+    "capitaine.a-des-nouvelles": false,
+    "plume.a-repare-le-pont": false,
+    "plume.a-aide-firmin": false,
+    "voisins.reconcilies": false,
+    "plume.a-construit-le-radeau": false,
+    "mamie.a-guide-plume": false,
+    "perle.a-vu-ondine-naviguer": false,
+    "perle.a-conduit-plume": false
+   },
+   "depuis": {},
+   "sait": [
+    "indice.encre-violette",
+    "indice.grosses-lettres"
+   ],
+   "sacoche": [
+    "sacoche",
+    "carnet-de-la-fete"
+   ],
+   "mains": [],
+   "avec": null,
+   "joues": {
+    "arrivee": 1,
+    "la-sacoche": 1,
+    "trier.l1": 1
+   },
+   "journal": [
+    {
+     "n": 1,
+     "jour": 1,
+     "moment": "matin",
+     "source": "arrivee",
+     "evenements": [
+      {
+       "id": "arrivee"
+      }
+     ],
+     "change": [
+      {
+       "sait": "indice.encre-violette"
+      },
+      {
+       "sait": "indice.grosses-lettres"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "jour": 1,
+     "moment": "matin",
+     "source": "la-sacoche",
+     "evenements": [
+      {
+       "id": "sacoche.recue"
+      }
+     ],
+     "change": [
+      {
+       "donne": "sacoche"
+      },
+      {
+       "donne": "carnet-de-la-fete"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l1",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l1"
+       }
+      }
+     ],
+     "change": []
+    }
+   ],
+   "textes": {
+    "lettre-violette-1": "P1",
+    "nom-sur-enveloppe/lettre.l1": "P1",
+    "nom-sur-enveloppe/lettre.l2": "P1"
+   },
+   "melanges": {
+    "tas-de-fagots": [
+     "saule-1",
+     "saule-2",
+     "bouleau-1",
+     "saule-3",
+     "sureau-2",
+     "sureau-1"
+    ]
+   },
+   "enCours": {
+    "moment": "trier.l2",
+    "pas": 1,
+    "aides": 1,
+    "entree": {
+     "n": 4,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l2",
+     "evenements": [],
+     "change": []
+    },
+    "engage": false
+   }
+  },
+  "robot": {
+   "compagnon": "robot",
+   "graine": 13,
+   "jour": 1,
+   "moment": "apres-midi",
+   "lieu": "village.rue-de-mirabou",
+   "faits": {
+    "prologue": "en-cours",
+    "pont.etat": "emporte",
+    "pont.planches": 0,
+    "pile": 5,
+    "pont.solidite": "aucune",
+    "passerelle": false,
+    "barrage": "ouvert",
+    "barrage.crans": 0,
+    "galerie.corde-guide": "absente",
+    "radeau": "aucun",
+    "radeau.troncs": 0,
+    "radeau.attache": false,
+    "bateau.navette": false,
+    "bateau.conductrice": "aucune",
+    "rosalie.a-retrouve-sa-recette": false,
+    "capitaine.a-des-nouvelles": false,
+    "plume.a-repare-le-pont": false,
+    "plume.a-aide-firmin": false,
+    "voisins.reconcilies": false,
+    "plume.a-construit-le-radeau": false,
+    "mamie.a-guide-plume": false,
+    "perle.a-vu-ondine-naviguer": false,
+    "perle.a-conduit-plume": false
+   },
+   "depuis": {},
+   "sait": [
+    "indice.encre-violette",
+    "indice.grosses-lettres",
+    "indices-de-margot.lus"
+   ],
+   "sacoche": [
+    "sacoche",
+    "carnet-de-la-fete",
+    "lettre.l3",
+    "lettre.l4"
+   ],
+   "mains": [],
+   "avec": null,
+   "joues": {
+    "arrivee": 1,
+    "la-sacoche": 1,
+    "trier.l1": 1,
+    "trier.l2": 1,
+    "trier.l3": 1,
+    "fin-du-tri": 1,
+    "lettre-sous-le-banc": 1,
+    "livrer.l1": 1,
+    "livrer.l2": 1
+   },
+   "journal": [
+    {
+     "n": 1,
+     "jour": 1,
+     "moment": "matin",
+     "source": "arrivee",
+     "evenements": [
+      {
+       "id": "arrivee"
+      }
+     ],
+     "change": [
+      {
+       "sait": "indice.encre-violette"
+      },
+      {
+       "sait": "indice.grosses-lettres"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "jour": 1,
+     "moment": "matin",
+     "source": "la-sacoche",
+     "evenements": [
+      {
+       "id": "sacoche.recue"
+      }
+     ],
+     "change": [
+      {
+       "donne": "sacoche"
+      },
+      {
+       "donne": "carnet-de-la-fete"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l1",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l1"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 4,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l2",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l2"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 5,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l3",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l3"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 6,
+     "jour": 1,
+     "moment": "matin",
+     "source": "fin-du-tri",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l1"
+      },
+      {
+       "donne": "lettre.l2"
+      },
+      {
+       "donne": "lettre.l3"
+      },
+      {
+       "sait": "indices-de-margot.lus"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "jour": 1,
+     "moment": "matin",
+     "source": "lettre-sous-le-banc",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l4"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "jour": 1,
+     "moment": "apres-midi",
+     "source": "livrer.l1",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l1",
+        "habitant": "mila"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l1"
+      },
+      {
+       "recompense": "merci.l1"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "jour": 1,
+     "moment": "apres-midi",
+     "source": "livrer.l2",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l2",
+        "habitant": "lucien"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l2"
+      },
+      {
+       "recompense": "merci.l2"
+      }
+     ]
+    }
+   ],
+   "textes": {
+    "lettre-violette-1": "P3",
+    "nom-sur-enveloppe/lettre.l1": "P1",
+    "nom-sur-enveloppe/lettre.l2": "P3",
+    "nom-sur-enveloppe/lettre.l3": "P1",
+    "indices-de-margot": "P3"
+   },
+   "melanges": {
+    "tas-de-fagots": [
+     "sureau-2",
+     "saule-1",
+     "saule-3",
+     "bouleau-1",
+     "sureau-1",
+     "saule-2"
+    ]
+   },
+   "enCours": null
+  },
+  "dino": {
+   "compagnon": "dino",
+   "graine": 14,
+   "jour": 2,
+   "moment": "matin",
+   "lieu": "village.rue-de-mirabou",
+   "faits": {
+    "prologue": "en-cours",
+    "pont.etat": "emporte",
+    "pont.planches": 0,
+    "pile": 5,
+    "pont.solidite": "aucune",
+    "passerelle": false,
+    "barrage": "ouvert",
+    "barrage.crans": 0,
+    "galerie.corde-guide": "absente",
+    "radeau": "aucun",
+    "radeau.troncs": 0,
+    "radeau.attache": false,
+    "bateau.navette": false,
+    "bateau.conductrice": "aucune",
+    "rosalie.a-retrouve-sa-recette": false,
+    "capitaine.a-des-nouvelles": false,
+    "plume.a-repare-le-pont": false,
+    "plume.a-aide-firmin": false,
+    "voisins.reconcilies": false,
+    "plume.a-construit-le-radeau": false,
+    "mamie.a-guide-plume": false,
+    "perle.a-vu-ondine-naviguer": false,
+    "perle.a-conduit-plume": false
+   },
+   "depuis": {},
+   "sait": [
+    "indice.encre-violette",
+    "indice.grosses-lettres",
+    "indices-de-margot.lus"
+   ],
+   "sacoche": [
+    "sacoche",
+    "carnet-de-la-fete"
+   ],
+   "mains": [],
+   "avec": null,
+   "joues": {
+    "arrivee": 1,
+    "la-sacoche": 1,
+    "trier.l1": 1,
+    "trier.l2": 1,
+    "trier.l3": 1,
+    "fin-du-tri": 1,
+    "livrer.l1": 1,
+    "livrer.l2": 1,
+    "livrer.l3": 1
+   },
+   "journal": [
+    {
+     "n": 1,
+     "jour": 1,
+     "moment": "matin",
+     "source": "arrivee",
+     "evenements": [
+      {
+       "id": "arrivee"
+      }
+     ],
+     "change": [
+      {
+       "sait": "indice.encre-violette"
+      },
+      {
+       "sait": "indice.grosses-lettres"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "jour": 1,
+     "moment": "matin",
+     "source": "la-sacoche",
+     "evenements": [
+      {
+       "id": "sacoche.recue"
+      }
+     ],
+     "change": [
+      {
+       "donne": "sacoche"
+      },
+      {
+       "donne": "carnet-de-la-fete"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l1",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l1"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 4,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l2",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l2"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 5,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l3",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l3"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 6,
+     "jour": 1,
+     "moment": "matin",
+     "source": "fin-du-tri",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l1"
+      },
+      {
+       "donne": "lettre.l2"
+      },
+      {
+       "donne": "lettre.l3"
+      },
+      {
+       "sait": "indices-de-margot.lus"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l1",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l1",
+        "habitant": "mila"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l1"
+      },
+      {
+       "recompense": "merci.l1"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l2",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l2",
+        "habitant": "lucien"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l2"
+      },
+      {
+       "recompense": "merci.l2"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l3",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l3",
+        "habitant": "hector"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l3"
+      },
+      {
+       "recompense": "merci.l3"
+      }
+     ]
+    }
+   ],
+   "textes": {
+    "lettre-violette-1": "P1",
+    "nom-sur-enveloppe/lettre.l1": "P1",
+    "nom-sur-enveloppe/lettre.l2": "P1",
+    "nom-sur-enveloppe/lettre.l3": "P1",
+    "indices-de-margot": "P1"
+   },
+   "melanges": {
+    "tas-de-fagots": [
+     "sureau-1",
+     "sureau-2",
+     "saule-2",
+     "saule-3",
+     "bouleau-1",
+     "saule-1"
+    ]
+   },
+   "enCours": null
+  },
+  "fox": {
+   "compagnon": "fox",
+   "graine": 15,
+   "jour": 1,
+   "moment": "soir",
+   "lieu": "village.place",
+   "faits": {
+    "prologue": "en-cours",
+    "pont.etat": "emporte",
+    "pont.planches": 0,
+    "pile": 5,
+    "pont.solidite": "aucune",
+    "passerelle": false,
+    "barrage": "ouvert",
+    "barrage.crans": 0,
+    "galerie.corde-guide": "absente",
+    "radeau": "aucun",
+    "radeau.troncs": 0,
+    "radeau.attache": false,
+    "bateau.navette": false,
+    "bateau.conductrice": "aucune",
+    "rosalie.a-retrouve-sa-recette": true,
+    "capitaine.a-des-nouvelles": false,
+    "plume.a-repare-le-pont": false,
+    "plume.a-aide-firmin": false,
+    "voisins.reconcilies": false,
+    "plume.a-construit-le-radeau": false,
+    "mamie.a-guide-plume": false,
+    "perle.a-vu-ondine-naviguer": false,
+    "perle.a-conduit-plume": false
+   },
+   "depuis": {
+    "rosalie.a-retrouve-sa-recette": 1
+   },
+   "sait": [
+    "indice.encre-violette",
+    "indice.grosses-lettres",
+    "indices-de-margot.lus"
+   ],
+   "sacoche": [
+    "sacoche",
+    "carnet-de-la-fete",
+    "pomme"
+   ],
+   "mains": [],
+   "avec": null,
+   "joues": {
+    "arrivee": 1,
+    "la-sacoche": 1,
+    "trier.l1": 1,
+    "trier.l2": 1,
+    "trier.l3": 1,
+    "fin-du-tri": 1,
+    "lettre-de-la-fenetre": 1,
+    "livrer.l1": 1,
+    "livrer.l2": 1,
+    "livrer.l3": 1,
+    "lettre-du-tilleul": 1,
+    "livrer.l5": 1,
+    "remettre.recette": 1
+   },
+   "journal": [
+    {
+     "n": 1,
+     "jour": 1,
+     "moment": "matin",
+     "source": "arrivee",
+     "evenements": [
+      {
+       "id": "arrivee"
+      }
+     ],
+     "change": [
+      {
+       "sait": "indice.encre-violette"
+      },
+      {
+       "sait": "indice.grosses-lettres"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "jour": 1,
+     "moment": "matin",
+     "source": "la-sacoche",
+     "evenements": [
+      {
+       "id": "sacoche.recue"
+      }
+     ],
+     "change": [
+      {
+       "donne": "sacoche"
+      },
+      {
+       "donne": "carnet-de-la-fete"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l1",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l1"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 4,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l2",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l2"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 5,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l3",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l3"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 6,
+     "jour": 1,
+     "moment": "matin",
+     "source": "fin-du-tri",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l1"
+      },
+      {
+       "donne": "lettre.l2"
+      },
+      {
+       "donne": "lettre.l3"
+      },
+      {
+       "sait": "indices-de-margot.lus"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "jour": 1,
+     "moment": "matin",
+     "source": "lettre-de-la-fenetre",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre-recette"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l1",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l1",
+        "habitant": "mila"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l1"
+      },
+      {
+       "recompense": "merci.l1"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l2",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l2",
+        "habitant": "lucien"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l2"
+      },
+      {
+       "recompense": "merci.l2"
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l3",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l3",
+        "habitant": "hector"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l3"
+      },
+      {
+       "recompense": "merci.l3"
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "jour": 1,
+     "moment": "matin",
+     "source": "lettre-du-tilleul",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l5"
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l5",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l5",
+        "habitant": "lucie"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l5"
+      },
+      {
+       "donne": "pomme"
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "jour": 1,
+     "moment": "soir",
+     "source": "remettre.recette",
+     "evenements": [
+      {
+       "id": "recette.rendue"
+      },
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre-recette",
+        "habitant": "rosalie"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre-recette"
+      },
+      {
+       "fait": "rosalie.a-retrouve-sa-recette",
+       "de": false,
+       "a": true
+      }
+     ]
+    }
+   ],
+   "textes": {
+    "lettre-violette-1": "P5",
+    "nom-sur-enveloppe/lettre.l1": "P5",
+    "nom-sur-enveloppe/lettre.l2": "P5",
+    "nom-sur-enveloppe/lettre.l3": "P1",
+    "indices-de-margot": "P5",
+    "nom-sur-enveloppe/lettre.l5": "P1"
+   },
+   "melanges": {
+    "tas-de-fagots": [
+     "saule-1",
+     "saule-2",
+     "saule-3",
+     "sureau-2",
+     "sureau-1",
+     "bouleau-1"
+    ]
+   },
+   "enCours": null
+  },
+  "robin": {
+   "compagnon": "robin",
+   "graine": 16,
+   "jour": 2,
+   "moment": "matin",
+   "lieu": "village.poste",
+   "faits": {
+    "prologue": "fini",
+    "pont.etat": "emporte",
+    "pont.planches": 0,
+    "pile": 5,
+    "pont.solidite": "aucune",
+    "passerelle": false,
+    "barrage": "ouvert",
+    "barrage.crans": 0,
+    "galerie.corde-guide": "absente",
+    "radeau": "aucun",
+    "radeau.troncs": 0,
+    "radeau.attache": false,
+    "bateau.navette": false,
+    "bateau.conductrice": "aucune",
+    "rosalie.a-retrouve-sa-recette": true,
+    "capitaine.a-des-nouvelles": true,
+    "plume.a-repare-le-pont": false,
+    "plume.a-aide-firmin": false,
+    "voisins.reconcilies": false,
+    "plume.a-construit-le-radeau": false,
+    "mamie.a-guide-plume": false,
+    "perle.a-vu-ondine-naviguer": false,
+    "perle.a-conduit-plume": false
+   },
+   "depuis": {
+    "rosalie.a-retrouve-sa-recette": 1,
+    "capitaine.a-des-nouvelles": 1,
+    "prologue": 1
+   },
+   "sait": [
+    "indice.encre-violette",
+    "indice.grosses-lettres",
+    "indices-de-margot.lus"
+   ],
+   "sacoche": [
+    "sacoche",
+    "carnet-de-la-fete",
+    "pomme",
+    "corde"
+   ],
+   "mains": [],
+   "avec": null,
+   "joues": {
+    "arrivee": 1,
+    "la-sacoche": 1,
+    "trier.l1": 1,
+    "trier.l2": 1,
+    "trier.l3": 1,
+    "fin-du-tri": 1,
+    "colis-de-milo": 1,
+    "lettre-sous-le-banc": 1,
+    "lettre-de-la-fenetre": 1,
+    "remettre.recette": 1,
+    "livrer.l1": 1,
+    "livrer.l2": 1,
+    "livrer.l3": 1,
+    "livrer.l4": 1,
+    "lettre-du-tilleul": 1,
+    "livrer.l5": 1,
+    "lettre-des-caisses": 1,
+    "lettre-du-filet": 1,
+    "remettre.l8": 1,
+    "remettre.l7": 1,
+    "fin-du-prologue": 1
+   },
+   "journal": [
+    {
+     "n": 1,
+     "jour": 1,
+     "moment": "matin",
+     "source": "arrivee",
+     "evenements": [
+      {
+       "id": "arrivee"
+      }
+     ],
+     "change": [
+      {
+       "sait": "indice.encre-violette"
+      },
+      {
+       "sait": "indice.grosses-lettres"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "jour": 1,
+     "moment": "matin",
+     "source": "la-sacoche",
+     "evenements": [
+      {
+       "id": "sacoche.recue"
+      }
+     ],
+     "change": [
+      {
+       "donne": "sacoche"
+      },
+      {
+       "donne": "carnet-de-la-fete"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l1",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l1"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 4,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l2",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l2"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 5,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l3",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l3"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 6,
+     "jour": 1,
+     "moment": "matin",
+     "source": "fin-du-tri",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l1"
+      },
+      {
+       "donne": "lettre.l2"
+      },
+      {
+       "donne": "lettre.l3"
+      },
+      {
+       "sait": "indices-de-margot.lus"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "jour": 1,
+     "moment": "matin",
+     "source": "colis-de-milo",
+     "evenements": [
+      {
+       "id": "colis.etiquete"
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 8,
+     "jour": 1,
+     "moment": "matin",
+     "source": "lettre-sous-le-banc",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l4"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "jour": 1,
+     "moment": "matin",
+     "source": "lettre-de-la-fenetre",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre-recette"
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "jour": 1,
+     "moment": "matin",
+     "source": "remettre.recette",
+     "evenements": [
+      {
+       "id": "recette.rendue"
+      },
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre-recette",
+        "habitant": "rosalie"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre-recette"
+      },
+      {
+       "fait": "rosalie.a-retrouve-sa-recette",
+       "de": false,
+       "a": true
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l1",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l1",
+        "habitant": "mila"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l1"
+      },
+      {
+       "recompense": "merci.l1"
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l2",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l2",
+        "habitant": "lucien"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l2"
+      },
+      {
+       "recompense": "merci.l2"
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l3",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l3",
+        "habitant": "hector"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l3"
+      },
+      {
+       "recompense": "merci.l3"
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l4",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l4",
+        "habitant": "milo"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l4"
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "jour": 1,
+     "moment": "matin",
+     "source": "lettre-du-tilleul",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l5"
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l5",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l5",
+        "habitant": "lucie"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l5"
+      },
+      {
+       "donne": "pomme"
+      }
+     ]
+    },
+    {
+     "n": 17,
+     "jour": 1,
+     "moment": "matin",
+     "source": "lettre-des-caisses",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l7"
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "jour": 1,
+     "moment": "matin",
+     "source": "lettre-du-filet",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l8"
+      }
+     ]
+    },
+    {
+     "n": 19,
+     "jour": 1,
+     "moment": "matin",
+     "source": "remettre.l8",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l8",
+        "habitant": "capitaine"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l8"
+      },
+      {
+       "fait": "capitaine.a-des-nouvelles",
+       "de": false,
+       "a": true
+      },
+      {
+       "donne": "corde"
+      }
+     ]
+    },
+    {
+     "n": 20,
+     "jour": 1,
+     "moment": "matin",
+     "source": "remettre.l7",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l7",
+        "habitant": "barnabe"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l7"
+      }
+     ]
+    },
+    {
+     "n": 21,
+     "jour": 1,
+     "moment": "matin",
+     "source": "fin-du-prologue",
+     "evenements": [
+      {
+       "id": "prologue.fini",
+       "public": true
+      }
+     ],
+     "change": [
+      {
+       "recompense": "fin-du-prologue"
+      },
+      {
+       "fait": "prologue",
+       "de": "en-cours",
+       "a": "fini"
+      }
+     ]
+    }
+   ],
+   "textes": {
+    "lettre-violette-1": "P3",
+    "nom-sur-enveloppe/lettre.l1": "P1",
+    "nom-sur-enveloppe/lettre.l2": "P3",
+    "nom-sur-enveloppe/lettre.l3": "P1",
+    "indices-de-margot": "P3",
+    "nom-sur-enveloppe/lettre.l4": "P1",
+    "nom-sur-enveloppe/lettre.l5": "P1"
+   },
+   "melanges": {
+    "tas-de-fagots": [
+     "saule-1",
+     "sureau-1",
+     "bouleau-1",
+     "saule-2",
+     "sureau-2",
+     "saule-3"
+    ]
+   },
+   "enCours": null
+  },
+  "rabbit": {
+   "compagnon": "rabbit",
+   "graine": 17,
+   "jour": 1,
+   "moment": "matin",
+   "lieu": "village.poste",
+   "faits": {
+    "prologue": "fini",
+    "pont.etat": "emporte",
+    "pont.planches": 0,
+    "pile": 5,
+    "pont.solidite": "aucune",
+    "passerelle": false,
+    "barrage": "ouvert",
+    "barrage.crans": 0,
+    "galerie.corde-guide": "absente",
+    "radeau": "aucun",
+    "radeau.troncs": 0,
+    "radeau.attache": false,
+    "bateau.navette": false,
+    "bateau.conductrice": "aucune",
+    "rosalie.a-retrouve-sa-recette": false,
+    "capitaine.a-des-nouvelles": false,
+    "plume.a-repare-le-pont": false,
+    "plume.a-aide-firmin": false,
+    "voisins.reconcilies": false,
+    "plume.a-construit-le-radeau": false,
+    "mamie.a-guide-plume": false,
+    "perle.a-vu-ondine-naviguer": false,
+    "perle.a-conduit-plume": false
+   },
+   "depuis": {
+    "prologue": 1
+   },
+   "sait": [
+    "indice.encre-violette",
+    "indice.grosses-lettres",
+    "indices-de-margot.lus"
+   ],
+   "sacoche": [
+    "sacoche",
+    "carnet-de-la-fete",
+    "pomme"
+   ],
+   "mains": [],
+   "avec": null,
+   "joues": {
+    "arrivee": 1,
+    "la-sacoche": 1,
+    "trier.l1": 1,
+    "trier.l2": 1,
+    "trier.l3": 1,
+    "fin-du-tri": 1,
+    "lettre-sous-le-banc": 1,
+    "livrer.l1": 1,
+    "livrer.l2": 1,
+    "livrer.l3": 1,
+    "livrer.l4": 1,
+    "lettre-du-tilleul": 1,
+    "livrer.l5": 1,
+    "fin-du-prologue": 1
+   },
+   "journal": [
+    {
+     "n": 1,
+     "jour": 1,
+     "moment": "matin",
+     "source": "arrivee",
+     "evenements": [
+      {
+       "id": "arrivee"
+      }
+     ],
+     "change": [
+      {
+       "sait": "indice.encre-violette"
+      },
+      {
+       "sait": "indice.grosses-lettres"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "jour": 1,
+     "moment": "matin",
+     "source": "la-sacoche",
+     "evenements": [
+      {
+       "id": "sacoche.recue"
+      }
+     ],
+     "change": [
+      {
+       "donne": "sacoche"
+      },
+      {
+       "donne": "carnet-de-la-fete"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l1",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l1"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 4,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l2",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l2"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 5,
+     "jour": 1,
+     "moment": "matin",
+     "source": "trier.l3",
+     "evenements": [
+      {
+       "id": "lettre.triee",
+       "avec": {
+        "lettre": "lettre.l3"
+       }
+      }
+     ],
+     "change": []
+    },
+    {
+     "n": 6,
+     "jour": 1,
+     "moment": "matin",
+     "source": "fin-du-tri",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l1"
+      },
+      {
+       "donne": "lettre.l2"
+      },
+      {
+       "donne": "lettre.l3"
+      },
+      {
+       "sait": "indices-de-margot.lus"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "jour": 1,
+     "moment": "matin",
+     "source": "lettre-sous-le-banc",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l4"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l1",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l1",
+        "habitant": "mila"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l1"
+      },
+      {
+       "recompense": "merci.l1"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l2",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l2",
+        "habitant": "lucien"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l2"
+      },
+      {
+       "recompense": "merci.l2"
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l3",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l3",
+        "habitant": "hector"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l3"
+      },
+      {
+       "recompense": "merci.l3"
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l4",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l4",
+        "habitant": "milo"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l4"
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "jour": 1,
+     "moment": "matin",
+     "source": "lettre-du-tilleul",
+     "evenements": [],
+     "change": [
+      {
+       "donne": "lettre.l5"
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "jour": 1,
+     "moment": "matin",
+     "source": "livrer.l5",
+     "evenements": [
+      {
+       "id": "lettre.livree",
+       "avec": {
+        "lettre": "lettre.l5",
+        "habitant": "lucie"
+       }
+      }
+     ],
+     "change": [
+      {
+       "retire": "lettre.l5"
+      },
+      {
+       "donne": "pomme"
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "jour": 1,
+     "moment": "matin",
+     "source": "fin-du-prologue",
+     "evenements": [
+      {
+       "id": "prologue.fini",
+       "public": true
+      }
+     ],
+     "change": [
+      {
+       "recompense": "fin-du-prologue"
+      },
+      {
+       "fait": "prologue",
+       "de": "en-cours",
+       "a": "fini"
+      }
+     ]
+    }
+   ],
+   "textes": {
+    "lettre-violette-1": "P1",
+    "nom-sur-enveloppe/lettre.l1": "P1",
+    "nom-sur-enveloppe/lettre.l2": "P1",
+    "nom-sur-enveloppe/lettre.l3": "P1",
+    "indices-de-margot": "P1",
+    "nom-sur-enveloppe/lettre.l4": "P1",
+    "nom-sur-enveloppe/lettre.l5": "P1"
+   },
+   "melanges": {
+    "tas-de-fagots": [
+     "sureau-2",
+     "saule-1",
+     "saule-2",
+     "sureau-1",
+     "saule-3",
+     "bouleau-1"
+    ]
+   },
+   "enCours": null
+  }
+ },
+ "registre": {
+  "versees": [],
+  "parJour": {}
+ },
+ "gains": {
+  "gemmes": 0,
+  "coffres": 0,
+  "objets": []
+ },
+ "ecartees": []
+}

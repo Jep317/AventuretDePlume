@@ -1,0 +1,26 @@
+/* Le banc des gestes du pont : l'écrit lu de près, en grand, dans sa matière et son écriture (src/lire.ts). */
+#lecture-pres { position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); max-width: min(560px, calc(100vw - 24px)); padding: 12px 18px; border-radius: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 12px rgba(40, 25, 10, 0.3); z-index: 7; }
+#lecture-pres[hidden] { display: none; }
+#ecrit { margin: 0; white-space: pre-line; font-size: 24px; line-height: 1.7; }
+.lecture-pres.imprimerie #ecrit, .lecture-pres.gravee #ecrit { font-family: 'Andika', sans-serif; }
+.lecture-pres.attachee #ecrit { font-family: 'Playwrite FR Trad', cursive; font-size: 22px; line-height: 2.4; }
+.lecture-pres.papier { background: #f6efdc; border: 1px solid #d8c9a6; color: #2a1e14; }
+.lecture-pres.bois { background: #b98552; border: 1px solid #7a5232; color: #2b1a0e; }
+.lecture-pres.craie { background: #6b4a2e; border: 1px solid #4a3020; color: #f4f1ea; }
+.lecture-pres.pierre { background: #a39c90; border: 1px solid #7c766c; color: #3a3632; }
+.lecture-pres.gravee #ecrit { text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.45), -1px -1px 0 rgba(0, 0, 0, 0.25); }
+#lecture-pres .boutons { display: flex; justify-content: flex-end; }
+#j-ai-lu { background: #3f9b4f; color: #fff; border-color: #2f7a3c; font-weight: bold; }
+@media (max-height: 500px) { .lecture-pres:not(.en-main) #ecrit { display: none; } #lecture-pres:not(.en-main) { left: auto; right: 12px; transform: none; padding: 6px; background: transparent !important; border: none !important; box-shadow: none; } #lecture-pres .boutons button { font-size: 22px; padding: 6px 18px; } }
+/* Un écrit tenu en main (rien dans le décor : la notice recopiée, le mot de Gisèle) se lit toujours ici, en grand, téléphone compris. */
+.lecture-pres.en-main #ecrit { font-size: 28px; line-height: 1.5; white-space: pre-line; }
+.lecture-pres.en-main.attachee #ecrit { line-height: 2.4; }
+#lecture-pres.en-main { max-height: calc(100vh - 24px); box-sizing: border-box; }
+.lecture-pres.en-main #ecrit { overflow: auto; padding-bottom: 12px; }
+@media (max-height: 500px) { #lecture-pres.en-main { max-width: min(760px, calc(100vw - 24px)); } .lecture-pres.en-main.attachee #ecrit { font-size: 24px; line-height: 2.1; } }
+/* Dans un coin caché (passages des mascottes, src/passage-coin.ts), on lit sur l'objet lui-même : les boutons seulement, en bas. */
+body.en-boutique #lecture-pres { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); padding: 0; background: none !important; border: 0 !important; box-shadow: none; }
+body.en-boutique #lecture-pres #ecrit { display: none; }
+/* Un papier assez grand pour se lire tel quel (les plans du chantier à trois) : les boutons seulement, en haut à droite. */
+body.sur-le-papier #lecture-pres { left: auto; right: 12px; transform: none; padding: 6px; background: transparent; border: none; box-shadow: none; }
+body.sur-le-papier #lecture-pres #ecrit { display: none; }

@@ -1,0 +1,1 @@
+{"id":"tempete_debris","nom":"Une branche emportée par la crue","genre":"objet","images":{"":"tempete_debris.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":253,"triangles":486,"os":0,"image":[128,128],"formes":5,"blender":"5.3.1","glb":39064,"png":1210,"secondes":0.4},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.522}}

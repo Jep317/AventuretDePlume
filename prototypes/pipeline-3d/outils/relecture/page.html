@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relecture de l’aventure</title>
+<meta name="claude:search" content="Page de relecture d'un jeu d'aventure 3D pour enfants. On suit l'histoire dans l'ordre, avec ses embranchements selon les choix, puis on ouvre un tableau pour voir la caméra, écouter toutes les voix, lire les documents, écouter musiques et bruitages, revoir les animations, mascotte par mascotte. Sur chaque élément, un bouton Modifier envoie une demande. Autres noms : relecture, storyboard, script du jeu.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;700&family=Playwrite+FR+Trad&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2126);--ink:light-dark(#17302f,#e8f3f1);--doux:light-dark(#526d6b,#9dbab7);--mer:light-dark(#0f6470,#0a343c);--surmer:#fff;--case:light-dark(#e8f4f3,#14323a);--trait:light-dark(#bcd6d3,#2b525b);--corail:light-dark(#c93f22,#ff8a6b);--surcorail:light-dark(#fff,#2a0d05);--papier:light-dark(#fff8e1,#f5e9c6);--jaune:#ffc93c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Andika,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Baloo 2',Andika,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,7vw,42px)}h2{font-size:26px}h3{font-size:19px}
+p{margin:0}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:12px;background:var(--case);padding:8px 14px}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+[hidden]{display:none!important}
+.large{max-width:1240px;margin:auto;padding-inline:16px}
+header{background:var(--mer);color:var(--surmer);padding-block:20px 16px}
+header p{margin-top:6px;max-width:60ch}
+#barre{position:sticky;top:0;z-index:5;background:var(--mer);color:var(--surmer)}
+#barre .large{display:flex;gap:8px;align-items:center;padding-block:6px}
+#barre>.large>button{background:none;flex:none;padding-inline:10px;font-weight:700}
+#mascottes{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;padding:3px}
+#mascottes button{flex:none;display:flex;gap:7px;align-items:center;border-radius:22px;background:#ffffff1f;padding:6px 14px 6px 8px}
+#mascottes i{width:24px;height:24px;border-radius:50%;border:2px solid #fff}
+#mascottes [aria-pressed=true]{background:#fff;color:#0f3b42;font-weight:700}
+main{padding-block:20px 120px}
+.chapitre{margin-top:34px}
+.chapitre>h2{margin-bottom:12px}
+.onglets{display:flex;gap:8px;margin-bottom:14px}
+.onglets a{flex:1;min-height:48px;display:grid;place-items:center;text-align:center;border-radius:12px;background:var(--case);color:inherit;text-decoration:none;font-weight:700}
+.onglets [aria-current]{background:var(--mer);color:#fff}
+.el.jeu .ligne{grid-template-columns:minmax(0,1fr) auto}
+.jouer{min-height:44px;display:inline-flex;align-items:center;padding-inline:18px;border-radius:22px;background:var(--mer);color:#fff;font-weight:700;text-decoration:none}
+.jeu .bas{display:flex;gap:14px;align-items:center;font-size:14px}.jeu .bas a{color:inherit;min-height:44px;display:inline-flex;align-items:center}
+#cherche{width:100%;min-height:48px;border:2px solid var(--trait);border-radius:14px;background:var(--bg);padding:8px 14px;font-size:16px}
+/* le chemin */
+.fleche{width:0;margin:0 auto;border-left:3px dashed var(--trait);height:22px;position:relative}
+.fleche::after{content:'';position:absolute;left:-9px;bottom:-2px;border:7px solid transparent;border-top:9px solid var(--trait);border-bottom:0}
+.tuile{display:block;width:100%;max-width:430px;margin:auto;padding:0;text-align:left;overflow:hidden;border-radius:16px;background:var(--case);color:inherit;text-decoration:none;line-height:1.3}
+.tuile img,.tuile .vide{display:block;width:100%;aspect-ratio:2.22;object-fit:cover;background:var(--trait)}
+.tuile .vide{display:grid;place-items:center;color:var(--doux);font-size:14px}
+.tuile b{display:block;padding:9px 12px 0;font:700 18px/1.15 'Baloo 2',Andika,sans-serif}
+.tuile span{display:block;padding:3px 12px 11px;font-size:14px;color:var(--doux)}
+.voies{border-left:3px dashed var(--trait);margin-left:6px;display:grid;gap:18px;padding:14px 0 14px 16px}
+.voie>em{display:block;font-style:normal;font-weight:700;margin-bottom:6px;position:relative}
+.voie>em::before{content:'';position:absolute;left:-16px;top:11px;width:12px;border-top:3px dashed var(--trait)}
+.voie>div{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:center;gap:6px;max-width:640px}
+.voie>div>svg{width:18px;height:18px;fill:var(--trait)}
+.voie .tuile b{font-size:16px}.voie .tuile span{font-size:13px}
+.synthese{display:block;background:var(--corail);color:var(--surcorail);font-weight:700;font-size:14px;line-height:1.3;padding:7px 12px}
+.tuile .synthese{color:var(--surcorail);padding:7px 12px}.voie .tuile .synthese{font-size:13px}
+.el .synthese{display:inline-block;border-radius:8px;padding:2px 9px;font-size:13.5px;margin-top:4px}
+.el .faites{display:block;margin-top:4px}
+.tete .synthese{border-radius:12px;padding:10px 14px;font-size:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.tete .synthese button{background:var(--bg);color:var(--ink)}
+.tri{background:var(--case);border-radius:14px;padding:10px 14px;margin-top:12px}.tri label{font-weight:700;display:flex;gap:10px;align-items:center;min-height:44px}
+.reste .el:not(.manque),.reste section.bloc:not(:has(.manque)){display:none}
+.puis{font-size:14px;color:var(--doux);margin-top:6px}
+.puis a,.liens a{color:inherit}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+@media(min-width:900px){.voies{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin:0;border-left:0;border-top:3px dashed var(--trait);padding:26px 0 0}.voie>em::before{left:16px;top:-26px;height:20px;width:0;border-top:0;border-left:3px dashed var(--trait)}.grille{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+/* un tableau */
+#tableau{display:grid;gap:16px}
+.ecran{position:sticky;top:62px;z-index:4;background:var(--bg);padding-bottom:8px}
+.ecran figure{margin:0;position:relative;border-radius:14px;overflow:hidden;background:#123;aspect-ratio:2.22}
+.ecran img{width:100%;height:100%;object-fit:cover;display:block}
+.ecran figcaption{position:absolute;inset:auto 0 0;padding:16px 10px 6px;color:#fff;font-size:13px;line-height:1.3;background:linear-gradient(#0000,#000c)}
+.commandes{display:flex;gap:6px;margin-top:6px;align-items:center}
+.commandes button{flex:1;font-weight:700;padding-inline:6px;font-size:15px}
+.commandes .oui{background:var(--mer);color:#fff;flex:1.5}
+.vues{display:flex;gap:6px;overflow-x:auto;padding:3px}
+.vues button{flex:none;padding:0;width:116px;aspect-ratio:2.22;overflow:hidden;border-radius:9px}
+.vues img{width:100%;height:100%;object-fit:cover;display:block}
+.vues [aria-pressed=true]{box-shadow:0 0 0 3px var(--jaune)}
+.liens{display:grid;gap:4px}
+.liens a{display:inline-flex;min-height:44px;align-items:center}
+.sauts{display:flex;gap:6px;overflow-x:auto}.sauts a{flex:none;min-height:44px;display:flex;align-items:center;padding-inline:14px;border-radius:22px;background:var(--case);color:inherit;text-decoration:none}
+section.bloc{margin-top:20px;scroll-margin-top:350px}
+section.bloc>h3 small{font:400 14px Andika,sans-serif;color:var(--doux);display:block;margin-top:3px}
+.el{padding:9px 0;border-bottom:1px solid var(--trait)}
+.el .ligne{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:start}
+.el .ligne.sans{grid-template-columns:minmax(0,1fr) auto}
+.joue{width:44px;padding:0;border-radius:50%;background:var(--mer);display:grid;place-items:center}
+.joue svg{width:18px;height:18px;fill:#fff}
+.el.actif{background:var(--case);box-shadow:0 0 0 8px var(--case);border-radius:4px}
+.el .qui{font-weight:700}
+.el small,.note{font-size:13.5px;color:var(--doux);line-height:1.35}
+.el .texte{display:block;cursor:pointer}
+.el .scene{font-style:italic;color:var(--doux)}
+.modifier{background:none;color:var(--corail);padding:6px 4px;font-weight:700;font-size:14px}
+.modifier.fait{background:var(--corail);color:var(--surcorail);padding-inline:10px}
+.papier{background:var(--papier);color:#3b2a1a;border-radius:8px;padding:12px 14px;margin-top:6px;white-space:pre-line;overflow-wrap:anywhere}
+.papier.attachee{font-family:'Playwrite FR Trad',cursive;font-size:15px;line-height:2.1}
+.niveau{font-size:13.5px;color:var(--doux);display:block;margin-top:8px}
+.choix span{display:inline-block;border:2px solid var(--mer);border-radius:18px;padding:3px 12px;margin:3px 4px 0 0}
+.film{width:min(100%,300px);aspect-ratio:2.22;object-fit:cover;border-radius:9px;margin-top:6px;display:block}
+.films{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;margin-top:8px;max-width:860px}
+.films figure{margin:0}.films img{display:block;width:100%;aspect-ratio:2.22;object-fit:cover;border-radius:9px;background:var(--trait)}.films figcaption{font-size:13.5px;color:var(--doux);margin-top:2px}
+.collision{padding:16px 0}.collision.tolere .films{opacity:.55}
+.trier{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.trier button{flex:1;max-width:220px;border:2px solid var(--trait);background:var(--bg);font-weight:700}
+.trier [aria-pressed=true]{background:var(--mer);border-color:var(--mer);color:#fff}.trier .corriger[aria-pressed=true]{background:var(--corail);border-color:var(--corail);color:var(--surcorail)}
+.collision input{width:100%;min-height:44px;border:2px solid var(--trait);border-radius:10px;background:var(--bg);padding:6px 10px;font-size:16px;margin-top:8px}
+.demande{background:var(--case);border-radius:14px;padding:12px;margin-top:8px;display:grid;gap:10px}
+.demande textarea{width:100%;min-height:84px;border:2px solid var(--trait);border-radius:10px;background:var(--bg);padding:10px;font-size:16px;resize:vertical}
+.puces{display:flex;flex-wrap:wrap;gap:6px}
+.puces button{border:2px solid var(--trait);background:var(--bg);border-radius:22px;padding:4px 13px;font-size:15px}
+.puces [aria-pressed=true]{border-color:var(--corail);color:var(--corail);font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.envoyer{background:var(--corail);color:var(--surcorail);font-weight:700}
+.rang{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.rang label{display:flex;gap:8px;align-items:center;min-height:44px}input[type=checkbox]{width:22px;height:22px;accent-color:#0f6470}
+#panier{position:fixed;inset:auto 0 0;z-index:6;background:var(--corail);color:var(--surcorail);padding:8px max(16px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#panier button{background:var(--bg);color:var(--ink);font-weight:700}
+#etat{padding:40px 0;color:var(--doux)}
+@media(min-width:900px){
+ #tableau{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px 36px;align-items:start}
+ #tableau .tete{grid-column:1/-1}.ecran{top:74px}section.bloc{scroll-margin-top:80px}
+ .cote{position:sticky;top:74px;display:grid;gap:14px}.cote .ecran{position:static}
+}
+@media(max-width:899px){.cote{display:contents}}
+</style>
+</head>
+<body>
+<header id="titre"><div class="large"><h1>Relecture de l’aventure</h1><p id="resume">Toute l’histoire dans l’ordre. Choisis une mascotte, ouvre un tableau, écoute, et touche « Modifier » là où tu veux un changement.</p></div></header>
+<nav id="barre" aria-label="Mascotte de départ"><div class="large"><button id="retour" hidden>Chemin</button><div id="mascottes"></div></div></nav>
+<main class="large"><div id="etat" role="status">Je charge l’histoire…</div><div id="vue"></div></main>
+<div id="panier" hidden><span id="panier-texte"></span><button id="voir-panier">Voir et envoyer</button></div>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), vue = $('#vue')
+/** Fabrique un élément ; les textes passent toujours par textContent. */
+const el = (nom, props = {}, ...enfants) => {
+  const e = document.createElement(nom)
+  for (const [k, v] of Object.entries(props)) { if (v == null) continue; if (k.startsWith('on')) e[k] = v; else if (k in e && k !== 'style') e[k] = v; else e.setAttribute(k, v) }
+  e.append(...enfants.flat().filter((x) => x != null && x !== ''))
+  return e
+}
+const icone = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); return s }
+const LIRE = 'M7 4v16l13-8z', STOP = 'M6 5h4v14H6zM14 5h4v14h-4z', VERS = 'M3 10h11V5l8 7-8 7v-5H3z'
+const COULEURS = { plume: '#3f8fd8', pistache: '#78c257', boulon: '#9ab4d0', gribouille: '#9a86dd', roussette: '#f08a3c', rubis: '#e8523a', caramel: '#e0c49c', paillette: '#f3cdf0' }
+const garde = { lire(k, d) { try { return JSON.parse(localStorage.getItem('relecture.' + k)) ?? d } catch { return d } }, ecrire(k, v) { try { localStorage.setItem('relecture.' + k, JSON.stringify(v)) } catch { /* sans mémoire : la page marche quand même */ } } }
+
+let D, heros = garde.lire('mascotte', 'plume'), ici = null
+/** Les demandes en préparation : repère → {titre, repere, mots, puces, heros}. */
+const brouillons = garde.lire('brouillons', {})
+let envoyees = garde.lire('envoyees', [])
+
+// ─── Les fichiers : plusieurs sons ou images dans un même paquet ───
+const paquets = new Map(), adresses = new Map()
+function paquet(nom) {
+// Un paquet de voix refait garde son nom : on revérifie toujours, sinon l'ancien paquet du téléphone serait lu aux nouvelles places.
+  if (!paquets.has(nom)) paquets.set(nom, fetch(nom, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(nom); return r.arrayBuffer() }).catch((e) => { paquets.delete(nom); throw e }))
+  return paquets.get(nom)
+}
+async function adresse([nom, debut, long]) {
+  const k = nom + debut
+  if (!adresses.has(k)) { const b = await paquet(nom); adresses.set(k, URL.createObjectURL(new Blob([b.slice(debut, debut + long)], { type: nom.endsWith('mp3') ? 'audio/mpeg' : 'image/webp' }))) }
+  return adresses.get(k)
+}
+const montrer = (img, ref) => adresse(ref).then((u) => { if (img.dataset.ref === ref.join()) img.src = u }).catch(() => {})
+const poser = (img, ref) => { img.dataset.ref = ref.join(); montrer(img, ref) }
+const paresse = new IntersectionObserver((l) => { for (const x of l) if (x.isIntersecting) { paresse.unobserve(x.target); montrer(x.target, x.target.ref) } }, { rootMargin: '300px' })
+const imageLente = (ref, props) => { const i = el('img', { alt: '', ...props }); i.ref = ref; i.dataset.ref = ref.join(); paresse.observe(i); return i }
+
+// ─── Le son ───
+const voix = new Audio(), fonds = []
+voix.preservesPitch = false
+let lecture = 0, bouton = null
+// Un téléphone n'accepte le son qu'après un toucher : on réveille le lecteur au premier.
+addEventListener('pointerdown', () => { voix.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; voix.play().catch(() => {}) }, { once: true, capture: true })
+function arreter() { lecture++; voix.pause(); try { speechSynthesis.cancel() } catch { /* pas de synthèse */ } if (bouton) { bouton.replaceChildren(icone(LIRE)); bouton.setAttribute('aria-label', 'Écouter'); bouton.closest('.el')?.classList.remove('actif') } bouton = null }
+/** Joue un son jusqu'au bout ; rend false si autre chose a pris la place. */
+async function jouer(source, taux, b, volume = 1) {
+  arreter()
+  const n = lecture
+  bouton = b
+  if (b) { b.replaceChildren(icone(STOP)); b.setAttribute('aria-label', 'Arrêter'); b.closest('.el')?.classList.add('actif') }
+  try {
+    if (source.dire) {
+      await new Promise((ok) => { const u = new SpeechSynthesisUtterance(source.dire); u.lang = 'fr-FR'; u.pitch = source.pitch ?? 1; u.onend = u.onerror = ok; speechSynthesis.speak(u); setTimeout(ok, 1500 + source.dire.length * 110) })
+    } else {
+      const u = Array.isArray(source) ? await adresse(source) : source
+      if (n !== lecture) return false
+      voix.src = u; voix.playbackRate = taux; voix.volume = volume
+      await new Promise((ok) => { voix.onended = ok; voix.onerror = ok; voix.onpause = () => { if (n !== lecture) ok() }; voix.play().catch(ok) })
+    }
+  } catch { /* fichier absent : on passe */ }
+  if (n !== lecture) return false
+  arreter()
+  return true
+}
+function couperFonds() { while (fonds.length) fonds.pop().pause() }
+
+// ─── La mascotte ───
+const laMascotte = () => D.mascottes.find((m) => m.id === heros)
+const herosDe = (c) => (c?.heros ?? heros)
+const nomDe = (qui, h) => (qui === 'plume' ? D.mascottes.find((m) => m.id === h).n : D.noms[qui] ?? qui)
+/** Une réplique telle que cette mascotte la fait entendre. */
+function replique(id, h) {
+  // Un texte changé pour cette mascotte et pas encore enregistré : le jeu le dit en voix de synthèse, pas avec l'ancien son.
+  const v = D.voix[id], x = h === 'plume' ? undefined : v.h?.[h], a = x?.a ?? (x?.t ? undefined : v.a)
+  return { qui: v.q, nom: nomDe(v.q, h), texte: x?.t ?? v.t, emotion: v.e, son: a ?? null, taux: v.q === 'plume' && !x?.sien ? D.mascottes.find((m) => m.id === h).taux : 1, prete: v.q === 'plume' && h !== 'plume' && !!a && !x?.sien, clef: id }
+}
+/** Les voix d'un tableau (ou des seuls textes d'un jeu) avec la mascotte choisie : combien, et combien sans enregistrement. */
+function compter(c, module) {
+  const son = new Map()
+  for (const b of c.blocs) if (!module || b.module === module) for (const x of b.l) if (x.k === 'v') son.set(x.id, !!replique(x.id, x.h ?? herosDe(c)).son)
+  return { tout: son.size, reste: [...son.values()].filter((y) => !y).length }
+}
+const direReste = ({ tout, reste }) => (reste === tout ? (tout > 1 ? `⚠ Tout en voix de synthèse (${tout} répliques)` : '⚠ Une réplique, en voix de synthèse') : `⚠ Voix de synthèse : ${reste} sur ${tout}`)
+const direFaites = ({ tout }) => (tout ? '✓ Voix toutes enregistrées' : '')
+/** « Seulement ce qui reste à enregistrer » : la même case dans les deux onglets. */
+let seulReste = garde.lire('seulReste', false)
+function tri(l, quoi) {
+  const n = l.filter((x) => x.reste).length, k = el('input', { type: 'checkbox', id: 'seul-reste', checked: seulReste, onchange: () => { seulReste = k.checked; garde.ecrire('seulReste', seulReste); const y = scrollY; afficher(true); scrollTo(0, y); $('#seul-reste')?.focus({ preventScroll: true }) } })
+  return el('div', { className: 'tri' }, el('p', {}, n ? `⚠ ${n} ${quoi} sur ${l.length} ont encore des voix de synthèse avec ${nomDe('plume', heros)}.` : `✓ Aucune voix de synthèse avec ${nomDe('plume', heros)}.`), n || seulReste ? el('label', {}, k, 'Montrer seulement ceux-là') : null)
+}
+function dessinerMascottes() {
+  $('#mascottes').replaceChildren(...D.mascottes.map((m) => el('button', { ariaPressed: String(m.id === heros), onclick: () => { heros = m.id; garde.ecrire('mascotte', heros); arreter(); dessinerMascottes(); const y = scrollY; afficher(true); scrollTo(0, y) } }, el('i', { style: `background:${COULEURS[m.id]}` }), m.n)))
+  $('#mascottes [aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'center' })
+}
+
+// ─── Demander une modification ───
+const garderBrouillons = () => { garde.ecrire('brouillons', brouillons); dessinerPanier() }
+const plein = (b) => b && (b.mots.trim() || b.puces.length)
+function dessinerPanier() {
+  const n = Object.values(brouillons).filter(plein).length
+  $('#panier').hidden = !n || ici === 'demandes'
+  $('#panier-texte').textContent = n > 1 ? `${n} demandes prêtes` : '1 demande prête'
+}
+const PUCES = { v: ['Changer le texte', 'Refaire la voix', 'Changer l’émotion', 'À supprimer'], d: ['Changer le texte', 'Trop long', 'Trop difficile', 'À supprimer'], s: ['Trop fort', 'Pas assez fort', 'Changer le son', 'À supprimer'], f: ['Pas assez drôle', 'Trop rapide', 'Changer le son', 'À supprimer'], i: ['Recadrer la caméra', 'Changer le décor', 'Un défaut à l’image'], n: ['Changer le nom', 'Changer le caractère'], m: ['Changer la scène', 'Changer le geste', 'À supprimer'], c: ['Changer l’histoire', 'Changer les choix', 'Ajouter quelque chose'] }
+/** Le bouton « Modifier » et sa case de commentaire. `cible` : {genre, titre, repere} (le repère sert à qui fera le changement). */
+function modifier(cible, hote) {
+  const k = cible.repere, deja = envoyees.find((x) => x.reperes?.includes(k))
+  const b = el('button', { className: 'modifier', type: 'button' })
+  const nommer = () => { b.textContent = plein(brouillons[k]) ? 'À modifier' : 'Modifier'; b.classList.toggle('fait', !!plein(brouillons[k])) }
+  nommer()
+  if (deja) b.title = 'Déjà demandé'
+  b.onclick = () => {
+    const ouvert = $(':scope > .demande', hote)
+    if (ouvert) { ouvert.remove(); return }
+    const d = brouillons[k] ??= { titre: cible.titre, genre: cible.genre, mots: '', puces: [], heros: herosDe(cible.case), tableau: cible.case?.titre ?? '' }
+    const t = el('textarea', { id: 'mots-' + k.replace(/[^\w-]/g, '_'), ariaLabel: 'Ce que tu veux changer', placeholder: 'Dis ce que tu veux changer (facultatif si une étiquette suffit)', value: d.mots, oninput: () => { d.mots = t.value; nommer(); garderBrouillons() } })
+    const etat = el('small', { role: 'status' })
+    const boite = el('div', { className: 'demande' },
+      deja ? el('small', {}, `Déjà demandé le ${deja.quand} : « ${deja.mots} »`) : null,
+      el('div', { className: 'puces' }, (PUCES[cible.genre] ?? PUCES.m).map((x) => { const p = el('button', { type: 'button', ariaPressed: String(d.puces.includes(x)), onclick: () => { d.puces = d.puces.includes(x) ? d.puces.filter((y) => y !== x) : [...d.puces, x]; p.setAttribute('aria-pressed', String(d.puces.includes(x))); nommer(); garderBrouillons() } }, x); return p })),
+      t,
+      el('div', { className: 'actions' },
+        el('button', { type: 'button', className: 'envoyer', onclick: async (e) => { if (!plein(d)) { etat.textContent = 'Écris un mot ou touche une étiquette.'; return } await envoyer([k], e.currentTarget, etat); nommer() } }, 'Envoyer tout de suite'),
+        el('button', { type: 'button', onclick: () => { if (!plein(d)) delete brouillons[k]; garderBrouillons(); boite.remove() } }, 'Garder pour plus tard'),
+        el('button', { type: 'button', onclick: () => { delete brouillons[k]; garderBrouillons(); nommer(); boite.remove() } }, 'Effacer')),
+      etat)
+    hote.append(boite)
+    if (matchMedia('(pointer:fine)').matches) t.focus()
+  }
+  return b
+}
+const SERVEUR = 'Claude Code Remote', FIL = 'trig_014rMhPjVRa5V9BVmhkhiSWw'
+const prises = {}
+const prise = (nom) => prises[nom] ??= Promise.race([Promise.resolve(window.claude?.use(nom)).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), 20000))])
+/** Le message que recevra le fil : chaque demande, avec le repère qui dit où la trouver dans le code. */
+function message(cles) {
+  return [`Demandes de modification faites depuis la page de relecture (version ${D.commit}) :`, ...cles.map((k, i) => {
+    const d = brouillons[k]
+    return `\n${i + 1}. ${d.tableau ? `Tableau « ${d.tableau} ». ` : ''}${d.titre}\n   Mascotte choisie : ${D.mascottes.find((m) => m.id === d.heros)?.n ?? 'Plume'}\n   Repère : ${k}\n   Demande : ${[...d.puces, d.mots.trim()].filter(Boolean).join('. ')}`
+  })].join('\n')
+}
+async function envoyer(cles, b, etat) {
+  if (b.disabled) return false
+  b.disabled = true
+  etat.textContent = 'J’envoie…'
+  const texte = message(cles)
+  try {
+    // Le fil qui s'ouvre lit la demande dans la mémoire de la page (collection `demandes`) : un départ ne transporte pas de texte.
+    const [db, mcp] = await Promise.all([prise('db'), prise('mcp')])
+    if (!mcp || !db) throw new Error('sans-connexion')
+    const l = { id: Date.now().toString(36), t: Date.now(), quand: new Date().toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), etat: 'nouvelle', reperes: cles, titres: cles.map((k) => brouillons[k].titre), mots: cles.map((k) => [...brouillons[k].puces, brouillons[k].mots.trim()].filter(Boolean).join('. ')).join(' / '), message: texte }
+    const doc = db.doc('demandes/' + l.id)
+    await doc.set(l)
+    try { await mcp.callTool(SERVEUR, 'fire_trigger', { trigger_id: FIL }) } catch (e) { await doc.delete().catch(() => {}); throw e }
+    envoyees = [l, ...envoyees.filter((x) => x.id !== l.id)]
+    garde.ecrire('envoyees', envoyees.slice(0, 200))
+    for (const k of cles) delete brouillons[k]
+    garderBrouillons()
+    etat.textContent = 'C’est parti : un nouveau fil s’ouvre dans le projet avec ta demande.'
+    b.closest('.demande')?.querySelectorAll('textarea,.puces,.actions').forEach((x) => { x.hidden = true })
+    return true
+  } catch (e) {
+    const code = String(e?.code ?? e?.message ?? '')
+    const copier = el('button', { type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(texte); copier.textContent = 'Copié' } catch { zone.hidden = false; zone.select() } } }, 'Copier le message')
+    const zone = el('textarea', { readOnly: true, hidden: true, value: texte, ariaLabel: 'Message à copier' })
+    etat.replaceChildren(/denied|consent|refus/i.test(code) ? 'L’envoi n’a pas été autorisé. ' : 'L’envoi direct ne marche pas ici. ', 'Ta demande est gardée. Tu peux la copier et la coller dans la discussion du projet : un fil s’ouvrira. ', copier, zone)
+    b.disabled = false
+    return false
+  }
+}
+
+// ─── Le chemin de l'histoire ───
+const laCase = (id) => D.cases.find((c) => c.id === id)
+const lien = (id) => '#t-' + id
+function tuile(c, resume = true) {
+  const n = c.blocs.reduce((s, b) => s + b.l.filter((x) => x.k === 'v').length, 0), m = Object.keys(brouillons).filter((k) => plein(brouillons[k]) && brouillons[k].tableau === c.titre).length, v = compter(c), chocs = D.collisions.l.filter((x) => x.c === c.id && rangee(x) === 'trier').length
+  return el('a', { className: 'tuile', href: lien(c.id) }, c.vignette ? el('img', { alt: '', src: 'data:image/webp;base64,' + c.vignette }) : el('div', { className: 'vide' }, 'Textes et voix'), v.reste ? el('em', { className: 'synthese', style: 'font-style:normal' }, direReste(v)) : null, el('b', {}, c.titre), el('span', {}, resume ? c.resume : `${n} répliques`, m ? ` · ${m} à modifier` : '', chocs ? ` · ${chocs > 1 ? chocs + ' collisions' : 'une collision'} à trier` : '', v.reste || !v.tout ? '' : el('small', { style: 'display:block;font-size:inherit;margin-top:3px' }, direFaites(v))))
+}
+function chemin(ch) {
+  const cases = D.cases.filter((c) => c.ch === ch.id), rang = new Map(D.cases.map((c, i) => [c.id, i])), vus = new Set(), sortie = []
+  const avant = (c) => c.suites.filter((s) => rang.get(s.vers) > rang.get(c.id))
+  const venant = (id) => cases.filter((c) => avant(c).some((s) => s.vers === id))
+  const puis = (c, sauf) => { const l = c.suites.filter((s) => !sauf.includes(s.vers)); return l.length ? el('p', { className: 'puis' }, 'Ensuite : ', l.flatMap((s, i) => [i ? ', ou ' : '', el('a', { href: lien(s.vers) }, laCase(s.vers).titre), s.si ? ` (${s.si})` : ''])) : null }
+  cases.forEach((c) => {
+    if (vus.has(c.id)) return
+    if (sortie.length && !sortie.at(-1).classList.contains('voies')) sortie.push(el('div', { className: 'fleche' }))
+    else if (sortie.length) sortie.push(el('div', { className: 'fleche' }))
+    vus.add(c.id)
+    sortie.push(tuile(c))
+    const suites = avant(c), voies = suites.filter((s) => { const v = laCase(s.vers); return v.ch === ch.id && !v.tronc && !vus.has(v.id) && venant(v.id).every((x) => x === c || suites.some((y) => y.vers === x.id)) })
+    const dehors = suites.filter((s) => laCase(s.vers).ch !== ch.id && s.si)
+    if (suites.length < 2 || !voies.length) { if (dehors.length) sortie.push(puis(c, suites.filter((s) => !dehors.includes(s)).map((s) => s.vers))); return }
+    sortie.push(el('div', { className: 'voies' }, voies.map((s) => {
+      const chaine = [laCase(s.vers)]
+      vus.add(s.vers)
+      for (;;) { const f = avant(chaine.at(-1)), v = f.length === 1 && laCase(f[0].vers); if (!v || v.ch !== ch.id || v.tronc || vus.has(v.id) || venant(v.id).length > 1 || chaine.length > 1) break; vus.add(v.id); chaine.push(v) }
+      const d = chaine.at(-1)
+      return el('div', { className: 'voie' }, el('em', {}, s.si ? `Si l’enfant choisit : ${s.si}` : 'Puis'), el('div', {}, chaine.flatMap((v, i) => [i ? icone(VERS) : null, tuile(v, false)])), puis(d, []))
+    })))
+    const reste = c.suites.filter((s) => !voies.includes(s) && !(laCase(s.vers).tronc))
+    if (reste.length) sortie.push(puis(c, c.suites.filter((s) => !reste.includes(s)).map((s) => s.vers)))
+  })
+  return sortie
+}
+function vueChemin() {
+  const res = el('div')
+  const q = el('input', { id: 'cherche', type: 'search', placeholder: 'Chercher une phrase, un nom, un mot…', ariaLabel: 'Chercher dans toute l’histoire', oninput: () => { chercher(q.value, res); suite.hidden = !!q.value.trim() } })
+  const montres = D.cases.filter((c) => !c.heros || heros === 'plume' || c.heros === heros)
+  const suite = el('div', {}, seulReste ? D.chapitres.map((ch) => { const l = montres.filter((c) => c.ch === ch.id && compter(c).reste); return l.length ? el('section', { className: 'chapitre' }, el('h2', {}, ch.titre), el('div', { className: 'grille' }, l.map((c) => tuile(c)))) : null }) : D.chapitres.map((ch) => el('section', { className: 'chapitre' }, el('h2', {}, ch.titre), ch.aCote ? el('div', { className: 'grille' }, D.cases.filter((c) => c.ch === ch.id && (!c.heros || heros === 'plume' || c.heros === heros)).map((c) => tuile(c))) : chemin(ch))))
+  const v = Object.values(D.voix).length
+  return [onglets(''), q, el('p', { className: 'note', style: 'margin-top:10px' }, `${D.cases.length} tableaux, ${v} répliques, ${Object.keys(D.docs).length} écrits. Page mise à jour le ${new Date(D.fait).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. `, el('a', { href: '#demandes', style: 'color:inherit' }, 'Mes demandes')), tri(montres.map((c) => compter(c)), 'tableaux'), res, suite]
+}
+const nu = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase()
+function chercher(q, res) {
+  q = nu(q.trim())
+  if (q.length < 2) { res.replaceChildren(); return }
+  const l = []
+  for (const c of D.cases) for (const b of c.blocs) for (const x of b.l) {
+    const t = x.k === 'v' ? (() => { const r = replique(x.id, herosDe(c)); return r.nom + ' : ' + r.texte })() : x.k === 'd' ? D.docs[x.id].b + ' : ' + D.docs[x.id].l.map((y) => y[1]).join(' ') : x.k === 'n' ? D.noms[x.id] : Array.isArray(x.t) ? x.t.join(', ') : x.t
+    if (l.length < 60 && nu(t).includes(q)) l.push(ligne(x, c, true))
+  }
+  res.replaceChildren(el('p', { className: 'note', style: 'margin-top:14px' }, l.length ? `${l.length === 60 ? 'Les 60 premières' : l.length} trouvées` : 'Rien trouvé. Essaie un mot plus court.'), ...l)
+}
+
+// ─── Les jeux et défis, chacun joué seul ───
+const onglets = (la) => el('nav', { className: 'onglets', ariaLabel: 'Vues de la page' }, [['', 'L’histoire'], ['jeux', 'Jeux et défis'], ['collisions', 'Collisions']].map(([h, t]) => el('a', { href: '#' + h, 'aria-current': h === la ? 'page' : null }, t)))
+// Le lien ★ sur claude.ai : son adresse ne transmet qu'un nom simple après #, que src/paquets.ts relit (tout autre signe : -xx).
+const enJeu = (essai, h) => 'https://claude.ai/artifact/1asAz9abjU8mpDpMvXCBBy#aller-' + `jouer.html#${essai}${h === 'plume' ? '' : '&heros=' + h}`.replace(/[^A-Za-z0-9]/g, (c) => '-' + c.charCodeAt(0).toString(16).padStart(2, '0'))
+const boutonJouer = (d) => el('a', { className: 'jouer', href: enJeu(d.essai, d.heros ?? heros), target: '_blank', rel: 'noopener', ariaLabel: 'Jouer : ' + d.titre }, 'Jouer')
+function vueJeux() {
+  const voixDuJeu = (d) => compter(laCase(d.tableau), d.module), groupes = D.jeux.map((g) => ({ ...g, l: seulReste ? g.l.filter((d) => voixDuJeu(d).reste) : g.l })).filter((g) => g.l.length)
+  return [onglets('jeux'), el('p', { className: 'note' }, `Chaque bouton lance le jeu tout de suite, avec ${nomDe('plume', heros)}. Rien n’est gardé dans la partie de l’enfant.`), tri(D.jeux.flatMap((g) => g.l).map(voixDuJeu), 'jeux'),
+    el('div', { className: 'sauts', style: 'margin-top:10px' }, groupes.map((g, i) => el('a', { href: '#jeux', onclick: (e) => { e.preventDefault(); $('#groupe-' + i).scrollIntoView() } }, g.titre.replace(/^Courrier : l/, 'L')))),
+    ...groupes.map((g, i) => el('section', { className: 'bloc', id: 'groupe-' + i, style: 'scroll-margin-top:80px' }, el('h3', {}, g.titre, g.si ? el('small', {}, g.si) : ''), g.l.map((d) => {
+      const e = el('div', { className: 'el jeu' }), c = laCase(d.tableau), v = voixDuJeu(d)
+      e.append(el('div', { className: 'ligne' }, el('div', {}, el('span', { className: 'qui' }, d.titre), el('br'), d.fait, v.reste ? el('div', {}, el('span', { className: 'synthese' }, direReste(v) + (d.module ? '' : ', dans tout le tableau'))) : el('small', { className: 'faites' }, direFaites(v))), boutonJouer(d)),
+        el('div', { className: 'bas' }, el('a', { href: lien(c.id) }, 'Relire le tableau'), modifier({ genre: 'c', case: c, titre: `Le jeu « ${d.titre} »`, repere: `défi ${d.essai.replace(/&(sans-annexes|seulement|annexes=neuf|jeu)(?=&|$)/g, '')}, tableau ${c.id}` }, e)))
+      return e
+    })))]
+}
+
+// ─── Les collisions ───
+/** Le tri de Jérémie : repère → {choix: 'corriger' | 'tolere', cm (la profondeur acceptée), mot, envoyee}. Dans la base de la page. */
+let tris = garde.lire('tris', {}), filtre = 'trier', taille = garde.lire('taille', 'grosses'), qui = garde.lire('quiCollisions', 'plume')
+/** Les plus grosses d'abord : c'est ce que l'enfant voit. */
+const TAILLES = [['grosses', '10 cm et plus', (x) => x.cm >= 10], ['moyennes', '5 à 10 cm', (x) => x.cm >= 5 && x.cm < 10], ['petites', 'Moins de 5 cm', (x) => x.cm < 5]]
+const QUI = [['plume', 'Avec Plume', (x) => x.m], ['autres', 'Entre les autres', (x) => !x.m]]
+/** Ce qui vient d'être toléré d'un coup, pour pouvoir revenir en arrière. */
+let dUnCoup = []
+const cm = (x) => String(x).replace('.', ',') + ' cm', jour = (t) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
+/** Une collision tolérée revient à trier si elle s'est aggravée de plus d'un centimètre. */
+const aggravee = (x) => tris[x.id]?.choix === 'tolere' && x.cm > tris[x.id].cm + 1
+const rangee = (x) => (!tris[x.id] || aggravee(x) ? 'trier' : tris[x.id].choix)
+const collisionsDe = (c) => D.collisions.l.filter((x) => x.c === c.id || x.aussi?.includes(c.id))
+// Un film ne tourne que s'il est près de l'écran : le téléphone n'en garde que quelques-uns.
+const cinema = new IntersectionObserver((l) => { for (const { target: i, isIntersecting: la } of l) if (la) montrer(i, i.ref); else i.removeAttribute('src') }, { rootMargin: '200px' })
+const film = (ref, texte) => { const i = el('img', { alt: texte }); i.ref = ref; i.dataset.ref = ref.join(); cinema.observe(i); return el('figure', {}, i, el('figcaption', {}, texte)) }
+async function garderTri(x, t) {
+  if (t) tris[x.id] = t; else delete tris[x.id]
+  garde.ecrire('tris', tris)
+  const db = await prise('db')
+  if (!db) throw new Error('sans base')
+  await (t ? db.doc('collisions/' + x.id).set(t) : db.doc('collisions/' + x.id).delete())
+}
+function carte(x, c, change = () => {}) {
+  const e = el('div', { className: 'el collision' }), note = el('small', { role: 'status' }), mot = el('input', { id: 'mot-' + x.id, ariaLabel: 'Un mot pour la correction (facultatif)', placeholder: 'Un mot pour la correction (facultatif)', value: tris[x.id]?.mot ?? '' })
+  const ailleurs = [x.c, ...(x.aussi ?? [])].filter((y) => y !== c.id), revenue = aggravee(x)
+  const garder = (t) => garderTri(x, t).then(() => { note.textContent = '' }, () => { note.textContent = 'Gardé sur cet appareil seulement : la mémoire de la page ne répond pas.' })
+  const boutons = [['corriger', 'À corriger'], ['tolere', 'Je tolère']].map(([k, t]) => el('button', { type: 'button', className: k, onclick: () => { const deja = tris[x.id]?.choix === k && !aggravee(x); garder(deja ? null : { choix: k, cm: x.cm, titre: x.n, t: Date.now(), ...(mot.value.trim() ? { mot: mot.value.trim() } : {}) }); dire() } }, t))
+  const dire = () => { const r = rangee(x); boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.className === r))); e.classList.toggle('tolere', r === 'tolere'); mot.hidden = r !== 'corriger'; change() }
+  mot.onchange = () => garder({ ...tris[x.id], mot: mot.value.trim() })
+  const t = tris[x.id]
+  e.append(...[el('span', { className: 'qui' }, x.n), el('br'), el('small', {}, [`Entre de ${cm(x.cm)}`, `dure ${x.s < 1 ? 'moins d’une seconde' : x.s > 20 ? 'longtemps' : Math.round(x.s) + ' s'}`, x.h ? `vue avec ${nomDe('plume', x.h)}` : ''].filter(Boolean).join(', ') + '. ', ailleurs.length ? ['Aussi dans : ', ailleurs.flatMap((y, i) => [i ? ', ' : '', el('a', { href: lien(y), style: 'color:inherit' }, laCase(y).titre)]), '.'] : null),
+    revenue ? el('div', {}, el('span', { className: 'synthese' }, `⚠ Tolérée à ${cm(t.cm)}, elle s’est aggravée`)) : null,
+    t?.envoyee ? el('small', { style: 'display:block' }, `Correction demandée le ${jour(t.envoyee)}${D.collisions.vus[x.c]?.t > t.envoyee ? ', encore là au dernier contrôle' : ''}.`) : null,
+    x.v ? el('div', { className: 'films' }, film(x.v, 'Comme l’enfant la voit'), film(x.d, 'De près, au ralenti')) : el('small', { style: 'display:block' }, 'Pas de film : la scène s’est arrêtée juste après.'),
+    el('div', { style: 'margin-top:6px' }, el('small', {}, 'Piste : ' + x.p)), el('div', { className: 'trier' }, boutons), mot, note].filter(Boolean))
+  dire()
+  return e
+}
+const controle = (c) => { const v = D.collisions.vus[c.id]; return v ? `Contrôlé le ${jour(v.t)}, ${v.s > 90 ? Math.round(v.s / 60) + ' min' : v.s + ' s'} de jeu` : 'Pas encore contrôlé' }
+function vueCollisions() {
+  const { l, parties } = D.collisions, nb = (k) => l.filter((x) => rangee(x) === k).length, etat = el('p', { role: 'status', className: 'note' })
+  const FILTRES = [['trier', 'À trier'], ['corriger', 'À corriger'], ['tolere', 'Tolérées']]
+  const puces = FILTRES.map(([k]) => el('button', { type: 'button', ariaPressed: String(k === filtre), onclick: () => { filtre = k; afficher(true); scrollTo(0, 0) } }))
+  const garde2 = (L, k) => L.find((x) => x[0] === k)[2], choisies = (k) => l.filter((x) => rangee(x) === k && (k !== 'trier' || (garde2(TAILLES, taille)(x) && garde2(QUI, qui)(x))))
+  const rang = (L, ici, faire, autre) => L.map(([k, t, f]) => el('button', { type: 'button', ariaPressed: String(k === ici), onclick: () => { faire(k); dUnCoup = []; afficher(true) } }, `${t} (${l.filter((x) => rangee(x) === 'trier' && f(x) && autre(x)).length})`))
+  const tries = filtre === 'trier' ? el('div', { className: 'puces', style: 'margin-top:8px' }, [...rang(QUI, qui, (k) => { qui = k; garde.ecrire('quiCollisions', k) }, () => true), ...rang(TAILLES, taille, (k) => { taille = k; garde.ecrire('taille', k) }, garde2(QUI, qui))]) : null
+  const envoi = el('button', { type: 'button', className: 'envoyer', hidden: true, onclick: async () => {
+    const la = l.filter((x) => rangee(x) === 'corriger' && !tris[x.id].envoyee), cles = la.map((x) => `collision ${x.id} : ${x.r}`)
+    la.forEach((x, i) => { brouillons[cles[i]] = { titre: `Collision : ${x.n} (${cm(x.cm)})`, genre: 'm', mots: tris[x.id].mot ?? '', puces: ['Corriger cette collision', x.p.replace(/\.$/, '')], heros: x.h ?? 'plume', tableau: laCase(x.c).titre } })
+    const parti = await envoyer(cles, envoi, etat)
+    for (const k of cles) delete brouillons[k]
+    garderBrouillons()
+    if (parti) { for (const x of la) await garderTri(x, { ...tris[x.id], envoyee: Date.now() }).catch(() => {}); compte() }
+  } })
+  const compte = () => { puces.forEach((b, i) => { b.textContent = `${FILTRES[i][1]} (${nb(FILTRES[i][0])})` }); const n = l.filter((x) => rangee(x) === 'corriger' && !tris[x.id].envoyee).length; envoi.hidden = !n; envoi.textContent = n > 1 ? `Faire corriger les ${n}` : 'Faire corriger celle-là' }
+  compte()
+  const vus = D.cases.filter((c) => D.collisions.vus[c.id]), jamais = D.cases.filter((c) => !D.collisions.vus[c.id] && c.vues.length && !c.heros), attendent = D.cases.filter((c) => !D.collisions.vus[c.id] && c.heros), nettes = vus.filter((c) => !collisionsDe(c).length)
+  const titres = (t, cs) => (cs.length ? el('details', { style: 'margin-top:18px' }, el('summary', { style: 'min-height:44px;font-weight:700;cursor:pointer' }, `${t} (${cs.length})`), el('div', { className: 'liens' }, cs.map((c) => el('a', { href: lien(c.id) }, c.titre)))) : null)
+  const montrees = choisies(filtre), finies = parties.filter((x) => tris[x.id]?.choix === 'corriger')
+  const tolerer = filtre === 'trier' && (montrees.length > 1 || dUnCoup.length) ? el('button', { type: 'button', onclick: async (e) => {
+    const b = e.currentTarget, retour = dUnCoup.length, la = retour ? dUnCoup : montrees
+    b.disabled = true
+    const faits = await Promise.allSettled(la.map((x) => garderTri(x, retour ? null : { choix: 'tolere', cm: x.cm, titre: x.n, t: Date.now() })))
+    dUnCoup = retour ? [] : la
+    afficher(true)
+    if (faits.some((f) => f.status === 'rejected')) { const p = document.querySelector('#etat-collisions'); if (p) p.textContent = 'Gardé sur cet appareil seulement : la mémoire de la page ne répond pas.' }
+  } }, dUnCoup.length ? `Annuler : remettre les ${dUnCoup.length} à trier` : `Tolérer les ${montrees.length} montrées ici`) : null
+  etat.id = 'etat-collisions'
+  return [onglets('collisions'), el('p', { className: 'note' }, `Un personnage entre dans une chose ou dans quelqu’un, et cela se voit. ${vus.length} tableaux contrôlés sur ${vus.length + jamais.length}, avec Plume. Rien n’est corrigé avant ton choix.`),
+    el('div', { className: 'puces', style: 'margin-top:12px' }, puces), tries, el('div', { className: 'actions', style: 'margin-top:12px' }, [envoi, tolerer].filter(Boolean)), etat,
+    montrees.length ? null : el('p', { style: 'margin:18px 0' }, filtre === 'trier' ? (l.some((x) => rangee(x) === 'trier') ? '✓ Tout est trié dans cette taille. Touche une autre taille.' : '✓ Tout est trié.') : 'Aucune pour l’instant.'),
+    ...D.cases.map((c) => { const la = montrees.filter((x) => x.c === c.id); return la.length ? el('section', { className: 'bloc', style: 'scroll-margin-top:80px' }, el('h3', {}, el('a', { href: lien(c.id), style: 'color:inherit' }, c.titre), el('small', {}, `${controle(c)}, ${la.length > 1 ? la.length + ' collisions' : 'une collision'}`)), la.map((x) => carte(x, c, compte))) : null }).filter(Boolean),
+    ...(filtre === 'corriger' && finies.length ? [el('section', { className: 'bloc' }, el('h3', {}, 'Corrigées : plus vues au dernier contrôle'), finies.map((x) => el('p', { className: 'note' }, '✓ ' + x.n)))] : []),
+    titres('Tableaux contrôlés, sans collision', nettes), titres('Tableaux pas encore contrôlés', jamais), titres('Passages des autres mascottes, après ton accord', attendent)].filter(Boolean)
+}
+
+// ─── Un tableau ───
+let regarder = () => {}
+const boutonSon = (faire) => { const b = el('button', { className: 'joue', type: 'button', ariaLabel: 'Écouter' }, icone(LIRE)); b.onclick = () => { if (bouton === b) arreter(); else faire(b) }; return b }
+/** Une ligne à relire : réplique, écrit, boutons, scène, geste, nom. */
+function ligne(x, c, ailleurs) {
+  const h = herosDe(c), e = el('div', { className: 'el' }), l = el('div', { className: 'ligne sans' }), dit = el('div')
+  const ou = ailleurs ? el('small', { style: 'display:block' }, el('a', { href: lien(c.id), style: 'color:inherit' }, c.titre)) : null
+  let cible
+  if (x.k === 'v') {
+    const h2 = x.h ?? h, r = replique(x.id, h2), couleur = r.qui === 'plume' ? nomDe('plume', h2) : r.nom
+    e.classList.toggle('manque', !r.son)
+    const faire = (b) => { regarder(x, r); return jouer(r.son ?? { dire: r.texte }, r.son ? r.taux : 1, b) }
+    const b = boutonSon(faire)
+    e.lancer = () => faire(b)
+    l.className = 'ligne'
+    l.append(b)
+    dit.append(el('span', { className: 'texte', onclick: () => regarder(x, r) }, el('span', { className: 'qui' }, couleur + ' '), r.texte), ...[[x.si, r.emotion, r.son && r.prete ? 'voix de Plume adaptée, pas encore la sienne' : ''].filter(Boolean).join(' · ')].filter(Boolean).map((t) => el('small', {}, t)), ...(r.son ? [] : [el('div', {}, el('span', { className: 'synthese' }, '⚠ Voix de synthèse'))]))
+    cible = { genre: 'v', titre: `Réplique de ${couleur} : « ${r.texte} »`, repere: `voix ${x.id} (${r.qui}), tableau ${c.id}` }
+  } else if (x.k === 'd') {
+    const d = D.docs[x.id]
+    dit.append(el('span', { className: 'qui' }, d.b), ...(x.si ? [el('small', {}, ' ' + x.si)] : []), ...d.l.flatMap(([n, t]) => [n ? el('span', { className: 'niveau' }, n) : null, el('div', { className: 'papier ' + (d.w === 'attachee' && !/^Réponses/.test(n) ? 'attachee' : '') }, t)]).filter(Boolean))
+    if (x.i) dit.append(imageLente(x.i, { className: 'film', alt: 'Vu dans le jeu' }))
+    cible = { genre: 'd', titre: `Écrit « ${d.b} »`, repere: `document ${x.id}, tableau ${c.id}` }
+  } else if (x.k === 'b') {
+    dit.append(el('small', {}, 'Boutons à l’écran'), el('div', { className: 'choix' }, x.t.map((t) => el('span', {}, t))))
+    if (x.i) { dit.style.cursor = 'pointer'; dit.onclick = () => regarder(x) }
+    cible = { genre: 'd', titre: `Boutons : ${x.t.join(' / ')}`, repere: `boutons, tableau ${c.id}` + ' ' + x.t.join('/').slice(0, 60) }
+  } else if (x.k === 'n') {
+    dit.append(el('span', { className: 'qui' }, D.noms[x.id]), el('br'), x.t)
+    cible = { genre: 'n', titre: `Personnage : ${D.noms[x.id]}`, repere: `personnage ${x.id}` }
+  } else {
+    dit.append(el('span', { className: 'scene' }, x.k === 'g' ? 'Geste de l’enfant : ' + x.t : x.t), ...(x.si ? [' ', el('small', {}, x.si)] : []))
+    cible = { genre: 'm', titre: `Mise en scène : ${x.t}`, repere: `scène, tableau ${c.id} : ${x.t.slice(0, 60)}` }
+  }
+  if (ou) dit.append(ou)
+  cible.case = c
+  l.append(dit, modifier(cible, e))
+  e.append(l)
+  return e
+}
+function vueTableau(c) {
+  const h = herosDe(c), img = el('img', { alt: 'Vue de la caméra' }), leg = el('figcaption'), rep = el('div')
+  const vues = el('div', { className: 'vues' })
+  const lesVues = c.vuesDe[h] ?? c.vues
+  let vueLa = lesVues[0]
+  const cadrer = (ref, t) => { if (ref) { vueLa = ref; poser(img, ref) } leg.textContent = t ?? ''; vues.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.ref === ref?.join()))) }
+  regarder = (x, r) => cadrer(x.ih?.[h] ?? x.i, r ? `${r.nom} : ${r.texte}` : '')
+  vues.append(...lesVues.map((v, i) => { const b = el('button', { type: 'button', ariaLabel: `Vue ${i + 1}`, ariaPressed: String(!i), onclick: () => cadrer(v, '') }, imageLente(v)); b.ref = v.join(); return b }))
+  if (vueLa) poser(img, vueLa)
+  const suite = el('button', { type: 'button', className: 'oui' }, 'Tout écouter')
+  let enchaine = 0, rangEl = -1
+  const lignes = () => [...document.querySelectorAll('#tableau .el')].filter((x) => x.lancer)
+  const lireSuite = async (depuis) => {
+    const n = ++enchaine
+    suite.textContent = 'Arrêter'
+    for (let l = lignes(), i = depuis; i < l.length && n === enchaine && l[i].isConnected; i++) {
+      rangEl = i
+      l[i].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })
+      if (!(await l[i].lancer())) break
+      await new Promise((ok) => setTimeout(ok, 350))
+    }
+    if (n === enchaine) { suite.textContent = rangEl >= lignes().length - 1 ? 'Tout écouter' : 'Reprendre'; if (rangEl >= lignes().length - 1) rangEl = -1; enchaine++ }
+  }
+  const encours = () => suite.textContent === 'Arrêter'
+  suite.onclick = () => { if (encours()) arreter(); else lireSuite(Math.max(0, rangEl)) }
+  const aller = (d) => { const i = Math.max(0, Math.min(lignes().length - 1, rangEl + d)); enchaine++; arreter(); lireSuite(i) }
+  // Le bouton d'un tableau relit la scène ; toucher une seule réplique arrête l'enchaînement.
+  const fond = el('input', { type: 'checkbox', id: 'fond-sonore', onchange: () => { couperFonds(); if (fond.checked) for (const s of c.sons.filter((y) => y.g === 'Ambiance' || y.g === 'Musique').filter((y, i, l) => y.g === 'Ambiance' || l.findIndex((z) => z.g === 'Musique') === i)) { const a = new Audio(`sons/${s.f}.mp3`); a.loop = true; a.volume = Math.min(1, s.v * 0.6); a.play().catch(() => {}); fonds.push(a) } } })
+  const ecran = el('div', { className: 'ecran' }, el('figure', { hidden: !vueLa }, img, leg), el('div', { className: 'commandes' }, el('button', { type: 'button', ariaLabel: 'Réplique d’avant', onclick: () => aller(-1) }, 'Avant'), suite, el('button', { type: 'button', ariaLabel: 'Réplique d’après', onclick: () => aller(1) }, 'Après')))
+  const cotes = D.cases.filter((x) => x.suites.some((s) => s.vers === c.id)), ordre = D.cases.filter((x) => x.ch === c.ch), i = ordre.indexOf(c)
+  const lesLiens = el('nav', { className: 'liens', ariaLabel: 'Avant et après ce tableau' },
+    ...cotes.map((x) => el('a', { href: lien(x.id) }, `Avant : ${x.titre}`)),
+    ...c.suites.map((s) => el('a', { href: lien(s.vers) }, el('span', {}, 'Après : ' + laCase(s.vers).titre, s.si ? el('b', {}, ` si l’enfant choisit : ${s.si}`) : ''))),
+    ...(c.suites.length || cotes.length ? [] : [ordre[i - 1] && el('a', { href: lien(ordre[i - 1].id) }, 'Précédent : ' + ordre[i - 1].titre), ordre[i + 1] && el('a', { href: lien(ordre[i + 1].id) }, 'Suivant : ' + ordre[i + 1].titre)].filter(Boolean)))
+  const corps = el('div')
+  c.blocs.forEach((b, n) => corps.append(el('section', { className: 'bloc', id: 'bloc-' + n }, el('h3', {}, b.titre, b.si ? el('small', {}, b.si) : ''), b.l.map((x) => ligne(x, c)))))
+  if (c.farces.length) corps.append(el('section', { className: 'bloc', id: 'bloc-farces' }, el('h3', {}, 'Animations quand on touche'), c.farces.map((f) => {
+    const e = el('div', { className: 'el' }), film = f.i ? imageLente(f.i[0], { className: 'film', alt: `${f.n} ${f.a}` }) : null
+    const b = f.s || film ? boutonSon(async (b) => {
+      if (film) { const u = await Promise.all(f.i.map(adresse)).catch(() => []); let k = 0; clearInterval(film.t); film.t = setInterval(() => { if (k >= u.length || !film.isConnected) { clearInterval(film.t); if (u[0]) film.src = u[0]; return } film.src = u[k++] }, 190) }
+      if (f.s) jouer(D.bruits[f.s], 1, b)
+    }) : null
+    e.append(el('div', { className: 'ligne' + (b ? '' : ' sans') }, b, el('div', {}, el('span', { className: 'qui' }, f.n), ' ' + f.a, film ?? el('small', { style: 'display:block' }, 'pas encore filmé : à voir en jeu')), modifier({ genre: 'f', case: c, titre: `Animation au toucher : ${f.n} (${f.a})`, repere: `farce ${f.id}` }, e)))
+    return e
+  })))
+  if (c.sons.length) corps.append(el('section', { className: 'bloc', id: 'bloc-sons' }, el('h3', {}, 'Musiques et bruitages'), c.sons.map((s) => {
+    const e = el('div', { className: 'el' })
+    e.append(el('div', { className: 'ligne' }, boutonSon((b) => jouer(`sons/${s.f}.mp3`, 1, b)), el('div', {}, el('span', { className: 'qui' }, s.n), el('br'), el('small', {}, `${s.g}, volume ${Math.round(s.v * 100)} % dans le jeu`)), modifier({ genre: 's', case: c, titre: `Son : ${s.n} (${s.g.toLowerCase()})`, repere: `son ${s.f}, tableau ${c.id}` }, e)))
+    return e
+  })))
+  const chocs = collisionsDe(c)
+  corps.append(el('section', { className: 'bloc', id: 'bloc-collisions' }, el('h3', {}, 'Collisions', el('small', {}, controle(c) + (chocs.length || !D.collisions.vus[c.id] ? '' : ', aucune collision vue'))), chocs.map((x) => carte(x, c))))
+  const essai = c.essai ? enJeu(c.essai, h) : null, aJouer = c.id === 'courrier' ? [] : D.jeux.flatMap((g) => g.l).filter((d) => d.tableau === c.id)
+  const outils = el('div', { className: 'rang' }, el('label', {}, fond, 'Avec le fond sonore'), essai ? el('a', { href: essai, target: '_blank', rel: 'noopener', style: 'color:inherit' }, 'Voir en jeu') : null, aJouer.length || c.id === 'courrier' ? el('a', { href: '#jeux', style: 'color:inherit' }, 'Jeux et défis') : null),
+    seuls = aJouer.length ? el('div', { className: 'rang', style: 'margin:8px 0 12px' }, aJouer.map((d) => { const b = boutonJouer(d); b.textContent = 'Jouer : ' + d.titre; return b })) : null
+  const sauts = el('div', { className: 'sauts' }, chocs.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-collisions').scrollIntoView() } }, `Collisions (${chocs.length})`) : null, c.farces.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-farces').scrollIntoView() } }, 'Animations') : null, c.sons.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-sons').scrollIntoView() } }, 'Musiques et bruitages') : null)
+  rep.append(el('div', { className: 'rang' }, vueLa ? el('span', {}, el('span', {}, 'Cette vue '), modifier({ genre: 'i', case: c, titre: 'Vue de la caméra', get repere() { return `image de la caméra, tableau ${c.id}` } }, rep)) : null))
+  const tete = el('div', { className: 'tete' }, el('h1', {}, c.titre), el('p', { style: 'margin:6px 0' }, c.resume), h !== heros ? el('p', { className: 'note' }, `Ce passage se joue seulement avec ${nomDe('plume', h)}.`) : h !== 'plume' && c.ch !== 'passages' && !c.vuesDe[h] && lesVues.length ? el('p', { className: 'note' }, `Textes et voix de ${nomDe('plume', h)}. Les images montrent Plume.`) : null)
+  const surTableau = el('div', { className: 'rang' }, el('span', {}, 'Tout ce tableau'))
+  surTableau.append(modifier({ genre: 'c', case: c, titre: 'Le tableau entier', repere: `tableau ${c.id}` }, tete))
+  tete.append(surTableau)
+  const v = compter(c)
+  if (v.reste) {
+    const voir = el('button', { type: 'button', ariaPressed: 'false', onclick: () => { const seul = corps.classList.toggle('reste'); voir.setAttribute('aria-pressed', String(seul)); voir.textContent = seul ? 'Tout montrer' : 'Montrer seulement celles-là'; if (seul) $('.manque', corps)?.scrollIntoView({ block: 'center' }) } }, 'Montrer seulement celles-là')
+    tete.append(el('div', { className: 'synthese' }, direReste(v), v.reste < v.tout ? voir : null))
+  } else if (v.tout) tete.append(el('p', { className: 'note' }, direFaites(v)))
+  return [el('div', { id: 'tableau' }, tete, el('div', { className: 'cote' }, ecran, el('div', {}, lesVues.length > 1 ? vues : null, rep, outils, seuls, sauts, lesLiens)), corps)]
+}
+
+// ─── Mes demandes ───
+const ETATS = { nouvelle: 'envoyée', prise: 'un fil y travaille', faite: 'faite' }
+const anciennes = () => envoyees.length ? envoyees.map((x) => el('div', { className: 'el' }, el('small', {}, `${x.quand}, ${ETATS[x.etat] ?? 'envoyée'}`), el('br'), x.titres.join(' ; '), el('br'), el('b', {}, x.mots))) : [el('p', { className: 'note' }, 'Aucune pour l’instant.')]
+function vueDemandes() {
+  const cles = Object.keys(brouillons).filter((k) => plein(brouillons[k])), etat = el('p', { role: 'status', className: 'note' }), une = el('div')
+  const l = cles.map((k) => { const d = brouillons[k], e = el('div', { className: 'el' }), t = el('textarea', { ariaLabel: 'Ce que tu veux changer', value: d.mots, oninput: () => { d.mots = t.value; garde.ecrire('brouillons', brouillons) } }); e.append(el('span', { className: 'qui' }, d.tableau), ' ', d.titre, el('div', { className: 'demande' }, d.puces.length ? el('small', {}, d.puces.join(', ')) : null, t, el('button', { type: 'button', onclick: () => { delete brouillons[k]; garderBrouillons(); afficher() } }, 'Retirer'))); return e })
+  const envoi = el('button', { type: 'button', className: 'envoyer', onclick: async () => { if (await envoyer(cles, envoi, etat)) { une.replaceChildren(); envoi.hidden = true; liste.replaceChildren(...anciennes()) } } }, cles.length > 1 ? `Envoyer les ${cles.length} dans un seul fil` : 'Envoyer')
+  const liste = el('div', { id: 'anciennes' }, anciennes())
+  une.append(...l)
+  return [el('h1', {}, 'Mes demandes'), cles.length ? une : el('p', { style: 'margin:12px 0' }, 'Rien en attente. Touche « Modifier » sur une réplique, une image, un écrit ou un son : ta demande arrive ici.'), el('div', { className: 'actions', style: 'margin:14px 0' }, cles.length ? envoi : null), etat, el('h2', { style: 'margin-top:26px' }, 'Déjà envoyées'), liste]
+}
+
+// ─── Aller d'une vue à l'autre ───
+const places = {}
+function afficher(memeEndroit) {
+  const veut = location.hash.slice(1)
+  if (!memeEndroit && ici != null) places[ici] = scrollY
+  arreter(); couperFonds()
+  const c = veut.startsWith('t-') && laCase(veut.slice(2))
+  ici = c ? veut : ['demandes', 'jeux', 'collisions'].includes(veut) ? veut : ''
+  $('#titre').hidden = !!ici
+  $('#retour').hidden = !ici
+  vue.replaceChildren(...(c ? vueTableau(c) : ici === 'jeux' ? vueJeux() : ici === 'collisions' ? vueCollisions() : ici ? vueDemandes() : vueChemin()))
+  dessinerPanier()
+  if (!memeEndroit) scrollTo(0, ici && !['jeux', 'collisions'].includes(ici) ? 0 : places[ici] ?? 0)
+}
+$('#retour').onclick = () => { location.hash = '' }
+$('#voir-panier').onclick = () => { location.hash = 'demandes' }
+addEventListener('hashchange', () => { if (D) afficher() })
+fetch('donnees.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
+  D = d
+  if (!D.mascottes.some((m) => m.id === heros)) heros = 'plume'
+  $('#etat').remove()
+  dessinerMascottes()
+  afficher()
+  // Le tri des collisions, fait d'ici ou d'un autre appareil. On ne redessine que si l'on n'est pas en train de trier.
+  prise('db').then((db) => db?.collection('collisions').onSnapshot((s) => {
+    if (s.metadata?.fromCache && !s.docs.length) return
+    const la = Object.fromEntries(s.docs.map((x) => [x.id, x.data()])), memes = JSON.stringify(Object.entries(la).sort()) === JSON.stringify(Object.entries(tris).sort())
+    tris = la
+    garde.ecrire('tris', tris)
+    if (!memes && ici === 'collisions' && !document.activeElement?.closest('.collision')) afficher(true)
+  })).catch(() => {})
+  // Les demandes déjà envoyées, d'ici ou d'un autre appareil, et où elles en sont.
+  prise('db').then((db) => db?.collection('demandes').onSnapshot((s) => {
+    const la = s.docs.map((x) => x.data()).filter((x) => x?.id && Array.isArray(x.titres) && !String(x.message).startsWith('ESSAI'))
+    if (!la.length && s.metadata?.fromCache) return
+    envoyees = la.sort((a, b) => b.t - a.t)
+    garde.ecrire('envoyees', envoyees.slice(0, 200))
+    const liste = $('#anciennes')
+    if (liste) liste.replaceChildren(...anciennes())
+  })).catch(() => {})
+}).catch(() => { $('#etat').textContent = 'L’histoire n’a pas pu se charger. Recharge la page.' })
+}
+</script>
+</body>
+</html>

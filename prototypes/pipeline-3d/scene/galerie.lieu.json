@@ -1,0 +1,112 @@
+{
+ "lieu": "grottes.galerie",
+ "titre": "La galerie, dans le noir : la corde le long de la paroi, la porte de bois fermée à droite, plus loin le carrefour et ses deux plaques",
+ "decor": "galerie",
+ "vue": [
+  0.2,
+  1.25,
+  -7.2,
+  0.3,
+  0.9,
+  -11.4
+ ],
+ "fov": 55,
+ "vueEtroite": [
+  0.2,
+  1.35,
+  -6.4,
+  0.3,
+  0.9,
+  -11.4
+ ],
+ "plume": [
+  0.3,
+  -10.1,
+  3.1416
+ ],
+ "touchables": [
+  {
+   "vers": "foret.lisiere",
+   "objets": [
+    "carrefour#sortie"
+   ],
+   "chemin": [
+    [
+     0.3,
+     -10.1
+    ],
+    [
+     -0.8,
+     -11.9
+    ],
+    [
+     -2.2,
+     -13.6
+    ]
+   ]
+  },
+  {
+   "vers": "grottes.entree",
+   "zones": [
+    {
+     "centre": [
+      0.0,
+      0.03,
+      0.4
+     ],
+     "taille": [
+      1.2,
+      0.06,
+      1.2
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     0.3,
+     -10.1
+    ],
+    [
+     -0.2,
+     -6
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2.5
+    ]
+   ]
+  },
+  {
+   "vers": "grottes.terrier",
+   "objets": [
+    "porte#porte"
+   ],
+   "chemin": [
+    [
+     0.3,
+     -10.1
+    ],
+    [
+     0.2,
+     -8.2
+    ],
+    [
+     -0.05,
+     -6.4
+    ],
+    [
+     0.45,
+     -5.7
+    ],
+    [
+     1.3,
+     -5.6
+    ]
+   ]
+  }
+ ]
+}

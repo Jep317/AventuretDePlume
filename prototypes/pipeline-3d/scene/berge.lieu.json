@@ -1,0 +1,13 @@
+{
+ "lieu": "riviere.berge-aux-saules",
+ "titre": "La berge aux saules : le sentier, en haut à gauche, remonte à la rive du moulin ; le radeau, une fois construit, traverse vers la rive est",
+ "decor": "berge",
+ "vue": [2.6, 2.3, 21.5, -1.2, -0.3, 8.5],
+ "fov": 58,
+ "vueEtroite": [1.8, 3.2, 24.5, -1.6, -0.3, 8.0],
+ "plume": [-4.0, -1.66, 11.8],
+ "touchables": [
+  { "vers": "riviere.rive-ouest", "zones": [{ "centre": [-6.9, 0.0, 4.2], "taille": [1.2, 0.1, 1.2] }], "chemin": [[-4.6, 10.4], [-5.6, 7.6], [-6.9, 4.2], [-7.2, 1.6]] },
+  { "vers": "riviere.rive-est", "objets": ["chantier#radeau"] }
+ ]
+}

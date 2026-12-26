@@ -1,0 +1,22 @@
+/* Le tableau jouable de l'arrivée au quai : la lettre violette à lire ensemble (le reste vient de tri.css). */
+#lecture { padding: 10px 14px; border-radius: 10px; background: #efe6f7; border: 1px solid #b9a3d3; box-shadow: 0 2px 8px rgba(60, 30, 90, 0.18); display: flex; flex-direction: column; gap: 4px; max-width: min(520px, calc(100vw - 24px)); }
+#lecture small { color: #5b4777; }
+/* L'écriture vient de sa classe (tri.css) : dite ici, elle remettrait en imprimerie les lettres du courrier, écrites en attaché. */
+#texte-lettre { margin: 0; font-size: 26px; line-height: 1.5; color: #4a2a7a; }
+#lecture .boutons { display: flex; gap: 8px; flex-wrap: wrap; }
+#fin a { display: inline-block; padding: 6px 12px; border-radius: 8px; background: #b9764a; color: #fff; text-decoration: none; }
+@media (max-height: 500px) { #texte-lettre { font-size: 21px; line-height: 1.45; } #lecture { padding: 6px 10px; } }
+#fondu { position: fixed; inset: 0; background: #000; opacity: 1; pointer-events: none; z-index: 5; }
+#fin { z-index: 6; }
+#reentendre { align-self: flex-start; font-size: 26px; line-height: 1; padding: 6px 10px; border-radius: 50%; background: #fffaf0; border: 2px solid #c9a97e; }
+#continuer.vert { background: #3f9b4f; color: #fff; border-color: #2f7a3c; font-weight: bold; }
+#lecture.attend #continuer.vert { animation: tapote 1.2s ease-in-out infinite; }
+@keyframes tapote { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(63, 155, 79, 0.6); } 50% { transform: scale(1.12); box-shadow: 0 0 0 10px rgba(63, 155, 79, 0); } }
+#tri-haut, #tri-bas, #barre, #journal { z-index: 7; }
+/* Un choix dit par des boutons écrits (la fin de la tournée) : gros, l'un à côté de l'autre. */
+#fin-tournee { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+#fin-tournee[hidden] { display: none; }
+#fin-tournee p { flex-basis: 100%; margin: 0; text-align: center; font-size: 22px; font-weight: bold; color: #4a2a1a; }
+/* Sur un fond clair : écrite sur la scène, elle se perdait dans les plumes de Plume et le comptoir. */
+#fin-tournee p span { display: inline-block; padding: 2px 16px; border-radius: 12px; background: #fffaf0; box-shadow: 0 2px 8px rgba(80, 50, 20, 0.2); }
+#fin-tournee button { font-size: 24px; padding: 10px 22px; border-radius: 12px; border-width: 2px; background: #fffaf0; box-shadow: 0 2px 8px rgba(80, 50, 20, 0.2); }

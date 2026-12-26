@@ -1,0 +1,30 @@
+{
+  "name": "pipeline-3d",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "fabriquer": "~/bpyenv/bin/python atelier/fabriquer.py",
+    "verifier": "tsc --noEmit",
+    "construire": "vite build",
+    "controle": "tsx outils/controle.ts",
+    "personnage": "tsx outils/personnage.ts",
+    "variantes": "tsx outils/variantes.ts"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/node": "^22.0.0",
+    "@types/three": "^0.180.0",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6",
+    "tsx": "^4.19.0",
+    "typescript": "~5.9.0",
+    "vite": "^7.0.0",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}

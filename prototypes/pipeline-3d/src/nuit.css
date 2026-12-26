@@ -1,0 +1,29 @@
+@import './bulle.css';
+/* La nuit de tempête (nuit.html) : la page du moteur, posée sur le cadre du lieu. */
+#tri-haut { z-index: 12; }   /* au-dessus de l'écran noir et des écrits à lire (la question de Plume sur la gazette) */
+#scene iframe.cache { visibility: hidden; }
+#scene iframe.dort { display: none; }
+#recit-noir { margin: 0; max-width: 560px; color: #d8cfbc; font-style: italic; font-size: clamp(14px, 2.6vmin, 18px); min-height: 1.4em; }
+#choix { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vmin, 26px); flex-wrap: wrap; background: rgba(10, 14, 28, 0.35); }
+#choix button { font-family: 'Andika', system-ui, sans-serif; font-size: clamp(20px, 6.8vh, 30px); font-weight: 600; padding: 14px 28px; border: 0; border-radius: 40px;
+  background: #fffaf0; color: #3a2a1a; box-shadow: 0 4px 0 #c9a97e, 0 8px 18px rgba(0, 0, 0, 0.3); cursor: pointer; }
+#journal { display: none; }
+
+/* Enchaînée dans le lien depuis le début (jouer.html) : la page qui enchaîne tient le retour à l'île et le plein écran. */
+.enchaine #outils #maison, .enchaine #outils #plein { display: none !important; }
+/* … et ses deux ronds sont au même endroit : « Réentendre » se range à leur droite. */
+.enchaine #outils { left: var(--coin, calc(max(12px, env(safe-area-inset-left)) + 168px)); }
+
+/* Le grand plan est ouvert : il tient tout l'écran, et porte lui-même « réentendre » ; les outils reviennent avec la poste. */
+.plan-ouvert #outils { display: none !important; }
+#rouvrir-plan { position: fixed; right: calc(max(12px, env(safe-area-inset-right)) + 124px); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 6; width: 56px; height: 56px; border-radius: 28px; border: 0; padding: 0;
+  font-size: 26px; background: #fffaf0; box-shadow: 0 3px 0 #c9a97e, 0 6px 12px rgba(40, 25, 10, 0.3); cursor: pointer; }
+/* Des boutons en bas d'une image qui se touche aussi (la halte du lendemain, montagne.ts). */
+#choix.en-bas { background: none; align-items: flex-end; align-content: flex-end; pointer-events: none; padding-bottom: max(72px, env(safe-area-inset-bottom)); }
+#choix.en-bas button { pointer-events: auto; }
+/* Au téléphone, une rangée tout en bas, entre les ronds du coin et la pause : plus haut, les boutons couvraient Plume et le
+   poteau, et toucher le bras de l'alpage choisissait l'observatoire (23/12). */
+@media (max-height: 480px) {
+  #choix.en-bas { gap: 8px; padding: 0 72px max(12px, env(safe-area-inset-bottom)) 184px; }
+  #choix.en-bas button { font-size: 18px; padding: 0 16px; min-height: 48px; }
+}

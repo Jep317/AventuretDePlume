@@ -1,0 +1,19 @@
+{
+  "_": "La palette commune des matières du décor (charte du 21/12, README § 9). Une famille = une rampe de tons, de l'ombre au clair. Lue par src/matieres.ts et atelier/fabrique/matieres.py : ne jamais recopier un de ces tons ailleurs, demander ton(famille, k).",
+  "herbe":     ["#4E7838", "#62904A", "#7AA457", "#96BA6A"],
+  "feuillage": ["#355A33", "#466F3F", "#5C864C", "#7A9E5E"],
+  "sapin":     ["#27473A", "#33584A", "#43695A", "#557B69"],
+  "terre":     ["#6E553D", "#8A6D4F", "#A88A66", "#C6AB83"],
+  "pierre":    ["#66615A", "#827C72", "#9E978B", "#BCB5A7"],
+  "pave":      ["#7D7466", "#9C9281", "#B8AE99", "#D2C9B4"],
+  "bois":      ["#4F3B2B", "#6A4F37", "#86684A", "#A5865F"],
+  "planche":   ["#7E5E40", "#98754F", "#B28E64", "#CBAA7E"],
+  "bouleau":   ["#3B3631", "#CFC7B6", "#E2DBCC", "#EFEAE0"],
+  "sable":     ["#B8A27A", "#CDB98F", "#DDCBA2", "#EADBB6"],
+  "eau":       ["#2F6A88", "#3F7F9E", "#5C9AB6", "#8CC0D3"],
+  "neige":     ["#B9C1C6", "#D4DADD", "#E6EAEC", "#F4F6F7"],
+  "toit":      ["#7E3A2A", "#9C4834", "#B85C40", "#CC7656"],
+  "fleur":     ["#C85A3E", "#E0B040", "#F1ECE0", "#E38C8C"],
+  "brume":     "#CFDDE3",
+  "reserve":   { "violet": "#8A4FC0", "_": "Le violet est réservé à l'histoire (lettre, tache, lueur) : jamais dans le décor." }
+}

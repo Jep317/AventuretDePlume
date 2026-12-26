@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tournée en 3D : la boulangerie de Rosalie</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, la boulangerie de Rosalie vue de la rue : maison à étage, grande vitrine ouverte sur la boutique (comptoir, caisse, cloche à biscuits, étagères de pains, gâteaux en vitrine), porte vitrée et clochette, fenêtre de la cuisine avec la tarte qui refroidit et la lettre posée sur le rebord, store rayé, enseigne à pictogramme, bandeau où le jeu écrit le nom, étal avec paniers et ardoise, maisons voisines. Plume pour l'échelle.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="large">La boulangerie</button><button data-vue="rue">La rue</button><button data-vue="vitrine">Vitrine</button><button data-vue="rebord">Rebord</button><button data-vue="porte">Porte</button>
+      </span>
+      <span class="groupe"><button data-voir="plume">Plume</button><button data-voir="places">Places</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/boulangerie.ts"></script>
+  </body>
+</html>

@@ -230,7 +230,7 @@ function playAudio(url: string, my: number): Promise<void> {
 
 export let keepAlive: SpeechSynthesisUtterance | null = null
 
-function sayOne(text: string, my: number, rateFactor = 1): Promise<void> {
+function sayOne(text: string, my: number, rateFactor = 1, pitch = 1.1): Promise<void> {
   return new Promise((resolve) => {
     if (!synth || my !== token || !text.trim()) return resolve()
     const { volume, rate } = getState().settings
@@ -240,7 +240,7 @@ function sayOne(text: string, my: number, rateFactor = 1): Promise<void> {
     u.lang = v?.lang ?? 'fr-FR'
     u.volume = volume
     u.rate = Math.max(0.4, Math.min(1.5, rate * rateFactor))
-    u.pitch = 1.1
+    u.pitch = Math.max(0, Math.min(2, pitch))
     let done = false
     let started = false
     const finish = () => {
@@ -267,7 +267,7 @@ function sayOne(text: string, my: number, rateFactor = 1): Promise<void> {
   })
 }
 
-type Part = { text: string; rate?: number; audio?: string } | { pause: number }
+type Part = { text: string; rate?: number; pitch?: number; audio?: string } | { pause: number }
 
 let chain: Promise<void> = Promise.resolve()
 
@@ -286,7 +286,7 @@ function run(parts: Part[], queue = false, model = false): Promise<void> {
       if (my !== token) return
       if ('pause' in p) await wait(p.pause)
       else if (p.audio) await playAudio(p.audio, my)
-      else await sayOne(p.text, my, p.rate)
+      else await sayOne(p.text, my, p.rate, p.pitch)
     }
     if (my === token) {
       setSpeaking(false)
@@ -335,6 +335,11 @@ export function sayText(text: string, speech?: string, opts: { queue?: boolean }
 /** `model` : Plume lit l'élément à lire lui-même (le micro de lecture n'écoute alors jamais). */
 export function sayParts(parts: Part[], opts: { model?: boolean } = {}) {
   void remember(parts, false, opts.model)
+}
+
+/** Fait parler un personnage avec sa propre voix : hauteur (0 à 2) et vitesse relative. */
+export function sayAs(text: string, voix: { pitch?: number; rate?: number } = {}) {
+  void remember([{ text, rate: voix.rate, pitch: voix.pitch }])
 }
 
 /** Prononce un mot de dictée (avec sa phrase d'exemple si activé). */

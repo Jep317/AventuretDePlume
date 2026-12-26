@@ -1,0 +1,346 @@
+{
+ "nom": "La poste devenue quartier général, la nuit de la tempête (lot TP) : posé PAR-DESSUS le décor de la poste (poste.decor.json)",
+ "regle": "Décor jamais jugé par le contrôle. Repère de la poste (poste.py). Le grand plan est au mur de gauche, à droite de la fenêtre (z de 0,22 à 1,47 : à l'écart des rideaux) ; ses portraits pendent à ses crochets (pion.k sur crochet.k) ; la page les déplace sur les lieux. La porte est fermée la nuit ; dehors, la nuit, devant le fond du jour. Le sac postal quitte le pied du plan la nuit (poste.decor.json : « sac », états jour et matin) pour le coin de la porte. Farces de la nuit (lot F5, src/qg-farces.ts, objets atelier/objets/_qg_farces.py) : bougie sur le comptoir, parapluie qui sèche par terre, chapeau de pluie au crochet du milieu de la patère, volet dehors à gauche de la fenêtre (entrouvert), seau sous une fuite ; elles ne s'ouvrent que quand l'enfant a la main à la poste (entre deux veilles).",
+ "decor": [
+  {
+   "id": "plan",
+   "objet": "qg_plan",
+   "en": [
+    -1.6,
+    0.85
+   ],
+   "lacet": 1.5708,
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.1",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.1",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.2",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.2",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.3",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.3",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.4",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.4",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.5",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.5",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.6",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.6",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.7",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.7",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.8",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.8",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.9",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.9",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.10",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.10",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.11",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.11",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "porte",
+   "objet": "qg_porte",
+   "en": [
+    1.79,
+    0.0
+   ],
+   "lacet": -1.5708,
+   "etats": [
+    "nuit"
+   ]
+  },
+  {
+   "id": "dehors",
+   "objet": "qg_dehors_nuit",
+   "en": [
+    -2.45,
+    -0.35
+   ],
+   "lacet": 1.5708,
+   "etats": [
+    "nuit"
+   ]
+  },
+  {
+   "id": "sac.nuit",
+   "objet": "poste_sac",
+   "en": [
+    1.3,
+    0.85
+   ],
+   "lacet": -0.6,
+   "etats": [
+    "nuit"
+   ]
+  },
+  {
+   "id": "bougie",
+   "objet": "qg_bougie",
+   "en": [
+    1.3,
+    -0.68
+   ],
+   "y": 0.765,
+   "etats": [
+    "nuit"
+   ]
+  },
+  {
+   "id": "bougie.flamme",
+   "objet": "qg_bougie_flamme",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "bougie",
+   "accroche": "meche",
+   "etats": [
+    "nuit"
+   ]
+  },
+  {
+   "id": "parapluie",
+   "objet": "qg_parapluie",
+   "en": [
+    0.77,
+    -0.25
+   ],
+   "lacet": 0,
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "parapluie.toile",
+   "objet": "qg_parapluie_toile",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "parapluie",
+   "accroche": "pointe",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "chapeau",
+   "objet": "qg_chapeau",
+   "en": [
+    1.775,
+    -0.95
+   ],
+   "y": 1.2,
+   "lacet": -1.5708
+  },
+  {
+   "id": "volet",
+   "objet": "qg_volet",
+   "en": [
+    -1.67,
+    -0.68
+   ],
+   "y": 1.15,
+   "lacet": -0.55
+  },
+  {
+   "id": "seau",
+   "objet": "qg_seau",
+   "en": [
+    1.3,
+    0.38
+   ],
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  }
+ ],
+ "farces": [
+  {
+   "id": "bougie",
+   "anim": "vaciller"
+  },
+  {
+   "id": "parapluie",
+   "anim": "retourner"
+  },
+  {
+   "id": "chapeau",
+   "anim": "emporter"
+  },
+  {
+   "id": "volet",
+   "anim": "claquer",
+   "r": {
+    "ouvert": 0.55
+   }
+  },
+  {
+   "id": "seau",
+   "anim": "fuite"
+  }
+ ],
+ "utiles": [
+  {
+   "nom": "la porte (partir en veille)",
+   "centre": [
+    1.79,
+    0.62,
+    0.0
+   ],
+   "taille": [
+    0.08,
+    1.24,
+    0.58
+   ]
+  },
+  {
+   "nom": "le grand plan et ses portraits",
+   "centre": [
+    -1.58,
+    0.85,
+    0.85
+   ],
+   "taille": [
+    0.1,
+    1.1,
+    1.25
+   ]
+  }
+ ]
+}

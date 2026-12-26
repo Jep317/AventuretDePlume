@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Chaîne de production 3D : personnages de l'aventure</title>
+    <meta name="claude:search" content="Aperçu de la chaîne de production 3D de l'aventure de Plume : des personnages fabriqués par script avec Blender (Barnabé le blaireau, Plume la chouette), chacun en un maillage à squelette, avec vêtements et accessoires à part, expressions du visage, bibliothèque de mouvements et une scène où le personnage prend une pomme sur une table. Lecteur avec pause, ralenti, caméras, squelette, fil de fer, volumes de contrôle et mesures.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut">
+      <span class="groupe" id="persos"></span>
+      <span class="groupe"><button data-mode="scene">Scène</button><button data-mode="seul">Atelier</button></span>
+      <button id="replier">Réglages</button>
+      <span id="quoi"></span>
+    </div>
+    <div id="atelier" hidden></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <button id="jouer">Pause</button>
+      <input id="temps" type="range" min="0" max="1" step="0.01" value="0" aria-label="Instant" />
+      <span id="horloge"></span>
+      <span class="groupe">
+        <button data-v="0.25">¼</button><button data-v="0.5">½</button><button data-v="1">1×</button>
+      </span>
+      <span class="groupe">
+        <button data-vue="face">Face</button><button data-vue="large">Large</button><button data-vue="cote">Côté</button><button data-vue="main">Main</button><button data-vue="visage">Visage</button>
+      </span>
+      <span class="groupe">
+        <button data-voir="fil">Fil de fer</button><button data-voir="os">Squelette</button><button data-voir="volumes">Volumes</button>
+      </span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Premier tableau : la poste du village</title>
+    <meta name="claude:search" content="Premier tableau de l'aventure de Plume en 3D : à la poste du village, Barnabé le blaireau tend une lettre à Plume la chouette, qui la prend du bout des doigts et la glisse dans la boîte aux lettres. Décor fabriqué par script avec Blender, gestes contrôlés sans traversée. Lecteur avec pause, ralenti, caméras.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <button id="jouer">Pause</button>
+      <input id="temps" type="range" min="0" max="1" step="0.01" value="0" aria-label="Instant" />
+      <span id="horloge"></span>
+      <span class="groupe">
+        <button data-v="0.25">¼</button><button data-v="0.5">½</button><button data-v="1">1×</button>
+      </span>
+      <span class="groupe">
+        <button data-vue="face">Face</button><button data-vue="remise">Remise</button><button data-vue="fente">Fente</button><button data-vue="haut">De haut</button>
+      </span>
+      <span class="groupe"><button data-voir="volumes">Volumes</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/poste.ts"></script>
+  </body>
+</html>

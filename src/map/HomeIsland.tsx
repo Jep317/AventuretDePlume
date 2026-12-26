@@ -3,11 +3,25 @@ import { useSave } from '../state/store'
 import { decoOf } from '../house/catalog'
 import { Tree, Bush } from './scenes'
 import { LAYERS, islandShape, seedOf } from './scenery'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { DALLES, PAS, detour, maisonDeLaCarte } from '../trois/maison/dehors'
+import { THEMES, type PlanIle } from '../trois/ile'
+import { IslandGround, reliefPossible } from './IslandGround'
+import { EN_LIGNE } from '../enLigne'
+import { sayText } from '../audio/voice'
+import { AdventureDock, AdventureIntro, PAS_ENCORE, type DockState } from './AdventureDock'
+
+/**
+ * Build du prologue jouable (VITE_PROLOGUE_3D = adresse de la page 3D) : le bateau est là (1re fois), sans la barre
+ * « Maquette » ni la fenêtre aux répliques non relues ; toucher le bateau ouvre le prologue en 3D.
+ */
+const PROLOGUE_3D: string | undefined = import.meta.env.VITE_PROLOGUE_3D
 
 /** Hauteur de l'île de Plume sur la carte (px). */
-const HOME_H = 560
+const HOME_H = 860
 const TOP = 40
-const BOTTOM = HOME_H - 40
+/** Bas de la terre : la maquette ajoute de la mer sous l'île pour le ponton et le bateau. */
+const BOTTOM = 620
 
 /** Petite maison vue de face, emblème et dessin de l'île de Plume. */
 export const HouseEmblem = ({ size = 44 }: { size?: number }) => (
@@ -60,20 +74,113 @@ function HouseFacade({ roof, dark }: { roof: string; dark: string }) {
 /** L'île de Plume : la maison des compagnons. Toucher la maison l'ouvre. */
 export function HomeIsland({ onOpen }: { onOpen: () => void }) {
   const hearts = useSave((s) => s.hearts)
-  const roof = decoOf(useSave((s) => s.houseChosen)).roof.color
+  const chosen = useSave((s) => s.houseChosen)
+  const deco = useMemo(() => decoOf(chosen), [chosen])
+  const roof = deco.roof.color
+  const garden = useSave((s) => s.garden)
+  const visits = useSave((s) => s.houseVisits)
+  const pousse = garden ? Math.min(4, 1 + visits - garden.planted) : 0
+  // l'île n'est repeinte que si le dehors de la maison a changé
+  const cle = [...(['walls', 'roof', 'tree', 'swing', 'pond'] as const).map((f) => `${deco[f].model.id}:${deco[f].color.id}`), pousse, garden?.kind].join(',')
   const owned = useSave((s) => s.companions)
   const current = useSave((s) => s.companion)
   const s = seedOf('home')
   // Le compagnon choisi se promène déjà sur la carte : on ne le montre pas une 2e fois ici.
   const shown = owned.filter((c) => c !== current).slice(0, 5)
+  const reussie = useSave((s) => Object.values(s.progress).some((p) => p.bestStars > 0))
+  const [dock, setDock] = useState<DockState>(EN_LIGNE && !reussie ? 'avant' : 'premiere')
+  const [intro, setIntro] = useState(false)
+  const relief = reliefPossible()
+  const box = useRef<HTMLDivElement>(null)
+  const [W, setW] = useState(0)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const plan = useMemo<PlanIle | null>(() => {
+    if (!relief || !W) return null
+    // les dalles du jardin continuent jusqu'au ponton, au même pas
+    const k = Math.min(38, W * 0.065), y0 = 312, pas = PAS * k * Math.SQRT1_2
+    const path: [number, number][] = []
+    for (let i = DALLES, y = y0 + (1.5 + i * PAS) * k * Math.SQRT1_2; y < 582; i++, y += pas) path.push([W / 2 + detour(i) * k - 66 * Math.min(1, (i - DALLES) / 11) ** 1.6, y])
+    return {
+      W, H: HOME_H, top: TOP, bottom: BOTTOM, graine: s, theme: THEMES.home,
+      plats: [{ x: W / 2, y: 490, r: 70 }, { x: W * 0.82, y: 70, r: 34 }],
+      chemins: [{ pts: path, petit: false, dalles: true }],
+      scenes: [],
+      lisiere: [], montagne: { x: W * 0.2, y: 120 },
+      maison: { x: W / 2, y: y0, k, cle, faire: () => maisonDeLaCarte(deco, pousse, garden?.kind) },
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `cle` résume deco, pousse et garden
+  }, [relief, W, s, cle])
+  const ouvrir = () => {
+    if (PROLOGUE_3D && dock !== 'avant') return location.assign(PROLOGUE_3D)
+    if (dock === 'avant') sayText(PAS_ENCORE)
+    setIntro(true)
+  }
+  const ponton = (
+    <>
+      <AdventureDock state={dock} onOpen={ouvrir} />
+      {intro && <AdventureIntro state={dock} onClose={() => setIntro(false)} />}
+      {!PROLOGUE_3D && <div className="dock-maquette">
+        <b>Maquette</b>
+        {(
+          [
+            ['avant', 'Avant'],
+            ['premiere', '1re fois'],
+            ['ensuite', 'Ensuite'],
+            ['courrier', 'Courrier'],
+          ] as const
+        ).map(([k, t]) => (
+          <button key={k} type="button" className={dock === k ? 'on' : ''} onClick={() => setDock(k)}>
+            {t}
+          </button>
+        ))}
+      </div>}
+    </>
+  )
+  const terre = (
+    <svg className="map-bg" viewBox={`0 0 100 ${HOME_H}`} preserveAspectRatio="none" aria-hidden="true">
+      <path d={islandShape(TOP, BOTTOM, LAYERS.lagoon, s, 30)} className="map-lagoon" />
+      <path d={islandShape(TOP, BOTTOM, LAYERS.shore, s, 10)} fill="#F3E3BC" />
+      <path d={islandShape(TOP, BOTTOM, LAYERS.ridge, s)} fill="#B4D99A" />
+      <path d={islandShape(TOP, BOTTOM, LAYERS.land, s, -6)} fill="#C9E8B4" />
+    </svg>
+  )
+  if (relief)
+    return (
+      <div className="map-inner home-island relief" data-island="home" ref={box} style={{ height: HOME_H }}>
+        <IslandGround id="home" plan={plan}>
+          {terre}
+          <div className="home-decor" style={{ left: '50%', top: 350, transform: 'translate(-50%, -100%)' }}>
+            <HouseFacade roof={roof.main} dark={roof.dark} />
+          </div>
+        </IslandGround>
+        <button type="button" className="home-house" onClick={onOpen} aria-label="La maison des compagnons">
+          <span className={`home-hearts ${hearts ? '' : 'empty'}`}>
+            <span>♥</span> {hearts}
+          </span>
+        </button>
+        {shown.length > 0 && (
+          <div className="home-friends" aria-hidden="true">
+            {shown.slice(0, W < 420 ? 3 : 5).map((c) => (
+              <Plume key={c} companion={c} size={88} mood="smile" talking={false} />
+            ))}
+          </div>
+        )}
+        <div className="home-sign" aria-hidden="true">
+          <HouseEmblem size={38} />
+          <span className="map-name">l’île de Plume</span>
+        </div>
+        {ponton}
+      </div>
+    )
   return (
     <div className="map-inner home-island" data-island="home" style={{ height: HOME_H }}>
-      <svg className="map-bg" viewBox={`0 0 100 ${HOME_H}`} preserveAspectRatio="none" aria-hidden="true">
-        <path d={islandShape(TOP, BOTTOM, LAYERS.lagoon, s, 30)} className="map-lagoon" />
-        <path d={islandShape(TOP, BOTTOM, LAYERS.shore, s, 10)} fill="#F3E3BC" />
-        <path d={islandShape(TOP, BOTTOM, LAYERS.ridge, s)} fill="#B4D99A" />
-        <path d={islandShape(TOP, BOTTOM, LAYERS.land, s, -6)} fill="#C9E8B4" />
-      </svg>
+      {terre}
       <div className="home-decor" style={{ left: '20%', top: 130 }}>
         <svg viewBox="0 0 120 150" width="110" height="138" aria-hidden="true">
           <Tree x={60} y={140} k={2.2} fruit="#EE5A5A" />
@@ -98,6 +205,7 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
       <div className="home-sign" aria-hidden="true">
         <HouseEmblem size={38} />
       </div>
+      {ponton}
     </div>
   )
 }

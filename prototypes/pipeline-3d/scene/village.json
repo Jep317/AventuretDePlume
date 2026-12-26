@@ -1,0 +1,21 @@
+{
+ "note": "Le village en un seul monde (lot H) : chaque lieu a ses coordonnées propres (scene/<decor>.decor.json) et sa place dans le village : en [x, z] et lacet de son repère. La rue de Mirabou part du fond de la place, entre la poste et l'auberge ; son bout x = -10 touche la place.",
+ "lieux": {
+  "village.place": {
+   "decor": "place",
+   "en": [
+    0,
+    0
+   ],
+   "lacet": 0
+  },
+  "village.rue-de-mirabou": {
+   "decor": "rue",
+   "en": [
+    -1.1,
+    -14.4
+   ],
+   "lacet": 1.5708
+  }
+ }
+}

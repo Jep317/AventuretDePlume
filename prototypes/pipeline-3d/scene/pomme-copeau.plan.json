@@ -1,0 +1,14 @@
+{
+ "plan": {
+  "elev": 0.87,
+  "azim": 0.5,
+  "vrille": 0,
+  "pole": 0,
+  "penchePlus": 0,
+  "avance": 0.03,
+  "tete": 0.6,
+  "montre": 0
+ },
+ "choisiPar": "le contrôle",
+ "propre": true
+}

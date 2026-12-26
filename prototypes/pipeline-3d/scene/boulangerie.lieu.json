@@ -1,0 +1,71 @@
+{
+ "lieu": "village.boulangerie",
+ "titre": "La boulangerie de Rosalie, sur la place : le rond au sol, vers la fontaine, y ramène",
+ "decor": "boulangerie",
+ "vue": [
+  4.15,
+  1.95,
+  4.35,
+  -0.5,
+  0.98,
+  2.75
+ ],
+ "fov": 52,
+ "soleil": [
+  4,
+  8,
+  5
+ ],
+ "plume": [
+  0.5,
+  1.9,
+  0.67
+ ],
+ "touchables": [
+  {
+   "vers": "village.place",
+   "zones": [
+    {
+     "centre": [
+      0.1,
+      0.03,
+      4.0
+     ],
+     "taille": [
+      0.6,
+      0.06,
+      0.6
+     ]
+    }
+   ],
+   "auSol": {
+    "au": [
+     0.1,
+     4.0
+    ],
+    "vers": [
+     0.8,
+     7
+    ]
+   },
+   "chemin": [
+    [
+     1,
+     2.8
+    ],
+    [
+     1.9,
+     4
+    ],
+    [
+     2.8,
+     5.6
+    ],
+    [
+     2.9,
+     7.6
+    ]
+   ]
+  }
+ ]
+}

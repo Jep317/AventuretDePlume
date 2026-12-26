@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Jeux annexes : le banc des outils communs</title>
+    <meta name="claude:search" content="Banc d'essai des outils communs des jeux annexes de Plume, sans 3D : écrire un mot de dictée au clavier avec les aides, composer une phrase avec des étiquettes, payer en petits sacs de gemmes et rendre la monnaie, gagner un timbre, l'album de timbres de Barnabé, une proposition d'habitant.">
+  </head>
+  <body>
+    <main>
+      <h1>Jeux annexes : les outils communs</h1>
+      <p id="bourse"></p>
+      <div id="essais"></div>
+      <p id="bulle" hidden></p>
+      <p id="resultat" aria-live="polite"></p>
+    </main>
+    <style>
+      body { margin: 0; min-height: 100vh; background: #D9CDB4; color: #3B2A1A; font-family: 'Andika', system-ui, sans-serif; }
+      main { max-width: 760px; margin: 0 auto; padding: 16px; }
+      h1 { font-size: 24px; margin: 0 0 8px; }
+      main p { font-size: 18px; min-height: 1.4em; }
+      #essais { display: flex; flex-wrap: wrap; gap: 10px; }
+      #essais button { font: 18px 'Andika', sans-serif; padding: 10px 16px; border: 2px solid #7A5230; border-radius: 12px; background: #FFF6E5; color: inherit; cursor: pointer; }
+    </style>
+    <script type="module" src="/src/annexes-banc.ts"></script>
+  </body>
+</html>

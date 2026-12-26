@@ -1,0 +1,887 @@
+/* Écran d'essai de l'aventure : formes neutres, sans décor ni personnage dessiné.
+   Cette feuille n'est chargée que par l'aperçu de l'aventure. */
+
+/* Écriture attachée : Playwrite France Traditionnelle (licence OFL), proche de l'écriture apprise à l'école. */
+@font-face {
+  font-family: 'Playwrite FR Trad';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2') format('woff2');
+}
+
+.av {
+  width: 100%;
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px 12px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.av-attachee {
+  font-family: 'Playwrite FR Trad', cursive;
+  line-height: 2.4;
+}
+.av-imprimerie {
+  font-family: 'Andika', system-ui, sans-serif;
+}
+
+.av-tete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  padding: 8px 12px;
+  border-bottom: 2px solid var(--line);
+}
+.av-tete strong::first-letter,
+.av-tete span::first-letter {
+  text-transform: uppercase;
+}
+.av-gains {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.av-note,
+.av-a-ecrire,
+.av-image {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.av-image {
+  font-style: italic;
+  padding: 10px 12px;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+}
+.av-image::before {
+  content: 'Image : ';
+  font-style: normal;
+  font-weight: 700;
+}
+.av-a-ecrire {
+  padding: 10px 12px;
+  border: 2px dashed var(--muted);
+  border-radius: 12px;
+}
+.av-manque {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.av-gagne {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fdf3cf;
+  font-weight: 700;
+}
+.av-retour {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.av-bulle {
+  margin: 0;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--card);
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+.av-bulle b {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.av-son {
+  margin-left: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  font: inherit;
+  cursor: pointer;
+}
+
+.av-scene,
+.av-pas,
+.av-geste,
+.av-lecture {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.av-lieu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.av-perso,
+.av-element {
+  width: 100%;
+  min-height: 64px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+}
+.av-perso {
+  border-radius: 40px;
+}
+.av-perso small,
+.av-element small {
+  color: var(--muted);
+}
+.av-perso:disabled,
+.av-element:disabled {
+  opacity: 1;
+}
+.av-actif {
+  border-color: var(--teal-d);
+  box-shadow: 0 3px 0 var(--teal-d);
+  cursor: pointer;
+}
+.av-plusieurs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.av-cases {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+.av-large {
+  grid-column: 1 / -1;
+}
+.av-case {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  min-height: 52px;
+  padding: 6px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 1.15rem;
+}
+.av-case[role='button'] {
+  cursor: pointer;
+}
+.av-estompe {
+  opacity: 0.3;
+}
+.av-montree {
+  outline: 4px solid var(--yellow-d);
+}
+.av-cible {
+  border-color: var(--ink);
+}
+
+.av-lettre {
+  align-self: center;
+  min-width: 200px;
+  min-height: 96px;
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.5rem;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  position: relative;
+  z-index: 2;
+}
+.av-lettre small {
+  font-family: 'Andika', system-ui, sans-serif;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.av-petite {
+  align-self: stretch;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.av-prise {
+  outline: 4px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.av-papier {
+  white-space: pre-line;
+  margin: 0;
+  padding: 16px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 1.35rem;
+}
+.av-aide {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--sky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.av-btn {
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.av-continuer {
+  background: var(--teal);
+  border-color: var(--teal-d);
+  color: #fff;
+  font-weight: 700;
+}
+.av-quitter {
+  border-color: var(--line);
+  color: var(--muted);
+}
+.av-temps {
+  border-style: dashed;
+}
+.av-suite,
+.av-choix,
+.av-sorties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.av-suite {
+  justify-content: flex-end;
+}
+
+.av-sac {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 12px;
+  border-top: 2px solid var(--line);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.av-objet {
+  padding: 2px 10px;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink);
+}
+/* Une lettre reçue : elle se touche pour la relire. */
+.av-lisible {
+  min-height: 44px;
+  background: #fff;
+  border-color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.av-essai {
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--sky);
+  font-size: 0.8rem;
+}
+.av-courrier {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  font-size: 0.9rem;
+}
+
+.av-outils {
+  padding: 8px 12px;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+}
+.av-outils summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.av-outils h3 {
+  margin: 14px 0 6px;
+  font-size: 1rem;
+}
+.av-voix {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.av-voix p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.av-voix label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+}
+.av-voix input {
+  min-height: 36px;
+}
+.av-choisi {
+  border-color: var(--teal-d);
+  box-shadow: inset 0 0 0 2px var(--teal-d);
+  font-weight: 700;
+}
+
+/* Tableaux dessinés */
+.tp {
+  display: block;
+  /* Jamais plus haut que l'écran : en paysage, le tableau se voit en entier. */
+  width: min(100%, calc(84dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  height: auto;
+  border-radius: 14px;
+  background: #6b4a36;
+}
+.tp-zone {
+  cursor: pointer;
+  outline: none;
+  animation: tp-appel 2.4s ease-in-out infinite;
+}
+.tp-zone:focus-visible {
+  filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 4px #f7c948);
+}
+@keyframes tp-appel {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px rgba(247, 201, 72, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(247, 201, 72, 1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-zone {
+    animation: none;
+    filter: drop-shadow(0 0 10px rgba(247, 201, 72, 0.9));
+  }
+}
+/* Écran large : le tableau prend toute la largeur disponible. */
+@media (min-width: 760px) {
+  .av {
+    max-width: min(1100px, 150vh);
+  }
+}
+
+/* ─── Plein écran : en paysage, le tableau couvre l'écran et l'interface se pose dessus ─── */
+.av-tourne {
+  display: none;
+}
+@media (orientation: portrait) {
+  .av-plein .av-tourne {
+    display: block;
+  }
+}
+@media (orientation: landscape) {
+  .av-plein {
+    position: fixed;
+    inset: 0;
+    max-width: none;
+    padding: 0;
+    background: #3b2a20;
+    z-index: 1;
+  }
+  .av-plein .tp {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    aspect-ratio: auto;
+    border-radius: 0;
+    z-index: 0;
+  }
+  /* Tout ce qui se pose sur l'image */
+  .av-plein .av-tete,
+  .av-plein .av-sac,
+  .av-plein .av-outils,
+  .av-plein .av-retour,
+  .av-plein .av-gagne,
+  .av-plein > .av-note,
+  .av-plein .av-pas,
+  .av-plein .av-sorties,
+  .av-plein .av-plusieurs {
+    position: fixed;
+    z-index: 2;
+  }
+  .av-plein .av-tete {
+    top: 8px;
+    left: 8px;
+    padding: 4px 12px;
+    align-items: center;
+    border: 0;
+    border-radius: 22px;
+    background: rgba(255, 253, 248, 0.92);
+    font-size: 0.9rem;
+  }
+  .av-plein .av-gains {
+    margin-left: 0;
+  }
+  .av-plein .av-sac {
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 40vw;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 22px;
+    background: rgba(255, 253, 248, 0.92);
+    font-size: 0.8rem;
+  }
+  .av-plein .av-outils {
+    top: 8px;
+    right: 8px;
+    max-width: min(92vw, 560px);
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    padding: 0 12px;
+    border: 0;
+    background: rgba(255, 253, 248, 0.96);
+    z-index: 4;
+  }
+  .av-plein .av-outils[open] {
+    padding-bottom: 12px;
+  }
+  .av-plein .av-retour,
+  .av-plein .av-gagne,
+  .av-plein > .av-note,
+  .av-plein > .av-deplie {
+    position: fixed;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(70vw, 620px);
+    z-index: 3;
+  }
+  .av-plein .av-image,
+  .av-plein .av-a-ecrire,
+  .av-plein .av-note {
+    background: rgba(255, 253, 248, 0.94);
+    border-radius: 12px;
+  }
+  .av-plein .av-note {
+    padding: 6px 12px;
+  }
+  /* Le moment en cours : une bande en bas de l'image */
+  .av-plein .av-pas {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: calc(100dvh - 60px);
+    overflow-y: auto;
+    padding: 28px max(14px, 6vw) 12px;
+    gap: 8px;
+    background: linear-gradient(rgba(45, 48, 71, 0), rgba(45, 48, 71, 0.6) 40px);
+  }
+  .av-plein .av-geste {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 24px;
+  }
+  .av-plein .av-geste > .av-aide,
+  .av-plein .av-geste > .av-note {
+    flex-basis: 100%;
+  }
+  .av-plein .av-cible {
+    flex: 1 1 320px;
+    max-width: 560px;
+    min-height: 0;
+  }
+  .av-plein .av-geste > button.av-element {
+    width: auto;
+    min-width: 220px;
+  }
+  .av-plein .av-lecture {
+    align-items: center;
+  }
+  .av-plein .av-papier {
+    max-width: min(80vw, 640px);
+  }
+  /* Quand l'enfant a la main : les sorties et le temps, en bas */
+  .av-plein .av-scene {
+    display: contents;
+  }
+  .av-plein .av-sorties {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+  .av-plein .av-sorties .av-btn {
+    pointer-events: auto;
+    min-height: 44px;
+    background: rgba(255, 253, 248, 0.94);
+  }
+  .av-plein .av-plusieurs {
+    left: 50%;
+    bottom: 70px;
+    transform: translateX(-50%);
+    padding: 10px;
+    border-radius: 14px;
+    background: rgba(255, 253, 248, 0.96);
+  }
+}
+/* Écran moins allongé que l'image : elle se voit en entier, centrée, sans être rognée sur les côtés. */
+@media (orientation: landscape) and (max-aspect-ratio: 16/9) {
+  .av-plein .tp {
+    inset: auto;
+    left: 0;
+    top: 50%;
+    height: calc(100vw * 9 / 16);
+    transform: translateY(-50%);
+  }
+}
+
+/* Plein écran, réglages : les bulles restent basses et courtes pour laisser voir les personnages. */
+@media (orientation: landscape) {
+  .av-plein .av-gains {
+    display: none;
+  }
+  .av-plein .av-sac {
+    top: 54px;
+    left: 8px;
+    transform: none;
+    max-width: 46vw;
+  }
+  .av-plein .av-retour,
+  .av-plein .av-gagne,
+  .av-plein > .av-note {
+    top: 8px;
+    width: min(44vw, 520px);
+  }
+  /* Sur un petit écran, la bulle couvre parfois ce qui se touche (le casier de tri) : le doigt passe au travers, sauf ses boutons. */
+  .av-plein .av-retour {
+    pointer-events: none;
+  }
+  .av-plein .av-retour button {
+    pointer-events: auto;
+  }
+  .av-plein .av-bulle {
+    padding: 8px 14px;
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+  .av-plein .av-son {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .av-plein .av-pas {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    padding: 18px max(12px, 4vw) 10px;
+    background: linear-gradient(rgba(45, 48, 71, 0), rgba(45, 48, 71, 0.45) 30px);
+  }
+  .av-plein .av-pas > :first-child {
+    flex: 1 1 60%;
+  }
+  .av-plein .av-suite {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  .av-plein .av-suite .av-btn {
+    min-height: 44px;
+  }
+}
+
+@media (orientation: landscape) {
+  .av-plein .av-sac {
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 38vw;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  /* Les lettres à relire passent devant : elles restent sous le doigt même quand la sacoche est pleine. */
+  .av-plein .av-sac {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .av-plein .av-lisible {
+    order: -1;
+    min-height: 36px;
+    flex: none;
+  }
+  .av-plein .av-retour,
+  .av-plein .av-gagne,
+  .av-plein > .av-note {
+    top: 52px;
+  }
+}
+
+/* Personnages en volume : les yeux clignent, de temps en temps seulement. */
+.tp-cligne {
+  transform: scaleY(0);
+  animation: tp-cligne 5.5s infinite;
+}
+@keyframes tp-cligne {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(0);
+  }
+  96%,
+  98% {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-cligne {
+    animation: none;
+  }
+}
+
+/* ─── Un mot dicté : l'étiquette à écrire et le clavier du jeu ─── */
+.av-dictee {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.av-etiquette {
+  background: #fffdf4;
+  border: 2px dashed #c9a36a;
+  border-radius: 12px;
+  padding: 10px 16px;
+  min-width: min(320px, 90%);
+  display: flex;
+  justify-content: center;
+}
+.av-conseil {
+  max-width: 34em;
+  text-align: center;
+}
+.av-dictee .keyboard {
+  width: 100%;
+}
+
+.av-dictee-gauche {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+/* Téléphone couché : l'étiquette à gauche, le clavier à droite, comme dans le jeu. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .av-plein .av-pas > .av-dictee:first-child {
+    flex: 1 1 100%;
+  }
+  .av-plein .av-dictee {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: end;
+    gap: 12px;
+  }
+  .av-plein .av-dictee .key {
+    --k: min(5.2vw, 9.2dvh, 50px);
+  }
+  .av-plein .av-dictee .keyboard,
+  .av-plein .av-dictee .key-row {
+    gap: 5px;
+  }
+  .av-plein .av-dictee .keyboard {
+    padding: 6px;
+  }
+  .av-plein .av-dictee-gauche {
+    gap: 6px;
+  }
+  .av-plein .av-etiquette {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 4px 8px;
+  }
+  .av-plein .av-dictee .av-bulle {
+    padding: 4px 12px;
+  }
+  .av-plein .av-dictee .av-conseil {
+    padding: 4px 10px;
+    font-size: 0.92rem;
+    line-height: 1.25;
+  }
+  .av-plein .av-dictee .av-choix {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .av-plein .av-dictee .av-choix .av-btn {
+    min-height: 40px;
+    padding: 4px 10px;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+}
+
+/* Plusieurs lettres à choisir : côte à côte, comme étalées sur la main. */
+.av-plusieurs:has(.av-petite) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.av-plusieurs .av-petite {
+  flex: 1 1 130px;
+}
+.av-plusieurs {
+  scroll-margin-block: 16px;
+}
+/* Une lettre entière (pas un nom sur une enveloppe) : elle prend toute la largeur, pour se lire comme une lettre. */
+.av-plusieurs .av-longue {
+  flex: 1 1 100%;
+  align-items: flex-start;
+  text-align: left;
+}
+.av-longue > span {
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+@media (orientation: landscape) {
+  .av-plein .av-plusieurs:has(.av-longue) {
+    width: min(88vw, 680px);
+    max-height: calc(100dvh - 132px);
+    overflow-y: auto;
+    z-index: 3;
+  }
+  .av-plein .av-sac-titre {
+    order: -2;
+  }
+  .av-plein .av-essai {
+    display: none;
+  }
+}
+
+/* Téléphone couché, lieu sans tableau : ce qu'il faut toucher tient dans l'écran avec ce qu'il faut lire. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .av:not(.av-plein) .av-retour {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .av:not(.av-plein) .av-retour > * {
+    flex: 1 1 0;
+    padding: 6px 12px;
+    font-size: 1rem;
+  }
+  .av:not(.av-plein) .av-retour > .av-image {
+    font-size: 0.85rem;
+    line-height: 1.3;
+  }
+  .av:not(.av-plein) .av-tete {
+    padding: 4px 12px;
+  }
+  .av:not(.av-plein) .av-aide {
+    padding: 4px 10px;
+  }
+  .av:not(.av-plein) .av-geste {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px 16px;
+  }
+  .av:not(.av-plein) .av-geste > .av-aide,
+  .av:not(.av-plein) .av-geste > .av-note {
+    flex-basis: 100%;
+  }
+  .av:not(.av-plein) .av-geste > .av-papier {
+    flex: 2 1 280px;
+    padding: 10px 14px;
+  }
+  .av:not(.av-plein) .av-geste > button.av-element {
+    flex: 1 1 140px;
+    width: auto;
+  }
+  .av:not(.av-plein) .av-geste > .av-lettre {
+    align-self: center;
+  }
+  .av:not(.av-plein) .av-cible {
+    flex: 1 1 320px;
+  }
+}
+
+/* Aide « comparer » : deux lignes, lettre sous lettre. */
+.av-compare {
+  display: inline-grid;
+  gap: 2px;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+.av-compare-ligne {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 1.35rem;
+}
+.av-compare-ligne small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.av-compare-mot {
+  display: inline-flex;
+}
+.av-compare-mot > span {
+  width: 1.05em;
+  text-align: center;
+  border-radius: 4px;
+}
+.av-compare-mot > .av-autre {
+  background: var(--yellow, #ffd75e);
+  font-weight: 700;
+}
+/* Aide « découper » : les syllabes en deux couleurs qui alternent, comme dans un livre de lecture. */
+.av-syl-a {
+  color: #1d4fc4;
+}
+.av-syl-b {
+  color: #c8321f;
+}

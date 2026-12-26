@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Prologue en 3D : le décor de la poste</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, décor de la poste du village enrichi d'après l'image 2D : pièce à trois murs, fenêtre à rideaux, porte ouverte sur le village, étagères avec colis et balance, bureau avec lampe, encrier et tampon, fauteuil rouge, tapis rond, suspension verte, globe, horloge, tableau de liège, patère, plante, bottes jaunes, sac postal, corbeille, pile de colis. Barnabé, Plume et le casier de tri à leur place.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="large">Toute la poste</button><button data-vue="maison">De loin</button><button data-vue="jeu">Le tri</button><button data-vue="bureau">Bureau</button><button data-vue="porte">Porte</button><button data-vue="fenetre">Fenêtre</button>
+      </span>
+      <span class="groupe"><button data-voir="persos">Barnabé et Plume</button><button id="tourne">Tourner</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/poste-decor.ts"></script>
+  </body>
+</html>

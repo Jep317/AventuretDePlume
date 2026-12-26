@@ -1,0 +1,1 @@
+{"id":"place_maison","nom":"Maison de la place","genre":"objet","images":{"":"place_maison.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":1536,"triangles":2832,"os":0,"image":[512,512],"formes":60,"blender":"5.3.1","glb":225616,"png":52982,"secondes":0.9},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.623}}

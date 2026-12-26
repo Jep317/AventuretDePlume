@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Grottes en 3D : l'entrée et la galerie</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, solution D du pont, les grottes : l'entrée sur la colline à l'ouest de la rivière (bouche noire dans la roche, vieille cloche à corde sous un petit toit, pierre gravée, crochet et rouleau de la corde-guide, ruisseau qui dévale, vallée de la rivière, montagne du Grand Sapin au loin) et la galerie dans le noir (lumière qui accompagne Plume, corde déroulée le long de la paroi, porte de bois fermée, carrefour aux deux plaques gravées, sortie du haut, tache violette sur la corde). Plume pour l'échelle.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe" id="lieux"><button data-lieu="entree">Entrée</button><button data-lieu="galerie">Galerie</button></span>
+      <span class="groupe" id="vues"></span>
+      <span class="groupe" id="etats"></span>
+      <span class="groupe"><button data-voir="plume">Plume</button><button id="texte">Texte P1</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/grottes.ts"></script>
+  </body>
+</html>

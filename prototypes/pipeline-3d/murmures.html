@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>La forêt des Murmures en 3D</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, chapitre « Là-haut » : la forêt des Murmures, entre la lisière et l'alpage. Un sentier qui monte en lacets entre de grands arbres, un ruisseau qui descend en petites cascades et sa passerelle de rondins, le tronc creux où se cache Pépin, le papier bleu tombé sur le sentier (le poème), la cabane des écureuils au loin dans son arbre (vide ou habitée), le lac du barrage et l'île au vieux fanal (voie B), la montagne du Grand Sapin et sa Grande Lanterne au-dessus des arbres. Plume pour l'échelle.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe" id="vues"></span>
+      <span class="groupe"><button id="habitee">Cabane habitée</button><button id="voieb">Voie B (île)</button></span>
+      <span class="groupe"><button id="ecrit">Écrit d'essai</button><button id="zones">Zones</button><button id="plume" class="actif">Plume</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/murmures.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,197 @@
+{
+ "nom": "À la poste : Barnabé tend une lettre à Plume, qui la range dans une case du casier de tri",
+ "images": 612,
+ "points": 44324,
+ "traversees": 5,
+ "endroits": [
+  {
+   "quoi": "plume : peau (handR) × lettre (tenu) (mince)",
+   "max": 0.004000000189989805,
+   "duree": 0.16666666666666669,
+   "quand": 2.3666666666666667
+  },
+  {
+   "quoi": "plume : peau (foreArmR) × lettre (tenu) (mince)",
+   "max": 0.0021800061222165823,
+   "duree": 0.06666666666666667,
+   "quand": 6.383333333333334
+  },
+  {
+   "quoi": "plume : peau (handR) × lettre (tenu)",
+   "max": 0.0019958277698606253,
+   "duree": 0.18333333333333335,
+   "quand": 2.533333333333333
+  }
+ ],
+ "pliures": [
+  {
+   "quoi": "pliure plume : (foreArmR) × handR.paumeR",
+   "max": 0.031759761299338204,
+   "duree": 3.3833333333333333,
+   "quand": 8.433333333333334
+  },
+  {
+   "quoi": "pliure plume : (head) × chest.buste",
+   "max": 0.030759440594769327,
+   "duree": 8.9,
+   "quand": 4.5
+  },
+  {
+   "quoi": "pliure barnabe : (head) × chest.buste",
+   "max": 0.026623172969434304,
+   "duree": 10.05,
+   "quand": 4.6
+  },
+  {
+   "quoi": "pliure plume : (head) × hips.ventre",
+   "max": 0.025259827637860433,
+   "duree": 8.816666666666666,
+   "quand": 6
+  },
+  {
+   "quoi": "pliure barnabe : (foreArmL) × handL.paumeL",
+   "max": 0.022576421143096496,
+   "duree": 4.366666666666666,
+   "quand": 1.0833333333333333
+  },
+  {
+   "quoi": "pliure plume : (upperArmR) × chest.buste",
+   "max": 0.019392670661216548,
+   "duree": 3.166666666666667,
+   "quand": 3.6
+  },
+  {
+   "quoi": "pliure barnabe : (chest) × head.tete",
+   "max": 0.0179743908371232,
+   "duree": 10,
+   "quand": 4.6
+  },
+  {
+   "quoi": "pliure barnabe : (handL) × foreArmL.avantbrasL",
+   "max": 0.015370138828617493,
+   "duree": 4.183333333333334,
+   "quand": 1.0666666666666667
+  },
+  {
+   "quoi": "pliure barnabe : (chest) × head.machoire",
+   "max": 0.015001101565736624,
+   "duree": 6.016666666666667,
+   "quand": 4.6
+  },
+  {
+   "quoi": "pliure barnabe : (chest) × upperArmL.brasL",
+   "max": 0.011985360777293355,
+   "duree": 3.7,
+   "quand": 1.8833333333333333
+  },
+  {
+   "quoi": "pliure plume : (handR) × foreArmR.avantbrasR",
+   "max": 0.009515343338002202,
+   "duree": 2.7666666666666666,
+   "quand": 8
+  },
+  {
+   "quoi": "pliure plume : (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.008249088940870262,
+   "duree": 2.033333333333333,
+   "quand": 8
+  },
+  {
+   "quoi": "pliure plume : (foreArmR) × handR.doigt2aR",
+   "max": 0.0071784441227098145,
+   "duree": 1.35,
+   "quand": 5.9
+  },
+  {
+   "quoi": "pliure plume : (head) × upperArmR.brasR",
+   "max": 0.006180429570092336,
+   "duree": 1.3833333333333333,
+   "quand": 3.6
+  },
+  {
+   "quoi": "pliure barnabe : (upperArmL) × foreArmL.avantbrasL",
+   "max": 0.006165605195989889,
+   "duree": 0.2,
+   "quand": 3.85
+  },
+  {
+   "quoi": "pliure plume : (foreArmR) × handR.doigt1aR",
+   "max": 0.006017632230314939,
+   "duree": 0.44999999999999996,
+   "quand": 2.2333333333333334
+  },
+  {
+   "quoi": "pliure plume : (foreArmR) × upperArmR.brasR",
+   "max": 0.004934618253299225,
+   "duree": 2.4,
+   "quand": 8
+  },
+  {
+   "quoi": "pliure barnabe : (upperArmL) × chest.buste",
+   "max": 0.004665378176252978,
+   "duree": 1.0833333333333333,
+   "quand": 1.8833333333333333
+  },
+  {
+   "quoi": "pliure plume : (foreArmR) × handR.doigt3aR",
+   "max": 0.003326787555564867,
+   "duree": 0.08333333333333333,
+   "quand": 8
+  }
+ ],
+ "prise": 0.00045265570839945617,
+ "glisse": 0,
+ "horsPortee": 0,
+ "poignet": 1.5562345145978027,
+ "choix": {
+  "pencheDonneur": 0,
+  "pencheReceveur": {
+   "prendre": 0,
+   "fente": 0
+  },
+  "portee": {
+   "donneur à la remise": 0.900974152758069,
+   "receveur à la remise": 0.9268913908703764,
+   "receveur à la fente": 0.6686183271247594
+  },
+  "fermeture": {
+   "barnabe": {
+    "doigts": [
+     0.35000000000000003,
+     0.35000000000000003,
+     0.35000000000000003
+    ],
+    "pouce": 0.5400000000000001
+   },
+   "plume": {
+    "doigts": [
+     0.05,
+     0.05,
+     0.05
+    ],
+    "pouce": 0.7000000000000003
+   }
+  },
+  "pince": {
+   "barnabe": {
+    "fond": 0.002,
+    "tourne": -0.6,
+    "gene": "la main L de barnabe ne peut pas pincer une chose de 4 mm sans qu'un doigt, le pouce ou la paume la traverse (elle n'entre que de 1 mm)"
+   },
+   "plume": {
+    "fond": 0.007,
+    "tourne": -0.6
+   }
+  }
+ },
+ "recherche": null,
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.08701018084724084,
+ "secondes": 48.3,
+ "propre": false
+}

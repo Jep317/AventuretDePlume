@@ -1,0 +1,1 @@
+{"id":"quai_mer","nom":"La mer","genre":"objet","images":{"":"quai_mer.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":8,"triangles":12,"os":0,"image":[512,512],"formes":1,"blender":"5.3.1","glb":2000,"png":13297,"secondes":0.3},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.59}}

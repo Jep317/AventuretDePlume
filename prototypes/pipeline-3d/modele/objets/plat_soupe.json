@@ -1,0 +1,1 @@
+{"id":"plat_soupe","nom":"Une soupe","genre":"objet","images":{"":"plat_soupe.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":300,"triangles":592,"os":0,"image":[256,256],"formes":3,"blender":"5.3.1","glb":21936,"png":2566,"secondes":0.4},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.396}}

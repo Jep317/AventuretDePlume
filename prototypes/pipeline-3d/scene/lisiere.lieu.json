@@ -1,0 +1,142 @@
+{
+ "lieu": "foret.lisiere",
+ "titre": "La lisière de la forêt : la sortie du haut des grottes entre les rochers, le chemin de la halte à gauche, le chemin de la plage à droite",
+ "decor": "halte",
+ "note": "Même repère et même page que la halte (halte.lieu.json). La sortie des grottes ne se touche que si la corde-guide est là (moteur : grottes.galerie si corde) ; le chemin de la plage descend vers la plage est (lot RP).",
+ "vue": [
+  10.2,
+  4.4,
+  3.6,
+  15.8,
+  3,
+  -6
+ ],
+ "fov": 50,
+ "vueEtroite": [
+  9,
+  5.4,
+  7.5,
+  15.6,
+  2.8,
+  -5
+ ],
+ "plume": [
+  14,
+  -2.8,
+  3.14
+ ],
+ "touchables": [
+  {
+   "vers": "riviere.rive-est",
+   "zones": [
+    {
+     "centre": [
+      11.4,
+      2.41,
+      -3
+     ],
+     "taille": [
+      1.3,
+      0.06,
+      1
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     14,
+     -2.8
+    ],
+    [
+     12.5,
+     -3.4
+    ],
+    [
+     9.5,
+     -2.6
+    ],
+    [
+     6.5,
+     -1.6
+    ],
+    [
+     3.4,
+     -0.6
+    ]
+   ]
+  },
+  {
+   "vers": "foret.plage-est",
+   "zones": [
+    {
+     "centre": [
+      16.1,
+      2.45,
+      -0.4
+     ],
+     "taille": [
+      1.3,
+      0.06,
+      1
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     14,
+     -2.8
+    ],
+    [
+     15.5,
+     -2
+    ],
+    [
+     17,
+     2
+    ],
+    [
+     18.5,
+     7
+    ],
+    [
+     20,
+     13
+    ]
+   ]
+  },
+  {
+   "vers": "grottes.galerie",
+   "objets": [
+    "sortie#sortie"
+   ],
+   "chemin": [
+    [
+     14,
+     -2.8
+    ],
+    [
+     15.2,
+     -5.3
+    ],
+    [
+     15.3,
+     -6.3
+    ]
+   ]
+  },
+  {
+   "vers": "foret.murmures",
+   "zones": [
+    {
+     "centre": [10.1, 2.1, -5.6],
+     "taille": [
+      1.4,
+      0.06,
+      1.2
+     ]
+    }
+   ],
+   "chemin": [[14, -2.8], [12.5, -3.4], [11.2, -3.6], [10.3, -4.5], [10.0, -6.2], [9.5, -8.24], [9.0, -10.3], [9.9, -12.8]]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "nom": "Ce que le chapitre de l'horloge détraquée ajoute à la rivière (lot JH2) : l'établi des écureuils sur le haut de la berge, ses trois roues en bois et leurs étiquettes, la roue de rechange d'Augustin contre le moulin",
+ "regle": "Posé par src/horloge-riviere.ts seulement : rien n'est montré avant que la notice soit lue (états de « roues-en-bois », histoire/horloge.ts). Sans « y » : sur le terrain. Les roues ne sont pas rangées dans l'ordre des nombres : il faut lire.",
+ "decor": [
+  { "id": "etabli", "objet": "berge_etabli", "en": [-7.1, 6.0], "lacet": -0.42 },
+  { "id": "etabli.pignon", "objet": "gare_pignon", "en": [0, 0], "sur": "etabli", "accroche": "pignon" },
+  { "id": "roue.dix-dents", "objet": "horloge_roue_dix", "en": [0, 0], "sur": "etabli", "accroche": "roue.0" },
+  { "id": "roue.douze-dents", "objet": "horloge_roue_douze", "en": [0, 0], "sur": "etabli", "accroche": "roue.1" },
+  { "id": "roue.huit-dents", "objet": "horloge_roue_huit", "en": [0, 0], "sur": "etabli", "accroche": "roue.2" },
+  { "id": "etiquette.dix-dents", "objet": "horloge_etiquette", "en": [0, 0], "sur": "roue.dix-dents", "accroche": "etiquette" },
+  { "id": "etiquette.douze-dents", "objet": "horloge_etiquette", "en": [0, 0], "sur": "roue.douze-dents", "accroche": "etiquette" },
+  { "id": "etiquette.huit-dents", "objet": "horloge_etiquette", "en": [0, 0], "sur": "roue.huit-dents", "accroche": "etiquette" },
+  { "id": "rechange", "objet": "horloge_roue_de_rechange", "en": [-6.15, -2.74] }
+ ]
+}

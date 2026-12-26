@@ -6,6 +6,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 // hébergeable sur n'importe quel service statique (GitHub Pages…), et hors ligne.
 export default defineConfig({
   base: './',
+  resolve: { dedupe: ['three'] },
   plugins: [react(), viteSingleFile()],
   // Date de construction, affichée dans les réglages du micro : pour savoir quelle version on essaie.
   define: {

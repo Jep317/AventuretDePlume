@@ -1,0 +1,1 @@
+{"id":"train_village","nom":"Mirabou, sans sa gare","genre":"objet","images":{"":"train_village.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":160,"triangles":240,"os":0,"image":[1024,1024],"formes":20,"blender":"5.3.1","glb":18052,"png":8007,"secondes":1.3},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.708}}

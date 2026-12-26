@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Le sentier du sommet en 3D</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, chapitre de la fête : le sentier du sommet, dans le brouillard, entre l'alpage et la Grande Lanterne. Trois carrefours : le gros rocher, le pont de pierre sur le torrent, la cloche sous son portique ; à chacun un panneau à trois planches. Brouillard réglable, décor seul.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe" id="vues"></span>
+      <span class="groupe" id="brouillards"></span>
+      <span class="groupe"><button id="ecrit">Mots du panneau</button><button id="chevrette">Chevrette perchée</button><button id="sonner">Sonner</button><button id="zones">Zones</button><button id="plume" class="actif">Plume</button></span>
+    </div>
+    <script type="module" src="/src/sentier.ts"></script>
+  </body>
+</html>

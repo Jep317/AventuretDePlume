@@ -1,0 +1,1 @@
+{"id":"halte_observatoire","nom":"L'observatoire","genre":"objet","images":{"":"halte_observatoire.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":426,"triangles":792,"os":0,"image":[512,512],"formes":15,"blender":"5.3.1","glb":55928,"png":8555,"secondes":0.5},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.583}}

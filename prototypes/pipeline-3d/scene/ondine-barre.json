@@ -1,0 +1,27 @@
+{
+  "nom": "En mer : Ondine à la barre (main gauche), elle montre l'île et salue ; Plume sur le pont avant, elle sursaute de joie et lui répond",
+  "unite": "mètre (x vers la droite de l'image, y vers le haut, z vers le spectateur) ; lacet : 0 = tourné vers le spectateur",
+  "meubles": [
+    { "id": "bateau", "objet": "bateau_loutres", "en": [0, 0], "y": 0.1 }
+  ],
+  "objets": [],
+  "personnages": [
+    { "id": "ondine", "modele": "ondine", "sur": "bateau", "place": "barreur" },
+    { "id": "plume", "modele": "plume", "en": [0.62, 0.02], "lacet": -1.0 }
+  ],
+  "geste": {
+    "qui": "ondine", "fait": "tenir", "objet": "bateau", "main": "L", "duree": 9,
+    "joue": {
+      "ondine": [{ "nom": "montrerR", "de": 0.6, "a": 2.6 }, { "nom": "oui", "de": 4.2 }, { "nom": "saluer", "de": 6.6 }],
+      "plume": [{ "nom": "sursauter", "de": 1.6 }, { "nom": "joie", "de": 3.0 }, { "nom": "incliner", "de": 5.4 }, { "nom": "saluer", "de": 7.0 }]
+    },
+    "parle": [
+      { "qui": "ondine", "de": 0.3, "a": 2.4, "vers": "plume" },
+      { "qui": "plume", "de": 2.6, "a": 4.0, "vers": "ondine" },
+      { "qui": "ondine", "de": 4.2, "a": 5.6, "vers": "plume" },
+      { "qui": "plume", "de": 5.8, "a": 6.8, "vers": "spectateur" },
+      { "qui": "ondine", "de": 7.0, "a": 8.6, "vers": "plume" }
+    ]
+  },
+  "jeu": 0.002
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Banc d'essai : les gestes du pont</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, banc d'essai des gestes communs du pont du moulin : lire de près un écrit du décor (notice sur papier en imprimerie, nom à la craie en lettres attachées sur une planche, texte gravé dans la pierre), porter une planche à deux ailes en petits sauts lents, la poser sur un emplacement numéroté (bonne place : elle reste ; mauvaise : elle glisse doucement et revient). Textes tirés des fiches de l'histoire (versions courte, moyenne, longue).">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="j-ai-lu" class="vert">J'ai lu</button></div></div>
+    <div id="barre">
+      <span class="groupe" id="modes"><button data-mode="jouer">Jouer</button><button data-mode="geste">Geste contrôlé</button></span>
+      <span class="groupe" id="versions"><button data-version="P1">Court</button><button data-version="P3">Moyen</button><button data-version="P5">Long</button></span>
+      <span class="groupe" id="lire"><button data-lire="notice">Lire la notice</button><button data-lire="planche">Lire une planche</button><button data-lire="borne">Lire la borne</button></span>
+      <span id="lecteur"><button id="jouer">Pause</button><input id="temps" type="range" min="0" max="1" step="0.01" value="0" aria-label="Instant" /><span id="horloge"></span></span>
+      <span class="groupe"><button data-voir="volumes">Volumes</button></span>
+      <button id="recommencer">Recommencer</button>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/gestes-pont.ts"></script>
+  </body>
+</html>

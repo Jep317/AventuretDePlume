@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#000000" />
+    <title>Les aventures de Plume : la nuit de tempête</title>
+    <meta name="claude:search" content="L'aventure de Plume en 3D, la nuit de tempête jouable (lot TJ) : retour à la poste devenue quartier général, cinq aides (le Capitaine, Hector, Bérénice, Augustin, Firmin) dont on lit le mot avant de poser leur portrait sur un grand plan à trois lieux, une nouvelle de Margot à lire, trois veilles où Plume va au port (nœud d'amarrage), à la boulangerie (maintenir un volet) ou à la rivière (tenir la lanterne pendant qu'on tire la branche), puis le matin où chaque lieu est protégé ou abîmé. On ne peut pas tout sauver.">
+  </head>
+  <body>
+    <div id="scene"></div>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="recit" hidden></div>
+    </div>
+    <div id="choix" hidden></div>
+    <div id="ecrit-nuit" hidden><div class="en-table"><p class="en-papier"></p><div class="en-boutons"></div></div></div>
+    <button id="rouvrir-plan" title="Le plan" aria-label="Le plan" hidden>🗺️</button>
+    <div id="carte" class="ecran noir">
+      <div class="boite">
+        <p class="titre">La nuit de tempête</p>
+        <p id="recit-noir"></p>
+        <button id="aller" hidden>▶</button>
+        <div id="fin" class="fin" hidden><button id="ile">🏝️ Retour à l'île</button><button id="rejouer" class="clair">↻ Rejouer la nuit</button></div>
+      </div>
+    </div>
+    <pre id="journal"></pre>
+    <div id="outils">
+      <button id="maison" title="Retour à l'île de Plume" aria-label="Retour à l'île de Plume">🏠</button>
+      <button id="plein" title="Plein écran" aria-label="Plein écran">⛶</button>
+      <button id="rejoue-consigne" title="Réentendre" aria-label="Réentendre">🔊</button>
+    </div>
+    <script type="module" src="/src/nuit.ts"></script>
+  </body>
+</html>

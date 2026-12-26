@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Banc d'essai : piste pantin 2D</title>
+    <meta name="claude:search" content="Banc d'essai de personnages animés en pantins 2D articulés, vus de face. Deux personnages, un blaireau et une chouette, jouent une courte scène dans une pièce : s'asseoir, ramasser une pomme, la poser sur une table, prendre une lettre et la donner. Un lecteur permet de mettre en pause, de ralentir et de changer de cadrage.">
+  </head>
+  <body>
+    <svg id="vue" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"></svg>
+    <div id="refus" hidden></div>
+    <div id="quoi"></div>
+    <div id="barre">
+      <button id="jouer">Pause</button>
+      <input id="temps" type="range" min="0" max="1" step="0.01" value="0" aria-label="Instant de la scène" />
+      <span id="horloge"></span>
+      <span class="groupe">
+        <button data-v="0.25">¼</button><button data-v="0.5">½</button><button data-v="1">1×</button>
+      </span>
+      <span class="groupe">
+        <button data-vue="suivie">Suivie</button><button data-vue="large">Large</button>
+      </span>
+      <button id="boucle" aria-pressed="false" title="Essai : le contrôle choisit le côté où plient les coudes, au lieu de la règle écrite à la main">Coudes choisis par le contrôle</button>
+    </div>
+    <script type="module" src="/src/piste-2d/main.ts"></script>
+  </body>
+</html>

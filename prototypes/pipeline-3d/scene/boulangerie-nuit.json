@@ -1,0 +1,12 @@
+{
+  "nom": "La boulangerie de Rosalie, la nuit de la tempête (lot TB, décor) : volets qui claquent, sacs de farine sur la charrette, poulie de l'étage",
+  "unite": "mètre (x vers la droite de l'image, y vers le haut, z vers le spectateur) ; lacet : 0 = tourné vers le spectateur",
+  "meubles": [
+    { "id": "boulangerie", "objet": "boulangerie_nuit", "en": [0, 0] }
+  ],
+  "objets": [],
+  "personnages": [
+    { "id": "plume", "modele": "plume", "en": [-1.16, 0.62], "lacet": 3.1416 }
+  ],
+  "jeu": 0.002
+}

@@ -1,0 +1,1 @@
+{"id":"rue_jeux_siege","nom":"Siège de la balançoire","genre":"objet","images":{"":"rue_jeux_siege.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":372,"triangles":732,"os":0,"image":[64,64],"formes":3,"blender":"5.3.1","glb":60956,"png":274,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.308}}

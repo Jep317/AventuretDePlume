@@ -1,0 +1,84 @@
+{
+ "lieu": "grottes.entree",
+ "titre": "L'entrée des grottes sur la colline : la bouche noire, la vieille cloche à gauche ; le chemin, en bas à droite, redescend vers la rive du moulin",
+ "decor": "grottes-entree",
+ "vue": [
+  0.9,
+  1.9,
+  7.4,
+  0.1,
+  0.75,
+  -1.8
+ ],
+ "fov": 50,
+ "vueEtroite": [
+  1.2,
+  2.3,
+  10.5,
+  0.0,
+  0.7,
+  -1.6
+ ],
+ "plume": [
+  0.15,
+  -1.05,
+  3.1416
+ ],
+ "touchables": [
+  {
+   "vers": "grottes.galerie",
+   "objets": [
+    "bouche#entree"
+   ],
+   "chemin": [
+    [
+     0.15,
+     -1.05
+    ],
+    [
+     0.0,
+     -1.9
+    ],
+    [
+     0.0,
+     -2.6
+    ]
+   ]
+  },
+  {
+   "vers": "riviere.rive-ouest",
+   "zones": [
+    {
+     "centre": [
+      1.7,
+      0.03,
+      2.5
+     ],
+     "taille": [
+      1.1,
+      0.06,
+      1.1
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     0.6,
+     0.2
+    ],
+    [
+     1.6,
+     2.4
+    ],
+    [
+     3.4,
+     5.2
+    ],
+    [
+     4.6,
+     8.4
+    ]
+   ]
+  }
+ ]
+}

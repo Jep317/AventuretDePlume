@@ -1,0 +1,64 @@
+{
+ "lieu": "port.bout-du-quai",
+ "titre": "Le bout du quai : la jetée, le filet, le banc du capitaine",
+ "vue": [
+  -1.9,
+  2.4,
+  5.2,
+  -4.5,
+  0.3,
+  -0.2
+ ],
+ "plume": [
+  -4.3,
+  0.2,
+  0.5
+ ],
+ "acces": {
+  "filet": [
+   [
+    -3.75,
+    0.35
+   ]
+  ],
+  "perso:capitaine": [
+   [
+    -4.9,
+    0.17
+   ]
+  ]
+ },
+ "touchables": [
+  {
+   "vers": "port.quai",
+   "zones": [
+    {
+     "centre": [
+      -2.5,
+      0.03,
+      0.6
+     ],
+     "taille": [
+      0.7,
+      0.06,
+      0.6
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     -3.2,
+     0.65
+    ],
+    [
+     -2.5,
+     0.76
+    ],
+    [
+     -1.4,
+     0.55
+    ]
+   ]
+  }
+ ]
+}

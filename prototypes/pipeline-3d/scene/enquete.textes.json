@@ -1,0 +1,11 @@
+{
+ "nom": "Textes du tableau d'enquête (lot MQ). Les titres des cases viennent de la préparation du chapitre « Là-haut » (PROPOSÉS, à relire par Jérémie) ; les papiers sont « à écrire » : le jeu les prendra dans les fiches de l'histoire (lot MM).",
+ "cases": { "qui": "Qui ?", "comment": "Comment ?", "pourquoi": "Pourquoi ?" },
+ "papiers": [
+  { "id": "lettre_violette_2", "quoi": "la deuxième lettre violette (défi lettre-violette-2)", "ecriture": "imprimerie", "texte": "à écrire" },
+  { "id": "poeme", "quoi": "le poème bleu de la forêt des Murmures", "ecriture": "imprimerie", "texte": "à écrire" },
+  { "id": "mot", "quoi": "le mot de Gisèle, en lettres attachées", "ecriture": "attachee", "texte": "à écrire" },
+  { "id": "carte.1", "quoi": "une carte d'indice (odeur de mûre, si l'enfant l'a trouvée aux grottes)", "ecriture": "imprimerie", "texte": "à écrire" },
+  { "id": "carte.2", "quoi": "une carte d'indice (tache violette, si l'enfant l'a trouvée aux grottes)", "ecriture": "imprimerie", "texte": "à écrire" }
+ ]
+}

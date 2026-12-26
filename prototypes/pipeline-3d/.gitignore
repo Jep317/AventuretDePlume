@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.blend
+*.blend1
+*.npz
+__pycache__/
+dist-*
+envois-claude.json
+liste-claude.json

@@ -1,0 +1,38 @@
+{
+ "scene": "scene-a",
+ "avant": {
+  "fige": 6,
+  "strict": 11
+ },
+ "apres": {
+  "fige": 0,
+  "strict": 0
+ },
+ "essais": 61,
+ "gardes": [
+  {
+   "qui": "a",
+   "bras": "L",
+   "de": 18.18,
+   "a": 20.929999999999996,
+   "sens": -1,
+   "pour": "bras raccourci a.brasL à 20.03 s"
+  },
+  {
+   "qui": "a",
+   "bras": "R",
+   "de": 27.679999999999993,
+   "a": 32.62999999999999,
+   "sens": 1,
+   "pour": "bras raccourci a.brasR à 28.17 s"
+  },
+  {
+   "qui": "b",
+   "bras": "L",
+   "de": 28.77999999999999,
+   "a": 32.62999999999999,
+   "sens": -1,
+   "pour": "bras raccourci b.brasL à 30.83 s"
+  }
+ ]
+}

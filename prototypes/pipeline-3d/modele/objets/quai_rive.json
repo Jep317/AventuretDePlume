@@ -1,0 +1,1 @@
+{"id":"quai_rive","nom":"La rive du port","genre":"objet","images":{"":"quai_rive.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":344,"triangles":540,"os":0,"image":[1024,1024],"formes":37,"blender":"5.3.1","glb":37156,"png":59093,"secondes":2.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.642}}

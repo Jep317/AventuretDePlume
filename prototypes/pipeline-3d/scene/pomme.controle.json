@@ -1,0 +1,112 @@
+{
+ "nom": "Barnabé prend la pomme sur la table, la regarde, la repose",
+ "images": 696,
+ "points": 24735,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.04354192237142564,
+   "duree": 1.6166666666666667,
+   "quand": 9.9
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.03869718572682768,
+   "duree": 1.3833333333333333,
+   "quand": 9.9
+  },
+  {
+   "quoi": "pliure (chest) × head.machoire",
+   "max": 0.03820135670564599,
+   "duree": 9.066666666666666,
+   "quand": 4.966666666666667
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.022159383123352368,
+   "duree": 5.466666666666667,
+   "quand": 9.8
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.016982024059825674,
+   "duree": 8.85,
+   "quand": 6.083333333333333
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.016734702775790953,
+   "duree": 6.35,
+   "quand": 4.466666666666667
+  },
+  {
+   "quoi": "pliure (chest) × head.museau",
+   "max": 0.01646361570262293,
+   "duree": 8.933333333333334,
+   "quand": 6.083333333333333
+  },
+  {
+   "quoi": "pliure (chest) × head.tete",
+   "max": 0.01451285017291281,
+   "duree": 8.7,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.012668290492611575,
+   "duree": 3.4333333333333336,
+   "quand": 9.733333333333333
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.010486130203956757,
+   "duree": 6.65,
+   "quand": 4.433333333333334
+  },
+  {
+   "quoi": "pliure (thighR) × hips.ventre",
+   "max": 0.003305191382897873,
+   "duree": 2.8833333333333337,
+   "quand": 2.3
+  }
+ ],
+ "prise": 0.000004132640355778819,
+ "glisse": 4.139248392915863e-7,
+ "horsPortee": 0,
+ "poignet": 0.8994138965984902,
+ "choix": {
+  "plan": {
+   "elev": 1.15,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "penche": 0.35,
+  "fermeture": {
+   "doigts": [
+    0.8600000000000005,
+    0.7100000000000004,
+    0.8600000000000005
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.069,
+  "portee": 0.9220483274405393
+ },
+ "recherche": null,
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.010312449680713176,
+ "secondes": 12,
+ "propre": true
+}

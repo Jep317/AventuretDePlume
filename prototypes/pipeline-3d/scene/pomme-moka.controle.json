@@ -1,0 +1,110 @@
+{
+ "nom": "Moka prend la pomme sur la table basse, la regarde, la repose",
+ "images": 696,
+ "points": 27535,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.021649985750831685,
+   "duree": 1.2166666666666668,
+   "quand": 9.95
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.01896610925262184,
+   "duree": 1.05,
+   "quand": 9.95
+  },
+  {
+   "quoi": "pliure (chest) × head.tete",
+   "max": 0.014386251682568307,
+   "duree": 9.166666666666666,
+   "quand": 6.083333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.014276798121264894,
+   "duree": 5.233333333333333,
+   "quand": 9.733333333333333
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.013303289924228207,
+   "duree": 9.133333333333333,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.010935650403976153,
+   "duree": 2.7666666666666666,
+   "quand": 9.783333333333333
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.005125902630977237,
+   "duree": 1.4333333333333333,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.004685353075199981,
+   "duree": 2.2333333333333334,
+   "quand": 1.9166666666666667
+  }
+ ],
+ "prise": 0.000004270821954255957,
+ "glisse": 2.5420683260554237e-7,
+ "horsPortee": 0,
+ "poignet": 1.1000537639263719,
+ "choix": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 1,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.03,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "penche": 0.15000000000000002,
+  "fermeture": {
+   "doigts": [
+    0.8800000000000006,
+    0.7100000000000004,
+    0.8800000000000006
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.05224,
+  "portee": 0.9256942625273435
+ },
+ "recherche": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 1,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.03,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "trouve": true,
+  "essayes": 3,
+  "tours": 0,
+  "secondes": 24.5,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.011215372673541576,
+ "secondes": 44.2,
+ "propre": true
+}
