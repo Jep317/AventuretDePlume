@@ -7378,5 +7378,131 @@
   "exag": 0.8,
   "cfg": 0.3,
   "emotion": null
+ },
+ "5105c0fe": {
+  "qui": "roussette",
+  "texte": "Je regarde bien l’image. Quel titre vais-je imprimer ?",
+  "fichier": "5105c0fe.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien l'image. Quel titre vais-je imprimer ?",
+  "duree": 5.24,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0d3a9d46": {
+  "qui": "roussette",
+  "texte": "Je lis les trois titres, puis j’en touche un.",
+  "fichier": "0d3a9d46.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis les trois titres, puis j'en touche un.",
+  "duree": 2.98,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2dac06b6": {
+  "qui": "roussette",
+  "texte": "Je regarde l’image, et je relis chaque mot.",
+  "fichier": "2dac06b6.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde l'image et je relis chaque mot.",
+  "duree": 2.61,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f8021da8": {
+  "qui": "hector",
+  "texte": "Ah, je préfère. Merci, Roussette.",
+  "fichier": "f8021da8.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je préfère. Merci, Roussette.",
+  "duree": 2.38,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "377043ce": {
+  "qui": "lucie",
+  "texte": "Bravo, Roussette ! Et bravo, Margot !",
+  "fichier": "377043ce.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo Roussette et bravo Margot !",
+  "duree": 2.69,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "4cde76ab": {
+  "qui": "roussette",
+  "texte": "Je regarde la photo, et je cherche sa légende.",
+  "fichier": "4cde76ab.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde la photo et je cherche sa légende.",
+  "duree": 3.17,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "56eebc9d": {
+  "qui": "roussette",
+  "texte": "Je mets de côté celles que j’ai déjà essayées.",
+  "fichier": "56eebc9d.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets de côté celle que j'ai déjà essayé.",
+  "duree": 2.41,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "6eb40c45": {
+  "qui": "roussette",
+  "texte": "Je lis chaque légende jusqu’au bout, puis j’en touche une.",
+  "fichier": "6eb40c45.mp3",
+  "sim": 0.98,
+  "entendu": "Joli chaque légende jusqu'au bout, puis j'en touche une.",
+  "duree": 3.26,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c63e5e51": {
+  "qui": "roussette",
+  "texte": "Non, pas celle-là. Je regarde bien la photo, et je relis.",
+  "fichier": "c63e5e51.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas celle-là. Je regarde bien la photo et je relis.",
+  "duree": 3.92,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

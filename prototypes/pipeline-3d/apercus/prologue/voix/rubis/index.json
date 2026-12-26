@@ -7350,5 +7350,131 @@
   "exag": 0.7,
   "cfg": 0.35,
   "emotion": null
+ },
+ "675c9af7": {
+  "qui": "rubis",
+  "texte": "Je regarde bien l’image. Quel titre vais-je imprimer ?",
+  "fichier": "675c9af7.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien l'image.  Quel titre vais-je imprimer ?",
+  "duree": 3.82,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "360716f9": {
+  "qui": "rubis",
+  "texte": "Je lis les trois titres, puis j’en touche un.",
+  "fichier": "360716f9.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis les trois titres, puis j'en touche un.",
+  "duree": 2.6,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0f013a09": {
+  "qui": "rubis",
+  "texte": "Je regarde l’image, et je relis chaque mot.",
+  "fichier": "0f013a09.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde l'image, et je relis chaque mot.",
+  "duree": 2.37,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "5846489d": {
+  "qui": "hector",
+  "texte": "Ah, je préfère. Merci, Rubis.",
+  "fichier": "5846489d.mp3",
+  "sim": 0.91,
+  "entendu": "1. Je préfère. Merci Rubi.",
+  "duree": 1.85,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "2dc25ffb": {
+  "qui": "lucie",
+  "texte": "Bravo, Rubis ! Et bravo, Margot !",
+  "fichier": "2dc25ffb.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo Rubi et bravo Margot!",
+  "duree": 2.49,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "70862d32": {
+  "qui": "rubis",
+  "texte": "Je regarde la photo, et je cherche sa légende.",
+  "fichier": "70862d32.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde la photo et je cherche sa légende.",
+  "duree": 2.44,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e16ec9f4": {
+  "qui": "rubis",
+  "texte": "Je mets de côté celles que j’ai déjà essayées.",
+  "fichier": "e16ec9f4.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets de côté celle que j'ai déjà essayé.",
+  "duree": 2.32,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "4bc00b14": {
+  "qui": "rubis",
+  "texte": "Je lis chaque légende jusqu’au bout, puis j’en touche une.",
+  "fichier": "4bc00b14.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis chaque légende jusqu'au bout, puis j'en touche une.",
+  "duree": 4.09,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ec1f9922": {
+  "qui": "rubis",
+  "texte": "Non, pas celle-là. Je regarde bien la photo, et je relis.",
+  "fichier": "ec1f9922.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas celle-là. Je regarde bien la photo et je relis.",
+  "duree": 3.08,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

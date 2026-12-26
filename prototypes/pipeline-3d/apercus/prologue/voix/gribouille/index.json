@@ -7459,5 +7459,131 @@
   "exag": 0.55,
   "cfg": 0.45,
   "emotion": null
+ },
+ "39dd4852": {
+  "qui": "gribouille",
+  "texte": "Je regarde bien l’image. Quel titre vais-je imprimer ?",
+  "fichier": "39dd4852.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien l'image.  Quel titre vais-je imprimer ?",
+  "duree": 3.37,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ac68b7ea": {
+  "qui": "gribouille",
+  "texte": "Je lis les trois titres, puis j’en touche un.",
+  "fichier": "ac68b7ea.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis les trois titres, puis j'en touche un.",
+  "duree": 2.55,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "5f426202": {
+  "qui": "gribouille",
+  "texte": "Je regarde l’image, et je relis chaque mot.",
+  "fichier": "5f426202.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde l'image et je relis chaque mot.",
+  "duree": 2.78,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7d067e82": {
+  "qui": "hector",
+  "texte": "Ah, je préfère. Merci, Gribouille.",
+  "fichier": "7d067e82.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je préfère. Merci, Gribouille.",
+  "duree": 2.38,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "119f79fa": {
+  "qui": "lucie",
+  "texte": "Bravo, Gribouille ! Et bravo, Margot !",
+  "fichier": "119f79fa.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo, gribouille et bravo Margot !",
+  "duree": 2.46,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "39cda0e7": {
+  "qui": "gribouille",
+  "texte": "Je regarde la photo, et je cherche sa légende.",
+  "fichier": "39cda0e7.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde la photo et je cherche sa légende.",
+  "duree": 3.01,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0a9111d9": {
+  "qui": "gribouille",
+  "texte": "Je mets de côté celles que j’ai déjà essayées.",
+  "fichier": "0a9111d9.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets de côté celle que j'ai déjà essayé.",
+  "duree": 2.93,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ffa75ad1": {
+  "qui": "gribouille",
+  "texte": "Je lis chaque légende jusqu’au bout, puis j’en touche une.",
+  "fichier": "ffa75ad1.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis chaque légende jusqu'au bout, puis j'en touche une.",
+  "duree": 4.07,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2b260a6d": {
+  "qui": "gribouille",
+  "texte": "Non, pas celle-là. Je regarde bien la photo, et je relis.",
+  "fichier": "2b260a6d.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas celle-là, je regarde bien la photo et je relis.",
+  "duree": 3.98,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }
