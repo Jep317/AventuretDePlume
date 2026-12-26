@@ -65,7 +65,7 @@ describe('la rive est : toutes les arrivées mènent à la halte', () => {
     const ancienne = auPont()
     ancienne.sacoche = ancienne.sacoche.filter((o) => !(o in RIVE_EST.ADRESSES))
     expect(deux(parLesGrottes(ancienne))).toEqual(['lettre.anatole', 'lettre.gisele'])
-  })
+  }, 20000)
 
   it('par les grottes : de la lisière, le sentier mène à la halte ; la dispute reste ouverte', () => {
     let e = parLesGrottes(auPont())

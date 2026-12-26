@@ -1,10 +1,10 @@
 // Le tas de troncs de la berge : à la souris, ce qui s'éclaire est-il le tronc que l'on voit sous la flèche ? (Jérémie,
 // 24/12 : « le clic semble décalé sur les troncs »). Balaie l'image autour du tas et compte les désaccords.
 // PAGE=pont npx vite build, puis : node outils/viser-troncs.cjs [image.png]
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } })
   await p.goto(require('./heros.cjs').adresse('pont', path.resolve('dist-pont/pont.html')) + '#liane&corde&muet&vite=8')
   const boite = (f) => p.waitForFunction(f, null, { timeout: 60000 })

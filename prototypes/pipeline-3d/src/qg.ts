@@ -16,12 +16,14 @@ import { tonner } from './ambiance'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, DirectionalLight, LineBasicMaterial, LineSegments,
-  Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Raycaster, Vector2, Vector3, type Object3D,
+  Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Raycaster, Vector3, type Object3D,
 } from 'three'
 import { Camera } from './camera'
 import { ajouter, animer, lire, montrer, placer } from './decor'
 import { poser as poserEtiquette } from './etiquette'
 import { ecrire, Lecture, type Style } from './lire'
+import { $, params, viserDuDoigt } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
@@ -41,12 +43,8 @@ const PNG = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,m
 const FICHES = import.meta.glob(['../modele/{barnabe,plume,margot,berenice}/{barnabe,plume,margot,berenice}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste}.json', '../modele/objets/{poste,qg}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const PORTRAITS = import.meta.glob('../modele/portraits/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 // ─── Le lieu : la poste du tri, son décor, la couche de la nuit ──────────────────────────────────────────────────────
 const DECOR = [...lire(POSTE), ...lire(QG)]
@@ -185,8 +183,7 @@ let choisi: Pion | null = null
 const rayon = new Raycaster()
 const canvas = $<HTMLCanvasElement>('#vue')
 function versRayon(x: number, y: number): void {
-  const r = canvas.getBoundingClientRect()
-  rayon.setFromCamera(new Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), R.camera)
+  viserDuDoigt(rayon, canvas, R.camera, x, y)
 }
 function sous(): { pion?: Pion; cible?: Cible } | null {
   if (!plan.racine.visible || !$('#lecture-pres').hidden) return null
@@ -355,7 +352,7 @@ vol.passages = [{ centre: v(-1.62, 0.88, -0.35), rayon: 0.6, couche: 0.85 }]
 // L'ouverture est plus basse qu'elle (0,85 à 1,45 m ; elle fait 90 cm) : elle la passe allongée, puis elle plane entre deux poutres (z -0,35 et 0,25 ; dessous à 1,80 m), sous le plafond (sonde, 23/12 : l'œil dans la poutre).
 const DEHORS = v(-2.4, 0.88, -0.35), FENETRE = [v(-1.95, 0.88, -0.35), v(-1.3, 0.88, -0.35)], EN_L_AIR = v(-0.46, 0.88, -0.17)
 const entrer = () => vol.vers([DEHORS, ...FENETRE, EN_L_AIR], 1.2)
-const sortir = (vitesse: number) => vol.vers([margot.racine.position.clone(), ...[...FENETRE].reverse(), DEHORS], vitesse)
+const sortir = (vitesse: number) => vol.partir([margot.racine.position.clone(), ...[...FENETRE].reverse(), DEHORS], vitesse, R.camera).passe
 margot.racine.visible = false
 let margotLa = false
 async function margotEntre(): Promise<void> {
@@ -367,8 +364,6 @@ async function margotEntre(): Promise<void> {
   await entrer()
   await new Promise((r) => setTimeout(r, 2600))          // le temps de sa nouvelle (dite par la page de jeu, lot TJ)
   await sortir(1.6)
-  vol.poser()
-  margot.racine.visible = false
   ouvrirVers = 0
   margotLa = false
 }
@@ -506,8 +501,6 @@ if (PILOTEE) {
     if (!margotLa) return
     ouvrirVers = 1.15
     await sortir(1.2)
-    vol.poser()
-    margot.racine.visible = false
     ouvrirVers = 0
     margotLa = false
   }

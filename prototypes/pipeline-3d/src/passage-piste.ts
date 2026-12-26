@@ -23,10 +23,7 @@ export function brancherPiste(L: LieuPilote, muet: boolean): { image(t: number, 
     trou: [-2.5, h + 1.0, -5.9, -0.9, h + 0.25, -9.0],
   })
   let coin: Coin | null = null, terrier: Coin | null = null, vue = false, ouvert = 0, ouvre = saitOuvrir('piste') && aLeSouvenir() ? 1 : 0, caches: Object3D[] = [], lumieres: [Light, number][] = []
-  const voile = document.createElement('div')
-  voile.style.cssText = 'position:fixed;inset:0;background:#0D0906;opacity:0;pointer-events:none;transition:opacity .45s;z-index:5'
-  document.body.append(voile)
-  const noir = async (oui: boolean) => { voile.style.opacity = oui ? '1' : '0'; await new Promise((f) => setTimeout(f, 480)) }
+  const noir = (oui: boolean) => L.noir(oui)
   const place = ([x, z]: readonly [number, number], vers: readonly [number, number]): Place => [x, z, Math.atan2(vers[0] - x, vers[1] - z)]
   /** Le nez au ras du sol. */
   const renifler = (u: number) => { vie.tenir('incliner', 0.75 * u, 0.4); vie.tenir('accroupir', 0.45 * u, 0.4) }
@@ -39,9 +36,6 @@ export function brancherPiste(L: LieuPilote, muet: boolean): { image(t: number, 
       aller: async (points, regard) => { await L.sautiller(points, 0.35); if (regard) L.tourner(regard) },
       vue: (v, duree) => L.voir(v, duree),
       attendre: L.attendre,
-      lire: async (o, texte, style) => {
-        await L.lire(o, 'pres', texte, style)
-      },
       // Le terrier est sous la forêt, au même endroit : tout le reste se cache, le soleil baisse.
       entrer: async (c, texte) => {
         await noir(true)
@@ -116,7 +110,7 @@ export function brancherPiste(L: LieuPilote, muet: boolean): { image(t: number, 
           await p.attendre(0.9)
           p.noter('le passage s’ouvre')
           await p.dire(T.ouverte, 'joie')
-          await visiterLeCoin(p, (terrier ??= monterTerrier()), { textes: T, texte: long ? MOT_TERRIER.long : MOT_TERRIER.court, objets: OBJETS_TERRIER, bon: BON_TRESOR, bouton: '📜 Le petit mot' })
+          await visiterLeCoin(p, (terrier ??= monterTerrier()), { textes: T, texte: long ? MOT_TERRIER.long : MOT_TERRIER.court, objets: OBJETS_TERRIER, bon: BON_TRESOR })
           await p.dire(T.fin)
         }
       }

@@ -12,7 +12,7 @@
 // tableau quand elle n'est pas en scène. Le sol, les pliures et les parties d'un même corps ne sont pas comptés ici
 // (le contrôle de chaque tableau s'en charge) : seulement ce qui se cogne au décor, aux meubles, aux autres.
 // Usage : npx tsx outils/trajets.ts [--detail]   Sort avec le code 1 s'il reste une traversée.
-import { Object3D, Vector3 } from 'three'
+import { Object3D, PerspectiveCamera, Vector3 } from 'three'
 import { Controle, quiComptent, Suites } from '../src/controle'
 import { ajouter as ajouterDecor, lire as lireDecor, placer as placerDecor } from '../src/decor'
 import { arrivee, depart, jalonner, type DeclLieu } from '../src/navigation'
@@ -38,7 +38,11 @@ const controle = new Controle(T, new Releve(T))
 const plume = T.persos.get('plume')!, barnabe = T.persos.get('barnabe')!, margot = T.persos.get('margot')!
 const viePlume = new Vivant(plume, { graine: 5 })
 const vieBarnabe = new Vivant(barnabe, { graine: 17 })
-const passage = new PassageMargot(margot)
+// Une vue de la poste, pour le bord de l'image que Margot vise en repartant (derrière le mur : une fois la porte passée).
+const camera = new PerspectiveCamera(35, 16 / 9, 0.05, 200)
+camera.position.set(0, 1.4, 3.4)
+camera.lookAt(0.3, 0.6, 0)
+const passage = new PassageMargot(margot, camera)
 const P0 = tri.personnages.find((p) => p.id === 'plume')!
 const place = new Vector3(P0.en![0], 0, P0.en![1])
 const lacetPlace = P0.lacet ?? 0

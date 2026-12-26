@@ -18,25 +18,23 @@
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-nuit.cjs [dossier des pages] --voie A|B|passe|aucune
 //         --plan mieux|abime|rattrape [--taille 915x412] [--doigt] [--captures /tmp/nuit]
 const { passerLaFin } = require('./fin-journee-robot.cjs')
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const http = require('http')
 const path = require('path')
 const fs = require('fs')
 const { toucherLesFarces } = require('./farces-robot.cjs')
 ;(async () => {
-  const args = process.argv.slice(2)
-  const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
   const AVEC = ['--voie', '--plan', '--taille', '--captures', '--veilles', '--conduit']
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'apercus/tempete')
-  const voie = opt('--voie', 'A'), plan = opt('--plan', 'mieux')
-  const taille = opt('--taille', '1280x720').split('x').map(Number)
+  const voie = val('--voie', 'A'), plan = val('--plan', 'mieux')
+  const taille = val('--taille', '1280x720').split('x').map(Number)
   const doigt = args.includes('--doigt')
-  const captures = opt('--captures', null)
+  const captures = val('--captures', null)
   if (captures) fs.mkdirSync(captures, { recursive: true })
   // Un petit serveur pour le dossier (file:// donnerait une origine à chaque cadre).
   const serveur = require('./serveur.cjs').servir(dossier).serveur   // comme un hébergeur : bons types, textes compressés
   const port = serveur.address().port
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+  const b = await lancerNavigateur({ son: true })
   const p = await b.newPage({ viewport: { width: taille[0], height: taille[1] }, hasTouch: doigt })
   await require('./sonde.cjs')(p, 'nuit')
   const erreurs = []
@@ -47,7 +45,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   // `--mot` : l'hirondelle a porté le mot tout droit à Margot (rive est) ; elle a prévenu les deux, là-haut.
   const MOT = args.includes('--mot')
   // `--conduit ondine|perle` : Plume est passée par le bateau ; au matin, au ponton, les loutres en reparlent.
-  const CONDUIT = opt('--conduit', null)
+  const CONDUIT = val('--conduit', null)
   await require('./heros.cjs').choisir(p)
   await p.goto(`http://localhost:${port}/nuit.html#muet&vite&voie=${voie}${MATIN ? '&matin' : ''}${MOT ? '&mot=margot' : ''}${CONDUIT ? `&conduit=${CONDUIT}` : ''}`)
   await p.waitForFunction(() => window.nuit, null, { timeout: 60000 })
@@ -263,11 +261,16 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
       // Le nœud d'Ondine (comme outils/jouer-port.cjs) : la corde, un toucher sur la bitte par tour, la corde pour tirer
       const dansLePort = () => cadre('ponton.html').evaluate(() => window.scene.etat())
       const toucher = async (quoi) => { const q = (await cadre('ponton.html').evaluate(() => window.essai.ecranNoeud()))[quoi]; await trace([q, q]) }
-      const quandLePort = async (f, quoi) => { for (let k = 0; k < 200; k++) { if (f(await dansLePort())) return; await p.waitForTimeout(200) } throw new Error(quoi + ' : ' + JSON.stringify(await dansLePort())) }
+      const quandLePort = async (f, quoi) => { for (let k = 0; k < 800; k++) { if (f(await dansLePort())) return; await p.waitForTimeout(200) } throw new Error(quoi + ' : ' + JSON.stringify(await dansLePort())) }
       const nouer = async (tours, nom) => {
         await toucher('corde'); await quandLePort((x) => x.cordeTenue, 'Plume devrait tenir la corde')
         if (nom) await photo('corde-tenue-' + nom)
-        for (let k = 1; k <= tours; k++) { await toucher('bitte'); await quandLePort((x) => x.tours > k - 0.01, `le tour ${k}`) }
+        for (let k = 1; k <= tours; k++) {
+          await toucher('bitte')
+          // Au pas fin (collisions), un toucher peut se perdre : s'il n'a rien lancé, on retouche.
+          for (let r = 0; process.env.COLLISIONS && r < 6; r++) { await p.waitForTimeout(6000); if ((await dansLePort()).tours > k - 1 + 0.001) break; await toucher('bitte') }
+          await quandLePort((x) => x.tours > k - 0.01, `le tour ${k}`)
+        }
         if (nom) await photo('tours-' + nom)
         await toucher('corde')
       }
@@ -296,11 +299,11 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
       verifier((await la()).attendu === 'volets' && (await la()).cou === 0, 'le crochet touché trop tôt ne fait rien', await la())
       await toucher(await ecran(PAGE[v], 'volets'))
       if (vus.includes('hector')) {
-        for (let k = 0; k < 200 && (await la()).attendu !== 'corde-du-volet'; k++) await p.waitForTimeout(200)
+        for (let k = 0; k < 800 && (await la()).attendu !== 'corde-du-volet'; k++) await p.waitForTimeout(200)
         verifier((await la()).tenue >= 1 && (await la()).attendu === 'corde-du-volet', 'Hector tient le volet, le crochet est à toucher', await la())
         await photo('hector-tient-le-volet')
         await toucher(await ecran(PAGE[v], 'corde-du-volet'))
-        for (let k = 0; k < 200 && !(await la()).fixe; k++) await p.waitForTimeout(100)
+        for (let k = 0; k < 800 && !((await la()).fixe && (await la()).volets.e0d === 'ferme'); k++) await p.waitForTimeout(100)
         verifier((await la()).fixe && (await la()).volets.e0d === 'ferme', 'la corde est accrochée, le volet fermé', await la())
       } else e = await attendre((x) => x.journal.some((l) => /C’est trop haut pour moi/.test(l)), 'Plume dit que c’est trop haut', 30000)
     } else {

@@ -1,5 +1,6 @@
 import type { Emotion } from '../noyau/emotions'
 import { QUI_CASE, type Condition, type Defi, type Effet, type Moment, type Pas } from '../noyau/types'
+import { ECRITURE_DE_BERENICE } from './gardiens'
 import { LETTRES } from './monde'
 
 /**
@@ -103,7 +104,7 @@ const DEUX_LETTRES: Effet[] = [{ donner: 'lettre.gisele' }, { donner: 'lettre.an
 
 /** Remises : de quoi finir la tournée. Celles du mot de Margot (le banc, le port) doivent être trouvées (Jérémie, 23/12 :
  *  « Faudrait quand même qu'il trouve celle du port et sous le banc ») ; l'arbre, la fenêtre et le filet sont en plus. */
-const TOURNEE_PRETE: Condition = { tous: [{ evenement: 'lettre.livree', min: 5 }, { joue: 'lettre-sous-le-banc' }, { joue: 'lettre-des-caisses' }] }
+export const TOURNEE_PRETE: Condition = { tous: [{ evenement: 'lettre.livree', min: 5 }, { joue: 'lettre-sous-le-banc' }, { joue: 'lettre-des-caisses' }] }
 
 /** Toutes les lettres trouvées ET remises, celles qu'on peut manquer comprises (l'arbre, la fenêtre, le filet). */
 const TOUT_REMIS: Condition = { tous: ['livrer.l1', 'livrer.l2', 'livrer.l3', 'livrer.l4', 'livrer.l5', 'remettre.l7', 'remettre.l8', 'remettre.recette'].map((m) => ({ joue: m })) }
@@ -159,6 +160,16 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; seul?: true; gest
     dit: { qui: 'plume', texte: 'Tiens, le filet a attrapé quelque chose…', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V16a' },
   },
 ]
+
+/** Les lettres en plus, qu'on peut manquer, et leur indice du lieu (V6a, V3b, V15a). */
+const EN_PLUS = { 'lettre-du-tilleul': 'V6a', 'lettre-de-la-fenetre': 'V3b', 'lettre-du-filet': 'V15a' }
+/** Chez Barnabé, quand il ne reste qu'UNE lettre à trouver : son indice est redit, mot pour mot (Jérémie, 26/12 : « rappelle
+ *  l'indice directement au niveau de Barnabé »). Pas plus fort qu'en route ; à deux ou trois, rien de plus. */
+const INDICE_DE_LA_DERNIERE: Pas[] = Object.entries(EN_PLUS).map(([lettre, cle]) => {
+  const { qui, texte, emotion } = ARRIVEES_PROLOGUE.find((a) => a.dit.cle === cle)!.dit
+  const autres = Object.keys(EN_PLUS).filter((l) => l !== lettre)
+  return { t: 'dit', qui, texte, emotion, si: { tous: [{ non: { joue: lettre } }, ...autres.map((l) => ({ joue: l }))] }, cle: `V18d.${cle}` }
+})
 
 /**
  * Le but suivant de la tournée, pas à pas (Jérémie, 23/12 : « que l'enfant soit vraiment un peu guidé pas à pas pour le
@@ -234,18 +245,36 @@ export const BUTS_PROLOGUE: But[] = [
   ...etape('G6', { un: [{ possede: 'lettre-recette' }, { possede: 'lettre.l8' }] }, CURIEUSE, [
     [['village.place', 'village.rue-de-mirabou', 'village.poste', 'village.boulangerie', 'port.quai', 'port.bout-du-quai'], 'J’ai encore du courrier à donner. Lis l’enveloppe : c’est écrit où il faut aller.', ''],
   ]),
-  // 5. « Pas encore » : chercher ce qui reste, ou revenir voir Barnabé.
-  ...etape('G5', TOURNEE_PRETE, DECIDEE, [
-    [['village.place'], 'On peut encore se promener. Quand tu as fini, va voir Barnabé à la poste !', 'village.poste'],
-    [['village.rue-de-mirabou', 'village.boulangerie', 'port.quai', 'port.bout-du-quai'], 'Quand tu as fini, on retourne voir Barnabé, à la poste.'],
+  // 5. Plus rien à donner ni à trouver : il ne manque que Barnabé (Jérémie, 26/12 : « ce qu'il faut qu'il aille faire, c'est
+  // juste aller voir Barnabé pour valider sa tournée »). PROPOSÉES, à relire en jeu.
+  ...etape('G8', TOUT_REMIS, { nom: 'joie', force: 1 }, [
+    [['village.place'], 'Toutes mes lettres sont remises ! Touche la poste : on va le dire à Barnabé.', 'village.poste'],
+    [['village.rue-de-mirabou', 'village.boulangerie', 'port.quai', 'port.bout-du-quai'], 'Toutes mes lettres sont remises ! On retourne à la poste, le dire à Barnabé ?'],
   ]),
-  // 6. Le soir : l'auberge (Jérémie, 23/12 : « on lui dit où aller précisément à l'oral »).
+  // 6. « Pas encore » : chercher ce qui reste, ou revenir voir Barnabé (c'est lui qui finit la tournée).
+  ...etape('G5', TOURNEE_PRETE, DECIDEE, [
+    [['village.place'], 'On peut encore se promener. Et pour finir ma tournée, touche la poste : on va voir Barnabé.', 'village.poste'],
+    [['village.rue-de-mirabou', 'village.boulangerie', 'port.quai', 'port.bout-du-quai'], 'Pour finir ma tournée, on retourne voir Barnabé, à la poste.'],
+  ]),
+  // 7. Le soir : l'auberge (Jérémie, 23/12 : « on lui dit où aller précisément à l'oral »).
   { lieu: 'village.poste', si: HEURE_DE_DORMIR, vers: 'village.place', dit: { qui: 'plume', texte: 'On va dormir à l’auberge, sur la place. Touche la porte !', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G7.poste' } },
   { lieu: 'village.place', si: HEURE_DE_DORMIR, vers: 'jouer:a-l-auberge', dit: { qui: 'plume', texte: 'L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G7.place' } },
 ]
 
+/** Au quai, le tout premier déplacement : comment le jeu marche. Dit cette fois-là seulement, jamais pour les flèches suivantes
+ *  (Jérémie, 26/12 : « juste pour celle-là, pour lui expliquer comment le jeu fonctionne »). PROPOSÉE, à relire en jeu. */
+export const PREMIERE_FLECHE: DitPrologue = { qui: 'plume', texte: 'C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.', emotion: { nom: 'joie', force: 1 }, consigne: true, cle: 'R8c' }
+
 /** Sur la place, si l'enfant hésite encore après le but redit : les choix qu'il a (Jérémie, 23/12). */
 export const CHOIX_DE_LA_PLACE: DitPrologue = { qui: 'plume', texte: 'D’ici, je peux aller à la poste, à la boulangerie, au port, ou dans la rue de Mirabou.', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G0' }
+
+/** Juste après le jeu du chat, tant que la lettre du banc attend : on était venu pour elle, et le jeu l'a fait oublier (Jérémie,
+ *  26/12). Il a demandé que le banc soit nommé, et qu'on dise de le toucher. PROPOSÉE, à relire en jeu. */
+export const ET_LE_BANC: Pick<But, 'lieu' | 'si' | 'dit'> = {
+  lieu: 'village.place',
+  si: { tous: [...EN_TOURNEE, { non: { joue: 'lettre-sous-le-banc' } }] },
+  dit: { qui: 'plume', texte: 'Tiens… je n’étais pas là pour faire quelque chose avec ce banc ? Touche-le, pour voir !', emotion: CURIEUSE, consigne: true, cle: 'V4a' },
+}
 
 /** Comment glisser une lettre (Jérémie, 23/12) : `aChoisir`, devant une boîte lue de près (« déplace l'explication une fois devant
  *  la boîte ») ; `enMain`, une lettre touchée. Vrai devant toute boîte : on ne dit pas si c'est la bonne. PROPOSÉES, à relire en jeu. */
@@ -521,6 +550,7 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     pas: [
       // La question en dernier : c'est elle que l'enfant doit entendre en voyant les boutons.
       { t: 'dit', qui: 'plume', texte: 'Il en reste encore à trouver…', emotion: { nom: 'determination', force: 1 }, si: { un: ['lettre-sous-le-banc', 'lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-des-caisses', 'lettre-du-filet'].map((m) => ({ non: { joue: m } })) }, cle: 'V18d' },
+      ...INDICE_DE_LA_DERNIERE,
       { t: 'dit', qui: 'barnabe', texte: 'Alors, ta tournée est finie ?', emotion: { nom: 'curiosite', force: 1, nuance: 'bourru' }, consigne: true, cle: 'V18c' },
       {
         t: 'choix',
@@ -631,7 +661,7 @@ export const DEFIS_PROLOGUE: Defi[] = [
     tranche: T,
     but: 'lecture d’accroche, sans piège : Plume la lit avec l’enfant, mot à mot',
     attendu: { type: 'accompagne' },
-    consigne: 'attachee',
+    consigne: ECRITURE_DE_BERENICE,
     reponse: 'aucune',
     mots: ['Mirabou'],
     constantes: ['Mirabou', 'besoin'],

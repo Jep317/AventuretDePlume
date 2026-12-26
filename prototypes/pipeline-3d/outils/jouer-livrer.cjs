@@ -3,18 +3,17 @@
 // la lettre y est glissée, au doigt sur un téléphone couché (d'abord deux mauvaises boîtes, pour que les cinq habitants répondent). Qui répond est
 // dans l'image ; on reste près des boîtes tant qu'il reste une lettre ; l'indice de l'arbre vient après la dernière. À la fin, ce que le navigateur gardait (partie, jeux, sauvegarde) n'a pas bougé.
 // Usage : [CHROMIUM=…] node outils/jouer-livrer.cjs [--lien dossier ou adresse] [--captures dossier] (HEROS=pistache… : une autre mascotte, outils/heros.cjs)
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { val, verif, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs')
-const args = process.argv.slice(2), val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/livrer'), lien = val('--lien', __dirname + '/../apercus/prologue')
 const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector' }
 fs.mkdirSync(dossier, { recursive: true })
 ;(async () => {
   const base = /^https?:/.test(lien) ? lien : require('./serveur.cjs').servir(lien).base
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const p = await (await b.newContext({ ...devices['Pixel 7 landscape'], deviceScaleFactor: 1 })).newPage(), fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   await require('./heros.cjs').choisir(p)
   await p.goto(base + 'lien.json')
   await p.evaluate(() => { localStorage.setItem('plume.aventure.reprise.essai', 'PARTIE'); localStorage.setItem('temoin', 'x') })
@@ -76,7 +75,6 @@ fs.mkdirSync(dossier, { recursive: true })
       await f.waitForFunction(() => window.tournee.etat().journal.some((x) => x.includes('Touche la lettre, puis touche la boîte')), null, { timeout: 15000 }).catch(() => { throw new Error('devant la boîte : comment y glisser une lettre n’est pas dit') })
       await capture('lue-' + c)
       verif(await f.evaluate(() => { const r = (x) => document.querySelector(x).getBoundingClientRect(), a = r('#bulle'), b = r('#lecture-pres'); return !a.width || a.right < b.left || a.bottom < b.top || b.bottom < a.top }), 'le panneau de la boîte couvre la bulle')
-      verif(!(await f.$eval('#boite-glisser', (x) => !x.hidden)), 'le bouton « Glisser » est encore là')
       await prendre()
       const m = p.viewportSize()
       await p.touchscreen.tap(m.width / 2, m.height * 0.6)

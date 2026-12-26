@@ -4,7 +4,7 @@
 
 /** Où : le milieu, et le sens de la marche (un angle autour de y : l'axe x de l'objet, comme `lacet` des décors). */
 export interface Rondins { x: number; z: number; lacet: number }
-export interface RondinsPoses extends Rondins { y: number; pente: number }
+interface RondinsPoses extends Rondins { y: number; pente: number }
 /** La demi-longueur, la demi-largeur où l'on marche, le dessus des planches (fiche de l'objet). */
 const L = 1.6, W = 0.6, DESSUS = 0.17
 /** Au bout des rondins, le pied quitte les planches pour la rive en douceur (m). */

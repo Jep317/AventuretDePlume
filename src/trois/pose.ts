@@ -40,6 +40,13 @@ export class Pose {
   bout = 0
   queue = { x: 0, y: 0 }
   ailes = 0
+  /** Les flammes de la fusée portée au dos, en plus de leur longueur au repos. */
+  flamme = 0
+  /**
+   * Le chapeau, décalé de sa place sur la tête (0 partout : posé), et `prise` : la main droite va le tenir (0 à 1).
+   * Il penche (rx, rz) autour de cette main, et tourne (ry) sur lui-même.
+   */
+  chapeau = { prise: 0, x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0 }
   bouche = 0
   /** 0 : ouverts, 1 : fermés. */
   yeux = 0

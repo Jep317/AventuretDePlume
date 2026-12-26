@@ -3,15 +3,15 @@
 // suite vient ; une consigne tient au moins 1,4 s ; coupée, elle reste écrite avec 🔊, et 🔊 la redit ; le coin de la
 // pause ne coupe rien.
 // Usage : [CHROMIUM=…] node outils/jouer-couper.cjs <page> [--plus '&voie=A'] [--doigt] [--duree 45] [--captures dossier]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs')
-const args = process.argv.slice(2), val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const page = args[0], doigt = args.includes('--doigt'), duree = Number(val('--duree', '45')) * 1000
 const dossier = val('--captures', '/tmp/couper')
 fs.mkdirSync(dossier, { recursive: true })
 ;(async () => {
   const s = require('./serveur.cjs').servir(val('--lien', __dirname + '/../apercus/prologue'))
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
+  const b = await lancerNavigateur({ son: true })
   const c = await b.newContext(doigt ? { ...devices['Pixel 7 landscape'], deviceScaleFactor: 1 } : { viewport: { width: 960, height: 540 } })
   const p = await c.newPage(), fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))

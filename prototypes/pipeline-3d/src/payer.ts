@@ -2,7 +2,7 @@
 // (des pelotes par paniers de dix : `unites`, lot JA2). Payer en gemmes : la seule monnaie du jeu, en petits sacs de 1, 2, 5 et 10. On pose
 // des sacs sur le comptoir jusqu'à la somme, on en reprend un en le touchant, on valide. Trois usages :
 //   - `composerSomme` : faire une somme (encaisser un client, compter une commande) ;
-//   - `acheter` : la même chose avec SES gemmes (bourse d'essai, src/annexes.ts), qui sont dépensées à la fin ;
+//   - `acheter` : la même chose avec SES gemmes (la bourse du jeu, src/annexes.ts), qui sont dépensées à la fin ;
 //   - `rendreMonnaie` : le client a donné trop, on lui rend la différence.
 // L'écran ne dit pas le total d'avance (c'est à l'enfant de compter). Aides : trop ou pas assez ; puis le total s'écrit ;
 // puis Plume arrange les sacs et en pose un bon. L'enfant finit toujours, sans rien perdre.
@@ -11,9 +11,9 @@ import { annexes } from './annexes'
 import { NOTES_PAYER as NOTES } from './annexes.textes'
 import { bouton, element, ouvrirPanneau, trembler, type Dire } from './panneau'
 
-export const SACS = [10, 5, 2, 1] as const
+const SACS = [10, 5, 2, 1] as const
 /** Ce que vaut un sac (ou un paquet, un panier…). */
-export type Sac = number
+type Sac = number
 
 /** Le plus petit nombre de sacs pour une somme (`sortes` : du plus gros au plus petit, qui vaut 1). */
 export function enSacs(n: number, sortes: readonly number[] = SACS): Sac[] {
@@ -97,8 +97,19 @@ function sac(v: Sac, faire: () => void, u?: Unites, variete?: string): HTMLButto
   return b
 }
 
-export interface OptionsSomme {
+/** Celui qui paie. Le panneau le cache : son portrait et son nom sont dans le panneau. */
+export interface Payeur { nom: string; portrait: string }
+function titreDe(titre: string, c?: Payeur): string | (string | Node)[] {
+  if (!c) return titre
+  const i = element('img', 'payer-client')
+  i.src = c.portrait
+  i.alt = c.nom
+  return [i, titre]
+}
+
+interface OptionsSomme {
   titre: string
+  client?: Payeur
   cible: number
   /** Ce qui est écrit sur le comptoir (le prix, ce que le client a donné). */
   comptoir: (string | HTMLElement)[]
@@ -112,6 +123,12 @@ export interface OptionsSomme {
   /** Une aide écrite à partir de la deuxième erreur (« quinze », c'est 15). */
   indice?: string
   classe?: string
+  /** Ce n'est pas SA bourse : comment elle s'appelle. */
+  nomBourse?: string
+  /** Le compte est jugé ailleurs (par l'histoire, avec sa réplique) : on rend la somme posée, juste ou non, et le panneau se ferme. */
+  poser?: (somme: number) => void
+  /** Pas de bouton pour arrêter (un pas de l'histoire, commencé par l'enfant). */
+  sansArreter?: boolean
 }
 /** Fait composer la somme ; vrai quand le compte est bon, faux si l'enfant a arrêté. */
 export function composerSomme(o: OptionsSomme): Promise<boolean> {
@@ -119,16 +136,17 @@ export function composerSomme(o: OptionsSomme): Promise<boolean> {
   let fini = false
   return new Promise((rendre) => {
     const finir = (r: boolean) => { p.fermer(); rendre(r) }
-    const p = ouvrirPanneau({ titre: o.titre, classe: `payer ${o.classe ?? ''}`, dire: o.dire, arreter: () => finir(false) })
+    const p = ouvrirPanneau({ titre: titreDe(o.titre, o.client), classe: `payer ${o.classe ?? ''}`, dire: o.dire, arreter: o.sansArreter ? undefined : () => finir(false) })
     const prix = element('p', 'payer-prix')
     prix.append(...o.comptoir)
     const comptoir = element('div', 'comptoir'), total = element('p', 'payer-total'), reserve = element('div', 'reserve'), boutons = element('div', 'annexe-boutons')
     const offrir = (ou: HTMLElement, variete?: string) => { for (const v of s.sortes) ou.append(sac(v, () => { if (!fini && s.poser(v, variete)) { p.note(''); peindre() } }, u, variete)) }
     if (u?.varietes) for (const x of u.varietes.liste) { const g = element('div', 'reserve-variete'); offrir(g, x.id); reserve.append(g) }
     else offrir(reserve)
-    if (o.bourse !== undefined) { const b = element('p', 'payer-bourse', 'Ta bourse : '); b.append(gemmes(o.bourse)); reserve.append(b) }
+    if (o.bourse !== undefined) { const b = element('p', 'payer-bourse', o.nomBourse ?? 'Ta bourse : '); b.append(gemmes(o.bourse)); reserve.append(b) }
     const valider = bouton('Valider', () => {
       if (fini) return finir(true)
+      if (o.poser && s.poses.length) { o.poser(s.total); return finir(s.total === s.cible) }
       const r = s.valider()
       fini = r === 'juste'
       if (!fini) trembler(comptoir)
@@ -159,7 +177,8 @@ export async function acheter(o: { quoi: string; prix: number; dire: Dire }): Pr
   return (await composerSomme({ titre: `Paie ${o.quoi}.`, cible: o.prix, comptoir: ['Prix : ', gemmes(o.prix)], bourse, dire: o.dire })) && annexes.depenser(o.prix)
 }
 /** Rendre la monnaie à un client qui a donné trop. */
-export function rendreMonnaie(o: { prix: number; donne: number; dire: Dire }): Promise<boolean> {
+export function rendreMonnaie(o: { prix: number; donne: number; client?: Payeur; dire: Dire }): Promise<boolean> {
   if (o.donne <= o.prix) throw new Error('Il n’y a rien à rendre')
-  return composerSomme({ titre: 'Rends la monnaie.', cible: o.donne - o.prix, comptoir: ['Prix : ', gemmes(o.prix), 'On te donne : ', gemmes(o.donne)], dire: o.dire })
+  const nom = o.client?.nom
+  return composerSomme({ titre: nom ? `Rends la monnaie à ${nom}.` : 'Rends la monnaie.', client: o.client, cible: o.donne - o.prix, comptoir: ['Prix : ', gemmes(o.prix), `${nom ?? 'On'} te donne : `, gemmes(o.donne)], dire: o.dire })
 }

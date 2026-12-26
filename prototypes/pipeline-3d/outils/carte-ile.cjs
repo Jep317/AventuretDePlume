@@ -2,7 +2,7 @@
 // posés par la page elle-même aux places du plan (src/ile-plan.ts). Rien n'est dessiné à la main : on change le plan, on
 // relance, la carte et l'île vue de loin restent d'accord. Le texte de la page est dans outils/carte-ile.modele.html.
 // Usage : PAGE=ile npx vite build && [CHROMIUM=/opt/pw-browsers/chromium] node outils/carte-ile.cjs <dossier>   (écrit index.html et ile.jpg)
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs'), path = require('node:path')
 
 const dossier = process.argv[2] || 'dist-carte'
@@ -15,7 +15,7 @@ const ech = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 ;(async () => {
   fs.mkdirSync(dossier, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: L, height: H }, deviceScaleFactor: 1.5 })
   await p.goto('file://' + path.resolve(__dirname, '../dist-ile/ile.html') + '#qualite=max')
   await p.waitForFunction(() => window.ile, null, { timeout: 60000 })

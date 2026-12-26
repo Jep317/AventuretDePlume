@@ -44,7 +44,7 @@ function fougere(e: number, n: number): Group {
 }
 
 // ─── La piste, dans la forêt ─────────────────────────────────────────────────────────────────────────────────────
-export interface Piste {
+interface Piste {
   objet: ObjetLieu
   /** 0 : les fougères cachent l'entrée ; 1 : elles sont écartées. */
   ecarter(u: number): void

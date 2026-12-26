@@ -14,7 +14,7 @@ import type { Rendu } from './rendu'
 import decorGrenier from '../scene/grenier.decor.json'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 
-export interface LieuGrenier {
+interface LieuGrenier {
   T: Tableau
   groupe: Group
   monde: MondeGrenier

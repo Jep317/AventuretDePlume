@@ -49,7 +49,7 @@ export const REGLAGES: { [K in keyof Plan]: number[] } = {
 }
 
 /** Ce que le geste dit d'une image, pour le contrôle. */
-export interface Etat {
+interface Etat {
   tenu: boolean
   /** Où est le milieu de la paume, et où il devrait être pour tenir l'objet (monde). */
   paume: Vector3

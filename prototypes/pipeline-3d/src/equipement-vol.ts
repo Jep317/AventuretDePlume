@@ -6,7 +6,7 @@ import type { Personnage } from './personnage'
 import type { EquipementVol, PoseVol, Vivant } from './vie'
 
 const HAUT = new Vector3(0, 1, 0)
-export type Equipement = 'ailes' | 'fusee'
+type Equipement = 'ailes' | 'fusee'
 const mat = (color: string, roughness = 0.8) => new MeshStandardMaterial({ color, roughness })
 
 /** Une aile de tissu, tendue vers +x : trois festons. */

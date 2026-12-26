@@ -1,0 +1,20 @@
+/* La montée au sommet (sentier-jeu.html). La lettre des gardiens : papier clair, encre violette, écriture attachée. */
+#fondu { position: fixed; inset: 0; z-index: 3; background: #dfe9ee; opacity: 0; pointer-events: none; }
+#quoi { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lettre { position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 8; width: min(720px, calc(100vw - 24px)); box-sizing: border-box; padding: 18px 26px 14px; border-radius: 6px; background: #f7f1fb; border: 1px solid #c9b3dd; border-top: 8px solid #7d4fa3; box-shadow: 0 6px 22px rgba(40, 25, 60, 0.4); display: flex; flex-direction: column; gap: 10px; }
+#lettre p { margin: 0; white-space: pre-line; font: 25px/2.1 'Playwrite FR Trad', cursive; color: #5b2d86; }
+.boutons { display: flex; gap: 10px; justify-content: flex-end; }
+#lettre button { font-size: 18px; padding: 8px 16px; }
+#lettre-lue { background: #5c9a4a; border-color: #4b8239; color: #fff; }
+#flottants { bottom: 62px; }
+#flottants button { padding: 0 16px; }
+.enchaine #flottants { bottom: max(12px, env(safe-area-inset-bottom)); }
+#tourner { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(40, 28, 16, 0.82); color: #fff; font-size: 64px; align-items: center; justify-content: center; }
+@media (orientation: portrait) and (max-width: 600px) { #tourner { display: flex; } }
+@media (max-height: 500px) {
+  #quoi { display: none; }
+  #lettre { padding: 8px 18px; gap: 4px; }
+  #lettre p { font-size: 19px; line-height: 2; }
+  #flottants { bottom: 50px; }
+  #flottants button { height: 42px; min-width: 42px; font-size: 16px; padding: 0 12px; }
+}

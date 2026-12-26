@@ -4,21 +4,19 @@
 // la bonne. Il vérifie que le moteur avance comme prévu et prend des captures.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tri.cjs [--captures dossier] [--taille 1280x720] [--erreurs N] [--vite 3]
 // HEROS=pistache devant la commande : une mascotte à la place de Plume (outils/heros.cjs).
-const { chromium } = require('playwright')
+const { val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 const { toucherLesFarces } = require('./farces-robot.cjs')
 const { lisible } = require('./lire-de-pres.cjs')
 
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/tri-captures')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 const erreurs = Number(val('--erreurs', '1'))
 fs.mkdirSync(dossier, { recursive: true })
 
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: w, height: h } })
   await require('./sonde.cjs')(p, 'tri')
   const fautes = []

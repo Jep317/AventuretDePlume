@@ -213,6 +213,7 @@ export class Reperes {
       if (r.regle && s.x > L / 2) { if (dy < libre) s.x = Math.min(s.x, L - PAUSE.coin - Math.sqrt(libre * libre - dy * dy)) } else if ((s.x > L - 100 || s.x < COIN) && s.y > l - 100) s.y = l - 100
       if (Math.hypot(s.x - x, s.y - y) > 60 || !devant) s.a = Math.atan2(y - s.y, x - s.x)               // hors du cadre : vers le bord
       // Une porte (`loin` est à son seuil) : la profondeur s'écrase à l'image ; relevée, la flèche dit « on entre », pas « à droite ».
+      else if (r.loin && Math.hypot(r.loin.x - p.x, r.loin.z - p.z) < 0.01) s.a = Math.PI / 2                 // juste au-dessus de la chose : vers le bas
       else if (r.loin) { const f = r.loin.clone().project(camera), d = p.clone().setY(r.loin.y).project(camera), porte = r.loin.y < p.y - 0.2 ? 3 : 1; s.a = Math.atan2(((-(f.y - d.y) * porte) / 2) * l, ((f.x - d.x) / 2) * L) }
       else s.a = Math.atan2(y - l / 2, x - L / 2)                                                       // vers l'extérieur de l'image
       return s
@@ -252,7 +253,9 @@ export class Reperes {
     const vus = this.liste.filter((r) => r.o.visible || r.sol?.m.visible)
     type Cadre = [number, number, number, number]            // milieu x, y ; demi-largeur, demi-hauteur
     const pris: Cadre[] = vus.map((r) => [r.x, r.y, r.sol?.m.visible ? rayon * COUCHE : rayon, rayon])
-    if (bulle) pris.push([bulle.x + bulle.width / 2, bulle.y + bulle.height / 2, bulle.width / 2, bulle.height / 2])
+    // La bulle, et la feuille du calendrier (le courrier du jour) : elle couvrait « Le bout du quai ».
+    const j = document.querySelector<HTMLElement>('#jour'), jour = j && !j.hidden ? j.getBoundingClientRect() : null
+    for (const c of [bulle, jour]) if (c) pris.push([c.x + c.width / 2, c.y + c.height / 2, c.width / 2, c.height / 2])
     for (const r of this.liste) if (r.nom && !vus.includes(r)) r.nom.s.visible = false
     for (const r of vus) {
       const e = r.nom
@@ -263,7 +266,8 @@ export class Reperes {
         const x = r.x + cx * (rayon * sol + ECART + demi), y = r.y + cy * (rayon + ECART + PLAQUE / 2)
         return [cy ? Math.min(L - demi - 6, Math.max(demi + 6, x)) : x, y, demi, PLAQUE / 2]
       }
-      const gene = ([x, y, a, b]: Cadre) => (x - a < 4 || x + a > L - 4 || y - b < 4 || y + b > l - hautDesBoutons() - 2 || (y + b > l - 66 && (x + a > L - 66 || x - a < COIN - 40)) ? 100 : 0)
+      // Hors de l'image, le nom ne se lit plus : pire que de mordre un peu sur un rond (« Le village », au pont réparé).
+      const gene = ([x, y, a, b]: Cadre) => (x - a < 4 || x + a > L - 4 || y - b < 4 ? 2000 : y + b > l - hautDesBoutons() - 2 || (y + b > l - 66 && (x + a > L - 66 || x - a < COIN - 40)) ? 100 : 0)
         + pris.reduce((n, [X, Y, A, B]) => n + Math.max(0, Math.min(a + A - Math.abs(x - X), 60)) * Math.max(0, Math.min(b + B - Math.abs(y - Y), 60)), 0)
       let c = cadre(e.cote)
       if (gene(c) > 0) {

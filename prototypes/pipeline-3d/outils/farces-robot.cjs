@@ -33,6 +33,7 @@ async function toucherLesFarces(p, api, { mobile = false, capture = null, minimu
       }
     }, o)
     if (dessus) { cachees.push(`${nom} (${dessus})`); continue }
+    const dejaJouees = (await p.evaluate((a) => window[a].farces(), api)).jouees.length   // celles d'une autre vue du même lieu comptent aussi
     await ouvertes()   // une relance a pu commencer depuis la farce d'avant : elle ferme les farces, donc le survol
     if (!mobile) {
       // Machine chargée : une relance peut commencer entre deux images et fermer les farces ; on repose alors la souris.
@@ -47,7 +48,7 @@ async function toucherLesFarces(p, api, { mobile = false, capture = null, minimu
     } else await p.touchscreen.tap(o.x, o.y)
     await p.waitForTimeout(attente)
     let f = await p.evaluate((a) => window[a].farces(), api)
-    if (f.jouees.length === vues.length) {   // rien n'est parti : une relance a commencé juste avant le toucher (et a pu déjà finir) ; on retouche après
+    if (f.jouees.length === dejaJouees && !f.jouees.includes(nom)) {   // rien n'est parti : une relance a commencé juste avant le toucher (et a pu déjà finir) ; on retouche après
       await ouvertes()
       if (mobile) await p.touchscreen.tap(o.x, o.y); else await p.mouse.click(o.x, o.y)
       await p.waitForTimeout(attente)

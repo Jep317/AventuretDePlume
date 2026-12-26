@@ -1,6 +1,6 @@
 // Essai sans navigateur du matin à la poste (lot JL0) : la nuit jouée par le moteur, puis ce qu'il propose à la poste.
 // npx tsx outils/essai-matin-poste.ts [A|B|passe|aucune]
-import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
+import { listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import type { Etat } from '../../../src/adventure/noyau/types'
 import { ctx, filer, H, jouerMoment, partieDeNuit, veiller, type VoieNuit } from '../src/nuit-partie'
 

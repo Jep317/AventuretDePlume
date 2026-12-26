@@ -4,10 +4,12 @@ import { describe, expect, it } from 'vitest'
 import * as A from './alpage-relief'
 import * as H from './halte-relief'
 import * as M from './murmures-relief'
+import * as S from './sentier-relief'
 import ALPAGE from '../scene/alpage.lieu.json'
 import HALTE from '../scene/halte.lieu.json'
 import LISIERE from '../scene/lisiere.lieu.json'
 import MURMURES from '../scene/murmures.lieu.json'
+import SENTIER from '../scene/sentier.lieu.json'
 
 type P2 = [number, number]
 const ruisseauHalte = { l: H.RUISSEAU, demi: H.LARGEUR_RUISSEAU / 2, niveau: H.niveauRuisseau }
@@ -16,6 +18,7 @@ const LIEUX = [
   { nom: 'lisière', lieu: LISIERE, sol: H.solDeLaHalte, eau: ruisseauHalte },
   { nom: 'forêt', lieu: MURMURES, sol: M.solDesMurmures, eau: { l: M.RUISSEAU, demi: M.LARGEUR_RUISSEAU / 2, niveau: M.niveauRuisseau } },
   { nom: 'alpage', lieu: ALPAGE, sol: A.solDeLAlpage, eau: { l: A.RUISSEAU_BAS, demi: 0.27, niveau: () => A.GUE.y - 0.08 } },
+  { nom: 'sentier du sommet', lieu: SENTIER, sol: S.sol, eau: { l: S.TORRENT, demi: S.LARGEUR_TORRENT / 2, niveau: () => S.torrent(S.PONT.x, S.PONT.z)[1] } },
 ]
 describe('les chemins de la montée', () => {
   for (const { nom, lieu, sol, eau } of LIEUX) it(`${nom} : jamais les pieds dans le ruisseau`, () => {

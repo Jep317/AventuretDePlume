@@ -4,20 +4,19 @@
 // le lieu, pas encore de geste. Le décor reste à 0,5 m au moins des personnages et de leurs gestes.
 import { Camera } from './camera'
 import { ajouter, animer, lire, placer } from './decor'
+import { $, params } from './page'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/barnabe/barnabe.glb', '../modele/plume/plume.glb', '../modele/objets/{casier_tri,poste}.glb', '../modele/objets/poste_*.glb', '../modele/barnabe/platre.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/barnabe/barnabe.png', '../modele/plume/plume.png', '../modele/objets/{casier_tri,poste}.png', '../modele/objets/poste_*.png', '../modele/barnabe/platre.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/barnabe/barnabe.json', '../modele/plume/plume.json', '../modele/objets/{casier_tri,poste}.json', '../modele/objets/poste_*.json', '../modele/barnabe/platre.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/barnabe/barnabe.glb', '../modele/plume/plume.glb', '../modele/objets/{casier_tri,poste}.glb', '../modele/objets/poste_*.glb', '../modele/objets/qg_vieux_meuble.glb', '../modele/barnabe/platre.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/barnabe/barnabe.png', '../modele/plume/plume.png', '../modele/objets/{casier_tri,poste}.png', '../modele/objets/poste_*.png', '../modele/objets/qg_vieux_meuble.png', '../modele/barnabe/platre.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/barnabe/barnabe.json', '../modele/plume/plume.json', '../modele/objets/{casier_tri,poste}.json', '../modele/objets/poste_*.json', '../modele/objets/qg_vieux_meuble.json', '../modele/barnabe/platre.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const DECOR = lire((await import('../scene/poste.decor.json')).default)
 // Le décor rejoint les meubles du tri avant le montage (src/decor.ts, commun avec le quai et le tri jouable).
 const DEF = ajouter({ ...(await import('../scene/tri.json')).default, objets: [] } as unknown as DefTableau, DECOR)
 delete (DEF as { geste?: unknown }).geste
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
 const R = rendu($<HTMLCanvasElement>('#vue'))
 const T = await Tableau.monter(DEF, res)

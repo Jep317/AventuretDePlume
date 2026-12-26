@@ -12,7 +12,8 @@ import { AVENTURE } from '../../../src/adventure/histoire'
 import { PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
 import { apresLaTempete, reconcilier } from './apres-tempete'
 import { partieDeLaHaut } from './montagne-partie'
-import { auDernierGeste, cheminVers, filer, H as TOUT, ctx, jouerMoment, partieDeNuit } from './nuit-partie'
+import { partieDePepin } from './mystere-partie'
+import { auDernierGeste, cheminVers, filer, H as TOUT, ctx, partieDeNuit } from './nuit-partie'
 import { depart as versLaRiveEst } from './rive-est-depart'
 
 const c: Contexte = ctx
@@ -36,7 +37,7 @@ function mener(h: Histoire, e: Etat, but: (e: Etat) => boolean, jourMax = 2): Et
 }
 /** Un moment resté ouvert sur un geste : on le referme, comme la page. */
 const poser = (h: Histoire, e: Etat): Etat => (e.enCours ? leave(h, e, c) : e)
-export const propose = (h: Histoire, e: Etat, moment: string): boolean => listActions(h, e, c).some((a) => a.type === 'jouer' && a.moment === moment)
+const propose = (h: Histoire, e: Etat, moment: string): boolean => listActions(h, e, c).some((a) => a.type === 'jouer' && a.moment === moment)
 const joues = (...moments: string[]) => (e: Etat): boolean => moments.every((m) => e.joues[m])
 
 // ─── Le village ───
@@ -75,7 +76,7 @@ function avantLeTelescope(): Etat {
   return jouerTout(e, 'reveiller-anatole', 'livrer.anatole')
 }
 
-export interface Depart {
+interface Depart {
   /** La page du tableau, avec son adresse. */
   page: string
   titre: string
@@ -114,5 +115,6 @@ export const DEPARTS: Record<string, Depart> = {
   alpage: { page: MONTAGNE, titre: 'Chez Gisèle', etat: () => laHaut('montagne.alpage'), fini: joues('mot-de-gisele', 'la-pomme-de-chevrette') },
   observatoire: { page: MONTAGNE, titre: 'Chez le professeur Anatole', etat: () => laHaut('montagne.observatoire'), fini: joues('livrer.anatole') },
   luge: { page: MONTAGNE, titre: 'Le télescope, puis la luge', etat: avantLeTelescope, fini: joues('retour-de-la-montagne') },
+  'poeme-de-pepin': { page: `${MONTAGNE}&pepin`, titre: 'Le poème de Pépin', etat: () => partieDePepin({ voie: 'A', alpage: 'protege', observatoire: 'protege', pomme: true }), fini: joues('pepin-confie-son-poeme') },
   indices: { page: MONTAGNE, titre: 'Le tableau d’enquête', etat: () => jouerTout(avantLeTelescope(), 'au-telescope') },
 }

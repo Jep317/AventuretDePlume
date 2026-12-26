@@ -19,13 +19,14 @@ import { BoucheTexte, chargerBouches, donnerBouche, lireBouche, suivreSon } from
 import { HEROS, ROLE } from './heros'
 import { pourHeros } from './heros-textes'
 import { brancherVoix, ELAN, rappeler, TENUE, TENUE_CONSIGNE } from './passer'
+import { volumeDuParent } from './reglages-parent'
 
 /** La hauteur de la voix de chaque mascotte : l'enregistrement de Plume joué plus vite (aigu) ou plus lentement (grave). */
 const VOIX_HEROS: Record<string, number> = { pistache: 0.93, boulon: 0.9, gribouille: 0.85, roussette: 1.05, rubis: 1.16, caramel: 1.09, paillette: 1.02 }
 const hauteur = (qui: string): number => (qui === ROLE ? VOIX_HEROS[HEROS] ?? 1 : 1)
 
-export interface ReglageVoix { pitch: number; rate: number }
-export interface OptionsVoix {
+interface ReglageVoix { pitch: number; rate: number }
+interface OptionsVoix {
   reglages: Record<string, ReglageVoix>
   muet: boolean
   /** Le moteur permet-il de dire ce texte ? (mayBeSpoken) */
@@ -36,13 +37,14 @@ export interface OptionsVoix {
   jeuEnCours?: () => boolean
 }
 /** La clé d'une réplique : FNV-1a 32 bits de « qui|texte » (la même que outils/voix/fabriquer.py). */
-export function cleReplique(qui: string, texte: string): string {
+function cleReplique(qui: string, texte: string): string {
   let h = 0x811c9dc5
   const s = qui + '|' + texte
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 }
   return h.toString(16).padStart(8, '0')
 }
 
+declare global { interface Window { plumeFichier?(f: string): Promise<string> } }
 interface Enregistrement { fichier: string; duree: number }
 /** Les répliques enregistrées d'un dossier, chargées une fois (index.json à côté de la page) ; vide si absent. */
 const enregistrees = new Map<string, Promise<Record<string, Enregistrement>>>()
@@ -57,7 +59,9 @@ interface Son { url: string; duree: number; vitesse: number; bouche?: string }
 async function sonDe(dossier: string, qui: string, dit: string, vitesse: number): Promise<Son | undefined> {
   const cle = cleReplique(qui, dit), e = (await chargerEnregistrees(dossier))[cle]
   if (!e) return
-  const son: Son = { url: dossier + e.fichier, duree: e.duree, vitesse }
+  // Rangée dans un paquet (src/paquets.ts), elle se joue depuis là.
+  const url = dossier + e.fichier
+  const son: Son = { url: await (window.plumeFichier?.(url) ?? url), duree: e.duree, vitesse }
   void chargerBouches(dossier).then((b) => { son.bouche = b[cle] })      // la voix ne l'attend pas
   return son
 }
@@ -91,7 +95,7 @@ function lecteur(): HTMLAudioElement {
 /** Une réplique en train d'être dite (dès qu'elle est appelée, avant même que son fichier soit là). */
 interface Ligne { qui: string; texte: string; debut: number; consigne: boolean; lireEnsemble: boolean; coupee: boolean; tenir: () => void; bulle: string[] }
 
-export interface Parole { qui: string; texte: string; debut: number; fin: number | null }
+interface Parole { qui: string; texte: string; debut: number; fin: number | null }
 
 export class Voix {
   /** Qui parle en ce moment (null : personne). `fin` est connue quand la voix s'est tue. */
@@ -326,7 +330,7 @@ export class Voix {
     const son = lecteur()
     son.onended = son.onerror = null
     son.src = enr.url
-    son.volume = 1
+    son.volume = volumeDuParent()
     const h = enr.vitesse
     son.preservesPitch = h === 1
     son.defaultPlaybackRate = son.playbackRate = h
@@ -385,6 +389,7 @@ export class Voix {
       const v = this.o.reglages[qui] ?? { pitch: 1, rate: 1 }
       u.pitch = v.pitch * hauteur(qui) ** 2
       u.rate = v.rate * (lireEnsemble ? 0.75 : 1)
+      u.volume = volumeDuParent()
       u.onend = u.onerror = () => { if (this.parle === parle || this.attente?.tenir === fini) fini() }
       speechSynthesis.cancel()
       speechSynthesis.speak(u)

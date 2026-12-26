@@ -29,6 +29,9 @@
 //   - jamais sur un personnage de l'histoire ni un objet utile (UTILES) ; on AJOUTE des objets au décor, on n'en déplace pas.
 import { AdditiveBlending, Box3, CanvasTexture, Matrix4, Sprite, SpriteMaterial, Mesh, MeshBasicMaterial, Quaternion, Ray, RingGeometry, SphereGeometry, Vector3, type Camera, type MeshStandardMaterial, type Object3D, type Raycaster } from 'three'
 import type { Objet } from './tableau'
+import { lisse } from './courbes'
+import { sortie } from './reglages-parent'
+export { lisse } from './courbes'
 
 /** L'écart minimal entre une farce et une cible utile (m) : sinon la farce « vole » le toucher (piège du grenier, 21/12). */
 export const ECART_UTILE = 0.3
@@ -55,16 +58,13 @@ export const lireFarces = (json: unknown): DeclFarce[] => (Array.isArray(json) ?
 /** Ce que la page sait d'elle-même. `parle` : une réplique en cours ; `defi` : un défi à l'écran (lecture, épreuve) ;
  *  `geste` : un geste guidé (une chose tenue, un radeau poussé) ; `noir` : le fondu (0 à 1) ; `ailleurs` : le lieu des
  *  farces n'est pas celui qu'on voit. */
-export interface EtatPage { parle?: boolean; defi?: boolean; geste?: boolean; noir?: number; ailleurs?: boolean }
+interface EtatPage { parle?: boolean; defi?: boolean; geste?: boolean; noir?: number; ailleurs?: boolean }
 /** Les farces sont-elles ouvertes ? (la même règle pour toutes les pages) */
 export const farcesOuvertes = (e: EtatPage): boolean => !e.parle && !e.defi && !e.geste && !e.ailleurs && (e.noir ?? 0) < 0.5
 
 // ─── Les petits bruits (synthétisés : aucun fichier) ───────────────────────────────────────────────────────────
-export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'tonnerre' | 'trois-coups' | 'rideau' | 'bravos' | 'air' | 'sifflet' | 'tchou' | 'bele' | 'chanson' | 'hihan' | 'hennit' | 'ouaf'
+export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'ronfle' | 'tonnerre' | 'trois-coups' | 'rideau' | 'bravos' | 'air' | 'sifflet' | 'tchou' | 'bele' | 'chanson' | 'hihan' | 'hennit' | 'ouaf' | 'grince-flute' | 'gratte' | 'cloche'
 let ctx: AudioContext | null = null
-let sonsOuverts = true
-/** Couper ou rouvrir les bruits des farces (la page, une option des parents). */
-export function sonsDesFarces(on: boolean): void { sonsOuverts = on }
 function note(c: AudioContext, de: number, a: number, debut: number, duree: number, type: OscillatorType, fort: number): void {
   const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + debut
   o.type = type
@@ -73,7 +73,7 @@ function note(c: AudioContext, de: number, a: number, debut: number, duree: numb
   g.gain.setValueAtTime(0, t)
   g.gain.linearRampToValueAtTime(fort, t + 0.015)
   g.gain.exponentialRampToValueAtTime(0.0001, t + duree)
-  o.connect(g).connect(c.destination)
+  o.connect(g).connect(sortie(c))
   o.start(t)
   o.stop(t + duree + 0.05)
 }
@@ -85,7 +85,7 @@ function souffle(c: AudioContext, debut: number, duree: number, fort: number, co
   f.type = 'lowpass'
   f.frequency.value = coupe
   g.gain.value = fort
-  s.connect(f).connect(g).connect(c.destination)
+  s.connect(f).connect(g).connect(sortie(c))
   s.start(t)
 }
 const SONS: Record<Son, (c: AudioContext) => void> = {
@@ -119,11 +119,18 @@ const SONS: Record<Son, (c: AudioContext) => void> = {
   hihan: (c) => [0, 0.72].forEach((d) => { note(c, 480, 700, d, 0.26, 'sawtooth', 0.035); note(c, 330, 240, d + 0.3, 0.34, 'sawtooth', 0.045) }),
   hennit: (c) => Array.from({ length: 11 }, (_, i) => note(c, 1050 - i * 55, 900 - i * 50, i * 0.075, 0.08, 'triangle', 0.09 - i * 0.005)),
   ouaf: (c) => [0, 0.24].forEach((d) => { note(c, 520, 230, d, 0.13, 'sawtooth', 0.05); souffle(c, d, 0.1, 0.08, 1400) }),
+  /** Une invention qui ronfle (jeu annexe 3) : une bouffée grave, puis un petit sifflement. */
+  ronfle: (c) => { note(c, 95, 70, 0, 0.8, 'sawtooth', 0.03); note(c, 700, 520, 1.2, 0.7, 'sine', 0.02) },
+  /** Une fausse note de la flûte de Pépin (jeu annexe 15). */
+  'grince-flute': (c) => { note(c, 880, 860, 0, 0.18, 'sine', 0.09); note(c, 830, 700, 0.18, 0.45, 'triangle', 0.08) },
+  /** Des griffes sous une planche (la nuit de guet). */
+  gratte: (c) => [0, 0.07, 0.15, 0.21].forEach((d) => souffle(c, d, 0.06, 0.3, 2600)),
+  // La cloche de la tour (horloge détraquée) : un bourdon, sa tierce mineure et ses aigus qui s'éteignent d'abord.
+  cloche: (c) => { for (const [f, fort, duree] of [[131, 0.1, 3.4], [262, 0.13, 2.8], [314, 0.07, 2], [393, 0.05, 1.5], [524, 0.06, 1.2], [786, 0.03, 0.6]]) note(c, f, f * 0.998, 0, duree, 'sine', fort); souffle(c, 0, 0.05, 0.12, 2400) },
   scintille: (c) => [0, 0.09, 0.18, 0.27].forEach((d, i) => note(c, 1760 + i * 220, 1760 + i * 220, d, 0.25, 'sine', 0.035)),
 }
 /** Joue un petit bruit (sans bruit si le navigateur n'a pas de son, ou si les bruits sont coupés). */
 export function jouerSon(s: Son): void {
-  if (!sonsOuverts) return
   try {
     const C = globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!C) return
@@ -134,7 +141,6 @@ export function jouerSon(s: Son): void {
 }
 
 // ─── Les animations ─────────────────────────────────────────────────────────────────────────────────────────────
-export const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 export const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 1)
 export const q = (axe: Vector3, a: number) => new Quaternion().setFromAxisAngle(axe, a)
 
@@ -659,7 +665,7 @@ export interface Farces {
   image(t: number, dt: number): void
 }
 
-export interface Options {
+interface Options {
   /** Les animations propres au lieu (en plus des communes, ou à la place d'une commune du même nom). */
   anims?: Record<string, Anim>
   /** Le vent (0 à 1) : ce qui se balance au repos se balance plus. */
@@ -797,18 +803,11 @@ export function monterFarces(M: (id: string) => Objet | undefined, ou: Object3D,
 }
 
 /** La distance entre deux boîtes (0 si elles se touchent). */
-export function boiteDistance(a: Box3, b: Box3): number {
+function boiteDistance(a: Box3, b: Box3): number {
   const dx = Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x)
   const dy = Math.max(0, a.min.y - b.max.y, b.min.y - a.max.y)
   const dz = Math.max(0, a.min.z - b.max.z, b.min.z - a.max.z)
   return Math.hypot(dx, dy, dz)
-}
-
-/** Le toucher d'une page : l'utile d'abord (`utile` rend vrai s'il a pris le toucher), la farce ensuite, si le verrou
- *  est ouvert. Rend le nom de la farce partie, ou null. */
-export function toucherOuFarce(rayon: Raycaster, utile: () => boolean, farces: Farces | null | undefined, ouvert: boolean): string | null {
-  if (utile()) return null
-  return ouvert && farces ? farces.toucher(rayon) : null
 }
 
 /** Ce qu'une page offre au robot des farces (outils/farces-robot.cjs), écrit une fois pour toutes (tournee.ts l'a en

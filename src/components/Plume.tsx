@@ -33,6 +33,8 @@ interface Props {
   wand?: boolean
   /** Toujours le dessin, jamais la 3D. */
   flat?: boolean
+  /** L'objet à montrer en arrivant : s'il se porte au dos, la mascotte 3D se tourne. */
+  show?: string
   /** Le portrait 3D, pour lui faire jouer un numéro. */
   handle?: MutableRefObject<Portrait | null>
 }
@@ -83,7 +85,7 @@ export function Plume(props: Props) {
   const flat = props.flat ?? ((props.size ?? 160) < MIN_3D || !!props.wand || !!props.className)
   if (flat || !troisPossible()) return art
   return (
-    <Plume3D id={who} color={color ?? baseColor(who)} outfit={accessories} mood={props.mood ?? 'neutral'} talking={props.talking} bounceKey={props.bounceKey} handle={props.handle}>
+    <Plume3D id={who} color={color ?? baseColor(who)} outfit={accessories} mood={props.mood ?? 'neutral'} talking={props.talking} bounceKey={props.bounceKey} show={props.show} handle={props.handle}>
       {art}
     </Plume3D>
   )

@@ -1,0 +1,14 @@
+{
+ "lieu": "montagne.sommet",
+ "titre": "Le sommet : la Grande Lanterne sur sa butte, la table, l'estrade, et toute l'île en bas",
+ "decor": "sommet",
+ "note": "Lot FD1, décor seul. La sortie : le sentier par où l'on est monté (montagne.sentier, lot FD2). Tout le reste est ouvert par le moteur de la fête (lots FM et JF).",
+ "vue": [1.0, 3.6, 11.9, -0.1, 2.5, -3.4],
+ "fov": 54,
+ "vueEtroite": [0.6, 4.6, 15.5, 0, 2.4, -3.4],
+ "plume": [0.9, 1.6, 3.1416],
+ "touchables": [
+  { "vers": "montagne.sentier", "zones": [{ "centre": [-6.8, -0.4, -3.2], "taille": [1.4, 0.06, 1.3] }], "chemin": [[0.9, 1.6], [-0.6, 0.6], [-3.0, -0.6], [-4.9, -2.3], [-6.8, -3.2], [-8.4, -4.6]] }
+ ],
+ "acces": {}
+}

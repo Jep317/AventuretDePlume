@@ -7,7 +7,7 @@
 import { boucheEnCours } from './bouche'
 import { musiqueIci } from './ambiance'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
-import { BoxGeometry, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
+import { BoxGeometry, Mesh, MeshStandardMaterial, Quaternion, Raycaster, Vector3 } from 'three'
 import { Camera } from './camera'
 import { BONNE_CAROTTE, monterJardin } from './jardin-cache'
 import { LieuPilote, placeDe, type Place } from './lieu-pilote'
@@ -15,30 +15,36 @@ import { ecrire } from './lire'
 import { CHEMIN, distLigne, aLaPosition, ILE } from './murmures-relief'
 import { monterMurmures, YEUX } from './murmures-monde'
 import { jalonner, type DeclLieu } from './navigation'
+import { params } from './page'
 import { brancherPiste } from './passage-piste'
 import { jouerSon } from './farces'
 import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
 import { aLeSouvenir, saitOuvrir } from './passages'
 import { PANCARTE_JARDIN, RAVIN } from './passages.textes'
 import type { Paroles } from './pilote'
+import { Atelier, monterPanneau, PLACES as DANS_L_ATELIER, TOIT } from './machine-monde'
+import { ATELIER } from './murmures-relief'
+import { ecrire as phrase, type Phrase } from './machine.textes'
 import { MONTEE } from './balancoire-monte.textes'
 import { asseoirSurSiege, tenirBrin } from './balancoire'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
 import { dureeSaut, GRAND, Sautiller, sauter, VIF, Vivant, vivre, type FormeSaut } from './vie'
 import type { Trajet } from './envolee'
 import { aPied } from './marche'
+import { devoiler, EcrireALaPlume, feuille } from './ecrire-plume'
+import { entre } from './gestes'
+import { Rougir } from './rougir'
 import LIEU from '../scene/murmures.lieu.json'
 import './page.css'
 import './gestes-pont.css'
 
-const GLB = import.meta.glob(['../modele/{plume,pepin,noisette,moka}/{plume,pepin,noisette,moka}.glb', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,pepin,noisette,moka}/{plume,pepin,noisette,moka}.png', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,pepin,noisette,moka}/{plume,pepin,noisette,moka}.json', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,pepin,noisette,moka}/{plume,pepin,noisette,moka}.glb', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon,qg_poeme_bleu,terrier_plume_oie}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,pepin,noisette,moka}/{plume,pepin,noisette,moka}.png', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon,qg_poeme_bleu,terrier_plume_oie}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,pepin,noisette,moka}/{plume,pepin,noisette,moka}.json', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon,qg_poeme_bleu,terrier_plume_oie}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 const R = rendu(document.querySelector<HTMLCanvasElement>('#vue')!, true)
 const cam = new Camera(R)
@@ -58,6 +64,7 @@ function surLeSentier(p: Vector3, recul = 0): Place {
 const PLACES = { poeme: surLeSentier(poeme.position, 0.12), tronc: surLeSentier(tronc.position, -0.04) }
 const y = W.sol
 const t0 = tronc.position, p0 = poeme.position
+const SOL_SOUCHE = y(-1.56, -1.63)
 const VUES: Record<string, number[]> = {
   large: (LIEU as unknown as DeclLieu).vue,
   // Quand l'enfant peut toucher (critique CR5) : le tronc, le papier, le sentier qui descend et celui qui monte.
@@ -65,6 +72,9 @@ const VUES: Record<string, number[]> = {
   bas: [1.2, y(1.5, 13) + 1.7, 15.5, 0.5, y(0, 3) + 1.2, 2],
   tronc: [t0.x - 3.4, t0.y + 1.5, t0.z + 1.9, t0.x + 0.3, t0.y + 0.4, t0.z],
   pepin: [t0.x - 2.5, t0.y + 1.0, t0.z + 3.6, t0.x - 0.75, t0.y + 0.35, t0.z + 0.95],
+  // Pépin devant son tronc à gauche, Plume à droite, la souche entre eux ; puis lui, qui signe.
+  rencontre: [-2.95, y(-2.95, 0.45) + 1.3, 0.45, -1.85, y(-1.85, -2.1) + 0.3, -2.1],
+  signature: [-2.35, SOL_SOUCHE + 0.95, -0.35, -1.35, SOL_SOUCHE + 0.42, -1.8],
   poeme: [p0.x - 1.6, p0.y + 1.3, p0.z + 1.8, p0.x, p0.y + 0.2, p0.z],
   lac: [YEUX.lacet.x, YEUX.lacet.y + 0.2, YEUX.lacet.z, ILE.x, -27, ILE.z],
   haut: [5.2, y(4.2, -24.8) + 1.9, -23.6, 15.5, y(10.5, -29.6) + 1.4, -36],
@@ -84,8 +94,9 @@ const fond = new Vector3(cache[0], (cache.y ?? tronc.position.y) + 0.14, cache[1
 const JOUE = new Vector3(cache[0] + 2.2, y(cache[0] + 2.2, cache[1] + 1.4), cache[1] + 1.4)
 const FOUGERES = new Vector3(cache[0] + 1.5, y(cache[0] + 1.5, cache[1] + 0.7), cache[1] + 0.7)
 let lacetPepin = 0
+const HAUTE = new Vector3(0, 1, 0)
 /** Ce qu'il joue (un geste, de l'instant `de` à `a` en secondes) et où il va. */
-let joue: { nom: string; de: number; a: number; t: number; fin: () => void } | null = null
+let joue: { nom: string; de: number; a: number; t: number; fin: () => void } | null = null          // (`a` avant `de` : à l'envers, il se déroule)
 let trajet: { s: Trajet; t: number; fin: () => void } | null = null
 let glisse: { de: Vector3; a: Vector3; d: number; t: number; fin: () => void } | null = null
 /** Le geste reste sur sa dernière image jusqu'au suivant (en boule, il y reste). */
@@ -128,12 +139,153 @@ async function filer(depuisLeTronc = false): Promise<void> {
   }
   await rentrer()
 }
+
+// ─── Pépin et son poème (chapitre du mystère, lot JE5) : le papier devant le tronc, il sort, il signe sur la souche ───
+const souche = M('pepin.souche'), papier = M('pepin.papier'), plumeOie = M('pepin.plume')
+const rouge = new Rougir(pepin)
+let pepinRegarde: Vector3 | null = null
+/** Ce chapitre est là : Plume regarde Pépin quand il est dehors. */
+let avecPepin = false
+// Le dessus de la souche, là où l'on pose (ses petits cailloux montent plus haut que lui).
+souche.racine.updateMatrixWorld(true)
+const SOUCHE = new Raycaster(souche.racine.position.clone().setY(souche.racine.position.y + 1), new Vector3(0, -1, 0)).intersectObject(souche.racine, true)[0].point
+/** Où il se tient pour signer : derrière la souche, tourné vers elle et vers nous. */
+const SIGNE = new Vector3(-1.25, 0, -1.95).setY(y(-1.25, -1.95))
+const LACET_SIGNE = Math.atan2(SOUCHE.x - SIGNE.x, SOUCHE.z - SIGNE.z)
+/** Le papier posé par terre, entre Plume et la bouche du tronc ; Plume le pose, puis recule. */
+const DEVANT = seuil.clone().addScaledVector(dedans, -0.42)
+const POSE = seuil.clone().addScaledVector(dedans, -0.85), RECUL: Place = [-0.54, -1.48, Math.atan2(seuil.x + 0.54, seuil.z + 1.48)]
+const versLeTronc = Math.atan2(dedans.x, dedans.z)
+function papierPar(ou: 'terre' | 'souche' | null): void {
+  papier.racine.visible = !!ou
+  if (!ou) return
+  papier.racine.position.copy(ou === 'souche' ? SOUCHE : DEVANT.clone().setY(y(DEVANT.x, DEVANT.z) + 0.004))
+  papier.racine.quaternion.setFromAxisAngle(HAUTE, ou === 'souche' ? LACET_SIGNE + Math.PI : versLeTronc + 0.5)
+  // Par terre, la feuille suit la pente.
+  const e = 0.12, pente = new Vector3(y(DEVANT.x - e, DEVANT.z) - y(DEVANT.x + e, DEVANT.z), 2 * e, y(DEVANT.x, DEVANT.z - e) - y(DEVANT.x, DEVANT.z + e)).normalize()
+  if (ou === 'terre') papier.racine.quaternion.premultiply(new Quaternion().setFromUnitVectors(HAUTE, pente))
+  papier.racine.updateMatrixWorld(true)
+}
+function plumeSurLaSouche(): void {
+  plumeOie.racine.position.copy(SOUCHE).add(new Vector3(0.1, 0.006, 0.05))
+  plumeOie.racine.rotation.set(Math.PI / 2, 0, 0.9)
+}
+// Les vers et le nom ont chacun leur place sur la feuille : le nom s'écrit sous le bec, le reste y est déjà.
+papier.fiche.etiquettes!.push(
+  { nom: 'vers', centre: [0, 0.0016, -0.013], largeur: 0.068, hauteur: 0.06, normale: [0, 1, 0], haut: [0, 0, -1] },
+  { nom: 'nom', centre: [0, 0.0016, 0.033], largeur: 0.056, hauteur: 0.02, normale: [0, 1, 0], haut: [0, 0, -1] },
+)
+const NOM = 'Pépin ♪', STYLE_POEME = { matiere: 'pierre', ecriture: 'imprimerie' } as const
+let nom: Mesh | null = null
+/** Le poème sur la feuille : les mots de la fiche, sans le nom (il reste à écrire). */
+function ecrirePoeme(texte: string): void {
+  if (nom) return
+  ecrire(R.renderer, papier, 'vers', texte.replace(NOM, '').trim(), STYLE_POEME, 4)
+  nom = ecrire(R.renderer, papier, 'nom', NOM, STYLE_POEME, 1)
+  devoiler(nom, 0)
+}
+const main = new EcrireALaPlume(pepin, plumeOie)
+/** Il signe : la main vient (0,8 s), le nom s'écrit, elle s'en va. */
+const ECRIRE = { de: 1.0, dure: 3.6, fin: 5.6 }
+let ecrit: { t: number; fin: () => void } | null = null
+function signer(t: number, dt: number, k: number): void {
+  ecrit!.t += dt
+  const u = (ecrit!.t - ECRIRE.de) / ECRIRE.dure
+  main.ecrire(feuille(papier, 'nom', 1), u, t, k)
+  if (k < 0.02) plumeSurLaSouche()
+  if (nom) devoiler(nom, Math.min(1, Math.max(0, u / 0.85)))
+  if (ecrit!.t >= ECRIRE.fin) { const f = ecrit!.fin; ecrit = null; plumeSurLaSouche(); f() }
+}
+/** Il rougit (ou non), en une demi-seconde. */
+async function rougir(dose: number): Promise<void> {
+  const de = rouge.dose
+  for (let i = 1; i <= 10; i++) { await L.attendre(0.06); rouge.dose = de + ((dose - de) * i) / 10 }
+}
+const seDerouler = async () => { await geste('cacher', 0.5, 0); joue = null }
+const pepinVersPlume = (de = pepin.racine.position) => Math.atan2(plume.racine.position.x - de.x, plume.racine.position.z - de.z)
+/** La flûte joue dans le tronc : Plume s'approche et écoute. */
+async function flutePres(): Promise<void> {
+  void L.voir('tronc', 1.6)
+  await L.allerA(PLACES.tronc)
+  await L.attendre(1.2)
+}
+/** Plume pose le papier et recule ; la flûte se tait ; en boule, un œil, puis debout. */
+async function sortirPepin(): Promise<void> {
+  void L.voir('rencontre', 1.4)
+  await L.allerA([POSE.x, POSE.z, versLeTronc])
+  void L.vies.get(plume)!.jouer('pencher')
+  await L.attendre(0.7)
+  papierPar('terre')
+  await L.attendre(0.5)
+  await L.allerA(RECUL)
+  musiqueIci(null, 0, 0.6)
+  await L.attendre(0.9)
+  pepin.racine.visible = true
+  lacetPepin = versLeTronc + Math.PI
+  void geste('cacher', 0.5, 0.5)
+  await bondir(fond, seuil, 0.6)
+  await geste('cacher', 1.6, 2.9)
+  lacetPepin = pepinVersPlume(seuil)
+  await seDerouler()
+  pepinRegarde = papier.racine.position.clone()
+  await L.attendre(0.9)
+  pepinRegarde = null
+  void viePepin.jouer('timide')
+  await rougir(1)
+}
+/** Sans nom : il pousse le papier vers Plume, puis se remet en boule ; un œil dépasse. */
+async function rendreLePoeme(): Promise<void> {
+  void L.voir('rencontre', 1.0)
+  pepinRegarde = papier.racine.position.clone()
+  await L.allerA([POSE.x, POSE.z, versLeTronc], [[-2.5, -1.25]])      // (en passant devant la souche, pas à travers lui)
+  void L.vies.get(plume)!.jouer('pencher')
+  await L.attendre(0.8)
+  papierPar(null)
+  pepinRegarde = null
+  await geste('cacher', 0, 2.6)
+}
+/** Signé : il porte sa feuille sur la souche et y écrit son nom. */
+async function signerLePoeme(): Promise<void> {
+  void L.voir('signature', 1.8)
+  pepinRegarde = papier.racine.position.clone()
+  await L.attendre(0.5)
+  papierPar(null)
+  pepinRegarde = null
+  await courir(SIGNE)
+  lacetPepin = LACET_SIGNE
+  papierPar('souche')
+  pepinRegarde = papier.racine.position.clone()
+  await L.attendre(0.4)
+  await new Promise<void>((fin) => (ecrit = { t: 0, fin }))
+  pepinRegarde = null
+}
+/** Le poème signé, lu de près sur la souche ; puis Plume le range, et Pépin saute de joie. */
+async function lireLeSigne(texte: string): Promise<void> {
+  await L.lire(papier, 'texte', texte, { matiere: 'papier', ecriture: 'imprimerie' })
+  papierPar(null)
+  void L.voir('signature', 0.8)
+  void viePepin.jouer('joie')
+}
+/** Où en est le chapitre quand on arrive : la flûte dans le tronc, Pépin qui attend qu'on choisisse, ou la suite. */
+function poserPepin(ou: 'attend' | 'choix' | 'apres' | null): void {
+  avecPepin = !!ou
+  souche.racine.visible = plumeOie.racine.visible = !!ou
+  plumeSurLaSouche()
+  papierPar(ou === 'choix' ? 'terre' : null)
+  rouge.dose = ou === 'choix' ? 1 : 0
+  if (ou !== 'choix') return
+  pepin.racine.visible = true
+  pepin.racine.position.copy(seuil)
+  L.poser(RECUL)
+  lacetPepin = pepinVersPlume(seuil)
+}
+
 function imagePepin(t: number, dt: number): void {
   if (!pepin.racine.visible) return
   let saut = 0
   if (joue) {
     joue.t += dt
-    if (joue.t >= joue.a - joue.de) { const f = joue.fin; joue.fin = () => {}; f() }
+    if (joue.t >= Math.abs(joue.a - joue.de)) { const f = joue.fin; joue.fin = () => {}; f() }
   }
   if (trajet) {
     trajet.t += dt
@@ -152,10 +304,13 @@ function imagePepin(t: number, dt: number): void {
   }
   pepin.racine.rotation.y = lacetPepin
   pepin.racine.updateMatrixWorld(true)
+  const k = ecrit ? entre(ecrit.t, 0, 0.8) * (1 - entre(ecrit.t, ECRIRE.de + ECRIRE.dure + 0.3, ECRIRE.fin)) : 0
+  const penche = Math.max(k * 0.6, 0)
   vivre(pepin, viePepin, {
-    t, regard: plume.versMonde(plume.position('head')), ecoute: true, humeur: { content: 0.3 },
-    plus: [...(joue ? [{ nom: joue.nom, t: Math.min(joue.a, joue.de + joue.t) }] : []), ...(saut ? [{ nom: 'accroupir', u: saut }] : [])],
+    t, regard: pepinRegarde ?? plume.versMonde(plume.position('head')), ecoute: true, humeur: { content: 0.3 + 0.5 * rouge.dose }, bouche: L.parle === 'pepin' ? boucheEnCours() : 0,
+    plus: [...(joue ? [{ nom: joue.nom, t: joue.a > joue.de ? Math.min(joue.a, joue.de + joue.t) : Math.max(joue.a, joue.de - joue.t) }] : []), ...(saut ? [{ nom: 'accroupir', u: saut }] : []), ...(penche > 0.001 ? [{ nom: 'pencher', u: penche }] : [])],
   })
+  if (ecrit) signer(t, dt, k)
   viePepin.image(dt)
 }
 
@@ -203,7 +358,6 @@ const remonter = (e: Ecureuil, i: number) => new Promise<void>((fin) => {
 })
 let sacDans = false, sacVol: { de: Vector3; t: number; fin: () => void } | null = null
 let assise = false
-const HAUTE = new Vector3(0, 1, 0)
 function imageEcureuils(t: number, dt: number): void {
   if (sacVol) {
     sacVol.t += dt
@@ -317,13 +471,17 @@ const L = new LieuPilote({
     balancoire: { objets: ['siege'] },
     'annexe:ravin': { objets: ['ravin#tout'] },
     'annexe:piste': { objets: ['piste#tout'] },
+    'annexe:chanson': { objets: ['pepin.flute'] },
+    'annexe:machine': { objets: ['atelier.panneau'], repere: true },
   },
+  regard: () => (avecPepin && pepin.racine.visible ? pepin.versMonde(pepin.position('head')) : null),
   image(t, dt) {
     W.image(t, dt)
     imagePepin(t, dt)
     imageEcureuils(t, dt)
     jardin.image(t, dt)
     piste.image(t, dt)
+    atelier.image(t, dt)
   },
 })
 
@@ -392,10 +550,7 @@ async function leJardin(p: PageJeu, long: boolean): Promise<void> {
   await L.allerA([place.x, place.z, Math.atan2(d.x - place.x, d.z - place.z) + 0.5])
   await p.dire(T.jardin)
   await p.dire(T.mots)
-  const lire = async () => { await L.lire(jardin.pancarte, 'mots', mots, style); await L.voir('jardin', 0.8) }
-  await lire()
-  await p.dire(T.consigne)
-  await choisirEnLisant(p, { objets: jardin.carottes.map((id) => ({ id, objet: 'carotte.' + id + '#tout' })), bon: BONNE_CAROTTE, lire, relis: T.relis, relance: T.relanceCarottes, bouton: 'Relire la pancarte' })
+  await choisirEnLisant(p, { objets: jardin.carottes.map((id) => ({ id, objet: 'carotte.' + id + '#tout' })), bon: BONNE_CAROTTE, texte: mots, consigne: () => p.dire(T.consigne), relis: T.relis, relance: T.relanceCarottes })
   await jardin.tirer(BONNE_CAROTTE, plume.versMonde(plume.position('head')).add(new Vector3(0, -0.2, 0)))
   await Promise.all([troisBonds(), p.dire(T.trouve)])
   await p.dire(T.retour)
@@ -405,8 +560,131 @@ async function leJardin(p: PageJeu, long: boolean): Promise<void> {
 }
 const RANG_VU = -0.9
 // ─── La piste sous les fougères : le passage de Roussette (passage-piste.ts, terrier.ts) ───
-const piste = brancherPiste(L, new URLSearchParams(location.hash.slice(1)).has('muet'))
+const piste = brancherPiste(L, params.has('muet'))
 let motsPeints = false
+
+// ─── L'atelier de Noisette et Moka : la machine à inventions (jeu annexe 3 ; src/machine.ts, décor : machine-monde.ts) ───
+const atelier = new Atelier(W.sol)
+if (!params.has('muet')) atelier.son = jouerSon
+R.monde.add(atelier.groupe)
+{
+  const g = monterPanneau(W.sol, R.renderer)
+  R.monde.add(g)
+  L.enPlus['atelier.panneau'] = { racine: g }
+  const v = (a: Vector3, b: Vector3) => [...a.toArray(), ...b.toArray()]
+  Object.assign(VUES, {
+    cabane: [-7.2, y(-6.4, -18) + 2.1, -17.2, ATELIER.x - 0.4, ATELIER.y() + 1.6, ATELIER.z],
+    atelier: v(atelier.point(0.45, 1.75, 6.1), atelier.point(0.3, 0.05, 0)),
+    invention: v(atelier.point(1.0, 1.2, 4.5), atelier.point(1.0, 0.6, 0.2)),
+  })
+}
+let ecureuilsLa = true
+/** Les écureuils chez eux (Noisette à côté du rond de bois, Moka sur le toit de la machine), ou là où ils étaient. */
+function chezEux(oui: boolean): void {
+  if (!oui) return poserEcureuils(ecureuilsLa)
+  ;[NOISETTE, MOKA].forEach((e, i) => {
+    const [x, z, l] = DANS_L_ATELIER[i ? 'moka' : 'noisette']
+    e.b.racine.visible = true
+    e.trajet = e.vol = e.dans = null
+    e.b.racine.position.copy(atelier.point(x, i ? TOIT : 0, z))
+    e.lacet = ATELIER.lacet + l
+  })
+}
+const machine = {
+  /** De loin : la cabane, et eux qui appellent. */
+  async appeler(): Promise<void> {
+    chezEux(true)
+    for (const e of ECUREUILS) void e.vie.jouer('saluer')
+    await L.voir('cabane', 1.4)
+  },
+  async entrer(): Promise<void> {
+    await L.noir(true)
+    chezEux(true)
+    L.o.sol = atelier.solIci
+    const [x, z, l] = DANS_L_ATELIER.plume, p = atelier.point(x, 0, z)
+    L.poser([p.x, p.z, ATELIER.lacet + l])
+    L.poserVue('atelier')
+    await L.noir(false)
+  },
+  tourner: (r: number, k: number) => atelier.tourner(r, k),
+  async fabriquer(p: Phrase): Promise<void> {
+    void L.voir('atelier', 0.6)
+    await atelier.fabriquer(p)
+    for (const e of ECUREUILS) void e.vie.jouer(e === MOKA ? 'applaudir' : 'joie')
+    void L.vies.get(plume)!.jouer('joie')
+  },
+  /** De plus près, ou toute la terrasse. */
+  regarder: (pres: boolean) => L.voir(pres ? 'invention' : 'atelier', 1.0),
+  async sortir(dedans: boolean): Promise<void> {
+    if (!dedans) { chezEux(false); return L.voir('jeu', 1.4) }
+    await L.noir(true)
+    atelier.vider()
+    chezEux(false)
+    L.o.sol = W.sol
+    L.poser(LIEU.plume as Place)
+    L.poserVue('jeu')
+    await L.noir(false)
+  },
+}
+
+// ─── La chanson de Pépin (jeu annexe 15 ; src/chanson.ts) : il est sorti de son tronc, à côté des fougères ───
+{
+  // `mots` : les deux tout en haut de l'image, le panneau tient les deux tiers du bas.
+  const vue = (loin: number, vise: number) => { const c = L.auSol(JOUE.x - 0.7, JOUE.z + loin); return [c.x, Math.max(c.y + 1.0, JOUE.y + 0.9), c.z, JOUE.x - 0.7, JOUE.y + vise, JOUE.z] }
+  VUES.chanson = vue(3.2, 0.12)
+  VUES.mots = vue(2.9, -0.62)
+  const m = new Mesh(new BoxGeometry(0.9, 1.0, 0.9), new MeshStandardMaterial({ visible: false }))
+  m.position.copy(JOUE).y += 0.45
+  R.monde.add(m)
+  L.enPlus['pepin.flute'] = { racine: m }
+}
+let enMusique = false
+/** Pépin court à sa place de flûtiste (s'il est en boule, il se déroule d'abord) ; `flute` : ce qu'il y fera, le dernier mot compte. */
+let enChemin = false, flute = false
+async function allerJouer(): Promise<void> {
+  enChemin = true
+  pepinRegarde = null
+  void rougir(0)
+  if (joue?.nom === 'cacher') await seDerouler()
+  await courir(JOUE)
+  enChemin = false
+  pepinDehors(flute)
+}
+/** Dehors, tourné vers nous ; `joue` : il joue de la flûte tant qu'on ne lui dit pas d'arrêter. Déjà dehors, il y va en courant. */
+function pepinDehors(joueAussi: boolean): void {
+  flute = joueAussi
+  if (enChemin) return
+  if (pepin.racine.visible && pepin.racine.position.distanceTo(JOUE) > 0.1) { void allerJouer(); return }
+  pepin.racine.visible = true
+  pepin.racine.position.copy(JOUE)
+  lacetPepin = -0.25
+  if (joueAussi === enMusique) return
+  enMusique = joueAussi
+  // Il lève la flûte, se balance (le même balancement reprend sans saut, de 1,133 à 3,533 s), puis la baisse.
+  if (!joueAussi) { void geste('flute', 4.6, 5.4).then(() => { if (!enMusique) joue = null }); return }
+  void (async () => {
+    await geste('flute', 0, 34 / 30)
+    while (enMusique && pepin.racine.visible) await geste('flute', 34 / 30, 106 / 30)
+  })()
+}
+const chanson = {
+  async approcher(): Promise<void> {
+    pepinDehors(true)
+    musiqueIci('flute-pepin', 0.45)
+    void L.voir('chanson', 1.6)
+    await L.allerA([JOUE.x - 1.35, JOUE.z + 0.65, 1.0])      // un pas devant la souche du poème : plus près, elle avait le ventre et l'aile dedans
+    musiqueIci(null, 0, 1.2)
+    pepinDehors(false)
+  },
+  cadrer: (mots: boolean) => void L.voir(mots ? 'mots' : 'chanson', 1.2),
+  fausseNote(): void { if (!params.has('muet')) jouerSon('grince-flute'); void viePepin.jouer('non', 0.8) },
+  jouer(oui: boolean): void { pepinDehors(oui); musiqueIci(oui ? 'chanson-pepin' : null, 0.6, 1.5); if (!oui) void L.vies.get(plume)!.jouer('battre') },
+  async revenir(): Promise<void> {
+    void viePepin.jouer('saluer')
+    void L.voir('jeu', 1.6)
+    await L.allerA(LIEU.plume as Place)
+  },
+}
 
 {
   // Le siège se touche (une boîte autour de lui, invisible).
@@ -428,7 +706,9 @@ L.piloter({
     W.voieB(e.voie === 'B')
     if (typeof e.poeme === 'string' && !poemeEcrit) { ecrire(R.renderer, poeme, 'texte', e.poeme, { matiere: 'pierre', ecriture: 'imprimerie' }, 4); poemeEcrit = true }
     poeme.racine.visible = !e.poemeRamasse
-    poserEcureuils(!e.balancoireConnue)
+    poserEcureuils(ecureuilsLa = !e.balancoireConnue)
+    if (typeof e.poemeSigne === 'string') ecrirePoeme(e.poemeSigne)
+    poserPepin((e.pepin as 'attend' | 'choix' | 'apres' | undefined) ?? null)
   },
   async arriver(depuis) {
     // D'en haut (l'alpage) ou d'en bas (la lisière : aussi quand on vient de la halte par le bouton).
@@ -444,21 +724,36 @@ L.piloter({
     else if (montre.startsWith('entre les arbres, on voit l’île')) { await L.voir('lac', 2.0); await L.attendre(2.0); await L.voir('tronc', 1.6) }
     else if (montre.startsWith('par terre, sur le sentier, un papier bleu')) { await L.voir('poeme', 1.6); await L.attendre(1.0) }
     else if (montre.startsWith('en haut de la pente, deux écureuils')) { ECUREUILS.forEach((e) => void e.vie.jouer(e === MOKA ? 'applaudir' : 'saluer')); await L.voir('ecureuils', 1.4) }
+    else if (montre.startsWith('la flûte joue tout près')) await flutePres()
+    else if (montre.startsWith('Plume pose le poème devant le tronc')) await sortirPepin()
+    else if (montre.startsWith('Pépin rend le poème')) await rendreLePoeme()
+    else if (montre.startsWith('Pépin s’applique')) await signerLePoeme()
     else if (montre.startsWith('Plume plie le papier bleu')) { void L.vies.get(plume)!.jouer('pencher'); await L.attendre(0.8); poeme.racine.visible = false; await L.attendre(0.6); void L.voir('large', 1.6) }
     else await L.attendre(1.2)
   },
   async lire(sur, texte) {
     if (sur === 'papier-bleu') { void L.vies.get(plume)!.jouer('pencher'); await L.lire(poeme, 'texte', texte, { matiere: 'papier', ecriture: 'imprimerie' }) }
+    if (sur === 'poeme-signe') await lireLeSigne(texte)
   },
   // (le souvenir de Roussette se gagne dans le terrier même : la page du moteur n'a plus rien à donner)
   passage: (id, dire, long) => (id === 'ravin' ? leRavin(dire, long) : id === 'piste' ? piste.jouer(dire, long).then(() => false) : Promise.resolve(false)),
   /** Monter à l'alpage par la balançoire ; `avecEux` : Noisette et Moka servent de poids, sinon leur sac. */
   balancoire: monterEnBalancoire,
+  /** La machine à inventions (src/machine.ts). */
+  machine,
+  /** La chanson de Pépin (src/chanson.ts). */
+  chanson,
+  /** Pépin attend qu'on choisisse : eux deux, la souche entre eux. */
+  montrerPepin: () => L.voir('rencontre', 1.2),
   /** Pendant qu'on choisit entre la balançoire et le sentier : le panier d'en haut, avec les écureuils ou leur sac. */
   montrerBalancoire: () => L.voir('ecureuils', 1.4),
   partir: (vers: string) => L.partir(vers),
   /** Le moteur a ouvert des choses : la vue `jeu` les montre toutes (sentier, tronc, papier). */
-  async toucher(ids) { void L.voir(ids.includes('papier-bleu') ? 'tronc' : 'jeu', 1.4); return L.toucher(ids, (id) => id !== 'balancoire' && !(id === 'montagne.alpage' && ids.includes('balancoire'))) },
-  etat: () => ({ ouverts: L.ouverts, pret: L.pret, pepin: pepin.racine.visible, poeme: poeme.racine.visible, lecture: L.enTrainDeLire, monte: { enRoute: B.enRoute, u: B.u, toupies: B.toupies, assise } }),
+  async toucher(ids) {
+    // Pépin reprend sa flûte là où Plume l'écoutait : elle lui laisse la place.
+    if (ids.includes('annexe:chanson')) { if (plume.racine.position.distanceTo(JOUE) < 1) await L.allerA(LIEU.plume as Place); pepinDehors(true) }
+    void L.voir(ids.includes('papier-bleu') || ids.join() === 'tronc-creux' ? 'tronc' : 'jeu', 1.4); return L.toucher(ids, (id) => id !== 'balancoire' && !(id === 'montagne.alpage' && ids.includes('balancoire')))
+  },
+  etat: () => ({ ouverts: L.ouverts, pret: L.pret, pepin: pepin.racine.visible, poeme: poeme.racine.visible, lecture: L.enTrainDeLire, monte: { enRoute: B.enRoute, u: B.u, toupies: B.toupies, assise }, invention: atelier.invention && phrase(atelier.invention.phrase) }),
   figer: () => R.renderer.setAnimationLoop(null),
 })

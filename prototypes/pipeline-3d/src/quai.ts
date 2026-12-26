@@ -1,13 +1,17 @@
 // Les objets du quai du port (scene/quai.json), posés : le décor, les caisses, le bateau des loutres
 // (sans les loutres : seule Margot est autorisée, et elle vit dans son propre fil), la lettre violette
-// posée sur une caisse. Plume est là pour l'échelle. Pas encore de geste : c'est l'atelier qu'on regarde.
+// posée sur une caisse. Plume est là pour l'échelle. Page d'atelier, sans geste : l'arrivée jouée est dans arrivee.ts.
 // Le texte de la lettre vient des fiches de l'histoire (défi lettre-violette-1) ; il est écrit par le jeu
 // sur l'étiquette vierge que l'atelier a déclarée (fiche.etiquettes, « texte »).
 import { BoxGeometry, CapsuleGeometry, Color, Fog, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, SphereGeometry, Vector3 } from 'three'
 import { HISTOIRE as H } from '../../../src/adventure/ecran/partie'
 import { indexOf } from '../../../src/adventure/noyau/etat'
-import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
+import { ECRITURE_DE_BERENICE, ENCRE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
+import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { plaque, poser } from './etiquette'
+import { POLICES } from './lire'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
 import { separerArbres } from './arbres'
@@ -28,12 +32,8 @@ DEF.meubles = ajouterDecor(DEF, DECOR).meubles
 // Au bout du quai, la lettre prise dans le grand filet (tableau T5) : le filet déclare où (fiche.accroches).
 DEF.objets = [...DEF.objets, { id: 'lettre_filet', objet: 'lettre', en: [0, 0] }, { id: 'lanterne', objet: 'grenier_lanterne', en: [0, 0] }]
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const f = new FontFace('Playwrite FR Trad', octets(attachee))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ [POLICES[ECRITURE_DE_BERENICE]]: andika })
 
 // ─── Le rendu : dehors, le ciel et la mer (le quai apporte son sol) ──────────────────────────────
 const canvas = $<HTMLCanvasElement>('#vue')
@@ -84,7 +84,7 @@ function ecrire(): void {
   const e = lettre.fiche.etiquettes!.find((x) => x.nom === 'texte')!
   const v = VERSIONS[version]
   const texte = defi.versions[v]!.texte!
-  ecrit = poser(plaque(R.renderer, texte, 'Playwrite FR Trad', e.largeur, e.hauteur, '#4A2A7A', null, 6), e)
+  ecrit = poser(plaque(R.renderer, texte, POLICES[ECRITURE_DE_BERENICE], e.largeur, e.hauteur, ENCRE_DE_BERENICE, null, 6), e)
   lettre.racine.add(ecrit)
   $('#texte').textContent = `Texte ${v}`
 }

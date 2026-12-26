@@ -4,4 +4,6 @@ dist/
 *.blend1
 *.npz
 __pycache__/
-dist-*/
+dist-*
+envois-claude.json
+liste-claude.json

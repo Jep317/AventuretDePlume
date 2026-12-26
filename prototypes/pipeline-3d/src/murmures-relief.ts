@@ -55,6 +55,14 @@ export function surBalancoire(x: number, z: number, marge = 0, gauche = 1.0): bo
   const px = x - bas[0], pz = z - bas[1], s = px * ux + pz * uz, d = px * -uz + pz * ux
   return s > -2.2 - marge && s < l + 2.2 + marge && d > -gauche - marge && d < ecart + 1.0 + marge
 }
+/** L'atelier de Noisette et Moka (jeu annexe 3, src/machine-monde.ts) : sa terrasse sur le dos de la butte, juste devant
+ *  l'arbre de la cabane ; elle regarde vers le sentier. Sa hauteur : juste au-dessus du plus haut du sol qu'elle couvre. */
+export const ATELIER = { x: -17.1, z: -20.6, lacet: Math.PI / 2, y: () => HAUT_ATELIER ??= Math.max(...[-24, -22.5, -21, -19.5, -18].flatMap((z) => [-18, -17, -16].map((x) => hauteur(x, z)))) + 0.14 }
+let HAUT_ATELIER: number | undefined
+/** Rien ne pousse à travers les planches, ni (ce qui est haut) devant l'œil qui les regarde. */
+export const surAtelier = (x: number, z: number, haut = true): boolean => (x > -19.2 && x < -14.2 && z > -25.6 && z < -16.2) || (haut && x >= -14.2 && x < -6 && Math.abs(z - ATELIER.z) < 4.2)
+/** Son panneau de bois, au bord du sentier : [x, z, lacet]. */
+export const PANNEAU_ATELIER: [number, number, number] = [3.0, -4.9, -0.12]
 const sp = (t: number, w = 2) => (t + Math.sqrt(t * t + w * w)) / 2           // une rampe adoucie (0 avant, t après)
 
 function distSegment(x: number, z: number, a: [number, number], b: [number, number]): [number, number] {

@@ -76,7 +76,6 @@ export class DonnerGlisser implements Geste {
     const loin = (a: typeof pinces[0], b: typeof pinces[0]) => new Vector3(...a.centre).distanceTo(new Vector3(...b.centre))
     for (let i = 0; i < pinces.length; i++) for (let j = i + 1; j < pinces.length; j++) if (loin(pinces[i], pinces[j]) > loin(...paire)) paire = [pinces[i], pinces[j]]
     const [pR, pD] = paire
-    const jeu = tableau.def.jeu
     const tenue = (id: string, c: Cote, p: typeof pinces[0]): Tenue => {
       const b = tableau.persos.get(id)!
       return { b, c, ...this.pincer(b, c, p, 0), prise: p.nom, signe: 1 }

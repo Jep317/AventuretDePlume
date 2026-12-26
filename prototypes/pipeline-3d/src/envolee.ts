@@ -15,6 +15,7 @@ import { aPied, Marche } from './marche'
 import { NATUREL, type Personnage } from './personnage'
 import { solidesSous } from './solides'
 import { tourner, VIF, type FormeSaut, type ImageSaut, type Vivant } from './vie'
+import { lisse } from './courbes'
 
 /** Ce qu'une page fait avancer : des petits sauts ou une envolée. `temps` : le temps du trajet (un coup d'ailes le presse). */
 export interface Trajet {
@@ -24,7 +25,7 @@ export interface Trajet {
 }
 export const avance = (s: Trajet, dt: number): number => s.temps?.(dt) ?? dt
 
-export type Maniere = 'voleter' | 'filer' | 'planer' | 'vrille'
+type Maniere = 'voleter' | 'filer' | 'planer' | 'vrille'
 interface Forme { vitesse: number; haut: number; elan: number; recue: number; accroupi: number; pente: number }
 const FORMES: Record<Maniere, Forme> = {
   voleter: { vitesse: 1.7, haut: 0.32, elan: 0.18, recue: 0.18, accroupi: 0.4, pente: 0.22 },
@@ -33,13 +34,12 @@ const FORMES: Record<Maniere, Forme> = {
   vrille: { vitesse: 2.4, haut: 0.65, elan: 0.28, recue: 0.24, accroupi: 0.55, pente: 0.35 },
 }
 
-const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 
 // ─── Le coup d'ailes : toucher l'image pendant un vol ───
 const enVol = new Set<Envolee>()
 if (typeof window !== 'undefined') addEventListener('pointerdown', () => { for (const e of enVol) e.accelerer() })
 
-export class Envolee implements Trajet {
+class Envolee implements Trajet {
   readonly duree: number
   private readonly c: CatmullRomCurve3
   private readonly f: Forme
@@ -185,7 +185,7 @@ const BAS_MIN = 0.15
  * `bas` : le plus haut qu'elle monte pour ouvrir ses ailes ; plus haut que ça (un panneau à côté), elle les replie en passant,
  * même si presque tout est serré : le vol reste dans un cadre serré.
  */
-export function place(points: Vector3[], lieu: Object3D, rayon: number, haut: number, corps: number, bas = Infinity): { haut: number; serres: Vector3[] } | null {
+function place(points: Vector3[], lieu: Object3D, rayon: number, haut: number, corps: number, bas = Infinity): { haut: number; serres: Vector3[] } | null {
   // Chaque morceau dans son propre repère (une maison de biais ne barre pas toute la rue).
   const gene: { inv: Matrix4; box: Box3; e: number; nom: string }[] = []
   for (const s of solidesDuLieu(lieu)) {

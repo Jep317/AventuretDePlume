@@ -4,20 +4,18 @@
 // ne lui dit jamais lequel est le bon.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-train.cjs [page.html] [--taille 915x412] [--doigt]
 //         [--pont emporte] [--ouvertes mirabou,moulin] [--trajet moulin,rive-est,mirabou] [--captures /tmp/train] [--lent]
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const { adresse } = require('./heros.cjs')
 const fs = require('node:fs')
 const { jouerLeTrain } = require('./train-robot.cjs')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const page = path.resolve(args[0] && !args[0].startsWith('--') ? args[0] : path.join(__dirname, '../dist-train/train.html'))
 const captures = val('--captures', '/tmp/train')
 const [width, height] = val('--taille', '1280x720').split('x').map(Number)
 const trajet = val('--trajet', 'moulin,rive-est,mirabou').split(',')
 fs.mkdirSync(captures, { recursive: true })
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+  const b = await lancerNavigateur({ son: true })
   const doigt = args.includes('--doigt')
   const p = await b.newPage({ viewport: { width, height }, hasTouch: doigt })
   await require('./heros.cjs').choisir(p)

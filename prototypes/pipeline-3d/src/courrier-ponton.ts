@@ -14,13 +14,13 @@ import type { Rendu } from './rendu'
 import { Tenir } from './tenir'
 import type { Ressources, Tableau } from './tableau'
 import { octets } from './rendu'
+import { lisse } from './courbes'
 
 const GLB = import.meta.glob(['../modele/{ondine,perle}/{ondine,perle}.glb', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin}.glb', '../modele/objets/{ponton,port}_*.glb', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.glb', '../modele/objets/nature_{crabe,algues}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/{ondine,perle}/{ondine,perle}.png', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin}.png', '../modele/objets/{ponton,port}_*.png', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.png', '../modele/objets/nature_{crabe,algues}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{ondine,perle}/{ondine,perle}.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin}.json', '../modele/objets/{ponton,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.json', '../modele/objets/nature_{crabe,algues}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 
-const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 /** Le tour : tout droit le long du ponton, autour de la bouée, et retour vers le quai, à côté de sa place (x, z). */
 const TOUR = new CatmullRomCurve3([[2.45, 1.18], [3.4, 1.42], [4.8, 1.6], [6.8, 1.45], [8.6, 1.9], [9.2, 3.2], [8.1, 4.6], [6.4, 4.5], [5.1, 3.6], [4.1, 2.75], [3.3, 2.45]].map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal')
 /** La durée d'un bond du ponton au bateau (s). */

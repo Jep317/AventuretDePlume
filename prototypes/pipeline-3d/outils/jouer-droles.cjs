@@ -2,11 +2,11 @@
 // dans les lieux où vivent des personnages drôles, TOUCHE chacun à l'écran (au milieu du corps) quand personne ne parle,
 // et vérifie qu'au premier toucher il dit son nom (PRESENTATIONS, Jérémie, 23/12).
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-droles.cjs
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const args915 = () => process.argv.includes('--telephone')
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: args915() ? { width: 915, height: 412 } : { width: 1280, height: 720 } })
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))

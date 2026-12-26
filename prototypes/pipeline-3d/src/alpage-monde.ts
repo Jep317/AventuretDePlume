@@ -5,10 +5,11 @@
 // barrent le sentier du sommet et s'accrochent à la montagne ; la Grande Lanterne au-dessus, qui vacille faiblement.
 // Deux états du matin (`etat`) : « matin-protege » et « matin-abime » (scene/alpage.decor.json, champ « etats »).
 // Rien ici ne connaît l'histoire ni les boutons d'une page. Les bêtes de Gisèle ne sont pas là (question en attente).
-import { AdditiveBlending, CanvasTexture, Color, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
+import { AdditiveBlending, CanvasTexture, Color, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, NormalBlending, PlaneGeometry, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
 import { ajouter, lire, montrer, placer, type Pose } from './decor'
 import { nature as details } from './details'
 import { Eau, coulerTout } from './eau'
+import { lanterneRallumee } from './lanterne-rallumee'
 import { hexton, nappe } from './matieres'
 import { separerArbres, varier } from './arbres'
 import { bande, bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
@@ -18,12 +19,13 @@ import { ABREUVOIR, CHEMIN, depuisIle, FIL_BAS, FIL_HAUT, GUE, MER_Y, RETENUE, R
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import FICHIER from '../scene/alpage.decor.json'
+import { hasardEn } from './courbes'
 
 export const DECOR = lire(FICHIER)
 export const ETATS = ['matin-protege', 'matin-abime'] as const
 export type EtatAlpage = (typeof ETATS)[number]
 
-export interface MondeAlpage {
+interface MondeAlpage {
   T: Tableau
   poses: Pose[]
   M: (id: string) => Objet
@@ -33,7 +35,6 @@ export interface MondeAlpage {
   image(t: number, dt: number): void
 }
 
-const h2 = (i: number, k: number) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s) }
 
 /** Monte l'alpage. `personnages` : ceux que la page ajoute à Plume. */
 export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) => string, personnages: unknown[] = []): Promise<MondeAlpage> {
@@ -155,11 +156,17 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
   }
   const murmures = (x: number, z: number) => x - z * 0.6 < -10 && z > 2 && (x < -11 || z > 9)          // la forêt des Murmures, en bas à gauche
   planter(M('modele.sapin').racine, semer(90, -32, 30, -2, 34, (x, z) => libre(x, z, 1.4) && murmures(x, z), 3), 1.1, 1.8)
-  planter(M('modele.sapin').racine, semer(20, -32, 38, -48, 34, (x, z) => libre(x, z, 1.4) && !murmures(x, z) && !devant(x, z) && Math.hypot(x, z) > 9 && hauteur(x, z) < 11 && Math.abs(x - 2) > 9, 4), 0.9, 1.5)
+  // Le sentier qui part vers l'observatoire (scene/alpage.lieu.json) n'est pas dessiné, mais Plume y passe : un sapin trop près se pousse sur le côté.
+  const CRETE: [number, number][] = [[-2.6, 1.6], [-6.5, 2.2], [-10.5, 1.0], [-14, -0.5], [-18, -2]]
+  const horsDeLaCrete = ([x, z]: [number, number]): [number, number] => {
+    for (let e = 0; e < 3; e += 0.1) for (const s of [1, -1]) if (pres(CRETE, x - 0.3 * s * e, z + 0.95 * s * e)[0] > 1.6) return [x - 0.3 * s * e, z + 0.95 * s * e]
+    return [x, z]
+  }
+  planter(M('modele.sapin').racine, semer(20, -32, 38, -48, 34, (x, z) => libre(x, z, 1.4) && !murmures(x, z) && !devant(x, z) && Math.hypot(x, z) > 9 && hauteur(x, z) < 11 && Math.abs(x - 2) > 9, 4).map(horsDeLaCrete), 0.9, 1.5)
   planter(M('modele.arbre').racine, semer(14, -32, 30, 0, 34, (x, z) => libre(x, z, 1.2) && murmures(x, z), 6), 0.8, 1.1)
   planter(M('modele.bouleau').racine, semer(6, -16, 18, -2, 16, (x, z) => libre(x, z, 1.0) && !devant(x, z) && Math.hypot(x, z) > 7 && !(x > 4 && z < 2), 32), 0.9, 1.2)
   // au loin, les bois de l'île, là où elle les a (`bois`, ile-relief.ts) ; quelques sapins dans les prés
-  const foret = semer(1500, -230, 100, -170, 120, (x, z) => { const y = hauteur(x, z); return y > MER_Y + 3 && y < 14 && Math.hypot(x, z) > 40 && raide(x, z) < 1 && bois(...versIle(x, z)) > 0.25 + 0.7 * h2(x, z) }, 13)
+  const foret = semer(1500, -230, 100, -170, 120, (x, z) => { const y = hauteur(x, z); return y > MER_Y + 3 && y < 14 && Math.hypot(x, z) > 40 && raide(x, z) < 1 && bois(...versIle(x, z)) > 0.25 + 0.7 * hasardEn(x, z) }, 13)
   groupe.add(bosquet(foret.map(([x, z], i) => [x, z, 1.5 + (i % 7) * 0.2]), dessine, hexton('sapin', 1.6)))
   // au plus près de la ferme : des buissons, des fougères au pied des murs, des fleurs, une souche
   planter(M('modele.buisson').racine, [[-9.4, -2.6], [-9.0, 0.4], [0.2, -5.6], [-0.4, 3.2], [10.6, -1.1]], 0.7, 1.0)
@@ -213,9 +220,9 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
     const y = dessine(x, z) + dy + e * 0.4
     c.position.set(x, y, z)
     c.scale.set(e * 1.3, e * 0.8, e)
-    c.rotation.y = h2(x, z) * 0.6 - 0.3
+    c.rotation.y = hasardEn(x, z) * 0.6 - 0.3
     groupe.add(c)
-    nuages.push({ o: c, x, z, v: 0.15 + h2(z, x) * 0.2 })
+    nuages.push({ o: c, x, z, v: 0.15 + hasardEn(z, x) * 0.2 })
   }
   // le brouillard léger où entre le sentier (une nappe blanche, douce, au ras des derniers lacets)
   const voile = (() => {
@@ -243,6 +250,8 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
   lueur.position.copy(cristal)
   lueur.scale.setScalar(5)
   groupe.add(lueur)
+  const feu = lanterneRallumee()              // après la fête : la lumière choisie, franche
+  if (feu) { lueur.material.color.copy(feu); lueur.material.blending = NormalBlending; lueur.scale.setScalar(9) }
 
   // ─── Les papillons autour des fleurs ; l'état du matin ────────────────────────────────────────────────
   const papillons = ['papillon.1', 'papillon.2', 'papillon.3'].map((id) => M(id))
@@ -254,7 +263,7 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
     image(t) {
       coulerTout(eaux, t)
       for (const n of nuages) n.o.position.x = n.x + Math.sin(t * 0.05 * n.v + n.z) * 2.5
-      lueur.material.opacity = 0.32 + 0.12 * Math.sin(t * 2.3) + 0.08 * Math.sin(t * 7.1 + 1)
+      lueur.material.opacity = feu ? 0.8 + 0.04 * Math.sin(t * 1.1) : 0.32 + 0.12 * Math.sin(t * 2.3) + 0.08 * Math.sin(t * 7.1 + 1)
       papillons.forEach((p, i) => {
         const [x, z] = PAP[i], a = t * 0.7 + i * 2.1
         p.position.set(x + Math.cos(a) * 0.6, hauteur(x, z) + 0.55 + Math.sin(t * 2.3 + i) * 0.12, z + Math.sin(a * 1.3) * 0.45)

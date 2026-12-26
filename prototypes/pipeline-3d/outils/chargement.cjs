@@ -6,13 +6,12 @@
 //   [--tableaux arrivee,tri,…] [--froid] [--cpu 4] [--debit 20] [--pixel7] [--json fichier]
 //   --froid : chaque tableau dans un navigateur neuf (rien de gardé) ; --cpu 4 : processeur 4 fois plus lent
 //   (téléphone) ; --debit 20 : 20 mégabits par seconde.
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 const { servir, surveiller } = require('./serveur.cjs')
 
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const racine = path.resolve(args[0] && !args[0].startsWith('--') ? args[0] : path.join(__dirname, '../apercus/prologue'))
 const tableaux = val('--tableaux', 'arrivee,tri,tournee,pont,rive-est,nuit,montagne,grottes-jeu,bateau').split(',')
 const cpu = Number(val('--cpu', '1'))
@@ -21,7 +20,7 @@ const Mo = (n) => (n / 1e6).toFixed(1).replace('.', ',')
 
 ;(async () => {
   const s = servir(racine, { debit: Number(val('--debit', '0')) })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const contexte = () => b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: 1280, height: 720 } })
   let ctx = await contexte()
   const lignes = []

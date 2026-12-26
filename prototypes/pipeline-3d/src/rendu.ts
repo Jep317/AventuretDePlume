@@ -14,6 +14,12 @@ import { ecrits, type EcritVu } from './lisible'
 import { mettreTenue, tenueDeLHistoire } from './vestiaire'
 import { sonder } from './sonde'
 import { imageDuHeros } from './heros'
+import { installerMatrices } from './matrices'
+import { garderOmbres } from './ombres'
+import { regrouper } from './regrouper'
+import { allegerLumiere } from './lumiere-legere'
+
+installerMatrices()
 
 /** Les fichiers d'une page (import.meta.glob ?inline) : un .glb ou un .png en data URL, rangé dans la page (aperçu en
  *  un seul fichier : rendu tout de suite) ; ou, dans le lien ★ aux fichiers partagés (vite.config.ts, PAGES=…),
@@ -32,12 +38,15 @@ export function octets(url: string): ArrayBuffer {
   const b = atob(url.slice(url.indexOf(',') + 1))
   const out = new Uint8Array(b.length)
   for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i)
-  return out.buffer
+  // Compressé dans la page (outils/lien-prive.cjs) : une promesse, comme pour une adresse.
+  return out[0] === 0x1f && out[1] === 0x8b ? decompresser(out.buffer) as unknown as ArrayBuffer : out.buffer
 }
 async function lire(url: string): Promise<ArrayBuffer> {
   const r = await fetch(url)
   if (!r.ok) throw new Error(`Fichier introuvable : ${url}`)
-  const brut = await r.arrayBuffer()
+  return decompresser(await r.arrayBuffer())
+}
+async function decompresser(brut: ArrayBuffer): Promise<ArrayBuffer> {
   const tete = new Uint8Array(brut, 0, 2)
   if (tete[0] !== 0x1f || tete[1] !== 0x8b) return brut      // déjà décompressé (par l'hébergeur) ou jamais compressé
   if (typeof DecompressionStream !== 'undefined')
@@ -73,17 +82,18 @@ export interface Rendu {
  * `#camera=libre` dans l'adresse. Une page d'atelier ou de décor, et le vestiaire (on y fait tourner la mascotte pour
  * voir son dos), l'écrit dans sa page : <html data-camera="libre">.
  */
-export const CAMERA_FIXE = true
+const CAMERA_FIXE = true
 const cameraLibre = (): boolean => !CAMERA_FIXE || document.documentElement.dataset.camera === 'libre' || new URLSearchParams(location.hash.slice(1)).get('camera') === 'libre'
 
 /** Une pièce de la poste : lumière de la fenêtre à gauche, sol de bois (`sansSol` : le décor apporte le sien). */
 export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
+  allegerLumiere()
   const renderer = new WebGLRenderer({ canvas, antialias: true })
   // Une page endormie par la page qui l'enchaîne (nuit.html : `data-dort` sur <html>) ne dessine plus (lot TJ).
   const boucle = renderer.setAnimationLoop.bind(renderer)
   renderer.setAnimationLoop = (f) => boucle(f ? (t, x) => { if (!document.documentElement.dataset.dort) f(t, x) } : null)
   // La finesse de l'image : au plus 1,5 pixel de rendu par point d'écran (au-delà, sur un écran Windows à 200 %
-  // ou un téléphone, on paie le double de pixels pour une différence invisible), puis `cadence` la baisse si la
+  // ou un téléphone, on paie le double de pixels pour une différence invisible), puis la cadence mesurée la fait baisser si la
   // machine n'arrive pas à suivre (voir plus bas).
   const params = new URLSearchParams(location.hash.slice(1))
   let finesse = Math.min(devicePixelRatio, 1.5)
@@ -92,6 +102,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   renderer.shadowMap.type = PCFSoftShadowMap
   const monde = new Scene()
   monde.background = new Color('#E9D9BE')
+  garderOmbres(renderer, regrouper(monde).ombre)
   const camera = new PerspectiveCamera(32, 2, 0.1, 40)
   preterCamera(camera, canvas)
   const orbit = new OrbitControls(camera, canvas)
@@ -199,6 +210,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
       soleil.shadow.mapSize.set(1024, 1024)
       soleil.shadow.map?.dispose()
       soleil.shadow.map = null
+      renderer.shadowMap.needsUpdate = true          // la refaire même si la page a figé ses ombres (src/foule.ts)
       monde.traverse((o) => { const m = (o as Mesh).material; if (m) for (const x of [m].flat()) x.needsUpdate = true })
       return true
     }

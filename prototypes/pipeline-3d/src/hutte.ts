@@ -1,7 +1,7 @@
-// La hutte et le barrage des castors (lot PD du pont, tableau T3 et la réconciliation à venir au lot PF) :
+// La hutte et le barrage des castors (lot PD du pont), page d'atelier ; le jeu est dans pont.ts et pont-chantier.ts :
 // le décor (scene/hutte.decor.json, objets hutte_*), la souche où se déroule le vieux plan (scene/hutte.json),
 // l'eau qui coule (src/eau.ts) et les cinq états du barrage des fiches (src/barrage.ts), la passerelle des
-// castors. Plume est là pour l'échelle ; Firmin et les castors viendront du lot PB (« Places » montre où).
+// castors. Plume est là pour l'échelle ; « Places » montre où Firmin et les castors se tiennent.
 // Aucun texte n'est peint : les étiquettes des fagots et le texte du vieux plan viennent des fiches (pont.ts).
 import { CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, Vector3, type DirectionalLight } from 'three'
 import { indexOf } from '../../../src/adventure/noyau/etat'
@@ -13,6 +13,8 @@ import { ajouter, animer, lire, placer } from './decor'
 import { Eau } from './eau'
 import { solDetaille } from './hutte-monde'
 import { plaque, poser as poserPlaque } from './etiquette'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
@@ -23,12 +25,8 @@ const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets
 const DECOR = lire((await import('../scene/hutte.decor.json')).default)
 const DEF = ajouter((await import('../scene/hutte.json')).default as unknown as DefTableau, DECOR)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 // ─── Dehors : un ciel clair, le lointain dans la brume, un soleil qui couvre tout le lieu ─────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
@@ -86,7 +84,7 @@ function ecrire(): void {
 }
 ecrire()
 
-// ─── Les places (déclarées par les berges, hutte_rive.py) : Firmin et les castors viendront du lot PB ──
+// ─── Les places (déclarées par les berges, hutte_rive.py) : Firmin et les castors ──
 const places = new Group()
 places.visible = false
 R.monde.add(places)

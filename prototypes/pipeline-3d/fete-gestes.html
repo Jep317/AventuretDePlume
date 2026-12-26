@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>La fête : les gestes</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, chapitre de la fête, lot FP : les gestes de la fête de la Grande Lanterne. Vingt habitants dansent, chantent, applaudissent, lèvent leur verre ; Mamie Bérénice parle à tous ; Pépin joue de la flûte sur l'estrade.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="barre">
+      <span class="groupe">
+        <button data-scene="danser">Danser</button><button data-scene="chanter">Chanter</button><button data-scene="applaudir">Applaudir</button><button data-scene="verre">Lever son verre</button><button data-scene="mamie">Mamie parle à tous</button><button data-scene="pepin">Pépin joue</button>
+      </span>
+      <span class="groupe"><button data-vue="tous">Tout le monde</button><button data-vue="devant">De près</button><button data-vue="mamie">Mamie</button><button data-vue="pepin">Pépin</button></span>
+    </div>
+    <script type="module" src="/src/fete-gestes.ts"></script>
+  </body>
+</html>

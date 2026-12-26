@@ -5,6 +5,7 @@
 // Tout vient de l'atelier : chaque modèle arrive avec sa fiche (volumes de contrôle, prises,
 // appuis), et c'est la fiche que lisent les gestes et le contrôle. Ce fichier ne dépend pas d'un
 // écran : le contrôle sans navigateur monte le même tableau.
+import { relireEnsemble, versionMonde } from './matrices'
 import './heros-textes'   // toute page qui montre un tableau parle de la mascotte qui joue
 import { solidesSous } from './solides'
 import { Group, Matrix3, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
@@ -36,6 +37,8 @@ export interface FicheObjet {
   places?: Record<string, { en: [number, number]; lacet: number; main?: 'L' | 'R'; assise?: number; y?: number }>
   /** Les parties qu'on touche pour agir (porte d'une façade, bras d'un poteau) : boîtes dans le repère de l'objet. */
   zones?: Record<string, { centre: [number, number, number]; demi: [number, number, number] }>
+  /** Une chose qui se tourne à la main (src/tourner.ts) : son axe, à travers son origine, et la distance de la poignée. */
+  tourne?: { axe: V3; rayon: number }
   /** Où un objet est accroché sur celui-ci sans geste (lettre du filet, drapeau d'une boîte) : repère du meuble ; dessus (+y) vers normale, haut (-z) vers haut. */
   accroches?: { nom: string; centre: [number, number, number]; normale: [number, number, number]; haut: [number, number, number] }[]
 }
@@ -91,9 +94,13 @@ export interface DefTableau {
    *  qui sort `objet` de sa poche avec sa `main` et le montre (objet sans `sur` : c'est le geste qui le place). `tenir`
    *  (src/tenir.ts) : qui garde sa `main` sur la prise `paume` du meuble `objet` (la barre) pendant que chacun joue ses
    *  mouvements (`joue`), regarde et parle (`parle`). */
-  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser' | 'sortir-montrer' | 'tenir' | 'porter-poser'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string; fente?: string
+  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser' | 'sortir-montrer' | 'tenir' | 'porter-poser' | 'tourner' | 'brandir'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string; fente?: string
+    /** porter-poser : l'objet tenu décentré (m), pour se tenir plus loin d'un voisin de l'emplacement. */
+    decale?: number
     /** porter-poser (src/porter.ts) : les points de passage (monde, x z) entre la prise et l'emplacement `fente` du meuble `dans`. */
     par?: [number, number][]
+    /** tourner (src/tourner.ts) : des tours entiers (une manivelle) ou des crans (une clé). */
+    tours?: number; crans?: number
     duree?: number; joue?: Record<string, { nom: string; de: number; a?: number }[]>; parle?: { qui: string; de: number; a: number; vers?: string }[] }
   /** Jeu laissé entre la peau et l'objet, pour que rien n'entre dans rien. */
   jeu: number
@@ -151,11 +158,29 @@ export class Objet {
  *  un tableau, et pour un habitant invité dans un autre décor que le sien (tournee.ts, `inviter`). */
 export function obstaclesDes(meubles: () => Group[]): (p: Personnage) => ReturnType<typeof solidesSous> {
   let solides: ReturnType<typeof solidesSous> | undefined
-  const pres = new Vector3(), centre = new Vector3()
+  // Où est chacun, gardé tant qu'il ne bouge pas (24/12) : au pont, dix personnages le demandaient à 90 solides à chaque image.
+  let relire = () => {}, places: { v: number; centre: Vector3; r: number }[] = []
+  const pres = new Vector3()
   return (p) => {
-    solides ??= solidesSous(meubles())
+    if (!solides) {
+      solides = solidesSous(meubles())
+      relire = relireEnsemble(solides.map((s) => s.mesh))
+      places = solides.map(() => ({ v: -1, centre: new Vector3(), r: 0 }))
+    }
+    relire()
     p.racine.getWorldPosition(pres)
-    return solides.filter((s) => s.mesh.visible && (s.mesh.geometry.boundingSphere ?? (s.mesh.geometry.computeBoundingSphere(), s.mesh.geometry.boundingSphere!)) && s.mesh.localToWorld(centre.copy(s.mesh.geometry.boundingSphere!.center)).distanceTo(pres) < 2 + s.mesh.geometry.boundingSphere!.radius * s.mesh.matrixWorld.getMaxScaleOnAxis())
+    return solides.filter((s, i) => {
+      if (!s.mesh.visible) return false
+      const x = places[i], v = versionMonde(s.mesh)
+      if (x.v !== v) {
+        const g = s.mesh.geometry
+        if (!g.boundingSphere) g.computeBoundingSphere()
+        x.centre.copy(g.boundingSphere!.center).applyMatrix4(s.mesh.matrixWorld)
+        x.r = 2 + g.boundingSphere!.radius * s.mesh.matrixWorld.getMaxScaleOnAxis()
+        x.v = v
+      }
+      return x.centre.distanceTo(pres) < x.r
+    })
   }
 }
 
@@ -271,8 +296,9 @@ export class Tableau {
       const l = sur.racine.rotation.y + pl.lacet + (d.lacet ?? 0)
       const c = new Vector3(pl.en[0], 0, pl.en[1]).applyQuaternion(sur.tour).add(sur.position)
       if (pl.assise !== undefined) {
-        // Une place assise (le fauteuil) : il se tient au sol, assis sur l'assise ; on n'avance pas assis.
-        p.racine.position.set(c.x, sur.position.y, c.z)
+        // Une place assise (le fauteuil) : il se tient au sol, assis sur l'assise ; on n'avance pas assis. `y` : le
+        // plancher où il a les pieds, si ce n'est pas le sol (la charrette de la fête, la chaise à porteurs).
+        p.racine.position.set(c.x, sur.position.y + (pl.y ?? 0), c.z)
         p.racine.rotation.y = l
         p.racine.updateMatrixWorld(true)
         p.asseoir({ hauteur: pl.assise, jeu: this.def.jeu, ...this.piedsPoses(d.pieds, p) })
@@ -307,7 +333,7 @@ export class Tableau {
 // ─── Le relevé : tout ce qui est en scène, résumé en volumes simples ───────────────────────────
 // Format commun du banc d'essai (prototypes/banc-essai/README.md) : dix nombres par volume et par
 // image. Le contrôle commun (banc-essai/outils/controle.cjs) le lit tel quel.
-export interface VolDesc {
+interface VolDesc {
   id: string
   /** Pour un boudin aplati : son vrai rayon (le relevé porte un rayon moyen). */
   plein?: number

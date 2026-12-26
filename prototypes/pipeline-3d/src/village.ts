@@ -15,25 +15,24 @@ import { ELEMENTS } from '../../../src/adventure/histoire/monde'
 import { ecrire } from './ecriteaux'
 import { Lanterne } from './lanterne'
 import { Meteo, TEMPS } from './meteo'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { separerArbres } from './arbres'
 import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import './page.css'
+import { lisse } from './courbes'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{place,rue,village,ile,auberge}_*.glb', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,train_quai,petit_train,voie_ferree}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{place,rue,village,ile,auberge}_*.png', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,train_quai,petit_train,voie_ferree}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{place,rue,village,ile,auberge}_*.json', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,train_quai,petit_train,voie_ferree}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{place,rue,village,ile,auberge}_*.glb', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{place,rue,village,ile,auberge}_*.png', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{place,rue,village,ile,auberge}_*.json', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const VILLAGE = (await import('../scene/village.json')).default as unknown as { lieux: Record<string, { decor: string; en: [number, number]; lacet: number }> }
 const FICHIERS = { place: (await import('../scene/place.decor.json')).default, rue: (await import('../scene/rue.decor.json')).default }
 type NomLieu = keyof typeof FICHIERS
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 // ─── Le rendu : dehors, un ciel clair, un soleil qui couvre toute la place ─────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
@@ -200,10 +199,8 @@ let voirHabitants = false
 // Chaque petite bête a son état : le moineau qui s'envole (depuis), le chat qui lève la tête (depuis).
 const depuis = new Map<string, number>()
 const TOILETTE = 7          // secondes : se redresser, faire sa toilette, se recoucher
-const lisse = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u) }
 const drapeaux = new Map<string, number>()          // boîte → instant où son drapeau a été levé (ou baissé : négatif)
 let horloge = 0
-const bases = new Map<string, Vector3>()
 const tFarces = new Map<Lieu, number>()
 function vivre(l: Lieu, t: number): void {
   animer(l.poses, t)

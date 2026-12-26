@@ -1,0 +1,25 @@
+{
+ "nom": "Textes du banc « comparer » (lot EG, 24/12), PROPOSÉS. Les écrits à comparer viennent des fiches de l'histoire ; au jeu, questions, aides et boutons viendront du moteur du mystère (lot EM).",
+ "choisir": { "ecritures": "Touche deux papiers : on va les comparer.", "reveils": "Touche deux réveils : on va les comparer." },
+ "encore": { "ecritures": "Touche un autre papier.", "reveils": "Touche un autre réveil." },
+ "ecritures": {
+  "question": "Est-ce la même écriture ? Touche un papier pour le voir à la loupe.",
+  "relance": "Regarde bien les deux papiers. Est-ce la même écriture ?",
+  "pareil": "La même écriture",
+  "different": "Pas la même",
+  "aides": [
+   "Regarde encore. Touche un papier, puis l'autre : la loupe les montre en grand.",
+   "Regarde la taille des lettres, sur un papier et sur l'autre.",
+   "Regarde si les lettres sont attachées ou détachées."
+  ],
+  "fin": { "pareil": "Oui. La même main a écrit les deux.", "different": "Oui. Ce sont deux mains différentes." }
+ },
+ "reveils": {
+  "question": "Est-ce la même heure ? Touche un réveil pour le voir à la loupe.",
+  "relance": "Regarde bien les deux réveils. Est-ce la même heure ?",
+  "pareil": "La même heure",
+  "different": "Pas la même",
+  "aides": ["Regarde la petite aiguille, sur un réveil et sur l'autre.", "Regarde la grande aiguille, sur un réveil et sur l'autre."],
+  "fin": { "pareil": "Oui. Ils disent la même heure.", "different": "Oui. Ils ne disent pas la même heure." }
+ }
+}

@@ -1319,6 +1319,48 @@
 .home-friends {
   top: 400px;
 }
+.home-friend {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.home-friend:active {
+  transform: translateY(3px);
+}
+/* Toute la bande : deux rangs, les derniers derrière. */
+.home-friends.many {
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  width: max-content;
+  max-width: 300px;
+}
+/* « Veux-tu changer de mascotte ? » */
+.friend-ask p {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+}
+.friend-ask-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.friend-ask .btn-lg {
+  padding: 8px 20px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .confirm-buy.friend-ask {
+    flex-direction: row;
+    gap: 28px;
+  }
+}
 .adventure-dock {
   position: absolute;
   left: 50%;

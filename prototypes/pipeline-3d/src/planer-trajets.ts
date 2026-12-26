@@ -3,9 +3,6 @@
 // côté ou de l'autre des nuages. Plume ne va pas jusqu'à la Grande Lanterne (elle la verra de près au télescope).
 import type { Trajet } from './planer-vol'
 
-/** L'observatoire au loin, à l'ouest, sur sa colline, à sa place sur l'île : le but du voyage se voit d'en haut. */
-export const OBSERVATOIRE = { x: -58.6, z: -23.4 }
-
 export const ALLER: Trajet = {
   depart: { en: [-0.4, 0, 0.4], lacet: 0, auSol: true },
   etapes: [

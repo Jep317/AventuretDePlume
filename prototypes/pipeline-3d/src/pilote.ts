@@ -5,10 +5,11 @@
 // issue (`geste`), anime celui qui parle (`parle`). Les deux pages sont de la même origine : la page du moteur appelle
 // directement `window.scene` du cadre (pas de messages à traduire), et les promesses passent telles quelles.
 // Première scène pilotée : la poste quartier général, le ponton, la boulangerie de nuit, le barrage de nuit.
+import { params } from './page'
 import { ecouterTouchers } from './passer'
 import { Raycaster, Vector2, Vector3, type Camera, type Object3D } from 'three'
 
-export const PILOTEE = new URLSearchParams(location.hash.slice(1)).has('pilote')
+export const PILOTEE = params.has('pilote')
 if (PILOTEE) {
   // Rien que l'image : la barre d'essai, le journal, les mesures et la légende du haut sont à la page du moteur.
   document.documentElement.classList.add('enchaine', 'pilote')
@@ -27,8 +28,10 @@ export interface Scene {
   /** Mettre en scène un pas « temps » du moteur ; tenu quand c'est fini (par défaut : un temps court). */
   temps?(montre: string): Promise<void>
   /** L'enfant fait le geste demandé sur `sur` (l'ancre du moteur) ; rend l'issue. `texte` : l'écrit à lire pendant le
-   *  geste, s'il y en a un (le nœud d'Ondine) : la page l'écrit en grand. */
-  geste?(sur: string, texte?: string): Promise<string>
+   *  geste, s'il y en a un (le nœud d'Ondine) : la page l'écrit en grand. `essai` : 1, puis 2 après une aide… */
+  geste?(sur: string, texte?: string, essai?: number): Promise<string>
+  /** La page du moteur prête sa voix : dire comment faire pendant un geste. `consigne` : à redire si l'enfant tourne en rond. */
+  preterVoix?(dire: (qui: string, texte: string, consigne?: boolean) => Promise<void>): void
   /** Pendant un geste en plusieurs touchers (le nœud) : la page dit à chaque toucher utile ce que l'enfant a touché. */
   surGeste?: (quoi: string) => void
   /** Qui parle (null : personne) : la page anime sa bouche ou un petit geste. */
@@ -84,8 +87,6 @@ export function piloter(s: Scene): void {
   window.scene = s
   if (parent !== window) parent.postMessage({ plume: true, scene: true }, '*')
 }
-
-export const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000))
 
 let boite: HTMLDivElement | null = null
 /** Une petite légende posée en bas de l'image, entre les boutons, pendant un geste (les étapes d'Ondine…) ; null : l'enlever.

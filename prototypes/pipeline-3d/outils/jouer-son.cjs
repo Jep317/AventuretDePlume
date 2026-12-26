@@ -3,18 +3,17 @@
 // que le fond et la musique tournent, baissent sous une voix, se taisent pendant la lecture, que 🎵 coupe tout sauf les
 // voix et s'en souvient, et que la pause (src/pause.ts) arrête le contexte.
 // Usage : [CHROMIUM=…] node outils/jouer-son.cjs [--pixel7] [--captures dossier]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 const { servir, surveiller } = require('./serveur.cjs')
-const args = process.argv.slice(2)
 const dossier = args.includes('--captures') ? args[args.indexOf('--captures') + 1] : '/tmp/son-captures'
 fs.mkdirSync(dossier, { recursive: true })
-const verif = (c, m) => { if (!c) throw new Error(m) }
 
 ;(async () => {
   const s = servir(path.resolve(__dirname, '../apercus/prologue'))
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: 640, height: 360 } })
   const p = await ctx.newPage()
   const fautes = []

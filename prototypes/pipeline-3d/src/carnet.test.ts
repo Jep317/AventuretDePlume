@@ -10,6 +10,7 @@ describe('le carnet de la fête', () => {
     expect(trouvaillesDe('tournee', etat({ 'rosalie.a-retrouve-sa-recette': true }))).toEqual(['recette', 'amis'])
     expect(trouvaillesDe('nuit', etat({}))).toEqual(['ile'])
     expect(trouvaillesDe('la-haut', etat({ 'fete.lumiere': 'guirlande', 'gisele.promet-le-lait': true, 'fete.invite.gisele': true }, ['indice.poeme-bleu']))).toEqual(['guirlande', 'lait', 'poeme', 'gisele'])
+    expect(trouvaillesDe('enquete', etat({ 'rosalie.tarte-offerte': true, 'pepin.rencontre': true }))).toEqual(['tarte', 'pepin'])
   })
   it('ne garde que les journées d’avant : ni la même journée rejouée, ni la fin d’une autre partie', () => {
     expect(desJoursDAvant('tournee', ['recette', 'amis', 'rose'])).toEqual([])

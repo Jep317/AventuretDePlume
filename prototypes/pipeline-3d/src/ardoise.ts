@@ -36,7 +36,7 @@ export function lireMenu([b, g, s]: string[], jour: number): Menu {
   return { base: cle(BASES, b), garni: cle(GARNIS, g), sauce: cle(SAUCES, s), jour }
 }
 
-export interface HoteArdoise {
+interface HoteArdoise {
   dire: Dire
   taire(): void
   approcher(): Promise<void>

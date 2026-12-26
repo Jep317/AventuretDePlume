@@ -2,7 +2,8 @@
 // registre. C'est aussi là que le robot les joue (outils/jouer-annexes.cjs), et là qu'un nouvel outil se règle avant
 // d'entrer dans une page 3D.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
-import { octets } from './rendu'
+import { $ } from './page'
+import { chargerPolices } from './polices'
 import { ouvrirAlbum, gagnerTimbre } from './album'
 import { annexes, JEUX } from './annexes'
 import { ecrireMot, motsPossibles } from './ecrire'
@@ -14,10 +15,7 @@ import { acheter, composerSomme, gemmes, rendreMonnaie } from './payer'
 import { proposer } from './proposer'
 import { Voix } from './voix'
 
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
+await chargerPolices({ Andika: andika })
 const voix = new Voix({ reglages: { plume: { pitch: 1.1, rate: 1 }, mila: { pitch: 1.45, rate: 1.1 }, rosalie: { pitch: 0.85, rate: 0.95 } }, muet: location.hash.includes('muet'), permis: () => true })
 let avant = performance.now()
 setInterval(() => { const t = performance.now(); voix.image((t - avant) / 1000); avant = t }, 50)

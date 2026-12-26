@@ -9,6 +9,7 @@
 import { Color, Fog } from 'three'
 import { Camera } from './camera'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
+import { $, params } from './page'
 import { monterRiviere } from './riviere-monde'
 import { hauteur, niveau } from './riviere-relief'
 import { garderAuDessus } from './relief'
@@ -22,8 +23,6 @@ const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets
 const FICHIER = (await import('../scene/riviere-ouest.decor.json')).default
 const DECOR = lire(FICHIER)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
 // ─── Dehors ──────────────────────────────────────────────────────────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
@@ -56,9 +55,7 @@ const train = monde.train
 const ETATS = ['emporte', 'planches-1', 'planches-2', 'planches-3', 'planches-4', 'planches-5', 'repare', 'pietons'] as const
 type Etat = (typeof ETATS)[number]
 const NOMS_ETATS: Record<Etat, string> = { emporte: 'Emporté', 'planches-1': '1', 'planches-2': '2', 'planches-3': '3', 'planches-4': '4', 'planches-5': '5', repare: 'Réparé', pietons: 'Piétons' }
-let etat: Etat = 'emporte'
 function mettre(e: Etat): void {
-  etat = e
   const n = e === 'emporte' || e === 'pietons' ? 0 : e === 'repare' ? 5 : Number(e.slice(9))
   monde.pietons = e === 'pietons'
   for (let i = 1; i <= 5; i++) M(`planche.${i}`).racine.visible = i <= n

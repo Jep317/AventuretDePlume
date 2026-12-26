@@ -1,7 +1,7 @@
 // Les grottes (lot RG de la tranche 3, solution D du pont), page d'essai du décor : on regarde les deux lieux, sans
 // geste. L'entrée (scene/grottes-entree.decor.json) et la galerie (scene/galerie.decor.json), montées par
-// src/grottes-monde.ts (que la page de jeu du lot JD reprend). Plume est là pour l'échelle ; Mamie Bérénice viendra du
-// fil des personnages (places « mamie » de la bouche et du carrefour). Aucun texte n'est peint : l'inscription de la
+// src/grottes-monde.ts (que la page de jeu du lot JD reprend). Plume est là pour l'échelle ; Mamie Bérénice est
+// dans la page jouée (places « mamie » de la bouche et du carrefour). Aucun texte n'est peint : l'inscription de la
 // cloche et les plaques du carrefour sont gravées depuis les fiches (pont.ts : inscription-de-la-cloche,
 // plaques-du-carrefour), versions P1, P3, P5.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
@@ -13,6 +13,8 @@ import { ajouter, lire, placer } from './decor'
 import { monterEntree, monterGalerie } from './grottes-monde'
 import { CHEMINS, cheminCorde, le_long } from './grottes-relief'
 import { ecrire, type Style } from './lire'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import FICHIER_ENTREE from '../scene/grottes-entree.decor.json'
@@ -24,12 +26,8 @@ const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{ar
 const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.json', '../modele/objets/grottes_*.json', '../modele/objets/nature_{stalagmites,flaque,goutte,champignon_luisant}.json', '../modele/objets/grenier_chauve_souris*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const DECOR = [...lire(FICHIER_ENTREE), ...lire(FICHIER_GALERIE)]
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 R.orbit.maxDistance = 30
@@ -99,7 +97,7 @@ const VUES: Record<Lieu, Record<string, [number[], string, number?, [keyof typeo
   galerie: {
     large: [[0.2, 1.25, -7.2, 0.3, 0.9, -11.4], 'La galerie dans le noir : la corde le long de la paroi gauche, plus loin le carrefour et ses deux plaques', 55],
     entree: [[0.0, 1.2, 1.6, -0.3, 0.8, -4], 'En entrant : le jour de la bouche derrière, la corde nouée au crochet, la galerie qui s\'enfonce', 55, ['entree', 0.2]],
-    porte: [long('entree', 0.42, 0.62, 1.1, -0.55, 0.75).map((v, i) => (i === 3 ? v + 1.5 : v)), 'La porte de bois, dans sa niche : fermée, elle ne s\'ouvre pas', 50, ['entree', 0.56]],
+    porte: [long('entree', 0.42, 0.62, 1.1, -0.55, 0.75).map((v, i) => (i === 3 ? v + 1.5 : v)), 'La porte de bois, dans sa niche : fermée ; ouverte seulement après le terrier de Mamie', 50, ['entree', 0.56]],
     carrefour: [[0.75, 1.3, -8.9, 0.3, 0.9, -11.4], 'Le carrefour : deux plaques gravées, deux galeries (à gauche, elle monte ; à droite, elle descend)', 50],
     sortie: [long('sortie', 0.7, 1, 1.55, 0.3, 0.45), 'La sortie du haut : le jour, la corde nouée au crochet, la tache violette sur la corde', 50, ['sortie', 0.84]],
   },
@@ -114,7 +112,7 @@ function aller(l: Lieu): void {
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => cadrer(b.dataset.vue!)))
   $('#etats').innerHTML = l === 'entree'
     ? '<button data-etat="sonner">Tirer la corde</button><button data-etat="rouleau" class="actif">Rouleau</button>'
-    : '<button data-etat="corde-0">Sans corde</button><button data-etat="corde-5">Corde à moitié</button><button data-etat="corde-1">Corde posée</button><button data-etat="tache">Tache</button><button data-etat="lumiere" class="actif">Lumière</button>'
+    : '<button data-etat="corde-0">Sans corde</button><button data-etat="corde-5">Corde à moitié</button><button data-etat="corde-1">Corde posée</button><button data-etat="tache">Tache</button><button data-etat="porte">Porte ouverte</button><button data-etat="lumiere" class="actif">Lumière</button>'
   document.querySelectorAll<HTMLButtonElement>('[data-etat]').forEach((b) => (b.onclick = () => etat(b.dataset.etat!, b)))
   document.querySelectorAll<HTMLButtonElement>('[data-lieu]').forEach((b) => b.classList.toggle('actif', b.dataset.lieu === l))
   cadrer('large')
@@ -137,6 +135,7 @@ function etat(e: string, b?: HTMLElement): void {
   else if (e === 'rouleau') { const r = M('rouleau').racine; entree.rouleau(!r.visible); b?.classList.toggle('actif', r.visible) }
   else if (e.startsWith('corde-')) { corde = e === 'corde-5' ? 0.5 : Number(e.slice(6)); galerie.derouler(corde); galerie.tache(tache && corde >= 1) }
   else if (e === 'tache') { tache = !tache; galerie.tache(tache && corde >= 1); b?.classList.toggle('actif', tache) }
+  else if (e === 'porte') { const k = galerie.porte.k < 0.5 ? 1 : 0; galerie.porte.ouvrir(k); b?.classList.toggle('actif', k === 1) }
   else if (e === 'lumiere') { galerie.lumiere.allumee = !galerie.lumiere.allumee; b?.classList.toggle('actif', galerie.lumiere.allumee) }
   document.querySelectorAll<HTMLButtonElement>('[data-etat^="corde-"]').forEach((x) => x.classList.toggle('actif', x.dataset.etat === `corde-${corde === 0.5 ? 5 : corde}`))
   if (e !== 'tache') $<HTMLButtonElement>('[data-etat="tache"]')?.classList.toggle('actif', tache)

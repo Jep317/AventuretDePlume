@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>La poste de l'enquête</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, chapitre « Qui écrit en violet ? », lot ED1 : la poste de l'enquête. On pousse le vieux meuble en trois fois, on découvre la planche et la terre fraîche ; un panneau de quatre suspects avec leurs portraits, une rangée « Écartés » et deux feuilles côte à côte ; la nuit de guet, la lampe s'éteint d'un toucher et Plume se cache dans le grand sac, derrière le comptoir ou derrière la porte.">
+    <style>@media (max-height: 500px) { #barre { font-size: 11px; flex-wrap: nowrap; padding: 4px 8px; } #barre button { padding: 5px 6px; } #barre .groupe { flex-wrap: nowrap; } }</style>
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="large">La poste</button><button data-vue="meuble">Le meuble</button><button data-vue="trappe">La planche</button><button data-vue="suspects">Les suspects</button>
+      </span>
+      <span class="groupe"><button data-planche="fermee">Planche fermée</button><button data-planche="soulevee">Soulevée</button><button data-planche="ouverte">Ouverte</button></span>
+      <span class="groupe"><button id="guet">La nuit de guet</button><button id="patte">Après la patte</button></span>
+      <button id="recommencer">Recommencer</button>
+    </div>
+    <script type="module" src="/src/poste-enquete-banc.ts"></script>
+  </body>
+</html>

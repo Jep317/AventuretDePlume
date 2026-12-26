@@ -3,16 +3,15 @@
 // loin » se joue en entier (le voile s'ouvre, la caméra se resserre sur la Grande Lanterne puis l'alpage et
 // l'observatoire, puis tout revient : même vue, même angle, voile fermé).
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-halte.cjs [dist-halte/halte.html] [--taille 915x412] [--images dossier]
-const { chromium } = require('playwright')
+const { args, lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
-  const args = process.argv.slice(2)
   const fichier = args.find((a) => a.endsWith('.html')) ?? 'dist-halte/halte.html'
   const i = args.indexOf('--taille'), [w, h] = (i >= 0 ? args[i + 1] : '1280x720').split('x').map(Number)
   const j = args.indexOf('--images'), images = j >= 0 ? args[j + 1] : null
   if (images) fs.mkdirSync(images, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: w, height: h } })
   await require('./sonde.cjs')(p, 'halte')
   const erreurs = []

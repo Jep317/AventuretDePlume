@@ -12,7 +12,7 @@ export const ECRAN_BAS = 480
 /** La part de l'image (du centre au bord) où tiennent Plume et ce qui se touche : le bord reste aux boutons. */
 const MARGE_X = 0.9, MARGE_Y = 0.84
 
-export interface Serre {
+interface Serre {
   /** La vue demandée [œil, point visé]. */
   vue: number[]
   /** L'angle vertical (degrés) et la largeur / hauteur de l'image. */

@@ -12,16 +12,16 @@
 import { HEROS, ROLE } from './heros'
 
 // Une partie PAR MASCOTTE (choix de Jérémie, 22/12) : la clé de Plume est celle d'avant, chaque mascotte a la sienne.
-export const CLE_REPRISE = 'plume.aventure.reprise.essai' + (HEROS === ROLE ? '' : '.' + HEROS)
+const CLE_REPRISE = 'plume.aventure.reprise.essai' + (HEROS === ROLE ? '' : '.' + HEROS)
 /** Le courrier du jour a sa partie à lui : il ne touche jamais à celle de l'histoire. */
 export const CLE_COURRIER = CLE_REPRISE.replace('.reprise.', '.courrier.')
-export const VERSION_REPRISE = 1
+const VERSION_REPRISE = 1
 
 /** Un tableau tel que jouer.ts l'enchaîne. */
 export interface TableauGarde { page: string; bouton: string; titre?: string; enchaine?: boolean }
 /** Le moteur au repos, tel que la page l'a envoyé (relu par `relireEtat`, src/enchaine.ts), et le reste de la page. */
 export interface Point { etat: unknown; plus: Record<string, unknown> }
-export interface Reprise {
+interface Reprise {
   version: number
   tableau: TableauGarde
   /** Ce que les tableaux se transmettent (jouer.ts : voie de la rivière, vieux plan, ce que la nuit a laissé là-haut). */

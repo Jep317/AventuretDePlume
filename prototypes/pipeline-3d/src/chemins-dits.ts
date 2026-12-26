@@ -5,7 +5,7 @@
 //   - L'enfant a la main pendant ce temps : un toucher arrête la liste (la réplique en cours se coupe comme les autres).
 import { CHEMINS, PAR_OU } from './chemins-dits.textes'
 
-export interface HoteChemins {
+interface HoteChemins {
   lieu: string
   /** Ce qui se touche en ce moment (les `vers` de la navigation). */
   ouverts: () => string[]
@@ -17,7 +17,7 @@ const dits = new Set<string>()
 let serie = 0
 
 /** Les chemins dits de ce lieu, dans l'ordre des textes. */
-export function cheminsDits(lieu: string, ouverts: string[]): { vers: string; dit: { qui: string; texte: string } }[] {
+function cheminsDits(lieu: string, ouverts: string[]): { vers: string; dit: { qui: string; texte: string } }[] {
   const T = CHEMINS[lieu] ?? {}
   return Object.keys(T).flatMap((cle) => {
     const vers = ouverts.find((v) => v === cle || v === `aller:${cle}`)

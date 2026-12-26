@@ -29,7 +29,7 @@ export const lesPlantes = (): Plante[] => annexes.trace(JEU, estJardin) ?? []
 export const taille = (p: Plante, jour: number): number => Math.min(1, 0.55 + 0.16 * (p.eau + Math.max(0, jour - p.jour)))
 export const aSoif = (p: Plante, jour: number): boolean => p.dernier !== jour && taille(p, jour) < 1
 /** Combien de graines il reste. */
-export const graines = (): number => Infinity
+const graines = (): number => Infinity
 
 export interface Lieu {
   /** Attend un bouton écrit ou un toucher dans l'image ; `relance` : dite si l'enfant ne sait plus quoi faire. */
@@ -43,7 +43,7 @@ export interface Lieu {
   /** Le petit bateau de papier (jeu 23), au ruisseau. */
   bateau(): Promise<void>
 }
-export interface Hote {
+interface Hote {
   dire: Dire
   taire(): void
   jour: number

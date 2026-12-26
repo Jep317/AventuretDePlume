@@ -6,13 +6,12 @@
 // `--voie trop` : quatre coups d'abord (Mamie rit de loin et ne vient pas), la pierre touchée et relue, puis trois. `--voie retour` : on redescend vers la rivière sans entrer.
 // HEROS=pistache : il allume le brasero (deux pierres fausses, puis la bonne) ; --passage non : il continue son chemin.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-grottes.cjs [--voie D|trop|retour] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6] [--version P1|P3|P5] [--patience]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 const { toucherLesFarces } = require('./farces-robot.cjs')
 
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/grottes-captures')
 const mobile = args.includes('--pixel7')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
@@ -20,7 +19,7 @@ const voie = val('--voie', 'D')
 fs.mkdirSync(dossier, { recursive: true })
 
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(mobile ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
   await require('./sonde.cjs')(p, 'grottes')
@@ -28,7 +27,7 @@ fs.mkdirSync(dossier, { recursive: true })
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
   await require('./heros.cjs').choisir(p)
-  await p.goto(require('./heros.cjs').adresse('grottes-jeu', path.join(__dirname, '../dist-grottes-jeu/grottes-jeu.html')) + '#vite=' + val('--vite', '6') + '&muet&version=' + val('--version', 'P1'), { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
+  await p.goto(require('./heros.cjs').adresse('grottes-jeu', path.join(__dirname, '../dist-grottes-jeu/grottes-jeu.html')) + '#vite=' + val('--vite', '6') + '&muet&sans-annexes&version=' + val('--version', 'P1'), { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.grottes.etat())
@@ -172,20 +171,15 @@ fs.mkdirSync(dossier, { recursive: true })
           // en touchant le brasero lui-même (téléphone), ou par le bouton
           if (mobile) await toucher('passage')
           else await choix('ouvrir')
-          await attendre(() => window.grottes.etat().lecture)
+          await p.waitForSelector('#mots-passage:not([hidden])', { timeout: 240000 })
           verifier((await etat()).feu > 0.8, 'la flamme de Pistache a allumé le brasero')
+          await ouvert('choix:rouge')
           await capture('mots-peints')
-          await p.click('#j-ai-lu')
           await toucher('choix:rouge')
           await attendre(() => window.grottes.etat().journal.some((j) => j.includes('pas celle-là')))
           await ouvert('choix:rose')
-          await p.click('#relire-passage')
-          await attendre(() => window.grottes.etat().lecture)
-          await p.click('#j-ai-lu')
           await toucher('choix:bleue')
-          await attendre(() => window.grottes.etat().lecture)
-          verifier(true, 'deux erreurs : les mots se relisent de près')
-          await p.click('#j-ai-lu')
+          verifier(await p.isVisible('#mots-passage'), 'deux erreurs : les mots restent à l’écran, rien à valider')
           await toucher('choix:rose')
           await attendre(() => window.grottes.etat().panneau)
           await capture('souvenir')

@@ -1,0 +1,8 @@
+{
+ "nom": "L'album du Capitaine sur son banc, au bout du quai (chapitre du mystère, tableau 5 ; jeu annexe 17)",
+ "regle": "Une couche posée par-dessus quai.decor.json, sur la moitié libre du banc du Capitaine (banc en [-5.65, -0.4], lacet 0.35) : même place, fermé ou ouvert ; la page choisit avec montrer(poses, 'ferme' | 'ouvert').",
+ "decor": [
+  { "id": "album.ferme", "objet": "quai_album_ferme", "en": [-5.35, -0.658], "y": 0.15, "lacet": 0.35, "etats": ["ferme"] },
+  { "id": "album", "objet": "quai_album", "en": [-5.35, -0.658], "y": 0.15, "lacet": 0.35, "etats": ["ouvert"] }
+ ]
+}

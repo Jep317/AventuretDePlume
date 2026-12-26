@@ -3,15 +3,14 @@
 // juger une bouche, un geste ou un enchaînement sur la parole (né le 23/12 avec src/bouche.ts).
 // Usage : [CHROMIUM=…] node outils/filmer-parole.cjs <page> <sortie.mp4> [--lien dossier] [--plus '&x'] [--de 0] [--duree 12] [--ips 25] [--taille 960x540]
 //   --de : secondes de page passées avant de filmer (les voix y sont jouées aussi). Écrit aussi <sortie>.json (les voix, la bouche).
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path')
 const { execFileSync } = require('node:child_process')
-const args = process.argv.slice(2), val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const [page, sortie] = args, IPS = Number(val('--ips', 25)), DE = Number(val('--de', 0)), DUREE = Number(val('--duree', 12))
 const lien = path.resolve(val('--lien', path.join(__dirname, '../apercus/prologue'))), [L, H] = val('--taille', '960x540').split('x').map(Number)
 ;(async () => {
   const s = require('./serveur.cjs').servir(lien)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
+  const b = await lancerNavigateur({ son: true })
   const p = await (await b.newContext({ viewport: { width: L, height: H } })).newPage()
   p.on('pageerror', (e) => console.error('ERREUR', String(e)))
   // Les durées des sons : celles des index.

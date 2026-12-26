@@ -12,7 +12,7 @@ import type { Objet } from './tableau'
 export const ETATS_RADEAU = ['vide', 'troncs-1', 'troncs-2', 'troncs-3', 'troncs-4', 'troncs-5', 'attache', 'a-l-eau', 'au-ponton'] as const
 export type EtatRadeau = (typeof ETATS_RADEAU)[number]
 /** Les places du chantier : une de plus que ce que demande le plan. */
-export const PLACES_CHANTIER = 5
+const PLACES_CHANTIER = 5
 /** Pour combien de troncs les attaches sont dessinées (atelier : _berge.N), et le radeau du plan. */
 export const TRONCS_DU_RADEAU = 4
 export type Attache = 'corde' | 'lianes'

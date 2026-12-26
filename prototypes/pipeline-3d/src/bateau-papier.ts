@@ -10,11 +10,11 @@ import { choisirPuisEcrire } from './image-mot'
 import type { Dire } from './panneau'
 
 export const JEU = 'bateau-papier'
-export type Escale = 'pont' | 'port' | 'mer'
-export type BateauLance = { nom: string; jour: number; vus: string[] }
+type Escale = 'pont' | 'port' | 'mer'
+type BateauLance = { nom: string; jour: number; vus: string[] }
 export const estBateau = (t: Trace): t is BateauLance => { const b = t as Partial<BateauLance> | null; return !!b && typeof b === 'object' && typeof b.nom === 'string' && b.nom.length > 0 && typeof b.jour === 'number' && Array.isArray(b.vus) && b.vus.every((x) => typeof x === 'string') }
 export const bateauLance = (): BateauLance | null => annexes.trace(JEU, estBateau)
-export const majuscule = (mot: string) => mot.charAt(0).toLocaleUpperCase('fr') + mot.slice(1)
+const majuscule = (mot: string) => mot.charAt(0).toLocaleUpperCase('fr') + mot.slice(1)
 
 // ─── L'objet : une feuille pliée, le nom sur ses deux flancs ─────────────────────────────────────────────────────
 /** Le petit bateau (1 unité de long, la proue vers +x, flottaison à y = 0). */
@@ -52,7 +52,7 @@ export function bateauDePapier(renderer: WebGLRenderer, nom: string): Group {
 export function tanguer(b: Object3D, t: number, fort = 1): void { b.rotation.z = 0.07 * fort * Math.sin(t * 2.1); b.rotation.x = 0.06 * fort * Math.sin(t * 1.7 + 1) }
 
 // ─── Le jeu, au bord du ruisseau ─────────────────────────────────────────────────────────────────────────────────
-export interface Hote {
+interface Hote {
   dire: Dire
   taire(): void
   jour: number
@@ -84,7 +84,7 @@ export async function jouerBateau(h: Hote): Promise<boolean> {
 }
 
 // ─── On le recroise ──────────────────────────────────────────────────────────────────────────────────────────────
-export interface OptionsPassage {
+interface OptionsPassage {
   renderer: WebGLRenderer
   parent: Object3D
   ou: Escale

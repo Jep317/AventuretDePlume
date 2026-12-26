@@ -1,12 +1,13 @@
-// La boulangerie de Rosalie, vue de la rue (lot I de la tournée, tableau T4 à venir) : la maison
+// La boulangerie de Rosalie, vue de la rue (lot I de la tournée) : la maison
 // (boulangerie.py) posée par scene/boulangerie.json avec la lettre sur le rebord de la fenêtre de la
 // cuisine, et la rue autour (boulangerie_*.py et objets du quai réutilisés, scene/boulangerie.decor.json).
-// Plume est là pour l'échelle ; Rosalie n'existe pas encore (lot G) : « Places » montre où elle se tiendra.
+// Plume est là pour l'échelle ; « Places » montre où Rosalie se tient. Page d'atelier : le jeu est dans tournee.ts.
 // Le nom de la boutique n'est pas peint : le bandeau est une étiquette vierge (« enseigne ») que le jeu remplira.
 import { CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three'
 import { Camera } from './camera'
 import { separerArbres } from './arbres'
 import { ajouter, animer, lire, placer } from './decor'
+import { $, params } from './page'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
@@ -17,8 +18,6 @@ const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets
 const DECOR = lire((await import('../scene/boulangerie.decor.json')).default)
 const DEF = ajouter((await import('../scene/boulangerie.json')).default as unknown as DefTableau, DECOR)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
 // ─── Dehors : le ciel, un lointain doux ──────────────────────────────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
@@ -35,7 +34,7 @@ const cam = new Camera(R)
 const maison = T.meubles.get('boulangerie')!
 const plume = T.persos.get('plume')!
 
-// ─── Les places déclarées par la maison (Rosalie viendra avec le lot G) ─────────────────────────
+// ─── Les places déclarées par la maison (où Rosalie se tient) ────────────────────────────────
 const places = new Group()
 places.visible = false
 R.monde.add(places)

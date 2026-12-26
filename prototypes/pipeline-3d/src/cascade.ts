@@ -2,13 +2,13 @@
 // cascade où il mène. Le décor seulement ; qui parle et quand est dans passage-rocher.ts.
 //   - `monterRocher` : sur la rive du moulin (la page du pont), vu par tout le monde ; il roule quand Gribouille pousse ;
 //   - `monterCascade` : une clairière à part, au creux des rochers.
-import { BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DodecahedronGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry, Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace, Vector3, type Material } from 'three'
+import { BoxGeometry, BufferAttribute, Color, CylinderGeometry, DodecahedronGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry, SphereGeometry, Vector3 } from 'three'
 import { cheminDoux } from './chemins'
 import { foret } from './arbres'
 import { alea, bloc, Don, lisse, mat, pose, toile } from './coin-formes'
 import { nature } from './details'
 import { coulerTout, Eau } from './eau'
-import { hexton, nappe, pente, ton, type Famille } from './matieres'
+import { hexton, nappe, pente, ton } from './matieres'
 import type { ObjetLieu } from './navigation'
 import { etiquettes, type Coin } from './passage-coin'
 import { bruit, doux, rochers, semer, terrain, touffes, type Hauteur } from './relief'

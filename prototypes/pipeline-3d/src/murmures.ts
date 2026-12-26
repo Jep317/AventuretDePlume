@@ -1,9 +1,9 @@
 // La forêt des Murmures (lot MF du chapitre « Là-haut », 22/12), en décor seulement : le lieu foret.murmures, la montée
 // de la lisière vers l'alpage. Le décor : scene/murmures.decor.json (objets murmures_*), le relief :
 // src/murmures-relief.ts, le monde (commun avec la page jouable de la montée, lot JLM) : src/murmures-monde.ts. Plume
-// est là pour l'échelle ; Pépin viendra du fil des personnages (place « pepin.cache » au bout creux du tronc). Aucun
-// texte n'est peint : l'étiquette du papier bleu est vierge ; « Écrit d'essai » y pose le poème PROPOSÉ par la
-// préparation (montagne/preparation.md § 7), pas encore relu.
+// est là pour l'échelle ; la place de Pépin est « pepin.cache », au bout creux du tronc (il
+// y est dans la page jouée, montagne-foret.ts). Aucun texte n'est peint : l'étiquette du papier bleu est vierge ; « Écrit
+// d'essai » y pose le poème de la préparation (montagne/preparation.md § 7) ; le jeu prend celui des fiches.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { BoxGeometry, Mesh, MeshBasicMaterial } from 'three'
 import LIEU from '../scene/murmures.lieu.json'
@@ -11,20 +11,18 @@ import { Camera } from './camera'
 import { ecrire, vueDePres } from './lire'
 import { BUTTE, CHEMIN, ILE, PASSERELLE, hautChemin, distLigne } from './murmures-relief'
 import { DECOR, YEUX, monterMurmures } from './murmures-monde'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon,qg_poeme_bleu,terrier_plume_oie}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon,qg_poeme_bleu,terrier_plume_oie}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{murmures_*,halte_lanterne,lisiere_chene,arbre_sapin,village_arbre,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_souche,place_papillon,qg_poeme_bleu,terrier_plume_oie}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 const cam = new Camera(R)

@@ -12,30 +12,28 @@
 //         [--montee balancoire|sentier] [--crete planer|sentier]
 //         [--erreur] [--taille 915x412] [--doigt] [--captures /tmp/montagne]
 const { mettreAuTableau, passerLaFin } = require('./fin-journee-robot.cjs')
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const http = require('http')
 const path = require('path')
 const fs = require('fs')
 const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
 ;(async () => {
-  const args = process.argv.slice(2)
-  const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
   const AVEC = ['--max', '--ordre', '--voie', '--alpage', '--observatoire', '--pomme', '--taille', '--captures', '--crete', '--montee']
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'apercus/montagne')
-  const ordre = opt('--ordre', 'alpage'), voie = opt('--voie', 'A'), alpage = opt('--alpage', 'protege'), obs = opt('--observatoire', 'protege'), pomme = opt('--pomme', '1')
+  const ordre = val('--ordre', 'alpage'), voie = val('--voie', 'A'), alpage = val('--alpage', 'protege'), obs = val('--observatoire', 'protege'), pomme = val('--pomme', '1')
   const annexes = args.includes('--annexes')
   // --crete planer (défaut) | sentier : comment on passe de l'alpage à l'observatoire (et retour)
-  const crete = opt('--crete', 'planer')
+  const crete = val('--crete', 'planer')
   // --montee balancoire (défaut) | sentier : comment on monte de la forêt à l'alpage
-  const montee = opt('--montee', 'balancoire')
+  const montee = val('--montee', 'balancoire')
   const erreur = args.includes('--erreur')
-  const taille = opt('--taille', '1280x720').split('x').map(Number)
+  const taille = val('--taille', '1280x720').split('x').map(Number)
   const doigt = args.includes('--doigt')
-  const captures = opt('--captures', null)
+  const captures = val('--captures', null)
   if (captures) fs.mkdirSync(captures, { recursive: true })
   const serveur = require('./serveur.cjs').servir(dossier).serveur   // comme un hébergeur : bons types, textes compressés
   const port = serveur.address().port
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+  const b = await lancerNavigateur({ son: true })
   const p = await b.newPage({ viewport: { width: taille[0], height: taille[1] }, hasTouch: doigt })
   await require('./sonde.cjs')(p, 'montagne')
   const erreurs = []
@@ -58,7 +56,7 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   let heureEssayee = false
   const t0 = Date.now()
   for (let tour = 0; ; tour++) {
-    if (Date.now() - t0 > Number(opt('--max', 1800)) * 1000) { const e = await etat(); throw new Error('trop long : ' + JSON.stringify({ ...e, journal: e.journal.slice(-15) })) }
+    if (Date.now() - t0 > Number(val('--max', 1800)) * 1000) { const e = await etat(); throw new Error('trop long : ' + JSON.stringify({ ...e, journal: e.journal.slice(-15) })) }
     const e = await etat()
     if (e.erreurs.length || erreurs.length) throw new Error('erreur dans la page : ' + [...e.erreurs, ...erreurs].join(' ; '))
     if (e.fin) break
@@ -221,8 +219,9 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
     verifier(ou && ou[0] > 0 && ou[1] > 0 && ou[0] < taille[0] && ou[1] < taille[1], `${cible} devrait être à l'écran (${JSON.stringify(ou)})`, e)
     if (!vus.has(e.lieu + e.moment)) { vus.add(e.lieu + e.moment); await photo(`${e.lieu}-${e.moment}`) }
     await toucher(ou)
-    // Large : Plume monte tout le sentier à pied, et une machine chargée dessine lentement.
-    await p.waitForFunction((av) => { const s = window.montagne.etat(); return s.attente !== 'toucher' || s.ouverts.join() !== av }, o.join(), { timeout: 90000 }).catch(() => {})
+    // Large : Plume monte tout le sentier à pied, et une machine chargée dessine lentement. Au pas fin (collisions), un toucher
+    // peut se perdre et la patience est déjà multipliée par dix : on retouche vite.
+    await p.waitForFunction((av) => { const s = window.montagne.etat(); return s.attente !== 'toucher' || s.ouverts.join() !== av }, o.join(), { timeout: process.env.COLLISIONS ? 4000 : 90000 }).catch(() => {})
   }
   const e = await etat()
   await photo('fin')
@@ -237,8 +236,9 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   const son = await p.evaluate(() => window.plumeAmbiance.journal)
   for (const x of ['fond vent', 'fond glisse+vent', 'musique musique-luge', 'musique musique-soir', ...(ordre === 'alpage' ? ['musique flute-pepin'] : []), ...(vus.has('vol') ? ['musique musique-vol'] : [])]) verifier(son.some((l) => l === x || l.startsWith(x + '+')), `le son : « ${x} »`, son)
   const proposes = e.annexes.vus.filter((x) => x.startsWith('propose.')).map((x) => x.slice(8)).sort().join()
-  verifier(proposes === (annexes ? 'etoiles,panneaux,pelotes' : ''), `les petits jeux proposés (${proposes})`, e)
-  for (const j of annexes ? ['etoiles', 'panneaux', 'pelotes'] : []) verifier(e.journal.filter((l) => l === `jeu annexe : ${j}`).length <= 1, `${j} proposé deux fois`, e)
+  // La machine à inventions est dans la forêt : dans l'autre ordre, on n'y passe pas.
+  verifier(proposes === (annexes ? (e.vues.includes('montagne-foret.html') ? 'etoiles,machine,panneaux,pelotes' : 'etoiles,panneaux,pelotes') : ''), `les petits jeux proposés (${proposes})`, e)
+  for (const j of annexes ? ['etoiles', 'machine', 'panneaux', 'pelotes'] : []) verifier(e.journal.filter((l) => l === `jeu annexe : ${j}`).length <= 1, `${j} proposé deux fois`, e)
   verifier(!vus.has('crete') || vus.has('vol') === (crete === 'planer'), 'par la crête : en planant si on l’a choisi, à pied sinon', e)
   verifier(ordre !== 'alpage' || vus.has('en-balancoire') === (montee !== 'sentier'), 'vers l’alpage : en balançoire si on l’a choisi, à pied sinon', e)
   if (erreur) verifier(e.journal.some((l) => l.includes('autre-heure')), 'une mauvaise heure : le réveil reste muet', e)

@@ -13,23 +13,27 @@ import { cacherBoutons, montrerBoutons } from './boutons'
 import { bouton, element, ouvrirPanneau, trembler, type Dire } from './panneau'
 import { acheter, composerSomme, gemmes, rendreMonnaie } from './payer'
 import { proposer } from './proposer'
+import { NOM } from './objets-trouves.textes'
 import { DELAIS, relancer } from './relance'
 import * as T from './gouter.textes'
 import { GOURMANDISES, GOUTERS, GOUTS, LISTE, type Client, type Gourmandise, type Replique } from './gouter.textes'
 
+/** Le visage des clients, pour le panneau où ils paient. */
+const PORTRAITS = import.meta.glob('../modele/portraits/{hector,lucie,lucien,mila,milo}.jpg', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+
 export const JEU = 'boulangerie'
-export const PANIER_MAX = 3
+const PANIER_MAX = 3
 export const PLATEAU_MAX = 5
 
 // ─── La trace ────────────────────────────────────────────────────────────────────────────────────────────────────
-export type TraceGouter = { panier: Gourmandise[]; offerts: { [g: string]: number }; trouves: string[] }
+type TraceGouter = { panier: Gourmandise[]; offerts: { [g: string]: number }; trouves: string[] }
 const connue = (x: unknown): x is Gourmandise => typeof x === 'string' && x in GOURMANDISES
 export const estGouter = (t: Trace): t is TraceGouter => {
   const x = t as Partial<TraceGouter> | null
   return !!x && typeof x === 'object' && !Array.isArray(x) && Array.isArray(x.panier) && x.panier.every(connue) && Array.isArray(x.trouves) &&
     !!x.offerts && typeof x.offerts === 'object' && Object.entries(x.offerts).every(([k, n]) => connue(k) && typeof n === 'number')
 }
-export const traceGouter = (): TraceGouter => annexes.trace(JEU, estGouter) ?? { panier: [], offerts: {}, trouves: [] }
+const traceGouter = (): TraceGouter => annexes.trace(JEU, estGouter) ?? { panier: [], offerts: {}, trouves: [] }
 export const panier = (): Gourmandise[] => traceGouter().panier
 /** La gourmandise la plus offerte (pour la table de la fête finale), ou null. */
 export const plusOfferte = (): Gourmandise | null => (Object.entries(traceGouter().offerts).sort((a, b) => b[1] - a[1])[0]?.[0] as Gourmandise | undefined) ?? null
@@ -37,7 +41,7 @@ export const plusOfferte = (): Gourmandise | null => (Object.entries(traceGouter
 export const prixDe = (veut: Client['veut']): number => LISTE.reduce((s, g) => s + (veut[g] ?? 0) * GOURMANDISES[g].prix, 0)
 
 // ─── Le plateau (sans écran : essayé dans gouter.test.ts) ────────────────────────────────────────────────────────
-export type Verdict = 'juste' | 'vide' | 'relire' | 'trop' | 'manque' | 'autre' | 'garde'
+type Verdict = 'juste' | 'vide' | 'relire' | 'trop' | 'manque' | 'autre' | 'garde'
 /** Ce qui est posé sur le plateau, et ce que vaut ce plateau. Les aides montent d'une erreur à l'autre : relire ; puis ce
  *  qui ne va pas (en trop, il manque, pas demandé) ; puis ce qui est bon reste et le reste s'en va. On finit toujours. */
 export class Plateau {
@@ -75,7 +79,7 @@ export interface Boutique {
   manger(g: Gourmandise): Promise<void>
   sortir(): Promise<void>
 }
-export interface HoteGouter {
+interface HoteGouter {
   dire: Dire
   taire(): void
   approcher(): Promise<void>
@@ -96,17 +100,17 @@ function addition(veut: Client['veut']): (string | HTMLElement)[] {
 }
 
 // ─── Un client ───────────────────────────────────────────────────────────────────────────────────────────────────
-/** Le billet du client, posé en haut de l'image : on le lit pendant qu'on remplit le plateau. */
+/** Le billet du client, sous les étiquettes du comptoir : on le lit pendant qu'on remplit le plateau. Il clignote quand il
+ *  arrive (panneau.css), pour qu'on le voie. En haut, à l'écart des assiettes : partir, l'aide à la lecture, le mot de Plume. */
 function ouvrirBillet(h: HoteGouter, c: Client, valider: () => void, arreter: () => void) {
-  const e = element('div', 'billet')
-  const note = element('p', 'billet-note')
+  const e = element('div', 'billet au-comptoir'), haut = element('div', 'billet-haut')
+  const note = element('p', 'billet-note'), lignes = element('div', 'billet-boutons')
   note.hidden = true
-  const lignes = element('div', 'billet-boutons')
-  const pret = bouton('C’est prêt !', valider, 'vert')
-  lignes.append(bouton('◀ Arrêter', arreter), bouton('Lire avec Plume', () => h.lireEnsemble(c.billet)), pret)
-  e.append(element('p', 'billet-texte', c.billet), note, lignes)
-  document.body.append(e)
-  return { note: (t: string) => { note.textContent = t; note.hidden = !t }, trembler: () => trembler(e), fermer: () => e.remove() }
+  lignes.append(bouton('◀ Arrêter', arreter), bouton('Lire avec Plume', () => h.lireEnsemble(c.billet)))
+  haut.append(lignes, note)
+  e.append(element('p', 'billet-texte', c.billet), bouton('C’est prêt !', valider, 'vert'))
+  document.body.append(haut, e)
+  return { note: (t: string) => { note.textContent = t; note.hidden = !t }, trembler: () => trembler(e), fermer: () => { e.remove(); haut.remove() } }
 }
 /** Sert un client ; faux si l'enfant a arrêté. */
 async function servir(h: HoteGouter, b: Boutique, c: Client): Promise<boolean> {
@@ -132,11 +136,11 @@ async function servir(h: HoteGouter, b: Boutique, c: Client): Promise<boolean> {
     }
   } finally { billet.fermer() }
   h.taire()
-  const prix = prixDe(c.veut)
+  const prix = prixDe(c.veut), client = { nom: NOM[c.qui], portrait: PORTRAITS[`../modele/portraits/${c.qui}.jpg`] }
   void dit(h, c.donne ? T.MONNAIE[c.qui] : T.PAYER)
   const paye = c.donne
-    ? await rendreMonnaie({ prix, donne: c.donne, dire: h.dire })
-    : await composerSomme({ titre: 'Combien cela coûte-t-il ?', cible: prix, comptoir: addition(c.veut), dire: h.dire })
+    ? await rendreMonnaie({ prix, donne: c.donne, client, dire: h.dire })
+    : await composerSomme({ titre: 'Combien cela coûte-t-il ?', client, cible: prix, comptoir: addition(c.veut), dire: h.dire })
   h.taire()
   if (!paye) return false
   await b.donner(c.qui)
@@ -224,7 +228,7 @@ export async function jouerGouter(h: HoteGouter): Promise<boolean> {
 }
 
 // ─── Offrir ──────────────────────────────────────────────────────────────────────────────────────────────────────
-export interface HoteOffrir { dire: Dire; approcher(): Promise<void>; /** La gourmandise passe de Plume à l'habitant, qui la goûte. */ remettre(g: Gourmandise, joie: boolean): Promise<void>; panierChange(): void }
+interface HoteOffrir { dire: Dire; approcher(): Promise<void>; /** La gourmandise passe de Plume à l'habitant, qui la goûte. */ remettre(g: Gourmandise, joie: boolean): Promise<void>; panierChange(): void }
 export const aUnGout = (qui: string) => qui in GOUTS
 /** Offre une gourmandise du panier à `qui`. `autre` : un bouton de plus (Mila et ses mots doux). Rend « autre » s'il est
  *  choisi. */

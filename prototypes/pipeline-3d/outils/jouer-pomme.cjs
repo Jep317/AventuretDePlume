@@ -2,15 +2,15 @@
 // Chevrette, --chevrette) dit d'où elle vient, puis montre Chevrette et la pierre plate ; la pomme donnée, le but d'avant
 // est redit. --rappel : on donne d'abord la lettre et on lit le mot ; Plume parle alors de la pomme d'elle-même.
 // Usage : CHROMIUM=… node outils/jouer-pomme.cjs [dossier du lien] [--chevrette] [--rappel] [--taille 915x412] [--doigt] [--captures dossier]
-const { chromium } = require('playwright')
+const { args, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path'), fs = require('node:fs')
-const args = process.argv.slice(2), a = (n) => args.includes(n), val = (n, d) => (a(n) ? args[args.indexOf(n) + 1] : d)
+const a = (n) => args.includes(n), val = (n, d) => (a(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = path.resolve(args.find((x, i) => !x.startsWith('--') && !['--taille', '--captures'].includes(args[i - 1])) ?? path.join(__dirname, '../apercus/prologue'))
 const [width, height] = val('--taille', '1280x720').split('x').map(Number), captures = val('--captures', null)
 if (captures) fs.mkdirSync(captures, { recursive: true })
 ;(async () => {
   const s = require('./serveur.cjs').servir(dossier)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width, height }, hasTouch: a('--doigt') })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(e.message))

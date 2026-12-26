@@ -9,6 +9,7 @@ import { BoxGeometry, CanvasTexture, CylinderGeometry, Group, Mesh, MeshStandard
 import type { Vue } from './camera'
 import type { ObjetLieu } from './navigation'
 import type { Objet } from './tableau'
+import { lisse } from './courbes'
 
 /** L'ouverture : la petite porte sous le toit (demi-largeur, bas, haut), au ras du chalet (z). */
 const L = 0.055, BAS = 0.192, HAUT = 0.258, FACE = 0.09
@@ -36,7 +37,6 @@ export interface ChambreHorloge {
   image(t: number, dt: number): void
 }
 
-const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 /** Une matière qui s'éclaire un peu d'elle-même : la chambre est derrière le mur, le soleil de la poste n'y entre pas. */
 const mat = (couleur: string, lueur = 0.42, metal = 0) => new MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: lueur, roughness: metal ? 0.4 : 0.85, metalness: metal })
 

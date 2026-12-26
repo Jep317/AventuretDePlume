@@ -4,9 +4,9 @@
 //   mot    : la tournée, les trois lettres de la rue remises (#livrer), puis le mot de Margot ;
 //   notice : le pont, voie A, devant les planches ; liste : le barrage, devant les fagots ; plan : les places du barrage.
 // Usage : [CHROMIUM=…] node outils/jouer-a-relire.cjs mot|notice|liste|plan [--lien dossier] [--captures dossier] [--taille 915x412]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs')
-const args = process.argv.slice(2), val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const quoi = args[0], dossier = val('--captures', '/tmp/a-relire'), lien = val('--lien', __dirname + '/../apercus/prologue')
 const [width, height] = val('--taille', '915x412').split('x').map(Number)
 const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector' }
@@ -14,10 +14,9 @@ const mot = quoi === 'mot', page = mot ? 'tournee' : 'pont', bouton = mot ? '#mo
 fs.mkdirSync(dossier, { recursive: true })
 ;(async () => {
   const s = require('./serveur.cjs').servir(lien)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const p = await (await b.newContext({ ...devices['Pixel 7 landscape'], viewport: { width, height }, deviceScaleFactor: 1 })).newPage(), fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${quoi}-${++n}-${nom}.jpg`, quality: 85, type: 'jpeg' })
   try {

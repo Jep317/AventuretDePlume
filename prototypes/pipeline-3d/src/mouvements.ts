@@ -8,11 +8,13 @@ import { Color, Mesh, MeshStandardMaterial, PerspectiveCamera, CircleGeometry, S
 import { avance, enRoute, type Trajet } from './envolee'
 import { jalonner } from './navigation'
 import { NOM_HEROS } from './heros'
+import { params } from './page'
 import { NATUREL, type Cote, type Personnage } from './personnage'
 import { rochers, semer, touffes } from './relief'
 import { octets, rendu } from './rendu'
 import { Tableau, type Ressources } from './tableau'
 import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
+import { lisse } from './courbes'
 
 const GLB = import.meta.glob('../modele/{plume,firmin,mila,rosalie}/*.glb', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob('../modele/{plume,firmin,mila,rosalie}/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -77,7 +79,7 @@ function partir(id: string, e: Etat): void {
   const s = apres || !VIEUX_SAUTS || (id === 'plume' && vole) ? enRoute(pts, b, vies.get(b)!, { vole: id === 'plume' && vole }) : new Sautiller(pts, VIF, 0.03)
   e.tr = { s, t: 0, neuf: apres }
 }
-const VIEUX_SAUTS = new URLSearchParams(location.hash.slice(1)).get('avant') === 'sauts'
+const VIEUX_SAUTS = params.get('avant') === 'sauts'
 
 // ─── Prendre la pomme : la main va la chercher (devant en bas, de côté, loin devant), la rapporte, et recommence ───
 const POMMES = new Map<string, Mesh>(Object.keys(QUI).map((id) => {
@@ -87,7 +89,6 @@ const POMMES = new Map<string, Mesh>(Object.keys(QUI).map((id) => {
   R.monde.add(m)
   return [id, m]
 }))
-const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 const OU: [number, number, number][] = [[0.25, -0.5, 0.82], [0.75, 0.25, 0.6], [0.1, 0.05, 1], [0.35, -0.8, 0.5]]
 const CYCLE = 3.4
 function tendre(id: string, e: Etat, dt: number): void {

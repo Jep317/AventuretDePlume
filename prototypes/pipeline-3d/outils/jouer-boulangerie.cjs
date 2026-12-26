@@ -9,74 +9,30 @@
 //             encore là après un rechargement ; Hector et Milo sont rentrés dans la rue.
 // Partout : l'histoire n'a pas bougé d'un pas, et Plume se voit à la fin.
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-boulangerie.cjs gouter|offrir|acheter|ardoise [--captures dossier] [--taille 960x540 | --pixel7] [--vite 8]
-const { chromium, devices } = require('playwright')
-const path = require('node:path')
-const fs = require('node:fs')
-const args = process.argv.slice(2), partie = args[0]
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
-const dossier = val('--captures', '/tmp/boulangerie')
-const [w, h] = val('--taille', '960x540').split('x').map(Number)
-fs.mkdirSync(dossier, { recursive: true })
-if (!['gouter', 'offrir', 'acheter', 'ardoise'].includes(partie)) throw new Error('gouter, offrir, acheter ou ardoise ?')
+const { jouerAnnexe } = require('./robot-annexe.cjs')
+/** Dans la rue, on se rapproche avec les flèches si l'on ne voit pas quelqu'un. */
+async function longerLaRue(p, k) {
+  const fl = k < 5 ? '#longer-d' : '#longer-g'
+  if (!(await p.$eval(fl, (x) => !x.hidden && !x.disabled))) return false
+  await p.click(fl)
+  await p.waitForTimeout(900)
+  return true
+}
 
-let rater          // ce que la page montrait quand ça a raté
-;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
-  const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
-  const p = await ctx.newPage()
-  await require('./heros.cjs').choisir(p)
-  p.setDefaultTimeout(60000)
-  await require('./sonde.cjs')(p, 'boulangerie-' + partie)
-  const fautes = []
-  p.on('pageerror', (e) => fautes.push(String(e)))
-  const adresse = (annexe, plus = '') => `${require('./heros.cjs').adresse('tournee', path.resolve(__dirname, '../dist-tournee/tournee.html'))}#annexe=${annexe}&vite=${val('--vite', '8')}&muet&calme${plus}`
-  let n = 0
-  const capture = (nom) => p.screenshot({ path: `${dossier}/${partie}-${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
-  const etat = () => p.evaluate(() => window.tournee.etat())
-  const verif = (c, m) => { if (!c) throw new Error(m) }
-  const dit = (x) => p.waitForFunction((x) => window.tournee?.etat().journal.some((l) => l.includes(x)), x)
-  const pret = async () => { await p.waitForFunction(() => window.tournee?.etat().pret); verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | ')); return etat() }
-  rater = async () => { await capture('rate'); const e = await etat(); return JSON.stringify({ lieu: e.lieu, pret: e.pret, ouverts: e.ouverts, boutons: e.boutons, bulle: e.bulle, journal: e.journal.slice(-8) }) }
-  const choix = (id) => p.click(`[data-choix="${id}"]`)
-  const toucher = async (vers) => {
-    await p.waitForFunction((v) => { const e = window.tournee.etat(); return e.pret && e.ouverts.includes(v) }, vers)
-    // La caméra peut encore bouger : on touche quand la chose ne bouge plus.
-    let o = null, avant = null
-    for (let k = 0; k < 40; k++) { avant = o; await p.waitForTimeout(250); o = await p.evaluate((x) => window.tournee.ou(x), vers); if (o && avant && Math.hypot(o.x - avant.x, o.y - avant.y) < 1) break }
-    // Dans la rue, on se rapproche avec les flèches si l'on ne voit pas quelqu'un.
-    for (let k = 0; !o && k < 14; k++) {
-      const fl = k < 5 ? '#longer-d' : '#longer-g'
-      if (!(await p.$eval(fl, (x) => !x.hidden && !x.disabled))) continue
-      await p.click(fl); await p.waitForTimeout(900)
-      o = await p.evaluate((x) => window.tournee.ou(x), vers)
-    }
-    verif(o, `${vers} n'est pas dans l'écran`)
-    // Un bouton de la page peut couvrir le milieu (la question de Barnabé sur lui) : on touche plus haut, comme un doigt.
-    const libre = await p.evaluate(({ x, y }) => { for (let k = 0; k < 14; k++) if (document.elementFromPoint(x, y - k * 8)?.id === 'vue') return y - k * 8; return null }, o)
-    verif(libre !== null, `${vers} est sous un bouton`)
-    await p.mouse.click(o.x, libre)
-  }
+jouerAnnexe({ nom: 'boulangerie', parties: ['gouter', 'offrir', 'acheter', 'ardoise'], siens: ['boulangerie', 'ardoise'], patience: 60000, degage: true, approcher: longerLaRue }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
   const zone = async (z) => { await toucher('dedans#' + z); await p.waitForTimeout(150) }
   const note = (x) => p.waitForFunction((x) => document.querySelector('.billet-note')?.textContent.includes(x), x)
   const payer = async (sacs, nom) => { await p.waitForSelector('.annexe.payer'); for (const s of sacs) await p.click(`.reserve [data-sac="${s}"]`); if (nom) await capture(nom); await p.click('.annexe .vert'); await p.waitForSelector('.comptoir.juste'); await p.click('.annexe .vert') }
   const billet = (x) => p.waitForFunction((x) => document.querySelector('.billet-texte')?.textContent.includes(x), x)
   // Rien de ce qu'on touche ne doit être sous le billet, et chaque chose doit être assez grosse pour le doigt.
   const dessous = async () => {
-    const r = await p.evaluate(() => { const c = document.querySelector('.billet').getBoundingClientRect(); return { d: c.bottom, r: c.right, z: window.tournee.etat().ouverts.map((v) => [v, window.tournee.ou(v)]) } })
-    const caches = r.z.filter(([, o]) => !o || (o.x < r.r && o.y < r.d)).map(([v]) => v)
+    const r = await p.evaluate(() => ({ c: [...document.querySelectorAll('.billet, .billet-haut')].map((e) => e.getBoundingClientRect().toJSON()), z: window.tournee.etat().ouverts.map((v) => [v, window.tournee.ou(v)]) }))
+    const caches = r.z.filter(([, o]) => !o || r.c.some((c) => o.x > c.left && o.x < c.right && o.y > c.top && o.y < c.bottom)).map(([v]) => v)
     verif(!caches.length, 'sous le billet ou hors de l’écran : ' + caches.join(', '))
     const xs = r.z.filter(([v]) => !v.includes('place.')).map(([, o]) => o.x)
     const pas = Math.min(...xs.slice(1).map((x, i) => x - xs[i]))
     verif(pas >= 40, `les assiettes sont trop serrées pour le doigt : ${Math.round(pas)} px`)
     return pas
-  }
-  const vueFin = async (joues) => {
-    const e = await pret()
-    verif(e.joues.join() === joues, 'le jeu annexe a fait avancer l’histoire')
-    await p.waitForTimeout(500)
-    const v = await p.evaluate(() => window.tournee.plume())
-    verif(Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95, 'Plume hors de l’image')
-    return e
   }
 
   if (partie === 'gouter') {
@@ -88,7 +44,7 @@ let rater          // ce que la page montrait quand ça a raté
     verif(!(await p.locator('[data-choix="annexe-oui"]').count()), 'Rosalie redemande')
     await toucher('annexe:boulangerie'); await choix('annexe-oui')
     // Arrêter au milieu : on ressort, rien n'est perdu.
-    await billet('baguettes'); await zone('tarte'); await p.click('.billet >> text=Arrêter')
+    await billet('baguettes'); await zone('tarte'); await p.click('.billet-haut >> text=Arrêter')
     await p.waitForFunction(() => window.tournee.etat().decor === 'village.boulangerie' && window.tournee.etat().pret)
     await toucher('annexe:boulangerie'); await choix('annexe-oui')
     await billet('baguettes'); await pret()
@@ -99,7 +55,7 @@ let rater          // ce que la page montrait quand ça a raté
     await p.click('.billet .vert'); await note('Je relis'); await p.click('.billet .vert'); await note('ne demande pas'); await capture('aide')
     await p.click('.billet .vert'); await note('ce qui est bon'); await p.waitForTimeout(1000)   // ce qui est refusé quitte le plateau
     await zone('chou'); await zone('place.1'); await zone('baguette')
-    await p.click('.billet >> text=Lire avec'); await p.click('.billet .vert')
+    await p.click('.billet-haut >> text=Lire avec'); await p.click('.billet .vert')
     await payer([2, 2], 'payer'); await dit('Rien ne dépasse')
     await billet('Deux brioches'); await zone('brioche'); await zone('brioche'); await capture('milo'); await p.click('.billet .vert'); await payer([5, 1])
     await billet('un sablé'); for (const z of ['brioche', 'sable', 'brioche']) await zone(z)
@@ -166,12 +122,10 @@ let rater          // ce que la page montrait quand ça a raté
     // (Le théâtre, sur la même place, se proposerait : on l'a déjà entendu.)
     await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.theatre'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
     // (La boîte à souhaits, sur la même place, se proposerait : on l'a déjà entendue.)
-    await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.souhaits'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
+    await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.souhaits', 'propose.gazette', 'propose.siestes'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
     await p.goto('about:blank'); await p.goto(adresse('ardoise')); e = await pret()
     verif(e.ouverts.includes('annexe:table:milo') && !e.boutons.length, 'l’ardoise ne se touche plus, ou est proposée encore')
-    await toucher('annexe:table:milo'); await p.waitForSelector('[data-choix="annexe-oui"]'); verif((await etat()).lieu === 'village.place', 'on a quitté la place'); await capture('retour'); await choix('annexe-non'); await pret()
+    // (L'ardoise elle-même : Margot, posée sur la fontaine, est devant Milo.)
+    await toucher('annexe:ardoise'); await p.waitForSelector('[data-choix="annexe-oui"]'); verif((await etat()).lieu === 'village.place', 'on a quitté la place'); await capture('retour'); await choix('annexe-non'); await pret()
   }
-  verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | '))
-  console.log(`${partie} : OK ; ${n} captures dans ${dossier}`)
-  await b.close()
-})().catch(async (err) => { console.error(partie, err.message, await rater?.().catch(() => '')); process.exit(1) })
+})

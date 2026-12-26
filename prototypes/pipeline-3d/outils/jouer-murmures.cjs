@@ -2,13 +2,12 @@
 // états (cabane habitée ou vide, voie B : l'île du lac) se montrent et se cachent, l'écrit d'essai se pose sur le papier
 // bleu, les deux sorties du lieu (lisière en bas, alpage en haut) ont leur zone, Plume est posée sur le sentier.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-murmures.cjs [dist-murmures/murmures.html] [--taille 915x412]
-const { chromium } = require('playwright')
+const { args, lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 ;(async () => {
-  const args = process.argv.slice(2)
   const fichier = args.find((a) => a.endsWith('.html')) ?? 'dist-murmures/murmures.html'
   const [w, h] = (args[args.indexOf('--taille') + 1] && args.includes('--taille') ? args[args.indexOf('--taille') + 1] : '1280x720').split('x').map(Number)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: w, height: h } })
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))

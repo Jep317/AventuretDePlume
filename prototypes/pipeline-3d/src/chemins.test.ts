@@ -48,8 +48,9 @@ test('chaque chemin des fichiers de lieu dit où il mène, sauf là où le déco
   const { CHEMINS } = await import('./chemins-dits.textes')
   const lieux = Object.values(import.meta.glob('../scene/*.lieu.json', { eager: true, import: 'default' })) as import('./navigation').DeclLieu[]
   const tous = [...lieux.flatMap((l) => l.touchables.filter((t) => t.vers && estChemin(t)).map((t) => [l.lieu, t.vers])), ...Object.entries(CHEMINS).flatMap(([l, c]) => Object.keys(c).map((v) => [l, v]))]
-  const sans = [...new Set(tous.filter(([l, v]) => !nomDuChemin(l, v)).map((x) => x.join(' > ')))]
-  expect(sans.sort()).toEqual(['riviere.rive-est > montagne.observatoire', 'village.place > riviere.rive-ouest', 'village.place > village.poste'])
+  const sans = [...new Set(tous.filter(([l, v]) => !nomDuChemin(l, v)).map((x) => x.join(' > ')))].filter((x) => !x.startsWith('village.place > '))
+  expect(sans.sort()).toEqual(['riviere.rive-est > montagne.observatoire'])
+  expect(tous.filter(([l, v]) => l === 'village.place' && nomDuChemin(l, v))).toEqual([])
   for (const [l, v] of tous) if (l === 'riviere.rive-est') expect(nomDuChemin(l, v) ?? '').not.toMatch(/for[êe]t|alpage|montagne|observatoire/i)
 })
 

@@ -1,5 +1,5 @@
 // Jeu annexe 27, le mot doux (rue de Mirabou, lot JA0 : la preuve du socle). Mila a écrit des mots doux et n'ose pas les
-// donner : l'enfant en lit trois, en choisit un, et le glisse dans la boîte de qui il veut. Aucun
+// donner : l'enfant en lit trois, en choisit un, et le donne à qui il veut, en main ou dans sa boîte. Aucun
 // choix n'est faux ; un mot qui va très bien à la personne a une réplique à lui. Elle est de bonne humeur toute la
 // journée, et un petit cœur reste collé sur sa boîte (la trace : { a, mot, jour }).
 // Le jeu ne connaît pas la page : elle lui prête ses gestes (Hote). C'est le modèle des autres jeux : textes à part,
@@ -12,15 +12,15 @@ import { bouton, element, type Dire } from './panneau'
 import { A_QUI, CHEZ_MILA, LIRE, MERCI, MOTS, PLUS_TARD, PROPOSER, REACTIONS, REPROPOSER } from './mot-doux.textes'
 
 export const JEU = 'mot-doux'
-export type MotDoux = { a: string; mot: string; jour: number }
-export const estMotDoux = (t: Trace): t is MotDoux => {
+type MotDoux = { a: string; mot: string; jour: number }
+const estMotDoux = (t: Trace): t is MotDoux => {
   const x = t as Partial<MotDoux> | null
   return !!x && typeof x === 'object' && typeof x.a === 'string' && x.a in REACTIONS && typeof x.mot === 'string' && typeof x.jour === 'number'
 }
 /** Le dernier mot donné, s'il y en a un. */
 export const dernierMot = (): MotDoux | null => annexes.trace(JEU, estMotDoux)
 
-export interface Hote {
+interface Hote {
   dire: Dire
   taire(): void
   /** Plume rejoint Mila, l'image les montre toutes les deux. */
@@ -28,30 +28,28 @@ export interface Hote {
   jour: number
   /** Lire en voix lente avec Plume un mot choisi (aide demandée). */
   lireEnsemble(texte: string): void
-  /** L'enfant touche une boîte, la lit de près, y glisse le mot : la case ; null s'il veut arrêter ; 'changer' s'il
+  /** L'enfant touche une boîte ou un habitant : à qui il donne le mot ; null s'il veut arrêter ; 'changer' s'il
    *  veut relire les mots. */
   choisirBoite(mot: string): Promise<string | null>
-  /** Plume va à la boîte, le mot y tombe ; la personne se réjouit. */
+  /** Le mot tombe dans la boîte, ou passe de main en main ; la personne se réjouit. */
   remettre(a: string): Promise<void>
   /** Retour au plan large de la rue. */
   revenir(): Promise<void>
 }
 
 /** Trois mots parmi quatre ; la fois d'après, on tourne. */
-export const troisMots = (fois: number) => [0, 1, 2].map((i) => MOTS[(fois + i) % MOTS.length])
+const troisMots = (fois: number) => [0, 1, 2].map((i) => MOTS[(fois + i) % MOTS.length])
 
 const choisirMot = (h: Hote, mots: typeof MOTS) => choisirCarte({
-  titre: 'Lis les mots doux, et choisis-en un.', cartes: mots, prendre: '💌 Je prends celui-là', classe: 'mots', classeCarte: 'mot-doux', lireEnsemble: h.lireEnsemble,
+  titre: 'Lis les mots doux, et choisis-en un.', cartes: mots, classe: 'mots', classeCarte: 'mot-doux', lireEnsemble: h.lireEnsemble,
 })
 
 /** Le mot tenu, écrit en haut à droite sous la consigne pendant qu'on choisit la boîte : on peut le relire, en changer, ou arrêter. */
-export function tenirMot(texte: string, changer: () => void, arreter: () => void): { lacher(): void; libre(oui: boolean): void } {
+export function tenirMot(texte: string, changer: () => void, arreter: () => void): { lacher(): void } {
   const e = element('div', 'mot-tenu')
-  const boutons = [bouton('◀ Changer', changer), bouton('Arrêter', arreter)]
-  e.append(element('p', 'mot-consigne', A_QUI.texte), element('p', '', texte), ...boutons)
+  e.append(element('p', 'mot-consigne', A_QUI.texte), element('p', '', texte), bouton('◀ Changer', changer), bouton('Arrêter', arreter))
   document.body.append(e)
-  // Pendant qu'on lit une boîte de près, le bouton « Revenir » de la lecture suffit.
-  return { lacher: () => e.remove(), libre: (oui) => boutons.forEach((b) => { b.hidden = !oui }) }
+  return { lacher: () => e.remove() }
 }
 
 /** Joue le jeu ; vrai s'il a été réussi. */

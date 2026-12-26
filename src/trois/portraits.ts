@@ -7,6 +7,7 @@ import { Effets } from './effets'
 import { N, reaction, VISAGE, type NomNumero } from './numeros'
 import { absence, CADENCE, cadrer, COUPURE, FINESSE, prendre, recopier } from './moteur'
 import { habiller } from './tenues'
+import { choisirVolte, equipement, estAuDos, V, type NomVolte } from './voltes'
 
 /**
  * Les mascottes en 3D dans les écrans du jeu : une seule scène et un seul moteur de dessin pour tous les portraits,
@@ -18,7 +19,7 @@ export const CADRE = { l: 1.9, h: 1.75, bas: 0.12 }
 /** Hauteur du dessin d'origine (aigrettes comprises), en mètres. */
 const HAUT = 1.03
 
-export interface Etat { id: CompanionId; couleur: string; tenue: string[]; mood: Mood; parle: boolean }
+export interface Etat { id: CompanionId; couleur: string; tenue: string[]; mood: Mood; parle: boolean; montre?: string }
 export class Portrait {
   acteur: Acteur | null = null
   readonly effets = new Effets()
@@ -31,6 +32,9 @@ export class Portrait {
     lancer()
   }
   async regler(e: Etat): Promise<void> {
+    // un objet du dos qu'on vient de mettre (ou qu'on propose d'acheter) : la mascotte se tourne pour le montrer
+    const neufs = this.cle ? (this.cle === e.id ? e.tenue.filter((k) => !this.etat.tenue.includes(k)) : []) : e.montre ? [e.montre] : []
+    if (neufs.some(estAuDos)) this.montrera = true
     this.etat = e
     const cle = e.id
     try {
@@ -44,12 +48,13 @@ export class Portrait {
         this.acteur = new Acteur(e.id, b)
         this.acteur.effets = this.effets
         this.visage()
-        if (neuf && this.attend) this.reagir()
+        if (!this.montrer3D() && neuf && this.attend) this.reagir()
         dessiner(this)
       } else if (this.acteur) {
         const b = this.acteur.b
         this.visage()
         await Promise.all([teindre(b, e.id, e.couleur), habiller(b, e.id, e.tenue)])
+        this.montrer3D()
       }
     } catch {
       if (!this.mort && this.cle === cle && !this.acteur) this.pret(false) // le dessin 2D reste
@@ -71,14 +76,40 @@ export class Portrait {
     this.acteur!.humeur = VISAGE[this.etat.mood] ?? {}
     this.acteur!.parle = this.etat.parle
   }
+  private montrera = false
+  /** L'objet du dos est porté : place au défilé. */
+  private montrer3D(): boolean {
+    if (!this.montrera || !this.acteur || this.mort) return false
+    this.montrera = this.attend = false
+    this.acteur.jouer(V.defile)
+    return true
+  }
+  /** Quand jouer la prochaine volte, si l'écran est calme (ms). */
+  private prochaine = performance.now() + 6000 + Math.random() * 6000
+  private derniere: NomVolte | null = null
+  /** Un temps calme : une petite volte, de temps en temps, une seule mascotte à la fois. */
+  flaner(t: number): void {
+    const a = this.acteur
+    if (!a || t < this.prochaine) return
+    // il parle, on touche l'écran, il est triste ou il marche : plus tard
+    if (a.occupe || this.etat.parle || t - touche < 5000 || t < libre || this.etat.mood === 'sad' || Math.abs(this.tour) > 0.05) {
+      this.prochaine = t + 2000 + Math.random() * 2000
+      return
+    }
+    const nom = (this.derniere = choisirVolte(equipement(this.etat.id, this.etat.tenue), this.derniere))
+    a.jouer(V[nom])
+    libre = t + V[nom].duree * 1000 + 3000
+    this.prochaine = t + 14000 + Math.random() * 10000
+  }
   private attend = false
   reagir(): void {
+    if (this.montrera) return
     if (!this.acteur) {
       this.attend = true
       return
     }
     this.attend = false
-    const n = reaction(this.etat.mood)
+    const n = reaction(this.etat.mood, equipement(this.etat.id, this.etat.tenue))
     if (n) this.acteur.jouer(n)
   }
   /** Joue un numéro précis, tourné de ce côté (radians). */
@@ -95,6 +126,8 @@ export class Portrait {
 }
 
 const portraits = new Set<Portrait>()
+/** Dernier toucher de l'écran, et l'heure où une autre mascotte peut faire sa volte (ms). */
+let touche = 0, libre = 0
 const scene = new Scene()
 const camera = new PerspectiveCamera(18, 1, 0.5, 20)
 const doigt = { x: 0, y: 0, a: -1e9 }
@@ -120,7 +153,7 @@ function eclairer(): void {
   ombre.renderOrder = -1
   scene.add(ombre)
   addEventListener('pointermove', (e) => { doigt.x = e.clientX; doigt.y = e.clientY; doigt.a = performance.now() }, { passive: true })
-  addEventListener('pointerdown', (e) => { doigt.x = e.clientX; doigt.y = e.clientY; doigt.a = performance.now() }, { passive: true })
+  addEventListener('pointerdown', (e) => { touche = performance.now(); doigt.x = e.clientX; doigt.y = e.clientY; doigt.a = performance.now() }, { passive: true })
 }
 
 function dessiner(p: Portrait): void {
@@ -191,6 +224,7 @@ function boucle(t: number): void {
     else regard.set(0, 0.72, 5)
     a.cible.copy(regard)
     if (lent) a.arreter()
+    else p.flaner(t)
     a.racine.rotation.y += (p.tour - a.racine.rotation.y) * Math.min(1, dt * 12)
     a.image(Math.min(0.1, dt))
     p.effets.image(Math.min(0.1, dt))

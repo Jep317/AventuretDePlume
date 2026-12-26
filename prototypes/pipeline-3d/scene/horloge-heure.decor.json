@@ -1,0 +1,16 @@
+{
+ "lieu": "village.gare",
+ "note": "Ce que le lot JH1 pose à la gare : les deux montres et le pain brûlé. src/horloge-heure.ts les met sur la table d'Hector et dans les pattes de Rosalie ; ailleurs, rien n'en est chargé.",
+ "decor": [
+  {"id": "montre.hector", "objet": "horloge_montre_hector", "en": [10, 1]},
+  {"id": "montre.hector.heures", "objet": "ponton_aiguille_heures", "en": [0, 0], "sur": "montre.hector", "accroche": "heures", "echelle": 0.235},
+  {"id": "montre.hector.minutes", "objet": "ponton_aiguille_minutes", "en": [0, 0], "sur": "montre.hector", "accroche": "minutes", "echelle": 0.235},
+  {"id": "montre.hector.couvercle", "objet": "horloge_montre_couvercle", "en": [0, 0], "sur": "montre.hector", "accroche": "couvercle"},
+  {"id": "montre.capitaine", "objet": "horloge_montre_capitaine", "en": [10, 1]},
+  {"id": "montre.capitaine.heures", "objet": "ponton_aiguille_heures", "en": [0, 0], "sur": "montre.capitaine", "accroche": "heures", "echelle": 0.235},
+  {"id": "montre.capitaine.minutes", "objet": "ponton_aiguille_minutes", "en": [0, 0], "sur": "montre.capitaine", "accroche": "minutes", "echelle": 0.235},
+  {"id": "montre.capitaine.mot", "objet": "horloge_etiquette", "en": [0, 0], "sur": "montre.capitaine", "accroche": "etiquette", "echelle": 0.62},
+  {"id": "pain.brule", "objet": "horloge_pain_brule", "en": [10, 1]},
+  {"id": "pain.dore", "objet": "horloge_pain_dore", "en": [10, 1]}
+ ]
+}

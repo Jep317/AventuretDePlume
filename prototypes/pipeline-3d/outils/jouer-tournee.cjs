@@ -5,13 +5,12 @@
 // l'auberge trouvée sur la place, Rosalie qui accueille, le matin. Dans chaque lieu qui a des farces (lot F0), il les touche toutes
 // (outils/farces-robot.cjs). Captures dans le dossier donné.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tournee.cjs [--captures dossier] [--taille 1280x720 | --pixel7 (couché)] [--vite 4] [--soir]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 const { toucherLesFarces } = require('./farces-robot.cjs')
 
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/tournee-captures')
 const mobile = args.includes('--pixel7')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
@@ -23,7 +22,7 @@ const TOUR = args.includes('--soir') ? [] : [
 ]
 
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   // --pixel7 : le téléphone couché (on joue ainsi : debout, la place est trop large, la page demande de le tourner).
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
@@ -168,12 +167,14 @@ const TOUR = args.includes('--soir') ? [] : [
   if (e.enCours !== 'fin-du-prologue' || !e.ouverts.includes('jouer:fin-du-prologue')) throw new Error(`tiroir de la casquette : ${JSON.stringify(e)}`)
   await capture('tiroir-de-la-casquette')
   // La casquette passe de main en main sans jamais entrer dans une tête (Jérémie, 22/12), jusqu'à ce que Barnabé la pose.
-  await p.evaluate(() => { const w = window; w.pireTete = { cm: 0, vues: 0 }; w.suiviTete = setInterval(() => { const c = w.tournee.casquette(); if (!c || c.pose) return; w.pireTete.vues++; if (c.cm > w.pireTete.cm) Object.assign(w.pireTete, c) }, 60) })
+  await p.evaluate(() => { const w = window; w.pireTete = { cm: 0, vues: 0 }; w.suiviTete = setInterval(() => { const c = w.tournee.casquette(); if (c?.pose && c.chapeau && c.chapeau !== 'casquette') w.pireTete.chapeau = c.chapeau; if (!c || c.pose) return; w.pireTete.vues++; if (c.cm > w.pireTete.cm) Object.assign(w.pireTete, c) }, 60) })
   await toucher('jouer:fin-du-prologue')
   await pret()
   e = await etat()
   const tete = await p.evaluate(() => { clearInterval(window.suiviTete); return window.pireTete })
   if (!tete.vues || tete.cm > 1) throw new Error(`casquette : elle entre de ${tete.cm} cm dans ${tete.qui} (${tete.vues} images vues)`)
+  // Un chapeau du vestiaire est ôté d'abord (Jérémie, 26/12) ; à essayer avec HEROS=plume TENUE=tophat:noir.
+  if (tete.chapeau) throw new Error(`casquette : posée par-dessus « ${tete.chapeau} »`)
   bilan.push(`casquette : jamais dans une tête (au pire ${tete.cm} cm, ${tete.vues} images)`)
   bilan.push(`casquette : tiroir touché, ${e.journal.filter((l) => l.startsWith('Barnabé')).length} répliques de Barnabé`)
   // Plus de choix (Jérémie, 23/12) : il est l'heure de dormir. On sort par la porte ; sur la place, seule l'auberge s'ouvre.

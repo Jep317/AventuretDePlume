@@ -1,0 +1,53 @@
+{
+ "nom": "Hector, hors de lui, agite sa montre",
+ "images": 276,
+ "points": 23092,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.021703604024463835,
+   "duree": 2.8333333333333335,
+   "quand": 1.35
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.016064413275956795,
+   "duree": 3.4,
+   "quand": 2.8833333333333333
+  },
+  {
+   "quoi": "pliure (hips) × upperArmL.brasL",
+   "max": 0.007226526254293235,
+   "duree": 3.2333333333333334,
+   "quand": 2.566666666666667
+  },
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.00434026910603826,
+   "duree": 1,
+   "quand": 3.0833333333333335
+  }
+ ],
+ "prise": 0.000005003494780996945,
+ "glisse": 0.0000010593387516024003,
+ "horsPortee": 0,
+ "poignet": 1.323973534503105,
+ "choix": {
+  "prise": "dos",
+  "tourne": 0.5,
+  "poignet": 1.32,
+  "portee": 0.9
+ },
+ "recherche": null,
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.01243215839371565,
+ "secondes": 4.1,
+ "propre": true
+}

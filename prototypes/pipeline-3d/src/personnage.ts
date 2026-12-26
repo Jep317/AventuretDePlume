@@ -8,10 +8,11 @@
 //   - Le visage : paupières, regard, sourcils, mâchoire, retouches de forme, expressions.
 //   - Les pièces portées (vêtements en relief, accessoires) s'accrochent au squelette : `porter`.
 // Rien ici ne dépend d'un écran : le contrôle sans navigateur s'en sert aussi.
+import { lireNiveaux } from './peaux'
 import { AnimationClip, Bone, BufferAttribute, Group, Interpolant, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three'
 import { chargeur } from './chargeur'
 import { vaA } from './heros'
-import { FROLEMENT, profondeur, type Morceau } from './solides'
+import { FROLEMENT, profondeur, solidesProches, type Morceau, type Portee } from './solides'
 
 export type V3 = [number, number, number]
 export type Cote = 'L' | 'R'
@@ -146,7 +147,7 @@ function repere(charniere: Vector3, le_long: Vector3, out: Quaternion): Quaterni
 }
 
 /** Assis (Personnage.asseoir) : le bassin descend de `bassin`, les chevilles vont en `pieds` (repère du personnage). */
-export interface Assise { bassin: Vector3; pieds: Record<'L' | 'R', Vector3>; suivre: ('L' | 'R')[]; dos: number }
+interface Assise { bassin: Vector3; pieds: Record<'L' | 'R', Vector3>; suivre: ('L' | 'R')[]; dos: number }
 
 /** Deux os bout à bout (bras et avant-bras, cuisse et jambe), tels qu'ils sont au repos. */
 interface Chaine {
@@ -158,8 +159,16 @@ interface Chaine {
   fa0: Quaternion
   fb0: Quaternion
 }
-interface Clip { duree: number; genre: string; libres: boolean; os: Map<string, { val: Interpolant; depart: Quaternion }>; bassin?: { val: Interpolant; depart: Vector3 } }
-export interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; f?: Vector3; piece?: string }
+type Piste = Pick<Interpolant, 'evaluate'>
+interface Clip { duree: number; genre: string; libres: boolean; os: Map<string, { val: Piste; depart: Quaternion }>; bassin?: { val: Piste; depart: Vector3 }; pas?: (t: number) => Pas }
+
+/** Où va chaque pied (par rapport à sa place de repos, repère du personnage) et de combien sa pointe baisse. */
+export type Pas = Record<Cote, { ou: Vector3; pointe: number }>
+/** Un mouvement que le personnage apprend dans la page (Personnage.apprendre) : à chaque image clé, `poser` met le corps en
+ *  place à partir de la pose debout (ajouter, poserMain, fermer, decalerBassin, emprunter…) et rend ses pieds s'ils bougent.
+ *  Une boucle finit sur la même pose que son début ; un geste et une pose partent de la pose debout. */
+export interface Appris { nom: string; genre: 'boucle' | 'pose' | 'geste'; duree: number; images: [number, (b: Personnage) => Partial<Pas> | void][] }
+interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; f?: Vector3; piece?: string }
 
 interface PiecePortee { peau: SkinnedMesh; fiche: FichePiece; os: Bone[]; parents: Bone[]; reposSource: Map<string, Matrix4>; dehors?: Float32Array }
 
@@ -172,6 +181,7 @@ export class Piece {
 
   static async lire(glb: ArrayBuffer, fiche: FichePiece): Promise<Piece> {
     const gltf = await chargeur().parseAsync(glb, '')
+    await lireNiveaux(gltf)
     return new Piece(gltf.scene, fiche)
   }
 }
@@ -217,6 +227,8 @@ export class Personnage {
   assise: Assise | null = null
   /** Le mouvement du moment laisse les pieds libres (nage) : poserPieds() ne les remet pas au sol. */
   piedsLibres = false
+  /** Où le mouvement du moment met les pieds (la danse, un pied qui bat la mesure) : poserPieds() les y pose. */
+  private pasDuGeste: Pas | null = null
 
   constructor(scene: Group, clips: AnimationClip[], fiche: Fiche) {
     this.fiche = fiche
@@ -281,6 +293,9 @@ export class Personnage {
     this.reposLocal[nom] = b.quaternion.clone()
     this.reposParent[nom] = parent ?? b.parent!.getWorldQuaternion(new Quaternion())
     this.reposPos[nom] = b.position.clone()
+    // À chaque tour, three.js recalcule aussi les trois angles de l'os (`rotation`) : personne ne les lit, et cela coûtait
+    // un dixième des poses de la danse (24/12). Un os se tourne par son `quaternion`.
+    b.quaternion._onChange(() => {})
   }
 
   private ajouterVolumes(liste: FicheVolume[], repos: (os: string) => Matrix4, piece?: string): void {
@@ -319,6 +334,7 @@ export class Personnage {
   /** Charge le modèle depuis ses octets (aucune image n'est dedans : la page pose la sienne). */
   static async lire(glb: ArrayBuffer, fiche: Fiche): Promise<Personnage> {
     const gltf = await chargeur().parseAsync(glb, '')
+    await lireNiveaux(gltf)
     return new Personnage(gltf.scene, gltf.animations, fiche)
   }
 
@@ -470,6 +486,78 @@ export class Personnage {
 
   // ─── Les mouvements du corps ───────────────────────────────────────────────────────────────
 
+  /** S'il a ce mouvement : fabriqué par l'atelier, ou appris. */
+  sait(nom: string): boolean { return this.clips.has(nom) }
+
+  /** 'boucle', 'pose' ou 'geste'. */
+  genre(nom: string): string | undefined { return this.clips.get(nom)?.genre }
+
+  /**
+   * Ajoute un mouvement à sa bibliothèque, sans rien refabriquer : les images clés sont posées une fois sur son propre corps
+   * et gardées ; il se joue ensuite comme les autres (mouvoir, Vivant, Foule), sur le modèle entier et sur le léger. D'une
+   * image clé à la suivante, le corps part et arrive en douceur. Un mouvement déjà su est gardé tel quel.
+   */
+  apprendre(m: Appris): void {
+    if (this.clips.has(m.nom)) return
+    const { assise, obstacles } = this
+    this.assise = null
+    this.obstacles = undefined
+    const jambes = new Set((['L', 'R'] as const).flatMap((c) => this.fiche.pieds[c].os as string[]))
+    // Ses os à lui, pas ceux d'une pièce portée (elle peut être retirée) ; les jambes suivent les pieds (poserPieds).
+    const noms = Object.keys(this.fiche.os).filter((n) => this.os[n] && !jambes.has(n))
+    const h = this.os.hips.position
+    this.mouvoir(0)
+    const debout = new Map(noms.map((n) => [n, this.os[n].quaternion.clone()])), bassin0 = h.clone()
+    const cles = m.images.map(([t, poser]) => {
+      this.mouvoir(0)
+      const pas = poser(this) ?? {}
+      return { t, os: new Map(noms.map((n) => [n, this.os[n].quaternion.clone()])), bassin: h.clone(), pas }
+    })
+    this.mouvoir(0)
+    this.assise = assise
+    this.obstacles = obstacles
+    const ou = (t: number): [number, number] => {
+      let i = 0
+      while (i < cles.length - 2 && t >= cles[i + 1].t) i++
+      const u = Math.min(1, Math.max(0, (t - cles[i].t) / (cles[i + 1].t - cles[i].t)))
+      return [i, u * u * (3 - 2 * u)]
+    }
+    const clip: Clip = { duree: m.duree, genre: m.genre, libres: false, os: new Map() }
+    for (const n of noms) {
+      const q0 = debout.get(n)!, l = cles.map((c) => c.os.get(n)!)
+      if (l.every((q) => q.angleTo(q0) < 1e-4)) continue
+      const q = new Quaternion(), out = [0, 0, 0, 1]
+      clip.os.set(n, { depart: q0.clone().invert(), val: { evaluate: (t: number) => { const [i, u] = ou(t); return q.slerpQuaternions(l[i], l[i + 1], u).toArray(out) } } as Piste })
+    }
+    if (cles.some((c) => c.bassin.distanceTo(bassin0) > 1e-5)) {
+      const p = new Vector3(), out = [0, 0, 0]
+      clip.bassin = { depart: bassin0, val: { evaluate: (t: number) => { const [i, u] = ou(t); return p.lerpVectors(cles[i].bassin, cles[i + 1].bassin, u).toArray(out) } } as Piste }
+    }
+    if (cles.some((c) => c.pas.L || c.pas.R)) {
+      const zero = { ou: new Vector3(), pointe: 0 }
+      clip.pas = (t) => {
+        const [i, u] = ou(t)
+        const pied = (c: Cote) => { const a = cles[i].pas[c] ?? zero, b = cles[i + 1].pas[c] ?? zero; return { ou: a.ou.clone().lerp(b.ou, u), pointe: a.pointe + (b.pointe - a.pointe) * u } }
+        return { L: pied('L'), R: pied('R') }
+      }
+    }
+    this.clips.set(m.nom, clip)
+  }
+
+  /** Pour une image clé (apprendre) : amène des os vers la pose qu'ils ont dans un autre de ses mouvements, à l'instant t.
+   *  Cette pose est déjà réglée pour son corps (un ventre rond, des bras courts) ; k de 0 à 1 : de combien il y va. */
+  emprunter(nom: string, t: number, os: readonly string[], k = 1): void {
+    const clip = this.clips.get(nom)
+    if (!clip) throw new Error(`${this.fiche.nom} n'a pas le mouvement « ${nom} ».`)
+    for (const n of os) {
+      const p = clip.os.get(n)
+      if (!p) continue
+      _q.copy(p.depart).multiply(_q2.fromArray(p.val.evaluate(t) as unknown as number[]))
+      this.os[n].quaternion.multiply(_q2.copy(UN).slerp(_q, k))
+    }
+    this.racine.updateMatrixWorld(true)
+  }
+
   /** La durée d'un mouvement de la bibliothèque. */
   duree(nom: string): number {
     const c = this.clips.get(nom)
@@ -482,10 +570,12 @@ export class Personnage {
    * posées par-dessus. Une pose se dose par u (0 à 1), un geste se lit à son instant t.
    * À appeler avant tout le reste (mains, pieds, visage).
    */
-  mouvoir(t: number, couches: Couche[] = [], fond = 'repos'): void {
+  /** `entier` faux : ce qui suit ne lira que des os (position, tour), et remettra tout le corps à jour à la fin (vivre). */
+  mouvoir(t: number, couches: Couche[] = [], fond = 'repos', entier = true): void {
     const f = this.clips.get(fond)
     if (!f) throw new Error(`${this.fiche.nom} n'a pas le mouvement « ${fond} ».`)
     this.piedsLibres = f.libres
+    this.pasDuGeste = null
     this.posees = {}
     this.busteLibre = null
     this.suivis = []
@@ -501,6 +591,7 @@ export class Personnage {
     if (f.bassin) h.fromArray(f.bassin.val.evaluate(tr) as unknown as number[])
     else h.copy(this.bassinBase)
     this.brasSans.clear()
+    this.ailesVues = false
     const libre = !!this.obstacles && couches.some((c) => GESTES_LIBRES.has(c.nom))
     if (libre) for (const c of ['L', 'R'] as const) for (const nom of this.fiche.bras[c].os) this.brasSans.set(nom, this.os[nom].quaternion.clone())
     for (const c of couches) {
@@ -510,6 +601,11 @@ export class Personnage {
       const tc = c.u !== undefined ? Math.min(Math.max(c.u, 0), 1) * clip.duree : Math.min(Math.max(c.t ?? 0, 0), clip.duree)
       if (tc <= 0 || poids <= 0) continue
       if (clip.libres) this.piedsLibres = true
+      if (clip.pas) {
+        const p = clip.pas(tc)
+        this.pasDuGeste ??= { L: { ou: new Vector3(), pointe: 0 }, R: { ou: new Vector3(), pointe: 0 } }
+        for (const k of ['L', 'R'] as const) { this.pasDuGeste[k].ou.addScaledVector(p[k].ou, poids); this.pasDuGeste[k].pointe += p[k].pointe * poids }
+      }
       for (const [nom, p] of clip.os) {
         const os = this.os[nom]
         if (!os) continue
@@ -534,7 +630,8 @@ export class Personnage {
       if (this.os.tail) this.ajouter('tail', _v.set(1, 0, 0), -0.7)
     }
     for (const e of this.pieces.values()) for (const x of e.fiche.plie ?? []) this.ajouter(x.os, _v.set(x.axe[0], x.axe[1], x.axe[2]), x.angle)
-    this.racine.updateMatrixWorld(true)
+    if (entier) this.racine.updateMatrixWorld(true)
+    else this.racine.updateWorldMatrix(true, false)
   }
 
   /**
@@ -764,7 +861,7 @@ export class Personnage {
   }
 
   /** Garde les pieds posés là où ils étaient au repos : la jambe suit le bassin. */
-  poserPieds(pas?: Partial<Record<Cote, { ou: Vector3; pointe: number }>>): void {
+  poserPieds(pas: Partial<Pas> | null = this.pasDuGeste): void {
     if (this.piedsLibres) return                 // dans l'eau : les jambes jouent le mouvement
     const A = this.assise
     for (const c of ['L', 'R'] as const) {
@@ -1087,6 +1184,19 @@ export class Personnage {
   /** Ce que la queue évite : les solides des meubles et du décor (donnés par le tableau, src/solides.ts). */
   obstacles?: () => { mesh: Object3D; morceaux: Morceau[] }[]
   private pointsQueue?: number[]
+  private porteeQueue?: Portee[]
+  private porteeBras?: Record<Cote, Portee[]>
+  /** Les os qui portent ces points de la peau, et jusqu'où chacun les porte. */
+  private portees(points: number[]): Portee[] {
+    const { position, skinIndex: si, skinWeight: sw } = this.peau.geometry.attributes, sq = this.peau.skeleton
+    const loin = new Map<number, number>()
+    for (const i of points) for (let j = 0; j < 4; j++) {
+      if (sw.getComponent(i, j) <= 0) continue
+      const k = si.getComponent(i, j)
+      loin.set(k, Math.max(loin.get(k) ?? 0, _v.fromBufferAttribute(position, i).applyMatrix4(this.peau.bindMatrix).applyMatrix4(sq.boneInverses[k]).length()))
+    }
+    return [...loin].map(([k, r]) => ({ os: sq.bones[k], r }))
+  }
   /** Le tour ajouté à la queue à la dernière image (levée, côté), gardé tant qu'il sert : pas de queue qui clignote. */
   private queueTour: [number, number] = [0, 0]
 
@@ -1111,16 +1221,21 @@ export class Personnage {
       this.pointsQueue = l.filter((_, i) => i % pas === 0)
     }
     if (!this.pointsQueue.length) return
+    // Rien à portée de la queue telle qu'elle est : elle est libre, sans rien mesurer.
+    this.porteeQueue ??= this.portees(this.pointsQueue)
+    os.updateMatrixWorld(true)
+    const proches = solidesProches(solides, this.porteeQueue)
+    if (!proches.length) { this.queueTour = [0, 0]; return }
     const q0 = os.quaternion.clone()
     const p = new Vector3(), loc = new Vector3(), inv = new Matrix4()
-    const pire = (a: number, b: number): number => {
+    const pire = (a: number, b: number, parmi = solides): number => {
       os.quaternion.copy(q0)
       if (a) this.ajouter('tail', _v.set(1, 0, 0), a)
       if (b) this.ajouter('tail', _v.set(0, 1, 0), b)
       os.updateMatrixWorld(true)
       let d = 0
       const pts = this.pointsQueue!.map((i) => peau.getVertexPosition(i, new Vector3()).applyMatrix4(peau.matrixWorld))
-      for (const s of solides) {
+      for (const s of parmi) {
         inv.copy(s.mesh.matrixWorld).invert()
         const e = s.mesh.matrixWorld.getMaxScaleOnAxis()
         for (const w of pts) {
@@ -1132,7 +1247,7 @@ export class Personnage {
     }
     const libre = (a: number, b: number) => pire(a, b) < FROLEMENT
     let choix: [number, number] = [0, 0]
-    if (!libre(0, 0)) {
+    if (pire(0, 0, proches) >= FROLEMENT) {
       if (this.queueTour.some((x) => x) && libre(...this.queueTour)) choix = this.queueTour
       else {
         let mieux = Infinity
@@ -1161,16 +1276,26 @@ export class Personnage {
    * d'à côté. Si la peau de l'avant-bras ou de la main entre de plus de 5 mm dans un solide proche, ce bras-là, et lui
    * seul, revient vers sa pose sans le geste, du moins qu'il faut pour en sortir. Appelé par pendre() ; les gestes qui
    * visent quelque chose (donner, montrer, poser) ne sont pas touchés.
+   * Les ailes d'un oiseau vont plus loin (24/12) : au repos, elles s'écartent du corps deux fois plus que lui. Là où c'est
+   * étroit, elles se serrent contre lui, geste ou pas, du moins qu'il faut (repliAiles) ; pas l'aile qui tient ou montre.
    */
   rangerBras(): void {
-    if (!this.brasSans.size || !this.obstacles) return
+    const ailes = this.clips.has('battre') && !this.ailesVues      // une fois par pose : pendre() revient après une main posée
+    this.ailesVues = true
+    if ((!this.brasSans.size && !ailes) || !this.obstacles) return
     const solides = this.obstacles()
     if (!solides.length) return
     const peau = this.peau
     this.pointsBras ??= { L: this.peauDuBras('L'), R: this.peauDuBras('R') }
-    const inv = solides.map((s) => new Matrix4().copy(s.mesh.matrixWorld).invert())
+    this.porteeBras ??= { L: this.portees(this.pointsBras.L), R: this.portees(this.pointsBras.R) }
+    const proches = { L: solidesProches(solides, this.porteeBras.L), R: solidesProches(solides, this.porteeBras.R) }
+    if (!proches.L.length && !proches.R.length && !this.repliAiles.L && !this.repliAiles.R) return
+    const inverses = (l: { mesh: Object3D }[]) => l.map((s) => new Matrix4().copy(s.mesh.matrixWorld).invert())
+    const invProches = { L: inverses(proches.L), R: inverses(proches.R) }
+    let inv: Matrix4[] | null = null
     const loc = new Vector3(), w = new Vector3()
     for (const c of ['L', 'R'] as const) {
+      if (!proches[c].length) { this.serrerAile(c, 0); continue }
       const noms = this.fiche.bras[c].os
       const geste = noms.map((n) => this.os[n].quaternion.clone())
       const poser = (k: number) => {
@@ -1179,18 +1304,41 @@ export class Personnage {
       }
       const pire = (k: number): number => {
         if (k > 0) poser(k)
+        // Le bras tel qu'il est : seulement ce qui est à sa portée ; déplacé, tout ce qu'il y a autour.
+        const parmi = k > 0 ? solides : proches[c], I = k > 0 ? (inv ??= inverses(solides)) : invProches[c]
         let d = 0
         for (const i of this.pointsBras![c]) {
           peau.getVertexPosition(i, w).applyMatrix4(peau.matrixWorld)
-          solides.forEach((s, j) => {
-            loc.copy(w).applyMatrix4(inv[j])
+          parmi.forEach((s, j) => {
+            loc.copy(w).applyMatrix4(I[j])
             for (const m of s.morceaux) d = Math.max(d, profondeur(loc, m) * s.mesh.matrixWorld.getMaxScaleOnAxis())
           })
         }
         return d
       }
-      let mieux = pire(0)
-      if (mieux < FROLEMENT) continue
+      const serrer = () => {
+        if (!ailes || this.posees[c]) { this.repliAiles[c] = 0; return }
+        const os = this.os[noms[0]], q0 = os.quaternion.clone()
+        const plie = (a: number): number => {
+          os.quaternion.copy(q0)
+          if (a) this.ajouter(noms[0], _v.set(0, 0, 1), c === 'L' ? -a : a)
+          os.updateMatrixWorld(true)
+          return pire(0)
+        }
+        let a = 0
+        const large = pire(0)
+        if (large >= FROLEMENT) {
+          a = REPLI
+          const serre = plie(a)
+          if (serre >= large) a = 0      // serrée, elle n'y gagne rien (le bout touche le sol) : elle reste comme elle est
+          else if (serre < FROLEMENT) for (let bas = 0, n = 0; n < 4; n++) { const milieu = (bas + a) / 2; if (plie(milieu) < FROLEMENT) a = milieu; else bas = milieu }
+          os.quaternion.copy(q0)
+          os.updateMatrixWorld(true)
+        }
+        this.serrerAile(c, a)
+      }
+      let mieux = this.brasSans.size ? pire(0) : 0
+      if (mieux < FROLEMENT) { serrer(); continue }
       let k = 0
       for (let e = 1; e <= 8; e++) {
         const d = pire(e / 8)
@@ -1200,7 +1348,21 @@ export class Personnage {
       // Au plus juste entre le dernier essai qui touche et le premier qui ne touche plus : le bras glisse sans saccade.
       if (mieux < FROLEMENT) for (let bas = k - 1 / 8, n = 0; n < 4; n++) { const milieu = (bas + k) / 2; if (pire(milieu) < FROLEMENT) k = milieu; else bas = milieu }
       poser(k)
+      serrer()
     }
+  }
+
+  /** De combien chaque aile est serrée contre le corps (radians), gardé d'une image à l'autre : elle se serre vite et se
+   *  rouvre doucement, sans saccade. */
+  private ailesVues = false
+  private readonly repliAiles: Record<Cote, number> = { L: 0, R: 0 }
+  private serrerAile(c: Cote, vise: number): void {
+    const a = this.repliAiles[c], b = Math.abs(vise - a) < 0.01 ? vise : a + (vise - a) * (vise > a ? 0.6 : 0.12)
+    this.repliAiles[c] = b
+    if (!b || this.posees[c]) return
+    const nom = this.fiche.bras[c].os[0]
+    this.ajouter(nom, _v.set(0, 0, 1), c === 'L' ? -b : b)
+    this.os[nom].updateMatrixWorld(true)
   }
 
   /** Des points de la peau de l'avant-bras et de la main (150 au plus). */
@@ -1222,6 +1384,9 @@ export class Personnage {
 /** Les gestes de la bibliothèque que l'on fait en l'air, sans rien viser (l'accroupi de chaque petit saut, les ailes qui
  *  battent en vol ou sur place) : leurs bras évitent les meubles (rangerBras). */
 const GESTES_LIBRES = new Set(['saluer', 'joie', 'hausser', 'etirer', 'sursauter', 'incliner', 'trepigner', 'balancer', 'accroupir', 'battre'])
+
+/** Le plus qu'une aile se serre contre le corps (radians) : la limite de l'épaule (fiche, `amplitudes`). */
+const REPLI = 0.5
 
 /** Les tours essayés pour sortir une queue d'un solide (levée autour de x, négatif = vers le haut ; côté autour de y),
  *  du plus petit au plus grand. */

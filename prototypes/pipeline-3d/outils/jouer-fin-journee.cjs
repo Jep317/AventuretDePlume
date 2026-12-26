@@ -3,20 +3,18 @@
 // La nuit et « Là-haut » finissent dans leurs robots (jouer-nuit.cjs --matin, jouer-montagne.cjs).
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-fin-journee.cjs [dossier des pages] [--captures dossier] [--taille 915x412]
 const { lireLaGazette, passerLaFin } = require('./fin-journee-robot.cjs')
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
-const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const AVEC = ['--captures', '--taille']
 const dossier = args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'apercus/prologue'
-const captures = opt('--captures', null)
-const [width, height] = opt('--taille', '915x412').split('x').map(Number)
+const captures = val('--captures', null)
+const [width, height] = val('--taille', '915x412').split('x').map(Number)
 if (captures) fs.mkdirSync(captures, { recursive: true })
 const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi} : ${JSON.stringify(plus)}`); console.log('OK  ' + quoi) }
 ;(async () => {
   const { serveur } = require('./serveur.cjs').servir(dossier)
   const url = (p) => `http://localhost:${serveur.address().port}/${p}`
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const c = await b.newContext({ viewport: { width, height } })
   const fautes = []
   c.on('weberror', (e) => fautes.push(e.error().message))
@@ -24,7 +22,7 @@ const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi} : ${JSO
   require('./serveur.cjs').surveiller(p, fautes)
   let n = 0
   const photo = async (nom) => { if (captures) { await p.waitForTimeout(500); await p.screenshot({ path: `${captures}/${String(++n).padStart(2, '0')}-${nom}.jpg`, type: 'jpeg', quality: 80 }) } }
-  // Une vraie sauvegarde du jeu, avec un chapeau : l'aventure n'y touche pas.
+  // Une vraie sauvegarde du jeu, avec un chapeau : l'aventure n'y change que les gemmes.
   const SAUVEGARDE = JSON.stringify({ version: 2, gems: 7, owned: ['beanie:bleu'], equipped: ['beanie:bleu'], companion: 'owl' })
   await p.goto(url('vestiaire/plume/index.json'))
   await p.evaluate((s) => localStorage.setItem('plume.save', s), SAUVEGARDE)
@@ -43,7 +41,7 @@ const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi} : ${JSO
   const e = await etat()
   await photo('matin')
   verifier(e.joues.includes('gazette-1') && e.joues.includes('des-cris-au-loin'), 'la gazette, puis les cris ; il reste le chemin du moulin', e.joues)
-  verifier((await p.evaluate(() => localStorage.getItem('plume.save'))) === SAUVEGARDE, 'la sauvegarde du jeu est la même', null)
+  verifier((await p.evaluate(() => localStorage.getItem('plume.save'))) === JSON.stringify({ ...JSON.parse(SAUVEGARDE), gems: 27 }), 'la sauvegarde du jeu : 20 gemmes de plus, rien d’autre', null)
   // La suite de l'histoire : la casquette remplace le bonnet qu'elle portait alors ; un autre chapeau choisi depuis l'emporte.
   const porte = async (page) => {
     await p.goto('about:blank')

@@ -6,7 +6,8 @@
 import { AdditiveBlending, CanvasTexture, Group, PointLight, Sprite, SpriteMaterial } from 'three'
 
 let texture: CanvasTexture | null = null
-function halo(): CanvasTexture {
+/** Le halo rond et doux, blanc : une seule texture pour toutes les lueurs de la page. */
+export function halo(): CanvasTexture {
   if (texture) return texture
   const c = document.createElement('canvas')
   c.width = c.height = 128

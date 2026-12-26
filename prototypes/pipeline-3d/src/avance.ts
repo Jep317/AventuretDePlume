@@ -5,6 +5,7 @@
 // en mode « économie de données », ou si l'hébergeur interdit de garder les fichiers, il ne se passe rien.
 import { HEROS, ROLE } from './heros'
 
+declare global { interface Window { plumeAvance?(page: string, combien: number, encore: () => boolean): Promise<void> } }
 type Lien = { pages: { page: string; fichiers: string[] }[] }
 let lien: Promise<Lien | null> | undefined
 const lus = new Set<string>()
@@ -18,6 +19,8 @@ export function suspendre(): void { tour++ }
 export async function lireDAvance(page: string, delai = 3000): Promise<void> {
   const moi = ++tour
   if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+  // Le lien rangé en paquets (outils/lien-claude.cjs) : ceux des pages qui suivent (une nuit en enchaîne six), pas toute l'aventure.
+  if (window.plumeAvance) { await new Promise((ok) => setTimeout(ok, delai)); return window.plumeAvance(page.split('#')[0], 6, () => moi === tour) }
   lien ??= fetch('lien.json').then((r) => (r.ok ? (r.json() as Promise<Lien>) : null)).catch(() => null)
   const l = await lien
   if (!l) return

@@ -11,12 +11,12 @@ import { proposer } from './proposer'
 import { DELAIS, relancer } from './relance'
 
 export const JEU = 'marelle'
-export type TraceMarelle = { finies: number }
+type TraceMarelle = { finies: number }
 export const estMarelle = (t: Trace): t is TraceMarelle => { const x = t as Partial<TraceMarelle> | null; return !!x && typeof x === 'object' && !Array.isArray(x) && Number.isInteger(x.finies) && x.finies! >= 0 }
-export const marellesFinies = (): number => annexes.trace(JEU, estMarelle)?.finies ?? 0
+const marellesFinies = (): number => annexes.trace(JEU, estMarelle)?.finies ?? 0
 
 // ─── Une phrase à sauter (sans écran : essayée dans annexes-ja7.test.ts) ───────────────────────────────────────
-export type Verdict = 'juste' | 'debut' | 'suite' | 'fin' | 'ecarte'
+type Verdict = 'juste' | 'debut' | 'suite' | 'fin' | 'ecarte'
 export class Saut {
   readonly mots: string[]
   /** Combien de mots sont sautés. */
@@ -37,7 +37,7 @@ export class Saut {
   get ecartes(): number[] { return this.essayes.length > 2 ? [...this.essayes] : [] }
 }
 
-export interface HoteMarelle {
+interface HoteMarelle {
   dire: Dire
   taire(): void
   /** Plume rejoint Lulu. */

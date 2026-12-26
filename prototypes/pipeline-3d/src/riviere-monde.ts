@@ -19,7 +19,7 @@ import { TrainVivant } from './train-vif'
 
 const RAIL = 0.16
 
-export interface MondeRiviere {
+interface MondeRiviere {
   /** Le monde à l'instant t : l'eau coule, la roue tourne, la lanterne brille, le train roule. */
   image(t: number): void
   /** Le pont réparé (le train traverse) ou non (il s'arrête avant). */

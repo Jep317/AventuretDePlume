@@ -7,6 +7,7 @@
 //   3. le voyage : d'abord le train vu de la berge, puis la fenêtre du wagon, puis l'arrivée ; toucher l'image le fait siffler.
 // Ouverte par une autre page (src/prendre-train.ts, `#cadre`) : elle lui rend la gare où l'on descend. Seule : la page d'essai.
 // Dans l'adresse : #depuis=, #ouvertes=a,b, #descendre=a,b, #pont=emporte|repare|pietons|au-barrage (les poutres sont chez Firmin)|sans, #vite, #muet.
+import { $, params, surErreur } from './page'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Color, DirectionalLight, Fog, Mesh, Vector3 } from 'three'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
@@ -19,27 +20,27 @@ import { plaque, poser } from './etiquette'
 import { jouerSon } from './farces'
 import { LieuPilote, VITE, type Place } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
+import { chargerPolices } from './polices'
 import { DELAIS, relancer } from './relance'
 import { octets, rendu } from './rendu'
 import { hauteur, NUS, REPLATS } from './riviere-relief'
 import { monterRiviere } from './riviere-monde'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
-import { accrocheMonde, Fumee, Roues } from './train-vif'
+import { Fumee } from './fumee'
+import { accrocheMonde, Roues } from './train-vif'
 import { Voix } from './voix'
+import { GrandeHorloge } from './gare-monde'
+import { etatDeLHorloge, heureDuMoment } from './horloge-partout'
 import './page.css'
 import './train.css'
 
-const GLB = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.glb', '../modele/objets/{train_*,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.png', '../modele/objets/{train_*,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.json', '../modele/objets/{train_*,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.glb', '../modele/objets/{train_*,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.png', '../modele/objets/{train_*,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,hector}/{plume,hector}.json', '../modele/objets/{train_*,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,halte_quai,halte_abri,halte_butoir,arbre_sapin,pont,pont_planche,poteau_notice,pont_repare,pont_casse,voie_*,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 // ─── Le voyage demandé ───────────────────────────────────────────────────────────────────────────
-const params = new URLSearchParams(location.hash.slice(1))
 const CADRE = params.has('cadre')
 const TOUTES = GARES.map((g) => g.id)
 const gares = (nom: string, defaut: Gare[]) => (params.has(nom) ? TOUTES.filter((g) => params.get(nom)!.split(',').includes(g)) : defaut)
@@ -76,6 +77,8 @@ await R.habiller(T, (c) => PNG['../modele/' + c])
 const poses = placer(T, DECOR)
 const M = (id: string) => T.meubles.get(id)!
 const monde = monterRiviere(R, M)
+// (Le petit train de Mirabou est celui de 4 heures.)
+new GrandeHorloge(M).regler(etatDeLHorloge(), heureDuMoment('apres-midi'))
 monde.repare = PONT === 'repare'
 monde.pietons = PONT === 'pietons'
 M('train').racine.visible = false
@@ -156,7 +159,7 @@ function image(t: number, dt: number): void {
     const p = v.o.racine.position.set(train.x + v.x, RAIL + 0.7 * saut * Math.cos(i), VOIE_Z)
     v.o.racine.visible = v.volet.racine.visible = train.visible
     // le volet s'enroule sous le linteau (à 1,42 m)
-    const s = 1 - 0.94 * v.ouvert * v.ouvert * (3 - 2 * v.ouvert)
+    const s = 1 - 0.97 * v.ouvert * v.ouvert * (3 - 2 * v.ouvert)
     v.volet.racine.scale.set(1, s, 1)
     v.volet.racine.position.set(p.x, p.y + 1.42 * (1 - s), p.z)
     if (v.charge && v.ouvert > 0.01 && train.visible) {
@@ -295,6 +298,7 @@ async function voyager(w: number, vers: Gare): Promise<void> {
   await sauterDans(dedans)
   aBord = w
   L.lacet = 0
+  L.vies.get(plume)!.retenue.set('joie', 0.4)      // de petits bonds : le volet relevé est juste au-dessus de sa tête
   void L.vies.get(plume)!.jouer('joie')
   await dire(REPLIQUES.depart)
   siffler()
@@ -333,6 +337,7 @@ async function voyager(w: number, vers: Gare): Promise<void> {
   ici = vers
   aBord = null
   const quai = new Vector3(X[ici] + wagons[w].x, QUAI, 1.0)
+  L.vies.get(plume)!.retenue.delete('joie')
   await sauterDans(quai)
   wagons[w].vise = 0
   await L.allerA(place(ici), [[X[ici] + wagons[w].x, 1.45]])
@@ -345,7 +350,7 @@ async function sauterDans(a: Vector3): Promise<void> {
     const pas = () => {
       const k = Math.min(1, (L.horloge - t0) / 0.42)
       plume.racine.position.lerpVectors(de, a, k)
-      plume.racine.position.y += 0.22 * Math.sin(Math.PI * k)
+      plume.racine.position.y += 0.05 * Math.sin(Math.PI * k)      // tout juste au-dessus du seuil : ses aigrettes passent sous le volet
       if (k < 1) requestAnimationFrame(pas)
       else ok()
     }
@@ -399,8 +404,7 @@ async function finir(): Promise<void> {
   $('#fin').hidden = false
 }
 $('#rejouer').onclick = () => location.reload()
-addEventListener('error', (e) => noter('Erreur : ' + e.message))
-addEventListener('unhandledrejection', (e) => noter('Erreur : ' + String((e.reason as Error)?.message ?? e.reason)))
+surErreur((m) => noter('Erreur : ' + m))
 
 // ─── Pour le robot (outils/jouer-train.cjs) ──────────────────────────────────────────────────────
 declare global { interface Window { train: unknown } }

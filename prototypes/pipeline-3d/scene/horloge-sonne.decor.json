@@ -1,0 +1,8 @@
+{
+ "lieu": "village.gare",
+ "note": "Ce que le lot JH3 pose à la gare : la barrière du quai où Margot se perche, et la lettre d'Anatole. src/horloge-sonne.ts les montre ; ailleurs, rien n'en est chargé.",
+ "decor": [
+  {"id": "barriere.quai", "objet": "rue_jeux_cloture", "en": [12.75, 10.4], "lacet": -1.2},
+  {"id": "lettre.anatole", "objet": "lettre", "en": [10, 1]}
+ ]
+}

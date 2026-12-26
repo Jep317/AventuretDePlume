@@ -18,15 +18,18 @@ import { Lecture, type Style } from './lire'
 import { designer, surSurvol } from './liens-boutons'
 import { insecable } from './etiquette'
 import { Navigation, contourner, jalonner, type DeclLieu, type ObjetLieu, type Touchable, type Zone } from './navigation'
-import { Personnage } from './personnage'
+import { params } from './page'
+import { Personnage, type Couche } from './personnage'
 import type { PageJeu } from './passage-jeu'
 import { PILOTEE, piloter, type Paroles, type Scene } from './pilote'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
+import { ecarter } from './ecart'
 import { avance, enRoute, solidesDuLieu, type Trajet } from './envolee'
-import { Vivant, vivre } from './vie'
+import { Attentes } from './temps-page'
+import { GRAND, Sautiller, Vivant, vivre, type FormeSaut } from './vie'
 
-export const VITE = new URLSearchParams(location.hash.slice(1)).has('vite') ? 6 : 1
+export const VITE = params.has('vite') ? 6 : 1
 export type Place = [number, number, number]
 
 /** Une chose qui se touche (un id que la page du moteur ouvre) : ses objets (`id#zone`) ou ses zones, où Plume va. */
@@ -55,8 +58,19 @@ export interface OptionsLieu {
   vues: Record<string, number[]>
   /** Le monde à l'instant t (l'eau, le ciel…). */
   image(t: number, dt: number): void
+  /** Après les corps, posés pour cette image : ce qu'on y ajoute (un objet tenu dans les mains). */
+  apres?(t: number, dt: number): void
   /** Les autres personnages du lieu (ils vivent, regardent qui parle). */
   autres?: Record<string, Personnage>
+  /** Ce que Plume regarde quand la page anime elle-même les autres (une foule : src/foule.ts) ; null : la caméra. */
+  regard?(): Vector3 | null
+  /** La tête de qui parle, quand la page mène elle-même ses personnages (un cortège) : Plume le regarde. */
+  tete?(id: string): Vector3 | null
+  /** Ce qu'un autre personnage joue en plus (une pose tenue : une roue portée à deux mains). */
+  plus?(id: string): Couche[]
+  /** Ce qu'un autre personnage est en train de faire, et qui dure (il dort, il nage) : son visage, son mouvement de fond, où il
+   *  regarde. Pendant ce temps, ni gag ni coup d'œil. null : il vit comme d'habitude. */
+  tenue?(id: string): { humeur?: Record<string, number>; fond?: string; regard?: Vector3 } | null
 }
 
 /** Les écrans d'un lieu piloté : lire de près (posés dans la page, pour tous les lieux pareils). */
@@ -70,7 +84,7 @@ function boites(): { boite: HTMLElement; texte: HTMLElement; avec: HTMLButtonEle
   const st = document.createElement('style')
   // (petit écran : à droite des ronds du coin, comme les choix écrits de src/boutons.ts)
   st.textContent = '@media (max-height: 480px) and (max-width: 760px) { .enchaine body.en-boutique #lecture-pres { left: 236px !important; transform: none !important; } .enchaine body #choix-ecrit { left: 236px; right: 60px; } } #lecture-pres .boutons { display: flex; gap: 10px; justify-content: flex-end; } #lecture-pres .boutons button { font-size: 18px; padding: 8px 14px; } #lecture-pres .vert { background: #5c9a4a; border-color: #4b8239; color: #fff; } ' +
-    '#voila-pilote { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 7; font-size: 20px; padding: 10px 18px; border-radius: 12px; background: #5c9a4a; color: #fff; border: 0; box-shadow: 0 2px 8px rgba(40,25,10,.3); } #voila-pilote[hidden] { display: none; }'
+    '#voila-pilote { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 7; font-size: 20px; padding: 10px 18px; border-radius: 12px; background: #5c9a4a; color: #fff; border: 0; box-shadow: 0 2px 8px rgba(40,25,10,.3); } #voila-pilote[hidden] { display: none; } .enchaine #voila-pilote { right: calc(72px + env(safe-area-inset-right)); }'
   document.head.append(st)
   return { boite: d, texte: d.querySelector('#ecrit')!, avec: d.querySelector('#lire-ensemble')!, lu: d.querySelector('#j-ai-lu')! }
 }
@@ -87,14 +101,16 @@ export class LieuPilote {
   private retour: Vector3[] = []
   /** Plume est menée par autre chose que ses pas (elle plane, src/planer.ts) : appelé à chaque image à la place de sa marche. */
   mener: ((dt: number) => void) | null = null
-  private attentes: { fin: number; tenir: () => void }[] = []
+  /** … et l’enfant peut toucher pendant ce temps (elle porte une caisse et attend qu’il dise où la poser). */
+  menerEtToucher = false
+  private readonly attentes = new Attentes(() => this.horloge)
   private trajet: { s: Trajet; t: number; tenir: () => void } | null = null
   private touche: ((t: Touchable) => void) | null = null
   private ouvertsIci: Touchable[] = []
   private readonly lecture: Lecture
   private readonly ecran = boites()
   private aLu: (() => void) | null = null
-  /** « Lire avec Plume » : la page du moteur fait lire la voix (réglé par elle). */
+  /** « Lire avec Plume » : la page du moteur fait lire la voix (réglé par elle) ; '' : elle se tait. */
   lireAvec: ((texte: string) => void) | null = null
   private enLecture = ''
   readonly canvas: HTMLCanvasElement
@@ -111,7 +127,7 @@ export class LieuPilote {
   }
 
   get plume(): Personnage { return this.o.plume }
-  attendre = (s: number) => new Promise<void>((tenir) => this.attentes.push({ fin: this.horloge + s / VITE, tenir }))
+  attendre = (s: number) => this.attentes.attendre(s / VITE)
   auSol = (x: number, z: number) => new Vector3(x, this.o.sol(x, z), z)
   voir(vue: string | number[], duree = 1.4): Promise<void> {
     const v = typeof vue === 'string' ? this.o.vues[vue] : vue
@@ -120,13 +136,45 @@ export class LieuPilote {
   }
   poserVue(vue: string): void { const v = this.o.vues[vue]; if (v) this.o.cam.poser(v) }
 
+  private voile: HTMLElement | null = null
+  /** L'image se ferme au noir (`oui`) puis se rouvre : on passe dans un autre coin du même lieu (le terrier, l'atelier). */
+  async noir(oui: boolean): Promise<void> {
+    if (!this.voile) {
+      this.voile = document.createElement('div')
+      this.voile.style.cssText = 'position:fixed;inset:0;background:#0D0906;opacity:0;pointer-events:none;transition:opacity .45s;z-index:5'
+      document.body.append(this.voile)
+      void this.voile.offsetWidth
+    }
+    this.voile.style.opacity = oui ? '1' : '0'
+    await new Promise((f) => setTimeout(f, 480))
+  }
+
   // ─── Marcher ───
   sautiller(pts: Vector3[], pas = 0.4): Promise<void> {
     const auSol = (l: Vector3[]) => l.map((p) => p.setY(this.o.sol(p.x, p.z)))
     // Elle contourne ce qui se dresse sur son chemin (sonde, 23/12 : l'aile dans la bâche d'un miroir, un sapin, un banc).
-    const j = auSol(contourner(auSol(jalonner([this.plume.racine.position.clone(), ...pts], pas)), solidesDuLieu(this.o.R.monde), 0.3, this.o.sol))
+    const j = auSol(contourner(auSol(this.horsDesGens(jalonner([this.plume.racine.position.clone(), ...pts], pas))), solidesDuLieu(this.o.R.monde), 0.3, this.o.sol))
     return new Promise((tenir) => (this.trajet = { s: enRoute(j, this.plume, this.vies.get(this.plume)!, { vole: true, pause: 0.03 / VITE }), t: 0, tenir }))
   }
+  /** Aucun pas ne passe à travers ceux qui sont là (src/ecart.ts) : Plume sortait de la tour dans Hector (Jérémie, 24/12). Le but
+   *  ne bouge pas : la page l'a choisi. */
+  private horsDesGens(j: Vector3[]): Vector3[] {
+    const la = this.plume.racine.position, gens = Object.values(this.o.autres ?? {}).filter((b) => {
+      let vu: Object3D | null = b.racine
+      while (vu && vu.visible) vu = vu.parent
+      return !vu && Math.abs(b.racine.position.y - la.y) < 1.5
+    })
+    return gens.length ? [...ecarter(j, this.plume, gens).slice(0, -1), j[j.length - 1]] : j
+  }
+  /** Par ces points tels quels, à leur propre hauteur (une galerie qui descend) : elle ne vole pas et ne contourne rien. */
+  parLesPoints(pts: Vector3[]): Promise<void> {
+    return this.suivreTrajet(enRoute(jalonner([this.plume.racine.position.clone(), ...pts]), this.plume, this.vies.get(this.plume)!, { vole: false, pause: 0.03 / VITE }))
+  }
+  /** Des bonds, un par point (une marche, un trou où l'on saute) : oiseau ou pas, tout le monde saute. */
+  bondir(pts: Vector3[], f: FormeSaut = GRAND): Promise<void> {
+    return this.suivreTrajet(new Sautiller([this.plume.racine.position.clone(), ...pts], f, 0.06, this.vies.get(this.plume)!))
+  }
+  private suivreTrajet(s: Trajet): Promise<void> { return new Promise((tenir) => (this.trajet = { s, t: 0, tenir })) }
   async allerA([x, z, l]: Place, par: [number, number][] = []): Promise<void> {
     if (this.plume.racine.position.distanceTo(this.auSol(x, z)) > 0.05) await this.sautiller([...this.revenir(), ...par.map(([a, b]) => this.auSol(a, b)), this.auSol(x, z)])
     this.lacet = l
@@ -191,18 +239,18 @@ export class LieuPilote {
   cesser(): void { this.fermer() }
   /** Ce que la page prête au passage d'une mascotte (src/passage-jeu.ts) ; `dire` : la voix de la page du moteur. */
   pagePassage(dire: Paroles): PageJeu {
-    let suite: ((t: Touchable) => void) | null = null, parle = false
+    let parle = false
     return {
       dire: async (r) => { parle = true; try { await dire(r.qui, r.texte) } finally { parle = false } },
       toucher: (t) => {
         this.ouvertsIci = t
         this.nav.montrer({ ...this.o.lieu, touchables: t }, new Set(t.map((x) => x.vers)), this.objet)
         this.pret = true
-        return new Promise((ok) => (this.touche = suite = (x) => { this.fermer(); ok(x) }))
+        return new Promise((ok) => (this.touche = (x) => { this.fermer(); ok(x) }))
       },
       fermer: () => this.fermer(),
       occupee: () => parle || this.enTrainDeLire,
-      pause: (oui) => { this.pret = !oui && this.touche === suite },
+      lireAvec: (t) => this.lireAvec?.(t ?? ''),
       noter: () => {},
     }
   }
@@ -220,9 +268,9 @@ export class LieuPilote {
     c.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
     c.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; versRayon(e); c.style.cursor = this.nav.survoler(this.pret ? rayon : null) ? 'pointer' : '' })
     c.addEventListener('pointerleave', () => { this.nav.survoler(null); c.style.cursor = '' })
-    this.nav.prendre = (t) => { if (this.pret && this.touche && !this.mener) this.touche(t) }      // touchée pendant qu'on parlait encore
+    this.nav.prendre = (t) => { if (this.pret && this.touche && (!this.mener || this.menerEtToucher)) this.touche(t) }      // touchée pendant qu'on parlait encore
     c.addEventListener('pointerup', (e) => {
-      if (this.mener || !appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
+      if ((this.mener && !this.menerEtToucher) || !appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
       versRayon(e)
       const t = this.pret && this.touche ? this.nav.toucher(rayon) ?? this.nav.aCote(rayon) : null
       if (t) this.touche!(t)
@@ -234,7 +282,7 @@ export class LieuPilote {
   async lire(o: Objet | null, nom: string, texte: string, style: Style): Promise<void> {
     this.enLecture = texte
     if (o) await this.lecture.approcher(o, nom, texte, style, 1.4 / VITE)
-    else { this.ecran.texte.textContent = insecable(texte); this.ecran.boite.className = `lecture-pres ${style.matiere} ${style.ecriture}`; this.ecran.boite.hidden = false }
+    else { this.ecran.texte.textContent = insecable(texte); this.ecran.boite.className = `lecture-pres en-main ${style.matiere} ${style.ecriture}`; this.ecran.boite.hidden = false }
     await new Promise<void>((r) => (this.aLu = r))
     if (o) await this.lecture.revenir(1.1 / VITE)
     else this.ecran.boite.hidden = true
@@ -252,9 +300,7 @@ export class LieuPilote {
   // ─── L'image ───
   image(dt: number): void {
     this.horloge += dt
-    const prets = this.attentes.filter((a) => this.horloge >= a.fin)
-    this.attentes = this.attentes.filter((a) => this.horloge < a.fin)
-    for (const a of prets) a.tenir()
+    this.attentes.image()
     this.o.cam.suivre = !!this.trajet     // au téléphone, un long chemin se suit de plus près
     this.o.cam.image(dt)
     this.o.image(this.horloge, dt)
@@ -271,17 +317,21 @@ export class LieuPilote {
     else {
       plume.racine.rotation.y = this.lacet
       plume.racine.updateMatrixWorld(true)
+      const vu = this.o.regard?.() ?? null
       const parleur = this.parle && this.parle !== 'plume' ? this.o.autres?.[this.parle] : undefined
-      vivre(plume, this.vies.get(plume)!, { t: this.horloge, regard: parleur && parleur.racine.visible ? tete(parleur) : this.o.R.camera.position, ecoute: !!parleur, humeur: { content: 0.7 }, bouche: this.parle === 'plume' ? boucheEnCours() : 0, plus: this.trajet ? [{ nom: 'accroupir', u: this.trajet.s.a(this.trajet.t).accroupi }] : [] })
+      const ailleurs = this.parle && this.parle !== 'plume' ? this.o.tete?.(this.parle) : null
+      vivre(plume, this.vies.get(plume)!, { t: this.horloge, regard: ailleurs ?? (parleur && parleur.racine.visible ? tete(parleur) : vu ?? this.o.R.camera.position), ecoute: !!parleur || !!ailleurs || !!vu, humeur: { content: 0.7 }, bouche: this.parle === 'plume' ? boucheEnCours() : 0, plus: this.trajet ? [{ nom: 'accroupir', u: this.trajet.s.a(this.trajet.t).accroupi }] : [] })
       this.vies.get(plume)!.image(dt)
     }
     for (const [id, p] of Object.entries(this.o.autres ?? {})) {
       if (!p.racine.visible) continue
       const v = this.vies.get(p)!
       p.racine.updateMatrixWorld(true)
-      vivre(p, v, { t: this.horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: this.parle === id ? boucheEnCours() : 0 })
+      const tenue = this.o.tenue?.(id)
+      vivre(p, v, { t: this.horloge, regard: tenue?.regard ?? tete(plume), ecoute: !!tenue, humeur: tenue?.humeur ?? { content: 0.8 }, fond: tenue?.fond, bouche: this.parle === id ? boucheEnCours() : 0, plus: this.o.plus?.(id) })
       v.image(dt)
     }
+    this.o.apres?.(this.horloge, dt)
     this.nav.image(this.horloge, this.o.R.camera)
   }
   /** Lance la boucle (arrêtée par le robot : `figer`, puis `avancer`). */
@@ -303,6 +353,7 @@ export class LieuPilote {
     piloter({
       arriver: (depuis: string | null) => this.arriver(depuis),
       toucher: (ids: string[]) => this.toucher(ids),
+      cesser: () => this.cesser(),
       parle: (qui: string | null) => { this.parle = qui; if (qui === 'plume') void this.vies.get(this.plume)!.jouer('oui', 0.7) },
       designer,
       surSurvol,
@@ -319,9 +370,6 @@ export class LieuPilote {
   }
 }
 
-/** La racine d'un objet, pour viser (le robot, une caméra). */
-export const centre = (o: Object3D) => { o.updateMatrixWorld(true); return new Vector3().setFromMatrixPosition(o.matrixWorld) }
-
 /** Une place déclarée par l'atelier sur un objet (`places` de sa fiche), dans le repère du monde : [x, z, lacet, y?]. */
 export function placeDe(o: Objet, nom: string): Place & { y?: number } {
   const p = (o.fiche as { places?: Record<string, { en: [number, number]; lacet: number; y?: number }> }).places?.[nom]
@@ -330,10 +378,4 @@ export function placeDe(o: Objet, nom: string): Place & { y?: number } {
   const w = new Vector3(p.en[0], p.y ?? 0, p.en[1]).applyMatrix4(o.racine.matrixWorld)
   const r = Object.assign([w.x, w.z, p.lacet + o.racine.rotation.y] as Place, { y: w.y })
   return r
-}
-/** Devant un objet : à `d` mètres sur son avant (son +z), tourné vers lui. */
-export function devant(o: Objet, d: number, dx = 0): Place {
-  o.racine.updateMatrixWorld(true)
-  const w = new Vector3(dx, 0, d).applyMatrix4(o.racine.matrixWorld)
-  return [w.x, w.z, o.racine.rotation.y + Math.PI]
 }

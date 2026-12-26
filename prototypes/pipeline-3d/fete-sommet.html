@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#000000" />
+    <title>Les aventures de Plume : le sommet, le jour de la fête</title>
+    <meta name="claude:search" content="L'aventure de Plume en 3D, la fête de la Grande Lanterne (lot JF3) : l'arrivée au sommet, les invités, les décorations et la grande table, puis le soir et le secret de Mamie Bérénice, la règle gravée, la clochette des gardiens.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="recit" hidden></div>
+    </div>
+    <div id="carte" class="ecran noir">
+      <div class="boite">
+        <p class="titre">Le sommet</p>
+        <p id="recit-noir"></p>
+        <button id="aller" hidden>▶</button>
+        <div id="fin" class="fin" hidden><button id="ile">🏝️ Retour à l'île</button><button id="rejouer" class="clair">↻ Rejouer</button></div>
+      </div>
+    </div>
+    <pre id="journal"></pre>
+    <div id="outils">
+      <button id="maison" title="Retour à l'île de Plume" aria-label="Retour à l'île de Plume">🏠</button>
+      <button id="plein" title="Plein écran" aria-label="Plein écran">⛶</button>
+      <button id="rejoue-consigne" title="Réentendre" aria-label="Réentendre">🔊</button>
+    </div>
+    <script type="module" src="/src/fete-sommet.ts"></script>
+  </body>
+</html>

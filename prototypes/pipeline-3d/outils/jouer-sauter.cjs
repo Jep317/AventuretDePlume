@@ -3,12 +3,11 @@
 // d'avant ne se dit plus (sauf la dernière, ce qu'il faut faire) ; la main vient ; ce qu'il faut faire se dit alors (ou reste écrit), sans retenir l'enfant.
 // `--viser sacoche` (page tri) : c'est la sacoche qui est touchée pendant qu'on en parle : elle est prise de ce seul toucher.
 // Usage : [CHROMIUM=…] node outils/jouer-sauter.cjs <page> <objet du robot : tri, pont…> [--plus '&voie=A'] [--viser id --dit 'texte']
-const { chromium } = require('playwright')
-const args = process.argv.slice(2), val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const [page, objet] = args, viser = val('--viser', null)
 ;(async () => {
   const s = require('./serveur.cjs').servir(__dirname + '/../apercus/prologue')
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
+  const b = await lancerNavigateur({ son: true })
   const p = await b.newPage({ viewport: { width: 640, height: 360 } }), fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   await p.goto(`${s.base}${page}.html#sans-relance${val('--plus', '')}`)

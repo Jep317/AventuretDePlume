@@ -5,16 +5,16 @@
 // le monde saute dans un tas de feuilles : Moka la tête la première, Plume assise, Noisette debout. Ce module tient la
 // liane, qui est où à chaque image, la caméra qui suit, l'eau et les feuilles ; la page (pont.ts) dit quand et fait
 // parler. Rien n'est jugé, on ne peut pas tomber, l'enfant peut recommencer.
-import { BufferAttribute, CatmullRomCurve3, Color, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, IcosahedronGeometry, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, TubeGeometry, Vector2, Vector3, type BufferGeometry } from 'three'
+import { CatmullRomCurve3, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector2, Vector3 } from 'three'
 import { alea, asseoirSurSiege, branche, feuille, gabarit, Grains, lisse, matFeuille, PEND, siege, teinte, tenirBrin, type Gabarit } from './balancoire'
 import { jouerSon } from './farces'
-import { ton, type Famille } from './matieres'
+import { ton } from './matieres'
 import type { Personnage } from './personnage'
 
 const HAUT = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0), Z = new Vector3(0, 0, 1)
 
 /** La liane (les crochets) : du haut de la berge, au-dessus de l'eau, jusqu'au bord de la grève. */
-export const LIANE = new CatmullRomCurve3(([
+const LIANE = new CatmullRomCurve3(([
   [-5.6, 1.9, 5.0], [-4.55, 1.12, 6.2], [-3.0, 0.2, 7.7], [-1.55, -0.27, 9.6], [-1.3, -0.35, 11.2], [-1.75, -0.2, 12.8], [-3.2, 0.2, 14.05], [-4.9, 0.72, 14.75],
 ] as [number, number, number][]).map((p) => new Vector3(...p)), false, 'centripetal')
 /** Où attendent les trois balançoires (m le long de la liane) : Moka devant, Plume, Noisette. */
@@ -25,8 +25,10 @@ const SAUT = 10.35
 const GARE = [12.3, 11.5, 10.7]
 const VITESSE = 1.75
 /** Le tas de feuilles sur la grève, et où chacun y tombe. */
-export const TAS = { x: -3.25, z: 13.4, r: 0.82, h: 0.42 }
-const CHUTES: [number, number][] = [[-3.08, 13.06], [-3.42, 13.68], [-3.9, 12.6]]
+const TAS = { x: -3.25, z: 13.4, r: 0.82, h: 0.42 }
+const CHUTES: [number, number][] = [[-2.95, 12.95], [-3.72, 13.25], [-4.0, 12.45]]
+/** De combien chaque saut s'élève : Plume et Noisette passent au-dessus des jambes de Moka, déjà la tête dans les feuilles. */
+const ARCS = [0.42, 1, 0.85]
 const VOL = 0.8
 
 type Phase = 'debout' | 'assis' | 'glisse' | 'vol' | 'feuilles' | 'sortie'
@@ -276,7 +278,7 @@ export class Liane {
     const k = Math.min(1, x.t / VOL), [cx, cz] = CHUTES[x.rang], y = this.sol(cx, cz)
     const fin = new Vector3(cx, y + [0.86, 0.12, 0.02][x.rang], cz)
     const p = x.b.racine.position.lerpVectors(x.depart, fin, k)
-    p.y += 4 * k * (1 - k) * 0.42
+    p.y += 4 * k * (1 - k) * ARCS[x.rang]
     // de face pour qui regarde de l'eau ; Moka bascule en avant
     const face = new Quaternion().setFromAxisAngle(HAUT, [1.9, 1.75, 1.7][x.rang])
     if (x.rang === 0) face.multiply(new Quaternion().setFromAxisAngle(X, Math.PI * lisse(k * 1.05)))

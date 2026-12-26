@@ -21,7 +21,7 @@
 import { designer, relier } from './liens-boutons'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
-import { Color, Fog, Group, Raycaster, Vector2, Vector3, type DirectionalLight, type Object3D, type PerspectiveCamera } from 'three'
+import { Color, Fog, Group, Raycaster, Vector3, type DirectionalLight, type Object3D, type PerspectiveCamera } from 'three'
 import { begin, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf, newGame } from '../../../src/adventure/noyau/etat'
 import { search } from '../../../src/adventure/noyau/explorer'
@@ -34,14 +34,22 @@ import { AVENTURE } from '../../../src/adventure/histoire'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { $, params, signaler, surErreur, tenirJournal, VERSION, viserDuDoigt } from './page'
+import { preparerDire } from './parole'
+import { chargerPolices } from './polices'
+import { souvenirs } from './souvenirs'
 import { lisse } from './gestes'
 import { Lecture, ecrire, vueDePres, type Style } from './lire'
 import { farcesOuvertes, jouerSon, pourLeRobot, type Son } from './farces'
+import { PROPOSER as BAIN } from './heure-du-bain.textes'
+import { jeuDemande, jouerAPart } from './jeux-a-part'
+import { peutProposer, proposer } from './proposer'
 import { maree, monterPlage, monterPonton } from './littoral-monde'
 import { hauteurPlage } from './littoral-relief'
 import { Navigation, auDoigt, jalonner, lireLieu, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage } from './personnage'
 import { octets, rendu } from './rendu'
+import { Attentes, Durees } from './temps-page'
 import { Tenir } from './tenir'
 import type { Ressources, Tableau } from './tableau'
 import { avance, enRoute, type Trajet } from './envolee'
@@ -65,17 +73,10 @@ const PNG = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perl
 const FICHES = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.json', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const signaler = (m: string) => { const q = $('#vois'); q.hidden = false; q.textContent = 'Erreur : ' + m }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
-const params = new URLSearchParams(location.hash.slice(1))
+surErreur(signaler)
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
 {
-  const ff = new FontFace('Andika', octets(andika))
-  await ff.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
+  await chargerPolices({ Andika: andika })
 }
 
 // ─── Le moteur : une partie menée jusqu'au lendemain matin de la fin du prologue, sur le quai du port ───────────
@@ -91,10 +92,10 @@ function partieAuPort(): Etat {
   return e
 }
 let etat: Etat = partieAuPort()
-const journal: string[] = []
-function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
+/** La partie telle que la page la fabrique : ce qui change ensuite, c'est l'enfant (src/souvenirs.ts). */
+const DEPART = etat
+const { journal, noter } = tenirJournal(18)
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
-const propose = (m: string) => listActions(H, etat, ctx).some((a) => a.type === 'jouer' && a.moment === m)
 
 // ─── Les deux lieux du lot RP ; Ondine et Perle sur le ponton ────────────────────────────────────────────
 const canvas = $<HTMLCanvasElement>('#vue')
@@ -115,7 +116,6 @@ const plage = await monterPlage(R, res, png)
 const cam = new Camera(R)
 cam.ouvrir(null)
 type Cle = 'port.ponton' | 'foret.plage-est'
-const MONDES = { 'port.ponton': ponton, 'foret.plage-est': plage } as const
 const PM = (id: string) => ponton.T.meubles.get(id)!
 const bateau = PM('bateau')
 // Le bateau de la crique (celui du lot RP) ne se montre pas : il calcule l'accostage, le bateau du ponton (avec ceux qui
@@ -220,35 +220,20 @@ const voix = new Voix({
   reglages: { plume: { pitch: 1.1, rate: 1 }, ondine: { pitch: 0.85, rate: 0.95 }, perle: { pitch: 1.0, rate: 0.88 } },
   muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), rythme: (qui) => gens.get(qui)?.b.fiche.parole?.rythme ?? 1,
 })
-function bulle(qui: string | null, texte = ''): void {
-  $('#bulle').hidden = !qui
-  if (!qui) return
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-}
-let bulles = 0
-async function dire(qui: string, texte: string, consigne = false, geste?: string): Promise<void> {
-  if (voix.occupee && !(await voix.place())) return
-  const moi = ++bulles
-  bulle(qui, texte)
-  noter(`${nomDe(qui)} : ${texte}`)
-  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
-  const g = gens.get(qui)
-  if (g && !g.vie.occupe()) void g.vie.jouer(geste ?? 'saluer', 0.7)
-  await voix.dire(qui, texte, { consigne })
-  await attendre(0.25)
-  if (moi === bulles) bulle(null)      // coupée par une réplique suivante : la bulle est à elle
-}
+const dire = preparerDire({
+  voix, nomDe, noter, attendre: (s) => attendre(s), silence: 0.25,
+  commence: (qui, geste) => { const g = gens.get(qui); if (g && !g.vie.occupe()) void g.vie.jouer(geste ?? 'saluer', 0.7) },
+})
 
 // ─── Le temps de la page, les sauts, le fondu ────────────────────────────────────────────────────────────
 let horloge = 0
-let attentes: { fin: number; tenir: () => void }[] = []
-const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
+const attentes = new Attentes(() => horloge)
+const { attendre } = attentes
 const trajets = new Map<Personnage, { s: Trajet; t: number; tenir: () => void }>()
-function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
+function sautiller(b: Personnage, pts: Vector3[], pas = 0.4, vole = true): Promise<void> {
   aBord.delete(b)
   const j = jalonner([b.racine.position.clone(), ...pts], pas)
-  return new Promise((tenir) => trajets.set(b, { s: enRoute(j, b, [...gens.values()].find((g) => g.b === b)!.vie, { vole: b === plume }), t: 0, tenir }))
+  return new Promise((tenir) => trajets.set(b, { s: enRoute(j, b, [...gens.values()].find((g) => g.b === b)!.vie, { vole: b === plume && vole }), t: 0, tenir }))
 }
 const auSol = (x: number, z: number) => new Vector3(x, LIEUX[ici].sol(x, z), z)
 const tourner = (b: Personnage, vers: Vector3) => lacets.set(b, Math.atan2(vers.x - b.racine.position.x, vers.z - b.racine.position.z))
@@ -258,16 +243,9 @@ const inter = document.createElement('p')
 inter.hidden = true
 Object.assign(inter.style, { position: 'fixed', left: '0', right: '0', top: '42%', margin: '0', textAlign: 'center', color: '#FFF6E5', fontSize: 'clamp(24px, 5vh, 40px)', fontFamily: 'Andika, sans-serif', zIndex: '6', pointerEvents: 'none' })
 document.body.append(inter)
-async function intertitre(texte: string): Promise<void> {
-  inter.textContent = texte
-  inter.hidden = false
-  noter(`(${texte})`)
-  await attendre(2.2)
-  inter.hidden = true
-}
 /** Une tâche menée image par image (la mer qui monte, le bateau qui part), u de 0 à 1. */
-let taches: { t: number; d: number; f: (u: number) => void; tenir: () => void }[] = []
-const pendant = (d: number, f: (u: number) => void) => new Promise<void>((tenir) => taches.push({ t: 0, d, f, tenir }))
+const taches = new Durees()
+const { pendant } = taches
 
 // ─── Les vues ──────────────────────────────────────────────────────────────────────────────────────────
 const VUES: Record<string, number[]> = {
@@ -371,7 +349,7 @@ async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
 }
 
 // ─── Les moments des fiches, pas à pas ───────────────────────────────────────────────────────────────────
-async function temps(m: Moment, montre: string): Promise<void> {
+async function temps(montre: string): Promise<void> {
   noter(`(temps) ${montre}`)
   if (montre.startsWith('Ondine veut partir')) {
     // Ondine court au bord du ponton, devant le bateau posé sur le sable, et trépigne ; Perle la retient.
@@ -427,7 +405,7 @@ async function derouler(): Promise<void> {
       if (laMain() || waiting(H, step(H, etat, ctx), ctx)?.pas.t === 'defi') voix.libre(d)
       else await d
     }
-    else if (p.t === 'temps') await temps(w.moment, p.montre)
+    else if (p.t === 'temps') await temps(p.montre)
     else if (p.t === 'defi') { await toucherLePanneau(); await lirePanneau() }
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
     etat = step(H, etat, ctx)
@@ -452,7 +430,13 @@ async function auPonton(): Promise<void> {
   cam.poser(VUES.venue, true)
   await fondu(0)
   void voir('arrivee', 3.2)
-  await sautiller(plume, [...ch].reverse().slice(1).map(([x, z]) => auSol(x, z)).concat([auSol(0.4, 0.15), auSol(...DEVANT)]), 0.4)
+  // Les marches du quai de bois sont étroites : elle les descend à petits sauts, les ailes fermées, puis s'envole.
+  const venue = [...ch].reverse().slice(1).map(([x, z]) => auSol(x, z)), bas = venue.findIndex((p) => p.z < 3)
+  const { retenue } = gens.get('plume')!.vie
+  retenue.set('battre', 0)
+  await sautiller(plume, venue.slice(0, bas), 0.3, false)
+  retenue.delete('battre')
+  await sautiller(plume, venue.slice(bas).concat([auSol(0.4, 0.15), auSol(...DEVANT)]), 0.4)
   lacets.set(plume, 0.9)
   await arriver('port.ponton')
   // La scène commence d'elle-même : les loutres disent ce qui se passe et quoi faire.
@@ -693,6 +677,7 @@ let dansLaCrique = false
 
 // ─── La partie ──────────────────────────────────────────────────────────────────────────────────────────
 async function partie(): Promise<void> {
+  if (jeuDemande('heure-du-bain')) await jouerAPart('heure-du-bain', dire)
   if (params.has('abord')) await aLaMareeHaute()
   else await auPonton()
   const conductrice = await quiConduit()
@@ -702,7 +687,10 @@ async function partie(): Promise<void> {
 }
 async function finir(): Promise<void> {
   await attendre(0.8)
-  if (ENCHAINE) { await fondu(1); return signalerFin({ conduit: String(etat.faits['bateau.conductrice']) }) }
+  // Perle a conduit : la voilà à la crique, elle voudrait se baigner (jeu annexe 26).
+  if (etat.faits['bateau.conductrice'] === 'perle' && peutProposer('heure-du-bain')
+    && await proposer({ jeu: 'heure-du-bain', qui: 'perle', repliques: BAIN.map((r) => r.texte), dire: (qui, texte) => dire(qui, texte), taire: () => voix.couper() })) await jouerAPart('heure-du-bain', dire)
+  if (ENCHAINE) { await fondu(1); souvenirs.retenir(H, DEPART, etat, 'crique'); return signalerFin({ conduit: String(etat.faits['bateau.conductrice']) }) }
   $('#fin p').textContent = etat.faits['bateau.conductrice'] === 'perle' ? 'Perle a conduit Plume jusqu’à la crique !' : 'Ondine a conduit Plume jusqu’à la crique !'
   $('#fin').hidden = false
 }
@@ -713,12 +701,12 @@ $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden
 // ─── Toucher ────────────────────────────────────────────────────────────────────────────────────────────
 const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
-const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
+const versRayon = (e: PointerEvent) => viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 // Les farces (lot F4, src/farces.ts) : celles du lieu où l'on est (ponton, crique) ; le verrou commun : jamais pendant
 // une réplique, un choix ou une lecture, quand on marche, tient la barre ou que le temps passe, ni dans le noir.
 const farcesIci = () => (ici === 'port.ponton' ? ponton.farces : plage.farces)
-const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture-pres').hidden || !$('#choix').hidden || !$('#voila').hidden || !$('#fin').hidden, geste: trajets.size > 0 || !!barre || taches.length > 0, noir })
+const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture-pres').hidden || !$('#choix').hidden || !$('#voila').hidden || !$('#fin').hidden, geste: trajets.size > 0 || !!barre || taches.nombre > 0, noir })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
@@ -749,15 +737,10 @@ function image(dt: number): void {
   $('#voila').classList.toggle('bat', !!voila && A.valeur(true) !== heureDeDepart)
   son.image(dt)
   horloge += dt
-  const prets = attentes.filter((a) => horloge >= a.fin)
-  attentes = attentes.filter((a) => horloge < a.fin)
-  for (const a of prets) a.tenir()
+  attentes.image()
   voix.image(dt)
   cam.image(dt)
-  for (const k of taches) { k.t += dt; k.f(Math.min(1, k.t / k.d)) }
-  const finies = taches.filter((k) => k.t >= k.d)
-  taches = taches.filter((k) => k.t < k.d)
-  for (const k of finies) k.tenir()
+  taches.image(dt)
   // Le lieu (la mer, la marée, ce qui flotte) ; à la crique, le bateau suit la courbe d'accostage du lot RP.
   if (ici === 'port.ponton') { ponton.image(horloge); amarre.image(horloge); auPort.image(dt); if (auLarge) enMer.image(dt); sauts?.image(dt) }
   else {

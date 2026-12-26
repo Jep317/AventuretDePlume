@@ -17,8 +17,8 @@ export interface PageMachine extends PageCoin {
   descendre(y: number, duree: number): Promise<void>
 }
 /** Devant la machine ; à côté de la trappe ; la vue sur les deux. */
-export const PLACES = { regarder: new Vector3(-2.5, 0, 0.85), brancher: new Vector3(-2.64, 0, 0.4) }
-export const VUE_MACHINE = [-3.55, 1.3, 3.0, -3.02, 0.4, 0.15]
+const PLACES = { regarder: new Vector3(-2.5, 0, 0.85), brancher: new Vector3(-2.64, 0, 0.4) }
+const VUE_MACHINE = [-3.55, 1.3, 3.0, -3.02, 0.4, 0.15]
 let atelier: Coin | null = null
 
 export async function laVieilleMachine(p: PageMachine, long: boolean): Promise<void> {
@@ -59,7 +59,7 @@ export async function laVieilleMachine(p: PageMachine, long: boolean): Promise<v
   await p.dire(MACHINE.va)
   await p.aller([m.trappe.clone()], m.trappe.clone().add(new Vector3(0, 0, 1)))
   await p.descendre(-0.75, 0.8)
-  await visiterLeCoin(p, (atelier ??= monterAtelier()), { textes: MACHINE, texte: long ? TABLEAU_NOIR.long : TABLEAU_NOIR.court, objets: OBJETS_ATELIER, bon: BON_OBJET, bouton: '📜 Le tableau' })
+  await visiterLeCoin(p, (atelier ??= monterAtelier()), { textes: MACHINE, texte: long ? TABLEAU_NOIR.long : TABLEAU_NOIR.court, objets: OBJETS_ATELIER, bon: BON_OBJET })
   // De retour sur le quai, à côté de la trappe qui se referme ; la machine, elle, reste réveillée.
   m.ouvrirTrappe(false)
   p.son('toc')

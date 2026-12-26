@@ -13,7 +13,7 @@ import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, Plane, Quaternio
 import { poser } from './etiquette'
 import type { Objet } from './tableau'
 
-export interface OptionsAiguilles {
+interface OptionsAiguilles {
   /** Le pas où la grande aiguille se cale au lâcher (minutes) : 30 par défaut (heures et demi-heures). */
   pas?: number
 }

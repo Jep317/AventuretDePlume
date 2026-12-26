@@ -18,9 +18,13 @@
 // La voix et les bulles sont ici (le premier toucher de l'enfant sur cette page permet la voix) ; les lieux ne parlent pas.
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont ; défaut A), #muet, #vite (temps courts, pour le robot).
 // Les répliques, étiquettes et récits viennent des fiches (PROPOSÉS, à relire) ; ce qui manque est « à écrire ».
+import { ECRITURE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
 import './andika'
+import { animerSons, attendreLeDepart, brancherBarre, rideau, titrer } from './chapitre'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
+import { $, params, pleinEcran, surErreur, tenirJournal, VERSION } from './page'
+import { preparerDire } from './parole'
 import { DELAIS, relancer } from './relance'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
@@ -31,7 +35,7 @@ import { PAROLES_NOEUD, TEMPETE, lieuDeLaNouvelle } from '../../../src/adventure
 import { viewValue } from '../../../src/adventure/noyau/etat'
 import { planNuit, portrait, type AideDuPlan } from './plan-nuit'
 import TEXTES from '../scene/qg.textes.json'
-import { avecLeBateau, auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
+import { avecLeBateau, auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, voieDeLaNuit, VOIES, type VoieNuit } from './nuit-partie'
 import type { Scene } from './pilote'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Voix } from './voix'
@@ -46,7 +50,8 @@ import plumePosteMatin from './attente/poste-matin.webp'
 import sansPosteMatin from './attente/mascottes/poste-matin.webp'
 import plumePosteNuit from './attente/poste-nuit.webp'
 import sansPosteNuit from './attente/mascottes/poste-nuit.webp'
-import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { souvenirs } from './souvenirs'
 import { finDeJournee } from './fin-journee'
 import { choisirImage, lireGazette } from './gazette'
 import type { Point } from './reprise'
@@ -60,13 +65,10 @@ const imagePort = selonLeHeros(plumePort, sansPort)
 const imagePosteMatin = selonLeHeros(plumePosteMatin, sansPosteMatin)
 const imagePosteNuit = selonLeHeros(plumePosteNuit, sansPosteNuit)
 
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
-const VOIE: VoieNuit = (['A', 'B', 'passe', 'aucune'] as const).find((v) => v === params.get('voie')) ?? 'A'
+/** L'adresse d'abord, puis le souvenir de la partie (src/souvenirs.ts). */
+const VOIE: VoieNuit = voieDeLaNuit(params.get('voie'), ENCHAINE ? souvenirs.voie() : null)
 const VITE = params.has('vite')
 const MATIN = params.has('matin')
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
-const MAISON = params.get('maison') ?? 'index.html'
 const ix = indexOf(H)
 
 // ─── Le moteur ──────────────────────────────────────────────────────────────────────────────────────
@@ -74,11 +76,11 @@ const ix = indexOf(H)
 const MOT_ENVOYE = params.get('mot') === 'margot' ? 'margot' : 'ondine'
 let etat: Etat = MATIN ? auDernierGeste(VOIE, MOT_ENVOYE) : partieDeNuit(VOIE, MOT_ENVOYE)
 /** `#conduit=ondine|perle` : Plume est passée par le bateau, et c'est elle qui a conduit (la page qui enchaîne le dit). */
-const CONDUIT = (['ondine', 'perle'] as const).find((q) => q === params.get('conduit'))
+const CONDUIT = (['ondine', 'perle'] as const).find((q) => q === params.get('conduit')) ?? (ENCHAINE ? souvenirs.conductrice() : null)
 if (CONDUIT) etat = avecLeBateau(etat, CONDUIT)
 // Bérénice vient s'abriter : la connaît-on déjà (les grottes) ? Dans le lien depuis le début, la page qui enchaîne le dit
-// (#berenice=1 ; sans rien : jamais vue) ; essayée seule, la page suit la partie qu'elle fabrique (ou #berenice=0|1).
-const DEJA_VUE = params.has('berenice') ? params.get('berenice') === '1' : ENCHAINE ? false : null
+// (#berenice=1 ; sans rien : le souvenir de la partie) ; essayée seule, la page suit la partie qu'elle fabrique (ou #berenice=0|1).
+const DEJA_VUE = params.has('berenice') ? params.get('berenice') === '1' : ENCHAINE ? souvenirs.mamieAGuide() : null
 if (DEJA_VUE !== null) {
   // (les événements sont rangés dans le journal de la partie)
   const journalSans = etat.journal.map((e) => ({ ...e, evenements: e.evenements.filter((v) => v.id !== 'mamie.venue') }))
@@ -86,8 +88,9 @@ if (DEJA_VUE !== null) {
   if (DEJA_VUE && d >= 0) journalSans[d] = { ...journalSans[d], evenements: [...journalSans[d].evenements, { id: 'mamie.venue' }] }
   etat = { ...etat, journal: journalSans }
 }
-const journal: string[] = []
-const noter = (s: string) => { journal.push(s); $('#journal').textContent = journal.slice(-14).join('\n') }
+/** La partie telle que la page la fabrique : ce qui change ensuite, c'est l'enfant (src/souvenirs.ts). */
+const DEPART = etat
+const { journal, noter } = tenirJournal(14)
 noter(`Voie du pont : ${VOIE} (${VOIES[VOIE]})`)
 const propose = (m: string) => listActions(H, etat, ctx).some((a) => a.type === 'jouer' && a.moment === m)
 function jouer(m: string): void {
@@ -139,7 +142,7 @@ const lettre2 = () => textToShow(H, etat, 'lettre-violette-2', VERSION) ?? textT
 function reglageEnquete(): Record<string, unknown> {
   const t = lettre2()
   return {
-    moment: 'matin', tableau: !!etat.faits['enquete.ouverte'], texte: t?.texte ?? 'à écrire', ecriture: 'attachee',
+    moment: 'matin', tableau: !!etat.faits['enquete.ouverte'], texte: t?.texte ?? 'à écrire', ecriture: ECRITURE_DE_BERENICE,
     lettre: etat.sait.includes('indice.porte-fermee') ? 'ramassee' : 'par-terre',
     epinglee: etat.faits['enquete.pose.porte-fermee'] ? 'comment' : null,
   }
@@ -205,16 +208,12 @@ async function montrerLieu(lieu: string): Promise<void> {
 // ─── L'écran noir entre deux lieux, les bulles, le récit, les choix ───────────────────────────────
 /** `image` : le lieu où l'on va (null : le ciel du petit jour) ; sans elle, l'écran noir de la fin. */
 function noir(titre: string | null, image?: string | null): void {
-  $('#carte').hidden = false
+  rideau(true)
   $('#carte').classList.toggle('noir', image === undefined)
   if (image === undefined) plusAttendre($('#carte'))
   else attendreLieu($('#carte'), image)
-  $('.titre').textContent = titre ?? ''
-  $('.titre').hidden = !titre
-  $('#aller').hidden = true
-  $('#recit-noir').textContent = ''
+  titrer(titre)
 }
-function rideau(on: boolean): void { $('#carte').hidden = !on }
 const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, (VITE ? 0.15 : 1) * s * 1000))
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 }, margot: { pitch: 1.35, rate: 1.15 }, rosalie: { pitch: 0.85, rate: 0.95 },
@@ -224,22 +223,11 @@ const REGLAGES: Record<string, { pitch: number; rate: number }> = {
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => peutSeDire(H, t, ens) })
 const NOMS: Record<string, string> = { plume: 'Plume', brindille: 'Brindille' }
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? NOMS[id] ?? id
-let bulles = 0
-async function dire(qui: string, texte: string, consigne = false): Promise<void> {
-  if (voix.occupee && !(await voix.place())) return
-  const moi = ++bulles
-  $('#bulle').hidden = false
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-  noter(`${nomDe(qui)} : ${texte}`)
-  if (voix.saute(qui, texte, consigne)) { $('#bulle').hidden = true; return }      // l'enfant est passé à la suite
-  scene?.parle?.(MODELE[qui] ?? qui)
-  await voix.dire(qui, texte, { consigne })
-  await attendre(0.3)
-  if (moi !== bulles) return           // coupée par une réplique suivante : la bulle est à elle
-  scene?.parle?.(null)
-  $('#bulle').hidden = true
-}
+const dire = preparerDire({
+  voix, nomDe, noter, attendre, silence: 0.3,
+  commence: (qui) => scene?.parle?.(MODELE[qui] ?? qui),
+  finit: () => scene?.parle?.(null),
+})
 /** Un pas « temps » : le lieu le met en scène ; le récit (proposé, dans les fiches) s'écrit en petit, sans voix. */
 async function temps(montre: string): Promise<void> {
   noter(`(${montre})`)
@@ -537,7 +525,10 @@ async function matin(): Promise<void> {
   noter('Fin de la nuit : ' + TEMPETE.POSTES.map((p) => `${p} ${bilan(p)}`).join(', '))
   // Dans le lien depuis le début (jouer.html) : la page qui enchaîne décide de la suite (le matin à la rivière si
   // Augustin et Firmin ont veillé ensemble).
-  if (ENCHAINE) return signalerFin({ ensemble: etat.faits['tempete.voisins-ensemble'] ? '1' : '', alpage: bilan('alpage'), observatoire: bilan('observatoire'), pomme: etat.sacoche.includes('pomme') ? '1' : '0' })
+  if (ENCHAINE) {
+    souvenirs.retenir(H, DEPART, etat)
+    return signalerFin({ ensemble: etat.faits['tempete.voisins-ensemble'] ? '1' : '', alpage: bilan('alpage'), observatoire: bilan('observatoire'), pomme: etat.sacoche.includes('pomme') ? '1' : '0' })
+  }
   noir('À suivre !', null)
   $('#fin').hidden = false
 }
@@ -637,38 +628,20 @@ async function commencer(reprise: Point | null = null): Promise<void> {
   if (passee()) await matin()
   else await auPoste()
 }
-$('#aller').onclick = () => void commencer()
-// Enchaînée (jouer.html) : le toucher de l'enfant sur la page qui enchaîne lance la nuit (pas de second bouton).
-if (ENCHAINE) { $('#aller').hidden = true; void departDonne().then(commencer) }
-$('#rejouer').onclick = () => location.reload()
-$('#ile').onclick = () => location.assign(MAISON)
-$('#maison').onclick = () => location.assign(MAISON)
-const peutPlein = !!document.documentElement.requestFullscreen
-function pleinEcran(): void {
-  if (!peutPlein || document.fullscreenElement) return
-  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
-    .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
-    .catch(() => {})
-}
-$('#plein').hidden = !peutPlein
-$('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
+attendreLeDepart(commencer)
+brancherBarre()
 $('#rejoue-consigne').onclick = () => { const c = voix.consigne; if (c) void voix.dire(c.qui, c.texte) }
 // Ce qu'on entend (src/ambiance-lieux.ts) : le lieu montré, sous la tempête tant qu'elle dure. Lire le plan, une nouvelle, la gazette : presque silence.
 const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => lieuMontre && lieuMontre + (passee() ? '' : '@nuit'), defi: () => plan.ouvert || !ecrit.hidden })
-let avant = performance.now()
-// #vite (robot) : la voix muette compte son temps huit fois plus vite.
-const boucle = () => { const n = performance.now(); son.image(Math.min(0.2, (n - avant) / 1000)); voix.image(Math.min(0.2, (n - avant) / 1000) * (VITE ? 8 : 1)); avant = n; requestAnimationFrame(boucle) }
-requestAnimationFrame(boucle)
-// Sans voix (robot), la voix compte le temps par sa minuterie : on l'avance aussi quand la page est cachée.
-setInterval(() => { const n = performance.now(); if (n - avant > 150) { voix.image((n - avant) / 1000 * (VITE ? 8 : 1)); avant = n } }, 100)
-addEventListener('error', (e) => noter('Erreur : ' + e.message))
-addEventListener('unhandledrejection', (e) => noter('Erreur : ' + String((e.reason as Error)?.message ?? e.reason)))
+animerSons(son, voix, VITE)
+surErreur((m) => noter('Erreur : ' + m))
 
 // ─── Pour le robot (outils/jouer-nuit.cjs) ────────────────────────────────────────────────────────
 declare global { interface Window { nuit: unknown } }
 window.nuit = {
   etat: () => ({
     attente, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, page: pageCourante, carte: !$('#carte').hidden,
+    voie: VOIE, conductrice: etat.faits['bateau.conductrice'] ?? null,
     veilles: etat.faits['tempete.veilles'], passee: passee(), lieux: lieuxDesAides(), plan: plan.ouvert, tenu: plan.tenu, prevenu: etat.faits['tempete.prevenu'],
     ecrit: ecrit.hidden ? null : { texte: $('#ecrit-nuit .en-papier').textContent, boutons: Array.from(ecrit.querySelectorAll<HTMLElement>('.en-boutons button'), (b) => b.dataset.id) }, gazette: !!etat.joues['gazette-2'],
     panneau: document.querySelector('.annexe')?.className ?? null,

@@ -9,11 +9,9 @@
 //   - la page rechargée au milieu reprend la journée ; la partie de l'histoire et la sauvegarde du jeu ne bougent pas ;
 //   - avec toutes les étoiles (`--etoiles`), « Encore du courrier » jusqu'à la dernière lettre.
 // Usage : [CHROMIUM=…] node outils/jouer-courrier.cjs [--lien dossier] [--taille 915x412] [--captures dossier] [--etoiles] [--demain] [--matin] [--mots d4-2,d5-1] [--conduit ondine|perle]
-const { chromium } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const lien = path.resolve(val('--lien', path.join(__dirname, '../apercus/prologue')))
 const captures = val('--captures', '/tmp/courrier')
 const [width, height] = val('--taille', '915x412').split('x').map(Number)
@@ -52,12 +50,11 @@ const route = (de, a) => {
 }
 ;(async () => {
   const s = require('./serveur.cjs').servir(lien)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const p = await (await b.newContext({ viewport: { width, height } })).newPage()
   await require('./sonde.cjs')(p, 'courrier')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e.stack || e).slice(0, 600)))
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   let k = 0, f
   const vue = (nom) => p.screenshot({ path: `${captures}/${String(++k).padStart(2, '0')}-${nom}.jpg`, type: 'jpeg', quality: 80 })
   const etat = () => f.evaluate(() => window.tournee.etat())
@@ -100,8 +97,9 @@ const route = (de, a) => {
     return t.texte
   }
   const fermer = async () => { await f.click('#continuer', { force: true }); await pret() }
+  // (Remise au bout du doigt, sur une machine chargée, la main est déjà rendue quand on regarde : le journal le dit aussi.)
   // Quelqu'un, sous le doigt : la lettre est dans la main, la page dit ce que ce toucher devient.
-  const donnerA = async (l, qui) => { const e = await pret(); const v = e.ouverts.find((x) => x === `jouer:porter.${l}` && POUR[l] === qui) ?? e.ouverts.find((x) => x === `jouer:refuser.${l}.${qui}`); verif(v, `${qui} ne se touche pas (${e.ouverts})`); await toucher(v); await attendre((x) => !x.pret, 'le toucher compris', 8000) }
+  const donnerA = async (l, qui) => { const e = await pret(); const v = e.ouverts.find((x) => x === `jouer:porter.${l}` && POUR[l] === qui) ?? e.ouverts.find((x) => x === `jouer:refuser.${l}.${qui}`); verif(v, `${qui} ne se touche pas (${e.ouverts})`); await toucher(v); await attendre((x) => !x.pret || x.joues.length > e.joues.length || x.journal.length > e.journal.length, 'le toucher compris', 8000) }
 
   // Un petit mot : on le lit, on va où il dit, on touche d'abord une chose où il n'y a rien, puis la bonne.
   // Rend vrai si la partie s'arrête là (--demain : le mot reste dans la sacoche, et il y est encore au retour).
@@ -318,11 +316,8 @@ const route = (de, a) => {
           await fermer()
         }
         if (qui === 'milo') {
-          // Par sa boîte aux lettres : on lit le nom, puis on y glisse la lettre.
+          // Par sa boîte aux lettres : la toucher y vaut sa main.
           await toucher('lire:milo')
-          await attendre((x) => x.boite?.glisser, 'glisser la lettre')
-          await vue(`jour${jour}-boite`)
-          await f.click('#boite-glisser')
         } else {
           // Au fond de la rue, Hector passe devant eux : on s'approche d'abord, avec la flèche, comme l'enfant.
           if (qui === 'mila') for (let j = 0; j < 2 && !(await f.isDisabled('#longer-g')); j++) { await f.click('#longer-g'); await p.waitForTimeout(700) }

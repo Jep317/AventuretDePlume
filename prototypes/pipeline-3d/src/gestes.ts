@@ -8,6 +8,8 @@
 //  - les petites fonctions de temps (`lisse`, `entre`, `mix`).
 import { Matrix4, Quaternion, Vector3 } from 'three'
 import type { Cote, Fermeture, Personnage } from './personnage'
+import { lisse } from './courbes'
+export { lisse } from './courbes'
 
 /** Ce qu'un geste dit d'une image, pour le contrôle (src/juger.ts). Tout est dans le monde. */
 export interface ImageGeste {
@@ -30,10 +32,6 @@ export interface Geste {
   jouer(t: number): ImageGeste
 }
 
-export const lisse = (x: number) => {
-  const t = Math.min(Math.max(x, 0), 1)
-  return t * t * (3 - 2 * t)
-}
 export const entre = (t: number, a: number, b: number) => lisse((t - a) / (b - a))
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k
 

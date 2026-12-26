@@ -314,6 +314,9 @@ export const DIALOGUES = {
     'Me voilà ! {name}, {kind}, à ton service !',
     'Youpi ! C’est mon tour de jouer avec toi !',
   ],
+  /** Sur la carte : un compagnon touché devant la maison pose la question (mots de Jérémie). */
+  companionAsk: ['Veux-tu changer de mascotte ?'],
+  companionKeep: ['D’accord, on reste ensemble !', 'D’accord ! On continue tous les deux !'],
   companionConfirm: ['Tu veux adopter {name}, {kind}, pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non. Tu pourras toujours revenir avec moi.'],
   companionBought: ['Bonjour ! Je suis {name}, {kind} ! Merci de m’avoir adopté{e} ! Tu peux m’habiller dans le vestiaire.'],
   companionTooExpensive: ['{name} coûte {g} gemmes. Continue à jouer pour en gagner !'],

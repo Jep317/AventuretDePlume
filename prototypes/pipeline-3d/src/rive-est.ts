@@ -18,12 +18,19 @@ import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { ecrireMot } from './ecrire'
+import { $, params, signaler, surErreur, tenirJournal, VERSION, viserDuDoigt } from './page'
 import { panneauOuvert } from './panneau'
+import { preparerDire } from './parole'
+import { chargerPolices } from './polices'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
+import { boutonCarnet, JEU as SIESTES, LeChat, LIRE_LE_CARNET, ouvrirLeCarnet, TOUCHER as CHAT_QUI_DORT, trouverLeChat } from './siestes'
+import { boutonDuJeu, jeuDemande, jouerAPart, type JeuAPart } from './jeux-a-part'
+import { annexes, SANS_ANNEXES } from './annexes'
+import { SIFFLE } from './chef-de-halte.textes'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { DELAIS, relancer as relancerEnfant } from './relance'
 import { AUTRE_LETTRE, CHERCHER, CHOISIR, CHOIX, ET_MAINTENANT, PAS_CE_SOIR, PAS_LE_MEME, TROUVE } from './poteau.textes'
-import { Box3, Quaternion, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { Box3, Quaternion, Raycaster, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
@@ -39,6 +46,9 @@ import { attendreAuBanc, Crepuscule } from './attendre'
 import { Camera } from './camera'
 import { ChoixDePres } from './choix-de-pres'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import { finDeJournee } from './fin-journee'
+import { AUTRE_RIVE_OUVERTE } from './parties'
+import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import { farcesOuvertes, jouerSon, pourLeRobot } from './farces'
 import { hauteur, QUAI, solDeLaHalte as sol } from './halte-relief'
@@ -48,10 +58,11 @@ import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } f
 import { Personnage } from './personnage'
 import { LongueVue, viser } from './regarder'
 import { octets, rendu } from './rendu'
-import { ARRIVEES, depart, type Arrivee } from './rive-est-depart'
+import { arrivee, ARRIVEES, depart, type Arrivee } from './rive-est-depart'
 import { remplirSacoche } from './sacoche'
 import { Tableau, type Ressources } from './tableau'
 import { avance, enRoute, type Trajet } from './envolee'
+import { Attentes } from './temps-page'
 import { Vivant, vivre } from './vie'
 import { EnVol, Voler } from './voler'
 import { Voix } from './voix'
@@ -68,19 +79,10 @@ const PNG = import.meta.glob(['../modele/{plume,margot}/{plume,margot}.png', '..
 const FICHES = import.meta.glob(['../modele/{plume,margot}/{plume,margot}.json', '../modele/objets/{halte_*,murmures_rondins,lisiere_*,voie_*,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.json', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const signaler = (m: string) => { const q = $('#vois'); q.hidden = false; q.textContent = 'Erreur : ' + m }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
-const params = new URLSearchParams(location.hash.slice(1))
+surErreur(signaler)
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
 const ARRIVEE: Arrivee = ARRIVEES.find((a) => a === params.get('arrivee')) ?? 'pont'
-for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const ff = new FontFace(nom, octets(f))
-  await ff.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Le moteur : la tranche 3 (radeau, grottes, bateau), une partie menée jusqu'à l'arrivée choisie ─────────────
 const H = upToTranche(AVENTURE, 3)
@@ -88,8 +90,9 @@ const ix = indexOf(H)
 const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
 const D = depart(H, ctx, ARRIVEE)
 let etat: Etat = D.etat
-const journal: string[] = []
-function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
+/** La partie telle que la page la fabrique, dernier pas compris (qui a conduit le bateau y est supposé) : src/souvenirs.ts. */
+const DEPART = arrivee(H, ctx, D)
+const { journal, noter } = tenirJournal(18)
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
 const joue = (m: string) => (etat.joues[m] ?? 0) > 0
 const actions = () => listActions(H, etat, ctx)
@@ -140,6 +143,7 @@ const LIEUX: Record<string, DeclLieu> = { 'riviere.rive-est': surLeSol(LIEU_HALT
 /** Une étiquette de la station devient une zone de l'objet (on touche le mot que montre l'aiguille). */
 const zonesStation = Object.fromEntries((M('station').fiche.etiquettes ?? []).filter((e) => e.nom.startsWith('mot.')).map((e) => [e.nom, { centre: e.centre as [number, number, number], demi: [e.largeur / 2 + 0.012, e.hauteur / 2 + 0.012, 0.03] as [number, number, number] }]))
 function objet(nom: string): ObjetLieu | undefined {
+  if (nom === 'chat.sieste') return leChat.objet(nom)
   if (nom === 'perso:margot') return { racine: margotB.racine }
   const o = W.T.meubles.get(nom) ?? W.T.objets.get(nom)
   if (!o) return undefined
@@ -186,31 +190,16 @@ R.camera.updateProjectionMatrix()
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────────────────────────
 let horloge = 0
-let attentes: { fin: number; tenir: () => void }[] = []
-const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
+const attentes = new Attentes(() => horloge)
+const { attendre } = attentes
 
 // ─── Les voix, les bulles ────────────────────────────────────────────────────────────────────────
 const REGLAGES = { plume: { pitch: 1.1, rate: 1 }, margot: { pitch: 1.35, rate: 1.15 } }
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), rythme: (qui) => (qui === 'margot' ? margotB : plume).fiche.parole?.rythme ?? 1 })
-function bulle(qui: string | null, texte = ''): void {
-  $('#bulle').hidden = !qui
-  if (!qui) return
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-}
-let bulles = 0
-async function dire(qui: string, texte: string, consigne = false, geste?: string): Promise<void> {
-  if (voix.occupee && !(await voix.place())) return
-  const n = ++bulles
-  bulle(qui, texte)
-  noter(`${nomDe(qui)} : ${texte}`)
-  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
-  const v = vies.get(qui === 'margot' ? margotB : plume)!
-  if (qui === 'plume' && !v.occupe()) void v.jouer(geste ?? 'oui', 0.7)
-  await voix.dire(qui, texte, { consigne })
-  await attendre(0.25)
-  if (n === bulles) bulle(null)      // une réplique coupée par un toucher n'efface pas la suivante
-}
+const dire = preparerDire({
+  voix, nomDe, noter, attendre, silence: 0.25,
+  commence: (qui, geste) => { const v = vies.get(plume)!; if (qui === 'plume' && !v.occupe()) void v.jouer(geste ?? 'oui', 0.7) },
+})
 /** Plusieurs phrases pendant que l'enfant a la main : son toucher les coupe (`seTaire`). */
 let suite = 0
 async function direEnsuite(lignes: { texte: string }[]): Promise<void> {
@@ -305,9 +294,7 @@ async function margotArrive(): Promise<void> {
 async function margotRepart(): Promise<void> {
   margotVient = null
   const p = margotB.racine.position.clone()
-  await margot.vers([p, p.clone().add(new Vector3(-0.6, 0.9, 1.4)), p.clone().add(new Vector3(-3, 1.9, 2.4)), new Vector3(-14, 6, 4), CIEL_OUEST], 3.8 * VITE)
-  margot.poser()
-  margotB.racine.visible = false
+  await margot.partir([p, p.clone().add(new Vector3(-0.6, 0.9, 1.4)), p.clone().add(new Vector3(-3, 1.9, 2.4)), new Vector3(-14, 6, 4), CIEL_OUEST], 3.8 * VITE, R.camera).passe
 }
 
 // ─── L'hirondelle de l'abri : elle porte le mot de l'enfant au village ; elle revient avec Margot ─────────────────────────
@@ -502,6 +489,16 @@ function casesTouchables(m: string, g: Geste): Touchable[] {
   if (g.sur === 'hirondelle') return [{ vers: `case:${m}:envoyee`, objets: ['hirondelle', 'nid'] }]
   return casesOf(H, g).map((c) => ({ vers: `case:${m}:${c.id}`, objets: [objetDe[g.sur](c.id)] }))
 }
+// ─── Le chat qui dort (jeu annexe 21, src/siestes.ts) ───
+const leChat = new LeChat(R)
+const hoteSiestes = {
+  dire: Object.assign((qui: string, texte: string) => dire(qui, texte), { couper: () => voix.couper() }),
+  taire: () => voix.couper(),
+  lireEnsemble: (texte: string) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) },
+  noter,
+  approcher: () => cam.aller(leChat.vue(R.camera.position), 1.1, { brute: true }),
+}
+boutonCarnet(() => touche?.({ vers: LIRE_LE_CARNET }))
 /** Ce que le moteur ouvre maintenant, dans le lieu montré. */
 function ouverts(): Touchable[] {
   const w = waiting(H, etat, ctx)
@@ -518,6 +515,7 @@ function ouverts(): Touchable[] {
   if (joue('poteau-de-l-est') && !choisie) for (const b of bras) t.push({ vers: `bras:${b.id}`, objets: [`poteau#bras.${b.id}`] })
   if (propose('le-barometre')) t.push({ vers: 'jouer:le-barometre', objets: ['station#cadran', 'station#mot'] })
   if (joue('a-la-halte') && etat.moment !== 'soir' && actions().some((a) => a.type === 'attendre' && a.jusqua === 'soir')) t.push({ vers: 'attendre:soir', objets: ['banc'] })
+  if (joue('a-la-halte') && leChat.la) t.push(CHAT_QUI_DORT)
   // Le petit train au butoir (22/12) : on peut le prendre quand on veut (src/prendre-train.ts).
   if (joue('a-la-halte') && train.visible && garesOuvertes(H, etat, ctx).includes('rive-est')) t.push({ vers: 'train', objets: ['train'] })
   return t
@@ -659,8 +657,21 @@ async function choisirAQui(): Promise<void> {
 }
 /** Plume dit les chemins ouverts ici, chacun son rond qui sautille (src/chemins-dits.ts). */
 const chemins = (relance = false) => direLesChemins({ lieu: montre, ouverts: () => (pret && !pres.ouvert ? nav.ouverts.map((t) => t.vers) : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(qui, texte) }, relance)
+/** Plume a été chef de halte (jeu annexe 14) : le petit train siffle quand elle passe ; elle en parle la première fois. */
+let saluee = false
+async function trainSalue(): Promise<void> {
+  if (saluee || SANS_ANNEXES || !train.visible || montre !== 'riviere.rive-est' || !annexes.aReussi('chef-de-halte')) return
+  saluee = true
+  if (!params.has('muet')) jouerSon('sifflet')
+  if (annexes.vu('halte.siffle')) return
+  annexes.voir('halte.siffle')
+  await attendre(0.7)
+  await dire(SIFFLE.qui, SIFFLE.texte)
+}
 /** Le carrefour de la halte (et de la lisière) : on touche, la page fait ce que le moteur dit. */
 async function carrefour(): Promise<void> {
+  if (ENCHAINE && !AUTRE_RIVE_OUVERTE) return finirLaTraversee()
+  await trainSalue()
   for (;;) {
     garder(etat, { dits: [...dits] })
     if (waiting(H, etat, ctx)?.pas.t === 'choix') { await choisirAQui(); continue }
@@ -669,6 +680,7 @@ async function carrefour(): Promise<void> {
     if (annoncee()) return finir('La nuit de tempête… à suivre !')
     const g = guide()
     if (g.but && !dits.has(g.but)) { dits.add(g.but); voix.libre(dire('plume', g.but, true)) }
+    await leChat.installer(R.monde, montre)
     const attente = attendreToucher()
     const choix = choixIci()
     // Une lettre en main : la relance parle de son adresse, quoi que l'on ait dit avant.
@@ -681,7 +693,10 @@ async function carrefour(): Promise<void> {
     // Les chemins : quand rien d'autre ne presse (pas une lettre en main, ni les choix du poteau déjà dits).
     if (!choix.length && !choisie && !waiting(H, etat, ctx) && !lettresIci().length) { void chemins(); relances.push(() => chemins(true)) }
     relancerEnfant(attente, relances.map((dire, k) => ({ apres: DELAIS[Math.min(k, DELAIS.length - 1)], dire })), occupe)
-    const boutons = choix.length ? choix.map((c) => ({ id: c.vers, texte: c.bouton ?? BOUTON_TRAIN })) : ouverts().some((x) => x.vers === 'train') ? [{ id: 'train', texte: BOUTON_TRAIN }] : []
+    // Les jeux annexes d'ici : le chef de halte quand le train est à quai, le bain de Perle au chemin de la crique.
+    // (L'écho farceur, une fois que Mamie Bérénice en a parlé.)
+    const jeux = [...boutonDuJeu('echo', montre === 'foret.lisiere' && annexes.vu('propose.echo')), ...boutonDuJeu('chef-de-halte', ouverts().some((x) => x.vers === 'train')), ...boutonDuJeu('heure-du-bain', montre === 'foret.lisiere' && ouverts().some((x) => x.vers === 'foret.plage-est'))]
+    const boutons = [...(choix.length ? choix.map((c) => ({ id: c.vers, texte: c.bouton ?? BOUTON_TRAIN })) : ouverts().some((x) => x.vers === 'train') ? [{ id: 'train', texte: BOUTON_TRAIN }] : []), ...jeux]
     if (boutons.length) {
       montrerChoix = () => { if (choisie || pres.ouvert) cacherBoutons(); else void montrerBoutons(boutons).then((id) => { if (id) touche?.({ vers: id }) }) }
       montrerChoix()
@@ -712,6 +727,10 @@ async function carrefour(): Promise<void> {
       tourner(M('poteau').racine.position)
       void vies.get(plume)!.jouer('pencher')
       await dire('plume', (lettresIci().length ? CHOISIR : PAS_CE_SOIR).texte)
+    } else if (t === LIRE_LE_CARNET) await ouvrirLeCarnet(hoteSiestes)
+    else if (t === `annexe:${SIESTES}`) await trouverLeChat(montre, hoteSiestes)
+    else if (t.startsWith('annexe:')) {
+      if (await jouerAPart(t.slice(7) as JeuAPart, dire)) saluee = true
     } else if (t === 'train') {
       // Un tour en train : cette page n'a que la rive est à montrer ; aux autres gares, le train fait une escale.
       await fondu(1)
@@ -755,10 +774,24 @@ async function carrefour(): Promise<void> {
     }
   }
 }
+/** La rivière passée, par n'importe quel chemin : la partie ouverte en ligne finit ici (src/parties.ts). Sa récompense, puis la
+ *  partie gardée au bord de la suite : « Reprendre » la rendra à la halte. */
+async function finirLaTraversee(): Promise<void> {
+  while (voix.occupee) await voix.place()
+  await fondu(1)
+  const passage = ARRIVEE !== 'pont' ? ARRIVEE : params.has('train') ? 'train' : souvenirs.voie() === 'partagee' ? 'ensemble' : 'pont'
+  await finDeJournee({ jour: 'traversee', passage, train: train.visible, etat, dire: (q, t) => voix.dire(q, t), vite: VITE > 1, muet: params.has('muet') })
+  garder(etat, { dits: [...dits], reveil: true })
+  souvenirs.retenir(H, DEPART, etat)
+  signalerFin({ vers: 'a-suivre' })
+}
 async function finir(texte: string): Promise<void> {
   noter(`(fin) ${texte}`)
   await fondu(1)
-  if (ENCHAINE) return signalerFin(annoncee() ? { vers: 'nuit', mot: String(etat.faits['tempete.mot'] ?? 'aucun') } : undefined)
+  if (ENCHAINE) {
+    souvenirs.retenir(H, DEPART, etat)
+    return signalerFin(annoncee() ? { vers: 'nuit', mot: String(etat.faits['tempete.mot'] ?? 'aucun') } : undefined)
+  }
   $('#fin p').textContent = texte
   $('#fin').hidden = false
 }
@@ -772,6 +805,7 @@ const INTERTITRES: Record<Arrivee, string> = {
   crique: 'Perle conduit le bateau le long de la côte.',
 }
 async function partie(reprise: Point | null): Promise<void> {
+  for (const id of ['chef-de-halte', 'heure-du-bain', 'echo'] as const) if (jeuDemande(id)) await jouerAPart(id, dire)
   // Une partie reprise (src/reprise.ts) : Plume est déjà à la halte, ou à la lisière.
   const repris = relireEtat(H, reprise)
   if (repris && (repris.lieu === 'riviere.rive-est' || repris.lieu === 'foret.lisiere')) {
@@ -815,7 +849,7 @@ async function partie(reprise: Point | null): Promise<void> {
 // ─── Toucher ─────────────────────────────────────────────────────────────────────────────────────
 const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
-const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
+const versRayon = (e: PointerEvent) => viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 // Les farces (lot F4, src/farces.ts) : ce que la navigation ne prend pas peut faire une farce, pour le plaisir ; le
 // verrou commun : jamais pendant une réplique, un défi (lecture, poteau), quand Plume marche ou regarde au loin, ni dans le noir.
@@ -852,9 +886,8 @@ const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parl
 function image(dt: number): void {
   son.image(dt)
   horloge += dt
-  const prets = attentes.filter((a) => horloge >= a.fin)
-  attentes = attentes.filter((a) => horloge < a.fin)
-  for (const a of prets) a.tenir()
+  leChat.image(horloge)
+  attentes.image()
   voix.image(dt)
   cam.suivre = !!trajet       // au téléphone, un long chemin se suit de plus près
   cam.image(dt)
@@ -899,6 +932,7 @@ R.renderer.setAnimationLoop(() => {
 // Pour le robot (outils/jouer-rive-est.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { rive: unknown } }
 window.rive = {
+  chat: () => leChat.groupe.getWorldPosition(new Vector3()).toArray(),
   etat: () => ({
     arrivee: ARRIVEE, montre, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit button')).map((b) => b.dataset.choix),
     joues: { ...etat.joues }, sait: [...etat.sait], sacoche: [...etat.sacoche], choisie, lettres: Array.from(document.querySelectorAll<HTMLElement>('#sacoche .enveloppe')).map((b) => b.dataset.lettre),

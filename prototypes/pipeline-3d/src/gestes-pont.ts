@@ -9,12 +9,14 @@
 //     pierre gravée) et en grand à l'écran, dans la même matière et la même écriture (src/lire.ts) ;
 //   - « Geste contrôlé » (#geste) : le geste porter-poser tel que le contrôle l'a jugé (scene/porter-planche*.json).
 // Tous les textes viennent des fiches de l'histoire (src/adventure/histoire/pont.ts) ; aucun n'est écrit ici.
-import { Raycaster, Vector2, Vector3 } from 'three'
+import { Raycaster, Vector3 } from 'three'
 import { DEFIS_PONT } from '../../../src/adventure/histoire/pont'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { Lecture, ecrire, type Style } from './lire'
+import { $, params, surErreur, viserDuDoigt } from './page'
+import { chargerPolices } from './polices'
 import { PorterPoser } from './porter'
 import { Emplacements, IssueDouce } from './poser'
 import { octets, rendu } from './rendu'
@@ -28,17 +30,10 @@ const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{pl
 const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{planche,pile_planches,pont_essai,poteau_notice,borne_pierre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const SCENES = import.meta.glob('../scene/porter-planche*.json', { import: 'default', eager: true }) as Record<string, DefTableau>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 const signaler = (m: string) => { $('#quoi').textContent = 'Erreur : ' + m }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
+surErreur(signaler)
 
-for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]]) {
-  const f = new FontFace(nom, octets(url))
-  await f.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Les fiches : la notice (imprimerie, sur papier), les prénoms des planches (craie, attachée), la cloche (gravée) ───
 const NOTICE = DEFIS_PONT.find((d) => d.id === 'notice-du-pont')!
@@ -200,13 +195,11 @@ $('#recommencer').onclick = () => location.reload()
 const rayon = new Raycaster()
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse' || !attendPlace) return
-  const r = canvas.getBoundingClientRect()
-  rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
+  viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
   places.survol(rayon)
 })
 canvas.addEventListener('pointerup', (e) => {
-  const r = canvas.getBoundingClientRect()
-  rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
+  viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
   const fente = attendPlace && places.touche(rayon)
   if (attendPlace && fente) { const f = attendPlace; attendPlace = null; void f(fente); return }
   if (MODE !== 'jouer' || enCours) return

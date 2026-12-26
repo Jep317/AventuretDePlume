@@ -5,7 +5,8 @@
 //   - la crique (foret.plage-est) : débarcadère contre les rochers, bateau amarré ou qui accoste, chemin vers la lisière.
 // La mer monte et descend avec l'heure (eau.ts, Maree : basse à 10 h 30, haute à 16 h) : à marée basse le bateau est
 // posé sur le sable et l'échelle est découverte, mouillée et verte d'algues ; à marée haute, il flotte.
-// Plume est là pour l'échelle ; Ondine et Perle viendront du lot des personnages (« Places » montre où).
+// Page d'atelier, et la page du nœud pendant la tempête : le voyage des loutres est dans bateau.ts. Plume est là pour
+// l'échelle ; « Places » montre où Ondine et Perle se tiennent.
 import { CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, PointLight, Vector3, type DirectionalLight, type MeshStandardMaterial, type PerspectiveCamera } from 'three'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { AVENTURE } from '../../../src/adventure/histoire'
@@ -13,7 +14,9 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import { Camera } from './camera'
 import { ecrire, vueDePres } from './lire'
 import { Meteo, TEMPS } from './meteo'
+import { $, params } from './page'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
+import { chargerPolices } from './polices'
 import { ETAPES_NOEUD, PortNuit, type EtatsPort } from './port-nuit'
 import { aLEcran, aideDuGeste, legende, legendeSousLaBulle, PILOTEE, piloter } from './pilote'
 import { equipeDeNuit } from './equipe-nuit'
@@ -28,12 +31,8 @@ const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{ba
 const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.json', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 // ─── Dehors : le ciel, le lointain dans la brume, un soleil qui couvre le lieu ─────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)

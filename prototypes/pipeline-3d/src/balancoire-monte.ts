@@ -15,7 +15,7 @@ import type { Personnage } from './personnage'
 
 const HAUT = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0), Z = new Vector3(0, 0, 1)
 /** La montée entière (s), et la part du temps où l'on part et où l'on s'arrête en douceur. */
-export const DUREE = 9
+const DUREE = 9
 const DOUX = 0.2
 /** Où se tient la fourche qui porte les lianes : avant le milieu, pour ne pas cacher le croisement. */
 const FOURCHE = 0.32
@@ -25,7 +25,7 @@ const PROFIL = [1.5, 2.1, 3.0, 3.3, 3.0, 2.1, 1.5]
 const FOND = PEND - 0.03, LARGE = 0.5, LONG = 0.36, PERCHE = -0.74
 
 /** La part du chemin faite à la part `k` du temps : départ et arrivée doux, vitesse égale au milieu. */
-export function avancee(k: number): number {
+function avancee(k: number): number {
   const t = Math.max(0, Math.min(1, k)), v = 1 / (1 - DOUX)
   if (t < DOUX) return (v * t * t) / (2 * DOUX)
   if (t > 1 - DOUX) return 1 - (v * (1 - t) ** 2) / (2 * DOUX)

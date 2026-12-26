@@ -1391,8 +1391,11 @@ export class Jeux {
         const a = this.hab(id).a
         a.jouer(num(d, (p, t) => {
           // tous le même pas, puis chacun le sien, puis la vague, puis le grand saut
-          if (t < 2.9) danser(p, t, plateau(t, 0.1, 0.3, 2.7, 2.9), t < 1.9 ? 0 : 2)
-          else if (t < 5.8) danser(p, t, plateau(t, 2.9, 3.1, 5.6, 5.8), i)
+          if (t < 2.9) {
+            // au milieu du pas, un tour complet tous ensemble : on voit les dos
+            danser(p, t, plateau(t, 0.1, 0.3, 2.7, 2.9), t < 1.9 ? 0 : 2)
+            p.ry += TOUR * pas(t, 1.3, 2.3)
+          } else if (t < 5.8) danser(p, t, plateau(t, 2.9, 3.1, 5.6, 5.8), i)
           else if (t < 7.9) {
             const u = t - 5.8 - (i % 4) * 0.13
             for (const k of [0, 0.7, 1.4]) { p.bras({ cote: 2.3 }, cloche(u, k, k + 0.55)); p.y += 0.22 * cloche(u, k + 0.05, k + 0.45); p.q += 0.15 * cloche(u, k, k + 0.4) - 0.14 * cloche(u, k + 0.42, k + 0.6) }

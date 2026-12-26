@@ -4,8 +4,9 @@
 //   - `gagnerTimbre` : la fin d'un jeu réussi (registre, puis le timbre en grand la première fois) ;
 //   - `ouvrirAlbum` : l'album, à la page voulue ;
 //   - `PRESENTATION` (annexes.textes.ts) : ce que dit Barnabé la première fois (une fois pour toutes : annexes.vu('album')).
-import { annexes, jeuDe, JEUX, PAGES, type JeuAnnexe } from './annexes'
+import { annexes, disponible, jeuDe, JEUX, PAGES, type JeuAnnexe } from './annexes'
 import { AUTRE_TIMBRE, TIMBRE_GAGNE } from './annexes.textes'
+import { montrerGain } from './gain'
 import { bouton, element, ouvrirPanneau, type Dire } from './panneau'
 import { aLeSouvenir, dessinSouvenir, monPassage } from './passages'
 import { timbre } from './timbres'
@@ -15,16 +16,7 @@ export const VU_ALBUM = 'album'
 export async function gagnerTimbre(id: string, dire: Dire): Promise<boolean> {
   const deja = annexes.vu(VU_ALBUM)
   if (!annexes.reussir(id)) return false
-  await new Promise<void>((fini) => {
-    const fermer = () => { p.fermer(); fini() }
-    const p = ouvrirPanneau({ titre: 'Tu gagnes un timbre !', classe: 'gagne', dire })
-    const img = element('div')
-    img.innerHTML = timbre(id)
-    p.corps.append(img, element('p', 'annexe-titre', jeuDe(id).titre), bouton('Continuer ▶', fermer, 'vert'))
-    const r = deja ? AUTRE_TIMBRE : TIMBRE_GAGNE
-    p.note(r.texte)
-    void p.dire([r.qui, r.texte])
-  })
+  await montrerGain({ titre: 'Tu gagnes un timbre !', dessin: timbre(id), nom: jeuDe(id).titre, replique: deja ? AUTRE_TIMBRE : TIMBRE_GAGNE, dire })
   return true
 }
 
@@ -45,7 +37,7 @@ export function ouvrirAlbum(o: { page?: string } = {}): Promise<void> {
     p.corps.append(lieu, page, pied)
     function place(j: JeuAnnexe): HTMLButtonElement {
       const a = gagnes.includes(j.id)
-      const b = bouton('', () => p.note(a ? j.titre : j.pret ? j.ou : 'Ce timbre arrivera bientôt.'), 'place-timbre')
+      const b = bouton('', () => p.note(a ? j.titre : disponible(j.id) ? j.ou : 'Ce timbre arrivera bientôt.'), 'place-timbre')
       b.dataset.timbre = j.id
       b.innerHTML = timbre(j.id, a)
       b.append(element('span', '', a ? j.titre : '?'))

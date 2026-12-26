@@ -1,0 +1,10 @@
+{
+ "nom": "Chez Rosalie, le jour de l'enquête (chapitre du mystère, tableau 4) : sa table dehors, la tarte aux mûres et le carnet ouvert",
+ "regle": "Une couche posée par-dessus boulangerie.decor.json, seulement pendant l'enquête (tournee.html#enquete). La table laisse libres la porte, la fenêtre et le chemin de la place. Rosalie se tient derrière (HABITANTS, src/tournee.ts).",
+ "decor": [
+  { "id": "table-rosalie", "objet": "table_basse", "en": [0.1, 1.3], "lacet": 0.35, "echelle": 1.5 },
+  { "id": "tarte", "objet": "boulangerie_tarte_mures", "en": [-0.16, 1.4], "y": 0.51, "lacet": 0.35 },
+  { "id": "carnet", "objet": "boulangerie_carnet", "en": [0.33, 1.26], "y": 0.51, "lacet": 0.35 },
+  { "id": "lettre-violette", "objet": "lettre_violette", "en": [0.1, 1.3], "y": 0.6 }
+ ]
+}

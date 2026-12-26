@@ -16,15 +16,15 @@ import type { Personnage } from './personnage'
 /** La place libre entre les deux corps quand on se parle (m). */
 export const PLACE = 0.3
 /** Sous ce vide entre les corps, deux personnages arrêtés sont trop près (m). */
-export const TROP_PRES = 0.12
+const TROP_PRES = 0.12
 
 interface Corps { fiche: { volumes: { os: string; k: string; r?: number | number[] }[] } }
 const TRONC = new Set(['hips', 'chest', 'head'])
 /** Un point de l'un, plus profond que ça dans le corps de l'autre : ils se traversent (m). Les volumes sont un peu plus ronds que la peau. */
-export const TRAVERSE = 0.025
+const TRAVERSE = 0.025
 
 /** Le demi-tour de taille d'un personnage : le plus large de son tronc et de sa tête, au sol. */
-export function demiCorps(b: Corps): number {
+function demiCorps(b: Corps): number {
   let r = 0
   for (const v of b.fiche.volumes) {
     const t = v.r
@@ -67,6 +67,8 @@ export interface Proximite {
   quand: number; ou: [number, number, number]; moment: string
   /** Relevés fautifs, et parmi eux ceux où le point est dans le champ. */
   images: number; aLEcran: number
+  /** Où en était la page (page, lieu, étape), le nom de son film, et la plus grande entrée vue à l'écran. */
+  etat?: unknown; photo?: string; maxEcran?: number
 }
 
 const MEMBRE = /arm|hand|finger|thumb|tail|thigh|shin|foot/i
@@ -115,7 +117,7 @@ export class Ecarts {
   readonly liste = new Map<string, Proximite>()
   private avant = new Map<Personnage, Vector3>()
   /** Un relevé des peaux visibles. `vu` : ce point est-il à l'écran ? `montrer` : en prendre l'image. Vrai s'il y a du nouveau. */
-  relever(peaux: { mesh: SkinnedMesh; qui: string }[], t: number, moment: () => string, vu: (ou: Vector3) => boolean, montrer?: (cle: string) => void): boolean {
+  relever(peaux: { mesh: SkinnedMesh; qui: string }[], t: number, moment: () => string, vu: (ou: Vector3) => boolean, montrer?: (p: Proximite, ou: Vector3) => void, etat?: unknown): boolean {
     let neuf = false
     const gens: Vu[] = []
     for (const { mesh } of peaux) {
@@ -143,13 +145,13 @@ export class Ecarts {
       if (traverse) ou = d.ou
       const [a, b] = [A.qui, B.qui].sort(), m = moment(), cle = `${a}|${b}|${m}`, ecran = vu(ou)
       const la = { centres: Math.hypot(A.c.x - B.c.x, A.c.z - B.c.z), quand: t, ou: ou.toArray().map((x) => Math.round(x * 100) / 100) as [number, number, number] }
-      let p = this.liste.get(cle), pire = false
-      if (!p) { this.liste.set(cle, p = { a, b, moment: m, vide: pres, dedans: 0, os: '', images: 0, aLEcran: 0, ...la }); neuf = pire = true }
+      let p = this.liste.get(cle)
+      if (!p) { this.liste.set(cle, p = { a, b, moment: m, vide: pres, dedans: 0, os: '', images: 0, aLEcran: 0, etat, ...la }); neuf = true }
       p.images++
       p.aLEcran += +ecran
-      if (pres !== null && (p.vide === null || pres < p.vide - 0.005)) { p.vide = pres; pire = true; Object.assign(p, la) }
-      if (traverse && d.d > p.dedans + 0.005) { p.dedans = d.d; p.os = d.os; pire = true; Object.assign(p, la) }
-      if (ecran && (pire || p.aLEcran === 1)) montrer?.(`pres|${cle}`)
+      if (pres !== null && (p.vide === null || pres < p.vide - 0.005)) { p.vide = pres; Object.assign(p, la) }
+      if (traverse && d.d > p.dedans + 0.005) { p.dedans = d.d; p.os = d.os; Object.assign(p, la) }
+      if (ecran && traverse && d.d > (p.maxEcran ?? 0) + 0.005) { p.maxEcran = d.d; montrer?.(p, ou) }
     }
     return neuf
   }

@@ -36,6 +36,7 @@ export const ECRITURES: Ecriture[] = [
   e('e-grave', 'è'),
   e('e-circ', 'ê'),
   e('u'),
+  e('u-circ', 'û'),
   e('o'),
   e('o-circ', 'ô'),
   e('ou'),

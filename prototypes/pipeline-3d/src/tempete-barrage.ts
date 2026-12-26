@@ -21,25 +21,25 @@ import { lueur } from './grande-lanterne'
 import { Lanterne } from './lanterne'
 import { equipeDeNuit } from './equipe-nuit'
 import { Meteo } from './meteo'
+import { $, params, surErreur } from './page'
 import { Emplacements } from './poser'
 import type { Personnage } from './personnage'
 import { octets, rendu } from './rendu'
 import type { Objet, Ressources } from './tableau'
+import { Durees } from './temps-page'
 import { Vivant, vivre } from './vie'
 import { signalerAgi } from './passer'
 import { aideDuGeste, aLEcran, PILOTEE, piloter, surObjets } from './pilote'
 import './page.css'
+import { lisseBrut } from './courbes'
 
 const GLB = import.meta.glob(['../modele/{plume,firmin,copeau}/{plume,firmin,copeau}.glb', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,grenier_lanterne}.glb', '../modele/objets/{hutte,barrage,tempete}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/{plume,firmin,copeau}/{plume,firmin,copeau}.png', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,grenier_lanterne}.png', '../modele/objets/{hutte,barrage,tempete}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume,firmin,copeau}/{plume,firmin,copeau}.json', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,grenier_lanterne}.json', '../modele/objets/{hutte,barrage,tempete}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 const signaler = (m: string) => { $('#quoi').textContent = 'Erreur : ' + m }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
+surErreur(signaler)
 
 // ─── Le lieu ─────────────────────────────────────────────────────────────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
@@ -108,9 +108,8 @@ const eauEn = (z: number) => (z < BZ ? HU.barrage.niveauLac : HU.barrage.niveauA
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────────────────────────────
 let horloge = 0
-let taches: { t: number; d: number; f: (u: number) => void; tenir: () => void }[] = []
-const lisse = (u: number) => u * u * (3 - 2 * u)
-const pendant = (d: number, f: (u: number) => void) => new Promise<void>((tenir) => taches.push({ t: 0, d, f, tenir }))
+const taches = new Durees()
+const { pendant } = taches
 const Y = new Vector3(0, 1, 0)
 const lacet = (a: number) => new Quaternion().setFromAxisAngle(Y, a)
 const tourner = (b: Personnage, vers: Vector3) => { b.racine.rotation.y = Math.atan2(vers.x - b.racine.position.x, vers.z - b.racine.position.z) }
@@ -210,7 +209,7 @@ let occupe = false
 async function tirer(): Promise<void> {
   if (tiree >= 1) { tiree = 0; placerBranche(0); return }
   for (const c of [firmin, copeau]) nageurs.set(c, 'pousser')
-  await pendant(5.5, (u) => { tiree = lisse(u); placerBranche(tiree) })
+  await pendant(5.5, (u) => { tiree = lisseBrut(u); placerBranche(tiree) })
   for (const c of [firmin, copeau]) nageurs.set(c, 'nager')
   void gens.get('firmin')!.vie.jouer('queue')
 }
@@ -227,7 +226,7 @@ async function caler(place: string): Promise<void> {
   const a = M('calage').priseMonde(place).centre, q = lacet(Math.random() * 0.6 - 0.3)
   tourner(plume, a)
   await pendant(1.4, (u) => {
-    const k = lisse(u)
+    const k = lisseBrut(u)
     o.position.lerpVectors(de, a, k)
     o.position.y += Math.sin(k * Math.PI) * 0.25
     o.tour.slerpQuaternions(q0, q, k)
@@ -305,10 +304,7 @@ const equipe = equipeDeNuit(R, [{ en: [-3.95, 0.6], lacet: 1.0 }, { en: [-4.4, 1
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
 function image(dt: number): void {
   horloge += dt
-  for (const k of taches) { k.t += dt; k.f(Math.min(1, k.t / k.d)) }
-  const finies = taches.filter((k) => k.t >= k.d)
-  taches = taches.filter((k) => k.t < k.d)
-  for (const k of finies) k.tenir()
+  taches.image(dt)
   if (etat.moment === 'nuit') { placerBranche(tiree); emporter(horloge) }
   for (const [id, g] of gens) {
     g.vie.image(dt)
@@ -471,9 +467,9 @@ if (PILOTEE) {
       await toucherLanterne()
       appel = false
       aideDuGeste(null)
-      await pendant(0.9, (u) => { lanterne.leve = lisse(u) })
-      await pendant(1.2, (u) => R.cadrer(VUES.branche[0].map((x, i) => x + (VUES.tirage[0][i] - x) * lisse(u))))   // on voit enfin la branche, avant qu'elle bouge
-      await pendant(4, (u) => { tiree = lisse(u); placerBranche(tiree) })
+      await pendant(0.9, (u) => { lanterne.leve = lisseBrut(u) })
+      await pendant(1.2, (u) => R.cadrer(VUES.branche[0].map((x, i) => x + (VUES.tirage[0][i] - x) * lisseBrut(u))))   // on voit enfin la branche, avant qu'elle bouge
+      await pendant(4, (u) => { tiree = lisseBrut(u); placerBranche(tiree) })
       for (const c of [firmin, copeau]) nageurs.set(c, 'nager')
       void gens.get('firmin')!.vie.jouer('queue')
       void gens.get('copeau')!.vie.jouer('queue')

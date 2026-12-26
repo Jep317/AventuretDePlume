@@ -22,14 +22,17 @@
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Sans Mamie, Plume n'entre pas (le moteur ne propose pas la
 // galerie) : la bouche ne mène qu'à la cloche.
 import { direLesChemins } from './chemins-dits'
+import { annexes, SANS_ANNEXES } from './annexes'
 import { SonDesLieux } from './ambiance-lieux'
-import { Box3, BoxGeometry, CircleGeometry, Color, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Raycaster, SphereGeometry, TorusGeometry, Vector2, Vector3, type Object3D } from 'three'
+import { Box3, BoxGeometry, CircleGeometry, Color, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Raycaster, SphereGeometry, TorusGeometry, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf, newGame } from '../../../src/adventure/noyau/etat'
 import { search } from '../../../src/adventure/noyau/explorer'
 import { issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
-import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
+import type { Contexte, Etat } from '../../../src/adventure/noyau/types'
+import { $, params, signaler, surErreur, tenirJournal, VERSION, viserDuDoigt } from './page'
+import { preparerDire } from './parole'
 import { peutSeDire } from './permis'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { PAROLES_CLOCHE, PAROLES_ECHO } from '../../../src/adventure/histoire/pont'
@@ -37,6 +40,8 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import { Camera } from './camera'
 import { ajouter, lire as lireDecor, placer } from './decor'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { chargerPolices } from './polices'
+import { souvenirs } from './souvenirs'
 import { Echo, clochette, tinter } from './echo'
 import { monterEntree, monterGalerie } from './grottes-monde'
 import { CHEMINS, cheminCorde, hauteur, le_long, surParoi } from './grottes-relief'
@@ -44,6 +49,9 @@ import { Lecture, ecrire, type Style } from './lire'
 import { farcesOuvertes, jouerSon, pourLeRobot } from './farces'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage } from './personnage'
+import { ECHO_NOM, PROPOSER as SON_ECHO } from './echo-farceur.textes'
+import { jeuDemande, jouerAPart } from './jeux-a-part'
+import { peutProposer, proposer } from './proposer'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { DELAIS, relancer } from './relance'
 import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
@@ -54,7 +62,8 @@ import { octets, rendu } from './rendu'
 import { BON_CRISTAL } from './salle-cristaux'
 import { BONNE_PIERRE } from './salle-peinte'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
-import { Sautiller, VIF, Vivant, vivre, type FormeSaut } from './vie'
+import { Attentes } from './temps-page'
+import { VIF, Vivant, vivre, type FormeSaut } from './vie'
 import { aPied } from './marche'
 import type { Trajet } from './envolee'
 import { Voix } from './voix'
@@ -72,17 +81,10 @@ const GLB = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.glb',
 const PNG = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.png', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.png', '../modele/objets/grottes_*.png', '../modele/objets/nature_{stalagmites,flaque,goutte,champignon_luisant}.png', '../modele/objets/grenier_chauve_souris*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.json', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.json', '../modele/objets/grottes_*.json', '../modele/objets/nature_{stalagmites,flaque,goutte,champignon_luisant}.json', '../modele/objets/grenier_chauve_souris*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const signaler = (m: string) => { const q = $('#vois'); q.hidden = false; q.textContent = 'Erreur : ' + m }
-addEventListener('error', (e) => signaler(e.message))
-addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
-const params = new URLSearchParams(location.hash.slice(1))
+surErreur(signaler)
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
-const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
 {
-  const ff = new FontFace('Andika', octets(andika))
-  await ff.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
+  await chargerPolices({ Andika: andika })
 }
 
 /** Répliques de la page, PROPOSÉES (à relire en jeu, puis à passer dans les fiches si elles restent). */
@@ -116,9 +118,10 @@ function partieAuxGrottes(): Etat {
   return e
 }
 let etat: Etat = partieAuxGrottes()
-const journal: string[] = []
-function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
-const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
+/** La partie telle que la page la fabrique : ce qui change ensuite, c'est l'enfant (src/souvenirs.ts). */
+const DEPART = etat
+const { journal, noter } = tenirJournal(18)
+const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id === 'echo' ? 'L’écho' : id)
 const propose = (m: string) => listActions(H, etat, ctx).some((a) => a.type === 'jouer' && a.moment === m)
 const peutAller = (v: string) => listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === v)
 
@@ -203,8 +206,8 @@ function ombrer(b: Personnage): void {
 
 // ─── Le temps de la page, les trajets, les voix ───────────────────────────────────────────────────
 let horloge = 0
-let attentes: { fin: number; tenir: () => void }[] = []
-const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
+const attentes = new Attentes(() => horloge)
+const { attendre } = attentes
 const trajets = new Map<Personnage, { s: Trajet; t: number; tenir: () => void }>()
 const lacets = new Map<Personnage, number>()
 function sautiller(b: Personnage, pts: Vector3[], pas = 0.4, forme: FormeSaut = VIF): Promise<void> {
@@ -217,25 +220,13 @@ function leLong(ch: keyof typeof CHEMINS, u0: number, u1: number, d = 0, n = 24)
   return Array.from({ length: n + 1 }, (_, k) => { const a = le_long(CHEMINS[ch], u0 + ((u1 - u0) * k) / n); return a.p.clone().addScaledVector(a.droite, d) })
 }
 
-const REGLAGES: Record<string, { pitch: number; rate: number }> = { plume: { pitch: 1.1, rate: 1 }, [MAMIE]: { pitch: 0.8, rate: 0.85 } }
+const REGLAGES: Record<string, { pitch: number; rate: number }> = { plume: { pitch: 1.1, rate: 1 }, [MAMIE]: { pitch: 0.8, rate: 0.85 }, echo: { pitch: 1.25, rate: 0.8 } }
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => peutSeDire(H, t, ens), rythme: (qui) => gens.get(qui)?.b.fiche.parole?.rythme ?? 1 })
-function bulle(qui: string | null, texte = ''): void {
-  $('#bulle').hidden = !qui
-  if (!qui) return
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-}
-async function dire(qui: string, texte: string, geste?: string, consigne = false): Promise<void> {
-  if (voix.occupee && !(await voix.place())) return
-  bulle(qui, texte)
-  noter(`${nomDe(qui)} : ${texte}`)
-  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
-  const g = gens.get(qui)
-  if (g && !g.vie.occupe()) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
-  await voix.dire(qui, texte, { consigne })
-  await attendre(0.25)
-  bulle(null)
-}
+const parole = preparerDire({
+  voix, nomDe, noter, attendre, silence: 0.25,
+  commence: (qui, geste) => { const g = gens.get(qui); if (g && !g.vie.occupe()) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7) },
+})
+const dire = (qui: string, texte: string, geste?: string, consigne = false) => parole(qui, texte, consigne, geste)
 
 // ─── Le fondu, la caméra ────────────────────────────────────────────────────────────────────────
 let noir = 1, noirVise = 1, noirTenir: (() => void) | null = null
@@ -407,7 +398,7 @@ function sonner(): Promise<number> {
 // ─── Les moments des fiches, pas à pas ───────────────────────────────────────────────────────────
 /** La part de corde déroulée suit Mamie : le point de la corde le plus près d'elle (sans jamais revenir en arrière). */
 let deroule = 0, derouleSuit = false
-async function temps(m: Moment, montre: string): Promise<void> {
+async function temps(montre: string): Promise<void> {
   noter(`(temps) ${montre}`)
   if (montre.startsWith('Plume s’approche de l’ouverture noire')) {
     const pl = place('bouche', 'plume')
@@ -665,7 +656,7 @@ const pageJeu: PageJeu = {
   toucher: attendreToucher,
   fermer: () => { nav.cacher(); pret = false; touche = null },
   occupee: () => !$('#bulle').hidden,
-  pause: (oui) => { pret = !oui },
+  lireAvec: (t) => { voix.couper(); if (t) void voix.dire('plume', t, { lireEnsemble: true }) },
   noter,
 }
 async function laSallePeinte(): Promise<void> {
@@ -692,13 +683,10 @@ async function laSallePeinte(): Promise<void> {
   await voirSalle('dessins', 1.6)
   await dire(BRASERO.dragon.qui, BRASERO.dragon.texte, 'montrerR')
   await dire(BRASERO.mots.qui, BRASERO.mots.texte, 'pencher')
-  const lireMots = () => lirePres(SALLE.stele, 'mots', MOTS, PEINTURE, 'les mots peints')
   await voirSalle('pierres', 1.2)
-  await lireMots()
-  await dire(BRASERO.consigne.qui, BRASERO.consigne.texte, undefined, true)
   await choisirEnLisant(pageJeu, {
     objets: SALLE.pierres.map((id) => ({ id, objet: `pierre.${id}#tout` })), bon: BONNE_PIERRE,
-    lire: lireMots, relis: BRASERO.relis, relance: BRASERO.relancePierres, bouton: '📜 Les mots',
+    texte: MOTS, consigne: () => dire(BRASERO.consigne.qui, BRASERO.consigne.texte, undefined, true), relis: BRASERO.relis, relance: BRASERO.relancePierres,
   })
   if (!params.has('muet')) jouerSon('scintille')
   SALLE.donner(BONNE_PIERRE, plume.racine.position.clone().setY(plume.racine.position.y + 0.5))
@@ -777,13 +765,10 @@ async function lesCristauxChantent(): Promise<void> {
   await voirCristaux('dessin', 1.6)
   await dis(T.dessin, 'montrerR')
   await dis(T.mots, 'pencher')
-  const lireMots = () => lirePres(CRIST.stele, 'mots', MOTS_C, PEINTURE, 'les mots des cristaux')
   await voirCristaux('petits', 1.2)
-  await lireMots()
-  await dis(T.consigne)
   await choisirEnLisant(pageJeu, {
     objets: CRIST.petits.map((id) => ({ id, objet: `petit.${id}#tout` })), bon: BON_CRISTAL,
-    lire: lireMots, relis: T.relis, relance: T.relanceCristaux, bouton: '📜 Les mots',
+    texte: MOTS_C, consigne: () => dis(T.consigne), relis: T.relis, relance: T.relanceCristaux,
   })
   if (!params.has('muet')) tinter(1046, 0, 0.9, 3)
   CRIST.donner(BON_CRISTAL, plume.racine.position.clone().setY(plume.racine.position.y + 0.5))
@@ -801,7 +786,7 @@ async function derouler(): Promise<void> {
     const p = w.pas
     if (p.t === 'dit' && w.moment.id === 'entree-des-grottes' && p.texte.includes('sur la pierre')) await enParlantDeLaPierre(dire(p.qui, p.texte, 'pencher'))
     else if (p.t === 'dit') await dire(p.qui, p.texte, p.qui === 'plume' ? 'triste' : undefined, !!p.consigne)
-    else if (p.t === 'temps') await temps(w.moment, p.montre)
+    else if (p.t === 'temps') await temps(p.montre)
     else if (p.t === 'defi' && p.defi === 'inscription-de-la-cloche') await lireInscription()
     else if (p.t === 'defi') { await voir('plaques', 1.4); await attendre(0.4) }
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
@@ -878,6 +863,8 @@ async function laGalerie(): Promise<void> {
   suivre = true
   cadrerSuivi(1)
   await fondu(0)
+  // L'écho apprivoisé (jeu annexe 9) dit le nom de Plume à chaque passage.
+  if (annexes.trace('echo', (t): t is true => t === true) && !SANS_ANNEXES) await dire('echo', ECHO_NOM.texte)
   if (propose('la-galerie')) jouer('la-galerie')
   await derouler()
   // Le carrefour : on touche une plaque ; le moteur juge.
@@ -903,6 +890,8 @@ async function laGalerie(): Promise<void> {
   // Mamie dit au revoir et retourne dans le noir ; Plume sort à la lisière.
   tourner(mamie, plume.racine.position)
   tourner(plume, mamie.racine.position)
+  // Avant de se quitter, l'écho farceur (jeu annexe 9) : si l'on veut.
+  if (peutProposer('echo') && await proposer({ jeu: 'echo', qui: MAMIE, repliques: SON_ECHO.map((r) => r.texte), dire: (qui, texte) => dire(qui, texte), taire: () => voix.couper() })) await jouerAPart('echo', dire)
   await dire(MAMIE, PROPOSE.revoir, 'saluer')
   const retour = sautiller(mamie, leLong('sortie', 0.88, 0.7, -0.2, 6), 0.3)
   await sautiller(plume, leLong('sortie', 0.86, 1, 0, 6), 0.3)
@@ -914,7 +903,10 @@ async function finir(): Promise<void> {
   await fondu(1)
   noter(`fin : ${etat.lieu}, corde ${etat.faits['galerie.corde-guide']}, avec ${etat.avec ?? 'personne'}`)
   // Par la lisière, la rive est ; par le sentier, retour au pont (jouer.html garde où l'on en était là-bas).
-  if (ENCHAINE) return signalerFin(etat.lieu === 'foret.lisiere' ? { berenice: '1' } : { vers: 'riviere' })
+  if (ENCHAINE) {
+    souvenirs.retenir(H, DEPART, etat, etat.lieu === 'foret.lisiere' ? 'grottes' : undefined)
+    return signalerFin(etat.lieu === 'foret.lisiere' ? { berenice: '1' } : { vers: 'riviere' })
+  }
   $('#fin p').textContent = etat.lieu === 'foret.lisiere' ? 'Plume est sortie des grottes, à la lisière de la forêt !' : 'Plume redescend vers la rivière.'
   $('#fin').hidden = false
 }
@@ -939,6 +931,7 @@ async function directALEcho(): Promise<void> {
 const chemins = (relance = false) => direLesChemins({ lieu: ici, ouverts: () => (pret ? nav.ouverts.map((t) => t.vers) : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(qui, texte) }, relance)
 async function partie(): Promise<void> {
   ambiance('grottes.entree')
+  if (jeuDemande('echo')) await jouerAPart('echo', dire)
   if (params.has('echo') || params.has('brasero') || params.has('carrefour') || CRISTAUX_DIRECT) return directALEcho()
   plume.racine.position.copy(auSol(4.6, 8.4))
   cam.poser(VUES.arrivee)
@@ -977,7 +970,7 @@ const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lect
 const droles = new Droles(() => gens)
 const drolesOuverts = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture-pres').hidden || !$('#fin').hidden, geste: trajets.size > 0 || !!sonnerie, noir })
 let appui: { x: number; y: number } | null = null
-const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
+const versRayon = (e: PointerEvent) => viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
@@ -1015,6 +1008,14 @@ $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
 const versCamera = new Raycaster()
 const PAROIS = galerie.groupe.children.filter((o) => ((o as Mesh).material as MeshStandardMaterial | undefined)?.vertexColors)
+/** La paroi n'est jamais entre Plume (en `p`) et la caméra : `o` se rapproche d'elle s'il le faut. */
+function devantLaParoi(o: Vector3, p: Vector3): void {
+  const de = p.clone().setY(p.y + 1.05), vers = o.clone().sub(de), l = vers.length()
+  versCamera.set(de, vers.normalize())
+  versCamera.far = l + 0.3
+  const h = versCamera.intersectObjects(PAROIS, false)[0]
+  if (h) o.copy(de).addScaledVector(vers, Math.min(l, Math.max(0.9, h.distance - 0.3)))
+}
 /** La caméra de la galerie : derrière Plume, un peu au-dessus, le regard devant elle. */
 function cadrerSuivi(k: number): void {
   const p = plume.racine.position, l = plume.racine.rotation.y
@@ -1022,17 +1023,12 @@ function cadrerSuivi(k: number): void {
   const d = sensCam ? sensCam.clone().setY(0).normalize() : new Vector3(Math.sin(l), 0, Math.cos(l))
   penche += ((sensCam && halte >= 0 ? HALTES[halte].cote * 0.38 : 0) - penche) * k
   const o = p.clone().addScaledVector(d, -2.1).add(new Vector3(-d.z, 0, d.x).multiplyScalar(penche)).setY(p.y + (sensCam ? 1.6 : 1.45))
-  if (sensCam) {
-    // la paroi n'est jamais entre Plume et la caméra : elle se rapproche s'il le faut
-    const de = p.clone().setY(p.y + 1.05), vers = o.clone().sub(de), l0 = vers.length()
-    versCamera.set(de, vers.normalize())
-    versCamera.far = l0 + 0.3
-    const h = versCamera.intersectObjects(PAROIS, false)[0]
-    if (h) o.copy(de).addScaledVector(vers, Math.max(0.9, h.distance - 0.3))
-  }
+  devantLaParoi(o, p)
   const c = p.clone().addScaledVector(d, 2.2).setY(p.y + (sensCam ? 0.55 : 0.6))
   const v = cam.vue()
   const a = new Vector3().fromArray(v).lerp(o, k), b = new Vector3().fromArray(v, 3).lerp(c, k)
+  // la galerie de la sortie tourne : en retard sur Plume, la caméra couperait le virage à travers la roche
+  if (!sensCam) devantLaParoi(a, p)
   R.cadrer([a.x, a.y, a.z, b.x, b.y, b.z])
 }
 // Ce qu'on entend ici (src/ambiance-lieux.ts).
@@ -1040,9 +1036,7 @@ const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parl
 function image(dt: number): void {
   son.image(dt)
   horloge += dt
-  const prets = attentes.filter((a) => horloge >= a.fin)
-  attentes = attentes.filter((a) => horloge < a.fin)
-  for (const a of prets) a.tenir()
+  attentes.image()
   lueurPierre.force += ((lueurPierre.allumee ? 1 : 0) - lueurPierre.force) * Math.min(1, dt * 4)
   lueurPierre.o.intensity = lueurPierre.force * (1.5 + 0.5 * Math.sin(horloge * 4))
   voix.image(dt)

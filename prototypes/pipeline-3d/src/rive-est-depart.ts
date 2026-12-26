@@ -18,10 +18,14 @@ export const ARRIVEES = ['pont', 'passerelle', 'radeau', 'grottes', 'crique'] as
 export type Arrivee = (typeof ARRIVEES)[number]
 
 /** Le dernier pas, que la page joue : un déplacement, ou l'issue d'un geste en cours (la sortie de la galerie, l'amarre). */
-export type Dernier = { aller: string } | { issue: string }
-export interface Depart { etat: Etat; dernier: Dernier; depuis: string }
+type Dernier = { aller: string } | { issue: string }
+interface Depart { etat: Etat; dernier: Dernier; depuis: string }
 
 const pasAPas = (h: Histoire, e: Etat, c: Contexte) => { while (waiting(h, e, c) && !['geste', 'choix'].includes(waiting(h, e, c)!.pas.t)) e = step(h, e, c); return e }
+
+/** La partie une fois ce dernier pas fait, sans rien montrer. */
+export const arrivee = (h: Histoire, c: Contexte, d: Depart): Etat =>
+  pasAPas(h, 'aller' in d.dernier ? begin(h, d.etat, c, { type: 'aller', vers: d.dernier.aller }) : step(h, d.etat, c, d.dernier.issue), c)
 
 /** Une partie au lendemain de la fin du prologue, sur la rive ouest (la découverte du pont jouée). */
 function auPont(h: Histoire, c: Contexte): Etat {

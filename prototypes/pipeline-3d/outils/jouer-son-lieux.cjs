@@ -3,11 +3,12 @@
 // 🎵 est là et le coupe. Ce que l'histoire demande plus loin (la flûte, la luge, la tempête) est vérifié par
 // jouer-montagne.cjs et jouer-nuit.cjs ; que chaque fichier existe, par src/ambiance-lieux.test.ts.
 // Usage : [CHROMIUM=…] node outils/jouer-son-lieux.cjs [tableau…] [--captures dossier] [--dossier lien] (une minute environ)
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 const { servir, surveiller } = require('./serveur.cjs')
-const args = process.argv.slice(2), ic = args.indexOf('--captures')
+const ic = args.indexOf('--captures')
 const dossier = ic >= 0 ? args.splice(ic, 2)[1] : '/tmp/son-lieux'
 const id = args.indexOf('--dossier'), DOSSIER = id >= 0 ? args.splice(id, 2)[1] : path.resolve(__dirname, '../apercus/prologue')
 fs.mkdirSync(dossier, { recursive: true })
@@ -16,10 +17,9 @@ const ATTENDUS = {
   tri: ['', ['pendule']], tournee: ['', ['pendule']], pont: ['', ['riviere']], 'rive-est': ['&arrivee=radeau', ['riviere', 'vent']],
   'grottes-jeu': ['', ['vent', 'grotte']], bateau: ['', ['port']], nuit: ['&voie=A', ['pluie', 'hurlement', 'pendule']], montagne: ['', ['riviere', 'vent']],
 }
-const verif = (c, m) => { if (!c) throw new Error(m) }
 ;(async () => {
   const s = servir(path.resolve(DOSSIER))
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const rates = []
   for (const t of args.length ? args : Object.keys(ATTENDUS)) {
     const [plus, fonds] = ATTENDUS[t]

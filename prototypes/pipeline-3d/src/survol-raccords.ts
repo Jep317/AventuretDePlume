@@ -8,9 +8,9 @@ import { CHEMINS, PHARE } from './ile-plan'
 import { centre, SOMMET } from './riviere-relief'
 import { AU_LOIN, DECORS, parId, surIle, type EntreeDecor, type P2 } from './survol-lieux'
 
-const FICHIERS = import.meta.glob('../scene/{place,rue,quai,ponton,jardin,riviere-ouest,train,berge,hutte,grottes-entree,halte,plage,murmures,observatoire,alpage}.decor.json', { import: 'default', eager: true }) as Record<string, { decor?: EntreeDecor[] }>
+const FICHIERS = import.meta.glob('../scene/{place,rue,quai,ponton,jardin,riviere-ouest,train,berge,hutte,grottes-entree,halte,plage,murmures,observatoire,alpage,sentier,sommet}.decor.json', { import: 'default', eager: true }) as Record<string, { decor?: EntreeDecor[] }>
 const TABLEAUX = import.meta.glob('../scene/{quai,ponton,plage,hutte}.json', { import: 'default', eager: true }) as Record<string, { meubles?: EntreeDecor[] }>
-const LIEUX_JEU = import.meta.glob('../scene/{place,rue,quai,ponton,berge,hutte,grottes-entree,halte,lisiere,plage,murmures,observatoire,alpage}.lieu.json', { import: 'default', eager: true }) as Record<string, { touchables?: { vers?: string; chemin?: P2[] }[] }>
+const LIEUX_JEU = import.meta.glob('../scene/{place,rue,quai,ponton,berge,hutte,grottes-entree,halte,lisiere,plage,murmures,observatoire,alpage,sentier,sommet}.lieu.json', { import: 'default', eager: true }) as Record<string, { touchables?: { vers?: string; chemin?: P2[] }[] }>
 
 /** Tout ce que les fichiers d'un décor posent. */
 export const entrees = (fichiers: string[]): EntreeDecor[] => fichiers.flatMap((f) => [...(FICHIERS[`../scene/${f}.json`]?.decor ?? []), ...(TABLEAUX[`../scene/${f}.json`]?.meubles ?? [])])
@@ -22,7 +22,7 @@ export const vent = ([x, z]: P2): string => VENTS[(Math.round(Math.atan2(z, x) /
 const moins = (a: P2, b: P2): P2 => [a[0] - b[0], a[1] - b[1]]
 const long = (a: P2): number => Math.hypot(...a)
 
-export interface Vu { decor: string; quoi: string; depuis: P2; montre: P2; vrai: P2; angle: number; loinMontre: number; loinVrai: number; grave: boolean }
+interface Vu { decor: string; quoi: string; depuis: P2; montre: P2; vrai: P2; angle: number; loinMontre: number; loinVrai: number; grave: boolean }
 const vu = (decor: string, quoi: string, depuis: P2, montre: P2, vrai: P2): Vu => {
   const m = moins(montre, depuis), v = moins(vrai, depuis), a = angle(m, v), lm = long(m), lv = long(v)
   // de loin, l'enfant voit surtout le CÔTÉ ; la distance compte quand elle va du simple au double (un phare qu'on touche presque)
@@ -69,8 +69,10 @@ const ARRIVEES: Record<string, () => P2> = {
   'foret.murmures': () => surIle(parId('murmures'), [1.5, 13]),
   'montagne.observatoire': () => parId('observatoire').en,
   'montagne.alpage': () => parId('alpage').en,
+  'montagne.sentier': () => [62, -90.5],
+  'montagne.sommet': () => parId('sommet').en,
 }
-export interface SortieVue { decor: string; lieu: string; vers: string; depuis: P2; bout: P2; vrai: P2; angle: number; grave: boolean }
+interface SortieVue { decor: string; lieu: string; vers: string; depuis: P2; bout: P2; vrai: P2; angle: number; grave: boolean }
 /** Par où l'on sort de chaque lieu, et où est vraiment le lieu suivant. */
 export function sortiesVues(): SortieVue[] {
   const l: SortieVue[] = []

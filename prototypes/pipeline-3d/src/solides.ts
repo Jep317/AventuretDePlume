@@ -3,7 +3,7 @@
 // (toutes ses arêtes partagées par deux faces, une fois les points confondus soudés) ; un plan (tapis, eau, sol) n'en a pas.
 // Un point est DEDANS quand deux rayons qui en partent coupent la surface du morceau un nombre impair de fois ; sa
 // PROFONDEUR est sa distance à la surface la plus proche.
-import { Box3, Vector3, type BufferGeometry, type Material, type Mesh, type Object3D } from 'three'
+import { Box3, Vector3, type BufferGeometry, type Material, type Matrix4, type Mesh, type Object3D } from 'three'
 
 export const FROLEMENT = 0.005
 export const GROSSE = 0.015
@@ -181,3 +181,99 @@ export function solidesSous(racines: Object3D[]): { mesh: Mesh; morceaux: Morcea
   return out
 }
 export const opaque = (m: Material | Material[]): boolean => [m].flat().every((x) => x.visible !== false && !(x.transparent && x.opacity < 0.9) && x.colorWrite !== false)
+
+// ─── Loin de tout solide, rien à mesurer (24/12, « l'aventure plus fluide ») ─────────────────────────────────────────
+const boites = new WeakMap<Object3D, { place: Float64Array; de: Morceau[]; box: Box3[] }>()
+/** La boîte de chaque morceau d'un solide dans le monde, gardée tant qu'il ne bouge pas. */
+function boitesDansLeMonde(s: { mesh: Object3D; morceaux: Morceau[] }): Box3[] {
+  const e = s.mesh.matrixWorld.elements
+  let b = boites.get(s.mesh)
+  if (b && b.de === s.morceaux) {
+    let pareil = true
+    for (let i = 0; pareil && i < 16; i++) if (b.place[i] !== e[i]) pareil = false
+    if (pareil) return b.box
+  } else boites.set(s.mesh, (b = { place: new Float64Array(16), de: s.morceaux, box: s.morceaux.map(() => new Box3()) }))
+  b.place.set(e)
+  s.morceaux.forEach((m, i) => b.box[i].copy(m.box).applyMatrix4(s.mesh.matrixWorld))
+  return b.box
+}
+/** Un os, et jusqu'où s'éloignent de lui les points de peau qu'il porte (mètres du modèle). */
+export interface Portee { os: Object3D; r: number }
+/** Ce que des points de peau peuvent toucher : les solides, réduits à leurs morceaux à portée d'un de leurs os. Un morceau
+ *  écarté ne pouvait rien donner à `profondeur` : le résultat ne change pas, et souvent il ne reste rien à mesurer. */
+export function solidesProches(solides: { mesh: Object3D; morceaux: Morceau[] }[], portees: Portee[]): { mesh: Object3D; morceaux: Morceau[] }[] {
+  const boules = portees.map(({ os, r }) => { const e = os.matrixWorld.elements, R = r * os.matrixWorld.getMaxScaleOnAxis() + 0.01; return [e[12], e[13], e[14], R * R] })
+  const out: { mesh: Object3D; morceaux: Morceau[] }[] = []
+  for (const s of solides) {
+    const B = boitesDansLeMonde(s)
+    let l: Morceau[] | null = null
+    for (let i = 0; i < B.length; i++) {
+      const { min, max } = B[i]
+      for (const p of boules) {
+        const x = Math.max(min.x - p[0], 0, p[0] - max.x), y = Math.max(min.y - p[1], 0, p[1] - max.y), z = Math.max(min.z - p[2], 0, p[2] - max.z)
+        if (x * x + y * y + z * z <= p[3]) { (l ??= []).push(s.morceaux[i]); break }
+      }
+    }
+    if (l) out.push({ mesh: s.mesh, morceaux: l })
+  }
+  return out
+}
+
+// ─── Les choses minces (24/12) ─────────────────────────────────────────────────────────────────────────────
+const epaisseurs = new WeakMap<Morceau, number>()
+/** L'épaisseur d'un morceau (deux fois son volume sur sa surface : celle d'une planche ; le rayon d'une tige). */
+export function epaisseur(m: Morceau): number {
+  let e = epaisseurs.get(m)
+  if (e !== undefined) return e
+  let vol = 0, aire = 0
+  for (let i = 0; i < m.n * 9; i += 9) {
+    A.fromArray(m.tri, i); B.fromArray(m.tri, i + 3); C.fromArray(m.tri, i + 6)
+    vol += A.dot(pr.crossVectors(B, C)) / 6
+    aire += pr.crossVectors(ab.subVectors(B, A), ac.subVectors(C, A)).length() / 2
+  }
+  epaisseurs.set(m, (e = aire ? 2 * Math.abs(vol) / aire : 0))
+  return e
+}
+/**
+ * Un membre qui passe AU TRAVERS d'une chose mince : une arête de la peau coupe une face, et les points du même os
+ * ressortent des deux côtés. `d` : de combien, du côté où il ressort le moins ; `i` : le point de peau le plus proche.
+ */
+export function transpercer(minces: Morceau[], W: Float32Array, aretes: Uint32Array, os: Uint16Array, inv: Matrix4, echelle: number): { d: number; i: number } | null {
+  const n = W.length / 3, L = new Float32Array(W.length), v = new Vector3(), a = new Vector3(), dir = new Vector3(), N = new Vector3(), c = new Vector3(), box = new Box3(), pres = new Uint8Array(n)
+  for (let i = 0; i < n; i++) v.fromArray(W, 3 * i).applyMatrix4(inv).toArray(L, 3 * i)
+  let pire: { d: number; i: number } | null = null
+  const vus = new Set<number>()
+  for (const m of minces) {
+    box.copy(m.box).expandByScalar(0.05 / echelle)
+    let un = false
+    for (let i = 0; i < n; i++) if ((pres[i] = +box.containsPoint(v.fromArray(L, 3 * i)))) un = true
+    if (!un) continue
+    vus.clear()
+    for (let k = 0; k < aretes.length; k += 2) {
+      const i = aretes[k], j = aretes[k + 1]
+      if (!pres[i] || !pres[j] || os[i] !== os[j] || vus.has(os[i])) continue
+      a.fromArray(L, 3 * i); dir.fromArray(L, 3 * j).sub(a)
+      for (let t = 0; t < m.n * 9; t += 9) {
+        if (!coupe(a, dir, m.tri, t)) continue
+        const u = e2.dot(qv) / e1.dot(pv)
+        if (u > 1) continue
+        N.crossVectors(e1, e2).normalize()
+        c.copy(a).addScaledVector(dir, u)
+        let hi = 0, lo = 0
+        for (let q = 0; q < n; q++) if (os[q] === os[i]) {
+          v.fromArray(L, 3 * q).sub(c)
+          if (v.length() * echelle > 0.08) continue
+          const s = v.dot(N)
+          if (s > hi) hi = s
+          if (-s > lo) lo = -s
+        }
+        // La face coupée est d'un côté ou de l'autre de la planche : l'épaisseur se retire du petit côté.
+        const d = Math.max(0, Math.min(hi, lo) - epaisseur(m)) * echelle
+        if (!pire || d > pire.d) pire = { d, i }
+        if (d >= GROSSE) vus.add(os[i])
+        break
+      }
+    }
+  }
+  return pire && pire.d >= FROLEMENT ? pire : null
+}

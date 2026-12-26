@@ -1,0 +1,93 @@
+{
+ "nom": "Boulon règle le mécanisme de l'horloge avec sa clé",
+ "images": 300,
+ "points": 26159,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (head) × hips.ventre",
+   "max": 0.0353708474724768,
+   "duree": 4.783333333333333,
+   "quand": 4.983333333333333
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.03167623502536093,
+   "duree": 4.766666666666667,
+   "quand": 4.416666666666667
+  },
+  {
+   "quoi": "pliure (chest) × head.museau",
+   "max": 0.020805958307387202,
+   "duree": 4.7,
+   "quand": 4.466666666666667
+  },
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.01519421528084191,
+   "duree": 0.6333333333333333,
+   "quand": 0.48333333333333334
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.007909263646148808,
+   "duree": 1.35,
+   "quand": 3
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.007499641902279681,
+   "duree": 0.7,
+   "quand": 0.48333333333333334
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.007103542184155119,
+   "duree": 3.716666666666667,
+   "quand": 2
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.007060144189363744,
+   "duree": 0.3833333333333333,
+   "quand": 0.48333333333333334
+  },
+  {
+   "quoi": "pliure (hips) × upperArmL.brasL",
+   "max": 0.006707175835805851,
+   "duree": 4.016666666666667,
+   "quand": 2.8666666666666667
+  }
+ ],
+ "prise": 0.000008148078019827014,
+ "glisse": 4.1623923091855814e-9,
+ "horsPortee": 0,
+ "poignet": 0.912698211881699,
+ "choix": {
+  "prise": "boule",
+  "paume": [
+   0,
+   -0.7,
+   0.9
+  ],
+  "doigts": [
+   0,
+   1,
+   0.2
+  ],
+  "penche": 0,
+  "portee": 0.94,
+  "poignet": 0.91
+ },
+ "recherche": null,
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.02583429956201272,
+ "secondes": 5.2,
+ "propre": true
+}

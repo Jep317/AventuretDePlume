@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { motAEcrire } from './ecrire'
-import { CAHIER_VIDE as vide, DICTEES, estCahier, FINS, HEROS, LIEUX, memePiece, morceaux, MOTS_A_ECRIRE, NARRATION, nue, PAGES_DU_CAHIER, phrases, PROBLEMES, ranger, sousTitre, titre, trous, type Cahier, type Piece } from './theatre.textes'
+import { CAHIER_VIDE as vide, DICTEES, estCahier, FINS, HEROS, LIEUX, memePiece, morceaux, MOTS_A_ECRIRE, NARRATION, nue, PAGES_DU_CAHIER, phrases, PROBLEMES, ranger, sousTitre, titre, trous, type Piece } from './theatre.textes'
 
 const TOUTES: Piece[] = HEROS.flatMap((h) => LIEUX.flatMap((o) => PROBLEMES.flatMap((p) => FINS.map((f) => ({ hero: h.id, ou: o.id, probleme: p.id, fin: f.id })))))
 

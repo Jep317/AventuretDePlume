@@ -5,37 +5,47 @@
 // POURQUOI elle se remplit (Jérémie, 23/12 : « Pourquoi on a trouvé ça ? »), et le redit quand on touche la case.
 //   await finDeJournee({ jour: 'nuit', etat, dire, vite, muet })
 // À appeler par la page du moteur, à la fin de la journée et avant `signalerFin`. Les gemmes ne se donnent qu'une fois par
-// partie (registre, `fin:<jour>`), dans la bourse d'ESSAI de l'aventure (src/annexes.ts) : jamais dans la sauvegarde du jeu.
+// partie (registre, `fin:<jour>`), dans la bourse du jeu (src/annexes.ts).
 import './fin-journee.css'
 import { musiqueIci } from './ambiance'
 import { annexes, type Trace } from './annexes'
 import { CASES, desJoursDAvant, estTrouvaille, ranger, TROUVAILLES, trouvaillesDe, type Trouvaille } from './carnet'
-import { ET_AUJOURDHUI, FIN_DE, GEMMES_POUR_TOI, LA_CASQUETTE, LE_CARNET, POURQUOI, type Journee } from './fin-journee.textes'
+import { DE_L_AUTRE_COTE, DEUX_LETTRES, ET_AUJOURDHUI, FIN_DE, GEMMES_POUR_TOI, LA_CASQUETTE, LE_CARNET, POURQUOI, type Journee, type Passage } from './fin-journee.textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
 import { selonLeHeros } from './attente'
 import { HEROS } from './heros'
 import { chapeauDuJeu, CASQUETTE_RECUE } from './vestiaire'
 import { bouton, element } from './panneau'
 import { GEMME } from './payer'
-import { dessin, COFFRE } from './fin-journee.dessins'
+import { note, ouvrirLeCoffre, rayons } from './coffre'
+import { dessin } from './fin-journee.dessins'
 import plumeTournee from './attente/fin-tournee.webp'
 import sansTournee from './attente/mascottes/fin-tournee.webp'
 import plumeNuit from './attente/fin-nuit.webp'
 import sansNuit from './attente/mascottes/fin-nuit.webp'
 import plumeLaHaut from './attente/fin-la-haut.webp'
 import sansLaHaut from './attente/mascottes/fin-la-haut.webp'
+import plumeHorloge from './attente/fin-horloge.webp'
+import sansHorloge from './attente/mascottes/fin-horloge.webp'
+import plumeHalte from './attente/halte.webp'
+import sansHalte from './attente/mascottes/halte.webp'
+import plumeTrain from './attente/rive-est.webp'
+import sansTrain from './attente/mascottes/rive-est.webp'
+import imageEnquete from './attente/souterrain.webp'
 import imageCasquette from './attente/casquette.webp'
 
-/** Combien de gemmes pour chaque journée (la première : la récompense `fin-du-prologue` des fiches). */
-export const GEMMES_DE: Record<Journee, number> = { tournee: 10, nuit: 15, 'la-haut': 20 }
+/** Combien de gemmes pour chaque journée (la première : la récompense `fin-du-prologue` des fiches ; doublé partout par Jérémie, 24/12). */
+const GEMMES_DE: Record<Journee, number> = { tournee: 20, traversee: 20, nuit: 30, 'la-haut': 40, enquete: 50, horloge: 60 }
 const imageTournee = selonLeHeros(plumeTournee, sansTournee)
 const imageNuit = selonLeHeros(plumeNuit, sansNuit)
 const imageLaHaut = selonLeHeros(plumeLaHaut, sansLaHaut)
-const IMAGES: Record<Journee, string> = { tournee: imageTournee, nuit: imageNuit, 'la-haut': imageLaHaut }
+const imageHorloge = selonLeHeros(plumeHorloge, sansHorloge)
+const imageHalte = selonLeHeros(plumeHalte, sansHalte)
+const imageTrain = selonLeHeros(plumeTrain, sansTrain)     // la halte, le petit train au butoir (il ne roule qu'avec le pont d'Augustin)
+const IMAGES: Record<Journee, string> = { tournee: imageTournee, traversee: imageHalte, nuit: imageNuit, 'la-haut': imageLaHaut, enquete: imageEnquete, horloge: imageHorloge }
 const estCarnet = (t: Trace): t is Trouvaille[] => Array.isArray(t) && t.every(estTrouvaille)
 
-export interface OptionsFin {
-  jour: Journee
+type OptionsFin = ({ jour: Exclude<Journee, 'traversee'> } | { jour: 'traversee'; passage: Passage; train: boolean }) & {
   /** La partie de la page : ce que la journée a fait trouver s'y lit (src/carnet.ts). */
   etat: Etat
   /** La voix de la page (sans sa bulle : ce qui est dit s'écrit ici). */
@@ -50,7 +60,7 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
   const ecran = element('div', 'fin-journee')
   ecran.dataset.jour = o.jour
   ecran.setAttribute('role', 'dialog')
-  ecran.style.backgroundImage = `url("${IMAGES[o.jour]}")`
+  ecran.style.backgroundImage = `url("${o.jour === 'traversee' && o.train ? imageTrain : IMAGES[o.jour]}")`
   const parole = element('p', 'fj-parole'), scene = element('div', 'fj-scene'), bourse = element('div', 'fj-bourse'), pied = element('div', 'fj-pied')
   const compte = element('b', '', String(annexes.gemmes()))
   bourse.innerHTML = GEMME
@@ -72,11 +82,11 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
   musiqueIci('musique-soir', 0.5)
   try {
     son(523, 0); son(659, 0.12); son(784, 0.24)
-    await dire('journee', FIN_DE[o.jour])
+    await dire('journee', o.jour === 'traversee' ? DE_L_AUTRE_COTE[o.passage] : FIN_DE[o.jour])
     await attendre(0.4)
     const marque = `fin:${o.jour}`
     if (!annexes.vu(marque)) {
-      await ouvrirLeCoffre(GEMMES_DE[o.jour], () => { annexes.gagner(GEMMES_DE[o.jour]); annexes.voir(marque) })
+      await ouvrirLeCoffre({ ecran, scene, bourse, compte, vite: o.vite, son, dire: () => dire('gemmes', GEMMES_POUR_TOI) }, GEMMES_DE[o.jour], () => { annexes.gagner(GEMMES_DE[o.jour]); annexes.voir(marque) })
       await continuer()
     }
     if (o.jour === 'tournee') {
@@ -92,8 +102,16 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
       await dire('casquette', LA_CASQUETTE)
       await continuer()
     }
-    await ouvrirLeCarnet()
-    await continuer()
+    // Une journée qui ne met rien de neuf dans le carnet (l'horloge) ne l'ouvre pas : « Qu'est-ce qu'on a trouvé ? » n'aurait pas de réponse.
+    if (trouvaillesDe(o.jour, o.etat).length) {
+      await ouvrirLeCarnet()
+      await continuer()
+    }
+    if (o.jour === 'traversee') {
+      scene.replaceChildren()
+      await dire('suite', DEUX_LETTRES)
+      await continuer()
+    }
     ecran.dataset.etape = 'finie'
     ecran.classList.add('part')
     await attendre(0.5)
@@ -101,50 +119,6 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
     musiqueIci(null, 0, 2)
     ecran.remove()
     document.body.classList.remove('annexe-ouverte')
-  }
-
-  /** Le coffre s'ouvre au toucher (tout seul au bout d'un moment) ; les gemmes en sortent et vont à la bourse. */
-  async function ouvrirLeCoffre(n: number, donner: () => void): Promise<void> {
-    const avant = annexes.gemmes()
-    const b = bouton('', () => {}, 'fj-coffre')
-    b.innerHTML = COFFRE
-    b.setAttribute('aria-label', 'Ouvre le coffre')
-    scene.replaceChildren(rayons(), b)
-    const touche = new Promise<void>((ok) => { b.onclick = () => ok(); void attendre(12).then(ok) })
-    ecran.dataset.etape = 'coffre'
-    await touche
-    b.disabled = true
-    b.classList.add('ouvert')
-    donner()
-    ;[523, 659, 784, 1047, 1319].forEach((f, i) => son(f, i * 0.08))
-    const dit = dire('gemmes', GEMMES_POUR_TOI)
-    await attendre(0.5)
-    const de = b.getBoundingClientRect(), vers = bourse.getBoundingClientRect()
-    await Promise.all(Array.from({ length: n }, async (_, i) => {
-      await attendre(i * Math.min(0.16, 2 / n))
-      const g = element('i', 'fj-gemme')
-      g.innerHTML = GEMME
-      const x0 = de.left + de.width / 2, y0 = de.top + de.height * 0.35
-      const x1 = vers.left + vers.height / 2, y1 = vers.top + vers.height / 2
-      const ecart = ((i * 0.618) % 1 - 0.5) * innerWidth * 0.5, haut = innerHeight * (0.12 + ((i * 0.37) % 1) * 0.2)
-      ecran.append(g)
-      await g.animate([
-        { transform: `translate(${x0}px, ${y0}px) scale(0.3)`, easing: 'cubic-bezier(0.1, 0.7, 0.4, 1)' },
-        { transform: `translate(${x0 + ecart}px, ${haut}px) scale(1.25) rotate(${ecart > 0 ? 40 : -40}deg)`, offset: 0.45, easing: 'cubic-bezier(0.6, 0, 0.9, 0.5)' },
-        { transform: `translate(${x1}px, ${y1}px) scale(0.6)` },
-      ], { duration: 1500 * (o.vite ? 0.1 : 1), fill: 'both' }).finished.catch(() => {})
-      g.remove()
-      compte.textContent = String(Math.min(avant + n, Number(compte.textContent) + 1))
-      son(880 + (i % 5) * 110, 0)
-      bourse.classList.remove('gagne')
-      void bourse.offsetWidth
-      bourse.classList.add('gagne')
-    }))
-    compte.textContent = String(annexes.gemmes())
-    const plus = element('p', 'fj-plus')
-    plus.innerHTML = `+ ${n} ${GEMME}`
-    b.after(plus)
-    await dit
   }
 
   /** Le carnet : ce qui y était déjà est là ; ce qu'on a trouvé aujourd'hui s'y pose, case après case, et Plume dit pourquoi. */
@@ -201,23 +175,4 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
 export function oublierLesJournees(): void {
   annexes.oublier('fin:')
   annexes.effacer('carnet')
-}
-
-const rayons = () => element('div', 'fj-rayons')
-
-let sons: AudioContext | null = null
-/** Une petite note de clochette (sans fichier). */
-function note(f: number, dans: number): void {
-  try {
-    sons ??= new AudioContext()
-    const t = sons.currentTime + dans, o = sons.createOscillator(), g = sons.createGain()
-    o.type = 'sine'
-    o.frequency.value = f
-    g.gain.setValueAtTime(0.0001, t)
-    g.gain.exponentialRampToValueAtTime(0.07, t + 0.015)
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35)
-    o.connect(g).connect(sons.destination)
-    o.start(t)
-    o.stop(t + 0.4)
-  } catch { /* pas de son ici : l'image suffit */ }
 }

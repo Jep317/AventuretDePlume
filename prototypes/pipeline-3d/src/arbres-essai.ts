@@ -7,6 +7,7 @@ import { foret, STYLES, triangles, ventArbres, type Essence, type StyleArbre } f
 import { Camera } from './camera'
 import { ajouter, lire, placer } from './decor'
 import { ton } from './matieres'
+import { $, params } from './page'
 import { monterRiviere } from './riviere-monde'
 import { centre, hauteur, largeur, niveau, surChemin, VOIE_Z } from './riviere-relief'
 import { garderAuDessus } from './relief'
@@ -20,8 +21,6 @@ const FICHES = import.meta.glob(['../modele/objets/{arbre_sapin,riviere_village,
 const DECOR = [...lire((await import('../scene/riviere-ouest.decor.json')).default).filter((d) => d.id !== 'pietons' && !d.id?.startsWith('planche.')),
   ...lire({ lieu: 'essai', decor: [{ id: 'modele.saule', objet: 'hutte_saule', en: [0, -200] }, { id: 'modele.bouleau', objet: 'hutte_bouleau', en: [0, -200] }] } as never)]
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 R.monde.background = new Color('#CFE7F3')

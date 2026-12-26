@@ -5,7 +5,7 @@
 //   - la neige finit au ruisseau (le tremplin l'enjambe) ; dessous, les prés en fleurs ;
 //   - en bas, le village au bord de l'eau, puis la mer et le large.
 import { Color, Vector3 } from 'three'
-import { COULOIR, LONGUEUR, RUISSEAU, TREMPLIN } from './luge-course'
+import { LONGUEUR, RUISSEAU, TREMPLIN } from './luge-course'
 import { lointain, nappe, pente, ton } from './matieres'
 import { bruit, doux } from './relief'
 
@@ -74,7 +74,6 @@ export function piste(u: number, ecart: number): Vector3 {
 export const cap = (u: number): Vector3 => new Vector3(milieu(u + 0.5) - milieu(u - 0.5), 0, -1).normalize()
 /** L'écart au milieu de la piste (m, + à droite). */
 export const ecartDe = (x: number, z: number): number => (x - milieu(-z)) / serre(-z)
-export const couloirA = (u: number, c: number): Vector3 => piste(u, c * COULOIR)
 
 /** Combien il y a de neige ici (0 à 1) : tout en haut, puis des plaques. */
 export function neige(x: number, z: number): number {

@@ -10,52 +10,10 @@
 //   kiosque, table : (registre préparé) les deux autres choses, et les mêmes passages.
 // Partout : l'histoire n'a pas bougé d'un pas, et Plume se voit à la fin.
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-couleurs.cjs facades|enseigne|rosalie|souhaits|kiosque|table [--captures dossier] [--taille 960x540 | --pixel7] [--vite 8] [--lien]
-const { chromium, devices } = require('playwright')
-const path = require('node:path')
-const fs = require('node:fs')
-const args = process.argv.slice(2), partie = args[0]
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
-const dossier = val('--captures', '/tmp/couleurs')
-const [w, h] = val('--taille', '960x540').split('x').map(Number)
-fs.mkdirSync(dossier, { recursive: true })
-if (!['facades', 'enseigne', 'rosalie', 'souhaits', 'kiosque', 'table'].includes(partie)) throw new Error('facades, enseigne, rosalie, souhaits, kiosque ou table ?')
+const { jouerAnnexe } = require('./robot-annexe.cjs')
 
-let rater          // ce que la page montrait quand ça a raté
-;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
-  const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
-  const p = await ctx.newPage()
-  await require('./heros.cjs').choisir(p)
-  p.setDefaultTimeout(90000)   // la rue met plus de 40 s à venir quand trois robots jouent
-  await require('./sonde.cjs')(p, 'couleurs-' + partie)
-  const fautes = []
-  p.on('pageerror', (e) => fautes.push(String(e)))
-  const page = args.includes('--lien') ? path.resolve(__dirname, '../apercus/prologue/tournee-couleurs.html') : path.resolve(__dirname, '../dist-tournee/tournee.html')
-  const adresse = (annexe, plus = '') => `${require('./heros.cjs').adresse('tournee', page)}#annexe=${annexe}&vite=${val('--vite', '8')}&muet&calme${plus}`
-  let n = 0
-  const capture = (nom) => p.screenshot({ path: `${dossier}/${partie}-${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
-  const etat = () => p.evaluate(() => window.tournee.etat())
-  const verif = (c, m) => { if (!c) throw new Error(m) }
-  const dit = (x) => p.waitForFunction((x) => window.tournee?.etat().journal.some((l) => l.includes(x)), x)
-  const pret = async () => { await p.waitForFunction(() => window.tournee?.etat().pret); verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | ')); return etat() }
-  rater = async () => { await capture('rate'); const e = await etat(); return JSON.stringify({ lieu: e.lieu, pret: e.pret, ouverts: e.ouverts, boutons: e.boutons, bulle: e.bulle, journal: e.journal.slice(-8), fautes }) }
-  const choix = (id) => p.click(`[data-choix="${id}"]`)
-  const toucher = async (vers) => {
-    await p.waitForFunction((v) => { const e = window.tournee.etat(); return e.pret && e.ouverts.includes(v) }, vers)
-    let o = null, avant = null
-    for (let k = 0; k < 40; k++) { avant = o; await p.waitForTimeout(200); o = await p.evaluate((x) => window.tournee.ou(x), vers); if (o && avant && Math.hypot(o.x - avant.x, o.y - avant.y) < 1) break }
-    verif(o, `${vers} n'est pas dans l'écran`)
-    await p.mouse.click(o.x, o.y)
-  }
-  const vueFin = async (joues) => {
-    const e = await pret()
-    verif(e.joues.join() === joues, 'le jeu annexe a fait avancer l’histoire')
-    await p.waitForTimeout(500)
-    const v = await p.evaluate(() => window.tournee.plume())
-    verif(Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95, 'Plume hors de l’image')
-    return e
-  }
-  const carte = async (id, verbe) => { await p.click(`.annexe [data-mot="${id}"]`); if (verbe) await capture(verbe); await p.click('.annexe .vert') }
+jouerAnnexe({ nom: 'couleurs', parties: ['facades', 'enseigne', 'rosalie', 'souhaits', 'kiosque', 'table'], siens: ['facades', 'souhaits'] }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
+  const carte = async (id, verbe) => { await p.waitForSelector(`.annexe [data-mot="${id}"]`); if (verbe) await capture(verbe); await p.click(`.annexe [data-mot="${id}"]`) }
   /** Peint les trois rôles, avec les boutons du panneau ; vérifie que tout tient dans l'écran et que rien ne se touche en petit. */
   const peindre = async (pots, nom) => {
     await p.waitForSelector('.annexe.peinture')
@@ -67,7 +25,7 @@ let rater          // ce que la page montrait quand ça a raté
   /** Les passages de la place restent libres : la poste, la rue, la boulangerie, chacune touchée dans l'image. */
   const passages = async () => { for (const l of ['village.poste', 'village.rue-de-mirabou', 'village.boulangerie']) { await toucher(l); await p.waitForFunction((l) => window.tournee.etat().lieu === l && window.tournee.etat().pret, l); await toucher('village.place'); await p.waitForFunction(() => window.tournee.etat().lieu === 'village.place' && window.tournee.etat().pret) } }
   const cle = require('./heros.cjs').cle('plume.aventure.annexes.essai')
-  const registre = (traces, reussis) => p.addInitScript(({ k, r }) => { if (/^(file|http)/.test(location.protocol) && !localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(r)) }, { k: cle, r: { version: 1, reussis, timbres: Object.keys(reussis), traces, gemmes: 6, vus: ['album', 'propose.facades', 'propose.souhaits', 'propose.boulangerie', 'propose.mot-doux', 'propose.ardoise', 'propose.theatre', 'propose.objets-trouves', 'propose.carte-postale', 'propose.jardin', 'propose.reves'] } })
+  const registre = (traces, reussis) => p.addInitScript(({ k, r }) => { if (/^(file|http)/.test(location.protocol) && !localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(r)) }, { k: cle, r: { version: 1, reussis, timbres: Object.keys(reussis), traces, gemmes: 6, vus: ['album', 'propose.facades', 'propose.souhaits', 'propose.gazette', 'propose.boulangerie', 'propose.mot-doux', 'propose.ardoise', 'propose.theatre', 'propose.objets-trouves', 'propose.carte-postale', 'propose.jardin', 'propose.reves'] } })
 
   const M = { mur: 'mer', volet: 'lait', porte: 'soleil' }
   if (partie === 'facades') {
@@ -134,7 +92,4 @@ let rater          // ce que la page montrait quand ça a raté
     await passages(); await p.waitForTimeout(300); await capture('place')
     await toucher('annexe:souhaits'); await p.waitForSelector('[data-choix="annexe-non"]'); await p.waitForTimeout(400); await capture('redemander'); await choix('annexe-non'); await pret()
   }
-  verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | '))
-  console.log(`${partie} : OK ; ${n} captures dans ${dossier}`)
-  await b.close()
-})().catch(async (err) => { console.error(partie, err.message, await rater?.().catch(() => '')); process.exit(1) })
+})

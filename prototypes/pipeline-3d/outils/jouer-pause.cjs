@@ -3,11 +3,10 @@
 // s'efface ; que tout s'arrête (heure, image, voix, minuteries) ; que le toucher ailleurs ne traverse pas ; que tout
 // repart au même endroit, plusieurs fois de suite.
 // Usage : [CHROMIUM=…] node outils/jouer-pause.cjs [--lien dossier] [--souris] [--tableau arrivee] [--captures dossier]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const souris = args.includes('--souris'), tableau = val('--tableau', 'arrivee')
 const dossier = val('--captures', '/tmp/pause')
 fs.mkdirSync(dossier, { recursive: true })
@@ -15,7 +14,7 @@ const verif = (c, m) => { if (!c) throw new Error(m); console.log('✓ ' + m) }
 
 ;(async () => {
   const serveur = require('./serveur.cjs').servir(path.resolve(val('--lien', path.resolve(__dirname, '../apercus/prologue')))).serveur
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
+  const b = await lancerNavigateur({ son: true })
   const ctx = await b.newContext(souris ? { viewport: { width: 960, height: 540 } } : { ...devices['Pixel 7 landscape'], deviceScaleFactor: 1 })
   const p = await ctx.newPage()
   const fautes = []

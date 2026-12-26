@@ -8,9 +8,11 @@ import { ajouter, lire, placer } from './decor'
 import { monterFarcesGrenier } from './grenier-farces'
 import { monterGrenier } from './grenier-monde'
 import { ecrire, type Style } from './lire'
+import { $, params, viserDuDoigt } from './page'
+import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
-import { Raycaster, Vector2, Vector3, type Mesh } from 'three'
+import { Raycaster, Vector3, type Mesh } from 'three'
 import './page.css'
 
 const GLB = import.meta.glob(['../modele/{plume,lola}/{plume,lola}.glb', '../modele/objets/{grenier*,quai_tonneau,chaise}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -19,12 +21,8 @@ const FICHES = import.meta.glob(['../modele/{plume,lola}/{plume,lola}.json', '..
 import FICHIER from '../scene/grenier.decor.json'
 const DECOR = lire(FICHIER)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const police = new FontFace('Andika', octets(andika))
-await police.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(police)
+await chargerPolices({ Andika: andika })
 
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 type Place = { en: [number, number]; lacet: number }
@@ -124,7 +122,7 @@ function poser(t: number): void {
 // Toucher le bric-à-brac : chaque chose fait sa farce (src/grenier-farces.ts) ; à la souris, elle s'éclaire un peu.
 const rayon = new Raycaster()
 const canvas = $<HTMLCanvasElement>('#vue')
-const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
+const versRayon = (e: PointerEvent) => viserDuDoigt(rayon, canvas, R.camera, e.clientX, e.clientY)
 canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; versRayon(e); canvas.style.cursor = farces.survoler(rayon) ? 'pointer' : '' })
 canvas.addEventListener('pointerup', (e) => { versRayon(e); const f = farces.toucher(rayon); if (f) $('#quoi').textContent = `Pour le plaisir : ${f}` })
 cadrer(params.get('vue') ?? 'large')

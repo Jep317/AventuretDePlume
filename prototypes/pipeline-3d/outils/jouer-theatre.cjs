@@ -5,11 +5,11 @@
 // fin. Rechargé : tout est là. Dans la rue, chacun est rentré chez soi. L'histoire n'a pas bougé d'un pas.
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-theatre.cjs [--piece hector,mer,cheval,musique] [--captures dossier]
 //         [--taille 1280x720 | --pixel7 | --debout] [--vite 6] [--spectacle : seulement jouer la pièce, une image par réplique]
-const { chromium, devices } = require('playwright')
+//         [--lettre : la lettre de la boulangerie touchée pendant la visite, à chaque moment, puis le théâtre retrouvé ; --des 3 : à partir du quatrième moment]
+const { devices } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/theatre')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 const [hero, ou, probleme, fin] = val('--piece', 'margot,mer,cheval,voyage').split(',')
@@ -17,7 +17,7 @@ fs.mkdirSync(dossier, { recursive: true })
 const FAUTE = 'zz'
 
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : args.includes('--debout') ? { ...devices['Pixel 7'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
   await require('./heros.cjs').choisir(p)
@@ -29,7 +29,6 @@ const FAUTE = 'zz'
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   const sain = () => verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | '))
   const dit = async (morceau, fois = 1) => p.waitForFunction(([x, k]) => window.tournee.etat().journal.filter((l) => l.includes(x)).length >= k, [morceau, fois])
   const pret = async () => { await p.waitForFunction(() => { const e = window.tournee?.etat(); return e?.pret && e.noir < 0.05 && !e.panneau }); sain(); return etat() }
@@ -63,10 +62,9 @@ const FAUTE = 'zz'
   const figer = () => p.evaluate(() => window.tournee.figer()), reprendre = () => p.evaluate(() => window.tournee.reprendre())
   const carte = async (titre, id) => {
     await p.waitForSelector(`.annexe.theatre >> text=${titre}`)
-    verif(await p.locator('.annexe .vert').isDisabled(), `« ${titre} » : une carte est déjà choisie`)
-    await p.click(`[data-mot="${id}"]`)
+    verif(!(await p.locator('.annexe .choisi').count()), `« ${titre} » : une carte est déjà choisie`)
     await cadre(`carte-${id}`)
-    await p.click('.annexe .vert')
+    await p.click(`[data-mot="${id}"]`)
   }
   const taper = async (mot) => { for (const c of mot) await p.locator(`.touches [data-lettre="${c}"]`).first().click() }
   const valider = () => p.click('.annexe .vert')
@@ -95,6 +93,51 @@ const FAUTE = 'zz'
     }
     sain()
     console.log(`spectacle ${hero}, ${ou}, ${probleme}, ${fin} : OK ; ${n} images dans ${dossier}`)
+    return b.close()
+  }
+
+  if (args.includes('--lettre')) {
+    // De la porte du théâtre, on voit la lettre du rebord : la toucher arrête la visite, quoi qu'il se passe, et Plume la prend.
+    const bouton = (id) => p.locator(`[data-choix="${id}"]`)
+    const MOMENTS = {
+      'pendant qu’Hector parle': () => dit('Nous avons une scène'),
+      'pendant la question': () => bouton('annexe-oui').waitFor(),
+      'après « Une autre fois »': async () => { await bouton('annexe-non').click(); await dit('Le rideau t’attendra') },
+      'en marchant vers la porte': () => bouton('annexe-oui').click(),
+    }
+    for (const [nom, attendre] of Object.entries(MOMENTS).slice(Number(val('--des', '0')))) {
+      await p.goto('about:blank'); await p.goto(`${page}#${reste.replace(/vite=\d+/, nom.startsWith('en marchant') ? 'vite=1' : 'vite=2')}&annexes=neuf`)
+      await p.waitForFunction(() => window.tournee, null, { timeout: 120000 })
+      await attendre()
+      // (L'image s'approche encore, parfois : on vise la lettre quand elle ne bouge plus. Le pas de la porte, lui, ne dure pas : l'image est posée.)
+      let o = nom.startsWith('en marchant') ? await p.evaluate(() => window.tournee.lettreRebord().find((x) => x.ou === 'place')) : null
+      for (let k = 0; k < 40 && !nom.startsWith('en marchant'); k++) {
+        const vue = await p.evaluate(() => window.tournee.lettreRebord().find((x) => x.ou === 'place'))
+        const calme = o && Math.hypot(vue.x - o.x, vue.y - o.y) < 4
+        o = vue
+        if (calme) break
+        await p.waitForTimeout(120)
+      }
+      verif(o?.vu && o.dedans, `${nom} : la lettre n'est pas dans l'image`)
+      await (args.includes('--pixel7') ? p.touchscreen.tap(o.x, o.y) : p.mouse.click(o.x, o.y))
+      await dit('la visite du théâtre s’arrête')
+      const avant = (await etat()).journal.length
+      await p.waitForFunction(() => { const e = window.tournee.etat(); return e.pret && e.noir < 0.05 && e.decor === 'village.boulangerie' })
+      await p.waitForTimeout(1500)
+      const e = await etat()
+      await capture('lettre-prise')
+      verif(e.joues.includes('lettre-de-la-fenetre') && e.sacoche.includes('lettre-recette') && !e.lettresVues.includes('lettre'), `${nom} : la lettre n'est pas prise`)
+      verif(e.pret && !e.panneau && !e.boutons.length && !e.journal.slice(avant).some((l) => l.startsWith('Hector')), `${nom} : la visite continue (${e.boutons} ; ${e.journal.slice(avant).join(' / ')})`)
+      sain()
+      console.log(`lettre touchée ${nom} : prise, OK ; dit ensuite : ${e.but?.texte}`)
+    }
+    // La lettre remise à Rosalie, puis le théâtre comme avant.
+    await toucher('jouer:remettre.recette'); await dit('remettre.recette')
+    await toucher('village.place'); await p.waitForFunction(() => window.tournee.etat().decor === 'village.place')
+    await toucher('annexe:theatre'); await bouton('annexe-oui').click()
+    await p.waitForSelector('.annexe.theatre'); await cadre('theatre-apres')
+    sain()
+    console.log(`lettre donnée, théâtre retrouvé, on y entre : OK ; ${n} captures dans ${dossier}`)
     return b.close()
   }
 
@@ -176,7 +219,9 @@ const FAUTE = 'zz'
   verif(chez === '-1.7,0,-1', `Hector n'est pas chez lui (${chez})`)
 
   // (L'ardoise de l'auberge et la boîte à souhaits, sur la même place, se proposeraient : on les a déjà entendues.)
-  await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.ardoise', 'propose.souhaits'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
+  await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.ardoise', 'propose.souhaits', 'propose.gazette'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
+  // Un autre petit jeu de la place peut encore se proposer (la sieste du chat, la table de Milo) : « Une autre fois ».
+  await p.addInitScript(() => setInterval(() => { const e = document.querySelector('[data-choix="annexe-non"]'); if (e?.getClientRects().length) e.click() }, 400))
   await p.goto('about:blank'); await p.goto(`${page}#${reste}`)
   await p.waitForFunction(() => window.tournee?.etat().pret, null, { timeout: 120000 })
   e = await pret()

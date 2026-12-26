@@ -2,26 +2,24 @@
 // Margot se pose sur la fontaine et la mascotte vient lui parler, tournée vers elle ; puis le moulin.
 // Usage : [HEROS=pistache] [SONDE=dossier] CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-matin.cjs [dossier des pages]
 //   [--choix journal|moulin] [--image] (toucher dans l'image, pas les boutons) [--taille 915x412] [--vite 4] [--captures dossier]
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const { choisir } = require('./heros.cjs')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
-const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = args.find((a, i) => !a.startsWith('--') && !['--choix', '--taille', '--captures', '--vite'].includes(args[i - 1])) ?? 'apercus/prologue'
-const choix = opt('--choix', 'journal'), captures = opt('--captures', null)
-const [width, height] = opt('--taille', '915x412').split('x').map(Number)
+const choix = val('--choix', 'journal'), captures = val('--captures', null)
+const [width, height] = val('--taille', '915x412').split('x').map(Number)
 if (captures) fs.mkdirSync(captures, { recursive: true })
 const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi} : ${JSON.stringify(plus)}`); console.log('OK  ' + quoi) }
 ;(async () => {
   const { serveur } = require('./serveur.cjs').servir(dossier)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width, height } }), fautes = []
   require('./serveur.cjs').surveiller(p, fautes)
   await choisir(p)
   await require('./sonde.cjs')(p, 'matin')
   let n = 0
   const photo = async (nom) => { if (captures) await p.screenshot({ path: `${captures}/${String(++n).padStart(2, '0')}-${nom}.jpg`, type: 'jpeg', quality: 80 }) }
-  await p.goto(`http://localhost:${serveur.address().port}/tournee.html#partie&matin&muet&calme&sans-annexes&vite=${opt('--vite', '4')}`)
+  await p.goto(`http://localhost:${serveur.address().port}/tournee.html#partie&matin&muet&calme&sans-annexes&vite=${val('--vite', '4')}`)
   const etat = () => p.evaluate(() => window.tournee.etat())
   await p.waitForFunction(() => window.tournee?.etat().journal.some((l) => l.includes('journal tout neuf')), null, { timeout: 240000, polling: 50 })
   await photo('remarque')

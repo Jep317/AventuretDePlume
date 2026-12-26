@@ -1,0 +1,84 @@
+{
+ "lieu": "village.gare",
+ "titre": "La place de la gare : à gauche la table d'Hector, au milieu la gare et son guichet, puis la tour de l'horloge et le quai des colis ; devant, la rue de Mirabou",
+ "decor": "rue",
+ "vue": [
+  4.0,
+  3.1,
+  0.8,
+  12,
+  1.75,
+  4.1
+ ],
+ "fov": 62,
+ "vueEtroite": [
+  1.2,
+  4.6,
+  -0.6,
+  12.0,
+  1.9,
+  4.4
+ ],
+ "plume": [
+  9.5,
+  5.0,
+  -1.75
+ ],
+ "touchables": [
+  {
+   "vers": "village.rue-de-mirabou",
+   "zones": [
+    {
+     "centre": [
+      8.4,
+      0.03,
+      2.7
+     ],
+     "taille": [
+      1.0,
+      0.06,
+      0.9
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     9.5,
+     5.0
+    ],
+    [
+     8.4,
+     2.7
+    ],
+    [
+     4.6,
+     0.4
+    ],
+    [
+     2.6,
+     0.2
+    ]
+   ]
+  },
+  {
+   "vers": "village.tour-de-l-horloge",
+   "objets": [
+    "gare.tour#porte"
+   ],
+   "chemin": [
+    [
+     9.5,
+     5.0
+    ],
+    [
+     11.2,
+     5.4
+    ],
+    [
+     13.1,
+     5.95
+    ]
+   ]
+  }
+ ]
+}

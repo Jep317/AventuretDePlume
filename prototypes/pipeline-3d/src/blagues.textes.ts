@@ -47,7 +47,6 @@ export const TITRE = 'Quelle fin est la plus drôle ?'
 export const CONSIGNE = d('lino', 'Lis les trois fins, et choisis celle qui fait rire !', 'enthousiasme')
 export const SUIVANTE = d('lino', 'J’en ai une autre !', 'malice')
 export const POUR_BARNABE = d('lino', 'La dernière, c’est pour Barnabé !', 'malice', 2)
-export const PRENDRE = 'C’est celle-là !'
 export const RELANCE = d('plume', 'Je relis la question, puis chaque fin.', 'calme')
 export const NOTES = {
   serieuse: d('lino', 'Oui, ça se peut… Mais ce n’est pas drôle !', 'curiosite'),

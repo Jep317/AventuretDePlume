@@ -1,7 +1,7 @@
 // La planche des émotions (outil, 22/12) : un personnage, une émotion (mélange d'expressions de sa fiche), et au
 // besoin une pose du corps et des réglages d'essai, rendus de face en une image carrée. Sert à juger à l'œil si
 // chaque émotion se lit, et à comparer des essais. outils/emotions.cjs ouvre la page et écrit les images.
-import { Box3, CanvasTexture, Quaternion, Color, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Vector3 } from 'three'
+import { Box3, CanvasTexture, Color, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Vector3 } from 'three'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { ajouter as ajouterDecor, lire as lireDecor, placer as placerDecor } from './decor'

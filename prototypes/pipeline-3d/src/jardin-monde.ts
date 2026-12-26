@@ -16,12 +16,10 @@ import { bosquet, bruit, doux, rochers, semer, surMaillage, terrain, touffes, ty
 
 /** Les six places à planter [x, z] : trois devant, trois derrière sur une petite terrasse tenue par un muret (on les voit
  *  au-dessus de celles de devant) ; Plume passe entre les deux rangs, en bas. */
-export const TERRASSE = 0.62
+const TERRASSE = 0.62
 export const PLACES: [number, number][] = [[0.7, 0.05], [-0.75, 0.1], [2.08, 0.0], [-0.12, -1.85], [1.6, -1.9], [-1.88, -1.8]]
 /** Où Plume lance le bateau, et le morceau du ruisseau (0 à 1) où il part et où on le perd de vue. */
 export const RIVE: [number, number] = [2.86, 0.75], DEPART = 0.652, PERDU = 0.974
-/** L'arrosoir, près du tonneau. */
-export const ARROSOIR: [number, number] = [-2.35, -0.72]
 
 // ─── Le ruisseau : [x, niveau de l'eau, z], de la colline vers la rivière ─────────────────────────────────────────
 const LIT = new CatmullRomCurve3(([[-5.5, 3.1, -18.5], [-3.2, 2.25, -15], [-2.2, 1.6, -11.5], [-0.8, 0.9, -8.6], [0.9, 0.38, -6.4], [2.5, -0.02, -4.7], [3.45, -0.2, -2.9], [3.75, -0.25, -1.0], [3.7, -0.29, 0.8], [4.0, -0.33, 2.6], [5.0, -0.4, 4.6], [6.8, -0.5, 6.8], [9.5, -0.7, 9.5]] as const).map((p) => new Vector3(...p)), false, 'centripetal')
@@ -39,7 +37,7 @@ export const auSol = (i: number) => (PLACES[i][1] < -1.2 ? TERRASSE : 0)
 const terrasse = (x: number, z: number) => TERRASSE * doux(-1.14, -1.24, z) * doux(-2.75, -2.6, x) * (1 - doux(2.35, 2.6, x))
 const plat = (x: number, z: number) => (1 - doux(0, 1.6, Math.max(-4.6 - x, x - 2.7, -3.2 - z, z - 3.1)))
 const collines = (x: number, z: number) => doux(-3, -17, z) * 2.7 + doux(5, 15, x) * 3.4 + doux(-6, -16, x) * 2.6 - doux(3, 9, z) * 0.6 + (bruit(x, z, 5) - 0.5) * 1.1
-export const h: Hauteur = (x, z) => {
+const h: Hauteur = (x, z) => {
   const base = collines(x, z) * (1 - plat(x, z)) + terrasse(x, z) * plat(x, z)
   const { d, y } = pres(x, z)
   if (d > 3) return base

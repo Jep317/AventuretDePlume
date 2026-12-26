@@ -22,7 +22,7 @@ export function tenueDe(perso: string): string[] {
 }
 
 /** Ce qui existe en 3D pour une mascotte : objet → son nom, son emplacement, ses couleurs (la première : celle de départ). */
-export type Rayon = Record<string, { nom: string; emplacement: string; couleurs: string[]; de?: string }>
+type Rayon = Record<string, { nom: string; emplacement: string; couleurs: string[]; de?: string }>
 /** Les mascottes qui ont des objets retaillés pour elles (outils/vestiaire.ts <dossier> <mascotte>) : la barbe suit la vraie bouche. */
 const RETAILLES = new Set(['pistache', 'boulon', 'gribouille', 'roussette', 'caramel', 'paillette'])
 const rayons = new Map<string, Promise<Rayon>>()

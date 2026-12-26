@@ -11,14 +11,14 @@ import { Controle, PLIURE, quiComptent, Suites } from './controle'
 import type { Geste } from './gestes'
 import { PLAN, REGLAGES, type Plan, type PrendreMontrer } from './prise'
 
-export const FPS = 60
+const FPS = 60
 /** Au-delà de cet angle, la main fait avec le bras un coude que l'on ne croit plus. */
-export const POIGNET = 1.3
+const POIGNET = 1.3
 
-export interface Essai { plan: Plan; pire: number; somme: number; endroits: string[]; horsPortee: number; poignet: number; prise: number }
+interface Essai { plan: Plan; pire: number; somme: number; endroits: string[]; horsPortee: number; poignet: number; prise: number }
 
 /** Joue le geste avec un plan et dit ce que le contrôle en pense. `pas` : une image sur combien ; `tout` : toute la peau, ou seulement ce qui bouge. */
-export function essayer(geste: PrendreMontrer, controle: Controle, plan: Plan, pas: number, tout: boolean): Essai {
+function essayer(geste: PrendreMontrer, controle: Controle, plan: Plan, pas: number, tout: boolean): Essai {
   geste.regler(plan)
   const c = geste.main
   const mobiles = (p: string) => p === 'upperArm' + c || p === 'foreArm' + c || p === 'hand' + c || p === 'head' || p === 'souple' || p === 'hips' || p === 'chest'
@@ -36,7 +36,7 @@ export function essayer(geste: PrendreMontrer, controle: Controle, plan: Plan, p
   return { plan, pire: Math.max(0, ...vus.values()), somme: [...vus.values()].reduce((a, x) => a + x, 0), endroits: [...vus.keys()], horsPortee, poignet, prise }
 }
 
-export const propre = (e: Essai) => e.endroits.length === 0 && e.horsPortee < 0.001 && e.poignet <= POIGNET && e.prise < 0.003
+const propre = (e: Essai) => e.endroits.length === 0 && e.horsPortee < 0.001 && e.poignet <= POIGNET && e.prise < 0.003
 /** Plus c'est petit, mieux c'est : ce qui se traverse, ce qui manque de portée, un poignet trop plié. */
 const note = (e: Essai) => e.somme + e.horsPortee * 3 + Math.max(0, e.poignet - POIGNET) * 0.05 + e.prise
 

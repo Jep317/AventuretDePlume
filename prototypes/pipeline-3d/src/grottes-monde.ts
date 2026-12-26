@@ -17,14 +17,16 @@ import { hexton } from './matieres'
 import { bosquet, rochers, semer as semerPartout, surMaillage, terrain, touffes } from './relief'
 import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, litRuisseau, dansLaGorge, pres, riviereX, teinte } from './grottes-relief'
 import { monterSalleCristaux, type SalleCristaux } from './salle-cristaux'
+import { passage, porteBois, type PorteBois } from './porte-bois'
 import { OUVERTURE, monterSallePeinte, type SallePeinte } from './salle-peinte'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 import FICHIER_ENTREE from '../scene/grottes-entree.decor.json'
+import { hasardEn } from './courbes'
 
 const doucement = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
-export interface MondeEntree {
+interface MondeEntree {
   groupe: Group
   /** Les farces au toucher de l'entrée (lot F4 ; déclarées dans scene/grottes-entree.decor.json) ; aucune dans la galerie (le noir). */
   farces: Farces
@@ -220,7 +222,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   }
 }
 
-export interface MondeGalerie {
+interface MondeGalerie {
   groupe: Group
   entrer(oui: boolean): void
   /** La lumière qui accompagne : qui elle suit (Plume, ou la patte de Mamie), et si elle est allumée. */
@@ -229,6 +231,9 @@ export interface MondeGalerie {
   derouler(k: number): void
   /** La tache violette sur la corde, près de la sortie (indice ; seulement quand la corde est posée jusque-là). */
   tache(oui: boolean): void
+  /** La vieille porte de bois : fermée tant que l'enfant n'est pas passé par le terrier ; `ouvrir(1)` l'ouvre (elle vient vers
+   *  la galerie) sur un bout de couloir de terre où luit la lampe de Mamie. */
+  porte: PorteBois
   /** Le brasero froid et la salle peinte derrière (le passage de Pistache). */
   salle: SallePeinte
   /** La salle des cristaux (le passage de Paillette) : à part, on y va par un fondu. */
@@ -262,7 +267,11 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   groupe.name = 'grottes.galerie'
   groupe.visible = false
   const ri = (u: number) => 1.05 + 0.85 * doucement(0.78, 1, u) - 0.12 * doucement(0.05, 0.25, u)
-  groupe.add(galerie(CHEMINS.entree, ri, { niche: true, trou: OUVERTURE }))
+  groupe.add(galerie(CHEMINS.entree, ri, {
+    niche: true, trou: OUVERTURE,
+    // derrière la porte de bois, la paroi est ouverte (l'encadrement cache les bords)
+    percer: (m) => m.x > 1 && Math.abs(m.z - NICHE.z) < 0.46 && m.y > 0.16 && m.y < 1.38,
+  }))
   groupe.add(galerie(CHEMINS.sortie, (u) => 1.0 - 0.1 * doucement(0.85, 1, u), { graine: 40 }))
   groupe.add(galerie(CHEMINS.salle, (u) => 1.0 + 0.3 * doucement(0.6, 1, u), { graine: 80, teinte: '#5E5A55' }))
 
@@ -297,15 +306,14 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   // ─── Les détails de la roche : stalactites, stalagmites, éboulis, flaques, racines, une goutte qui tombe ─────
   const roche = new MeshStandardMaterial({ color: '#8A8274', flatShading: true, roughness: 0.85 })
   const calcaire = new MeshStandardMaterial({ color: '#B9B0A0', flatShading: true, roughness: 0.6 })
-  const hasard = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v) }
   const pointe = new ConeGeometry(1, 1, 6)
   const stal: [keyof typeof CHEMINS, number, number][] = []
-  for (const [ch, n, r] of [['entree', 34, 1.05], ['sortie', 22, 1.0], ['salle', 22, 1.1]] as const) for (let i = 0; i < n; i++) stal.push([ch, (i + hasard(i, 1)) / n, r])
+  for (const [ch, n, r] of [['entree', 34, 1.05], ['sortie', 22, 1.0], ['salle', 22, 1.1]] as const) for (let i = 0; i < n; i++) stal.push([ch, (i + hasardEn(i, 1)) / n, r])
   stal.forEach(([ch, u, r], i) => {
     const haut = i % 3 !== 2                                   // deux sur trois pendent de la voûte, un sur trois monte du sol
     if (!haut && ch === 'entree' && u > 0.88) return              // le passage vers les deux galeries reste libre (sonde, 22/12)
-    const p = haut ? surParoi(CHEMINS[ch], r, u, Math.PI / 2 + (hasard(i, 2) - 0.5) * 1.3, 0.9) : auSol(CHEMINS[ch], r, u, hasard(i, 3) > 0.5 ? 1 : -1, 0.85)
-    const lg = 0.15 + hasard(i, 4) * 0.4, la = 0.04 + hasard(i, 5) * 0.05
+    const p = haut ? surParoi(CHEMINS[ch], r, u, Math.PI / 2 + (hasardEn(i, 2) - 0.5) * 1.3, 0.9) : auSol(CHEMINS[ch], r, u, hasardEn(i, 3) > 0.5 ? 1 : -1, 0.85)
+    const lg = 0.15 + hasardEn(i, 4) * 0.4, la = 0.04 + hasardEn(i, 5) * 0.05
     const m = new Mesh(pointe, i % 4 ? roche : calcaire)
     m.scale.set(la, lg, la)
     m.position.copy(p).setY(haut ? p.y - lg / 2 + 0.12 : p.y + lg / 2 - 0.03)
@@ -315,13 +323,13 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   // les éboulis au pied des parois
   const caillou = new DodecahedronGeometry(1, 0)
   for (let i = 0; i < 70; i++) {
-    const ch = (['entree', 'entree', 'sortie', 'salle'] as const)[i % 4], u = hasard(i, 7)
-    const p = auSol(CHEMINS[ch], 1.0, u, hasard(i, 8) > 0.5 ? 1 : -1, 0.7 + hasard(i, 6) * 0.2)
-    const t = 0.04 + hasard(i, 9) * 0.1
+    const ch = (['entree', 'entree', 'sortie', 'salle'] as const)[i % 4], u = hasardEn(i, 7)
+    const p = auSol(CHEMINS[ch], 1.0, u, hasardEn(i, 8) > 0.5 ? 1 : -1, 0.7 + hasardEn(i, 6) * 0.2)
+    const t = 0.04 + hasardEn(i, 9) * 0.1
     const m = new Mesh(caillou, roche)
     m.scale.set(t, t * 0.7, t * 1.1)
     m.position.copy(p).setY(p.y + t * 0.3)
-    m.rotation.set(hasard(i, 10) * 3, hasard(i, 11) * 3, 0)
+    m.rotation.set(hasardEn(i, 10) * 3, hasardEn(i, 11) * 3, 0)
     groupe.add(m)
   }
   // deux flaques où tombe une goutte (l'eau qui suinte de la voûte)
@@ -345,11 +353,11 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   // des racines qui percent la voûte près de l'entrée (on est sous la colline)
   const racine = new MeshStandardMaterial({ color: '#5A4430', roughness: 0.9 })
   for (let i = 0; i < 9; i++) {
-    const p = surParoi(CHEMINS.entree, 1.05, 0.04 + hasard(i, 12) * 0.22, Math.PI / 2 + (hasard(i, 13) - 0.5) * 1.4, 0.92)
-    const lg = 0.25 + hasard(i, 14) * 0.4
+    const p = surParoi(CHEMINS.entree, 1.05, 0.04 + hasardEn(i, 12) * 0.22, Math.PI / 2 + (hasardEn(i, 13) - 0.5) * 1.4, 0.92)
+    const lg = 0.25 + hasardEn(i, 14) * 0.4
     const m = new Mesh(new CylinderGeometry(0.004, 0.012, lg, 5), racine)
     m.position.copy(p).setY(p.y - lg / 2 + 0.05)
-    m.rotation.z = (hasard(i, 15) - 0.5) * 0.5
+    m.rotation.z = (hasardEn(i, 15) - 0.5) * 0.5
     groupe.add(m)
   }
 
@@ -376,9 +384,10 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   {
     const { p, droite } = le_long(CHEMINS.entree, aZ(CHEMINS.entree, NICHE.z))
     const porte = M('porte').racine
-    porte.position.copy(p).addScaledVector(droite, 1.62).setY(p.y + 0.02)
+    porte.position.copy(p).addScaledVector(droite, 1.44).setY(p.y + 0.02)
     porte.rotation.y = Math.atan2(-droite.x, -droite.z)
   }
+  const porte = porteBois(M('porte'), M('porte.battant'), passage('terre'))
 
   const salle = monterSallePeinte(groupe), cristaux = monterSalleCristaux(groupe)
   const penombre = new Penombre(R, { fond: '#040306', soleil: 0.0, reste: 0.16, brume: [3, 12] })
@@ -388,6 +397,7 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   return {
     groupe,
     lumiere,
+    porte,
     salle,
     cristaux,
     entrer(oui) {
@@ -404,6 +414,7 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
     tache(oui) { tacheMesh.visible = oui },
     image(t, dt = 1 / 60) {
       lumiere.suivre(t, dt)
+      porte.image(dt)
       salle.image(t, dt)
       cristaux.image(t, dt)
       for (const g of gouttes) {

@@ -10,6 +10,7 @@
 // Rien n'est jamais obligatoire : #muet, un son absent ou un navigateur qui refuse, et le tableau se joue sans.
 // La page appelle `image(dt)` à chaque image : quand elle s'arrête, plus rien n'est semé. La pause (src/pause.ts) arrête
 // et reprend d'elle-même le mélangeur ; ici, on veille seulement à ne pas le réveiller pendant qu'elle dure.
+import { sortie } from './reglages-parent'
 
 const CLE = 'plume-ambiance'
 const VOLUME = { fond: 1, musique: 1 }
@@ -37,7 +38,7 @@ function ambianceIci(): Ambiance | null {
 }
 /** Pour un module ou une page de lieu qui ne tient pas l'ambiance : une musique, un bruit (rien s'il n'y en a pas). */
 export const musiqueIci = (nom: string | null, volume?: number, fondu?: number): void => void ambianceIci()?.musique(nom, volume, fondu)
-export const bruitIci = (nom: string, o?: { volume?: number; cote?: number; vitesse?: number }): void => void ambianceIci()?.bruit(nom, o)
+const bruitIci = (nom: string, o?: { volume?: number; cote?: number; vitesse?: number }): void => void ambianceIci()?.bruit(nom, o)
 /** La page s'en va : le son s'éteint d'abord (sinon il se coupe net) ; `apres` au bout du fondu, tout de suite sans ambiance. */
 export function eteindreIci(apres: () => void): void {
   const a = ambianceIci()
@@ -71,7 +72,7 @@ export class Ambiance {
     if (o.muet || typeof AudioContext === 'undefined') return
     const ctx = (this.ctx = new AudioContext())
     this.general = new GainNode(ctx, { gain: this.voulue ? 1 : 0 })
-    this.general.connect(ctx.destination)
+    this.general.connect(sortie(ctx))
     this.bus = { fond: new GainNode(ctx), musique: new GainNode(ctx) }
     this.bus.fond.connect(this.general)
     this.bus.musique.connect(this.general)

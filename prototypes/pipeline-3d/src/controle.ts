@@ -19,8 +19,8 @@ import type { Bone, SkinnedMesh } from 'three'
 import type { Personnage } from './personnage'
 import { LARGEUR, type Releve, type Tableau } from './tableau'
 
-export interface Defaut { quoi: string; d: number }
-export const SEUIL = 0.003
+interface Defaut { quoi: string; d: number }
+const SEUIL = 0.003
 
 interface Peau { mesh: SkinnedMesh; PA: Float32Array; IA: Uint16Array; WA: Float32Array; PI: Uint8Array; W: Float32Array; n: number; aretes: Uint32Array }
 interface Corps { id: string; p: Personnage; peaux: Peau[]; parties: string[]; propres: number[]; autres: number[]; VOIS: Uint8Array; repos: Map<number, number>[]; loin: Uint8Array[]; voisines: Set<string> }
@@ -39,7 +39,7 @@ const JOINTES = 1
  *  ne peut jamais y être enfoncé de plus de 3 mm : le seuil commun ne le verrait jamais. Il est donc jugé autrement
  *  (voir `image`) : un point de peau enfoncé de plus de la moitié de sa demi-épaisseur, ou une arête de la peau qui
  *  passe le plan du milieu de l'objet, à l'intérieur de son contour. */
-export const MINCE = SEUIL
+const MINCE = SEUIL
 /** OS=1 dans l'environnement : un objet mince traversé dit aussi par quel os (quel doigt). */
 const OS = typeof process !== 'undefined' && !!process.env?.OS
 /** VOLUME=1 dans l'environnement : un meuble traversé dit aussi quel volume (la porte d'un décor, pas « decor »). */

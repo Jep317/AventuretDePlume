@@ -2,11 +2,10 @@
 // vues de près, avec la part de l'écrit que la main couvre (src/cache-ecrit.ts) et une image. À rejouer quand une main, une
 // lettre ou un geste qui montre change ; `--noms` : tous les noms écrits sur l'enveloppe, tenue par Plume, pour l'écriture.
 // Usage : [CHROMIUM=…] node outils/lettre-mascottes.cjs <dossier avec arrivee.html et tri.html> <dossier d'images> [--noms "Mila;Lucien Loir, 4 rue de Mirabou"]
-const { chromium } = require('playwright')
+const { args, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs')
 const { servir } = require('./serveur.cjs')
 const { COMPAGNONS } = require('./heros.cjs')
-const args = process.argv.slice(2)
 const n = args.indexOf('--noms')
 const noms = n >= 0 ? args.splice(n, 2)[1].split(';') : null
 const [dossier, sortie] = args
@@ -14,7 +13,7 @@ const TEXTE = 'Viens à Mirabou. On a besoin de toi.'
 ;(async () => {
   fs.mkdirSync(sortie, { recursive: true })
   const s = await servir(dossier)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const cas = noms ? [{ page: 'tri', h: 'plume', textes: noms }] : Object.keys(COMPAGNONS).flatMap((h) => [{ page: 'arrivee', h, textes: [TEXTE] }, { page: 'tri', h, textes: ['Mila'] }])
   let genes = 0
   const essai = async () => {

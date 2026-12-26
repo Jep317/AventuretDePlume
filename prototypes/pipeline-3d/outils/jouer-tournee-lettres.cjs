@@ -4,12 +4,11 @@
 // la boulangerie (rebord, Rosalie), le quai (caisses), le bout du quai (filet, capitaine), la poste (Barnabé), le choix
 // du soir. À chaque pas : ce qui brille est ce que le moteur propose, la sacoche change comme il faut, aucune erreur.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tournee-lettres.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
 
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/tournee-lettres')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 fs.mkdirSync(dossier, { recursive: true })
@@ -17,17 +16,17 @@ fs.mkdirSync(dossier, { recursive: true })
 const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector', 'lettre.l4': 'milo', 'lettre.l5': 'lucie' }
 
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  await require('./autres-jeux.cjs').refuser(p)
   await require('./sonde.cjs')(p, 'tournee-lettres')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const url = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#vite=' + val('--vite', '6') + '&muet&calme&sans-annexes'
+  const url = require('./heros.cjs').adresse('tournee', path.resolve(__dirname, '../dist-tournee/tournee.html')) + '#vite=' + val('--vite', '6') + '&muet&calme&sans-annexes'
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   const pret = async () => {
     await p.waitForFunction(() => window.tournee && (window.tournee.etat().pret || window.tournee.etat().lecture), null, { timeout: 240000 })
     if (fautes.length) throw new Error('erreur dans la page : ' + fautes.join(' | '))
@@ -100,7 +99,6 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     await p.waitForTimeout(500)
     e = await etat()
     verif(e.boite.nom.toLowerCase() === c, `la boîte ${c} montre « ${e.boite.nom} »`)
-    verif(!e.boite.glisser, `boîte ${c} : le bouton « Glisser » est là pendant la tournée`)
     if (nom) await capture(nom)
     await p.click('#boite-revenir')
     await p.waitForFunction(() => !window.tournee.etat().boite, null, { timeout: 15000 })
@@ -218,6 +216,9 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     e = await toucher('jouer:remettre.l7', 't6-barnabe')
     verif(e.enCours === 'tournee-finie' && e.fiches.includes('option:pas-encore') && e.fiches.includes('option:fini'), `T6 : pas de question (${JSON.stringify(e)})`)
     verif(e.journal.some((x) => x.includes('Barnabé : Alors, ta tournée est finie ?')), 'T6 : la question n’est pas dite')
+    // Il ne manque que celle du filet : son indice est redit, juste avant la question (Jérémie, 26/12).
+    const ordre = ['Il en reste encore à trouver', 'au bout du quai, je crois voir autre chose', 'Alors, ta tournée est finie ?'].map((x) => e.journal.findLastIndex((l) => l.includes(x)))
+    verif(ordre[0] >= 0 && ordre[1] === ordre[0] + 1 && ordre[2] === ordre[1] + 1, `T6 : l’indice de la dernière lettre n’est pas redit (${ordre})`)
     await p.waitForSelector('#fin-tournee button[data-option="pas-encore"]', { state: 'visible', timeout: 5000 })
     await capture('t6-tournee-pas-encore')
     await p.click('#fin-tournee button[data-option="pas-encore"]')
@@ -275,7 +276,7 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   await capture('fin')
   // Les indices oraux (21/12) : comment donner une lettre, la boulangerie, le quai, le retour à la poste, une lettre pour quelqu'un d'ici.
   const j = (await etat()).journal.join('\n')
-  for (const x of ['Je range les lettres dans ma sacoche', 'quelque chose bouge avec le vent', 'Une lettre est tombée par ici', 'au bout du quai, je crois voir autre chose', 'le filet a attrapé quelque chose', 'Cinq lettres remises', 'je vois des boîtes aux lettres', 'du côté de la boulangerie', 'Quand tu as fini, va voir Barnabé', 'J’ai une lettre pour quelqu’un, ici'])
+  for (const x of ['Je range les lettres dans ma sacoche', 'quelque chose bouge avec le vent', 'Une lettre est tombée par ici', 'au bout du quai, je crois voir autre chose', 'le filet a attrapé quelque chose', 'Cinq lettres remises', 'je vois des boîtes aux lettres', 'du côté de la boulangerie', 'pour finir ma tournée, touche la poste', 'Toutes mes lettres sont remises', 'J’ai une lettre pour quelqu’un, ici'])
     verif(j.includes(x), `indice jamais dit : « ${x} »`)
   // La lettre de l'arbre trouvée avant d'avoir tout distribué : son indice ne se dit plus (Jérémie, 23/12).
   verif(!j.includes('quelque chose dans l’arbre'), 'l’indice de l’arbre est dit alors que sa lettre est déjà trouvée')

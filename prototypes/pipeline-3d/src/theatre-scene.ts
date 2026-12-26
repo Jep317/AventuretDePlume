@@ -9,10 +9,11 @@ import * as T from './theatre.textes'
 import type { Hero, Piece } from './theatre.textes'
 import { monterTheatre, PLANCHER, type Objets } from './theatre-objets'
 import type { Vivant } from './vie'
+import { lisse } from './courbes'
 
-export interface Acteur { b: Personnage; vie: Vivant }
+interface Acteur { b: Personnage; vie: Vivant }
 /** Ce que la page prête pour jouer : chaque attente s'arrête d'elle-même si la page recommence. */
-export interface Regie {
+interface Regie {
   dire(qui: string, texte: string): Promise<void>
   attendre(s: number): Promise<void>
   /** Une lumière posée sur toute l'image (l'éclair, la nuit) : sa couleur, sa force (0 : plus rien), en combien de temps. */
@@ -23,13 +24,13 @@ type Place = [x: number, z: number, lacet: number]
  *  et celle d'avant et d'après : le rideau fermé, Hector devant. */
 export const VUE_SCENE = [0, 1.75, 3.4, 0, 1.2, 0, 51]
 /** Sur la place, le pied de la façade du théâtre (scene/place.decor.json, « facade.theatre »). */
-export const FACADE: [number, number] = [4.925, -4.2]
+const FACADE: [number, number] = [4.925, -4.2]
 /** Pour parler avec Hector devant sa porte (repère de la place) : on voit la porte, le nom, l'affiche. */
 export const VUE_PORTE_THEATRE = [3.75, 1.35, 0.15, 4.75, 1.2, -4.2, 50], PRES_PORTE: Place = [4.4, -2.2, 2.3]
 /** Entre le milieu de la place et le théâtre : au large de la fontaine et des fleurs, puis du poteau. */
 export const DETOUR: [number, number][] = [[1.5, 0.1], [2.2, -1.2]]
-/** Le chemin de Plume pour entrer (la porte est grande ouverte). */
-export const ENTRER: [number, number][] = [[4.925, -3.2], [4.925, -3.95]]
+/** Le chemin de Plume pour entrer (la porte est grande ouverte), un peu à gauche, au large d’Hector (Jérémie, 24/12). */
+export const ENTRER: [number, number][] = [[4.8, -3.2], [4.925, -3.95]]
 /** En attendant, dehors (repère de la façade) : Hector devant sa porte, Lucien qui dort debout de l'autre côté. */
 const DEHORS: Record<string, Place> = { hector: [0.64, 0.98, -0.3], lucien: [-1.0, 0.92, 0.25] }
 /** Dans la salle, rideau fermé. */
@@ -42,7 +43,6 @@ export const PLACE_PLUME: Place = [0.98, 1.62, Math.PI + 0.3]
 const HERO: Place = [-0.33, 0.02, 0.12], COTES: Place[] = [[-1.04, -0.18, 0.3], [1.0, -0.18, -0.3]], ACCESSOIRE: [number, number] = [0.35, 0.21]
 const TROUPE: Hero[] = ['hector', 'lucien', 'margot']
 
-const doux = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 /** Les poses de la pièce, lâchées. (« somnoler » : Lucien seul la sait.) */
 const reposer = (id: string, a: Acteur) => { for (const p of ['pencher', 'triste', ...(id === 'lucien' ? ['somnoler'] : [])]) a.vie.tenir(p, 0, 0.01) }
 /** Une chose qui passe d'un état (0) à l'autre (1), en `duree` secondes. */
@@ -54,7 +54,7 @@ class Machine {
   private duree = 1
   aller(vers: number, duree: number): void { this.de = this.k; this.vers = vers; this.t = 0; this.duree = Math.max(0.01, duree) }
   poser(k: number): void { this.k = this.de = this.vers = k; this.t = 1 }
-  image(dt: number): void { if (this.t < 1) { this.t = Math.min(1, this.t + dt / this.duree); this.k = this.de + (this.vers - this.de) * doux(this.t) } }
+  image(dt: number): void { if (this.t < 1) { this.t = Math.min(1, this.t + dt / this.duree); this.k = this.de + (this.vers - this.de) * lisse(this.t) } }
 }
 const NOMS = ['rideau', 'vagues', 'cheval', 'cadeau', 'couvercle', 'ballon', 'soleil', 'nuage', 'lune', 'lit', 'bateau', 'houle'] as const
 

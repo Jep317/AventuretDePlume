@@ -4,16 +4,15 @@
 // relève) ; « regarder au loin » à la grande lunette (le voile s'ouvre, l'image se resserre sur la Grande Lanterne, tout
 // revient) ; le réveil montre l'heure qu'on lui met.
 // Usage : node outils/jouer-observatoire.cjs [dist-observatoire/observatoire.html] [--taille 915x412] [--images dossier]
-const { chromium } = require('playwright')
+const { args, lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
 const fs = require('fs')
 ;(async () => {
-  const args = process.argv.slice(2)
   const fichier = args.find((a) => a.endsWith('.html')) ?? 'dist-observatoire/observatoire.html'
   const i = args.indexOf('--taille'), [w, h] = (i >= 0 ? args[i + 1] : '1280x720').split('x').map(Number)
   const j = args.indexOf('--images'), images = j >= 0 ? args[j + 1] : null
   if (images) fs.mkdirSync(images, { recursive: true })
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: w, height: h } })
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))

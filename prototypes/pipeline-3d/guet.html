@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>La nuit de guet à la poste (jouable)</title>
+    <meta name="claude:search" content="La nuit de guet de l'aventure de Plume en 3D, jouable et branchée sur le moteur : choisir sa cachette dans la poste, éteindre la lampe, la patte violette qui sort du plancher, la troisième lettre violette à lire.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="fondu"></div>
+    <div id="tourner" aria-label="Tourne le téléphone"><span>📱</span></div>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="vois" hidden></div>
+    </div>
+    <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="lire-ensemble">Lire avec Plume</button><button id="j-ai-lu" class="vert">J'ai lu</button></div></div>
+    <div id="fin" hidden><p>La nuit de guet est finie. Demain, on cherche qui écrit !</p><button id="rejouer">↻ Rejouer</button></div>
+    <div id="barre">
+      <span id="quoi"></span>
+      <button id="recommencer">Recommencer</button>
+      <button id="journal-btn">Moteur</button>
+    </div>
+    <div id="journal" hidden></div>
+    <style>
+      @media (max-height: 500px) { #quoi { display: none; } }
+      #quoi { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #lecture-pres .boutons { display: flex; gap: 10px; justify-content: flex-end; }
+      #lecture-pres .boutons button { font-size: 22px; padding: 8px 14px; }
+      /* La lettre se lit en grand, aussi au téléphone : 30 points, l'encre violette de celle qui écrit. */
+      #lecture-pres.lecture-pres { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: min(680px, calc(100vw - 32px)); padding: 16px 24px !important; background: #ece4ff !important; border: 3px solid #6a2fa0 !important; border-radius: 10px; }
+      #lecture-pres #ecrit { display: block; font-size: 30px; line-height: 1.45; color: #4a1c78; margin-bottom: 10px; }
+      #lecture-pres .vert { background: #5c9a4a; border-color: #4b8239; color: #fff; }
+      #fin { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 18px 26px; border-radius: 12px; background: rgba(255, 250, 240, 0.95); text-align: center; font-size: 22px; z-index: 8; }
+      #fin[hidden] { display: none; }
+      #tourner { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(40, 28, 16, 0.82); color: #fff; font-size: 64px; align-items: center; justify-content: center; }
+      @media (orientation: portrait) and (max-width: 600px) { #tourner { display: flex; } }
+      #tourner span { display: inline-block; animation: tourner 2.4s ease-in-out infinite; }
+      @keyframes tourner { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+    </style>
+    <script type="module" src="/src/guet.ts"></script>
+  </body>
+</html>

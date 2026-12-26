@@ -21,7 +21,7 @@ import { dureeSaut, sauter, type FormeSaut } from './vie'
 
 /** Le petit saut de qui porte quelque chose de lourd : bas, le corps qui plie. (Jérémie, 23/12, au radeau : « Animation super
  *  lente » : des sauts de 13 cm et d'une seconde, 22 s par tronc, quatre fois de suite.) */
-export const CHARGE: FormeSaut = { hauteur: 0.045, elan: 0.13, vol: 0.27, recue: 0.13, accroupi: 0.22 }
+const CHARGE: FormeSaut = { hauteur: 0.045, elan: 0.13, vol: 0.27, recue: 0.13, accroupi: 0.22 }
 const PAUSE = 0.02
 /** La longueur d'un de ces sauts (m) ; la vitesse de marche de ceux qui marchent, chargés (m/s). */
 const SAUT = 0.28, MARCHE = 0.62
@@ -117,7 +117,8 @@ export class PorterPoser implements Geste {
     const epaule = b.fiche.bras.L.epaule
     const zPrise = porter[0].centre[2]
     const m = b.fiche.mains.L
-    this.porte = { pos: new Vector3(0, epaule[1] - 0.1 + m.demiEpaisseur + this.jeu, devant + 0.06 + zPrise), q: qPorte }
+    // `decale` : l'objet porté un peu sur sa droite, pour se tenir plus loin de ce qui borde l'emplacement de ce côté.
+    this.porte = { pos: new Vector3(-(g.decale ?? 0), epaule[1] - 0.1 + m.demiEpaisseur + this.jeu, devant + 0.06 + zPrise), q: qPorte }
     // Chaque main prend la prise qui tombe de son côté, l'objet porté.
     const cote = (p: FichePrise) => new Vector3(...p.centre).applyQuaternion(qPorte).x
     const tri = [...porter].sort((a, c) => cote(c) - cote(a))
@@ -150,11 +151,14 @@ export class PorterPoser implements Geste {
     const recul = this.porte.pos.z + LOIN
     const f = fs.sort((a, c) => C.clone().addScaledVector(a, -recul).distanceTo(avant) - C.clone().addScaledVector(c, -recul).distanceTo(avant))[0]
     const lacetLa = Math.atan2(f.x, f.z)
-    this.la = { pos: C.clone().addScaledVector(f, -recul).setY(this.ici.pos.y), lacet: lacetLa }
+    const deCote = new Vector3(-(g.decale ?? 0), 0, 0).applyAxisAngle(Y, lacetLa)
+    this.la = { pos: C.clone().addScaledVector(f, -recul).sub(deCote).setY(this.ici.pos.y), lacet: lacetLa }
     this.arrivee = { pos: C, q: new Quaternion().setFromAxisAngle(Y, lacetLa).multiply(qPorte) }
 
     // Se baisser le moins possible : pour passer les mains sous l'objet, puis pour le poser.
-    this.uPrise = this.dosage(this.ici, this.depart)
+    // Une chose haute (le haut du râtelier) : penché à fond, sa tête entrait dedans, et dans la planche d'à côté.
+    const haute = this.depart.pos.y - this.ici.pos.y > epaule[1] - 0.12
+    this.uPrise = Math.min(this.dosage(this.ici, this.depart), haute ? BAS_POSE : 1)
     let haut = 0
     this.uPose = Math.min(this.dosage(this.la, this.arrivee), BAS_POSE)
     if (!this.atteint(this.la, this.arrivee, this.uPose)) {
@@ -290,8 +294,8 @@ export class PorterPoser implements Geste {
     b.racine.position.copy(pos)
     b.racine.rotation.y = lacet
     b.racine.updateMatrixWorld(true)
-    // 2. Le corps : baissé pour prendre, droit pour porter (les sauts plient les jambes), baissé pour poser.
-    const u = this.uPrise * (entre(t, d(0.1), T.prend - d(0.2)) - entre(t, T.leve - d(0.3), T.leve + d(0.25))) + this.uPose * (entre(t, T.tourne - d(0.2), T.pose) - entre(t, T.lache + SORTIE + d(0.2), T.fin))
+    // 2. Le corps : baissé pour prendre, redressé avant que l'objet n'arrive devant lui (sous sa tête), droit pour porter (les sauts plient les jambes), baissé pour poser.
+    const u = this.uPrise * (entre(t, d(0.1), T.prend - d(0.2)) - entre(t, T.leve - d(0.6), T.leve - d(0.05))) + this.uPose * (entre(t, T.tourne - d(0.2), T.pose) - entre(t, T.lache + SORTIE + d(0.2), T.fin))
     baisser(b, t, u, t >= tr && t < T.arrive ? saut * CHARGE.accroupi : 0)
     // Qui marche : le bassin, les jambes et le buste suivent le pas ; ses bras, eux, tiennent l'objet (plus bas).
     const corps = new Vector3()
@@ -353,6 +357,7 @@ export class PorterPoser implements Geste {
     }
     if (!pas) b.poserPieds()
     b.racine.updateMatrixWorld(true)
+    b.rangerQueue()      // en se tournant avec l'objet, sa queue balayait ce qui est derrière elle
     return { tenus: tenu ? new Set([this.objet.id]) : new Set(), prises, poignet }
   }
 }

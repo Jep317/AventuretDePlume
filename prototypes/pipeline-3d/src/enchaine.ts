@@ -1,4 +1,4 @@
-// Le prologue joué d'un bout à l'autre (jouer.html) : chaque tableau jouable (arrivee, tri, tournee) est chargé
+// L'histoire jouée d'un bout à l'autre (jouer.html) : chaque tableau jouable (arrivee, tri, tournee, pont…) est chargé
 // dans un cadre par la page qui les enchaîne. `#partie` dans l'adresse d'un tableau : pas de barre ni de bouton
 // d'essai ni de journal, rien que l'image ; à la fin, le tableau prévient la page qui l'enchaîne au lieu d'afficher
 // sa fenêtre de fin. `#attendre` : la scène se pose, puis le tableau attend « go » (le toucher de l'enfant dans la
@@ -8,17 +8,19 @@ import type { Etat, Histoire } from '../../../src/adventure/noyau/types'
 import { sanitizeGame } from '../../../src/adventure/sauvegarde'
 import { eteindreIci } from './ambiance'
 import { suivreLeCoin } from './coin'
+import { params } from './page'
 import { estPoint, type Point } from './reprise'
 
-const params = new URLSearchParams(location.hash.slice(1))
 export const ENCHAINE = params.has('partie')
 if (ENCHAINE) { document.documentElement.classList.add('enchaine'); suivreLeCoin() }
 
 const vers = (m: Record<string, unknown>) => { if (parent !== window) parent.postMessage({ plume: true, ...m }, '*') }
 
 /** Le tableau est fini : la page qui l'enchaîne passe au suivant. `suite` dit comment il a fini (la page qui enchaîne
- *  choisit le tableau d'après : par exemple le pont dit par où Plume a traversé et la voie de la rivière). */
-export function signalerFin(suite?: Record<string, string>): void { eteindreIci(() => vers({ fin: true, suite })) }
+ *  choisit le tableau d'après : par exemple le pont dit par où Plume a traversé et la voie de la rivière). `etat` : la partie
+ *  elle-même, quand le tableau d'après continue la même journée (l'enquête : poste, village, guet, tunnel) ; il la reçoit de
+ *  `depart()`, comme une partie reprise, même au bord d'un moment qui commence. */
+export function signalerFin(suite?: Record<string, string>, etat?: Etat): void { eteindreIci(() => vers({ fin: true, suite, etat })) }
 
 /** Il y a quelque chose à voir (seulement après `depart(true)`). */
 export function signalerVu(): void { vers({ vu: true }) }

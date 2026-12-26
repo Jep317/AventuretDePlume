@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Les aventures de Plume : la montée au sommet</title>
+    <meta name="claude:search" content="L'aventure de Plume en 3D, chapitre de la fête : la montée au sommet jouable. Dans le brouillard, on lit le chemin des gardiens (la lettre violette) et l'on choisit la bonne planche à trois carrefours, avec Margot, Gisèle ou Plume devant ; Barnabé monte sur la charrette d'Augustin ou sur la chaise à porteurs des castors.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="fondu"></div>
+    <div id="tourner" aria-label="Tourne le téléphone"><span>📱</span></div>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="recit" hidden></div>
+      <div id="vois" hidden></div>
+    </div>
+    <div id="lettre" hidden><p id="lettre-texte"></p><div class="boutons"><button id="lettre-avec">Lire avec Plume</button><button id="lettre-lue">J'ai lu</button></div></div>
+    <div id="flottants"><button id="relire" hidden>📜 La lettre</button><button id="demander" hidden></button><button id="rejoue-consigne" title="Réentendre" aria-label="Réentendre">🔊</button></div>
+    <div id="fin" hidden><p>Tout le monde est arrivé au sommet !</p><button id="rejouer">↻ Rejouer</button></div>
+    <div id="barre">
+      <span id="quoi"></span>
+      <button id="recommencer">Recommencer</button>
+      <button id="journal-btn">Moteur</button>
+    </div>
+    <div id="journal" hidden></div>
+    <script type="module" src="/src/sentier-jeu.ts"></script>
+  </body>
+</html>

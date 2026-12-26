@@ -53,7 +53,7 @@ export function apresLaTempete(h: Histoire, ctx: Contexte, depart: Etat, avecPla
 }
 
 /** Le chantier à trois joué d'un trait, tous les bons morceaux dans l'ordre (`jusqu` : combien au plus). */
-export function construireATrois(h: Histoire, ctx: Contexte, depart: Etat, jusqu = CRANS_DU_CHANTIER): Etat {
+function construireATrois(h: Histoire, ctx: Contexte, depart: Etat, jusqu = CRANS_DU_CHANTIER): Etat {
   let e = depart, poses = 0
   const jusqua = () => { while (waiting(h, e, ctx) && !['geste', 'choix'].includes(waiting(h, e, ctx)!.pas.t)) e = step(h, e, ctx) }
   const jouer = (moment: string) => { e = begin(h, e, ctx, { type: 'jouer', moment, branches: [] }); jusqua() }

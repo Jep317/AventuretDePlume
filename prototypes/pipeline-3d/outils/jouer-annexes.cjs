@@ -4,23 +4,21 @@
 // la proposition refusée, un timbre, l'album (28 places, la page d'après), arrêter à tout moment ; et le registre qui
 // tient après un rechargement et résiste à un contenu illisible. À chaque écran : tout tient dans l'image, sans défiler.
 // Usage : [CHROMIUM=…] node outils/jouer-annexes.cjs [--captures dossier] [--pixel7 | --taille 1280x720 | --debout]
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const fs = require('node:fs')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/annexes')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 fs.mkdirSync(dossier, { recursive: true })
 
 ;(async () => {
-  const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {})
+  const b = await lancerNavigateur()
   const ctx = await b.newContext(args.includes('--pixel7') ? devices['Pixel 7 landscape'] : args.includes('--debout') ? devices['Pixel 7'] : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
   p.setDefaultTimeout(8000)
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const verif = (c, m) => { if (!c) throw new Error(m) }
   const etat = () => p.evaluate(() => window.banc.etat())
   const url = 'file://' + path.resolve(__dirname, '../dist-annexes/annexes.html') + '#muet&sans-relance'
   let n = 0

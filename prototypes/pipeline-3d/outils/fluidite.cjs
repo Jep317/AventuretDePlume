@@ -3,12 +3,12 @@
 // Usage : node outils/fluidite.cjs dist-arrivee/arrivee.html [secondes d'attente=8] [1280x720]
 // Le navigateur du conteneur rend sans carte graphique (SwiftShader) : les millisecondes sont bien plus
 // fortes que sur un vrai PC, seules les COMPARAISONS avant/après et les comptes ont du sens.
-const { chromium } = require('playwright')
+const { lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
 const [fichier, attente = '8', taille = '1280x720'] = process.argv.slice(2)
 const [w, h] = taille.split('x').map(Number)
 ;(async () => {
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: w, height: h } })
   const t0 = Date.now()
   await p.goto('file://' + path.resolve(fichier) + '#muet')

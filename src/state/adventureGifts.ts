@@ -1,8 +1,8 @@
 import { receiveGift } from './store'
 
 /**
- * Les cadeaux de l'aventure en 3D (prototypes/pipeline-3d), servie à côté du jeu : elle ne touche jamais à la
- * sauvegarde du jeu ; elle note ce que l'enfant a reçu dans son propre registre (src/annexes.ts de la chaîne 3D, liste
+ * Les cadeaux de l'aventure en 3D (prototypes/pipeline-3d), servie à côté du jeu : dans la sauvegarde
+ * du jeu, elle ne change que les gemmes ; elle note ce que l'enfant a reçu dans son propre registre (src/annexes.ts de la chaîne 3D, liste
  * `vus`). Le vestiaire le lit en s'ouvrant et y range les cadeaux.
  */
 const REGISTRY_KEY = 'plume.aventure.annexes.essai'

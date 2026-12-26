@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Banc d'essai : comparer deux choses</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, banc d'essai du geste commun « comparer » (chapitre du mystère) : toucher deux papiers, ils viennent côte à côte, agrandis du même facteur ; toucher un papier le montre à la loupe ; répondre avec deux boutons écrits, « La même écriture » ou « Pas la même » ; des aides une par une. Le même geste avec des réveils, pour l'horloge détraquée.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="tri-haut"><div id="bulle"></div></div>
+    <div id="barre">
+      <span class="groupe"><button data-quoi="ecritures">Des écritures</button><button data-quoi="reveils">Des réveils</button></span>
+      <button id="ranger">Tout reposer</button>
+    </div>
+    <script type="module" src="/src/comparer-banc.ts"></script>
+  </body>
+</html>

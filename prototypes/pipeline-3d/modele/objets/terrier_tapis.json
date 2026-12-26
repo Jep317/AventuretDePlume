@@ -1,0 +1,1 @@
+{"id":"terrier_tapis","nom":"Le tapis rond","genre":"objet","images":{"":"terrier_tapis.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":82,"triangles":160,"os":0,"image":[512,512],"formes":1,"blender":"5.3.1","glb":10192,"png":150838,"secondes":0.3},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.366}}

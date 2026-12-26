@@ -1,11 +1,9 @@
 // Chaque bouton « Jouer » de l'onglet « Jeux et défis » (page de relecture) : l'adresse s'ouvre, « Commencer » se touche, le
 // tableau rend la main sans erreur. Une image par jeu, à regarder. (Le jeu lui-même est joué par les robots de son tableau.)
 // Usage : node outils/jouer-seuls.cjs <donnees.json de la page> [--seulement mot,mot] [--captures dossier] [--pareil 3]
-const { chromium } = require('playwright')
+const { args, val, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs')
 const path = require('node:path')
-const args = process.argv.slice(2)
-const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/seuls')
 const filtre = val('--seulement', '').split(',').filter(Boolean)
 fs.mkdirSync(dossier, { recursive: true })
@@ -17,7 +15,7 @@ const lire = (p) => Promise.all(p.frames().slice(1).map((f) => f.evaluate(() => 
 }).catch(() => null))).then((l) => l.find(Boolean))
 ;(async () => {
   const s = require('./serveur.cjs').servir(path.resolve(__dirname, '../apercus/prologue'))
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   let rates = 0
   const file = jeux.map((d, i) => [d, i])
   await Promise.all(Array.from({ length: Number(val('--pareil', 3)) }, async () => {

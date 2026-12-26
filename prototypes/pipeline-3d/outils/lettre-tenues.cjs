@@ -2,10 +2,9 @@
 // vue de près, ce qui dépasse devant sa face (mm), et une image.
 // Usage : [CHROMIUM=…] node outils/lettre-tenues.cjs <dossier avec arrivee.html et vestiaire/> <dossier d'images> [tenue;tenue…] [--taille 915x412]
 //   (une tenue : beard:blanc,coat:rouge ; sans liste : aucun objet, puis chacun seul)
-const { chromium } = require('playwright')
+const { args, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs')
 const { servir } = require('./serveur.cjs')
-const args = process.argv.slice(2)
 const t = args.indexOf('--taille')
 const [w, h] = (t >= 0 ? args.splice(t, 2)[1] : '915x412').split('x').map(Number)
 const [dossier, sortie, liste] = args
@@ -14,7 +13,7 @@ const [dossier, sortie, liste] = args
   const rayon = JSON.parse(fs.readFileSync(`${dossier}/vestiaire/plume/index.json`, 'utf8'))
   const tenues = liste ? liste.split(';') : ['', ...Object.entries(rayon).map(([id, r]) => `${id}:${r.couleurs[0]}`)]
   const s = await servir(dossier)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   let genes = 0
   const essai = async () => {
     const p = await b.newPage({ viewport: { width: w, height: h } })

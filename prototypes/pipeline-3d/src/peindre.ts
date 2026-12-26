@@ -15,7 +15,7 @@ import type { FicheObjet, Tableau } from './tableau'
 
 export type Maison = Record<Role, Pot>
 /** La trace du jeu 4 : les maisons repeintes, et les mots ajoutés aux enseignes. */
-export type TraceFacades = { maisons: Partial<Record<Habitant, Maison>>; enseignes: string[] }
+type TraceFacades = { maisons: Partial<Record<Habitant, Maison>>; enseignes: string[] }
 const estMaison = (x: unknown): x is Maison => !!x && typeof x === 'object' && ROLES.every((r) => `${(x as Record<string, unknown>)[r]}` in POTS)
 export const estFacades = (t: Trace): t is TraceFacades => {
   const x = t as { maisons?: unknown; enseignes?: unknown } | null
@@ -52,7 +52,7 @@ const rang = (r: Role) => ROLES.indexOf(r)
 const SOL = -100, TOIT = 100, HAUTEUR = 5
 
 /** Une maison dont les couleurs changent. */
-export class Facade {
+class Facade {
   private readonly u = {
     uMasque: { value: null as Texture | null }, uRef: { value: [] as Color[] }, uNeuf: { value: ROLES.map(() => new Color()) },
     uAvant: { value: ROLES.map(() => new Vector4()) }, uHaut: { value: [SOL, SOL, SOL] }, uSale: { value: 0 },
@@ -128,7 +128,7 @@ function visible(o: Mesh): boolean { for (let x: Mesh['parent'] = o; x; x = x.pa
 
 /** La planche de Lili au bord du toit de l'auberge (repère de la façade) : un petit bateau peint, et le nom. Elle passe
  *  au-dessus du rideau du théâtre, qui cache la devanture ; le bandeau AUBERGE reste (on s'y repère). */
-export const PLANCHE = { x: 0, y: 3.4, z: 0.24, largeur: 2.3, hauteur: 0.4 }
+const PLANCHE = { x: 0, y: 3.4, z: 0.24, largeur: 2.3, hauteur: 0.4 }
 export function planche(renderer: WebGLRenderer, texte: string): Group {
   const { largeur: l, hauteur: h } = PLANCHE, g = new Group(), uni = (c: string) => new MeshStandardMaterial({ color: c, roughness: 0.85 })
   const boite = (w: number, y: number, c: string, z: number, t: number) => { const m = new Mesh(new BoxGeometry(w, y, t), uni(c)); m.position.z = z; m.castShadow = true; g.add(m) }

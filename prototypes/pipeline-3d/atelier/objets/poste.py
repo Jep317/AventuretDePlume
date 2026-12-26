@@ -14,11 +14,24 @@ from fabrique.base import Bo, C, E, T, V, Rx, Ry, Rz
 from fabrique.ouvrage import Objet
 
 FOND, GAUCHE, DROITE = -1.25, -1.6, 1.8   # où sont les trois murs
-AVANT = 3.0                          # le bord des murs de côté, derrière la caméra du plan large
+AVANT = 4.3                          # le bord des murs de côté, derrière la caméra du plan large (3,0 avant le lot ED1 : le mur
+                                     # de gauche s'arrêtait dans le champ, et le vieux meuble poussé sortait de la pièce)
+TRAPPE = (-1.56, -1.14, 2.38, 2.93)  # le trou du plancher sous le vieux meuble (de x, à x, de z, à z), sur les joints des planches :
+                                     # fermé par poste_planche (scene/poste.decor.json), il ne se voit pas
 PORTE = (-0.56, 0.56, 1.4)            # la double porte du mur de droite : de z, à z, hauteur (Plume et Margot, ailes
                                      # ouvertes, y passent sans frôler : 21/12, une porte simple les cognait)
 FEN = (-0.35, 1.15, 0.33, 0.3)       # la fenêtre du mur de gauche : z, y du milieu, demi-largeur, demi-hauteur
 LARGEUR, HAUTEUR = 3.4, 1.9          # le mur du fond
+
+
+def peindre_plancher(P, K):
+    """Les planches du sol (repère de la poste) : commun au plancher et à la planche mobile (poste_planche)."""
+    col = np.tile(K['planche'], (len(P), 1))
+    u = (P[:, 2] - FOND) / 0.11
+    col[(u % 1) < 0.06] = K['rainure']
+    decale = np.floor(u) * 0.37
+    col[(((P[:, 0] + decale) / 0.9) % 1) < 0.012] = K['rainure']
+    return col
 
 
 def decrire():
@@ -55,12 +68,7 @@ def decrire():
         return mur(P, P[:, 2])
 
     def plancher(P):
-        col = np.tile(K['planche'], (len(P), 1))
-        u = (P[:, 2] - FOND) / 0.11
-        col[(u % 1) < 0.06] = K['rainure']
-        decale = np.floor(u) * 0.37
-        col[(((P[:, 0] + decale) / 0.9) % 1) < 0.012] = K['rainure']
-        return col
+        return peindre_plancher(P, K)
 
     o.forme(Bo('mur_fond', None, V(0.1, HAUTEUR / 2, FOND - 0.03), V(LARGEUR / 2, HAUTEUR / 2, 0.03), paint=fond, proxy='meuble', partie='meuble'))
     fz, fy, fl, fh = FEN
@@ -87,9 +95,13 @@ def decrire():
 
 
     # Le plancher (sous le tapis), le plafond et ses poutres.
-    o.forme(Bo('plancher', None, V((GAUCHE + DROITE) / 2, -0.006, (FOND + AVANT) / 2), V((DROITE - GAUCHE) / 2, 0.005, (AVANT - FOND) / 2), paint=plancher))
+    tx0, tx1, tz0, tz1 = TRAPPE
+    for nom, (xa, xb, za, zb) in (('plancher', (GAUCHE, DROITE, FOND, tz0)), ('plancher_avant', (GAUCHE, DROITE, tz1, AVANT)),
+                                  ('plancher_mur', (GAUCHE, tx0, tz0, tz1)), ('plancher_trappe', (tx1, DROITE, tz0, tz1))):
+        # (dessus à 0 : à -1 mm il se battait avec le sol commun de rendu.ts, qui effaçait ses joints par plaques)
+        o.forme(Bo(nom, None, V((xa + xb) / 2, -0.005, (za + zb) / 2), V((xb - xa) / 2, 0.005, (zb - za) / 2), paint=plancher))
     o.forme(Bo('plafond', None, V((GAUCHE + DROITE) / 2, HAUTEUR + 0.02, (FOND + AVANT) / 2), V((DROITE - GAUCHE) / 2, 0.02, (AVANT - FOND) / 2), couleur=K['plafond']))
-    for i, z in enumerate((-0.95, -0.35, 0.25, 0.85, 1.45, 2.05, 2.65)):
+    for i, z in enumerate((-0.95, -0.35, 0.25, 0.85, 1.45, 2.05, 2.65, 3.25, 3.85)):
         o.forme(Bo(f'poutre{i}', None, V((GAUCHE + DROITE) / 2, HAUTEUR - 0.05, z), V((DROITE - GAUCHE) / 2, 0.05, 0.06), couleur=K['poutre']))
 
     # Le mur de droite, percé de la porte ouverte sur le village.

@@ -13,23 +13,23 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import { CHANTIER, HUTTE, type PlaceChantier } from './barrage'
 import { Camera } from './camera'
 import { monterHutte } from './hutte-monde'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { Emplacements, IssueDouce } from './poser'
 import type { Personnage } from './personnage'
 import { octets, rendu } from './rendu'
 import type { Objet, Ressources } from './tableau'
+import { Durees } from './temps-page'
 import { Vivant, vivre } from './vie'
 import './page.css'
+import { lisseBrut } from './courbes'
 
 const GLB = import.meta.glob(['../modele/{plume,firmin,brindille,copeau}/{plume,firmin,brindille,copeau}.glb', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,pont_planche}.glb', '../modele/objets/{hutte,barrage}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/{plume,firmin,brindille,copeau}/{plume,firmin,brindille,copeau}.png', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,pont_planche}.png', '../modele/objets/{hutte,barrage}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume,firmin,brindille,copeau}/{plume,firmin,brindille,copeau}.json', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,pont_planche}.json', '../modele/objets/{hutte,barrage}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
-const ff = new FontFace('Andika', octets(andika))
-await ff.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
+await chargerPolices({ Andika: andika })
 
 // ─── Le lieu ─────────────────────────────────────────────────────────────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
@@ -91,10 +91,9 @@ const DEPART = new Map([...gens.values()].map(({ b }) => [b, { p: b.racine.posit
 
 // ─── Le temps de la page : des glissements (chose, nageur) tenus par l'horloge ─────────────────────
 let horloge = 0
-let taches: { t: number; d: number; f: (u: number) => void; tenir: () => void }[] = []
-const lisse = (u: number) => u * u * (3 - 2 * u)
+const taches = new Durees()
 /** Joue `f(u)` de u = 0 à 1 en `d` secondes. */
-const pendant = (d: number, f: (u: number) => void) => new Promise<void>((tenir) => taches.push({ t: 0, d, f, tenir }))
+const { pendant } = taches
 const attendre = (d: number) => pendant(d, () => {})
 const tourner = (b: Personnage, vers: Vector3) => { b.racine.rotation.y = Math.atan2(vers.x - b.racine.position.x, vers.z - b.racine.position.z) }
 /** Un nageur glisse à la surface jusqu'à (x, z) ; `fond` : nager ou pousser. */
@@ -102,13 +101,13 @@ async function nager(b: Personnage, x: number, z: number, d = 1.6, fond = 'nager
   const de = b.racine.position.clone(), a = new Vector3(x, eau(), z)
   tourner(b, a)
   fonds.set(b, fond)
-  await pendant(d, (u) => b.racine.position.lerpVectors(de, a, lisse(u)))
+  await pendant(d, (u) => b.racine.position.lerpVectors(de, a, lisseBrut(u)))
 }
 /** Une chose qui glisse (position et tour) jusqu'à une pose. */
 async function glisser(o: Objet, a: Vector3, q: Quaternion, d: number, saut = 0): Promise<void> {
   const de = o.position.clone(), q0 = o.tour.clone()
   await pendant(d, (u) => {
-    const k = lisse(u)
+    const k = lisseBrut(u)
     o.position.lerpVectors(de, a, k)
     o.position.y += Math.sin(k * Math.PI) * saut
     o.tour.slerpQuaternions(q0, q, k)
@@ -165,7 +164,7 @@ async function repecher(): Promise<void> {
   const de = brindille.racine.position.clone(), a = new Vector3(-2.35, eau(), 1.15)
   tourner(brindille, a)
   fonds.set(brindille, 'pousser')
-  await pendant(2.0, (u) => { brindille.racine.position.lerpVectors(de, a, lisse(u)); suivre(u) })
+  await pendant(2.0, (u) => { brindille.racine.position.lerpVectors(de, a, lisseBrut(u)); suivre(u) })
   fonds.set(brindille, 'nager')
   await glisser(o, new Vector3(-2.95, HU.sol(-2.95, 1.25), 1.25), lacet(0.4), 0.8, 0.12)
   void geste('plume', 'joie')
@@ -236,7 +235,7 @@ async function poser(chose: Chose, place: PlaceChantier): Promise<void> {
     const q0 = o.tour.clone(), q1 = lacet(0), p0 = o.position.clone(), p1 = a.clone().setY(eau() - 0.16).setX(0)
     fonds.set(brindille, 'pousser')
     await pendant(4.0, (u) => {
-      const k = lisse(u)
+      const k = lisseBrut(u)
       o.position.lerpVectors(p0, p1, k)
       o.tour.slerpQuaternions(q0, q1, k)
       const derriere = o.position.clone().add(new Vector3(0, 0, 0.45))
@@ -252,7 +251,7 @@ async function poser(chose: Chose, place: PlaceChantier): Promise<void> {
     tourner(brindille, b.clone().setZ(BZ))
     fonds.set(brindille, 'pousser')
     await pendant(2.8, (u) => {
-      brindille.racine.position.lerpVectors(de, b, lisse(u))
+      brindille.racine.position.lerpVectors(de, b, lisseBrut(u))
       o.position.copy(brindille.racine.position).add(new Vector3(0, -0.06, -0.42))
     })
   }
@@ -340,10 +339,7 @@ function cadrer(nom: string): void {
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
 function image(dt: number): void {
   horloge += dt
-  for (const k of taches) { k.t += dt; k.f(Math.min(1, k.t / k.d)) }
-  const finies = taches.filter((k) => k.t >= k.d)
-  taches = taches.filter((k) => k.t < k.d)
-  for (const k of finies) k.tenir()
+  taches.image(dt)
   for (const e of eclats) {
     if (e.m.position.y <= e.sol) continue
     e.v.y -= 9.8 * dt

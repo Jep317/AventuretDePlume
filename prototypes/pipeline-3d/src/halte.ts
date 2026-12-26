@@ -3,8 +3,8 @@
 // Le décor : scene/halte.decor.json (objets halte_* et lisiere_*), le relief : src/halte-relief.ts, l'eau :
 // src/eau.ts (la rivière en bas, le ruisseau de la clairière), le geste commun « regarder au loin » :
 // src/regarder.ts (la longue-vue). Plume est là pour l'échelle. Aucun texte n'est peint : les étiquettes sont
-// vierges ; « Écrits d'essai » y pose les mots PROPOSÉS par la préparation (plume-rive-est-prepa), pas encore
-// dans les fiches ni relus (ils viendront du moteur, lot RM).
+// vierges ; « Écrits d'essai » y pose des mots pour voir. Page d'atelier : la halte jouée est dans rive-est.ts, avec les
+// mots des fiches.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { BoxGeometry, BufferGeometry, Group, Line, LineBasicMaterial, Mesh, MeshBasicMaterial, Vector3 } from 'three'
@@ -12,6 +12,8 @@ import { Camera } from './camera'
 import { ecrire, type Style } from './lire'
 import { CHEMINS, hauteur } from './halte-relief'
 import { DECOR, ETATS, monterHalte, type Cible, type EtatBarometre } from './halte-monde'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { LongueVue, viser } from './regarder'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
@@ -24,14 +26,8 @@ const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets
 import LIEU_HALTE from '../scene/halte.lieu.json'
 import LIEU_LISIERE from '../scene/lisiere.lieu.json'
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
-  const f = new FontFace(nom, octets(url))
-  await f.load()
-  ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
-}
+await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Le monde (commun avec la rive est jouable : halte-monde.ts) ───────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)

@@ -9,7 +9,11 @@ import './sacoche.css'
 
 /** Ce qui n'est pas une lettre : son image dans un rond, son nom dessous ; jamais une enveloppe (Jérémie, 24/12 : la
  *  pomme de Lucie, sur un papier crème, passait pour une lettre). */
-const OBJETS: Record<string, { image: string; nom: string }> = { pomme: { image: '🍎', nom: 'la pomme' } }
+/** Le poème bleu de Pépin : une feuille bleue pliée (et sa note de musique une fois signé). */
+const papierBleu = (note: string) => `<svg viewBox="0 0 24 24" width="1em" height="1em"><path d="M5 3h10l4 4v14H5z" fill="#A9CBEA" stroke="#4C7FB0"/><path d="M15 3v4h4" fill="#D6E7F6" stroke="#4C7FB0"/><path d="M8 11h8M8 14h6" stroke="#2F5FA8" stroke-width="1.3"/>${note && `<text x="13" y="20" font-size="7" fill="#2F5FA8">${note}</text>`}</svg>`
+const OBJETS: Record<string, { image: string; nom: string }> = {
+  pomme: { image: '🍎', nom: 'la pomme' }, 'poeme-bleu': { image: papierBleu(''), nom: 'le poème' }, 'poeme-signe': { image: papierBleu('♪'), nom: 'le poème' },
+}
 
 const suivies = new WeakSet<HTMLElement>()
 function suivre(el: HTMLElement): void {

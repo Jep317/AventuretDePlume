@@ -1,4 +1,3 @@
-import { DEFAULT_DICTEES } from '../../data/dictees'
 import { AVENTURE } from '../histoire'
 import { play } from '../noyau/actions'
 import { dayName, pendingArrivals } from '../noyau/etat'
@@ -6,6 +5,7 @@ import { upToTranche } from '../noyau/tranche'
 import type { Contexte, Etat, Histoire } from '../noyau/types'
 import { parcelOf } from '../socle/courrier'
 import { dictableWords, type DicteeDuJeu, type Surete } from '../socle/dictables'
+import { DICTEES_DU_PARENT } from '../socle/dictees-du-parent'
 import { DISTRIBUE, FAIT as FAIT_ID, mailId, mailKey, mailStatus, waitingIds, withMail, type Bureau, type Courrier } from './fiches'
 import { BILAN, COLIS, COLIS_RESTE, MOT_SECRET, DU_JOUR_APRES, DU_JOUR_AVANT, FAIT, LIRE, MERCI, MOT_RESTE, PLUS_RIEN, PORTER, REFUS, RENTRER, RIEN_ICI, SUIVRE, HEURE, LETTRES_DABORD, LE_SOIR, MOT_RESTE_JOUR, NOUVEAU_JOUR, JOUR_PASSE, TROP_TOT, TROP_TOT_ICI } from './jeu.textes'
 import { LETTRES_DU_JOUR } from './lettres'
@@ -85,7 +85,7 @@ const EN_PLUS = [
 ]
 const CHOSES = ['fontaine', 'banc', 'panneau-d-affichage', 'tilleul', 'caisses', 'filet-de-peche', 'sac-de-lettres', 'fenetre', 'bateau-des-loutres', 'horloge-du-ponton']
 
-const DICTEES: readonly DicteeDuJeu[] = DEFAULT_DICTEES
+const DICTEES: readonly DicteeDuJeu[] = DICTEES_DU_PARENT
 const LETTRES: Courrier[] = LETTRES_DU_JOUR.flatMap((lettre): Courrier[] => {
   if (POUR[lettre.id]) return [{ sorte: 'a-porter', pour: POUR[lettre.id], lettre }]
   const mot = OU[lettre.id]
@@ -93,7 +93,8 @@ const LETTRES: Courrier[] = LETTRES_DU_JOUR.flatMap((lettre): Courrier[] => {
   const leurres = [...CHOSES, ...Object.keys(REFUS)].filter((x) => x !== mot.sur && !mot.sauf?.includes(x))
   return [{ sorte: 'petit-mot', ou: mot.ou, sur: mot.sur, ...(mot.quand ? { quand: HEURES[mot.quand] } : {}), ...(mot.jour ? { jour: mot.jour } : {}), leurres, lettre }]
 })
-const COLIS_DU_JEU: Courrier[] = DICTEES.map((d) => ({ sorte: 'colis', colis: parcelOf(`colis-${d.id}`, d) }))
+/** (Une dictée du parent sans un seul mot d'un seul tenant n'a pas de colis : il n'aurait rien à dicter.) */
+const COLIS_DU_JEU: Courrier[] = DICTEES.map((d) => parcelOf(`colis-${d.id}`, d)).filter((c) => c.mots.length).map((colis) => ({ sorte: 'colis', colis }))
 export const COURRIER_DU_JEU: Courrier[] = [...LETTRES, ...COLIS_DU_JEU]
 export const BUREAU: Bureau = { lieu: BUREAU_LIEU, ancre: 'barnabe', parJour: 3, tranche: 1, motsDatesDes: 2 }
 

@@ -8,7 +8,7 @@ import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 
 /** Où chaque pancarte est plantée : [x, z, lacet]. */
-export type Places = Record<string, [number, number, number]>
+type Places = Record<string, [number, number, number]>
 const L = 0.98, H = 0.44, HAUT = 0.92
 
 export class Pancartes {

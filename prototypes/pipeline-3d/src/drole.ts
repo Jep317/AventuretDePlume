@@ -10,7 +10,7 @@ import { APRES_SOMME, DROLES, PRESENTATIONS, SUITES, type Replique } from './dro
 import type { Personnage } from './personnage'
 import type { Vivant } from './vie'
 
-export interface Gens { b: Personnage; vie: Vivant }
+interface Gens { b: Personnage; vie: Vivant }
 
 const visible = (b: Personnage): boolean => {
   let v = true
@@ -50,6 +50,9 @@ export class Droles {
 
   /** Survol à la souris : vrai s'il y a quelqu'un à toucher (la page met le curseur en main). */
   survoler(rayon: Raycaster | null): boolean { return !!rayon && !!this.sous(rayon) }
+
+  /** Quelqu'un qui n'a pas encore dit son nom ici. */
+  inconnu(id: string): boolean { return this.presentent && !!PRESENTATIONS[id] && !this.rang.has(id) }
 
   /** Le toucher : la réplique à dire (la page la dit avec sa bulle et sa voix), ou null. */
   toucher(rayon: Raycaster, seul?: string): Replique | null {

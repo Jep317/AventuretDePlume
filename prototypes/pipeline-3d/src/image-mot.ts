@@ -11,7 +11,7 @@ export const troisDe = (liste: readonly MotObjet[], rang: number): MotObjet[] =>
 /** Range d'abord ce qui n'a pas encore servi, sans changer l'ordre. */
 export const neufsDabord = (liste: readonly MotObjet[], faits: readonly string[]): MotObjet[] => [...liste.filter((m) => !faits.includes(m)), ...liste.filter((m) => faits.includes(m))]
 
-export function choisirMotImage(o: { titre: string; mots: readonly MotObjet[]; genre?: Genre; dire: Dire; reentendre: () => void }): Promise<MotObjet | null> {
+function choisirMotImage(o: { titre: string; mots: readonly MotObjet[]; genre?: Genre; dire: Dire; reentendre: () => void }): Promise<MotObjet | null> {
   let rang = 0
   return new Promise((rendre) => {
     const finir = (m: MotObjet | null) => { p.fermer(); rendre(m) }
@@ -33,7 +33,7 @@ export function choisirMotImage(o: { titre: string; mots: readonly MotObjet[]; g
   })
 }
 
-export interface Ecrit { mot: MotObjet; reussi: Outcome }
+interface Ecrit { mot: MotObjet; reussi: Outcome }
 /** L'image, puis le mot. Arrêter l'écriture ramène aux images ; arrêter les images arrête tout (null). */
 export async function choisirPuisEcrire(o: { titre: string; ecrire: string; qui: string; mots: readonly MotObjet[]; genre?: Genre; dire: Dire; reentendre: () => void }): Promise<Ecrit | null> {
   for (;;) {

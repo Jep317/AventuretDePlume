@@ -124,7 +124,7 @@ export const objetTrouve = (id: Trouve): Group => { const g = FAIRE[id](); g.nam
 // ─── L'étagère ───────────────────────────────────────────────────────────────────────────────────────────────────
 /** Quatre places par planche ; repère : le mur est en z = 0, l'étagère vers +z. */
 const PAS = 0.235, PLANCHES = [1.17, 0.85], DEMI = 0.5
-export const placeSur = (o: Trouve): Vector3 => { const i = SUR_L_ETAGERE.indexOf(o); return new Vector3(((i % 4) - 1.5) * PAS, PLANCHES[Math.floor(i / 4)] + 0.012, 0.1) }
+const placeSur = (o: Trouve): Vector3 => { const i = SUR_L_ETAGERE.indexOf(o); return new Vector3(((i % 4) - 1.5) * PAS, PLANCHES[Math.floor(i / 4)] + 0.012, 0.1) }
 export interface Etagere {
   groupe: Group
   /** Ce qui se touche : une case par objet (src/navigation.ts, ObjetLieu). */
@@ -153,14 +153,14 @@ export function etagereObjet(ecriteau: Mesh): Etagere {
 const NOM = 'trouvaille-annexe'
 type Ancre = { os: string } & Record<string, unknown>
 /** Accroche `o` à l'os, `en` un point du repère du personnage au repos (ses os y sont droits). */
-function accrocher(p: Personnage, os: string, o: Object3D, en: readonly number[]): void {
+export function accrocher(p: Personnage, os: string, o: Object3D, en: readonly number[]): void {
   const t = p.fiche.os[os].tete
   o.name = NOM
   o.position.set(en[0] - t[0], en[1] - t[1], en[2] - t[2])
   p.os[os].add(o)
 }
 /** Le dessus de la peau (le chapeau compris) à l'aplomb du milieu de la tête. */
-function dessusDeTete(p: Personnage, x: number, z: number): number {
+export function dessusDeTete(p: Personnage, x: number, z: number): number {
   const q = p.peau.geometry.getAttribute('position'), v = new Vector3(), m = p.peauAuRepos
   let haut = -Infinity
   for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i).applyMatrix4(m); if (Math.hypot(v.x - x, v.z - z) < 0.03) haut = Math.max(haut, v.y) }

@@ -5,7 +5,7 @@
 // en face, le débarcadère de la rive est. Le radeau (src/radeau.ts) : ses états, la poussée, la dérive.
 // Geste commun « maintenir appuyé » (src/maintenir.ts) : pousser le radeau, tenir les lianes (puis la cloche des grottes).
 // Aucun texte n'est peint : le plan des écureuils porte le texte du défi plan-du-radeau (fiches, P1/P3/P5).
-// Noisette et Moka viendront du fil des personnages (« Places » montre où).
+// Page d'atelier : le jeu est dans pont-radeau.ts, avec Noisette et Moka ; ici, « Places » montre où ils se tiennent.
 import { BoxGeometry, CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { AVENTURE } from '../../../src/adventure/histoire'
@@ -14,6 +14,8 @@ import { Camera } from './camera'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { ecrire, vueDePres } from './lire'
 import { Maintenir } from './maintenir'
+import { $, params } from './page'
+import { chargerPolices } from './polices'
 import { Emplacements } from './poser'
 import { placeDuRang, Radeau, ETATS_RADEAU, type Attache, type EtatRadeau } from './radeau'
 import { garderAuDessus, semer } from './relief'
@@ -32,12 +34,8 @@ import bergeDecor from '../scene/berge.decor.json'
 const RIVIERE = lire(riviereDecor)
 const DECOR = lire(bergeDecor)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-const params = new URLSearchParams(location.hash.slice(1))
 
-const f = new FontFace('Andika', octets(andika))
-await f.load()
-;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+await chargerPolices({ Andika: andika })
 
 // ─── Dehors ──────────────────────────────────────────────────────────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)

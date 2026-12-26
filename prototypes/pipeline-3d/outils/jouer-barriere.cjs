@@ -3,9 +3,9 @@
 // une lettre dans une boîte à gauche (Mila), dans une boîte à droite (Lucie). Au doigt, téléphone couché.
 // Usage : [CHROMIUM=…] node outils/jouer-barriere.cjs [--lien dossier] [--heros plume,pistache,…] [--captures dossier]
 //   (dist-tournee par défaut ; les mascottes : `mascottes/` à côté de la page, sinon celles d'apercus/prologue)
-const { chromium, devices } = require('playwright')
+const { devices } = require('playwright')
+const { val, lancerNavigateur } = require('./robot.cjs')
 const fs = require('node:fs')
-const args = process.argv.slice(2), val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const lien = val('--lien', __dirname + '/../dist-tournee'), dossier = val('--captures', '/tmp/barriere')
 const HEROS = val('--heros', 'plume').split(',')
 const SUITES = val('--suites', 'village.place,lire:mila,lire:lucie').split(',')
@@ -15,7 +15,7 @@ fs.mkdirSync(dossier, { recursive: true })
 if (!fs.existsSync(lien + '/mascottes')) fs.cpSync(__dirname + '/../apercus/prologue/mascottes', lien + '/mascottes', { recursive: true })
 ;(async () => {
   const { base } = require('./serveur.cjs').servir(lien)
-  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await lancerNavigateur()
   let rate = 0
   for (const heros of HEROS) for (const suite of SUITES) {
     const ctx = await b.newContext({ ...devices['Pixel 7 landscape'], deviceScaleFactor: 1 }), p = await ctx.newPage()

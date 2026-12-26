@@ -71,6 +71,7 @@ async function jouerLeTrain(p, cadre, trajet, o = {}) {
 /** La page du train à côté de la page d'un robot (dist-pont, dist-rive-est), comme dans le lien d'essai. */
 function poserLeTrain(dossier) {
   const t = path.join(__dirname, '../dist-train/train.html')
+  if (fs.existsSync(t)) fs.mkdirSync(path.join(__dirname, '..', dossier), { recursive: true })
   if (fs.existsSync(t)) fs.copyFileSync(t, path.join(__dirname, '..', dossier, 'train.html'))
 }
 module.exports = { jouerLeTrain, cadreDuTrain, poserLeTrain }

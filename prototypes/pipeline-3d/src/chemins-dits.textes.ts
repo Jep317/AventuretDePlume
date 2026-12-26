@@ -7,9 +7,10 @@ const plume = (texte: string) => ({ qui: 'plume', texte })
 const PLACE = plume('Par là, je retourne sur la place.'), QUAI = plume('Par là, je reviens au quai.'), GROTTE = plume('Je pourrais entrer dans la grotte.')
 
 /** Un chemin encore fermé, quand on touche son panneau (Jérémie, 23/12 : « Comment justifier la fermeture temporaire ? ») :
- *  pendant la tournée, puis le soir. PROPOSÉS, à relire en jeu. */
-export const FERMES: Record<string, Record<string, { tournee: { qui: string; texte: string }; soir: { qui: string; texte: string } }>> = {
-  'village.place': { 'riviere.rive-ouest': { tournee: plume('Le moulin, c’est loin. Je finis d’abord ma tournée !'), soir: plume('Il se fait tard. J’irai voir le moulin demain.') } },
+ *  `tournee`, il reste des lettres (Plume redit ensuite le but du moment) ; `barnabe`, il ne manque que d'aller voir Barnabé
+ *  (Jérémie, 26/12). Le soir, c'est TROP_TARD (prologue.ts) : l'auberge. PROPOSÉS, à relire en jeu. */
+export const FERMES: Record<string, Record<string, { tournee: { qui: string; texte: string }; barnabe: { qui: string; texte: string } }>> = {
+  'village.place': { 'riviere.rive-ouest': { tournee: plume('Le moulin, c’est loin. Je finis d’abord ma tournée !'), barnabe: plume('Le moulin, c’est loin. D’abord, je vais voir Barnabé à la poste, pour finir ma tournée !') } },
 }
 
 export const PAR_OU = plume('Voyons, par où je pourrais aller ?')
@@ -21,8 +22,23 @@ export const CHEMINS: Record<string, Record<string, { qui: string; texte: string
     'port.quai': plume('Par ici, je descends au port.'),
     'riviere.rive-ouest': plume('Par là, je vais au moulin.'),
   },
-  'village.poste': { 'village.place': plume('Par la porte, je sors sur la place.') },
-  'village.rue-de-mirabou': { 'village.place': PLACE },
+  'village.poste': {
+    'village.place': plume('Par la porte, je sors sur la place.'),
+    'village.sous-la-poste': plume('Par ce trou, je descends sous la poste.'),
+  },
+  // Le passage de Mamie (chapitre « Qui écrit en violet ? », lot JE4) : où mène la corde, on le découvre.
+  'village.sous-la-poste': {
+    'grottes.terrier': plume('La corde continue par là.'),
+    'village.poste': plume('Par ces marches, je remonte à la poste.'),
+  },
+  'grottes.terrier': {
+    'village.sous-la-poste': plume('Par le tunnel, je remonte à la poste.'),
+    'grottes.galerie': plume('Derrière la vieille porte, ce sont les grottes.'),
+  },
+  'grottes.galerie': { 'grottes.terrier': plume('Par la vieille porte, je retourne au terrier.') },
+  'village.rue-de-mirabou': { 'village.place': PLACE, 'village.gare': plume('Au bout de la rue, il y a la gare et la grande horloge.') },
+  'village.gare': { 'village.rue-de-mirabou': plume('Par là, je retourne dans la rue de Mirabou.'), 'village.tour-de-l-horloge': plume('Je pourrais monter dans la tour de l’horloge.') },
+  'village.tour-de-l-horloge': { 'village.gare': plume('Par l’escalier, je redescends sur la place de la gare.') },
   'village.boulangerie': { 'village.place': PLACE },
   'port.quai': {
     'village.place': plume('Par cette rue, je remonte au village.'),
@@ -63,6 +79,7 @@ export const CHEMINS: Record<string, Record<string, { qui: string; texte: string
   'montagne.alpage': {
     'foret.murmures': plume('Par là, je redescends dans la forêt.'),
     'montagne.observatoire': plume('Par ici, je vais à l’observatoire.'),
+    'montagne.sentier': plume('Et là, le sentier monte vers le sommet.'),
   },
   'montagne.observatoire': {
     'riviere.rive-est': plume('L’escalier redescend vers la halte.'),

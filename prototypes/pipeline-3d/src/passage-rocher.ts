@@ -53,7 +53,7 @@ export async function leGrosRocher(p: PageRocher, long: boolean, appeler: boolea
   p.geste('joie')
   await p.dire(ROCHER.ouverte)
   await p.aller([p.rocher.point(0, 0.75), p.rocher.point(0, -0.1)])
-  await visiterLeCoin(p, (cascade ??= monterCascade()), { textes: ROCHER, texte: long ? PANNEAU_CASCADE.long : PANNEAU_CASCADE.court, objets: OBJETS_CASCADE, bon: BON_OBJET, bouton: '📜 Le panneau' })
+  await visiterLeCoin(p, (cascade ??= monterCascade()), { textes: ROCHER, texte: long ? PANNEAU_CASCADE.long : PANNEAU_CASCADE.court, objets: OBJETS_CASCADE, bon: BON_OBJET })
   await p.dire(ROCHER.fin)
   await p.devant(false)
 }

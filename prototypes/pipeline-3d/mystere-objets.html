@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr" data-camera="libre">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Le mystère : l'album du Capitaine</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, banc d'essai des petits objets du chapitre du mystère : l'album du Capitaine sur son banc au bout du quai, fermé puis ouvert à la page des gardiens de la Lanterne.">
+    <style>#barre[hidden] { display: none; }</style>
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="j-ai-lu" class="vert">J'ai lu</button></div></div>
+    <div id="barre">
+      <span class="groupe"><button data-vue="quai">Le bout du quai</button><button data-vue="banc">Le banc</button><button data-vue="album">L'album</button></span>
+      <span class="groupe"><button id="ouvrir">Ouvrir</button><button id="lire">Lire la page</button><button id="longueur">Texte court</button></span>
+    </div>
+    <script type="module" src="/src/album-quai.ts"></script>
+  </body>
+</html>

@@ -10,13 +10,15 @@ import type { Mood } from './Plume'
  * taille (les feuilles de style ne changent pas), mais ne se voit que si la 3D échoue ou tarde trop : sinon on verrait
  * d'abord le dessin, puis la 3D. En attendant, une ombre douce au sol.
  */
-export function Plume3D({ id, color, outfit, mood, talking, bounceKey, handle, children }: {
+export function Plume3D({ id, color, outfit, mood, talking, bounceKey, show, handle, children }: {
   id: CompanionId
   color: string
   outfit: string[]
   mood: Mood
   talking?: boolean
   bounceKey?: number | string
+  /** L'objet à montrer en arrivant (au dos : la mascotte se tourne). */
+  show?: string
   /** Pour lui faire jouer un numéro depuis l'écran (la carte). */
   handle?: MutableRefObject<Portrait | null>
   children: ReactNode
@@ -29,7 +31,7 @@ export function Plume3D({ id, color, outfit, mood, talking, bounceKey, handle, c
   const talks = talking ?? speaking
   const worn = outfit.join(',')
   useEffect(() => {
-    const p = new Portrait(canvas.current!, { id, couleur: color, tenue: worn ? worn.split(',') : [], mood, parle: talks }, (ok) => {
+    const p = new Portrait(canvas.current!, { id, couleur: color, tenue: worn ? worn.split(',') : [], mood, parle: talks, montre: show }, (ok) => {
       setReady(ok)
       if (!ok) setDrawn(true)
     })
