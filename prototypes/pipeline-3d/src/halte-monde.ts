@@ -12,7 +12,7 @@ import { HaloLanterne } from './grande-lanterne'
 import { hexton } from './matieres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, largeurRuisseau, LISIERE, MER, niveauRuisseau, PONT, RONDINS, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, VOIE_Z } from './halte-relief'
-import { TrainVivant } from './train-vif'
+import { nommerLesWagons, TrainVivant } from './train-vif'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import FICHIER from '../scene/halte.decor.json'
@@ -200,6 +200,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
     observatoire: () => ({ p: mondeDe('observatoire', 6), champ: 14 }),
   }
 
+  nommerLesWagons(R.renderer, T.meubles.get('train')!)
   const train = new TrainVivant(T.meubles.get('train')!)
   return {
     T, poses, M, tube, farces,

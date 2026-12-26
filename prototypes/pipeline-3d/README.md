@@ -3867,6 +3867,10 @@ Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel 
   `node outils/jouer-train.cjs [--lent] [--taille 915x412 --doigt]` ; `jouer-pont.cjs --voie TR` (Mirabou, le village) et `TRA` (la
   rive est après A) ; `jouer-rive-est.cjs --tout` et `jouer-montagne.cjs --voie A` prennent aussi le train. Tout robot peut
   le jouer par `outils/train-robot.cjs`.
+- *En se promenant après la fin* (26/12, `#promenade`) : au bout de la rue de Mirabou, « La gare » ouvre le train tout de suite, sans
+  le quai ni la place de la gare. Au moulin s'ouvre la visite du pont ; à la rive est, celle de la halte (`rive-est.html#promenade`),
+  où les chemins de la suite répondent `HALTE_FERMEE`. Pont pas réparé : Hector dit que le train s'arrête avant la rivière. Rien
+  n'est gardé. Robot : `outils/jouer-train-promenade.cjs augustin|partagee|firmin|aucune`, sur `dist/`.
 - *Devenu commun* : `REPLATS` et `NUS` (riviere-relief.ts), des places aplanies ou sans herbe dans le terrain de la rivière ;
   une page ouverte par-dessus une autre qui dort ; les couleurs et la locomotive du petit train (`petit_train.py`).
 - *Propre à la scène* : wagons, volets roulants, surprises, fumée, plans du voyage.
@@ -3878,6 +3882,10 @@ Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel 
 - *Ce qui bouge* (`src/train-vif.ts`, commun à la page du train, au pont, à la halte et à la gare du village) : `Roues` (rayons et
   bielle, d'après les accroches `roue.*` et `motrice.*` ; la hauteur de l'accroche est le rayon), `Fumee` (bouffées et vapeur),
   `TrainVivant` (l'objet petit_train d'un seul tenant : il suffit de lui donner l'image). Sans lui, les roues sont pleines.
+- *Partout le même train* (26/12, Jérémie : « c'est pas le train définitif ? ») : `petit_train` (pont, halte, gare du village, horloge)
+  est la locomotive et les trois wagons du voyage, volets baissés, d'un seul tenant ; `wagon()` (train_wagon.py) et `volet()`
+  (train_volet.py) dessinent les deux, donc un changement du wagon se voit partout (refabriquer aussi `petit_train`).
+  `nommerLesWagons` (train-vif.ts) écrit une gare sur chacun. 7,8 m de long : un décor qui le pose garde 6,7 m de rails derrière.
 - *Devenu commun à l'atelier* : `doux=True` sur une forme d'un morceau assemblé la rend ronde à la lumière (chaudière, dôme),
   ses fonds plats restant plats, sans arrondir les planches d'à côté.
 - *Le pont réparé : en train, ou à pied* (Jérémie, 26/12) : la dernière planche posée, deux boutons avant de traverser (`passerEnTrain`,
