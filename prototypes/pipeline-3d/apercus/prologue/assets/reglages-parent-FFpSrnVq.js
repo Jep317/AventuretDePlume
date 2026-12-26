@@ -1,0 +1,1 @@
+import{aY as s}from"./heros-textes-B29yQclx.js";const a=()=>s().settings??{};function o(){const e=a().volume;return typeof e=="number"&&e>=0&&e<=1?e:1}const u=()=>a().layout==="azerty",n=new WeakMap;function i(e){let t=n.get(e);return t||(n.set(e,t=e.createGain()),t.gain.value=o(),t.connect(e.destination)),t}export{u as c,i as s,o as v};
