@@ -651,7 +651,7 @@ La règle 2 de la charte (« facettes douces ») ne vaut donc plus pour la roche
   caillou). Sans ce `true`, les rochers à facettes d'avant, inchangés dans tous les autres lieux.
 - **Propre à la scène** : la forme de l'affleurement de `grottes_bouche` (un éventail autour de l'arche, qui passe
   par-dessus et replonge dans la colline ; le bord de l'arche reste franc, `doux`), ses six blocs tombés, le lierre
-  qui suit la roche (`devant(x, y)`).
+  qui suit la roche (`devant(x, y)`), et le dessus (`chapeau`) : passé la crête, la roche porte l'herbe de la colline, d'un seul tenant et de la teinte du terrain. Jérémie (26/12) : « le dessus fait bizarre, il y a de l'herbe, c'est abrupt ? On ne sait pas » ; une tache de mousse vive sur un flanc ne se lit pas, un dessus se lit quand il continue le sol voisin.
 - **Coût** : l'objet passe de 13 000 à 23 600 triangles, la page de 6,70 à 6,86 Mo. Robot des grottes (voie D) et
   `fluidite-exacte` verts. Cadence au téléphone pas mesurée.
 - **À la deuxième fois** : un autre lieu qui veut sa roche lisse reprend `roche.py` tel quel ; si Jérémie le demande
