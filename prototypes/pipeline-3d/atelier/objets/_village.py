@@ -58,6 +58,12 @@ def picto(nom, u, v):
         rayons = (r < 0.72) & (a(((ang / (np.pi / 4)) % 1) - 0.5) > 0.38)
         palettes = (r > 0.72) & (r < 0.95) & (a(((ang / (np.pi / 4)) % 1) - 0.5) > 0.4)
         return jante | rayons | (r < 0.15) | palettes
+    if nom == 'train':
+        chaudiere = (u > -0.35) & (u < 0.8) & (v > -0.35) & (v < 0.2)
+        cabine = (u > -0.85) & (u < -0.25) & (v > -0.35) & (v < 0.75) & ~((a(u + 0.55) < 0.15) & (v > 0.25) & (v < 0.55))
+        cheminee = (a(u - 0.5) < 0.13) & (v > 0.1) & (v < 0.7)
+        roues = (np.hypot(u + 0.5, v + 0.6) < 0.26) | (np.hypot(u - 0.1, v + 0.6) < 0.26) | (np.hypot(u - 0.65, v + 0.6) < 0.2)
+        return chaudiere | cabine | cheminee | roues
     if nom == 'chope':
         corps = (a(u + 0.15) < 0.45) & (a(v) < 0.6)
         anse = (a(np.hypot(u - 0.35, v) - 0.3) < 0.08) & (u > 0.3)

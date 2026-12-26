@@ -69,7 +69,7 @@ import { cacherBoutons, montrerBoutons } from './boutons'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
 import { boutonCarnet, JEU as SIESTES, LeChat, LIRE_LE_CARNET, ouvrirLeCarnet, TOUCHER as CHAT_QUI_DORT, trouverLeChat } from './siestes'
 import { boutonDuJeu, jeuDemande, jouerAPart } from './jeux-a-part'
-import { garesOuvertes } from '../../../src/adventure/histoire/train'
+import { garesOuvertes, type Gare } from '../../../src/adventure/histoire/train'
 import { ARelire } from './a-relire'
 import { DELAIS, relancer, type Relance } from './relance'
 import { Personnage } from './personnage'
@@ -587,6 +587,7 @@ const page: PagePont = {
   set tirage(v) { tirage = v },
   get bout() { return bout },
   get solutionA() { return solutionA },
+  passerEnTrain: () => passerEnTrain(),
   get solutionB() { return solutionB },
   get proposerLaPasse() { return proposerLaPasse },
   get GUIDE() { return GUIDE },
@@ -761,6 +762,8 @@ const VUES: Record<string, number[]> = {
   // Une mauvaise planche : sa chute, Brindille qui la repêche et la pousse au bord, Plume qui la remonte.
   repeche: [-2.9, 0.7, 5.6, -0.6, -0.7, 1.2],
   train: [-2.0, 3.2, 9.5, 1.0, 0.4, -0.5],
+  // Le pont réparé, à pied ou en train : le train qui attend à gauche, le pont à droite.
+  'train-attend': [-5.4, 3.0, 10.6, -4.9, 0.7, -0.5],
   // La boulangerie (lot I).
   'b-large': [0.15, 1.45, 5.6, 0.05, 1.2, -0.2],
   // Le carrefour (PF3) : Augustin, le poteau, Firmin dans l'eau, le chemin du village, le pont et le chemin de l'est.
@@ -1312,6 +1315,7 @@ const GUIDE = {
   lequel: { qui: 'plume', texte: 'Augustin veut son pont, Firmin veut son barrage… Lequel j’aide ?' },
   grenier: { qui: 'lola', texte: 'Plume ! Viens voir au grenier !' },
   passe: { qui: 'plume', texte: 'Et si je montrais le vieux plan aux deux voisins, près des grosses poutres ?' },
+  aPiedOuEnTrain: { qui: 'plume', texte: 'On passe le pont à pied, ou dans le petit train ?' },
   firmin: { qui: 'plume', texte: 'Firmin nage là, tout près. Il veut bien me porter !' },
   berge: { qui: 'lola', texte: 'Les écureuils fabriquent un drôle de truc, à la berge aux saules !' },
   village: { qui: 'plume', texte: 'Je rentre au village pour ce soir ?' },
@@ -1322,7 +1326,7 @@ const GUIDE = {
   bateau: { qui: 'plume', texte: 'Et Ondine ? Son bateau passe peut-être par la mer…' },
   autreIdee: { qui: 'lola', texte: 'Tu cherches une autre idée ? Viens au grenier, j’ai trouvé un vieux papier !' },
 }
-const BOUTONS = { foret: '🌲 Prendre le chemin de la forêt', moulin: '↩ Revenir au moulin', village: '🏡 Rentrer au village', rester: 'Rester au pont', grottes: '🕯️ Aller aux grottes', port: '⛵ Aller voir Ondine au port', firmin: '🦫 Monter sur le dos de Firmin' }
+const BOUTONS = { foret: '🌲 Prendre le chemin de la forêt', moulin: '↩ Revenir au moulin', village: '🏡 Rentrer au village', rester: 'Rester au pont', enTrain: '🚂 Passer le pont en train', aPied: '👣 Passer le pont à pied', grottes: '🕯️ Aller aux grottes', port: '⛵ Aller voir Ondine au port', firmin: '🦫 Monter sur le dos de Firmin' }
 const occupe = () => !$('#bulle').hidden || !!aLu || trajets.size > 0 || noir > 0.05
 const parole = (d: { qui: string; texte: string }) => () => dire(d.qui, d.texte, true)
 /** Attendre un toucher dans l'image, avec des relances et, s'il y en a, des boutons écrits (qui valent un toucher). */
@@ -1405,6 +1409,7 @@ async function carrefour(): Promise<string> {
   // (La marque s'efface à chaque passage : gardée, elle faisait traverser Plume plus tard, sur le pont cassé.)
   const auBout = aLEst
   aLEst = false
+  if (descenduALEst) return 'train:rive-est'
   if (auBout && passageOuvert()) {
     const v = await auBoutDuPont()
     if (v === 'chemin:est' || v === 'dos:firmin') return v
@@ -1467,16 +1472,32 @@ async function carrefour(): Promise<string> {
 /** Le petit train (22/12, src/prendre-train.ts) : dès que la dispute est entendue, quand la voie est ouverte. */
 const trainPossible = () => !propose('la-dispute') && garesOuvertes(H, etat, ctx).length > 0
 /** Plume prend le train au moulin ; rend vrai si elle descend à la rive est (la page finit alors là-bas). */
-async function auTrain(): Promise<boolean> {
+async function auTrain(descendre?: Gare[]): Promise<boolean> {
   noter('Plume prend le petit train')
   await fondu(1)
   const ouvertes = garesOuvertes(H, etat, ctx)
-  const gare = await prendreLeTrain({ depuis: 'moulin', ouvertes, descendre: ouvertes, pont: monde.repare ? 'repare' : monde.pietons ? 'pietons' : monde.emportees ? 'au-barrage' : evalCondition(H, etat, ctx, { evenement: 'pont.decouvert' }) ? 'emporte' : 'sans', vite: VITE > 1, muet: params.has('muet') })
+  const gare = await prendreLeTrain({ depuis: 'moulin', ouvertes, descendre: descendre ?? ouvertes, pont: monde.repare ? 'repare' : monde.pietons ? 'pietons' : monde.emportees ? 'au-barrage' : evalCondition(H, etat, ctx, { evenement: 'pont.decouvert' }) ? 'emporte' : 'sans', vite: VITE > 1, muet: params.has('muet') })
   noter(`Plume descend du train : ${gare}`)
   if (gare === 'mirabou') await auVillage()
   else if (gare === 'moulin') await fondu(0)
   else await arriver('riviere.rive-est')
   return gare === 'rive-est'
+}
+/** Le pont vient d'être réparé (Jérémie, 26/12 : « avoir le choix d'y passer avec le train ») : à pied, ou dans le petit train,
+ *  qui attend devant. En train, on ne descend qu'à la rive est (ailleurs, une escale) : la page finit là-bas (carrefour). */
+let descenduALEst = false
+async function passerEnTrain(): Promise<boolean> {
+  if (!garesOuvertes(H, etat, ctx).includes('rive-est')) return false
+  void voir('train-attend', 1.6)
+  const demander = parole(GUIDE.aPiedOuEnTrain)
+  voix.libre(demander())
+  const choix = montrerBoutons([{ id: 'pont:en-train', texte: BOUTONS.enTrain }, { id: 'pont:a-pied', texte: BOUTONS.aPied }])
+  relancer(choix, relances(demander), occupe)
+  const id = await choix
+  noter(`passer le pont : ${id}`)
+  if (id !== 'pont:en-train') return false
+  descenduALEst = await auTrain(['rive-est'])
+  return descenduALEst
 }
 /** Le chemin du village fait passer la nuit : on le confirme par des boutons écrits. De là aussi, le port et le bateau des
  *  loutres, tant que la rive est n'est pas ouverte. */
@@ -1517,6 +1538,7 @@ async function rive(): Promise<void> {
     if (chantierEnCours()) { await chantierATrois(); aLEst = true }
     const v = await carrefour()
     if (v === 'chemin:est') return finir()
+    if (v === 'train:rive-est') return finir(true)
     if (v === 'train') { if (await auTrain()) return finir(true); continue }
     if (v === 'annexe:vide-grenier') { await jouerAPart('vide-grenier', dire); continue }
     if (v === LIRE_LE_CARNET) { await ouvrirLeCarnet(hoteSiestes); continue }
