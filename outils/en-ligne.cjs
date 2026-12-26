@@ -12,8 +12,8 @@ const PARTIES = [
   ['jouer', 'arrivee', 'tri', 'tournee'],   // 1 : du bateau d'Ondine à la récompense de la première journée
 ]
 const PARTIE = 1
-/** La carte, la maison et les mascottes du jeu en 3D : pas en ligne tant que Jérémie ne l'a pas demandé. */
-const JEU_3D = false
+/** La carte, la maison et les mascottes du jeu en 3D : en ligne à la demande de Jérémie (26/12). `false` revient aux dessins. */
+const JEU_3D = true
 
 const depot = path.resolve(__dirname, '..'), chaine = path.join(depot, 'prototypes/pipeline-3d'), dist = path.join(depot, 'dist')
 const env = { ...process.env, VITE_PARTIE_OUVERTE: String(PARTIE), VITE_JEU_3D: JEU_3D ? 'oui' : 'non', VITE_PROLOGUE_3D: 'jouer.html' }
