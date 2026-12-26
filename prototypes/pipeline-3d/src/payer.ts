@@ -97,8 +97,19 @@ function sac(v: Sac, faire: () => void, u?: Unites, variete?: string): HTMLButto
   return b
 }
 
+/** Celui qui paie. Le panneau le cache : son portrait et son nom sont dans le panneau. */
+export interface Payeur { nom: string; portrait: string }
+function titreDe(titre: string, c?: Payeur): string | (string | Node)[] {
+  if (!c) return titre
+  const i = element('img', 'payer-client')
+  i.src = c.portrait
+  i.alt = c.nom
+  return [i, titre]
+}
+
 interface OptionsSomme {
   titre: string
+  client?: Payeur
   cible: number
   /** Ce qui est écrit sur le comptoir (le prix, ce que le client a donné). */
   comptoir: (string | HTMLElement)[]
@@ -125,7 +136,7 @@ export function composerSomme(o: OptionsSomme): Promise<boolean> {
   let fini = false
   return new Promise((rendre) => {
     const finir = (r: boolean) => { p.fermer(); rendre(r) }
-    const p = ouvrirPanneau({ titre: o.titre, classe: `payer ${o.classe ?? ''}`, dire: o.dire, arreter: o.sansArreter ? undefined : () => finir(false) })
+    const p = ouvrirPanneau({ titre: titreDe(o.titre, o.client), classe: `payer ${o.classe ?? ''}`, dire: o.dire, arreter: o.sansArreter ? undefined : () => finir(false) })
     const prix = element('p', 'payer-prix')
     prix.append(...o.comptoir)
     const comptoir = element('div', 'comptoir'), total = element('p', 'payer-total'), reserve = element('div', 'reserve'), boutons = element('div', 'annexe-boutons')
@@ -166,7 +177,8 @@ export async function acheter(o: { quoi: string; prix: number; dire: Dire }): Pr
   return (await composerSomme({ titre: `Paie ${o.quoi}.`, cible: o.prix, comptoir: ['Prix : ', gemmes(o.prix)], bourse, dire: o.dire })) && annexes.depenser(o.prix)
 }
 /** Rendre la monnaie à un client qui a donné trop. */
-export function rendreMonnaie(o: { prix: number; donne: number; dire: Dire }): Promise<boolean> {
+export function rendreMonnaie(o: { prix: number; donne: number; client?: Payeur; dire: Dire }): Promise<boolean> {
   if (o.donne <= o.prix) throw new Error('Il n’y a rien à rendre')
-  return composerSomme({ titre: 'Rends la monnaie.', cible: o.donne - o.prix, comptoir: ['Prix : ', gemmes(o.prix), 'On te donne : ', gemmes(o.donne)], dire: o.dire })
+  const nom = o.client?.nom
+  return composerSomme({ titre: nom ? `Rends la monnaie à ${nom}.` : 'Rends la monnaie.', client: o.client, cible: o.donne - o.prix, comptoir: ['Prix : ', gemmes(o.prix), `${nom ?? 'On'} te donne : `, gemmes(o.donne)], dire: o.dire })
 }
