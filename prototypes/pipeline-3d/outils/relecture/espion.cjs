@@ -27,8 +27,8 @@ function guetter() {
   setInterval(() => {
     const b = document.querySelector('#bulle'), dit = vu(b) ? texte(document.querySelector('#dit') ?? b) : ''
     if (dit && dit !== avant.dit) dire('dit', { qui: texte(document.querySelector('#qui')), texte: dit })
-    const l = document.querySelector('#lecture-pres'), ecrit = vu(l) ? texte(document.querySelector('#ecrit')) : ''
-    if (ecrit && ecrit !== avant.ecrit) dire('ecrit', { texte: ecrit, style: l.className.replace('lecture-pres', '').trim() })
+    const l = document.querySelector('#lecture-pres'), m = document.querySelector('#mots-passage'), ecrit = vu(l) ? texte(document.querySelector('#ecrit')) : vu(m) ? texte(m.querySelector('p')) : '' // #mots-passage : les mots qui restent à l'écran dans un passage secret
+    if (ecrit && ecrit !== avant.ecrit) dire('ecrit', { texte: ecrit, style: vu(l) ? l.className.replace('lecture-pres', '').trim() : '' })
     const boutons = [...document.querySelectorAll('#choix-ecrit button, #choix button, #boutons button, .choix button')].filter(vu).map(texte).filter(Boolean).join(' | ')
     if (boutons && boutons !== avant.boutons) dire('choix', { texte: boutons })
     avant = { dit, ecrit, boutons }
