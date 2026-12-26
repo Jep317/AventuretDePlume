@@ -21991,5 +21991,947 @@
    "nom": "malice",
    "force": 1
   }
+ },
+ "5109b767": {
+  "qui": "plume",
+  "texte": "Hop ! Je la porte jusqu’à la charrette !",
+  "fichier": "5109b767.mp3",
+  "sim": 1.0,
+  "entendu": "Hop, je la porte jusqu'à la charrette.",
+  "duree": 2.17,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2d8ad32a": {
+  "qui": "plume",
+  "texte": "Hop ! Je la porte jusqu’au brancard des castors !",
+  "fichier": "2d8ad32a.mp3",
+  "sim": 1.0,
+  "entendu": "Hop, je la porte jusqu'au brancard des castors.",
+  "duree": 2.92,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ae4954e4": {
+  "qui": "plume",
+  "texte": "Touche le carnet ouvert, sur la table.",
+  "fichier": "ae4954e4.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le carnet ouvert sur la table.",
+  "duree": 2.33,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "206248a9": {
+  "qui": "plume",
+  "texte": "Touche un carton. Barnabé te dira le mot qui manque.",
+  "fichier": "206248a9.mp3",
+  "sim": 1.0,
+  "entendu": "Touche un carton, Barnabé te dira le mot qui manque.",
+  "duree": 2.77,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0f19491d": {
+  "qui": "plume",
+  "texte": "Les cartons sont partis. Pour aller sur la place, touche la porte !",
+  "fichier": "0f19491d.mp3",
+  "sim": 1.0,
+  "entendu": "Les cartons sont partis. Pour aller sur la place, touche la porte.",
+  "duree": 3.27,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "24f33853": {
+  "qui": "plume",
+  "texte": "Touche une caisse pour la charger. Ou touche les lumières, sur la table.",
+  "fichier": "24f33853.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une caisse pour la charger ou touche les lumières sur la table.",
+  "duree": 3.31,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "24045305": {
+  "qui": "plume",
+  "texte": "Touche une caisse. Je la porterai !",
+  "fichier": "24045305.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une caisse. Je la porterai.",
+  "duree": 2.05,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7c37e64f": {
+  "qui": "plume",
+  "texte": "Touche les lumières, sur la table du Capitaine.",
+  "fichier": "7c37e64f.mp3",
+  "sim": 1.0,
+  "entendu": "touche les lumières sur la table du capitaine",
+  "duree": 2.75,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d957a196": {
+  "qui": "plume",
+  "texte": "Tout est prêt. Touche le chargement quand tu veux partir !",
+  "fichier": "d957a196.mp3",
+  "sim": 1.0,
+  "entendu": "Tout est prêt. Touche le chargement quand tu veux partir.",
+  "duree": 2.5,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f0c97b41": {
+  "qui": "plume",
+  "texte": "Voilà tout ce qu’on a pour la fête. Touche un dessin, je te raconte !",
+  "fichier": "f0c97b41.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà tout ce qu'on a pour la fête. Touche un dessin, je te raconte.",
+  "duree": 3.01,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "a9954bb8": {
+  "qui": "plume",
+  "texte": "Pépin jouera de la flûte. On aura de la musique à la fête !",
+  "fichier": "a9954bb8.mp3",
+  "sim": 1.0,
+  "entendu": "Pépin jouera de la flûte. On aura de la musique à la fête.",
+  "duree": 3.37,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "465299f8": {
+  "qui": "barnabe",
+  "texte": "La fête, on la prépare quand tu veux. Hmpf. Touche le carnet.",
+  "fichier": "465299f8.mp3",
+  "sim": 0.89,
+  "entendu": "La fête, on la prépare quand tu veux. Hum, touche le carnet.",
+  "duree": 2.96,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "bougon qui cache sa hâte"
+  }
+ },
+ "e2137934": {
+  "qui": "barnabe",
+  "texte": "Hmpf. On ne sait pas encore tout sur les lettres violettes.",
+  "fichier": "e2137934.mp3",
+  "sim": 0.9,
+  "entendu": "Hum, on ne sait pas encore tout sur les lettres violettes.",
+  "duree": 2.94,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "2fe6c365": {
+  "qui": "barnabe",
+  "texte": "Et l’horloge de la gare est toujours arrêtée.",
+  "fichier": "2fe6c365.mp3",
+  "sim": 1.0,
+  "entendu": "Et l'horloge de la gare est toujours arrêtée.",
+  "duree": 2.47,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "9b1feb30": {
+  "qui": "barnabe",
+  "texte": "On y va quand même ? Choisis ce que tu veux.",
+  "fichier": "9b1feb30.mp3",
+  "sim": 1.0,
+  "entendu": "On y va quand même. Choisis ce que tu veux.",
+  "duree": 2.5,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9a8dcf6b": {
+  "qui": "barnabe",
+  "texte": "D’accord. La fête t’attendra.",
+  "fichier": "9a8dcf6b.mp3",
+  "sim": 1.0,
+  "entendu": "D'accord. La fête t'attendra.",
+  "duree": 1.85,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "2f401866": {
+  "qui": "barnabe",
+  "texte": "Hmpf. C’est le grand jour. Le carnet est presque plein !",
+  "fichier": "2f401866.mp3",
+  "sim": 0.88,
+  "entendu": "Hum, c'est le grand jour. Le carnet est presque plein.",
+  "duree": 2.31,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "bougon, ému"
+  }
+ },
+ "e1769858": {
+  "qui": "barnabe",
+  "texte": "Trois choses à faire : les invitations, le chargement, et la montée.",
+  "fichier": "e1769858.mp3",
+  "sim": 1.0,
+  "entendu": "Trois choses à faire, les invitations, le chargement et la montée.",
+  "duree": 3.77,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "a15c91e2": {
+  "qui": "barnabe",
+  "texte": "D’abord, les invitations. Il manque un mot sur chaque carton.",
+  "fichier": "a15c91e2.mp3",
+  "sim": 1.0,
+  "entendu": "D'abord, les invitations. Il manque un mot sur chaque carton.",
+  "duree": 3.76,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "5df24432": {
+  "qui": "margot",
+  "texte": "Une invitation pour tout le monde ! Tout le monde, tout le monde !",
+  "fichier": "5df24432.mp3",
+  "sim": 1.0,
+  "entendu": "Une invitation pour tout le monde, tout le monde, tout le monde.",
+  "duree": 3.22,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "459cd7f6": {
+  "qui": "barnabe",
+  "texte": "Il reste le chargement, et la montée. On va sur la place !",
+  "fichier": "459cd7f6.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste le chargement et la montée. On va sur la place.",
+  "duree": 3.27,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "c3c9c4ae": {
+  "qui": "capitaine",
+  "texte": "Voilà la lentille du vieux phare. Tu l’as trouvée, je l’ai bien frottée.",
+  "fichier": "c3c9c4ae.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà la lentille du vieux phare. Tu l'as trouvé, je l'ai bien frotté.",
+  "duree": 4.57,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1,
+   "nuance": "lent"
+  }
+ },
+ "22260607": {
+  "qui": "capitaine",
+  "texte": "J’ai gardé la lentille du vieux phare. Aujourd’hui, je te la donne.",
+  "fichier": "22260607.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai gardé la lentille du vieux phare. Aujourd'hui, je te la donne.",
+  "duree": 4.23,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "lent"
+  }
+ },
+ "50226bc8": {
+  "qui": "plume",
+  "texte": "Une lumière pour la Lanterne ! Choisis ce que tu veux. Et on charge les caisses.",
+  "fichier": "50226bc8.mp3",
+  "sim": 1.0,
+  "entendu": "Une lumière pour la lanterne. Choisis ce que tu veux et on charge les caisses.",
+  "duree": 3.71,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "6ffe9351": {
+  "qui": "plume",
+  "texte": "On peut mélanger deux lumières. Tu en veux une autre ?",
+  "fichier": "6ffe9351.mp3",
+  "sim": 1.0,
+  "entendu": "On peut mélanger deux lumières. Tu en veux une autre?",
+  "duree": 2.84,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "f80c1f9d": {
+  "qui": "plume",
+  "texte": "Tout est chargé ! Il reste à choisir la lumière.",
+  "fichier": "f80c1f9d.mp3",
+  "sim": 1.0,
+  "entendu": "Tout est chargé. Il reste à choisir la lumière.",
+  "duree": 3.6,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "c278f4b4": {
+  "qui": "plume",
+  "texte": "Belle lumière ! Il reste des caisses à charger.",
+  "fichier": "c278f4b4.mp3",
+  "sim": 1.0,
+  "entendu": "Belle lumière, il reste des caisses à charger.",
+  "duree": 2.67,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "9676f3c1": {
+  "qui": "barnabe",
+  "texte": "Marcher ? Avec mon plâtre ? Poussez-vous, je monte dans la charrette !",
+  "fichier": "9676f3c1.mp3",
+  "sim": 1.0,
+  "entendu": "Marchez avec mon plâtre. Poussez-vous, je monte dans la charrette.",
+  "duree": 4.43,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "bougon"
+  }
+ },
+ "1592cd5b": {
+  "qui": "barnabe",
+  "texte": "Une chaise portée par des castors ? Hmpf. On dirait un roi.",
+  "fichier": "1592cd5b.mp3",
+  "sim": 0.89,
+  "entendu": "Une chaise portée par des castors ? Hum, on dirait un roi.",
+  "duree": 4.27,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bougon, flatté"
+  }
+ },
+ "442f94cd": {
+  "qui": "barnabe",
+  "texte": "Il ne reste que la montée. Dis-moi quand on part !",
+  "fichier": "442f94cd.mp3",
+  "sim": 1.0,
+  "entendu": "Il ne reste que la montée. Dis-moi quand on part.",
+  "duree": 2.88,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "45ae978b": {
+  "qui": "barnabe",
+  "texte": "Écris : soir.",
+  "fichier": "45ae978b.mp3",
+  "sim": 1.0,
+  "entendu": "Écris : soir.",
+  "duree": 1.35,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "9a86eb41": {
+  "qui": "barnabe",
+  "texte": "Écris : place.",
+  "fichier": "9a86eb41.mp3",
+  "sim": 1.0,
+  "entendu": "Écris : place.",
+  "duree": 1.28,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "4e78b005": {
+  "qui": "plume",
+  "texte": "Et là, le sentier monte vers le sommet.",
+  "fichier": "4e78b005.mp3",
+  "sim": 1.0,
+  "entendu": "Et là, le sentier monte vers le sommet.",
+  "duree": 2.21,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f688494f": {
+  "qui": "plume",
+  "texte": "Encore une lettre violette ! Elle dit le chemin.",
+  "fichier": "f688494f.mp3",
+  "sim": 1.0,
+  "entendu": "Encore une lettre violette, elle dit le chemin.",
+  "duree": 2.35,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "77b00742": {
+  "qui": "plume",
+  "texte": "Une lettre violette ! Moi, je sais de qui… Chut !",
+  "fichier": "77b00742.mp3",
+  "sim": 1.0,
+  "entendu": "Une lettre violette. Moi je sais de qui. Chut.",
+  "duree": 2.99,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "tout bas"
+  }
+ },
+ "2f34ff08": {
+  "qui": "plume",
+  "texte": "Qui marche devant avec nous ? Choisis qui tu veux.",
+  "fichier": "2f34ff08.mp3",
+  "sim": 1.0,
+  "entendu": "Qui marche devant avec nous, choisis qui tu veux.",
+  "duree": 3.27,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "970b93b1": {
+  "qui": "margot",
+  "texte": "Moi devant ! Je vole, je regarde, et je te raconte tout !",
+  "fichier": "970b93b1.mp3",
+  "sim": 1.0,
+  "entendu": "Moi devant. Je vole, je regarde et je te raconte tout.",
+  "duree": 2.85,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "8dd26a67": {
+  "qui": "gisele",
+  "texte": "Suis-moi. Cette montagne, je la connais par cœur.",
+  "fichier": "8dd26a67.mp3",
+  "sim": 1.0,
+  "entendu": "Suis-moi, cette montagne, je la connais par cœur.",
+  "duree": 2.52,
+  "exag": 0.61,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "0097caeb": {
+  "qui": "plume",
+  "texte": "Je passe devant ! J’ouvre l’œil.",
+  "fichier": "0097caeb.mp3",
+  "sim": 1.0,
+  "entendu": "Je passe devant. J'ouvre l'œil.",
+  "duree": 1.69,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "3db0d51b": {
+  "qui": "plume",
+  "texte": "Lis la lettre, puis le panneau. Quel chemin faut-il prendre ?",
+  "fichier": "3db0d51b.mp3",
+  "sim": 1.0,
+  "entendu": "« Lis la lettre, puis le panneau, quel chemin faut-il prendre ? »",
+  "duree": 3.37,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6b912494": {
+  "qui": "plume",
+  "texte": "Hum, je ne crois pas. On relit : on est au premier panneau.",
+  "fichier": "6b912494.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, je ne crois pas. On relit, on est au premier panneau.",
+  "duree": 3.57,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e2053be8": {
+  "qui": "margot",
+  "texte": "D’en haut, je vois de grands arbres pointus, toujours verts !",
+  "fichier": "e2053be8.mp3",
+  "sim": 1.0,
+  "entendu": "D'en haut, je vois de grands arbres pointus, toujours verts.",
+  "duree": 3.12,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "72d53ad8": {
+  "qui": "gisele",
+  "texte": "Par là, le sentier est couvert d’aiguilles. Et ça sent bon Noël.",
+  "fichier": "72d53ad8.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, le sentier est couvert d'aiguilles et ça sent bon Noël.",
+  "duree": 3.77,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "16fb2d5d": {
+  "qui": "plume",
+  "texte": "Je regarde bien le mot. Il commence comme « salade ».",
+  "fichier": "16fb2d5d.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien le mot. Il commence comme salade.",
+  "duree": 2.52,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d6a85b73": {
+  "qui": "plume",
+  "texte": "Hum, je ne crois pas. On relit : on est au deuxième panneau.",
+  "fichier": "d6a85b73.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, je ne crois pas. On relit, on est au deuxième panneau.",
+  "duree": 3.14,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9ca53d03": {
+  "qui": "margot",
+  "texte": "D’en haut, je vois de l’eau ! Et de quoi passer par-dessus !",
+  "fichier": "9ca53d03.mp3",
+  "sim": 1.0,
+  "entendu": "D'en haut, je vois de l'eau et de quoi passer par-dessus.",
+  "duree": 2.92,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "2ce43de0": {
+  "qui": "gisele",
+  "texte": "Mes brebis traversent le torrent par là, sans se mouiller les sabots.",
+  "fichier": "2ce43de0.mp3",
+  "sim": 1.0,
+  "entendu": "Mes brebis traversent le torrent par là, sans se mouiller les sabots.",
+  "duree": 3.42,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "0366e248": {
+  "qui": "plume",
+  "texte": "Je regarde bien le mot. Il finit comme « mouton ».",
+  "fichier": "0366e248.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien le mot, il finit comme mouton.",
+  "duree": 2.27,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "702083cf": {
+  "qui": "plume",
+  "texte": "Hum, je ne crois pas. On relit : on est au dernier panneau.",
+  "fichier": "702083cf.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, je ne crois pas. On relit, on est au dernier panneau.",
+  "duree": 3.0,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "74a172b7": {
+  "qui": "margot",
+  "texte": "D’en haut, je vois quelque chose qui brille, et qui se balance !",
+  "fichier": "74a172b7.mp3",
+  "sim": 1.0,
+  "entendu": "D'en haut, je vois quelque chose qui brille et qui se balance.",
+  "duree": 3.87,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "770de3e9": {
+  "qui": "gisele",
+  "texte": "Quand il y a du brouillard, on la fait sonner. Je l’entends de ma ferme.",
+  "fichier": "770de3e9.mp3",
+  "sim": 1.0,
+  "entendu": "Quand il y a du brouillard, on la fait sonner, je l'entends de ma ferme.",
+  "duree": 3.58,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "431236a0": {
+  "qui": "plume",
+  "texte": "Je regarde bien le mot. Il commence comme « clou ».",
+  "fichier": "431236a0.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien le mot. Il commence comme clou.",
+  "duree": 2.52,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "201b0484": {
+  "qui": "gisele",
+  "texte": "Chevrette ! Descends de là, coquine ! Tu viens à la fête avec nous.",
+  "fichier": "201b0484.mp3",
+  "sim": 1.0,
+  "entendu": "« Chevrette, descends de là, coquine, tu viens à la fête avec nous. »",
+  "duree": 3.67,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "soulagée, faussement fâchée"
+  }
+ },
+ "9897e1be": {
+  "qui": "plume",
+  "texte": "Touche une décoration. Puis touche l’endroit où tu la veux !",
+  "fichier": "9897e1be.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une décoration, puis touche l'endroit où tu la veux.",
+  "duree": 2.74,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "cc252fee": {
+  "qui": "rosalie",
+  "texte": "Pose aussi les assiettes et le gâteau. Ils vont sur la grande table.",
+  "fichier": "cc252fee.mp3",
+  "sim": 1.0,
+  "entendu": "Pose aussi les assiettes et le gâteau. Ils vont sur la grande table.",
+  "duree": 3.27,
+  "exag": 0.64,
+  "cfg": 0.44,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "feda2182": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Trente ans que je n’étais pas monté. C’est… beau.",
+  "fichier": "feda2182.mp3",
+  "sim": 0.88,
+  "entendu": "Hum, 30 ans que je n'étais pas monté, c'est beau.",
+  "duree": 3.33,
+  "exag": 0.58,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 3,
+   "nuance": "ému, bougon"
+  }
+ },
+ "7a281b36": {
+  "qui": "plume",
+  "texte": "On décore comme tu veux ! Et on dresse la grande table.",
+  "fichier": "7a281b36.mp3",
+  "sim": 1.0,
+  "entendu": "On décore comme tu veux et on dresse la grande table.",
+  "duree": 3.44,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "5e996eae": {
+  "qui": "rosalie",
+  "texte": "Quelle belle table ! Tu peux encore décorer. Sinon, dis que c’est prêt.",
+  "fichier": "5e996eae.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle belle table ! Tu peux encore décorer. Sinon, dis que c'est prêt.",
+  "duree": 4.02,
+  "exag": 0.83,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "1552d229": {
+  "qui": "mamie-berenice",
+  "texte": "Mes amis, les lettres violettes, c’était moi.",
+  "fichier": "1552d229.mp3",
+  "sim": 1.0,
+  "entendu": "Mes amis, les lettres violettes, c'était moi.",
+  "duree": 2.47,
+  "exag": 0.61,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "un peu intimidée"
+  }
+ },
+ "eaf2fc61": {
+  "qui": "mamie-berenice",
+  "texte": "Toi, tu le savais.",
+  "fichier": "eaf2fc61.mp3",
+  "sim": 1.0,
+  "entendu": "Toi, tu le savais.",
+  "duree": 1.11,
+  "exag": 0.75,
+  "cfg": 0.26,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "un clin d’œil à Plume"
+  }
+ },
+ "86f3ce8f": {
+  "qui": "plume",
+  "texte": "C’était toi, Mamie Bérénice ? Oh, quelle surprise !",
+  "fichier": "86f3ce8f.mp3",
+  "sim": 0.98,
+  "entendu": "C'était toi, mamie Bérenice. Oh, quelle surprise !",
+  "duree": 3.01,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3
+  }
+ },
+ "19330ad2": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Je le savais.",
+  "fichier": "19330ad2.mp3",
+  "sim": 0.67,
+  "entendu": "Hum, je le savais,",
+  "duree": 1.43,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bougon, très content"
+  }
+ },
+ "63d51734": {
+  "qui": "barnabe",
+  "texte": "Hein ? Dans MA poste ? Hmpf. Bien joué, Bérénice.",
+  "fichier": "63d51734.mp3",
+  "sim": 0.88,
+  "entendu": "Hein ? Dans ma poste ? Bien joué Bérénice.",
+  "duree": 3.22,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "bougon, puis il rit"
+  }
+ },
+ "3455eec5": {
+  "qui": "mamie-berenice",
+  "texte": "Je suis la gardienne de la Lanterne. Mais mes yeux sont trop vieux pour voir l’étoile.",
+  "fichier": "3455eec5.mp3",
+  "sim": 1.0,
+  "entendu": "Je suis la gardienne de la lanterne, mais mes yeux sont trop vieux pour voir l'étoile.",
+  "duree": 3.69,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "douce"
+  }
+ },
+ "9ccc1c79": {
+  "qui": "mamie-berenice",
+  "texte": "Lis la règle des gardiens. Elle est gravée au pied de la Lanterne.",
+  "fichier": "9ccc1c79.mp3",
+  "sim": 1.0,
+  "entendu": "Lis la règle des gardiens. Elle est gravée au pied de la lanterne.",
+  "duree": 3.77,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "9a2027d1": {
+  "qui": "mamie-berenice",
+  "texte": "Tu sais lire et tu as bon cœur. La Lanterne est à toi, petit facteur.",
+  "fichier": "9a2027d1.mp3",
+  "sim": 1.0,
+  "entendu": "Tu sais lire et tu as bon cœur. La lanterne est à toi, petit facteur.",
+  "duree": 3.81,
+  "exag": 0.66,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 3,
+   "nuance": "solennelle"
+  }
  }
 }

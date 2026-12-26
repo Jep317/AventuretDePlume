@@ -7699,5 +7699,426 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "a94864c3": {
+  "qui": "caramel",
+  "texte": "Hop ! Je la porte jusqu’à la charrette !",
+  "fichier": "a94864c3.mp3",
+  "sim": 1.0,
+  "entendu": "Hop, je la porte jusqu'à la charrette.",
+  "duree": 2.03,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "5969198e": {
+  "qui": "caramel",
+  "texte": "Hop ! Je la porte jusqu’au brancard des castors !",
+  "fichier": "5969198e.mp3",
+  "sim": 1.0,
+  "entendu": "Hop, je la porte jusqu'au brancard des castors.",
+  "duree": 2.91,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "d8bfc6e0": {
+  "qui": "caramel",
+  "texte": "Touche le carnet ouvert, sur la table.",
+  "fichier": "d8bfc6e0.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le carnet ouvert sur la table.",
+  "duree": 2.25,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8c6ee045": {
+  "qui": "caramel",
+  "texte": "Touche un carton. Barnabé te dira le mot qui manque.",
+  "fichier": "8c6ee045.mp3",
+  "sim": 1.0,
+  "entendu": "Touche un carton. Barnabé te dira le mot qui manque.",
+  "duree": 3.58,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e9888e19": {
+  "qui": "caramel",
+  "texte": "Les cartons sont partis. Pour aller sur la place, touche la porte !",
+  "fichier": "e9888e19.mp3",
+  "sim": 0.99,
+  "entendu": "Les cartons sont partis. Pour aller sur la place, touche à porte.",
+  "duree": 4.02,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "3af787ff": {
+  "qui": "caramel",
+  "texte": "Touche une caisse pour la charger. Ou touche les lumières, sur la table.",
+  "fichier": "3af787ff.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une caisse pour la charger, ou touche les lumières sur la table.",
+  "duree": 4.31,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "414e12a1": {
+  "qui": "caramel",
+  "texte": "Touche une caisse. Je la porterai !",
+  "fichier": "414e12a1.mp3",
+  "sim": 0.9,
+  "entendu": "une caisse je la porterai",
+  "duree": 2.68,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "36cf564b": {
+  "qui": "caramel",
+  "texte": "Touche les lumières, sur la table du Capitaine.",
+  "fichier": "36cf564b.mp3",
+  "sim": 1.0,
+  "entendu": "Touche les lumières sur la table du capitaine.",
+  "duree": 2.91,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3e24e992": {
+  "qui": "caramel",
+  "texte": "Tout est prêt. Touche le chargement quand tu veux partir !",
+  "fichier": "3e24e992.mp3",
+  "sim": 1.0,
+  "entendu": "Tout est prêt. Touche le chargement quand tu veux partir.",
+  "duree": 3.4,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "069c7df5": {
+  "qui": "caramel",
+  "texte": "Voilà tout ce qu’on a pour la fête. Touche un dessin, je te raconte !",
+  "fichier": "069c7df5.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà tout ce qu'on a pour la fête. Touche un dessin, je te raconte.",
+  "duree": 4.82,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "8c8e34d4": {
+  "qui": "caramel",
+  "texte": "Pépin jouera de la flûte. On aura de la musique à la fête !",
+  "fichier": "8c8e34d4.mp3",
+  "sim": 1.0,
+  "entendu": "Pépin jouera de la flûte, on aura de la musique à la fête.",
+  "duree": 4.37,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b0c29a6c": {
+  "qui": "caramel",
+  "texte": "Une lumière pour la Lanterne ! Choisis ce que tu veux. Et on charge les caisses.",
+  "fichier": "b0c29a6c.mp3",
+  "sim": 1.0,
+  "entendu": "Une lumière pour la lanterne, choisis ce que tu veux et on charge les caisses.",
+  "duree": 5.39,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "586e15d5": {
+  "qui": "caramel",
+  "texte": "On peut mélanger deux lumières. Tu en veux une autre ?",
+  "fichier": "586e15d5.mp3",
+  "sim": 1.0,
+  "entendu": "on peut mélanger deux lumières tu en veux une autre",
+  "duree": 2.72,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "ebe79a51": {
+  "qui": "caramel",
+  "texte": "Tout est chargé ! Il reste à choisir la lumière.",
+  "fichier": "ebe79a51.mp3",
+  "sim": 1.0,
+  "entendu": "Tout est chargé, il reste à choisir la lumière.",
+  "duree": 3.61,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "bb638780": {
+  "qui": "caramel",
+  "texte": "Belle lumière ! Il reste des caisses à charger.",
+  "fichier": "bb638780.mp3",
+  "sim": 1.0,
+  "entendu": "Belle lumière ! Il reste des caisses à charger.",
+  "duree": 3.78,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "7b3faae9": {
+  "qui": "caramel",
+  "texte": "Et là, le sentier monte vers le sommet.",
+  "fichier": "7b3faae9.mp3",
+  "sim": 1.0,
+  "entendu": "Et là, le sentier monte vers le sommet.",
+  "duree": 3.12,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "015a924b": {
+  "qui": "caramel",
+  "texte": "Encore une lettre violette ! Elle dit le chemin.",
+  "fichier": "015a924b.mp3",
+  "sim": 1.0,
+  "entendu": "Encore une lettre violette, elle dit le chemin.",
+  "duree": 2.28,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "28e71da6": {
+  "qui": "caramel",
+  "texte": "Une lettre violette ! Moi, je sais de qui… Chut !",
+  "fichier": "28e71da6.mp3",
+  "sim": 1.0,
+  "entendu": "une lettre violette moi je sais de qui chut",
+  "duree": 3.15,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "tout bas"
+  }
+ },
+ "bca81c3c": {
+  "qui": "caramel",
+  "texte": "Qui marche devant avec nous ? Choisis qui tu veux.",
+  "fichier": "bca81c3c.mp3",
+  "sim": 1.0,
+  "entendu": "Qui marche devant avec nous ? Choisis qui tu veux.",
+  "duree": 3.09,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e9389d7f": {
+  "qui": "caramel",
+  "texte": "Je passe devant ! J’ouvre l’œil.",
+  "fichier": "e9389d7f.mp3",
+  "sim": 1.0,
+  "entendu": "Je passe devant, j'ouvre l'œil.",
+  "duree": 2.93,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "cccdab17": {
+  "qui": "caramel",
+  "texte": "Lis la lettre, puis le panneau. Quel chemin faut-il prendre ?",
+  "fichier": "cccdab17.mp3",
+  "sim": 1.0,
+  "entendu": "lit la lettre puis le panneau quel chemin faut-il prendre",
+  "duree": 4.38,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "937d33e0": {
+  "qui": "caramel",
+  "texte": "Hum, je ne crois pas. On relit : on est au premier panneau.",
+  "fichier": "937d33e0.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, je ne crois pas. On relit. On est au premier panneau.",
+  "duree": 4.03,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c37df0d9": {
+  "qui": "caramel",
+  "texte": "Je regarde bien le mot. Il commence comme « salade ».",
+  "fichier": "c37df0d9.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien le mot, il commence comme salade.",
+  "duree": 4.21,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "42b91457": {
+  "qui": "caramel",
+  "texte": "Hum, je ne crois pas. On relit : on est au deuxième panneau.",
+  "fichier": "42b91457.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, je ne crois pas. On relit, on est au deuxième panneau.",
+  "duree": 3.71,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f720557c": {
+  "qui": "caramel",
+  "texte": "Je regarde bien le mot. Il finit comme « mouton ».",
+  "fichier": "f720557c.mp3",
+  "sim": 1.0,
+  "entendu": "je regarde bien le mot il finit comme mouton",
+  "duree": 3.71,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "79351bb3": {
+  "qui": "caramel",
+  "texte": "Hum, je ne crois pas. On relit : on est au dernier panneau.",
+  "fichier": "79351bb3.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, je ne crois pas. On relit. On est au dernier panneau.",
+  "duree": 4.49,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "741bd28c": {
+  "qui": "caramel",
+  "texte": "Je regarde bien le mot. Il commence comme « clou ».",
+  "fichier": "741bd28c.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde bien le mot, il commence comme clou.",
+  "duree": 3.17,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f56c622a": {
+  "qui": "caramel",
+  "texte": "Touche une décoration. Puis touche l’endroit où tu la veux !",
+  "fichier": "f56c622a.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une décoration, puis touche l'endroit où tu la veux.",
+  "duree": 3.45,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "cbee5582": {
+  "qui": "caramel",
+  "texte": "On décore comme tu veux ! Et on dresse la grande table.",
+  "fichier": "cbee5582.mp3",
+  "sim": 1.0,
+  "entendu": "On décore comme tu veux et on dresse la grande table.",
+  "duree": 4.12,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "a3c1615b": {
+  "qui": "caramel",
+  "texte": "C’était toi, Mamie Bérénice ? Oh, quelle surprise !",
+  "fichier": "a3c1615b.mp3",
+  "sim": 1.0,
+  "entendu": "C'était toi, mamie Bérénice. Oh, quelle surprise !",
+  "duree": 3.57,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3
+  }
  }
 }
