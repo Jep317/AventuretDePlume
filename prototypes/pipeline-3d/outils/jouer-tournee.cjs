@@ -167,12 +167,14 @@ const TOUR = args.includes('--soir') ? [] : [
   if (e.enCours !== 'fin-du-prologue' || !e.ouverts.includes('jouer:fin-du-prologue')) throw new Error(`tiroir de la casquette : ${JSON.stringify(e)}`)
   await capture('tiroir-de-la-casquette')
   // La casquette passe de main en main sans jamais entrer dans une tête (Jérémie, 22/12), jusqu'à ce que Barnabé la pose.
-  await p.evaluate(() => { const w = window; w.pireTete = { cm: 0, vues: 0 }; w.suiviTete = setInterval(() => { const c = w.tournee.casquette(); if (!c || c.pose) return; w.pireTete.vues++; if (c.cm > w.pireTete.cm) Object.assign(w.pireTete, c) }, 60) })
+  await p.evaluate(() => { const w = window; w.pireTete = { cm: 0, vues: 0 }; w.suiviTete = setInterval(() => { const c = w.tournee.casquette(); if (c?.pose && c.chapeau && c.chapeau !== 'casquette') w.pireTete.chapeau = c.chapeau; if (!c || c.pose) return; w.pireTete.vues++; if (c.cm > w.pireTete.cm) Object.assign(w.pireTete, c) }, 60) })
   await toucher('jouer:fin-du-prologue')
   await pret()
   e = await etat()
   const tete = await p.evaluate(() => { clearInterval(window.suiviTete); return window.pireTete })
   if (!tete.vues || tete.cm > 1) throw new Error(`casquette : elle entre de ${tete.cm} cm dans ${tete.qui} (${tete.vues} images vues)`)
+  // Un chapeau du vestiaire est ôté d'abord (Jérémie, 26/12) ; à essayer avec HEROS=plume TENUE=tophat:noir.
+  if (tete.chapeau) throw new Error(`casquette : posée par-dessus « ${tete.chapeau} »`)
   bilan.push(`casquette : jamais dans une tête (au pire ${tete.cm} cm, ${tete.vues} images)`)
   bilan.push(`casquette : tiroir touché, ${e.journal.filter((l) => l.startsWith('Barnabé')).length} répliques de Barnabé`)
   // Plus de choix (Jérémie, 23/12) : il est l'heure de dormir. On sort par la porte ; sur la place, seule l'auberge s'ouvre.

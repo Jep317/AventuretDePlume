@@ -20,7 +20,7 @@ import { placer } from './decor'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Fumee } from './fumee'
 import { accrocheMonde, Roues } from './train-vif'
-import { mettreTenue, tenueDeLHistoire } from './vestiaire'
+import { mettreTenue, rayon, tenueDeLHistoire } from './vestiaire'
 
 const GLB = import.meta.glob(['../modele/{plume,hector,lucien,milo,mila}/{plume,hector,lucien,milo,mila}.glb', '../modele/objets/{train_loco,train_wagon,ponton_pancarte,ponton_aiguille_heures,ponton_aiguille_minutes,halte_*,murmures_rondins,lisiere_*,voie_*,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.glb', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/{plume,hector,lucien,milo,mila}/{plume,hector,lucien,milo,mila}.png', '../modele/objets/{train_loco,train_wagon,ponton_pancarte,ponton_aiguille_heures,ponton_aiguille_minutes,halte_*,murmures_rondins,lisiere_*,voie_*,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.png', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -141,8 +141,8 @@ P.demarrer('large', async () => {
   await P.dire(ACCUEIL[0])
   void L.vies.get(persos.hector)!.jouer('saluer')
   // La casquette rouge du chef : elle remplace le chapeau de Plume le temps du jeu.
-  const plume = L.plume, tenue = await tenueDeLHistoire(plume.fiche.id)
-  void mettreTenue(plume, [...tenue.filter((k) => !/^casquette:/.test(k)), 'cap:rouge'], R.image)
+  const plume = L.plume, tenue = await tenueDeLHistoire(plume.fiche.id), objets = await rayon(plume.fiche.id)
+  void mettreTenue(plume, [...tenue.filter((k) => objets[k.split(':')[0]]?.emplacement !== 'head'), 'cap:rouge'], R.image)
   await P.dire(ACCUEIL[1])
   void L.vies.get(plume)!.jouer('joie')
   await L.voir('wagons', 1.4)
