@@ -5883,3 +5883,21 @@ L'aventure suit ce que le parent a réglé dans le jeu (`plume.save`, lue à l'o
 - **Un écrit nouveau s'essaie dans les trois longueurs** : `LONGUEUR=P5` devant n'importe quel robot, avec l'espion de lecture (28 points à 915 × 412). Trouvé ainsi : une feuille limitée à 3 ou 4 lignes écrit un texte long tout petit (`ecrire`, `src/lire.ts`, en permet maintenant 8) ; `Lecture` s'approche d'elle-même quand il le faut (`assezPres`) ; la gazette longue se lit en deux fois (« La suite ») ; les plaques du carrefour des grottes se lisent de près (`ChoixDePres`), même courtes elles étaient trop petites.
 - **La vue de près ne recule jamais** (`assezPres`, src/lire.ts) : elle part de la distance la plus courte de la page (`orbit.minDistance` : 10 à 12 cm à la gare et à la poste, 40 ailleurs). Un minimum écrit en dur avait rendu illisible le petit mot de la montre d'Hector, dans les trois longueurs. Quand `lire.ts` change, regarder aussi un tout petit papier (`jouer-horloge.cjs --jusque heure`), pas seulement une grande feuille.
 - **Une aide ou une consigne reste juste dans les trois longueurs** : ne pas parler d'un numéro de ligne ou « du nombre » si une des versions n'en a pas, ou en a deux.
+
+## Le ciel du jour, commun à tous les tableaux (26/12)
+
+Tour des graphismes du 26/12 : le ciel était le même bleu pâle uni partout. `src/ciel.ts` pose une demi-boule peinte une fois
+(dégradé qui bleuit vers le haut, cinq nuages doux qui dérivent), centrée sur la caméra, derrière tout le reste.
+
+- **Aucune page n'a rien à faire.** `src/rendu.ts` la pose pour tout le monde. Elle se montre seule quand `monde.background`
+  est le bleu du jour (`#CFE7F3` et ses variantes proches), et s'efface à mesure que le fond s'en éloigne : intérieur, soir,
+  nuit, orage de `meteo.ts`, pénombre, écran d'attente. Une page qui veut un ciel uni change simplement la couleur de son fond.
+- **L'horizon reste transparent** : le fond et la brume de la page gardent leurs couleurs, le lointain se fond comme avant.
+- **Leçon** : 62 pages posent chacune leur fond et leur brume, et la météo réécrit le fond à chaque image. Remplacer le fond
+  par une image aurait demandé de retoucher chaque page et aurait été défait par la météo. Un objet qui LIT le fond au lieu de
+  le remplacer ne touche à rien.
+- Coût : une image de 1024 × 512, un objet dessiné, rien quand il est caché. Pas mesuré sur le téléphone de Jérémie.
+- La lumière n'a pas été changée : à l'essai, un soleil plus chaud ne se voyait presque pas, et les lumières de base servent
+  aussi aux intérieurs et à la météo.
+- Pour comparer : `#ciel=non` dans l'adresse. Test : `src/ciel.test.ts`.
+- Limite connue : l'arrivée en bateau a ses propres nuages (des modèles) ; les deux styles peuvent se côtoyer dans le haut de l'image.

@@ -18,6 +18,7 @@ import { installerMatrices } from './matrices'
 import { garderOmbres } from './ombres'
 import { regrouper } from './regrouper'
 import { allegerLumiere } from './lumiere-legere'
+import { poserCiel } from './ciel'
 
 installerMatrices()
 
@@ -216,8 +217,11 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
     }
     return false
   }
+  // Le ciel du jour (src/ciel.ts) : il suit la caméra et le fond de la scène, sans rien demander aux pages.
+  const ciel = poserCiel(monde, camera)
   const veille = (now: number): void => {
     requestAnimationFrame(veille)
+    ciel(now)
     const e = now - avant
     avant = now
     if (e <= 0 || e > 1000) return         // onglet caché, chargement : rien à apprendre
