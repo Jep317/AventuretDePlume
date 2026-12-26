@@ -5978,3 +5978,17 @@ du village le relief de l'île (`ile-relief.ts`), à l'échelle 1 : collines, bo
 - **Leçons** : une demi-boule tournée de 90° ne découvre que la moitié de l'œil (il faut environ 150°) ; une patte qui s'allonge sort du corps,
   elle ne s'étire pas ; la queue bat vers l'extérieur, jamais dans le flanc.
 - *Propre à lui* : les mesures et les rayures. *Limite* : assis, ses pieds de derrière se soulèvent un peu. Pas essayé sur un vrai téléphone.
+
+## Les petits animaux du décor, refaits (26/12, Jérémie : « Chat, mains d'oiseaux, animaux »)
+
+- **Lesquels** : mésange, coucou, moineau, hirondelle, abeille, deux coccinelles, chauve-souris, ourson du toboggan. Mêmes noms, mêmes
+  tailles, mêmes places : aucune scène à régler de nouveau.
+- **Commun** : `atelier/objets/_petites_betes.py`. `oeil` (la bille au bord clair, iris, pupille, deux reflets), `doux` et `meler` (peinture
+  sans marche), `net` (le morceau des choses fines), `patte_oiseau`, `trait`, `tete_coccinelle`, `demi_dome` (un élytre). Une nouvelle petite
+  bête part de là : le corps est UNE peau fondue (voxel ≈ taille / 40), peinte d'après la place du point.
+- **Les yeux font tout** : à cette taille, un œil d'un quart de la tête, tourné entre l'avant et le côté, se lit de face comme de profil.
+- **Paupières** : la chauve-souris dort les yeux fermés et les ouvre quand on la touche (`grenier_chauve_souris_paupieres`, partie
+  « paupieres » de la farce `chauve-souris`), comme le chat.
+- **Défaut trouvé** : les ailes de l'abeille partaient toutes deux du même côté, et `envoler`, `bourdonner` battaient une aile vers le haut,
+  l'autre vers le bas. Règle : l'aile s'étend vers son +x, l'accroche la tourne de son côté, et les deux tournent alors du MÊME signe autour de z.
+- *Pas fait* : l'hirondelle garde les ailes ouvertes, posée sur son nid ; vus de loin, ces animaux restent petits à l'écran.

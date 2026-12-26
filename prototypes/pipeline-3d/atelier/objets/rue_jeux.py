@@ -4,8 +4,9 @@
 # basse à portillon ouvert, le muret du fond. Tout à la taille des petits habitants (porte = 1,35).
 import numpy as np
 
-from fabrique.base import Bo, C, Cy, E, Rx, Rz, V
+from fabrique.base import Bo, C, Cy, E, Rx, Rz, V, poil_sur
 from fabrique.ouvrage import Objet
+from objets._petites_betes import doux, fond, meler, net, oeil, trait
 
 ROUGE, JAUNE, BLEU, VERT, BOIS = '#D9534A', '#F2C14E', '#4A86C5', '#5E9E4A', '#B5824E'
 PH, PL = 1.15, 0.55          # portique : hauteur de la poutre, demi-largeur
@@ -147,20 +148,38 @@ def ballon():
 
 def ourson():
     """L'ourson en peluche du toboggan (assis, regarde +x, vers la glissière)."""
-    o = Objet('rue_jeux_ourson', 'Ourson en peluche', image=64, mode='assemble', lisse=False)
+    o = Objet('rue_jeux_ourson', 'Ourson en peluche', image=512, voxel=0.003, tris=2200, mode='fondu', lisse=True)
     o.decor()
-    K = o.couleurs(poil='#B07A48', clair='#E2C29A', noir='#2B1E16', noeud=ROUGE)
-    o.forme(E('corps', None, V(0, 0.09, 0), V(0.07, 0.09, 0.075), couleur=K['poil'], maille=0.4))
-    o.forme(E('ventre', None, V(0.04, 0.08, 0), V(0.04, 0.06, 0.05), couleur=K['clair'], maille=0.4))
-    o.forme(E('tete', None, V(0.01, 0.22, 0), V(0.065, 0.06, 0.065), couleur=K['poil'], maille=0.4))
-    o.forme(E('museau', None, V(0.065, 0.21, 0), V(0.025, 0.02, 0.025), couleur=K['clair'], maille=0.3))
-    o.forme(E('truffe', None, V(0.088, 0.218, 0), V(0.01, 0.008, 0.01), couleur=K['noir'], maille=0.3))
+
+    def peluche(P):
+        x, y, z = P[:, 0], P[:, 1], np.abs(P[:, 2])
+        col = meler(fond(P, '#BC8450'), '#A56E3E', 1 - doux(x, -0.06, 0.0))
+        clair = (1 - doux(np.hypot((y - 0.085) / 0.058, z / 0.046), 0.88, 1.0)) * doux(x, 0.03, 0.045) * (1 - doux(y, 0.142, 0.15))      # le ventre
+        clair = np.maximum(clair, (1 - doux(np.hypot((y - 0.205) / 0.024, z / 0.029), 0.85, 1.02)) * doux(x, 0.055, 0.064))      # le museau
+        clair = np.maximum(clair, (1 - doux(np.hypot(y - 0.279, z - 0.051), 0.011, 0.014)) * doux(x, 0.004, 0.008))      # le dedans des oreilles
+        clair = np.maximum(clair, (1 - doux(np.hypot((y - 0.034) / 0.02, (z - 0.052) / 0.018), 0.85, 1.0)) * doux(x, 0.11, 0.115))      # la plante des pieds
+        col = meler(col, '#EBCFA6', clair)
+        col = poil_sur(col, P, pas=0.0032, force=0.16, long=2.2)
+        # les coutures : une au milieu du front et du ventre
+        couture = (1 - doux(z, 0.0006, 0.0018)) * doux(x, 0.02, 0.03) * (np.sin(y * 2 * np.pi / 0.009) > -0.3)
+        return meler(col, '#8A5A34', 0.8 * couture * (1 - doux(y, 0.135, 0.14) * (1 - doux(y, 0.235, 0.24))))
+    k = dict(paint=peluche)
+    o.forme(E('corps', None, V(0, 0.09, 0), V(0.068, 0.09, 0.073), **k))
+    o.forme(E('tete', None, V(0.012, 0.222, 0), V(0.066, 0.061, 0.07), **k))
+    o.forme(E('museau', None, V(0.066, 0.206, 0), V(0.029, 0.022, 0.027), **k))
     for s in (-1, 1):
-        o.forme(E(f'oreille{s}', None, V(0.0, 0.275, s * 0.05), V(0.022, 0.022, 0.014), couleur=K['poil'], maille=0.3))
-        o.forme(E(f'oeil{s}', None, V(0.058, 0.235, s * 0.022), V(0.008, 0.009, 0.008), couleur=K['noir'], maille=0.3))
-        o.forme(E(f'patte{s}', None, V(0.07, 0.03, s * 0.045), V(0.05, 0.028, 0.03), couleur=K['poil'], maille=0.3))
-        o.forme(E(f'bras{s}', None, V(0.03, 0.12, s * 0.075), V(0.025, 0.05, 0.022), couleur=K['poil'], maille=0.3))
-    o.forme(E('noeud', None, V(0.05, 0.165, 0), V(0.015, 0.018, 0.04), couleur=K['noeud'], maille=0.3))
+        o.forme(E(f'oreille{s}', None, V(0.004, 0.278, s * 0.051), V(0.014, 0.023, 0.023), **k))
+        o.forme(C(f'jambe{s}', None, V(0.03, 0.033, s * 0.045), V(0.095, 0.033, s * 0.052), 0.031, 0.027, **k))
+        o.forme(E(f'pied{s}', None, V(0.106, 0.037, s * 0.052), V(0.016, 0.036, 0.029), **k))
+        o.forme(C(f'bras{s}', None, V(0.012, 0.142, s * 0.062), V(0.052, 0.09, s * 0.083), 0.024, 0.022, **k))
+    net(o)
+    for s in (-1, 1):
+        oeil(o, f'oeil{s}', (0.066, 0.238, s * 0.0275), 0.0115, (1, 0.1, 0.32 * s), blanc='#2B1E16', iris='#3A2618', clair='#6E4A2C', large=0.8, maille=0.7)      # un bouton brillant
+        trait(o, f'bouche{s}', ((0.0955, 0.206, 0), (0.0945, 0.1985, 0), (0.092, 0.1945, s * 0.006), (0.0875, 0.196, s * 0.0125)), 0.0014, '#4A2E1E')
+        # le nœud papillon : deux coques et un nœud
+        o.forme(C(f'noeud{s}', None, V(0.071, 0.163, s * 0.006), V(0.066, 0.164, s * 0.032), 0.006, 0.0165, plat=0.5, face=V(1, 0, 0.1 * s), couleur=ROUGE, maille=0.7), 'net')
+    o.forme(E('noeud', None, V(0.074, 0.163, 0), V(0.008, 0.009, 0.0085), couleur='#B83E3A', maille=0.5), 'net')
+    o.forme(E('truffe', None, V(0.0945, 0.214, 0), V(0.0075, 0.0072, 0.0105), couleur='#2B1E16', maille=0.6), 'net')
     return o
 
 

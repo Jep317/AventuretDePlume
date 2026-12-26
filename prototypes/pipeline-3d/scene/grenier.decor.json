@@ -208,6 +208,16 @@
    "accroche": "aile_d"
   },
   {
+   "id": "chauve-souris.paupieres",
+   "objet": "grenier_chauve_souris_paupieres",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "chauve-souris",
+   "accroche": "paupieres"
+  },
+  {
    "id": "cheval",
    "objet": "grenier_cheval",
    "en": [
