@@ -35,8 +35,10 @@ import { farcesOuvertes, lireFarces, monterFarces, UTILES } from './farces'
 import { ChoixDePres } from './choix-de-pres'
 import { DonnerGlisser, T as TEMPS } from './donner'
 import { plaque, poser } from './etiquette'
+import { CASIER } from './guide.textes'
 import { vueDePres } from './lire'
 import { chargerPolices } from './polices'
+import { DELAIS, relancer } from './relance'
 import { octets, rendu } from './rendu'
 import { Attentes } from './temps-page'
 import { avantLaCasquette } from './vestiaire'
@@ -583,6 +585,17 @@ function lancerTendre(ensuite: Pas[]): void {
   anim = { g: gestes[0], t: 0, jusqua: TEMPS.vu, puis: undefined }
 }
 
+/** L'enfant attend devant le casier : le geste, puis la consigne redite ; aucune case n'est désignée (Jérémie, 26/12). */
+const CONSIGNE_DU_TRI = H.moments.flatMap((m) => m.pas).find((p) => p.t === 'dit' && p.cle === 'R11') as Extract<Pas, { t: 'dit' }>
+function relancerAuCasier(n: number, choix: Promise<unknown>): void {
+  const redire = ({ qui, texte }: { qui: string; texte: string }) => () => {
+    const d = dire(qui, texte, { consigne: true }).catch(() => {})      // partie recommencée pendant la relance
+    voix.libre(d)
+    return d
+  }
+  relancer(choix, [CASIER, CONSIGNE_DU_TRI].map((r, i) => ({ apres: DELAIS[i], dire: redire(r) })), () => n !== partie || !!voix.parle || !$('#bulle').hidden)
+}
+
 /** L'enfant touche une case : rend l'issue du moteur (la bonne case une fois la lettre rangée). */
 async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> {
   const cases = casesOf(H, pas)
@@ -599,6 +612,7 @@ async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> 
   pret = true
   etape = 'case'
   const choix = new Promise<string>((r) => (touche = r))
+  relancerAuCasier(n, choix)
   donnerLaMain(refaire)
   const id = await choix
   encore(n)

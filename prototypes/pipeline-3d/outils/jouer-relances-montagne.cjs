@@ -1,6 +1,6 @@
 // Robot des relances de la montée (24/12) : une fois le chemin choisi à la halte, « L'alpage ou l'observatoire ? » ne se
 // redit plus. À la vitesse du jeu : la consigne à la halte, le bouton « Vers l'alpage », puis dans la forêt l'enfant
-// attend sans rien toucher (une relance dit les chemins d'ici), touche le sentier de l'alpage, et Plume monte sans que
+// attend sans rien toucher (la première relance dit le but, le papier bleu ; la deuxième, les chemins d'ici), touche le sentier de l'alpage, et Plume monte sans que
 // rien ne soit redit en marchant.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-relances-montagne.cjs [dossier]
 const { lancerNavigateur } = require('./robot.cjs')
@@ -32,11 +32,15 @@ const path = require('path')
   // Les chemins se disent à l'arrivée ; puis rien n'est touché : la relance.
   const nb = () => p.evaluate(() => window.dites.filter((t) => t.includes('monte à l’alpage')).length)
   await attendre(() => window.dites.filter((t) => t.includes('monte à l’alpage')).length >= 2, null, 90000)
-  verifier((await nb()) === 2, 'dans la forêt, la relance dit les chemins d’ici', await dites())
+  verifier((await nb()) === 2, 'dans la forêt, la deuxième relance dit les chemins d’ici', await dites())
+  { const l = await dites(), but = l.findIndex((t) => t.includes('Tiens, un papier bleu')); verifier(but >= 0 && but < l.map((t) => t.includes('monte à l’alpage')).lastIndexOf(true), 'la première dit le but : le papier bleu', l) }
   await attendre(() => document.querySelector('#bulle').hidden)
   let ou = null
   for (let i = 0; i < 40 && !ou; i++) { ou = await p.evaluate(() => window.montagne.scene().ou('montagne.alpage')); if (!ou) await p.waitForTimeout(250) }
   await p.mouse.click(...ou)
+  // La balançoire des écureuils ou le sentier (lot BA) : à pied.
+  await attendre(() => window.montagne.etat().attente === 'choix')
+  await p.click('#choix button[data-id="sentier"]')
   await attendre(() => !window.montagne.scene().etat().pret, null, 10000)
   const enRoute = (await dites()).length, t0 = Date.now()
   await attendre(() => window.montagne.etat().lieu === 'montagne.alpage', null, 300000)

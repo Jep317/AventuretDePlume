@@ -1226,7 +1226,7 @@ async function derouler(): Promise<void> {
       C?.eclairer(SORTES.find((s) => s.cle === p.cle)!.morceaux)
       await Promise.all([dire(p.qui, p.texte), attendre(1.6)])
       C?.eclairer([])
-    } else if (p.t === 'dit') { const d = dire(p.qui, p.texte, !!p.consigne); if (laMain()) voix.libre(d); else await d }
+    } else if (p.t === 'dit') { const d = dire(p.qui, p.texte, !!p.consigne); if (laMain() || p.cle === 'P2') voix.libre(d); else await d }      // P2 : « Qui est-ce que j'aide ? », les boutons viennent avec elle
     else if (p.t === 'temps') await temps(w.moment, p.montre)
     else if (p.t === 'defi') await lireDePres(CHANTIER_A_TROIS.some((x) => x.defi === p.defi) ? PLAN_DU_CHANTIER(p.defi) : p.defi === 'les-deux-mots' ? DEUX_MOTS : p.defi === 'plan-du-radeau' ? PLAN_RADEAU : p.defi === 'notice-du-pont' ? NOTICE : p.defi === 'liste-des-fagots' ? LISTE : p.defi === 'plan-du-barrage' ? PLAN_BARRAGE : PLAN(ici === 'riviere.hutte' ? planHutte : M('plan-ouest')))
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
@@ -1324,7 +1324,7 @@ const GUIDE = {
   bateau: { qui: 'plume', texte: 'Et Ondine ? Son bateau passe peut-être par la mer…' },
   autreIdee: { qui: 'lola', texte: 'Tu cherches une autre idée ? Viens au grenier, j’ai trouvé un vieux papier !' },
 }
-const BOUTONS = { foret: '🌲 Prendre le chemin de la forêt', moulin: '↩ Revenir au moulin', village: '🏡 Rentrer au village', rester: 'Rester au pont', grottes: '🕯️ Aller aux grottes', port: '⛵ Aller voir Ondine au port', firmin: '🦫 Monter sur le dos de Firmin' }
+const BOUTONS = { foret: '🌲 Prendre le chemin de la forêt', moulin: '↩ Revenir au moulin', village: '🏡 Rentrer au village', rester: 'Rester au pont', grottes: '🕯️ Aller aux grottes', port: '⛵ Aller voir Ondine au port', firmin: '🦫 Monter sur le dos de Firmin', choix: 'Choisir qui aider' }
 const occupe = () => !$('#bulle').hidden || !!aLu || trajets.size > 0 || noir > 0.05
 const parole = (d: { qui: string; texte: string }) => () => dire(d.qui, d.texte, true)
 /** Attendre un toucher dans l'image, avec des relances et, s'il y en a, des boutons écrits (qui valent un toucher). */
@@ -1464,8 +1464,9 @@ async function carrefour(): Promise<string> {
   ]
   const ensuite = pistes.length ? pistes[(tourDePiste++) % pistes.length] : null
   // Tant que la dispute n'est pas entendue de près, on ne dit pas ce que chacun veut : on dit seulement d'y aller.
-  const premier = propose('la-dispute') ? GUIDE.crient : voie() === 'aucune' && t.some((x) => x.vers === 'choix') ? GUIDE.lequel : null
-  return attendreGuide(t, relances(...[premier, ensuite].filter((d) => !!d).map((d) => parole(d!)), direChemins), train)
+  const aChoisir = voie() === 'aucune' && t.some((x) => x.vers === 'choix')
+  const premier = propose('la-dispute') ? GUIDE.crient : aChoisir ? GUIDE.lequel : null
+  return attendreGuide(t, relances(...[premier, ensuite].filter((d) => !!d).map((d) => parole(d!)), direChemins), [...(aChoisir ? [{ id: 'choix', texte: BOUTONS.choix }] : []), ...train])
 }
 /** Le petit train (22/12, src/prendre-train.ts) : dès que la dispute est entendue, quand la voie est ouverte. */
 const trainPossible = () => !propose('la-dispute') && garesOuvertes(H, etat, ctx).length > 0

@@ -1,5 +1,5 @@
 arrivee|jouer-arrivee.cjs --taille 915x412
-tri|jouer-tri.cjs --taille 915x412
+tri|jouer-tri.cjs --patience --taille 915x412
 guidee|jouer-tournee-guidee.cjs --pixel7
 pontA|jouer-pont.cjs --voie A --taille 915x412
 pontB|jouer-pont.cjs --voie B --taille 915x412

@@ -1,6 +1,8 @@
 // Au pont, le choix annoncé (Jérémie, 21/12) : des boutons écrits, tous pareils, aucun n'est « la bonne réponse ».
 import { Quaternion, Vector3 } from 'three'
 import { evalCondition } from '../../../src/adventure/noyau/etat'
+import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
+import { relancer } from './relance'
 import { EAU } from './riviere-relief'
 import type { PagePont } from './pont-page'
 
@@ -12,12 +14,12 @@ export function monterChoix(page: PagePont) {
   const autreIdee = () => page.voie() === 'aucune' && !page.joue('plan-recolle') && page.ouvreAller('riviere.grenier')
   function optionsDuChoix(): [string, string][] {
     const o: [string, string][] = []
-    if (page.propose('lire-la-notice')) o.push(['jouer:lire-la-notice', 'Aider Augustin'])
+    if (page.propose('lire-la-notice')) o.push(['jouer:lire-la-notice', 'Aider Augustin : le pont'])
     const chezFirmin = page.ix.moments.get('chez-firmin')!
-    if (!page.joue('chez-firmin') && evalCondition(page.H, page.etat, page.ctx, chezFirmin.si!)) o.push(['aller:riviere.hutte', 'Aider Firmin'])
+    if (!page.joue('chez-firmin') && evalCondition(page.H, page.etat, page.ctx, chezFirmin.si!)) o.push(['aller:riviere.hutte', 'Aider Firmin : le barrage'])
     if (page.propose('proposer-la-passe')) o.push(['jouer:proposer-la-passe', 'Partager les poutres'])
     // La troisième voie se trouve au grenier : le bouton le laisse entendre, et Lola appelle (suivreLeChoix).
-    o.push(['pas-encore', autreIdee() ? 'Pas encore : je cherche une autre idée' : 'Pas encore'])
+    o.push(['pas-encore', autreIdee() ? 'Chercher une autre idée' : 'Pas encore'])
     return o
   }
   const boutonsChoix = document.createElement('div')
@@ -25,10 +27,13 @@ export function monterChoix(page: PagePont) {
   boutonsChoix.hidden = true
   Object.assign(boutonsChoix.style, { position: 'fixed', left: '0', right: '0', bottom: 'max(64px, var(--coin-haut, 0px))', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '14px', zIndex: '6', padding: '0 12px' })
   document.body.append(boutonsChoix)
+  preterOuverture(() => !boutonsChoix.hidden)
   const P2 = (page.ix.moments.get('la-dispute')!.pas.find((x) => x.t === 'dit' && x.cle === 'P2') as { qui: string; texte: string })
+  /** Les boutons viennent avec la question, pas après elle ; à qui attend, elle se redit (Jérémie, 26/12). `dejaDit` : elle vient d'être posée. */
   async function choisirUneVoie(dejaDit: boolean): Promise<string> {
     void page.voir('poutres', 1.4)
-    if (!dejaDit) await page.dire(P2.qui, P2.texte, true)
+    const poser = (d: { qui: string; texte: string }) => { const p = page.dire(d.qui, d.texte, true); page.voix.libre(p); return p }
+    if (!dejaDit) void poser(P2)
     boutonsChoix.replaceChildren(...optionsDuChoix().map(([vers, mot]) => {
       const b = document.createElement('button')
       b.textContent = mot
@@ -37,7 +42,10 @@ export function monterChoix(page: PagePont) {
       return b
     }))
     boutonsChoix.hidden = false
-    const vers = await new Promise<string>((ok) => { boutonsChoix.onclick = (e) => { const v = (e.target as HTMLElement).closest('button')?.dataset.vers; if (v) ok(v) } })
+    const choix = new Promise<string>((ok) => { boutonsChoix.onclick = (e) => { const v = (e.target as HTMLElement).closest('button')?.dataset.vers; if (v) { signalerAgi(); ok(v) } } })
+    relancer(choix, page.relances(() => poser(page.GUIDE.lequel), () => poser(P2)), page.occupe)
+    donnerLaMain()
+    const vers = await choix
     boutonsChoix.hidden = true
     boutonsChoix.onclick = null
     page.noter(`choix : ${vers}`)

@@ -89,6 +89,8 @@ export function planNuit(o: { placer(aide: string, lieu: string | null): boolean
   function dessiner(): void {
     // Toute l'équipe est posée : le bouton « Partir » bat doucement (on guide la direction, pas une réponse à lire).
     fond.querySelector<HTMLElement>('#pn-partir')!.classList.toggle('pret', aides.length > 0 && aides.every((x) => x.lieu))
+    // Personne n'est placé : « Partir » reste permis, mais petit et gris, ce n'est pas ce que l'écran propose d'abord (Jérémie, 26/12).
+    fond.querySelector<HTMLElement>('#pn-partir')!.classList.toggle('seul', aides.every((x) => !x.lieu))
     boiteAides.innerHTML = ''
     for (const a of aides) {
       // La place de chacun reste dans la bande (vide quand il est posé) : on sait toujours combien ils sont.

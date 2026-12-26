@@ -118,7 +118,7 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'dit', qui: 'augustin', texte: 'Avec les poutres, je refais mon pont. Le petit train pourra passer !', emotion: { nom: 'determination', force: 2 } },
       { t: 'dit', qui: 'firmin', texte: 'Avec les poutres, je refais mon barrage. Ma hutte sera au sec !', emotion: { nom: 'determination', force: 2 } },
       { t: 'temps', montre: 'Plume regarde l’un, puis l’autre ; elle hésite' },
-      // P2 : le choix est dit. La page propose ensuite « Aider Augustin », « Aider Firmin », « Pas encore » (et
+      // P2 : le choix est dit. La page propose ensuite « Aider Augustin : le pont », « Aider Firmin : le barrage », « Chercher une autre idée » (et
       // « Partager les poutres » si le vieux plan est recollé), selon ce que le moteur ouvre.
       { t: 'dit', qui: 'plume', texte: 'Les poutres, c’est pour le pont ou pour le barrage. Pas les deux… Qui est-ce que j’aide ?', emotion: { nom: 'inquietude', force: 1, nuance: 'elle hésite' }, consigne: true, cle: 'P2' },
       { t: 'effets', effets: [{ apprendre: 'dispute.augustin-firmin' }, { evenement: 'dispute.entendue' }] },
@@ -581,7 +581,7 @@ export const MOMENTS_PONT: Moment[] = [
       // ACCROCHE (plus tard) : un compagnon qui éclaire la galerie, Plume déroule la corde elle-même.
       { t: 'temps', montre: 'à un carrefour, deux plaques gravées' },
       { t: 'dit', qui: 'mamie-berenice', texte: 'Lis-moi les plaques, je n’ai pas mes lunettes.', emotion: { nom: 'malice', force: 1 } },
-      { t: 'temps', montre: 'Mamie dit où elle veut aller : « Il faut sortir. » (versions courte et moyenne) ; « Je veux aller là où il y a des arbres. » (version longue)' },
+      { t: 'temps', montre: 'Mamie dit où elle veut aller : « Je veux revoir le jour, moi ! Par où passe-t-on ? » (versions courte et moyenne) ; « Je veux aller là où il y a des arbres. » (version longue)' },
       { t: 'defi', defi: 'plaques-du-carrefour' },
       {
         t: 'geste',

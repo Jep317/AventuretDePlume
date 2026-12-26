@@ -54,6 +54,14 @@ fs.mkdirSync(dossier, { recursive: true })
     const cases = await p.evaluate(() => window.tri.cases())
     bilan.push(await lisible(p, 'tri', 6, 'casier'))
     await capture(`lettre${lettre}-tenue`)
+    // `--patience` : l'enfant attend ; le geste est dit, puis la consigne revient (src/tri.ts, relancerAuCasier).
+    if (lettre === 1 && process.argv.includes('--patience')) {
+      const dites = (t) => p.waitForFunction((x) => window.__vu.bulles.some((j) => j.includes(x)), t, { timeout: 90000 })
+      await dites('Touche une case du casier')
+      await p.waitForFunction(() => document.querySelector('#bulle').hidden)
+      await p.waitForFunction(() => !document.querySelector('#bulle').hidden && document.querySelector('#bulle').textContent.includes('Lis les prénoms'), null, { timeout: 60000 })
+      bilan.push('deux relances devant le casier : le geste, puis la consigne')
+    }
     for (let k = 0; k < erreurs; k++) {
       const fausse = cases.find((c) => c !== bonne && !c.startsWith(bonne.slice(0, 2)))
       await toucher(fausse)
