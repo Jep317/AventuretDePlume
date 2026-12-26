@@ -6,6 +6,7 @@ import type { WebGLRenderer } from 'three'
 import { ECRITEAUX, ELEMENTS } from '../../../src/adventure/histoire/monde'
 import { plaque, poser } from './etiquette'
 import type { Objet } from './tableau'
+import { nommerLesWagons } from './train-vif'
 
 /** Les façades de la place et le lieu dont elles portent le nom ; sa couleur de fond (null : peint sur le bandeau). */
 const FACADES: Record<string, [string, string | null, string]> = {
@@ -46,4 +47,6 @@ export function ecrire(renderer: WebGLRenderer, meuble: (id: string) => Objet | 
     const mot = ECRITEAUX[BRAS[e.nom.split('.')[0]]]
     if (mot) poteau!.racine.add(poser(plaque(renderer, mot, 'Andika', e.largeur, e.hauteur, '#3A2A1A', null), e, 0.002))
   }
+  const train = meuble('petit_train')
+  if (train) nommerLesWagons(renderer, train)
 }
