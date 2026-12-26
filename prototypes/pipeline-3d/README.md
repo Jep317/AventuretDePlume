@@ -636,6 +636,27 @@ seulement loin de la zone de jeu et hors du premier plan. *Propre au lieu* : `ha
 `_poutres.bois_vieux`, à passer ensemble) ; les fagots des crans (objets à toucher, même traitement pour tous) ;
 `qg_dehors_nuit` (un fond peint de nuit vu par la fenêtre, pas un sol). Poids : hutte +6 %, tempête +4 %.
 
+### La roche sans facettes (26/12, entrée des grottes)
+
+Jérémie (26/12, sur l'entrée des grottes) : « surface de grotte bizarre, texture de cailloux avec face visible ». Les
+facettes vont aux arbres, aux buissons et au terrain ; sur une roche vue de près, elles font des ballons cousus.
+La règle 2 de la charte (« facettes douces ») ne vaut donc plus pour la roche de près.
+
+- **Généralisé** : `atelier/fabrique/roche.py`. Une roche est UNE peau continue et lisse (`o.coque`), pas des boules
+  empilées : `relief(P)` (grosses masses au dessus presque plat séparées par des creux nets, bancs de strates, grain
+  large), `poser(B, N, doux)` qui pousse une surface de base jusqu'à la roche, `rocher(c, r)` pour un bloc entier, et
+  `peinture(mousse, haut)` qui relit le MÊME relief (creux et dessous des bancs plus sombres, mousse en haut) : la
+  couleur tombe sur la forme, sans grain serré ni fissures peintes. Côté pages, `rochers(liste, h, couleur, true)`
+  de `src/relief.ts` : des blocs lisses (une boule taillée par des plans, arêtes arrondies ; vingt triangles pour un
+  caillou). Sans ce `true`, les rochers à facettes d'avant, inchangés dans tous les autres lieux.
+- **Propre à la scène** : la forme de l'affleurement de `grottes_bouche` (un éventail autour de l'arche, qui passe
+  par-dessus et replonge dans la colline ; le bord de l'arche reste franc, `doux`), ses six blocs tombés, le lierre
+  qui suit la roche (`devant(x, y)`).
+- **Coût** : l'objet passe de 13 000 à 23 600 triangles, la page de 6,70 à 6,86 Mo. Robot des grottes (voie D) et
+  `fluidite-exacte` verts. Cadence au téléphone pas mesurée.
+- **À la deuxième fois** : un autre lieu qui veut sa roche lisse reprend `roche.py` tel quel ; si Jérémie le demande
+  partout, `rochers()` passe à `lisse` par défaut et les façades de roche (`pierre`) sont refaites une à une.
+
 ## Carnet : ce que chaque tableau a appris
 
 **Tableau 1, la poste (20 décembre)**. Annoncé propre : peau 0 traversée sur 612 images, pince sur
