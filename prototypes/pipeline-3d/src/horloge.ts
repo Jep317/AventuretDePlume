@@ -15,6 +15,7 @@ import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { issueForValue, issueInOrder, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Action, Etat } from '../../../src/adventure/noyau/types'
+import { Aides } from './aides'
 import { selonLeHeros } from './attente'
 import plumeGare from './attente/gare.webp'
 import sansGare from './attente/mascottes/gare.webp'
@@ -109,6 +110,14 @@ function relireLaNotice(oui: boolean): void {
   b.onclick = async () => { s.hidden = true; await P.scene?.lire?.('notice-recopiee', texteDe('notice-de-l-horloge')); s.hidden = !NOTICE_UTILE.includes(enCours) }
   s.append(b)
 }
+const aides = new Aides()
+/** L'écrit se rouvre, avec « Lire avec Plume ». Devant des étiquettes (qu'on lit dans l'image), c'est la notice recopiée. */
+async function relireEnsemble(g: Geste): Promise<void> {
+  attente = 'lecture'
+  if (NOTICE_UTILE.includes(g.sur) && etat.sacoche.includes('notice-recopiee')) await P.scene?.lire?.('notice-recopiee', texteDe('notice-de-l-horloge'))
+  else await P.scene?.lire?.(g.defi!, texteDe(g.defi!))
+  attente = 'occupe'
+}
 /** Ce que l'enfant est en train de faire (pour le robot). */
 let enCours = ''
 async function geste(g: Geste): Promise<void> {
@@ -133,8 +142,13 @@ async function geste(g: Geste): Promise<void> {
       if (GESTES_FAITS[rendu]) P.relancer(joue, [redire, redire])
       await joue
     }
-    if (o.dit) await dire(o.dit.qui, o.dit.texte, !!o.aide)
-    if (heure && o.aide && essai >= 2) await dire(AIDE_CADRAN.qui, AIDE_CADRAN.texte)
+    if (!o.aide) { if (g.defi) aides.reussi(g.defi); if (o.dit) await dire(o.dit.qui, o.dit.texte) }
+    else if (o.dit) {
+      // Les aiguilles ne sont pas sur une heure pile : c'est le cadran qui gêne, pas le mot d'Hector (une aide à la fois).
+      const a = heure && !rendu.endsWith(':00') ? { ...AIDE_CADRAN, relire: false } : g.defi ? aides.erreur(g.defi, o.dit) : { ...o.dit, relire: false }
+      await dire(a.qui, a.texte, true)
+      if (a.relire) await relireEnsemble(g)
+    }
     await apres(avant)
     if (!o.aide || waiting(H, etat, ctx)?.pas !== g) return
   }

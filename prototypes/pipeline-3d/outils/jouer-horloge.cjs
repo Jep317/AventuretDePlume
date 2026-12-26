@@ -1,7 +1,7 @@
 // Robot du chapitre de l'horloge (lot JH1) : horloge.html et ses pages de lieux, servies ensemble (même origine).
 // Il joue comme un enfant, à la souris ou au doigt (--doigt) : il touche ce que le moteur ouvre là où la page dit que c'est, lit
 // (« J'ai lu »), prend une montre puis l'autre, choisit, tourne la grande aiguille du cadran. --erreur : d'abord la mauvaise
-// montre et deux mauvaises heures. Il mène l'horloge des lieux lui-même et ne dessine que ses photos.
+// montre et quatre mauvaises heures (une aide de plus à chaque fois, puis on relit ensemble : src/aides.ts). Il mène l'horloge des lieux lui-même et ne dessine que ses photos.
 // PAGES=horloge,horloge-gare npx vite build ; NODE_PATH=$(npm root -g) CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-horloge.cjs
 //   Avec --facon augustin|ecureuils|commande|boulon (lot JH2, l'heure vraie déjà trouvée ; bâtir aussi horloge-riviere) : il va jusqu'à la fin du chapitre
 //   (la lettre d'Anatole), par ce chemin-là (--roue : il s'arrête avec la roue dans la tour) ; avec --erreur, d'abord les mauvaises roues, les mauvais colis, le mauvais compte. Pour
@@ -40,13 +40,13 @@ const fs = require('fs')
     const cliquer = (c, sel) => (doigt ? c.tap(sel, { force: true, timeout: 5000 }) : c.click(sel, { force: true, timeout: 5000 }))
     await photo('depart')
     await cliquer(p, '#aller')
-    let erreur = args.includes('--erreur') ? 3 : 0, bulle = '', fige = null, recit = '', attendu = 0, recompense = args.includes('--roue') || !facon   // (arrêté avant la fin : pas de récompense)
+    let erreur = args.includes('--erreur') ? 5 : 0, bulle = '', fige = null, recit = '', attendu = 0, recompense = args.includes('--roue') || !facon   // (arrêté avant la fin : pas de récompense)
     const t0 = Date.now(), vus = new Set(), essais = {}
     for (;;) {
       if (Date.now() - t0 > Number(val('--max', 400)) * 1000) throw new Error('trop long')
       const e = await etat()
       if (e.erreurs.length || erreurs.length) throw new Error([...e.erreurs, ...erreurs].join(' ; '))
-      if (e.fin) { await p.screenshot({ path: '/tmp/horloge-fin.jpg', type: 'jpeg' }); const f = await etat(); console.log(f.journal.join('\n')); return fin(0, `VERT en ${Math.round((Date.now() - t0) / 1000)} s : roue ${f.roue}, heure vraie ${f.vraie}, jour ${f.jour}, erreurs montrées ${args.includes('--erreur')}`) }
+      if (e.fin) { await p.screenshot({ path: '/tmp/horloge-fin.jpg', type: 'jpeg' }); const f = await etat(); console.log(f.journal.join('\n')); if (args.includes('--erreur') && args.includes('heure') && !f.journal.some((l) => l.includes('On relit ensemble'))) throw new Error('après quatre erreurs, on n’a pas relu ensemble'); return fin(0, `VERT en ${Math.round((Date.now() - t0) / 1000)} s : roue ${f.roue}, heure vraie ${f.vraie}, jour ${f.jour}, erreurs montrées ${args.includes('--erreur')}`) }
       // La récompense de la journée (src/fin-journee.ts), à la fin du chapitre.
       if (e.attente === 'fin' && !recompense) { recompense = true; await passerLaFin(p, 'horloge', photo); continue }
       const c = await cadre()
@@ -77,7 +77,7 @@ const fs = require('fs')
       if (e.attente === 'geste' && e.geste === 'mecanisme') {
         if (!s.pret) continue
         await poser()
-        const k = essais.mecanisme ?? 0, fautes = args.includes('--erreur') ? ['tourner-la-manivelle', 'fermer-la-porte'] : []
+        const k = essais.mecanisme ?? 0, fautes = args.includes('--erreur') ? ['tourner-la-manivelle', 'fermer-la-porte', 'tourner-la-manivelle'] : []
         if (!vus.has('notice-tour')) { vus.add('notice-tour'); await photo('mecanisme'); await cliquer(p, '#relire-notice'); await p.waitForTimeout(80); await cliquer(c, '#j-ai-lu'); continue }
         const id = 'geste:' + (fautes[k] ?? GESTES[k - fautes.length])
         if (!s.ouverts.includes(id)) continue          // la page n'a pas encore reçu ce que le moteur ouvre
@@ -147,7 +147,7 @@ const fs = require('fs')
         await poser()
         await photo('comparer')
         if (!vus.has('loupe')) { vus.add('loupe'); const o = await c.evaluate(() => window.scene.robot.ouMontre('hector')); await toucher(o); await poser(); await photo('loupe'); const g = await c.evaluate(() => window.scene.etat().comparer.loupe); if (g !== 1) throw new Error('la loupe ne s’ouvre pas : ' + g); await toucher(o); await poser() }
-        await cliquer(c, `[data-choix="${erreur === 3 ? (erreur--, 'montre-du-capitaine') : 'montre-d-hector'}"]`)
+        await cliquer(c, `[data-choix="${erreur === 5 ? (erreur--, 'montre-du-capitaine') : 'montre-d-hector'}"]`)
         continue
       }
       if (s.pret && s.ouverts.length) {
@@ -179,8 +179,8 @@ const ICI = { 'la-notice': 'notice-de-l-horloge', 'qui-a-une-roue': 'chef-de-gar
 const GESTES = ['poser-la-roue', 'fermer-la-porte', 'tourner-la-manivelle']
 /** Les gestes de la roue : le bon, et ce que --erreur essaie d'abord. */
 const ROUE = {
-  guichet: { faux: [['10', '5']] }, 'vieille-roue': {},
-  'roues-en-bois': { bon: 'douze-dents', faux: ['huit-dents', 'dix-dents'] },
-  'colis-du-train': { bon: 'roue-d-horloge', faux: ['roue-de-velo', 'roue-de-moulin'] },
+  guichet: { faux: [['10', '5'], ['10', '5'], ['10', '5']] }, 'vieille-roue': {},
+  'roues-en-bois': { bon: 'douze-dents', faux: ['huit-dents', 'dix-dents', 'huit-dents'] },
+  'colis-du-train': { bon: 'roue-d-horloge', faux: ['roue-de-velo', 'roue-de-moulin', 'roue-de-velo'] },
 }
 const photoFin = (p) => p.screenshot({ path: '/tmp/horloge-rouge.jpg', type: 'jpeg' }).catch(() => {})

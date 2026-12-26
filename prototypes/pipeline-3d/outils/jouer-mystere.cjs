@@ -62,8 +62,6 @@ const PARCOURS = {
     await o.poste((e) => e.main)
     await o.toucherPoste('planche')
     await o.descente(['grottes.terrier', 'feuilles', 'village.sous-la-poste', 'village.poste'])
-    const f = await o.poste((e) => e.margot && e.main)
-    await f.click('[data-choix]')
     await o.poste((e) => e.main && !e.margot && e.faits['secret.garde'])
     await o.photo('le-secret-garde')
     await o.toucherPoste('planche')

@@ -42,18 +42,19 @@ describe('prologue vivant : les répliques validées', () => {
     // L'autrice reste secrète : aucun nom de l'enquête n'est dit à la poste.
     expect(p.some((x) => x.t === 'dit' && /bérénice|mamie|taupe/i.test(x.texte))).toBe(false)
   })
-  it('le tri : R11 à la première lettre seulement, R12 à chaque bonne case', () => {
+  it('le tri : R11 à la première lettre seulement, ensuite l’enveloppe est à lire (R11b, sans le prénom) ; R12 à chaque bonne case', () => {
     expect(cles(moment('trier.l1').pas)).toEqual(['R11'])
-    expect(cles(moment('trier.l2').pas)).toEqual([])
+    expect(['trier.l2', 'trier.l3'].map((id) => cles(moment(id).pas))).toEqual([['R11b'], ['R11b']])
+    for (const id of ['trier.l2', 'trier.l3']) expect(moment(id).pas.some((p) => p.t === 'dit' && /Mila|Lucien|Hector/.test(p.texte))).toBe(false)
     for (const id of ['trier.l1', 'trier.l2', 'trier.l3']) {
       const g = moment(id).pas.find((x) => x.t === 'geste') as Extract<Pas, { t: 'geste' }>
       expect(g.issues.find((i) => i.id === 'bonne-case')?.dit).toMatchObject({ qui: 'plume', cle: 'R12' })
     }
   })
-  it('les consignes (ce que l’enfant doit faire) sont marquées : R7, R10, R11, et V2, V18c, C1 dans la tournée, GZ1, GZ2 (la gazette) et P0 sur la place le matin, P2 et PN1 au pont, CF1 et CF2 chez Firmin, G1 et G2 au grenier et pour la passe, CT1b et CT2b au chantier à trois, BL1 et BL2 au bateau des loutres, RE2, RE4, RE5a, RE6a et RE6e à la halte, N2, N63, N3, NO1 (le nœud), VB1 à VB3, LA2, N28, N61a, N62, NR3, NR4 et NR4a pendant la tempête, et celles du chapitre « Là-haut » (MO) et de l’horloge (HO) ; celles de la fête (FE) sont dans fete.test.ts', () => {
+  it('les consignes (ce que l’enfant doit faire) sont marquées : R7, R10, R11, R11b, et V2, V18c, C1 dans la tournée, GZ1, GZ2 (la gazette) et P0 sur la place le matin, P2 et PN1 au pont, CF1 et CF2 chez Firmin, G1 et G2 au grenier et pour la passe, CT1b et CT2b au chantier à trois, BL1 et BL2 au bateau des loutres, RE2, RE4, RE5a, RE6a et RE6e à la halte, N2, N63, N3, NO1 (le nœud), VB1 à VB3, LA2, N28, N61a, N62, NR3, NR4 et NR4a pendant la tempête, et celles du chapitre « Là-haut » (MO) et de l’horloge (HO) ; celles de la fête (FE) sont dans fete.test.ts', () => {
     // Le mystère (MY) a les siennes, vérifiées par ses buts dans mystere.test.ts.
     const consignes = AVENTURE.moments.filter((m) => !MOMENTS_MYSTERE.includes(m)).flatMap((m) => m.pas.flatMap((p) => (p.t === 'dit' && p.consigne && !p.cle?.startsWith('FE') ? [p.cle] : [])))
-    expect(consignes).toEqual(['R7', 'R10', 'R11', 'V2', 'V18c', 'C1', 'GZ1', 'GZ2', 'P0', 'P2', 'G1', 'PN1', 'CF1', 'CF2', 'G2', 'BL1', 'BL2', 'CT1b', 'CT2b', 'RE2', 'RE4', 'RE5a', 'RE6a', 'RE6e', 'N2', 'N63.port', 'N63.boulangerie', 'N63.riviere', 'N3', 'NO1', 'VB1', 'VB2', 'VB3', 'LA2', 'N28', 'N61a', 'N62', 'NR3', 'NR4', 'NR4a', 'MO1a', 'MO2a', 'MO3', 'MO17', 'BA2', 'BA3', 'MO18', 'MO19', 'MO20', 'MO33', 'MO30', 'MO31', 'MO30', 'MO31', 'MO10', 'MO21', 'MO22', 'MO22a', 'MO23', 'MO24', 'MO25', 'MO29', 'MO16a', 'MO16b', 'MO26',
+    expect(consignes).toEqual(['R7', 'R10', 'R11', 'R11b', 'R11b', 'V2', 'V18c', 'C1', 'GZ1', 'GZ2', 'P0', 'P2', 'G1', 'PN1', 'CF1', 'CF2', 'G2', 'BL1', 'BL2', 'CT1b', 'CT2b', 'RE2', 'RE4', 'RE5a', 'RE6a', 'RE6e', 'N2', 'N63.port', 'N63.boulangerie', 'N63.riviere', 'N3', 'NO1', 'VB1', 'VB2', 'VB3', 'LA2', 'N28', 'N61a', 'N62', 'NR3', 'NR4', 'NR4a', 'MO1a', 'MO2a', 'MO3', 'MO17', 'BA2', 'BA3', 'MO18', 'MO19', 'MO20', 'MO33', 'MO30', 'MO31', 'MO30', 'MO31', 'MO10', 'MO21', 'MO22', 'MO22a', 'MO23', 'MO24', 'MO25', 'MO29', 'MO16a', 'MO16b', 'MO26',
       // L'horloge détraquée (lot HM, 24/12).
       'HO2', 'HO6', 'HO7', 'HO8', 'HO10', 'HO11', 'HO13', 'HO14', 'HO16', 'HO17a', 'HO17b', 'HO17c', 'HO17d', 'HO20a', 'HO19', 'HO20b', 'HO22', 'HO23', 'HO24', 'HO20c', 'HO26', 'HO28', 'HO30', 'HO31', 'HO32', 'HO39'])
   })

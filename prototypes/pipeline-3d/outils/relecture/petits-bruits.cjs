@@ -7,7 +7,7 @@ module.exports = async function petitsBruits(dossier) {
   fs.mkdirSync(dossier, { recursive: true })
   const src = fs.readFileSync(path.join(__dirname, '../../src/farces.ts'), 'utf8')
   const debut = src.indexOf('function note('), fin = src.indexOf('/** Joue un petit bruit')
-  const { code } = esbuild.transformSync(`type Son = string\n${src.slice(debut, fin)}\nwindow.SONS = SONS`, { loader: 'ts', format: 'iife' })
+  const { code } = esbuild.transformSync(`type Son = string\nconst sortie = (c: BaseAudioContext) => c.destination   // (le réglage du son, src/reglages-parent.ts, ne compte pas ici)\n${src.slice(debut, fin)}\nwindow.SONS = SONS`, { loader: 'ts', format: 'iife' })
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' })
   const p = await b.newPage()
   await p.addScriptTag({ content: code })

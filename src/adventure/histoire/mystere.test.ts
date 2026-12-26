@@ -236,7 +236,7 @@ describe('8 et 9. Sous la poste, le secret, le passage', () => {
     let e = aller(descendre(deviner(GUETTE.owl)), 'village.sous-la-poste', 'village.poste')
     expect([e.faits['secret.barnabe'], e.faits['secret.garde']]).toEqual([true, false])
     dits = []
-    e = faire(e, 'c-est-un-secret', 'secret')
+    e = faire(e, 'c-est-un-secret')
     expect([e.faits['secret.garde'], entendu('MY48')]).toEqual([true, true])
     const debut = MATINS.owl.journal.length
     expect(e.journal.slice(debut).flatMap((x) => x.evenements).filter((x) => x.public)).toEqual([])
@@ -272,7 +272,7 @@ describe('Pépin, le deuxième auteur', () => {
     e = guet(PISTES.meuble(aller(auVillage(e), 'village.poste')))
     expect(noms(e)).toContain('relire.flute')
     dits = []
-    faire(aller(descendre(deviner(e)), 'village.sous-la-poste', 'village.poste'), 'c-est-un-secret', 'secret')
+    faire(aller(descendre(deviner(e)), 'village.sous-la-poste', 'village.poste'), 'c-est-un-secret')
     expect(entendu('MY48')).toBe(false)
   })
 
@@ -380,7 +380,7 @@ describe('guider : les buts, et ce qui se dit', () => {
     e = voir(aller(e, 'grottes.terrier'), 'MB18')
     e = voir(faire(e, 'le-brouillon', 'lu'), 'MB19.grottes.terrier')
     e = voir(aller(e, 'village.sous-la-poste', 'village.poste'), 'MB20')
-    e = voir(faire(e, 'c-est-un-secret', 'secret'), 'MB21.village.poste')
+    e = voir(faire(e, 'c-est-un-secret'), 'MB21.village.poste')
     for (const v of ['village.sous-la-poste', 'grottes.terrier', 'grottes.galerie', 'foret.lisiere', 'foret.murmures']) e = voir(aller(e, v))
     e = voir(faire(e, 'poser-le-poeme', 'pose'), 'MB2')
     e = voir(faire(e, 'poeme-de-pepin', 'signer'))

@@ -1640,6 +1640,11 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   repère du lieu où l'on est (qui reste à l'origine : vues, chemins, place de Plume inchangés). Un nouveau lieu du
   village s'ajoute à village.json et se voit depuis les autres sans rien coder. Lettres et drapeaux suivent dans
   tous les décors montés.
+- **Aides en trois temps après une erreur** (26/12, revue « l'enfant sait-il quoi faire ? ») : `src/aides.ts` et
+  `src/aides.textes.ts`, communs à tous les défis de l'histoire. Première erreur : la réplique des fiches. Puis un ou deux
+  indices dits, qui n'écartent ni ne nomment rien. Puis « On relit ensemble ! » : la page rouvre l'écrit et son bouton
+  « Lire avec Plume ». Un défi nouveau : sa ligne dans `AIDES` ; la page appelle `aides.erreur(defi, base)`, rouvre l'écrit si
+  `relire`, et `aides.reussi(defi)`. Un écrit qui se lit dans la scène ne contient jamais le nom écrit sur le bouton à toucher.
 - Cadrages : place visée un peu plus haut (on voit les montagnes et la gare au-dessus des toits) ; rue regardée depuis
   le trottoir d'en face, en hauteur, vers l'aire de jeux et les montagnes (l'ancienne vue était derrière les maisons
   d'en face ajoutées au lot H). Robots : jouer-tournee vérifie que rien ne brille au repos et que le survol éclaire.
