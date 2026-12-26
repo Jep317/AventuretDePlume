@@ -15,7 +15,7 @@ let p
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   await require('./sonde.cjs')(p, 'lettre-en-main')
-  await p.goto(`file://${path.resolve(__dirname, '../dist-tournee/tournee.html')}#livrer&sans-annexes&muet&calme&vite=${val('--vite', '4')}`)
+  await p.goto(`${require('./heros.cjs').adresse('tournee', path.resolve(__dirname, '../dist-tournee/tournee.html'))}#livrer&sans-annexes&muet&calme&vite=${val('--vite', '4')}`)
   const etat = () => p.evaluate(() => window.tournee.etat())
   const pret = async () => { await p.waitForFunction(() => window.tournee?.etat().pret, null, { timeout: 90000 }); verif(!fautes.length, fautes.join(' | ')); return etat() }
   let n = 0
