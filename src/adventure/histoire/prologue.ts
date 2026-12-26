@@ -245,6 +245,10 @@ export const BUTS_PROLOGUE: But[] = [
   { lieu: 'village.place', si: HEURE_DE_DORMIR, vers: 'jouer:a-l-auberge', dit: { qui: 'plume', texte: 'L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G7.place' } },
 ]
 
+/** Au quai, le tout premier déplacement : comment le jeu marche. Dit cette fois-là seulement, jamais pour les flèches suivantes
+ *  (Jérémie, 26/12 : « juste pour celle-là, pour lui expliquer comment le jeu fonctionne »). PROPOSÉE, à relire en jeu. */
+export const PREMIERE_FLECHE: DitPrologue = { qui: 'plume', texte: 'C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.', emotion: { nom: 'joie', force: 1 }, consigne: true, cle: 'R8c' }
+
 /** Sur la place, si l'enfant hésite encore après le but redit : les choix qu'il a (Jérémie, 23/12). */
 export const CHOIX_DE_LA_PLACE: DitPrologue = { qui: 'plume', texte: 'D’ici, je peux aller à la poste, à la boulangerie, au port, ou dans la rue de Mirabou.', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G0' }
 
