@@ -5,11 +5,11 @@
 // facettes (même style que les arbres et les objets). Communs :
 //   - terrain(f, zone)  : un maillage en relief, couleurs par sommet, ombres reçues ;
 //   - bruit(x, z)       : un bruit doux et déterministe (0 à 1) pour les bosses et les taches ;
-//   - rochers(liste)    : des rochers à facettes posés sur le terrain (une seule forme répétée) ;
+//   - rochers(liste)    : des rochers posés sur le terrain (une seule forme répétée), à facettes ou lisses ;
 //   - bosquet(liste)    : une forêt lointaine de sapins simples (une seule forme répétée), pour les pentes au loin.
 // Un lieu garde sa forme dans son propre fichier (src/riviere-relief.ts pour la rive ouest).
-import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, ConeGeometry, DodecahedronGeometry, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, ConeGeometry, DodecahedronGeometry, DoubleSide, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 export type Hauteur = (x: number, z: number) => number
 /** La couleur d'un point : sa position, sa pente (0 plat, 1 à 45°, plus raide au-delà) et un bruit (0 à 1). */
@@ -140,9 +140,43 @@ export function bande(ligne: [number, number][], demi: number, sol: Hauteur, cou
 // La couleur est portée par chaque copie (setColorAt) ; le matériau reste blanc, sinon elle compte deux fois
 // (couleur × couleur : rochers et sapins lointains presque noirs ; trouvé par la charte des matières, 21/12).
 // ─── Rochers et forêts lointaines ────────────────────────────────────────────────────────────────
-/** Des rochers à facettes : [x, z, taille] ; posés à la hauteur du terrain (enfoncés d'un tiers). */
-export function rochers(liste: [number, number, number][], h: Hauteur, couleur = '#9A948A'): InstancedMesh {
-  const m = new InstancedMesh(new DodecahedronGeometry(1, 0), new MeshStandardMaterial({ color: '#FFFFFF', flatShading: true, roughness: 0.9 }), liste.length)
+/** La forme d'un rocher lisse : une boule taillée par quelques plans, aux arêtes arrondies (pas de facettes à la lumière),
+ *  plus sombre vers le pied. Un caillou (`fin` = 0) n'a que vingt triangles : à sa taille, on ne les voit pas. */
+function blocLisse(fin: number): BufferGeometry {
+  const brut = new IcosahedronGeometry(1, fin)
+  brut.deleteAttribute('uv')
+  brut.deleteAttribute('normal')
+  const g = mergeVertices(brut), P = g.attributes.position, c = new Float32Array(P.count * 3)
+  const plans = Array.from({ length: 9 }, (_, i) => ({ n: new Vector3(h2(i, 21) - 0.5, h2(i, 22) - 0.35, h2(i, 23) - 0.5).normalize(), d: 0.62 + h2(i, 24) * 0.3 }))
+  const v = new Vector3()
+  for (let i = 0; i < P.count; i++) {
+    v.fromBufferAttribute(P, i).normalize()
+    let inv = 1                                   // 1 / rayon : le plan le plus proche gagne, en douceur (arête arrondie)
+    for (const p of plans) inv += Math.max(0, v.dot(p.n) / p.d - 1) ** 2 * 6
+    const r = 1 / Math.sqrt(inv) * (1 + (valeur(v.x * 2.3 + v.y * 1.7, v.z * 2.3 - v.y) - 0.5) * 0.12)
+    P.setXYZ(i, v.x * r, v.y * r, v.z * r)
+    c.fill(0.8 + 0.2 * doux(-0.5, 0.6, v.y), i * 3, i * 3 + 3)
+  }
+  g.setAttribute('color', new BufferAttribute(c, 3))
+  g.computeVertexNormals()
+  return g
+}
+
+/** Des rochers posés sur le terrain, en [x, z, rayon] : une seule forme répétée. `lisse` (26/12, entrée des grottes) : des
+ *  blocs sans facettes visibles, au lieu des rochers à facettes. */
+export function rochers(liste: [number, number, number][], h: Hauteur, couleur = '#9A948A', lisse = false): InstancedMesh {
+  if (lisse) {
+    const gros = liste.filter((r) => r[2] >= 0.15), petits = liste.filter((r) => r[2] < 0.15)
+    if (gros.length && petits.length) {          // deux finesses : les gros portent les petits (un seul objet rendu à la page)
+      const m = poserRochers(gros, h, couleur, new InstancedMesh(blocLisse(2), new MeshStandardMaterial({ color: '#FFFFFF', vertexColors: true, roughness: 0.9 }), gros.length))
+      m.add(poserRochers(petits, h, couleur, new InstancedMesh(blocLisse(0), new MeshStandardMaterial({ color: '#FFFFFF', vertexColors: true, roughness: 0.9 }), petits.length)))
+      return m
+    }
+    return poserRochers(liste, h, couleur, new InstancedMesh(blocLisse(gros.length ? 2 : 0), new MeshStandardMaterial({ color: '#FFFFFF', vertexColors: true, roughness: 0.9 }), liste.length))
+  }
+  return poserRochers(liste, h, couleur, new InstancedMesh(new DodecahedronGeometry(1, 0), new MeshStandardMaterial({ color: '#FFFFFF', flatShading: true, roughness: 0.9 }), liste.length))
+}
+function poserRochers(liste: [number, number, number][], h: Hauteur, couleur: string, m: InstancedMesh): InstancedMesh {
   const q = new Quaternion(), M = new Matrix4()
   liste.forEach(([x, z, r], i) => {
     q.setFromAxisAngle(new Vector3(h2(i, 3) - 0.5, 1, h2(i, 7) - 0.5).normalize(), h2(i, 11) * 6.28)
