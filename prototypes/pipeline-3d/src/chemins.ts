@@ -1,7 +1,7 @@
 // Un chemin aux bords doux sur un terrain en facettes (relief.ts). Peint triangle par triangle, un sentier étroit a des
 // bords en dents de scie (Jérémie, 22/12 : « pas très beau le sentier »). Ici le terrain garde ses facettes, et la terre
 // battue se pose par-dessus : un masque (une petite image vue de haut) dit où est le chemin, la carte graphique en
-// adoucit le bord. La teinte du terrain ne doit alors plus peindre le chemin elle-même (elle peint l'herbe dessous).
+// adoucit le bord (un fondu d'une vingtaine de centimètres : l'herbe s'use, elle ne se coupe pas). La teinte du terrain ne doit alors plus peindre le chemin elle-même (elle peint l'herbe dessous).
 import { Color, DataTexture, LinearFilter, RedFormat, Vector2, type Mesh, type MeshStandardMaterial } from 'three'
 import type { Zone } from './relief'
 
@@ -33,7 +33,7 @@ export function cheminDoux(sol: Mesh, sur: (x: number, z: number) => boolean, to
       .replace('#include <common>', '#include <common>\nvarying vec2 vSol; uniform sampler2D uChemin; uniform vec2 uCheminDe, uCheminTaille; uniform vec3 uTerreBord, uTerre;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         float cheminIci = texture2D(uChemin, (vSol - uCheminDe) / uCheminTaille).r;
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(uTerreBord, uTerre, smoothstep(0.55, 1.0, cheminIci)), smoothstep(0.4, 0.56, cheminIci));`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(uTerreBord, uTerre, smoothstep(0.5, 1.0, cheminIci)), smoothstep(0.22, 0.7, cheminIci));`)
   }
   m.customProgramCacheKey = () => cle.call(m) + '|chemin'
   m.needsUpdate = true

@@ -10,8 +10,9 @@ import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { nature } from './details'
 import { Eau, coulerTout } from './eau'
 import { HaloLanterne, lueur } from './grande-lanterne'
+import { cheminDoux } from './chemins'
 import { hexton, ton } from './matieres'
-import { CHEMIN, distLigne, hauteur, HALTE, LARGEUR_CHEMIN, LARGEUR_SOURCE, MER, niveauChemin, niveauSource, riviereLargeur, riviereNiveau, riviereX, SOURCE, sommet, surChemin, teinte, TERRASSE } from './observatoire-relief'
+import { CHEMIN, distLigne, hauteur, HALTE, LARGEUR_CHEMIN, LARGEUR_SOURCE, MER, niveauChemin, niveauSource, riviereLargeur, riviereNiveau, riviereX, SOURCE, sommet, surChemin, teinte, terreBattue, TERRASSE } from './observatoire-relief'
 import { separerArbres, varier } from './arbres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import type { Rendu } from './rendu'
@@ -67,7 +68,7 @@ export async function monterObservatoire(R: Rendu, res: Ressources, png: (c: str
 
   // ─── Le terrain (fin près, moyen jusqu'à la montagne, grand pas au loin), la mer ──────────────────
   const PRES = { x0: -26, x1: 24, z0: -24, z1: 44, pas: 0.4 }
-  R.monde.add(terrain(hauteur, teinte, PRES))
+  R.monde.add(cheminDoux(terrain(hauteur, (x, y, z, p, b) => teinte(x, y, z, p, b, false), PRES), terreBattue, [ton('terre', 2.1), ton('terre', 2.5)], PRES))
   R.monde.add(terrain(hauteur, teinte, { x0: -60, x1: 70, z0: -110, z1: -24, pas: 1.5 }))
   R.monde.add(terrain(hauteur, teinte, { x0: -60, x1: -26, z0: -24, z1: 60, pas: 1.5 }))
   R.monde.add(terrain(hauteur, teinte, { x0: 24, x1: 70, z0: -24, z1: 60, pas: 1.5 }))

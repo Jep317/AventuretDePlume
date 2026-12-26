@@ -13,9 +13,10 @@ import { largeurEau, petitPont } from './ruisseau'
 import { lireFarces, monterFarces, type Farces } from './farces'
 import { Accompagne, Penombre } from './penombre'
 import { nature as details } from './details'
-import { hexton } from './matieres'
+import { cheminDoux } from './chemins'
+import { hexton, ton } from './matieres'
 import { bosquet, rochers, semer as semerPartout, surMaillage, terrain, touffes } from './relief'
-import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, litRuisseau, dansLaGorge, pres, riviereX, teinte } from './grottes-relief'
+import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, litRuisseau, dansLaGorge, pres, riviereX, teinte, terreBattue } from './grottes-relief'
 import { monterSalleCristaux, type SalleCristaux } from './salle-cristaux'
 import { passage, porteBois, type PorteBois } from './porte-bois'
 import { OUVERTURE, monterSallePeinte, type SallePeinte } from './salle-peinte'
@@ -48,7 +49,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   const groupe = new Group()
   groupe.name = 'grottes.entree'
   const FIN = { x0: -36, x1: 40, z0: -40, z1: 32, pas: 0.45 }, LARGE = { x0: -300, x1: 300, z0: -300, z1: 200, pas: 5, trou: [-35, 39, -39, 31] as [number, number, number, number] }
-  groupe.add(terrain(hauteur, teinte, FIN))
+  groupe.add(cheminDoux(terrain(hauteur, (x, y, z, p, b) => teinte(x, y, z, p, b, false), FIN), terreBattue, [ton('terre', 2.2), ton('terre', 2.6)], FIN))
   groupe.add(terrain(hauteur, teinte, LARGE))
   // la hauteur telle que les deux terrains la dessinent (ce qui est posé au loin suit les grands triangles)
   const hFin = surMaillage(hauteur, FIN), hLarge = surMaillage(hauteur, LARGE)

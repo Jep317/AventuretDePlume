@@ -37,7 +37,18 @@ export function bruit(x: number, z: number, echelle = 6): number {
 export const doux = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
 // ─── Le terrain ──────────────────────────────────────────────────────────────────────────────────
-/** Un terrain en relief sur une grille, en facettes (chaque triangle a sa couleur : celle de son milieu). */
+/** L'herbe d'un même pré n'est jamais tout à fait la même : de grandes plages plus jaunes ou plus bleues (11 m), d'autres un peu
+ *  plus claires ou plus sombres (4,5 m). Seul le vert bouge ; la terre, la pierre, le sable et la neige restent tels quels. */
+export function varierHerbe(c: Color, x: number, z: number): Color {
+  const vert = Math.min(1, Math.max(0, (c.g - Math.max(c.r, c.b)) / (0.25 * c.g + 1e-6)))
+  if (!vert) return c
+  const chaud = (bruit(x + 71, z - 29, 11) - 0.5) * 2 * vert, clair = 1 + (bruit(x - 13, z + 57, 4.5) - 0.5) * 0.45 * vert
+  return c.setRGB(c.r * (1 + 0.45 * chaud) * clair, c.g * (1 + 0.08 * chaud) * clair, c.b * (1 - 0.3 * chaud) * clair)
+}
+/** Un terrain en relief sur une grille, en facettes. La couleur se demande au milieu de chaque triangle ; chaque sommet prend la
+ *  moyenne des triangles qui le touchent : deux matières voisines se fondent au lieu de se couper en dents de scie, et les
+ *  facettes ne se lisent plus que par la lumière. Ce qui ne se mélange pas : une paroi raide (sur
+ *  ses grands triangles, l'herbe du haut coulerait en traînées) et le noir (le fond d'un trou). */
 export function terrain(h: Hauteur, teinte: Teinte, z: Zone): Mesh {
   const nx = Math.round((z.x1 - z.x0) / z.pas), nz = Math.round((z.z1 - z.z0) / z.pas)
   const H = (x: number, zz: number) => {
@@ -48,7 +59,7 @@ export function terrain(h: Hauteur, teinte: Teinte, z: Zone): Mesh {
   const ys = new Float32Array((nx + 1) * (nz + 1))
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) ys[j * (nx + 1) + i] = H(z.x0 + i * z.pas, z.z0 + j * z.pas)
   const pos = new Float32Array(nx * nz * 6 * 3), col = new Float32Array(nx * nz * 6 * 3)
-  const c = new Color()
+  const c = new Color(), somme = new Float32Array((nx + 1) * (nz + 1) * 4), coins = new Uint32Array(nx * nz * 6), seul = new Float32Array(nx * nz * 6)
   let k = 0
   const tri = (a: number[], b: number[], d: number[]) => {
     const mx = (a[0] + b[0] + d[0]) / 3, my = (a[1] + b[1] + d[1]) / 3, mz = (a[2] + b[2] + d[2]) / 3
@@ -57,14 +68,23 @@ export function terrain(h: Hauteur, teinte: Teinte, z: Zone): Mesh {
     const nX = uy * vz - uz * vy, nY = uz * vx - ux * vz, nZ = ux * vy - uy * vx
     const pente = Math.hypot(nX, nZ) / Math.max(1e-6, Math.abs(nY))
     const t = teinte(mx, my, mz, pente, bruit(mx, mz, 2.5))
-    c.set(t as Color)
-    for (const p of [a, b, d]) { pos.set(p, k * 3); col.set([c.r, c.g, c.b], k * 3); k++ }
+    varierHerbe(c.set(t as Color), mx, mz)
+    const garde = c.r + c.g + c.b < 0.02 ? 1 : doux(1.1, 1.9, pente), w = 1 - garde          // la part de sa couleur qu'il garde pour lui
+    for (const p of [a, b, d]) {
+      pos.set([p[0], p[1], p[2]], k * 3)
+      col.set([c.r, c.g, c.b], k * 3)
+      const s = p[3]
+      seul[k] = garde
+      coins[k++] = s
+      somme[s * 4] += c.r * w; somme[s * 4 + 1] += c.g * w; somme[s * 4 + 2] += c.b * w; somme[s * 4 + 3] += w
+    }
   }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const P = (ii: number, jj: number) => [z.x0 + ii * z.pas, ys[jj * (nx + 1) + ii], z.z0 + jj * z.pas]
+    const P = (ii: number, jj: number) => [z.x0 + ii * z.pas, ys[jj * (nx + 1) + ii], z.z0 + jj * z.pas, jj * (nx + 1) + ii]
     const a = P(i, j), b = P(i + 1, j), d = P(i, j + 1), e = P(i + 1, j + 1)
     if ((i + j) % 2) { tri(a, d, b); tri(b, d, e) } else { tri(a, d, e); tri(a, e, b) }
   }
+  coins.forEach((s, i) => { if (seul[i] < 1) for (let v = 0; v < 3; v++) col[i * 3 + v] = col[i * 3 + v] * seul[i] + (somme[s * 4 + v] / somme[s * 4 + 3]) * (1 - seul[i]) })
   const g = new BufferGeometry()
   g.setAttribute('position', new BufferAttribute(pos, 3))
   g.setAttribute('color', new BufferAttribute(col, 3))

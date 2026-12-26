@@ -9,9 +9,10 @@ import { lireFarces, monterFarces, type Farces } from './farces'
 import { Eau, coulerTout } from './eau'
 import { nature as details } from './details'
 import { HaloLanterne } from './grande-lanterne'
-import { hexton } from './matieres'
+import { cheminDoux } from './chemins'
+import { hexton, ton } from './matieres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, largeurRuisseau, LISIERE, MER, niveauRuisseau, PONT, RONDINS, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, VOIE_Z } from './halte-relief'
+import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, largeurRuisseau, LISIERE, MER, niveauRuisseau, PONT, RONDINS, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, terreBattue, VOIE_Z } from './halte-relief'
 import { nommerLesWagons, TrainVivant } from './train-vif'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -74,9 +75,11 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   plume.racine.position.y = 0.32
 
   // ─── Le terrain, la mer ───────────────────────────────────────────────────────────────────────────
-  R.monde.add(terrain(hauteur, teinte, { x0: -42, x1: 36, z0: -34, z1: 30, pas: 0.5 }))
+  const PRES = { x0: -42, x1: 36, z0: -34, z1: 30, pas: 0.5 }, MOYEN = { x0: -42, x1: 72, z0: -82, z1: -34, pas: 1.5 }
+  const herbe: typeof teinte = (x, y, z, p, b) => teinte(x, y, z, p, b, false)
+  R.monde.add(cheminDoux(terrain(hauteur, herbe, PRES), terreBattue, [ton('terre', 2.2), ton('terre', 2.6)], PRES))
   // entre les deux, un pas moyen jusqu'à l'alpage et l'observatoire (vus à la longue-vue : le grand pas y fait des pics)
-  R.monde.add(terrain(hauteur, teinte, { x0: -42, x1: 72, z0: -82, z1: -34, pas: 1.5 }))
+  R.monde.add(cheminDoux(terrain(hauteur, herbe, MOYEN), terreBattue, [ton('terre', 2.2), ton('terre', 2.6)], MOYEN, 0.2))
   R.monde.add(terrain(hauteur, teinte, { x0: 36, x1: 72, z0: -34, z1: 30, pas: 1.5 }))
   R.monde.add(terrain(hauteur, teinte, { x0: -340, x1: 340, z0: -340, z1: 200, pas: 5, trou: [-41, 71, -81, 29] }))
   const mer = new Mesh(new PlaneGeometry(1600, 1600), new MeshStandardMaterial({ color: '#4E9CC2', roughness: 0.35 }))
