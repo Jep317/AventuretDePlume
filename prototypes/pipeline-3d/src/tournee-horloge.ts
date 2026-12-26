@@ -1,6 +1,5 @@
 // Dans la tournée, à la poste : l'horloge à oiseau et sa chambre, le passage de Rubis (horloge-chambre.ts).
-import { montrerBoutons } from './boutons'
-import { $, params } from './page'
+import { params } from './page'
 import { gagnerSouvenir } from './passages'
 import { HORLOGE } from './passages.textes'
 import { choisirEnLisant, veutOuvrir } from './passage-jeu'
@@ -86,23 +85,7 @@ export function monterHorloge(page: PageTournee) {
       void chezLui()
       await dis(T.porte)
       await dis(T.mots)
-      const lire = async () => {
-        $('#ecrit').textContent = page.MOTS_HORLOGE
-        $('#ecrit').hidden = false
-        const boite = $('#lecture-pres'), boutons = boite.querySelector<HTMLElement>('.boutons')!
-        boite.className = 'lecture-pres papier imprimerie'
-        boutons.style.display = 'none'
-        boite.hidden = false
-        try {
-          while ((await montrerBoutons([{ id: 'ensemble', texte: 'Lire avec Plume' }, { id: 'lu', texte: 'J’ai lu' }])) === 'ensemble') { page.voix.couper(); void page.voix.dire('plume', page.MOTS_HORLOGE, { lireEnsemble: true }) }
-          page.voix.couper()
-          page.encore(n)
-          page.noter('l’enfant a lu les mots de l’horloge')
-        } finally { boite.hidden = true; boutons.style.display = '' }
-      }
-      await lire()
-      await dis(T.consigne)
-      await choisirEnLisant(page.pagePassage(n), { objets: c.cles.map((id) => ({ id, objet: `cle.${id}#tout` })), bon: BONNE_CLE, lire, relis: T.relis, relance: T.relanceCles, bouton: '📜 Les mots' })
+      await choisirEnLisant(page.pagePassage(n), { objets: c.cles.map((id) => ({ id, objet: `cle.${id}#tout` })), bon: BONNE_CLE, texte: page.MOTS_HORLOGE, consigne: () => dis(T.consigne), relis: T.relis, relance: T.relanceCles })
       page.encore(n)
       if (!params.has('muet')) jouerSon('scintille')
       void page.cam.aller(VUE_HORLOGE, 1.1)

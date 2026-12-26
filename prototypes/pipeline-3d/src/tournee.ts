@@ -71,6 +71,7 @@ import { monterJardin, pancarteJardin, type JardinMonde } from './jardin-monde'
 import { JEU as JEU_JARDIN } from './jardin'
 import { JEU as REVES } from './reves'
 import { JEU as BATEAU_PAPIER, tanguer } from './bateau-papier'
+import { cacherMots, motsVisibles } from './passage-jeu'
 import { MUR_HORLOGE } from './passages.textes'
 import { GrandeHorloge } from './gare-monde'
 import { etatDeLHorloge, heureDuMoment, horlogeReparee } from './horloge-partout'
@@ -2487,8 +2488,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   machine?.brancher(null)
   machine?.ouvrirTrappe(false)
   viePlume.tenir('montrerL', 0)
-  $('#passage-ensemble').hidden = $('#passage-lu').hidden = true
-  $('#boite-revenir').hidden = false
+  cacherMots()
   passer.hidden = true
   lumiere.style.opacity = '0'
   lacherMot?.()
@@ -2805,7 +2805,7 @@ window.tournee = {
   visiter: (lieu: string) => arriver(partie, lieu, null),
   jardin: () => jardin,
   /** Le passage de Boulon : la machine, et si l'on est dans l'atelier. */
-  passage: () => ({ marche: machine?.marche ?? 0, trappe: machine?.ouverture ?? 0, coin: !!coin, lire: !$('#passage-lu').hidden && !$('#lecture-pres').hidden, panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
+  passage: () => ({ marche: machine?.marche ?? 0, trappe: machine?.ouverture ?? 0, coin: !!coin, lire: motsVisibles(), panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
   casquette: casquetteDansTete,
   /** Le mot que Barnabé dicte (robots). */
   motDicte: () => (etat.enCours && estEtiquetage(etat.enCours.moment) ? dictatedWord(H, etat, `courrier.${etat.enCours.moment.slice('etiqueter.'.length)}`) : null),

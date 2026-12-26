@@ -176,7 +176,7 @@ async function montrerLieu(lieu: string, depuis: string | null, montre = reglage
     noir(p.titre, p.image)
     pageCourante = p.page
     scene = await cadres.charger(p.page, p.titre)
-    scene.lireAvec?.((t) => void voix.dire('plume', t, { lireEnsemble: true }))
+    scene.lireAvec?.((t) => { voix.couper(); if (t) void voix.dire('plume', t, { lireEnsemble: true }) })
     pagesVues.push(p.page)
   }
   lieuMontre = lieu
@@ -222,7 +222,7 @@ async function planer(): Promise<void> {
     noir(PAGES['montagne.alpage'].titre, PAGES['montagne.alpage'].image)
     pageCourante = PAGES['montagne.alpage'].page
     scene = await cadres.charger(pageCourante, PAGES['montagne.alpage'].titre)
-    scene.lireAvec?.((t) => void voix.dire('plume', t, { lireEnsemble: true }))
+    scene.lireAvec?.((t) => { voix.couper(); if (t) void voix.dire('plume', t, { lireEnsemble: true }) })
     pagesVues.push(pageCourante)
     await scene.regler(reglage('montagne.alpage'))
   }
