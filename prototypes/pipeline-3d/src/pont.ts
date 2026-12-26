@@ -788,7 +788,7 @@ const VUES: Record<string, number[]> = {
   // (22/12 : tournée un peu vers l'aval, pour qu'on voie aussi les balançoires de la liane)
   appels: [-12.6, 3.3, 5.3, -6.05, 1.15, 0.8],
   // La même, plus basse : les boutons du choix ne cachent ni Plume ni les deux voisins (26/12).
-  ou: [-12.4, 3.1, 5.6, -6.05, 0.38, 1.08],
+  ou: [-12.6, 3.15, 5.85, -6.05, 0.25, 1.15],
   // La dispute (22/12) : les deux voisins de profil, face à face ; puis Plume qui la commente, eux derrière elle ; de près.
   querelle: [-9.5, 1.15, 3.5, -6.7, 0.5, 3.3],
   'querelle-augustin': [-9.1, 1.05, 3.6, -6.7, 0.52, 3.0],
