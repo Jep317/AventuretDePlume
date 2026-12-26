@@ -25103,9 +25103,9 @@
   "qui": "hector",
   "texte": "Relis mon petit mot. Ma montre dit-elle l’heure vraie ?",
   "fichier": "c4aac328.mp3",
-  "sim": 0.95,
-  "entendu": "Relis mon petit mot,  m'amontre du tel l'heure vraie.",
-  "duree": 2.9,
+  "sim": 1.0,
+  "entendu": "Relis mon petit mot, ma montre dit-elle leur vrai ?",
+  "duree": 2.81,
   "exag": 0.48,
   "cfg": 0.45,
   "emotion": {
@@ -25935,5 +25935,957 @@
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": null
+ },
+ "b32de661": {
+  "qui": "barnabe",
+  "texte": "Et celle-ci ? Lis l’enveloppe.",
+  "fichier": "b32de661.mp3",
+  "sim": 1.0,
+  "entendu": "Et celle-ci lit l'enveloppe.",
+  "duree": 1.89,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon, tend l’enveloppe"
+  }
+ },
+ "f54caeb4": {
+  "qui": "barnabe",
+  "texte": "Deux lettres violettes, déjà ! Il faut comprendre. On s’organise ?",
+  "fichier": "f54caeb4.mp3",
+  "sim": 1.0,
+  "entendu": "Deux lettres violettes déjà, il faut comprendre, on s'organise.",
+  "duree": 5.11,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "bougon"
+  }
+ },
+ "a23881c4": {
+  "qui": "plume",
+  "texte": "Oui ! D’abord : qui nous les envoie ?",
+  "fichier": "a23881c4.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, d'abord, qui nous les envoie.",
+  "duree": 2.05,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "vive"
+  }
+ },
+ "1e8d77da": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Il n’y a pas de nom. Quelqu’un se cache !",
+  "fichier": "1e8d77da.mp3",
+  "sim": 0.86,
+  "entendu": "Hum, il n'y a pas de nom, quelqu'un se cache.",
+  "duree": 2.34,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "bougon"
+  }
+ },
+ "b55fa577": {
+  "qui": "barnabe",
+  "texte": "Et comment elles arrivent jusqu’à nous ?",
+  "fichier": "b55fa577.mp3",
+  "sim": 1.0,
+  "entendu": "et comment elles arrivent jusqu'à nous.",
+  "duree": 1.57,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "réfléchit"
+  }
+ },
+ "96cdcd7c": {
+  "qui": "plume",
+  "texte": "C’est vrai, ça ! On ne voit jamais passer personne.",
+  "fichier": "96cdcd7c.mp3",
+  "sim": 1.0,
+  "entendu": "C'est vrai, ça, on ne voit jamais passer personne.",
+  "duree": 3.3,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "1553324e": {
+  "qui": "barnabe",
+  "texte": "Et toi, qu’est-ce que tu veux savoir encore ?",
+  "fichier": "1553324e.mp3",
+  "sim": 1.0,
+  "entendu": "Et toi, qu'est-ce que tu veux savoir encore ?",
+  "duree": 2.08,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d3fedb2a": {
+  "qui": "plume",
+  "texte": "Pourquoi on nous les envoie, à nous ?",
+  "fichier": "d3fedb2a.mp3",
+  "sim": 1.0,
+  "entendu": "Pourquoi on nous les envoie à nous ?",
+  "duree": 1.77,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "intriguée"
+  }
+ },
+ "9a4514a1": {
+  "qui": "barnabe",
+  "texte": "Bonne question. On a peut-être quelque chose à nous dire.",
+  "fichier": "9a4514a1.mp3",
+  "sim": 1.0,
+  "entendu": "Bonne question. On a peut-être quelque chose à nous dire ?",
+  "duree": 2.47,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "réfléchit"
+  }
+ },
+ "b92fa3b6": {
+  "qui": "plume",
+  "texte": "Alors, cherchons ! Chaque indice nous aidera à répondre.",
+  "fichier": "b92fa3b6.mp3",
+  "sim": 1.0,
+  "entendu": "Alors, cherchons. Chaque indice nous aidera à répondre.",
+  "duree": 3.62,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "d0007335": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Est-ce que ça nous dit COMMENT les lettres arrivent ?",
+  "fichier": "d0007335.mp3",
+  "sim": 0.88,
+  "entendu": "Hum, est-ce que ça nous dit comment les lettres arrivent ?",
+  "duree": 3.15,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "b5f9cade": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Est-ce que ça nous dit POURQUOI on nous les envoie ?",
+  "fichier": "b5f9cade.mp3",
+  "sim": 0.89,
+  "entendu": "Hum, est-ce que ça nous dit pourquoi on nous les envoie ?",
+  "duree": 3.79,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "8d19ed88": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Est-ce que ça nous dit QUI envoie les lettres ?",
+  "fichier": "8d19ed88.mp3",
+  "sim": 0.87,
+  "entendu": "Hum, est-ce que ça nous dit qui envoie les lettres ?",
+  "duree": 2.13,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "36b5145e": {
+  "qui": "barnabe",
+  "texte": "Hmpf. L’encre est violette, oui. Mais qui a de l’encre violette ?",
+  "fichier": "36b5145e.mp3",
+  "sim": 0.9,
+  "entendu": "L'encre est violette, oui, mais qui a de l'encre violette ?",
+  "duree": 5.53,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "fcd8ea59": {
+  "qui": "hector",
+  "texte": "Les étiquettes commencent toutes pareil. Lis-les jusqu’au bout.",
+  "fichier": "fcd8ea59.mp3",
+  "sim": 1.0,
+  "entendu": "Les étiquettes commencent toutes pareilles. Lis-les jusqu'au bout.",
+  "duree": 3.02,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "bfd83eaf": {
+  "qui": "plume",
+  "texte": "On relit ensemble ! Touche « Lire avec Plume ».",
+  "fichier": "bfd83eaf.mp3",
+  "sim": 1.0,
+  "entendu": "On relit ensemble. Touche lire avec plume.",
+  "duree": 3.41,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "6beff85c": {
+  "qui": "firmin",
+  "texte": "Saule et sureau commencent pareil. Lis le mot jusqu’au bout.",
+  "fichier": "6beff85c.mp3",
+  "sim": 1.0,
+  "entendu": "Saul et Sureau commencent pareil. Lis le mot jusqu'au bout.",
+  "duree": 3.15,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9b10a756": {
+  "qui": "plume",
+  "texte": "De quoi parle le message ? À quel endroit est-ce qu’on voit ça ?",
+  "fichier": "9b10a756.mp3",
+  "sim": 1.0,
+  "entendu": "De quoi parle le message ? À quel endroit est-ce qu'on voit ça ?",
+  "duree": 3.61,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "16045a75": {
+  "qui": "hector",
+  "texte": "Quand il est midi, ma montre dit déjà une heure.",
+  "fichier": "16045a75.mp3",
+  "sim": 1.0,
+  "entendu": "Quand il est midi, ma montre dit déjà une heure.",
+  "duree": 2.67,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "4f5e74c0": {
+  "qui": "hector",
+  "texte": "Ma montre est en avance. L’heure vraie est plus tôt. De combien ?",
+  "fichier": "4f5e74c0.mp3",
+  "sim": 1.0,
+  "entendu": "Ma montre est en avance, l'heure vraie est plus tôt. De combien ?",
+  "duree": 3.28,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "90a1169b": {
+  "qui": "augustin",
+  "texte": "Regarde bien la fin des prénoms. Deux se ressemblent beaucoup.",
+  "fichier": "90a1169b.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde bien la fin des prénoms. Deux se ressemblent beaucoup.",
+  "duree": 3.28,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "53c08097": {
+  "qui": "firmin",
+  "texte": "Chaque morceau a deux tailles. Regarde le numéro, puis lis la ligne jusqu’au bout.",
+  "fichier": "53c08097.mp3",
+  "sim": 1.0,
+  "entendu": "Chaque morceau a deux tailles. Regarde le numéro, puis lis la ligne jusqu'au bout.",
+  "duree": 4.52,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "bbf9c90d": {
+  "qui": "firmin",
+  "texte": "Cherche dans le plan le mot écrit sur la pancarte.",
+  "fichier": "bbf9c90d.mp3",
+  "sim": 1.0,
+  "entendu": "Cherche dans le plan le mot écrit sur la pancarte.",
+  "duree": 2.29,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "971ddcbc": {
+  "qui": "augustin",
+  "texte": "Chaque morceau a deux tailles. Regarde le numéro, puis lis la ligne jusqu’au bout.",
+  "fichier": "971ddcbc.mp3",
+  "sim": 1.0,
+  "entendu": "Chaque morceau a deux tailles. Regarde le numéro, puis lit la ligne jusqu'au bout.",
+  "duree": 3.43,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a3ed6474": {
+  "qui": "plume",
+  "texte": "Sur l’enveloppe, il y a un nom, puis un lieu. C’est le lieu que je cherche.",
+  "fichier": "a3ed6474.mp3",
+  "sim": 1.0,
+  "entendu": "Sur l'enveloppe, il y a un nom puis un lieu. C'est le lieu que je cherche.",
+  "duree": 3.35,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0c19310a": {
+  "qui": "hector",
+  "texte": "Cherche le prix dans le catalogue. Puis compte tes gemmes, une par une.",
+  "fichier": "0c19310a.mp3",
+  "sim": 0.99,
+  "entendu": "Cherche le prix dans le catalogue, puis compte tes j'aime une par une.",
+  "duree": 3.79,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b2c6be08": {
+  "qui": "plume",
+  "texte": "Regarde ce qui est déjà fait. Sur la notice, qu’est-ce qui vient juste après ?",
+  "fichier": "b2c6be08.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ce qui est déjà fait sur la notice, qu'est-ce qui vient juste après.",
+  "duree": 4.74,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5317e607": {
+  "qui": "plume",
+  "texte": "Il y a un nombre dans le mot de la porte. C’est l’heure à mettre.",
+  "fichier": "5317e607.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un nombre dans le mot de la porte. C'est l'heure à mettre.",
+  "duree": 3.29,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5f60e31f": {
+  "qui": "noisette",
+  "texte": "Dix et douze commencent pareil. Lis le mot jusqu’au bout.",
+  "fichier": "5f60e31f.mp3",
+  "sim": 1.0,
+  "entendu": "10 et 12 commencent pareil, lis le mot jusqu'au bout.",
+  "duree": 4.14,
+  "exag": 0.63,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "5974e24b": {
+  "qui": "plume",
+  "texte": "Je lis l’adresse. Quel chemin mène chez elle ?",
+  "fichier": "5974e24b.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis l'adresse. Quel chemin mène chez elle ?",
+  "duree": 2.49,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "052160f3": {
+  "qui": "plume",
+  "texte": "Je lis l’adresse. Quel chemin mène chez lui ?",
+  "fichier": "052160f3.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis l'adresse. Quel chemin mène chez lui ?",
+  "duree": 2.53,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "b8410595": {
+  "qui": "plume",
+  "texte": "Ce chemin ne va pas chez Gisèle. Je relis où elle habite.",
+  "fichier": "b8410595.mp3",
+  "sim": 1.0,
+  "entendu": "Ce chemin ne va pas chez Gisèle. Je relis où elle habite.",
+  "duree": 2.98,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "f20ae3f3": {
+  "qui": "plume",
+  "texte": "Ce chemin ne va pas chez le professeur. Je relis où il habite.",
+  "fichier": "f20ae3f3.mp3",
+  "sim": 1.0,
+  "entendu": "Ce chemin ne va pas chez le professeur. Je relis où il habite.",
+  "duree": 3.28,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "ee2fc718": {
+  "qui": "barnabe",
+  "texte": "La lettre violette est par terre, près du vieux meuble. Touche-la !",
+  "fichier": "ee2fc718.mp3",
+  "sim": 1.0,
+  "entendu": "La lettre violette est par terre, près du vieux meuble. Touche-la.",
+  "duree": 2.76,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "9a1e0b27": {
+  "qui": "barnabe",
+  "texte": "Touche le papier, puis touche sa case : Qui, Comment ou Pourquoi.",
+  "fichier": "9a1e0b27.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le papier, puis touche sa case. Qui, comment ou pourquoi ?",
+  "duree": 4.21,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "13399317": {
+  "qui": "mamie-berenice",
+  "texte": "Viens, le jour n’est plus très loin !",
+  "fichier": "13399317.mp3",
+  "sim": 1.0,
+  "entendu": "Viens, le jour n'est plus très loin.",
+  "duree": 1.83,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "5cf6c43d": {
+  "qui": "plume",
+  "texte": "Je souffle sur le brasero ? Ou on continue le chemin ?",
+  "fichier": "5cf6c43d.mp3",
+  "sim": 0.98,
+  "entendu": "Je souffle sur le brasereau où on continue le chemin.",
+  "duree": 3.29,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fa34d216": {
+  "qui": "plume",
+  "texte": "Le professeur dort jusqu’au soir. Touche le banc pour attendre.",
+  "fichier": "fa34d216.mp3",
+  "sim": 1.0,
+  "entendu": "Le professeur dort jusqu'au soir. Touche le banc pour attendre.",
+  "duree": 3.0,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "29ec1056": {
+  "qui": "plume",
+  "texte": "Touche le professeur : je lui donne sa lettre.",
+  "fichier": "29ec1056.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le professeur, je lui donne sa lettre.",
+  "duree": 2.46,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "667987a7": {
+  "qui": "plume",
+  "texte": "Touche Gisèle : je lui donne sa lettre.",
+  "fichier": "667987a7.mp3",
+  "sim": 1.0,
+  "entendu": "Touche Gisèle, je lui donne sa lettre.",
+  "duree": 2.16,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "152710ba": {
+  "qui": "plume",
+  "texte": "Touche une case du casier : j’y range la lettre.",
+  "fichier": "152710ba.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une case du casier, j'y range la lettre.",
+  "duree": 3.73,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "d41bf341": {
+  "qui": "plume",
+  "texte": "J’ai une lettre pour le professeur. Touche la lettre, puis touche le professeur.",
+  "fichier": "d41bf341.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour le professeur. Touche la lettre, puis touche le professeur.",
+  "duree": 3.78,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "bdf47007": {
+  "qui": "plume",
+  "texte": "J’ai une lettre pour Gisèle. Touche la lettre, puis touche Gisèle.",
+  "fichier": "bdf47007.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour Gisèle. Touche la lettre, puis touche Gisèle.",
+  "duree": 2.99,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "c99c9480": {
+  "qui": "plume",
+  "texte": "Il y a un mot sur la porte. Touche-le !",
+  "fichier": "c99c9480.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un mot sur la porte. Touche-le.",
+  "duree": 2.1,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "03cc7633": {
+  "qui": "plume",
+  "texte": "Gisèle a écrit un petit mot. Touche Gisèle, on va le lire !",
+  "fichier": "03cc7633.mp3",
+  "sim": 1.0,
+  "entendu": "Gisèle a écrit un petit mot. Touche Gisèle, on va le lire.",
+  "duree": 4.21,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "bc08ae44": {
+  "qui": "plume",
+  "texte": "Tiens, un papier bleu, par terre. Touche-le, on va le lire !",
+  "fichier": "bc08ae44.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, un papier bleu par terre. Touche-le, on va le lire.",
+  "duree": 3.87,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "92d146ff": {
+  "qui": "mamie-berenice",
+  "texte": "Hum… par là, ça descend. Moi, je veux revoir le jour ! Relis bien.",
+  "fichier": "92d146ff.mp3",
+  "sim": 1.0,
+  "entendu": "« Hum, par là, ça descend. Moi, je veux revoir le jour. Relis bien. »",
+  "duree": 3.99,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "0d0fa1c0": {
+  "qui": "plume",
+  "texte": "Touche un portrait : on lit ce qu’il sait faire. Puis touche le lieu où il sera utile.",
+  "fichier": "0d0fa1c0.mp3",
+  "sim": 1.0,
+  "entendu": "Touche un portrait, on lit ce qu'il sait faire, puis touche le lieu où il sera utile.",
+  "duree": 4.28,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "6a770105": {
+  "qui": "plume",
+  "texte": "Touche la plaque qui mène dehors.",
+  "fichier": "6a770105.mp3",
+  "sim": 1.0,
+  "entendu": "Touche la plaque qui mène dehors.",
+  "duree": 1.41,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "a89f451c": {
+  "qui": "plume",
+  "texte": "Touche le télescope : le professeur va me montrer le ciel.",
+  "fichier": "a89f451c.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le télescope. Le professeur va me montrer le ciel.",
+  "duree": 3.02,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "0499943c": {
+  "qui": "plume",
+  "texte": "Quelqu’un a de l’encre violette. Dans quelle case va ce papier ? Touche-la.",
+  "fichier": "0499943c.mp3",
+  "sim": 1.0,
+  "entendu": "Quelqu'un a de l'encre violette. Dans quelle case va ce papier ? Touche-la.",
+  "duree": 3.52,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3812a3ed": {
+  "qui": "plume",
+  "texte": "La porte était fermée à clé. Pourtant, la lettre est là. Dans quelle case va ce papier ? Touche-la.",
+  "fichier": "3812a3ed.mp3",
+  "sim": 1.0,
+  "entendu": "La porte était fermée à clé. Pourtant, la lettre est là. Dans quelle case va ce papier ? Touche-la.",
+  "duree": 4.71,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5b8de480": {
+  "qui": "plume",
+  "texte": "Personne n’a signé ce poème. Dans quelle case va ce papier ? Touche-la.",
+  "fichier": "5b8de480.mp3",
+  "sim": 1.0,
+  "entendu": "Personne n'a signé ce poème. Dans quelle case va ce papier ? Touche-la.",
+  "duree": 4.13,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6aef22b6": {
+  "qui": "mamie-berenice",
+  "texte": "Je veux revoir le jour, moi ! Par où passe-t-on ?",
+  "fichier": "6aef22b6.mp3",
+  "sim": 1.0,
+  "entendu": "Je veux revoir le jour, moi, par où passe-t-on ?",
+  "duree": 2.71,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "6fe48545": {
+  "qui": "mamie-berenice",
+  "texte": "Je veux aller là où il y a des arbres.",
+  "fichier": "6fe48545.mp3",
+  "sim": 1.0,
+  "entendu": "Je veux aller là où il y a des arbres.",
+  "duree": 3.28,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "9d643d20": {
+  "qui": "hector",
+  "texte": "Un instant ! J’ai changé d’avis. Tout est sur mon billet.",
+  "fichier": "9d643d20.mp3",
+  "sim": 1.0,
+  "entendu": "Un instant. J'ai changé d'avis. Tout est sur mon billet.",
+  "duree": 3.91,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "86525261": {
+  "qui": "milo",
+  "texte": "Oh ! Attends, attends ! J’ai changé d’avis. Lis mon billet !",
+  "fichier": "86525261.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, attends, attends, j'ai changé d'avis, lis mon billet.",
+  "duree": 5.57,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "b0120e30": {
+  "qui": "mila",
+  "texte": "Pardon… J’ai changé d’avis. Tu veux bien relire mon billet ?",
+  "fichier": "b0120e30.mp3",
+  "sim": 1.0,
+  "entendu": "Pardon, j'ai changé d'avis. Tu veux bien relire mon billet ?",
+  "duree": 3.58,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "4c303100": {
+  "qui": "lucie",
+  "texte": "Oh, attends ! J’ai changé d’avis. C’est écrit sur mon billet.",
+  "fichier": "4c303100.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, attends. J'ai changé d'avis. C'est écrit sur mon billet.",
+  "duree": 4.4,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "ff482c77": {
+  "qui": "lucien",
+  "texte": "Hmm… Attends. J’ai changé d’avis. Lis mon billet.",
+  "fichier": "ff482c77.mp3",
+  "sim": 0.94,
+  "entendu": "Hum, attends, j'ai changé d'avis, lis mon billet.",
+  "duree": 3.8,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "6d5d2d7c": {
+  "qui": "rosalie",
+  "texte": "Oh, le compte n’y est pas ! Combien de gemmes manque-t-il ?",
+  "fichier": "6d5d2d7c.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, le conte n'y est pas ! Combien de j'aime manque-t-il ?",
+  "duree": 3.09,
+  "exag": 0.64,
+  "cfg": 0.44,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "655805d9": {
+  "qui": "rosalie",
+  "texte": "Deux amis paient ensemble, la même chose chacun. Combien paie chacun ?",
+  "fichier": "655805d9.mp3",
+  "sim": 1.0,
+  "entendu": "Deux amis paient ensemble, la même chose chacun. Combien paient chacun ?",
+  "duree": 3.68,
+  "exag": 0.64,
+  "cfg": 0.44,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b3cd065d": {
+  "qui": "hector",
+  "texte": "Voici un gros sac : vingt gemmes. Tu me rends la monnaie ?",
+  "fichier": "b3cd065d.mp3",
+  "sim": 1.0,
+  "entendu": "Voici un gros sac, 20 gemmes. Tu me rends la monnaie ?",
+  "duree": 3.48,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "9697ba57": {
+  "qui": "milo",
+  "texte": "J’ai un énorme sac de vingt gemmes ! Tu me rends la monnaie ?",
+  "fichier": "9697ba57.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai un énorme sac de 20 gemmes, tu me rends la monnaie ?",
+  "duree": 4.82,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "042be542": {
+  "qui": "mila",
+  "texte": "Je n’ai qu’un sac de vingt gemmes. Tu me rends la monnaie ?",
+  "fichier": "042be542.mp3",
+  "sim": 1.0,
+  "entendu": "Je n'ai qu'un sac de vin, j'aime. Tu me rends la monnaie ?",
+  "duree": 3.15,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "13d57b82": {
+  "qui": "lucie",
+  "texte": "Voilà un sac de vingt gemmes. Tu me rends la monnaie ?",
+  "fichier": "13d57b82.mp3",
+  "sim": 1.0,
+  "entendu": "« Voilà un sac de vin, j'aime. Tu me rends la monnaie ? »",
+  "duree": 2.39,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f7daaa89": {
+  "qui": "lucien",
+  "texte": "Hmm… J’ai un sac de vingt gemmes. Tu me rends la monnaie ?",
+  "fichier": "f7daaa89.mp3",
+  "sim": 0.95,
+  "entendu": "Hum, j'ai un sac de 20 gemmes, tu me rends la monnaie ?",
+  "duree": 5.7,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "092fb12a": {
+  "qui": "plume",
+  "texte": "Me voilà à la halte, de l’autre côté de la rivière !",
+  "fichier": "092fb12a.mp3",
+  "sim": 1.0,
+  "entendu": "Me voilà à la halte de l'autre côté de la rivière.",
+  "duree": 2.93,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": null
+ },
+ "8254cc7e": {
+  "qui": "plume",
+  "texte": "Ça, c’est pour la suite de l’histoire. Elle est encore fermée ! En attendant, je peux reprendre le petit train.",
+  "fichier": "8254cc7e.mp3",
+  "sim": 1.0,
+  "entendu": "Ça, c'est pour la suite de l'histoire. Elle est encore fermée. En attendant, je peux reprendre le petit train.",
+  "duree": 4.62,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "8a7b73d8": {
+  "qui": "plume",
+  "texte": "Je pourrais passer la rivière à pied, jusqu’à la halte.",
+  "fichier": "8a7b73d8.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrais passer la rivière à pied jusqu'à la halte.",
+  "duree": 2.63,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "f11f9eaf": {
+  "qui": "plume",
+  "texte": "Ça, c’est pour la suite de l’histoire. Elle est encore fermée ! En attendant, je peux retourner au pont.",
+  "fichier": "f11f9eaf.mp3",
+  "sim": 1.0,
+  "entendu": "Ça, c'est pour la suite de l'histoire. Elle est encore fermée. En attendant, je peux retourner au pont.",
+  "duree": 5.5,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "363a1bd3": {
+  "qui": "hector",
+  "texte": "Le train ne passe pas encore la rivière. Il s’arrête juste avant !",
+  "fichier": "363a1bd3.mp3",
+  "sim": 1.0,
+  "entendu": "Le train ne passe pas encore la rivière, il s'arrête juste avant.",
+  "duree": 2.77,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
  }
 }

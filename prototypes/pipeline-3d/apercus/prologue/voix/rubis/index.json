@@ -9116,5 +9116,409 @@
   "exag": 0.7,
   "cfg": 0.35,
   "emotion": null
+ },
+ "e0fd1e24": {
+  "qui": "rubis",
+  "texte": "Oui ! D’abord : qui nous les envoie ?",
+  "fichier": "e0fd1e24.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, d'abord, qui nous les envoie.",
+  "duree": 2.4,
+  "exag": 0.71,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "vive"
+  }
+ },
+ "737e9fdc": {
+  "qui": "rubis",
+  "texte": "C’est vrai, ça ! On ne voit jamais passer personne.",
+  "fichier": "737e9fdc.mp3",
+  "sim": 1.0,
+  "entendu": "C'est vrai, ça, on ne voit jamais passer personne.",
+  "duree": 3.95,
+  "exag": 0.85,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "4afd198a": {
+  "qui": "rubis",
+  "texte": "Pourquoi on nous les envoie, à nous ?",
+  "fichier": "4afd198a.mp3",
+  "sim": 1.0,
+  "entendu": "Pourquoi on nous les envoie ? À nous.",
+  "duree": 1.99,
+  "exag": 0.71,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "intriguée"
+  }
+ },
+ "8af442d6": {
+  "qui": "rubis",
+  "texte": "Alors, cherchons ! Chaque indice nous aidera à répondre.",
+  "fichier": "8af442d6.mp3",
+  "sim": 1.0,
+  "entendu": "Alors, cherchons. Chaque indice nous aidera à répondre.",
+  "duree": 3.04,
+  "exag": 0.85,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "45e501d7": {
+  "qui": "rubis",
+  "texte": "On relit ensemble ! Touche « Lire avec Rubis ».",
+  "fichier": "45e501d7.mp3",
+  "sim": 0.93,
+  "entendu": "On relit ensemble. Touche lire avec Ruby.",
+  "duree": 2.61,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "460953b6": {
+  "qui": "rubis",
+  "texte": "De quoi parle le message ? À quel endroit est-ce qu’on voit ça ?",
+  "fichier": "460953b6.mp3",
+  "sim": 1.0,
+  "entendu": "De quoi parle le message ? À quel endroit est-ce qu'on voit ça ?",
+  "duree": 3.59,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c39bc214": {
+  "qui": "rubis",
+  "texte": "Sur l’enveloppe, il y a un nom, puis un lieu. C’est le lieu que je cherche.",
+  "fichier": "c39bc214.mp3",
+  "sim": 1.0,
+  "entendu": "Sur l'enveloppe, il y a un nom, puis un lieu. C'est le lieu que je cherche.",
+  "duree": 4.2,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ae82d868": {
+  "qui": "rubis",
+  "texte": "Regarde ce qui est déjà fait. Sur la notice, qu’est-ce qui vient juste après ?",
+  "fichier": "ae82d868.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ce qui est déjà fait sur la notice. Qu'est-ce qui vient juste après?",
+  "duree": 3.85,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f56c6da7": {
+  "qui": "rubis",
+  "texte": "Il y a un nombre dans le mot de la porte. C’est l’heure à mettre.",
+  "fichier": "f56c6da7.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un nombre dans le mot de la porte. C'est l'heure à mettre.",
+  "duree": 3.65,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "29a8442b": {
+  "qui": "rubis",
+  "texte": "Je lis l’adresse. Quel chemin mène chez elle ?",
+  "fichier": "29a8442b.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis l'adresse. Quel chemin mène chez elle ?",
+  "duree": 2.7,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "3d7f25d3": {
+  "qui": "rubis",
+  "texte": "Je lis l’adresse. Quel chemin mène chez lui ?",
+  "fichier": "3d7f25d3.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis l'adresse. Quel chemin mène chez lui ?",
+  "duree": 2.29,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "6d4ce675": {
+  "qui": "rubis",
+  "texte": "Ce chemin ne va pas chez Gisèle. Je relis où elle habite.",
+  "fichier": "6d4ce675.mp3",
+  "sim": 1.0,
+  "entendu": "Ce chemin ne va pas chez Gisèle. Je relis où elle habite.",
+  "duree": 2.94,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "c516e893": {
+  "qui": "rubis",
+  "texte": "Ce chemin ne va pas chez le professeur. Je relis où il habite.",
+  "fichier": "c516e893.mp3",
+  "sim": 1.0,
+  "entendu": "Ce chemin ne va pas chez le professeur. Je relis où il habite.",
+  "duree": 3.6,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "feadbc5d": {
+  "qui": "rubis",
+  "texte": "Je souffle sur le brasero ? Ou on continue le chemin ?",
+  "fichier": "feadbc5d.mp3",
+  "sim": 0.98,
+  "entendu": "Je souffle sur le brasereau où on continue le chemin.",
+  "duree": 2.92,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1f9c3176": {
+  "qui": "rubis",
+  "texte": "Le professeur dort jusqu’au soir. Touche le banc pour attendre.",
+  "fichier": "1f9c3176.mp3",
+  "sim": 1.0,
+  "entendu": "Le professeur dort jusqu'au soir. Touche le banc pour attendre.",
+  "duree": 4.09,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "00f05136": {
+  "qui": "rubis",
+  "texte": "Touche le professeur : je lui donne sa lettre.",
+  "fichier": "00f05136.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le professeur. Je lui donne sa lettre.",
+  "duree": 4.23,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "95defa47": {
+  "qui": "rubis",
+  "texte": "Touche Gisèle : je lui donne sa lettre.",
+  "fichier": "95defa47.mp3",
+  "sim": 1.0,
+  "entendu": "Touche Gisèle, je lui donne sa lettre.",
+  "duree": 2.38,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "f3cd115a": {
+  "qui": "rubis",
+  "texte": "Touche une case du casier : j’y range la lettre.",
+  "fichier": "f3cd115a.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une case du casier, j'y range la lettre.",
+  "duree": 2.1,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "48ba97a1": {
+  "qui": "rubis",
+  "texte": "J’ai une lettre pour le professeur. Touche la lettre, puis touche le professeur.",
+  "fichier": "48ba97a1.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour le professeur. Touche la lettre, puis touche le professeur.",
+  "duree": 4.74,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "388117e7": {
+  "qui": "rubis",
+  "texte": "J’ai une lettre pour Gisèle. Touche la lettre, puis touche Gisèle.",
+  "fichier": "388117e7.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour Gisèle. Touche la lettre, puis touche Gisèle.",
+  "duree": 3.31,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "92e1e020": {
+  "qui": "rubis",
+  "texte": "Il y a un mot sur la porte. Touche-le !",
+  "fichier": "92e1e020.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un mot sur la porte. Touche-le !",
+  "duree": 2.0,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "60260593": {
+  "qui": "rubis",
+  "texte": "Gisèle a écrit un petit mot. Touche Gisèle, on va le lire !",
+  "fichier": "60260593.mp3",
+  "sim": 1.0,
+  "entendu": "Gisèle a écrit un petit mot. Touche Gisèle, on va le lire.",
+  "duree": 3.04,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "263296e4": {
+  "qui": "rubis",
+  "texte": "Tiens, un papier bleu, par terre. Touche-le, on va le lire !",
+  "fichier": "263296e4.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, un papier bleu par terre. Touche-le, on va le lire.",
+  "duree": 3.46,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "17041820": {
+  "qui": "rubis",
+  "texte": "Touche un portrait : on lit ce qu’il sait faire. Puis touche le lieu où il sera utile.",
+  "fichier": "17041820.mp3",
+  "sim": 1.0,
+  "entendu": "Touche un portrait, on lit ce qu'il sait faire, puis touche le lieu où il sera utile.",
+  "duree": 4.61,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "5e90d5e5": {
+  "qui": "rubis",
+  "texte": "Touche la plaque qui mène dehors.",
+  "fichier": "5e90d5e5.mp3",
+  "sim": 1.0,
+  "entendu": "Touche la plaque qui mène dehors.",
+  "duree": 1.67,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "7f32777c": {
+  "qui": "rubis",
+  "texte": "Touche le télescope : le professeur va me montrer le ciel.",
+  "fichier": "7f32777c.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le télescope. Le professeur va me montrer le ciel.",
+  "duree": 3.35,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "465da09c": {
+  "qui": "rubis",
+  "texte": "Quelqu’un a de l’encre violette. Dans quelle case va ce papier ? Touche-la.",
+  "fichier": "465da09c.mp3",
+  "sim": 1.0,
+  "entendu": "Quelqu'un a de l'encre violette. Dans quelle case va ce papier ? Touche-la !",
+  "duree": 3.77,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "bd9cce8d": {
+  "qui": "rubis",
+  "texte": "La porte était fermée à clé. Pourtant, la lettre est là. Dans quelle case va ce papier ? Touche-la.",
+  "fichier": "bd9cce8d.mp3",
+  "sim": 1.0,
+  "entendu": "La porte était fermée à clé. Pourtant, la lettre est là. Dans quelle case va ce papier? Touche-la!",
+  "duree": 5.49,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a61d64a0": {
+  "qui": "rubis",
+  "texte": "Personne n’a signé ce poème. Dans quelle case va ce papier ? Touche-la.",
+  "fichier": "a61d64a0.mp3",
+  "sim": 1.0,
+  "entendu": "Personne n'a signé ce poème. Dans quelle case va ce papier ? Touche-la.",
+  "duree": 4.54,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7879734a": {
+  "qui": "rubis",
+  "texte": "Me voilà à la halte, de l’autre côté de la rivière !",
+  "fichier": "7879734a.mp3",
+  "sim": 1.0,
+  "entendu": "Me voilà à la halte, de l'autre côté de la rivière.",
+  "duree": 2.58,
+  "exag": 0.73,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "36246e5e": {
+  "qui": "rubis",
+  "texte": "Ça, c’est pour la suite de l’histoire. Elle est encore fermée ! En attendant, je peux reprendre le petit train.",
+  "fichier": "36246e5e.mp3",
+  "sim": 1.0,
+  "entendu": "Ça, c'est pour la suite de l'histoire. Elle est encore fermée. En attendant, je peux reprendre le petit train.",
+  "duree": 6.11,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "8289aff8": {
+  "qui": "rubis",
+  "texte": "Je pourrais passer la rivière à pied, jusqu’à la halte.",
+  "fichier": "8289aff8.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrais passer la rivière à pied jusqu'à la halte.",
+  "duree": 2.55,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "153f3c0f": {
+  "qui": "rubis",
+  "texte": "Ça, c’est pour la suite de l’histoire. Elle est encore fermée ! En attendant, je peux retourner au pont.",
+  "fichier": "153f3c0f.mp3",
+  "sim": 1.0,
+  "entendu": "Ça, c'est pour la suite de l'histoire. Elle est encore fermée. En attendant, je peux retourner au pont.",
+  "duree": 5.18,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
  }
 }

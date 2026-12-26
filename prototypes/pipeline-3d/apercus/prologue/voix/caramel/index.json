@@ -9157,5 +9157,409 @@
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": null
+ },
+ "9b2b7488": {
+  "qui": "caramel",
+  "texte": "Oui ! D’abord : qui nous les envoie ?",
+  "fichier": "9b2b7488.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, d'abord qui nous les envoie",
+  "duree": 2.29,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "vive"
+  }
+ },
+ "8d208c68": {
+  "qui": "caramel",
+  "texte": "C’est vrai, ça ! On ne voit jamais passer personne.",
+  "fichier": "8d208c68.mp3",
+  "sim": 1.0,
+  "entendu": "C'est vrai, ça. On ne voit jamais passer personne.",
+  "duree": 3.78,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "7c6b510e": {
+  "qui": "caramel",
+  "texte": "Pourquoi on nous les envoie, à nous ?",
+  "fichier": "7c6b510e.mp3",
+  "sim": 1.0,
+  "entendu": "Pourquoi on nous les envoie à nous?",
+  "duree": 2.32,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "intriguée"
+  }
+ },
+ "cbb1b432": {
+  "qui": "caramel",
+  "texte": "Alors, cherchons ! Chaque indice nous aidera à répondre.",
+  "fichier": "cbb1b432.mp3",
+  "sim": 1.0,
+  "entendu": "Alors, cherchons, chaque indice nous aidera à répondre.",
+  "duree": 3.71,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "a3d0553f": {
+  "qui": "caramel",
+  "texte": "On relit ensemble ! Touche « Lire avec Caramel ».",
+  "fichier": "a3d0553f.mp3",
+  "sim": 1.0,
+  "entendu": "On relit ensemble. Touche lire avec Caramel.",
+  "duree": 4.07,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "ce701452": {
+  "qui": "caramel",
+  "texte": "De quoi parle le message ? À quel endroit est-ce qu’on voit ça ?",
+  "fichier": "ce701452.mp3",
+  "sim": 1.0,
+  "entendu": "De quoi parle le message ? À quel endroit est-ce qu'on voit ça ?",
+  "duree": 3.8,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7eca7458": {
+  "qui": "caramel",
+  "texte": "Sur l’enveloppe, il y a un nom, puis un lieu. C’est le lieu que je cherche.",
+  "fichier": "7eca7458.mp3",
+  "sim": 1.0,
+  "entendu": "Sur l'enveloppe, il y a un nom, puis un lieu. C'est le lieu que je cherche.",
+  "duree": 5.47,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d461eac4": {
+  "qui": "caramel",
+  "texte": "Regarde ce qui est déjà fait. Sur la notice, qu’est-ce qui vient juste après ?",
+  "fichier": "d461eac4.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ce qui est déjà fait sur la notice. Qu'est-ce qui vient juste après?",
+  "duree": 5.16,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2938386b": {
+  "qui": "caramel",
+  "texte": "Il y a un nombre dans le mot de la porte. C’est l’heure à mettre.",
+  "fichier": "2938386b.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un ombre dans le mot de la porte. C'est l'heure à mettre.",
+  "duree": 3.86,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "22f73e8f": {
+  "qui": "caramel",
+  "texte": "Je lis l’adresse. Quel chemin mène chez elle ?",
+  "fichier": "22f73e8f.mp3",
+  "sim": 1.0,
+  "entendu": "je lis l'adresse quel chemin mène chez elle",
+  "duree": 2.93,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "937edadf": {
+  "qui": "caramel",
+  "texte": "Je lis l’adresse. Quel chemin mène chez lui ?",
+  "fichier": "937edadf.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis l'adresse. Quel chemin mène chez lui?",
+  "duree": 2.76,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f1a77039": {
+  "qui": "caramel",
+  "texte": "Ce chemin ne va pas chez Gisèle. Je relis où elle habite.",
+  "fichier": "f1a77039.mp3",
+  "sim": 1.0,
+  "entendu": "ce chemin ne va pas chez gisèle je relis où elle habite",
+  "duree": 4.25,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "519ba327": {
+  "qui": "caramel",
+  "texte": "Ce chemin ne va pas chez le professeur. Je relis où il habite.",
+  "fichier": "519ba327.mp3",
+  "sim": 1.0,
+  "entendu": "Ce chemin ne va pas chez le professeur. Je relis où il habite.",
+  "duree": 4.54,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "a6432d59": {
+  "qui": "caramel",
+  "texte": "Je souffle sur le brasero ? Ou on continue le chemin ?",
+  "fichier": "a6432d59.mp3",
+  "sim": 1.0,
+  "entendu": "Je souffle sur le brasero où on continue le chemin.",
+  "duree": 3.49,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4975a7ea": {
+  "qui": "caramel",
+  "texte": "Le professeur dort jusqu’au soir. Touche le banc pour attendre.",
+  "fichier": "4975a7ea.mp3",
+  "sim": 1.0,
+  "entendu": "Le professeur dort jusqu'au soir. Touche le banc pour attendre.",
+  "duree": 5.8,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "3fd4cc82": {
+  "qui": "caramel",
+  "texte": "Touche le professeur : je lui donne sa lettre.",
+  "fichier": "3fd4cc82.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le professeur, je lui donne sa lettre.",
+  "duree": 3.37,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "4cc965bb": {
+  "qui": "caramel",
+  "texte": "Touche Gisèle : je lui donne sa lettre.",
+  "fichier": "4cc965bb.mp3",
+  "sim": 1.0,
+  "entendu": "Touche Gisèle, je lui donne sa lettre.",
+  "duree": 2.51,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "8405bcf6": {
+  "qui": "caramel",
+  "texte": "Touche une case du casier : j’y range la lettre.",
+  "fichier": "8405bcf6.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une case du casier, j'y range la lettre.",
+  "duree": 2.8,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "dd724595": {
+  "qui": "caramel",
+  "texte": "J’ai une lettre pour le professeur. Touche la lettre, puis touche le professeur.",
+  "fichier": "dd724595.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour le professeur. Touche la lettre, puis touche le professeur.",
+  "duree": 4.65,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "a6b0314b": {
+  "qui": "caramel",
+  "texte": "J’ai une lettre pour Gisèle. Touche la lettre, puis touche Gisèle.",
+  "fichier": "a6b0314b.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour Gisèle. Touche la lettre, puis touche Gisèle.",
+  "duree": 3.9,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "fe588f54": {
+  "qui": "caramel",
+  "texte": "Il y a un mot sur la porte. Touche-le !",
+  "fichier": "fe588f54.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un mot sur la porte. Touche-le.",
+  "duree": 2.23,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f28cdcff": {
+  "qui": "caramel",
+  "texte": "Gisèle a écrit un petit mot. Touche Gisèle, on va le lire !",
+  "fichier": "f28cdcff.mp3",
+  "sim": 1.0,
+  "entendu": "Gisèle a écrit un petit mot ? Touche Gisèle ! On va le lire ?",
+  "duree": 4.96,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "4d589ba8": {
+  "qui": "caramel",
+  "texte": "Tiens, un papier bleu, par terre. Touche-le, on va le lire !",
+  "fichier": "4d589ba8.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, un papier bleu, par terre. Touche-le, on va le lire.",
+  "duree": 5.51,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "e948d054": {
+  "qui": "caramel",
+  "texte": "Touche un portrait : on lit ce qu’il sait faire. Puis touche le lieu où il sera utile.",
+  "fichier": "e948d054.mp3",
+  "sim": 1.0,
+  "entendu": "Touche un portrait, on lit ce qu'il sait faire, puis touche le lieu où il sera utile.",
+  "duree": 9.08,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "9b276da1": {
+  "qui": "caramel",
+  "texte": "Touche la plaque qui mène dehors.",
+  "fichier": "9b276da1.mp3",
+  "sim": 1.0,
+  "entendu": "touche la plaque qui mène dehors.",
+  "duree": 2.58,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "6fca9348": {
+  "qui": "caramel",
+  "texte": "Touche le télescope : le professeur va me montrer le ciel.",
+  "fichier": "6fca9348.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le télescope. Le professeur va me montrer le ciel.",
+  "duree": 3.56,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "6ce718a0": {
+  "qui": "caramel",
+  "texte": "Quelqu’un a de l’encre violette. Dans quelle case va ce papier ? Touche-la.",
+  "fichier": "6ce718a0.mp3",
+  "sim": 1.0,
+  "entendu": "Quelqu'un a de l'encre violette. Dans quelle case va ce papier ? Touche-la.",
+  "duree": 7.73,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f6f4d601": {
+  "qui": "caramel",
+  "texte": "La porte était fermée à clé. Pourtant, la lettre est là. Dans quelle case va ce papier ? Touche-la.",
+  "fichier": "f6f4d601.mp3",
+  "sim": 1.0,
+  "entendu": "la porte était fermée à clef pourtant la lettre est là dans quelle case va ce papier touche-la",
+  "duree": 7.34,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "085db27c": {
+  "qui": "caramel",
+  "texte": "Personne n’a signé ce poème. Dans quelle case va ce papier ? Touche-la.",
+  "fichier": "085db27c.mp3",
+  "sim": 1.0,
+  "entendu": "Personne n'a signé ce poème. Dans quelle case va ce papier ? Touche-la.",
+  "duree": 4.48,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "94f4da66": {
+  "qui": "caramel",
+  "texte": "Me voilà à la halte, de l’autre côté de la rivière !",
+  "fichier": "94f4da66.mp3",
+  "sim": 1.0,
+  "entendu": "Me voilà à la halte de l'autre côté de la rivière.",
+  "duree": 3.12,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b7eebe42": {
+  "qui": "caramel",
+  "texte": "Ça, c’est pour la suite de l’histoire. Elle est encore fermée ! En attendant, je peux reprendre le petit train.",
+  "fichier": "b7eebe42.mp3",
+  "sim": 1.0,
+  "entendu": "ça c'est pour la suite de l'histoire elle est encore fermée en attendant je peux reprendre le petit train",
+  "duree": 6.66,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "bdb5a80c": {
+  "qui": "caramel",
+  "texte": "Je pourrais passer la rivière à pied, jusqu’à la halte.",
+  "fichier": "bdb5a80c.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrais passer la rivière à pied jusqu'à la halte.",
+  "duree": 3.46,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b277e21b": {
+  "qui": "caramel",
+  "texte": "Ça, c’est pour la suite de l’histoire. Elle est encore fermée ! En attendant, je peux retourner au pont.",
+  "fichier": "b277e21b.mp3",
+  "sim": 1.0,
+  "entendu": "Ça, c'est pour la suite de l'histoire. Elle est encore fermée. En attendant, je peux retourner au pont.",
+  "duree": 6.48,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
  }
 }
