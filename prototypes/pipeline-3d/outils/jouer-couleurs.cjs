@@ -13,7 +13,7 @@
 const { jouerAnnexe } = require('./robot-annexe.cjs')
 
 jouerAnnexe({ nom: 'couleurs', parties: ['facades', 'enseigne', 'rosalie', 'souhaits', 'kiosque', 'table'], siens: ['facades', 'souhaits'] }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
-  const carte = async (id, verbe) => { await p.click(`.annexe [data-mot="${id}"]`); if (verbe) await capture(verbe); await p.click('.annexe .vert') }
+  const carte = async (id, verbe) => { await p.waitForSelector(`.annexe [data-mot="${id}"]`); if (verbe) await capture(verbe); await p.click(`.annexe [data-mot="${id}"]`) }
   /** Peint les trois rôles, avec les boutons du panneau ; vérifie que tout tient dans l'écran et que rien ne se touche en petit. */
   const peindre = async (pots, nom) => {
     await p.waitForSelector('.annexe.peinture')

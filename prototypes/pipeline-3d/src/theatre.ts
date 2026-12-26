@@ -59,7 +59,7 @@ async function inventer(h: Hote): Promise<Piece | null> {
   const prendre = async <I extends string>(q: { qui: string; texte: string }, titre: string, cartes: Carte<I>[]): Promise<I | null> => {
     h.taire()
     void h.dire(q.qui, q.texte)
-    const c = await choisirCarte({ titre, cartes, prendre: '🎭 Je prends celle-là', classe: 'theatre', classeCarte: 'carte-theatre', lireEnsemble: h.lireEnsemble })
+    const c = await choisirCarte({ titre, cartes, classe: 'theatre', classeCarte: 'carte-theatre', lireEnsemble: h.lireEnsemble })
     h.taire()
     return c?.id ?? null
   }
@@ -87,8 +87,8 @@ async function choisirPiece(h: Hote): Promise<Piece | null> {
   void h.dire(T.CHOISIR_PIECE.qui, T.CHOISIR_PIECE.texte)
   const cartes = c.pieces.map((piece, i) => ({ id: String(i), texte: T.titre(piece), piece })).reverse()
   const r = await choisirCarte({
-    titre: 'Le cahier du théâtre', cartes, prendre: '🎭 On la rejoue !', classe: 'cahier', classeCarte: 'page-cahier',
-    plus: [{ texte: '💛 Ma préférée', faire: (x) => { noter({ ...cahier(), preferee: Number(x.id) }); h.taire(); void h.dire(T.PREFEREE.qui, T.PREFEREE.texte) } }],
+    titre: 'Le cahier du théâtre', cartes, classe: 'cahier', classeCarte: 'page-cahier',
+    plus: { prendre: '🎭 On la rejoue !', autres: [{ texte: '💛 Ma préférée', faire: (x) => { noter({ ...cahier(), preferee: Number(x.id) }); h.taire(); void h.dire(T.PREFEREE.qui, T.PREFEREE.texte) } }] },
     orner: (x, b) => { b.prepend(cahier().preferee === Number(x.id) ? '💛 ' : ''); b.append(element('small', '', T.sousTitre(x.piece))) },
   })
   h.taire()

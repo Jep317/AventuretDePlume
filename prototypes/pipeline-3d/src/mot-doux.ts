@@ -41,7 +41,7 @@ interface Hote {
 const troisMots = (fois: number) => [0, 1, 2].map((i) => MOTS[(fois + i) % MOTS.length])
 
 const choisirMot = (h: Hote, mots: typeof MOTS) => choisirCarte({
-  titre: 'Lis les mots doux, et choisis-en un.', cartes: mots, prendre: '💌 Je prends celui-là', classe: 'mots', classeCarte: 'mot-doux', lireEnsemble: h.lireEnsemble,
+  titre: 'Lis les mots doux, et choisis-en un.', cartes: mots, classe: 'mots', classeCarte: 'mot-doux', lireEnsemble: h.lireEnsemble,
 })
 
 /** Le mot tenu, écrit en haut à droite sous la consigne pendant qu'on choisit la boîte : on peut le relire, en changer, ou arrêter. */

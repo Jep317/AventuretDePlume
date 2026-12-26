@@ -1,5 +1,5 @@
 // « Que dit Copeau ? », joué par outils/jouer-ja10.cjs : il se trompe à la première scène (elle se rejoue), puis choisit juste.
-module.exports = async ({ p, etat, photo, jusqua, vu, bouton, fini }) => {
+module.exports = async ({ p, etat, photo, jusqua, vu, fini }) => {
   const { scenes } = await etat()
   await p.waitForTimeout(500); await photo('accueil')
   const carte = async (id) => {
@@ -7,7 +7,7 @@ module.exports = async ({ p, etat, photo, jusqua, vu, bouton, fini }) => {
     const pb = await p.$$eval('.annexe button', (l) => l.filter((x) => { const r = x.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight || r.height < 40 }).map((x) => x.textContent))
     if (pb.length) throw new Error('hors de l’écran ou trop petit : ' + pb.join(' ; '))
     await photo('cartes-' + id)
-    await p.locator(`.annexe [data-mot="${id}"]`).tap(); await bouton('C’est ça')
+    await p.locator(`.annexe [data-mot="${id}"]`).tap()
   }
   for (const [k, s] of scenes.entries()) {
     const n = () => etat().then((e) => e.journal.filter((j) => j === `scène : ${s.id}`).length)

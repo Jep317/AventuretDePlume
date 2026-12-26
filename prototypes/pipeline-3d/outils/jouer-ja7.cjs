@@ -59,13 +59,11 @@ jouerAnnexe({ nom: 'ja7', parties: Object.keys(JEUX), page: (partie) => (partie 
       if (!i) {
         await auDoigt('.annexe')
         await p.click('.annexe [data-mot="serieuse"]')
-        await p.click('.annexe .vert')
         await p.waitForSelector('.annexe-note:not([hidden])')
         await auDoigt('.annexe')
       }
-      await p.click('.annexe [data-mot="drole"]')
       await capture('blague')
-      await p.click('.annexe .vert')
+      await p.click('.annexe [data-mot="drole"]')
       await p.waitForSelector('.annexe.blagues', { state: 'detached' })
       if (i < 3) { await dit(['toujours mouillée', 'les poissons détestent', 'les oiseaux volent'][i]); await capture('visite') }
       if (i === 2) { await dit('Je tousse'); await capture('barnabe') }

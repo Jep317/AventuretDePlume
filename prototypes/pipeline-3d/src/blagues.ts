@@ -7,6 +7,7 @@ import { annexes, type Trace } from './annexes'
 import { gagnerTimbre } from './album'
 import * as T from './blagues.textes'
 import { PUBLIC, SERIES, type Blague, type Replique } from './blagues.textes'
+import { carteALire } from './cartes'
 import { bouton, element, ouvrirPanneau, trembler, type Dire } from './panneau'
 import { proposer } from './proposer'
 import { DELAIS, relancer } from './relance'
@@ -39,33 +40,35 @@ interface HoteBlagues {
 /** Fait choisir la fin ; faux si l'enfant a arrêté. */
 function trouverLaFin(h: HoteBlagues, b: Blague, ordre: Fin[], annonce: Replique): Promise<boolean> {
   return new Promise((rendre) => {
-    let choisie: Fin | null = null, essais = 0, fini = () => {}
+    let essais = 0, fini = () => {}, pris = false
     const attente = new Promise<void>((r) => (fini = r))
     const finir = (oui: boolean) => { fini(); p.fermer(); rendre(oui) }
     const p = ouvrirPanneau({ titre: T.TITRE, classe: 'blagues', dire: h.dire, arreter: () => finir(false), reentendre: () => void p.dire([T.CONSIGNE.qui, T.CONSIGNE.texte]) })
-    const question = element('p', 'blague-question', b.question), tas = element('div', 'cartes'), boutons = element('div', 'annexe-boutons')
-    const lire = bouton('Lire avec Plume', () => h.lireEnsemble(choisie ? b[choisie] : b.question))
-    const prendre = bouton(T.PRENDRE, () => {
-      if (!choisie) return
-      if (choisie === 'drole') return finir(true)
-      const n = T.NOTES[essais++ ? 'mots' : choisie], carte = cartes.get(choisie)!
+    const question = element('p', 'blague-question', b.question), tas = element('div', 'cartes'), son = bouton('🔊', () => h.lireEnsemble(b.question), 'carte-son')
+    son.setAttribute('aria-label', 'Lire la question avec Plume')
+    const essayer = (f: Fin) => {
+      const carte = cartes.get(f)!
+      if (pris) return
+      if (f === 'drole') {
+        pris = true
+        carte.classList.add('choisi')
+        setTimeout(() => { if (p.boite.isConnected) finir(true) }, 300)
+        return
+      }
+      const n = T.NOTES[essais++ ? 'mots' : f]
       trembler(carte)
       carte.disabled = true
-      carte.classList.remove('choisi')
-      choisie = null
-      prendre.disabled = true
       p.note(n.texte)
       void p.dire([n.qui, n.texte])
-    }, 'vert')
-    prendre.disabled = true
+    }
     const cartes = new Map(ordre.map((f) => {
-      const c = bouton(b[f], () => { choisie = f; for (const x of cartes.values()) x.classList.toggle('choisi', x === c); prendre.disabled = false }, 'blague-carte')
+      const c = bouton(b[f], () => essayer(f), 'blague-carte')
       c.dataset.mot = f
       return [f, c] as const
     }))
-    tas.append(...cartes.values())
-    boutons.append(lire, prendre)
-    p.corps.append(question, tas, boutons)
+    tas.append(...[...cartes].map(([f, c]) => carteALire(c, () => h.lireEnsemble(b[f]))))
+    question.append(' ', son)
+    p.corps.append(question, tas)
     void p.dire([annonce.qui, annonce.texte])
     relancer(attente, [{ apres: DELAIS[0], dire: () => p.dire([T.RELANCE.qui, T.RELANCE.texte]) }])
   })

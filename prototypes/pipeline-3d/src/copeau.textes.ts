@@ -20,7 +20,6 @@ export const HM_NON = d('copeau', 'Hm ?', 'curiosite')
 export const CONSIGNE = d('plume', 'Regardons bien Copeau. Lis les phrases, et choisis celle qui dit ce qu’il fait.', 'curiosite')
 export const PAS_CA = d('plume', 'Ce n’est pas ça. Regardons-le encore.', 'calme')
 export const TITRE = 'Regarde Copeau. Que dit-il\u00a0?'
-export const PRENDRE = 'C’est ça qu’il dit !'
 
 export interface Scene {
   id: 'ronge' | 'mouille' | 'pommes' | 'planche' | 'dort' | 'nage'

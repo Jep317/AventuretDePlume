@@ -71,7 +71,7 @@ let laPage
     verif(o, `${c} n'est pas dans l'image`)
     await p.mouse.click(o.x, o.y)
   }
-  const prendreMot = async (id) => { await p.click(`[data-mot="${id}"]`); await p.click('.annexe .vert') }
+  const prendreMot = (id) => p.click(`[data-mot="${id}"]`)
 
   await p.goto(`${page}#${reste}&annexes=neuf`)
   // Elle propose d'elle-même ; « une autre fois » ne coûte rien, et elle ne redemande pas.
@@ -93,8 +93,9 @@ let laPage
   await toucher('annexe:mot-doux')
   await p.click('[data-choix="annexe-oui"]')
   await p.waitForSelector('.annexe.mots')
-  verif((await p.locator('.mot-doux').count()) === 3 && (await p.locator('.annexe .vert').isDisabled()), 'trois mots, rien de choisi')
-  await p.click('[data-mot="heure"]'); await p.click('.annexe >> text=Lire avec Plume')
+  verif((await p.locator('.mot-doux').count()) === 3 && !(await p.locator('.mot-doux.choisi').count()), 'trois mots, rien de choisi')
+  await p.click('.carte-son >> nth=0'); await p.waitForTimeout(500)
+  verif(await p.locator('.annexe.mots').isVisible(), 'écouter un mot l’a choisi')
   await capture('mots')
   await prendreMot('heure')
   await dit('Choisis à qui tu veux le donner')
@@ -139,7 +140,7 @@ let laPage
   e = await pret()
   verif(e.annexes.timbres.join() === 'mot-doux' && e.ouverts.includes('annexe:mot-doux'), 'registre perdu')
   await toucher('annexe:mot-doux'); await p.click('[data-choix="annexe-oui"]')
-  await p.waitForSelector('.annexe.mots'); await p.click('[data-mot]:first-of-type'); await p.click('.annexe .vert')
+  await p.waitForSelector('.annexe.mots'); await p.click('[data-mot] >> nth=0')
   // En main propre : à Mila, non (elle l'a écrit) ; à Milo, oui, par-dessus la palissade.
   const aQui = async () => (await etat()).journal.filter((x) => x.includes('Choisis à qui tu veux le donner')).length
   await pret()

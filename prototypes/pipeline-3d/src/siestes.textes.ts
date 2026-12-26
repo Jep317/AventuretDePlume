@@ -27,7 +27,6 @@ export const OUI = 'On joue !'
 export const PLUS_TARD = d('Je le repose. Il est très bien, là.', 'calme')
 export const ICI = d('Regarde où il dort. Quelle phrase va avec cet endroit ?', 'curiosite')
 export const TITRE = 'Quelle phrase va avec cet endroit ?'
-export const PRENDRE = 'Cette phrase !'
 export const RELIS = d('Hum… Regarde bien autour de lui, et relis.', 'calme')
 export const DIMANCHE = [
   d('Oui ! Oh… il ouvre un œil, et il s’en va !', 'surprise'),
