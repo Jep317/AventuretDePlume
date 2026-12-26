@@ -25,6 +25,7 @@
 import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
 import { joindreAiles } from './deux-mains'
+import { Aides } from './aides'
 import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, Color, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -542,6 +543,7 @@ const page: PagePont = {
   get PLAN_DU_CHANTIER() { return PLAN_DU_CHANTIER },
   get nav() { return nav },
   get papierARelire() { return papierARelire },
+  aides: new Aides(),
   get MILIEU_DU_PASSAGE() { return MILIEU_DU_PASSAGE },
   get DEUX_MOTS() { return DEUX_MOTS },
   get texteDe() { return texteDe },

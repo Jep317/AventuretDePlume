@@ -146,6 +146,8 @@ export const ELEMENTS_HORLOGE: Element[] = [
 
 // ─── Les moments ────────────────────────────────────────────────────
 const e = (nom: Emotion['nom'], force: Emotion['force'], nuance?: string): Emotion => ({ nom, force, ...(nuance ? { nuance } : {}) })
+/** La montre d'Hector avance : la première aide, aux deux cadrans (Jérémie, 26/12) ; les suivantes : src/aides.textes.ts de pipeline-3d. */
+const RELIS_MON_MOT = { qui: 'hector', texte: 'Relis mon petit mot. Ma montre dit-elle l’heure vraie ?', emotion: e('gene', 1, 'digne, un peu honteux') }
 /** La roue est trouvée, d'une façon ou d'une autre : Plume l'a dans sa sacoche. */
 const trouver = (f: Facon): Effet[] => [{ mettre: 'horloge.facon', a: f }, { mettre: 'horloge.roue', a: ROUE_DE[f] }, { donner: 'roue-d-horloge' }, { evenement: 'horloge.roue-trouvee', avec: { facon: f } }]
 const choisir = (f: Facon): Effet[] => [{ mettre: 'horloge.facon', a: f }]
@@ -227,7 +229,7 @@ export const MOMENTS_HORLOGE: Moment[] = [
         defi: 'mot-d-hector',
         issues: [
           { id: 'neuf-heures', montre: 'Plume met le cadran sur 9 heures ; Hector compte sur ses plumes et hoche la tête', effets: [{ mettre: 'heure.vraie', a: true }, { evenement: 'heure.vraie-trouvee' }] },
-          { id: 'autre-heure', aide: true, montre: 'Hector regarde sa montre, regarde le cadran, et fait non de la tête', dit: { qui: 'hector', texte: 'Ma montre n’est pas à l’heure vraie. Relis mon petit mot : que fais-je, avec ma montre ?', emotion: e('gene', 1, 'digne, un peu honteux') } },
+          { id: 'autre-heure', aide: true, montre: 'Hector regarde sa montre, regarde le cadran, et fait non de la tête', dit: RELIS_MON_MOT },
         ],
       },
       { t: 'dit', qui: 'hector', texte: 'Neuf heures ! Voilà l’heure vraie. Merci bien, Plume.', emotion: e('joie', 2, 'soulagé'), cle: 'HO9' },
@@ -484,7 +486,7 @@ export const MOMENTS_HORLOGE: Moment[] = [
               { evenement: 'horloge.reparee', public: true },
             ],
           },
-          { id: 'autre-heure', aide: true, montre: 'Hector regarde les grandes aiguilles, puis sa montre, et fait non de la tête', dit: { qui: 'plume', texte: 'Je regarde sa montre, puis je relis son petit mot. Et là, je trouve l’heure vraie.', emotion: e('curiosite', 1) } },
+          { id: 'autre-heure', aide: true, montre: 'Hector regarde les grandes aiguilles, puis sa montre, et fait non de la tête', dit: RELIS_MON_MOT },
         ],
       },
     ],

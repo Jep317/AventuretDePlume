@@ -260,6 +260,8 @@ fs.mkdirSync(dossier, { recursive: true })
   if (fautes.length) throw new Error(fautes.join('\n'))
   const voie = val('--voie', 'A')
   const lire = async (nom) => { await attendre(() => window.pont.etat().lecture); await capture(nom); await p.click('#j-ai-lu') }
+  /** L'aide qui vient d'être dite après une erreur (src/aides.ts). */
+  const aide = async (debut) => { await p.waitForFunction((d) => window.pont.etat().journal.slice(-6).some((j) => j.includes(d)), debut, { timeout: 60000 }); await capture('aide'); bilan.push(`aide : « ${debut}… »`) }
   const fin = async () => { await attendre(() => window.pont.etat().fin); await capture('fin'); e = await etat(); bilan.push(`fin : lieu ${e.lieu}, jour ${e.jour}, pont ${e.pont}, barrage ${e.barrage}, traversée ${e.traversee}`); if (!e.traversee) throw new Error('pas de traversée') }
   async function voieA() {
     await attendre(() => window.pont.etat().journal.some((j) => j.includes('tournent le dos')))
@@ -291,6 +293,14 @@ fs.mkdirSync(dossier, { recursive: true })
     if (e.posees.length || e.planches) throw new Error(`la mauvaise planche a été posée : ${JSON.stringify(e)}`)
     if (!e.journal.some((j) => j.includes('Brindille') || j.includes('repêche'))) bilan.push('(Brindille absente du journal : elle repêche sans parler)')
     bilan.push(`mauvaise planche (${ordre[1]}) : revenue au râtelier, rien de posé ; voie ${e.voie}`)
+    // Encore deux fois : un indice, puis on relit la notice ensemble (src/aides.ts).
+    await toucher('planche:' + ordre[1])
+    await aide('Regarde bien la fin des prénoms')
+    await pret()
+    await toucher('planche:' + ordre[1])
+    await aide('On relit ensemble')
+    await lire('notice-relue-ensemble')
+    await pret()
     for (const id of ordre) {
       await toucher('planche:' + id)
       await pret()
@@ -325,6 +335,11 @@ fs.mkdirSync(dossier, { recursive: true })
       if (e.crans) throw new Error(`le ${f} a monté le barrage`)
       bilan.push(`${f} : refusé, ${e.journal.filter((j) => j.startsWith('Firmin')).at(-1)}`)
     }
+    if (!e.journal.some((j) => j.includes('Saule et sureau commencent pareil'))) throw new Error('pas d’indice à la deuxième erreur')
+    await toucher('fagot:sureau-1')
+    await aide('On relit ensemble')
+    await lire('liste-relue-ensemble')
+    await pret()
     for (const f of bons) {
       await toucher('fagot:' + f)
       await pret()
@@ -346,6 +361,13 @@ fs.mkdirSync(dossier, { recursive: true })
     e = await etat()
     if (e.crans) throw new Error('la poutre « devant » a monté le barrage')
     bilan.push(`poutre → devant : refusée (${e.journal.filter((j) => j.startsWith('Firmin')).at(-1)}), ${e.crans} cran`)
+    await toucher('place:devant')
+    await aide('Cherche dans le plan')
+    await pret()
+    await toucher('place:devant')
+    await aide('On relit ensemble')
+    await lire('plan-relu-ensemble')
+    await pret()
     for (const [x, place] of Object.entries(places)) {
       await toucher('place:' + place)
       if (x !== 'barrage.pierres') await pret()
@@ -455,6 +477,12 @@ fs.mkdirSync(dossier, { recursive: true })
         if (e.chantierATrois !== crans) throw new Error(`« ${faux} » s'est construit`)
         bilan.push(`${faux} : refusé, ${e.journal.filter((j) => / : (Pas encore|Hum)/.test(j)).at(-1)}`)
       }
+      // La troisième erreur : on relit le plan ensemble.
+      if (!e.journal.some((j) => j.includes('Chaque morceau a deux tailles'))) throw new Error('pas d’indice à la deuxième erreur')
+      await toucher('piece:' + etapes[0].jumeau)
+      await aide('On relit ensemble')
+      await lire(P.defi + '-relu-ensemble')
+      await pret()
       for (const { bon } of etapes) {
         await toucher('piece:' + bon)
         await p.waitForTimeout(300)

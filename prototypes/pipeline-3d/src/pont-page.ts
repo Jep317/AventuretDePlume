@@ -14,6 +14,7 @@ import { Corde, Nouer } from './corde'
 import { Radeau, type EtatRadeau } from './radeau'
 import { Navigation, type ObjetLieu, type Touchable } from './navigation'
 import { ARelire } from './a-relire'
+import type { Aides } from './aides'
 import type { Relance } from './relance'
 import { Personnage } from './personnage'
 import { PorterPoser } from './porter'
@@ -198,6 +199,8 @@ export interface PagePont {
   etatDuPont(): void
   readonly PLAN_DU_CHANTIER: (defi: string) => Ecrit
   readonly papierARelire: ARelire
+  /** Ce qu'on dit après une erreur : trois temps, jamais deux fois de suite la même phrase. */
+  readonly aides: Aides
   /** Le barrage d'après le moteur : la passe (voie partagée), le chantier de la voie B (un cran par bonne pose, les crans
    *  du défi des fagots ne se montrent plus : les fagots vont au tas du chantier), ou crevé (ouvert). */
   voirBarrage(): void

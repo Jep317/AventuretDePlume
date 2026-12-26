@@ -220,8 +220,8 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   }
 
   // 3. Trois veilles : « Partir » (ou la porte), la nouvelle de Margot à lire, le choix, la tâche de Plume
-  // Le lieu est celui que le message dit (Jérémie, 23/12) : le robot le lit, comme l'enfant.
-  const LU = [[/rivière/, 'riviere'], [/port/, 'port'], [/boulangerie/, 'boulangerie']]
+  // Le message dit ce qui se passe, jamais le nom écrit sur le bouton (Jérémie, 26/12) : le robot en déduit le lieu, comme l'enfant.
+  const LU = [[/hutte/, 'riviere'], [/bateau/, 'port'], [/Rosalie/, 'boulangerie']]
   const allees = []
   const PAGE = { port: 'ponton.html', boulangerie: 'boulangerie-nuit.html', riviere: 'tempete-barrage.html' }
   const MODELE = { berenice: 'berenice' }
@@ -240,7 +240,8 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
     verifier((await cadre('qg.html').evaluate(() => window.scene.etat())).margot === false, 'Margot repart avant qu’on lise', e.journal.slice(-6))
     verifier(e.journal.some((l) => /^Plume : C’est à moi d’y aller/.test(l)), 'Plume dit que c’est elle qui part', e.journal.slice(-6))
     const v = LU.find(([m]) => m.test(e.ecrit.texte))?.[1]
-    verifier(v && !allees.includes(v), 'le message nomme un lieu où Plume n’est pas encore allée', { ecrit: e.ecrit, allees })
+    verifier(!e.choix.some((l) => new RegExp({ port: 'port', boulangerie: 'boulangerie', riviere: 'rivière' }[l]).test(e.ecrit.texte)), 'le message ne contient aucun nom de bouton', e.ecrit)
+    verifier(v && !allees.includes(v), 'le message parle d’un lieu où Plume n’est pas encore allée', { ecrit: e.ecrit, allees })
     allees.push(v)
     if (i === 0) {
       // Un autre lieu d'abord : on ne part pas, le message reste, Plume le relit ; aucune veille n'est perdue.
@@ -250,6 +251,10 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
       verifier(e.attente === 'choix' && e.ecrit?.texte === message && e.page === 'qg.html' && e.veilles === 0, 'un autre lieu : le message reste à lire', e)
       lisible(await mesure('#ecrit-nuit .en-papier'), 'le message relu')
       await photo('message-relu')
+      // Encore un autre lieu : cette fois un indice (src/aides.ts).
+      await tap(`#ecrit-nuit button[data-id="${LU.map(([, l]) => l).findLast((l) => l !== v)}"]`)
+      e = await attendre((x) => x.journal.some((l) => /À quel endroit est-ce qu’on voit ça/.test(l)), 'l’indice du message', 15000)
+      verifier(e.attente === 'choix' && e.ecrit?.texte === message && e.veilles === 0, 'l’indice : le message reste à lire', e)
     }
     await tap(`#ecrit-nuit button[data-id="${v}"]`)
     e = await attendre((x) => x.attente === 'geste' && x.page === PAGE[v], `la veille ${v}`)

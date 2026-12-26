@@ -76,11 +76,14 @@ export function monterChantiers(page: PagePont) {
           await C.refuser(id)
           // On renvoie au texte : le bouton du plan s'allume pendant qu'on le dit, et un peu après.
           page.papierARelire.allumer()
-          if (o.dit) await page.dire(o.dit.qui, o.dit.texte, true, 'non')
+          const aide = page.aides.erreur(P.defi, o.dit!)
+          await page.dire(aide.qui, aide.texte, true, 'non')
+          if (aide.relire) await page.lireDePres(plan)
           void page.attendre(3).then(() => page.papierARelire.eteindre())
           if (page.etat.enCours) page.etat = leave(page.H, page.etat, page.ctx)
           continue
         }
+        page.aides.reussi(P.defi)
         reste.shift()
         if (!reste.length) page.montrerRelire(null)
         await C.poser(id, () => { page.etatDuPont(); if (lieu === 'riviere.hutte') page.voirBarrage() })

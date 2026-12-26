@@ -53,7 +53,7 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   await p.click('#aller', { force: true })
   let enChemin = 0
   const vus = new Set()
-  let heureEssayee = false
+  let heuresEssayees = 0
   const t0 = Date.now()
   for (let tour = 0; ; tour++) {
     if (Date.now() - t0 > Number(val('--max', 1800)) * 1000) { const e = await etat(); throw new Error('trop long : ' + JSON.stringify({ ...e, journal: e.journal.slice(-15) })) }
@@ -72,14 +72,16 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
       await p.waitForTimeout(300)
       continue
     }
-    // Les aiguilles du réveil : une mauvaise heure d'abord (--erreur), puis 7 heures.
+    // Les aiguilles du réveil : trois mauvaises heures d'abord (--erreur : relire, un indice, relire ensemble), puis 7 heures.
     if (c && await c.evaluate(() => { const v = document.querySelector('#voila-pilote'); return !!v && !v.hidden }).catch(() => false)) {
-      const h = erreur && !heureEssayee ? 8 * 60 : 7 * 60
-      heureEssayee = true
+      const h = (erreur && [8, 9, 10][heuresEssayees] || 7) * 60
+      heuresEssayees++
       await c.evaluate((h) => window.scene.heure(h), h)
       await photo(`reveil-${h / 60}h`)
       await c.click('#voila-pilote')
       await p.waitForTimeout(300)
+      // Vu tout de suite : à la fin du passage, le journal a oublié le réveil.
+      if (h !== 7 * 60) { await p.waitForFunction(() => window.montagne.etat().journal.some((l) => l.includes('autre-heure')), null, { timeout: 20000 }); vus.add('muet') }
       continue
     }
     // La descente en luge : on la lance, puis on touche à gauche ou à droite en regardant la prochaine rangée de bosses.
@@ -241,7 +243,7 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   for (const j of annexes ? ['etoiles', 'machine', 'panneaux', 'pelotes'] : []) verifier(e.journal.filter((l) => l === `jeu annexe : ${j}`).length <= 1, `${j} proposé deux fois`, e)
   verifier(!vus.has('crete') || vus.has('vol') === (crete === 'planer'), 'par la crête : en planant si on l’a choisi, à pied sinon', e)
   verifier(ordre !== 'alpage' || vus.has('en-balancoire') === (montee !== 'sentier'), 'vers l’alpage : en balançoire si on l’a choisi, à pied sinon', e)
-  if (erreur) verifier(e.journal.some((l) => l.includes('autre-heure')), 'une mauvaise heure : le réveil reste muet', e)
+  if (erreur) verifier(vus.has('muet'), 'une mauvaise heure : le réveil reste muet', e)
   console.log(`OK ${ordre} voie ${voie}, alpage ${alpage}, observatoire ${obs}, pomme ${pomme} (${taille.join('x')}${doigt ? ', doigt' : ''}) : lieux ${e.vues.join(' → ')} ; Chevrette ${e.chevrette}, lumière ${e.lumiere} ; ${Math.round((Date.now() - t0) / 1000)} s`)
   await b.close()
   serveur.close()

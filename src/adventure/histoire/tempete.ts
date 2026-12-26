@@ -143,12 +143,13 @@ const reglesDuLieu = (p: PosteDePlume): VueDef['regles'] => [
   { si: { tous: [sait(p), auMoins(MAINS[p], mains(p))] }, vaut: 'protege' },
 ]
 const LIEU_DU_POSTE: Partial<Record<Poste, PosteDePlume>> = { port: 'port', remise: 'port', boulangerie: 'boulangerie', riviere: 'riviere' }
-/** Les messages de Margot, à LIRE : une seule phrase, le lieu fait la réponse (Jérémie, 23/12 : « besoin de toi », pas
- *  « ça va mal » ; remplacent les textes n° 10 à 17). */
+/** Les messages de Margot, à LIRE : une seule phrase, qui dit ce qui se passe et pas où (Jérémie, 26/12 : le mot à lire était
+ *  aussi sur le bouton). L'enfant l'a déjà lu dans les petits mots d'appel ; chaque phrase ne va qu'à un lieu (« sur l'eau »
+ *  irait aussi au port : la branche menace donc la hutte). */
 const NOUVELLES: Record<PosteDePlume | 'tout-tient', string> = {
-  riviere: 'On a besoin de toi à la rivière !',
-  port: 'On a besoin de toi au port !',
-  boulangerie: 'On a besoin de toi à la boulangerie !',
+  riviere: 'Une grosse branche arrive sur la hutte de Firmin !',
+  port: 'Le bateau tire sur sa corde !',
+  boulangerie: 'Un volet claque chez Rosalie !',
   'tout-tient': 'Tout tient bon ! Va où tu veux.',
 }
 /** Où un message envoie Plume (null : partout tient bon, elle va où elle veut). La page s'en sert pour faire relire. */

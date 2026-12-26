@@ -683,8 +683,9 @@ export const MOMENTS_MYSTERE: Moment[] = [
     ancre: 'fenetre-de-la-poste',
     si: tous({ joue: 'margot-veut-savoir' }, non(SECRET_DIT)),
     pas: [
-      { t: 'choix', options: [{ id: 'secret', bouton: 'C’est un secret !', effets: [{ mettre: 'secret.garde', a: true }, { evenement: 'secret.garde' }] }] },
+      // Plume répond toute seule : un bouton seul n'est pas un choix (Jérémie, 26/12).
       dit('MY46', 'plume', 'C’est un secret !', { nom: 'malice', force: 3 }), // FIXE
+      { t: 'effets', effets: [{ mettre: 'secret.garde', a: true }, { evenement: 'secret.garde' }] },
       dit('MY47', 'margot', 'Un secret ? Oh, un secret ! Tout le monde va vouloir savoir !', { nom: 'enthousiasme', force: 3 }),
     ],
   },
@@ -812,7 +813,7 @@ export const BUTS_MYSTERE: But[] = [
   ...but('MB17', [TUNNEL], non(RESOLU), 'Touche la corde : elle mène tout au bout du tunnel.', TERRIER),
   ...but('MB18', [TERRIER], tous(non(RESOLU), non({ joue: 'le-brouillon' })), 'Touche la feuille, sur la table de Mamie.'),
   ...but('MB19', [TERRIER, TUNNEL], tous(RESOLU, non(vrai('secret.barnabe'))), 'Je remonte à la poste, voir Barnabé.'),
-  ...but('MB20', [POSTE], tous({ joue: 'margot-veut-savoir' }, non({ joue: 'c-est-un-secret' })), 'Margot attend une réponse. Touche le bouton.'),
+  ...but('MB20', [POSTE], tous({ joue: 'margot-veut-savoir' }, non({ joue: 'c-est-un-secret' })), 'Margot attend une réponse.'),
   // Une fois le passage ouvert, il mène à la forêt de Pépin, et il en ramène.
   ...([[POSTE, TUNNEL], [TUNNEL, TERRIER], [TERRIER, 'grottes.galerie'], ['grottes.galerie', 'foret.lisiere'], ['foret.lisiere', MURMURES]] as const).flatMap(([de, vers]) => but(`MB21.${de}`, [de], tous({ joue: 'et-celui-la' }, non(PEPIN)), 'Le passage de Mamie mène jusqu’à la forêt des Murmures.', vers)),
   ...([[MURMURES, 'foret.lisiere'], ['foret.lisiere', 'grottes.galerie'], ['grottes.galerie', TERRIER], [TERRIER, TUNNEL], [TUNNEL, POSTE], [POSTE, 'village.place']] as const).flatMap(([de, vers]) => but(`MB22.${de}`, [de], tous(RESOLU, POEME_A_PORTER), 'Je porte le poème à Rosalie, au village.', vers)),

@@ -23,6 +23,7 @@ import { ECRITURE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
 import { animerSons, attendreLeDepart, brancherBarre, noir, rideau } from './chapitre'
 import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
+import { Aides } from './aides'
 import { SonDesLieux } from './ambiance-lieux'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
@@ -322,6 +323,7 @@ async function direLaPomme(): Promise<void> {
 // ─── Le moteur pas à pas ─────────────────────────────────────────────────────────────────────────────
 /** Les défis lus de près : où est l'écrit (la page du lieu s'en approche). */
 const ECRIT_DU_DEFI: Record<string, string> = { 'poeme-bleu': 'papier-bleu', 'mot-de-gisele': 'gisele', 'mot-de-la-porte': 'mot-de-la-porte', 'poeme-signe': 'poeme-signe' }
+const aides = new Aides()
 /** Un geste du moteur : l'enfant l'a déjà fait en touchant (rend l'issue) ; les aiguilles : la page rend l'heure. */
 async function geste(m: Moment, g: Geste): Promise<void> {
   if (g.geste === 'tourner') {
@@ -332,8 +334,9 @@ async function geste(m: Moment, g: Geste): Promise<void> {
       const o = g.issues.find((x) => x.id === issue)!
       etat = step(H, etat, ctx, issue)
       if (o.montre) await temps(o.montre)
-      if (!o.aide) return
-      if (o.dit) await dire(o.dit.qui, o.dit.texte, !!o.aide)      // une aide coupée reste écrite
+      if (!o.aide) return aides.reussi(g.defi!)
+      const a = aides.erreur(g.defi!, o.dit!)
+      await dire(a.qui, a.texte, true)      // une aide coupée reste écrite
       // Pas la bonne heure : le réveil reste muet ; Plume dit comment on lit l'heure (lot CR7), relit le mot de la porte, puis on retourne aux aiguilles.
       await scene?.lire?.('mot-de-la-porte', texteDe('mot-de-la-porte'))
       const w = waiting(H, etat, ctx)

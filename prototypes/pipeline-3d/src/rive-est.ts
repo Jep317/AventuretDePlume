@@ -15,6 +15,7 @@
 // viennent des fiches (tous PROPOSÉS par le lot RM, à relire en jeu). Les intertitres des arrivées sont proposés ici.
 import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
+import { Aides } from './aides'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { ecrireMot } from './ecrire'
@@ -29,7 +30,7 @@ import { annexes, SANS_ANNEXES } from './annexes'
 import { SIFFLE } from './chef-de-halte.textes'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { DELAIS, relancer as relancerEnfant } from './relance'
-import { AUTRE_LETTRE, CHERCHER, CHOISIR, CHOIX, ET_MAINTENANT, PAS_CE_SOIR, PAS_LE_MEME, TROUVE } from './poteau.textes'
+import { AUTRE_LETTRE, CHERCHER, CHOISIR, CHOIX, ET_MAINTENANT, PAS_CE_SOIR, PAS_PAR_LA, TROUVE, type LettreDuPoteau } from './poteau.textes'
 import { Box3, Quaternion, Raycaster, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
@@ -473,7 +474,8 @@ function sacoche(): void {
     sacoche()
     if (pret && touche) {
       vueDuCarrefour(); relancer?.(); montrerChoix?.()
-      if (choisie && !dits.has(CHERCHER.texte)) { seTaire(); dits.add(CHERCHER.texte); void direEnsuite([CHERCHER]) }
+      const c = choisie && CHERCHER[choisie as LettreDuPoteau]
+      if (c && !dits.has(c.texte)) { seTaire(); dits.add(c.texte); void direEnsuite([c]) }
     }
   })
 }
@@ -603,7 +605,7 @@ function guide(): { but?: string; relances: string[] } {
   if (w?.pas.t === 'geste' && w.pas.sur === 'hirondelle') return { relances: [GUIDE.hirondelle, GUIDE.hirondelle2] }
   if (t.includes('jouer:le-barometre')) return { but: GUIDE.vent, relances: [GUIDE.vent2] }
   // Au poteau : une lettre à choisir, puis son adresse à chercher.
-  if (joue('poteau-de-l-est') && lettresIci().length) return { but: joue('adresse.gisele') || joue('adresse.anatole') ? AUTRE_LETTRE.texte : CHOISIR.texte, relances: [CHOISIR.texte, CHERCHER.texte] }
+  if (joue('poteau-de-l-est') && lettresIci().length) return { but: joue('adresse.gisele') || joue('adresse.anatole') ? AUTRE_LETTRE.texte : CHOISIR.texte, relances: [CHOISIR.texte, CHOISIR.texte] }
   if (t.includes('jouer:regarder-au-loin') || t.includes('jouer:poteau-de-l-est')) return { relances: [GUIDE.aVoir] }
   return { relances: [] }
 }
@@ -671,6 +673,7 @@ async function trainSalue(): Promise<void> {
   await attendre(0.7)
   await dire(SIFFLE.qui, SIFFLE.texte)
 }
+const aides = new Aides()
 /** Le carrefour de la halte (et de la lisière) : on touche, la page fait ce que le moteur dit. */
 async function carrefour(): Promise<void> {
   if (ENCHAINE && !AUTRE_RIVE_OUVERTE) return finirLaTraversee()
@@ -687,7 +690,7 @@ async function carrefour(): Promise<void> {
     const attente = attendreToucher()
     const choix = choixIci()
     // Une lettre en main : la relance parle de son adresse, quoi que l'on ait dit avant.
-    const relances = g.relances.map((x) => () => dire('plume', choisie ? CHERCHER.texte : x))
+    const relances = g.relances.map((x) => () => dire('plume', choisie ? CHERCHER[choisie as LettreDuPoteau].texte : x))
     if (choix.length) {
       const liste = [ET_MAINTENANT, ...choix.map((c) => c.dit)]
       if (!dits.has(ET_MAINTENANT.texte)) { dits.add(ET_MAINTENANT.texte); void direEnsuite(liste) }
@@ -720,9 +723,9 @@ async function carrefour(): Promise<void> {
       etat = step(H, etat, ctx, issue)
       noter(`${m} : ${c} → ${issue}`)
       if (g.sur === 'hirondelle') { lacet = 0; void vies.get(plume)!.jouer('montrerR'); jouerSon('cui'); await attendre(0.8) }
-      else if (aide) { void vies.get(plume)!.jouer('non'); await attendre(0.6); if (g.sur === 'poteau') await dire('plume', PAS_LE_MEME.texte) }
+      else if (aide) { void vies.get(plume)!.jouer('non'); await attendre(0.6); if (g.sur === 'poteau') await dire('plume', aides.erreur('poteau-de-l-est', PAS_PAR_LA[g.objet as LettreDuPoteau]).texte) }
       else { void vies.get(plume)!.jouer('joie'); await attendre(0.8) }
-      if (!aide && g.sur === 'poteau') { await versLeChemin(c); await dire('plume', TROUVE.texte) }
+      if (!aide && g.sur === 'poteau') { aides.reussi('poteau-de-l-est'); await versLeChemin(c); await dire('plume', TROUVE.texte) }
       await derouler()
       if (!aide && g.sur === 'poteau') await allerA(PLACES.poteau)
       if (!waiting(H, etat, ctx)) { choisie = null; await quitterLaLongueVue() }

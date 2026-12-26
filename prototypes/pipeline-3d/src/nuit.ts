@@ -23,6 +23,7 @@ import { caseEpinglee, TABLEAU } from '../../../src/adventure/histoire/montagne'
 import './andika'
 import { animerSons, attendreLeDepart, brancherBarre, rideau, titrer } from './chapitre'
 import { mainApres } from './la-main'
+import { Aides } from './aides'
 import { SonDesLieux } from './ambiance-lieux'
 import { $, params, pleinEcran, surErreur, tenirJournal, VERSION } from './page'
 import { preparerDire } from './parole'
@@ -402,6 +403,7 @@ function guiderLeGeste(geste: Promise<string>): Promise<string> {
   return geste
 }
 
+const aides = new Aides()
 async function veille(): Promise<void> {
   quitterLaPoste?.()
   quitterLaPoste = null
@@ -425,9 +427,11 @@ async function veille(): Promise<void> {
     voix.couper()
     montrerEcrit(lire(`nouvelle.${nouvelle}`))
     const suivant = choisir(boutons)
-    void dire(GUIDE.relire.qui, GUIDE.relire.texte, true)
+    const aide = aides.erreur(`nouvelle.${nouvelle}`, GUIDE.relire)
+    void dire(aide.qui, aide.texte, true)
     id = await avecRelance(suivant)
   }
+  aides.reussi(`nouvelle.${nouvelle}`)
   attente = 'occupe'
   noter(`Plume va : ${id}`)
   etat = step(H, etat, ctx, id)

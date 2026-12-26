@@ -52,6 +52,7 @@ export function monterPlanches(page: PagePont) {
     const o2 = (w.pas as Geste).issues.find((x) => x.id === issue)!
     page.noter(`touché : la planche de ${page.NOMS[id]} → le moteur répond « ${issue} »`)
     page.lacets.set(page.plume, page.plume.racine.rotation.y)
+    let relire: (() => Promise<void>) | null = null
     if (o2.aide) {
       // Elle glisse à l'eau. Voie A (trois voies) : Brindille la repêche en cachette et la pousse jusqu'au bord, sous le
       // râtelier ; Plume la remonte. Cadré pour qu'on voie tout (Jérémie, 21/12 : castor invisible, planche qui
@@ -64,7 +65,9 @@ export function monterPlanches(page: PagePont) {
       o.position.copy(dansLEau)
       o.racine.visible = true
       o.racine.updateMatrixWorld(true)
-      if (o2.dit) void page.dire(o2.dit.qui, o2.dit.texte, true)      // une aide : coupée, elle reste écrite
+      const aide = page.aides.erreur('notice-du-pont', o2.dit!)
+      if (aide.relire) relire = () => page.dire(aide.qui, aide.texte)      // dite devant la notice, une fois la planche revenue
+      else void page.dire(aide.qui, aide.texte, true)      // une aide : coupée, elle reste écrite
       if (page.ICI(brindille)) {
         // Brindille nage jusqu'à la planche, plonge le nez dessous et la renvoie d'un coup de queue sur le passage.
         tenirBouder(false)
@@ -83,6 +86,7 @@ export function monterPlanches(page: PagePont) {
       if (page.ICI(brindille)) void page.nager(brindille, BOUDENT.brindille.clone(), 1.4).then(() => castorsDos())
       if (page.etat.enCours) page.etat = leave(page.H, page.etat, page.ctx)
     } else {
+      page.aides.reussi('notice-du-pont')
       page.places.occupes.add(fente)
       page.posees.push(id)
       // Augustin, déjà à la place, cloue (toc toc) ; puis un mot sur l'enfant pendant que Plume retourne au râtelier.
@@ -100,6 +104,10 @@ export function monterPlanches(page: PagePont) {
     }
     await page.sautiller(page.plume, [page.PLACES.plumeAttente], 0.3)
     page.lacets.set(page.plume, Math.PI / 2)
+    if (relire) {
+      void relire()
+      await page.lireDePres(page.NOTICE)
+    }
     await page.derouler()
   }
   /** Voie A : les trois castors boudent dans l'eau, en aval du pont (bras croisés, dos tourné à Plume). */

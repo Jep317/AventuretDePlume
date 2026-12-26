@@ -6,8 +6,17 @@ const plume = (texte: string) => ({ qui: 'plume', texte })
 
 // ─── La veille : on cherche les chemins, on ne part pas encore ───
 export const CHOISIR = plume('D’abord, je choisis une lettre dans ma sacoche.')
-export const CHERCHER = plume('Je lis l’adresse, puis je touche le même mot sur le poteau.')
-export const PAS_LE_MEME = plume('Ce n’est pas le même mot. Je relis l’adresse.')
+/** Par lettre. La question porte sur la personne, pas sur le dessin du mot (Jérémie, 26/12 : « je touche le même mot » donnait
+ *  la méthode) ; une erreur renvoie au lieu où elle habite. Ces quatre phrases n'ont pas encore de voix. */
+export const CHERCHER = {
+  'lettre.gisele': plume('Je lis l’adresse. Quel chemin mène chez elle ?'),
+  'lettre.anatole': plume('Je lis l’adresse. Quel chemin mène chez lui ?'),
+}
+export const PAS_PAR_LA = {
+  'lettre.gisele': plume('Ce chemin ne va pas chez Gisèle. Je relis où elle habite.'),
+  'lettre.anatole': plume('Ce chemin ne va pas chez le professeur. Je relis où il habite.'),
+}
+export type LettreDuPoteau = keyof typeof CHERCHER
 export const TROUVE = plume('C’est par là ! Je retiens ce chemin.')
 export const AUTRE_LETTRE = plume('Et mon autre lettre ? Je cherche son chemin aussi.')
 export const PAS_CE_SOIR = plume('C’est trop loin pour ce soir. J’irai un autre jour.')

@@ -68,7 +68,8 @@ export function monterFagots(page: PagePont) {
     const o2 = (w.pas as Geste).issues.find((x) => x.id === issue)!
     page.noter(`touché : le fagot « ${id} » → le moteur répond « ${issue} »`)
     if (o2.aide) {
-      if (o2.dit) await page.dire(o2.dit.qui, o2.dit.texte, true, 'non')
+      const aide = page.aides.erreur('liste-des-fagots', o2.dit!)
+      await page.dire(aide.qui, aide.texte, true, 'non')
       if (page.etat.enCours) page.etat = leave(page.H, page.etat, page.ctx)
       // Firmin le repose sur le tas (le fagot y retourne en haut).
       tas.push(id)
@@ -77,7 +78,9 @@ export function monterFagots(page: PagePont) {
       o.racine.rotation.y = 0
       o.racine.userData.s = 0
       await new Promise<void>((tenir) => glisses.set(o, { de: o.position.clone(), a: TAS[tas.length - 1].clone(), t: 0, d: 1.1, tenir }))
+      if (aide.relire) await page.lireDePres(page.LISTE)
     } else {
+      page.aides.reussi('liste-des-fagots')
       // Copeau le tire jusqu'au tas du chantier, sur la berge près de Firmin (le barrage se monte ensuite, d'après le plan).
       fagotsPartis.add(id)
       void page.gens.get('firmin')!.vie.jouer('joie')
@@ -113,9 +116,12 @@ export function monterFagots(page: PagePont) {
     page.etat = step(page.H, page.etat, page.ctx, issue)
     await page.chantier.poser(e, place, !o2.aide)
     if (o2.aide) {
-      if (o2.dit) await page.dire(o2.dit.qui, o2.dit.texte, true, 'non')
+      const aide = page.aides.erreur('plan-du-barrage', o2.dit!)
+      await page.dire(aide.qui, aide.texte, true, 'non')
+      if (aide.relire) await page.lireDePres(page.PLAN_BARRAGE)
       if (page.etat.enCours) page.etat = leave(page.H, page.etat, page.ctx)
     } else {
+      page.aides.reussi('plan-du-barrage')
       void page.gens.get('firmin')!.vie.jouer('oui')
       await page.derouler()
     }

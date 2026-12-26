@@ -24,7 +24,8 @@ const MERCI: Record<string, { cle: string; texte: string; emotion: Emotion }> = 
   'lettre.l5': { cle: 'V11', texte: 'Merci, Plume ! Tiens, une pomme pour la route.', emotion: { nom: 'tendresse', force: 2, nuance: 'douce, ensommeillée' } },
 }
 
-/** Tri au casier : Barnabé dit le prénom, l'enfant lit les cases (noms très différents). */
+/** Tri au casier : à la première lettre, Barnabé dit le prénom et l'enfant lit les cases ; ensuite l'enfant lit aussi l'enveloppe
+ *  (Jérémie, 26/12). Des noms très différents. */
 const trier = (n: number, lettre: string, avant?: string): Moment => ({
   id: `trier.l${n}`,
   tranche: T,
@@ -33,7 +34,9 @@ const trier = (n: number, lettre: string, avant?: string): Moment => ({
   si: avant ? { joue: avant } : { evenement: 'sacoche.recue' },
   pas: [
     ...(n === 1 ? [{ t: 'temps', montre: 'trois lettres sur le bureau ; le casier a six cases : Mila, Hector, Lucien, Rosalie, Augustin, Firmin' } as Pas] : []),
-    { t: 'dit', qui: 'barnabe', texte: `Celle-ci est pour ${nom[LETTRES[lettre]]}.`, emotion: { nom: 'calme', force: 1, nuance: 'bougon, lit l’enveloppe' } },
+    n === 1
+      ? { t: 'dit', qui: 'barnabe', texte: `Celle-ci est pour ${nom[LETTRES[lettre]]}.`, emotion: { nom: 'calme', force: 1, nuance: 'bougon, lit l’enveloppe' } }
+      : { t: 'dit', qui: 'barnabe', texte: 'Et celle-ci ? Lis l’enveloppe.', emotion: { nom: 'curiosite', force: 1, nuance: 'bougon, tend l’enveloppe' }, consigne: true, cle: 'R11b' },
     ...(n === 1 ? [{ t: 'dit', qui: 'plume', texte: 'Lis les prénoms sur le casier. Touche la bonne case !', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'R11' } as Pas] : []),
     {
       t: 'geste',
