@@ -57,6 +57,8 @@ export const APRES = !COURRIER && (params.has('promenade') || params.has('apres-
 export const PROMENADE = APRES && params.has('promenade')
 /** Le chemin du moulin, sur la place. */
 export const MOULIN = 'riviere.rive-ouest'
+/** La gare, au bout de la rue de Mirabou : en promenade, on y prend le petit train, sans se promener sur sa place. */
+export const GARE = 'village.gare'
 /** Ce que la tempête a laissé au village se voit. */
 export const TEMPETE_PASSEE = APRES && !PROMENADE
 /** L'ENQUÊTE (`#enquete`, lot JE2) : le village le jour où l'on cherche qui écrit en violet. On va voir Rosalie et le Capitaine

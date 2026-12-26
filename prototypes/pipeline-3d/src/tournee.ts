@@ -156,7 +156,9 @@ import { PLUME_ROSALIE, VISITES } from './visites-enquete'
 import { POEMES } from './poeme-rosalie'
 import { BUTS_MYSTERE } from '../../../src/adventure/histoire/mystere'
 import type { Point } from './reprise'
-import { APRES, Abandon, BOULANGERIE, COURRIER, type Decor, ENQUETE, type Faire, type Gens, type Invite, MOTS_CHOISIS, MOULIN, PONTON, PROMENADE, TEMPETE_PASSEE, VITE, type PageTournee } from './tournee-page'
+import type { Gare } from '../../../src/adventure/histoire/train'
+import { prendreLeTrain } from './prendre-train'
+import { APRES, Abandon, BOULANGERIE, COURRIER, type Decor, ENQUETE, type Faire, GARE, type Gens, type Invite, MOTS_CHOISIS, MOULIN, PONTON, PROMENADE, TEMPETE_PASSEE, VITE, type PageTournee } from './tournee-page'
 import { monterPoste } from './tournee-poste'
 import { monterPhare } from './tournee-phare'
 import { monterHorloge } from './tournee-horloge'
@@ -809,6 +811,7 @@ function ouverts(): { vers: Set<string>; plus: Touchable[] } {
   const vers = new Set<string>(), plus: Touchable[] = [], soir = auDodo()
   // En promenade, le chemin du moulin mène au pont (src/pont-promenade.ts) : une autre page, que ce moteur ne connaît pas.
   if (PROMENADE && etat.lieu === 'village.place') vers.add(MOULIN)
+  if (PROMENADE && etat.lieu === 'village.rue-de-mirabou') vers.add(GARE)
   for (const a of listActions(H, etat, seance.ctx)) {
     // Le soir du prologue, on sort de la poste, et sur la place on ne va plus qu'à l'auberge.
     if (a.type === 'aller' && (!soir || etat.lieu !== 'village.place') && (!ENQUETE || EN_VILLE.includes(a.vers))) vers.add(a.vers)
@@ -2437,6 +2440,17 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     // « Pas encore » : Plume ressort par la porte de la poste.
     await partir(n, t.vers === 'option:pas-encore' ? (ici.touchables.find((x) => x.vers === 'village.place') ?? t) : t)
     if (PROMENADE && t.vers === MOULIN) { await fondu(1); return signalerFin({ vers: 'pont' }) }
+    if (PROMENADE && t.vers === GARE) {
+      // Le petit train (Jérémie, 26/12) : jusqu'au moulin, et jusqu'à la halte de l'autre rive si l'enfant a réparé le pont avec
+      // Augustin (comme garesOuvertes, src/adventure/histoire/train.ts ; ce moteur-ci ne connaît pas le pont).
+      const voie = souvenirs.voie(), ouvertes: Gare[] = voie === 'augustin' ? ['mirabou', 'moulin', 'rive-est'] : ['mirabou', 'moulin']
+      const gare = await suspendre(prendreLeTrain({ depuis: 'mirabou', ouvertes, descendre: ouvertes, pont: voie === 'augustin' ? 'repare' : voie === 'partagee' ? 'pietons' : voie === 'firmin' ? 'au-barrage' : 'emporte', visite: true, vite: VITE > 1, muet: params.has('muet') }))
+      noter(`Plume descend du train : ${gare}`)
+      if (gare !== 'mirabou') return signalerFin({ vers: gare === 'moulin' ? 'pont' : 'halte' })
+      await arriver(n, etat.lieu, GARE)
+      majDecor()
+      continue
+    }
     let depuis: string | null = de
     if (t.vers.startsWith('option:')) {
       // Le choix dans l'image : le moteur le reçoit.
