@@ -6,7 +6,7 @@
 //      désigne le bon (ni voix, ni lueur, ni place) ; se tromper ouvre une surprise, on relit, jamais de punition ;
 //   3. le voyage : d'abord le train vu de la berge, puis la fenêtre du wagon, puis l'arrivée ; toucher l'image le fait siffler.
 // Ouverte par une autre page (src/prendre-train.ts, `#cadre`) : elle lui rend la gare où l'on descend. Seule : la page d'essai.
-// Dans l'adresse : #depuis=, #ouvertes=a,b, #descendre=a,b, #pont=emporte|repare|pietons|au-barrage (les poutres sont chez Firmin)|sans, #vite, #muet.
+// Dans l'adresse : #depuis=, #ouvertes=a,b, #descendre=a,b, #pont=emporte|repare|pietons|au-barrage (les poutres sont chez Firmin)|sans, #visite (une promenade), #vite, #muet.
 import { $, params, surErreur } from './page'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Color, DirectionalLight, Fog, Mesh, Vector3 } from 'three'
@@ -223,7 +223,7 @@ async function fondu(vers: 0 | 1): Promise<void> { noirVise = vers; await L.atte
 let attente: 'billet' | 'wagon' | 'voyage' | 'occupe' | 'fin' = 'occupe'
 let billet: Gare | null = null
 preterOuverture(() => !$('#guichet').hidden)
-const DESCENTES: Record<Gare, string> = { mirabou: '🏡 Descendre au village pour ce soir', moulin: '👣 Descendre ici', 'rive-est': '👣 Descendre ici' }
+const DESCENTES: Record<Gare, string> = { mirabou: params.has('visite') ? '👣 Descendre ici' : '🏡 Descendre au village pour ce soir', moulin: '👣 Descendre ici', 'rive-est': '👣 Descendre ici' }
 /** L'enfant choisit un billet (rien que le mot), ou descend : rend la gare du billet, ou null. */
 function auGuichet(premiere: boolean): Promise<Gare | null> {
   attente = 'billet'
@@ -384,6 +384,8 @@ async function partie(): Promise<void> {
   await fondu(0)
   void cam.aller(vueQuai(ici), 1.8 / VITE)
   voix.libre(dire(REPLIQUES.accueil, true))
+  // La voie est coupée : Hector dit pourquoi le train ne va pas plus loin (si l'enfant n'a pas déjà pris son billet).
+  if (!OUVERTES.includes('rive-est')) void voix.place().then((libre) => { if (libre && attente === 'billet') voix.libre(dire(REPLIQUES.coupee)) })
   for (let premiere = true; ; premiere = false) {
     const g = await auGuichet(premiere)
     if (!g) return finir()

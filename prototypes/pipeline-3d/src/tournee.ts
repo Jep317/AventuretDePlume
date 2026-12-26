@@ -42,7 +42,7 @@
 // (src/objets-trouves.ts), et les cartes postales de Barnabé (src/carte-postale.ts), avec leur mur.
 // `#annexe=objets-trouves`, `carte-postale`, `mot-doux`, `boulangerie`, `ardoise`, `theatre`, `facades`, `souhaits` : la page s'ouvre au bon endroit, la tournée déjà faite.
 import { direLesChemins } from './chemins-dits'
-import { FERMES, SUITE_FERMEE } from './chemins-dits.textes'
+import { FERMES } from './chemins-dits.textes'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
@@ -156,7 +156,9 @@ import { PLUME_ROSALIE, VISITES } from './visites-enquete'
 import { POEMES } from './poeme-rosalie'
 import { BUTS_MYSTERE } from '../../../src/adventure/histoire/mystere'
 import type { Point } from './reprise'
-import { APRES, Abandon, BOULANGERIE, COURRIER, type Decor, ENQUETE, type Faire, type Gens, type Invite, MOTS_CHOISIS, PONTON, PROMENADE, TEMPETE_PASSEE, VITE, type PageTournee } from './tournee-page'
+import type { Gare } from '../../../src/adventure/histoire/train'
+import { prendreLeTrain } from './prendre-train'
+import { APRES, Abandon, BOULANGERIE, COURRIER, type Decor, ENQUETE, type Faire, GARE, type Gens, type Invite, MOTS_CHOISIS, MOULIN, PONTON, PROMENADE, TEMPETE_PASSEE, VITE, type PageTournee } from './tournee-page'
 import { monterPoste } from './tournee-poste'
 import { monterPhare } from './tournee-phare'
 import { monterHorloge } from './tournee-horloge'
@@ -807,6 +809,9 @@ function ouverts(): { vers: Set<string>; plus: Touchable[] } {
     return { vers: new Set(plus.map((t) => t.vers)), plus }
   }
   const vers = new Set<string>(), plus: Touchable[] = [], soir = auDodo()
+  // En promenade, le chemin du moulin mène au pont (src/pont-promenade.ts) : une autre page, que ce moteur ne connaît pas.
+  if (PROMENADE && etat.lieu === 'village.place') vers.add(MOULIN)
+  if (PROMENADE && etat.lieu === 'village.rue-de-mirabou') vers.add(GARE)
   for (const a of listActions(H, etat, seance.ctx)) {
     // Le soir du prologue, on sort de la poste, et sur la place on ne va plus qu'à l'auberge.
     if (a.type === 'aller' && (!soir || etat.lieu !== 'village.place') && (!ENQUETE || EN_VILLE.includes(a.vers))) vers.add(a.vers)
@@ -2434,6 +2439,18 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     const attendu = butIci()?.vers
     // « Pas encore » : Plume ressort par la porte de la poste.
     await partir(n, t.vers === 'option:pas-encore' ? (ici.touchables.find((x) => x.vers === 'village.place') ?? t) : t)
+    if (PROMENADE && t.vers === MOULIN) { await fondu(1); return signalerFin({ vers: 'pont' }) }
+    if (PROMENADE && t.vers === GARE) {
+      // Le petit train (Jérémie, 26/12) : jusqu'au moulin, et jusqu'à la halte de l'autre rive si l'enfant a réparé le pont avec
+      // Augustin (comme garesOuvertes, src/adventure/histoire/train.ts ; ce moteur-ci ne connaît pas le pont).
+      const voie = souvenirs.voie(), ouvertes: Gare[] = voie === 'augustin' ? ['mirabou', 'moulin', 'rive-est'] : ['mirabou', 'moulin']
+      const gare = await suspendre(prendreLeTrain({ depuis: 'mirabou', ouvertes, descendre: ouvertes, pont: voie === 'augustin' ? 'repare' : voie === 'partagee' ? 'pietons' : voie === 'firmin' ? 'au-barrage' : 'emporte', visite: true, vite: VITE > 1, muet: params.has('muet') }))
+      noter(`Plume descend du train : ${gare}`)
+      if (gare !== 'mirabou') return signalerFin({ vers: gare === 'moulin' ? 'pont' : 'halte' })
+      await arriver(n, etat.lieu, GARE)
+      majDecor()
+      continue
+    }
     let depuis: string | null = de
     if (t.vers.startsWith('option:')) {
       // Le choix dans l'image : le moteur le reçoit.
@@ -2714,7 +2731,6 @@ function cheminFerme(): { qui: string; texte: string } | null {
   if (auDodo()) return etat.lieu === 'village.place' && !etat.enCours && ici.touchables.some((x) => x.vers !== 'dormir' && surZone(rayon, x, objetIci)) ? TROP_TARD : null
   const F = FERMES[ici.lieu] ?? {}
   const t = ici.touchables.find((x) => F[x.vers] && !nav.ouverts.some((o) => o.vers === x.vers) && surZone(rayon, x, objetIci))
-  if (t && PROMENADE) return SUITE_FERMEE
   return t ? F[t.vers][aValider() ? 'barnabe' : 'tournee'] : null
 }
 /** Le doigt est sur le panneau d'un chemin fermé, DEVANT ce qu'il ouvrirait : de la place, MOULIN cache la porte de la
@@ -2733,10 +2749,10 @@ async function direFerme(n: number, ferme: { qui: string; texte: string }): Prom
   const lieu = etat.lieu, but = butIci()
   // Le soir, la porte de l'auberge montre tout de suite son rond doré.
   if (ferme === TROP_TARD && !rondDeLAuberge) { rondDeLAuberge = true; montrerTout() }
-  if (ferme !== SUITE_FERMEE && aValider() && but?.vers) montrerChemin(but.vers)
+  if (aValider() && but?.vers) montrerChemin(but.vers)
   try { await dire(n, ferme.qui, ferme.texte, true) } finally { montrerChemin(null) }
   // Il reste des lettres : le but du moment, s'il est encore là pour l'entendre.
-  if (but && ferme !== TROP_TARD && ferme !== PLUS_TARD && ferme !== SUITE_FERMEE && !aValider() && etat.lieu === lieu && pret && butIci() === but) await direBut(n, but)
+  if (but && ferme !== TROP_TARD && ferme !== PLUS_TARD && !aValider() && etat.lieu === lieu && pret && butIci() === but) await direBut(n, but)
 }
 nav.prendre = (t) => { if (pret && touche) { const f = touche; touche = null; pret = false; f(t) } }      // touchée pendant qu'on parlait encore (src/passer.ts)
 /** L'habitant que vise un doigt posé dans la zone d'une boîte aux lettres, ou null si c'est bien la boîte. */

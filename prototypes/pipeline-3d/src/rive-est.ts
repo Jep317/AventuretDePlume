@@ -14,6 +14,7 @@
 // La page ne décide rien et n'écrit aucun texte de l'histoire : étiquettes, adresses, mot du professeur et répliques
 // viennent des fiches (tous PROPOSÉS par le lot RM, à relire en jeu). Les intertitres des arrivées sont proposés ici.
 import { direLesChemins } from './chemins-dits'
+import { A_LA_HALTE, HALTE_FERMEE } from './chemins-dits.textes'
 import { mainApres } from './la-main'
 import { Aides } from './aides'
 import { SonDesLieux } from './ambiance-lieux'
@@ -28,7 +29,7 @@ import { boutonCarnet, JEU as SIESTES, LeChat, LIRE_LE_CARNET, ouvrirLeCarnet, T
 import { boutonDuJeu, jeuDemande, jouerAPart, type JeuAPart } from './jeux-a-part'
 import { annexes, SANS_ANNEXES } from './annexes'
 import { SIFFLE } from './chef-de-halte.textes'
-import { garesOuvertes } from '../../../src/adventure/histoire/train'
+import { garesOuvertes, type Gare } from '../../../src/adventure/histoire/train'
 import { DELAIS, relancer as relancerEnfant } from './relance'
 import { AUTRE_LETTRE, CHERCHER, CHOISIR, CHOIX, ET_MAINTENANT, PAS_CE_SOIR, PAS_PAR_LA, TROUVE, type LettreDuPoteau } from './poteau.textes'
 import { Box3, Quaternion, Raycaster, Vector3, type Object3D } from 'three'
@@ -83,6 +84,8 @@ const png = (c: string) => PNG['../modele/' + c]
 surErreur(signaler)
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
 const ARRIVEE: Arrivee = ARRIVEES.find((a) => a === params.get('arrivee')) ?? 'pont'
+/** `#promenade` : la partie ouverte en ligne est finie, le petit train dépose Plume à la halte pour le plaisir (`promenade`). */
+const PROMENADE = params.has('promenade')
 await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 
 // ─── Le moteur : la tranche 3 (radeau, grottes, bateau), une partie menée jusqu'à l'arrivée choisie ─────────────
@@ -506,6 +509,7 @@ const hoteSiestes = {
 boutonCarnet(() => touche?.({ vers: LIRE_LE_CARNET }))
 /** Ce que le moteur ouvre maintenant, dans le lieu montré. */
 function ouverts(): Touchable[] {
+  if (PROMENADE) return ouvertsEnPromenade()
   const w = waiting(H, etat, ctx)
   if (w?.pas.t === 'geste') return casesTouchables(w.moment.id, w.pas)
   const t: Touchable[] = []
@@ -524,6 +528,17 @@ function ouverts(): Touchable[] {
   // Le petit train au butoir (22/12) : on peut le prendre quand on veut (src/prendre-train.ts).
   if (joue('a-la-halte') && train.visible && garesOuvertes(H, etat, ctx).includes('rive-est')) t.push({ vers: 'train', objets: ['train'] })
   return t
+}
+/** En promenade : le train et le chemin du pont ; le reste de la halte est la suite de l'histoire, il répond mais rien n'y invite. */
+const OUEST = 'riviere.rive-ouest'
+function ouvertsEnPromenade(): Touchable[] {
+  const chemins = LIEUX['riviere.rive-est'].touchables
+  return [
+    { vers: 'train', objets: ['train'] },
+    ...chemins.flatMap((t) => (t.vers === OUEST ? [t] : t.vers.startsWith('riviere.') ? [{ ...t, vers: `pont:${t.vers}`, repere: false }] : t.vers.includes('.') ? [{ ...t, vers: `ferme:${t.vers}`, repere: false }] : [])),
+    ...[['longue-vue#oculaire', 'tube'], ['poteau'], ['station#cadran', 'station#mot']].map((objets) => ({ vers: `ferme:${objets[0]}`, objets, repere: false })),
+    ...(leChat.la ? [CHAT_QUI_DORT] : []),
+  ]
 }
 /** L'enfant touche ce qui est ouvert ; tenu quand il a touché. Rien n'est désigné. */
 function attendreToucher(): Promise<Touchable> {
@@ -780,6 +795,45 @@ async function carrefour(): Promise<void> {
     }
   }
 }
+/** La halte en promenade (Jérémie, 26/12 : aller « jusqu'à la rive est en train ») : le moteur n'y joue rien et rien n'est gardé. */
+async function promenade(): Promise<void> {
+  etat = { ...DEPART, enCours: null }
+  montre = 'riviere.rive-est'
+  train.visible = true
+  poserPlume([0.2, 0.75, 0])
+  cam.poser(VUES.arrivee)
+  await fondu(0)
+  void voir('carrefour', 2.6)
+  await allerA(PLACES.halte)
+  voix.libre(dire(A_LA_HALTE.qui, A_LA_HALTE.texte))
+  for (;;) {
+    await leChat.installer(R.monde, montre)
+    const attente = attendreToucher()
+    void chemins()
+    relancerEnfant(attente, [{ apres: DELAIS[0], dire: () => chemins(true) }], occupe)
+    void montrerBoutons([{ id: 'train', texte: BOUTON_TRAIN }]).then((id) => { if (id) touche?.({ vers: id }) })
+    void attente.finally(cacherBoutons)
+    const t = (await attente).vers
+    seTaire()
+    noter(`touché : ${t}`)
+    if (t === 'train') {
+      await fondu(1)
+      const ouvertes: Gare[] = ['mirabou', 'moulin', 'rive-est']
+      const gare = await prendreLeTrain({ depuis: 'rive-est', ouvertes, descendre: ouvertes, pont: 'repare', visite: true, vite: VITE > 1, muet: params.has('muet') })
+      noter(`Plume descend du train : ${gare}`)
+      if (gare !== 'rive-est') return signalerFin({ vers: gare === 'moulin' ? 'pont' : 'village' })
+      poserPlume(PLACES.halte)
+      await fondu(0)
+    } else if (t === LIRE_LE_CARNET) await ouvrirLeCarnet(hoteSiestes)
+    else if (t === `annexe:${SIESTES}`) await trouverLeChat(montre, hoteSiestes)
+    else if (t.startsWith('ferme:')) await dire(HALTE_FERMEE.qui, HALTE_FERMEE.texte, true)
+    else if (await confirmerDepart(OUEST)) {
+      await sautiller(cheminVers('riviere.rive-est', OUEST).slice(1))
+      await fondu(1)
+      return signalerFin({ vers: 'pont' })
+    }
+  }
+}
 /** La rivière passée, par n'importe quel chemin : la partie ouverte en ligne finit ici (src/parties.ts). Sa récompense, puis la
  *  partie gardée au bord de la suite : « Reprendre » la rendra à la halte. */
 async function finirLaTraversee(): Promise<void> {
@@ -812,6 +866,7 @@ const INTERTITRES: Record<Arrivee, string> = {
 }
 async function partie(reprise: Point | null): Promise<void> {
   for (const id of ['chef-de-halte', 'heure-du-bain', 'echo'] as const) if (jeuDemande(id)) await jouerAPart(id, dire)
+  if (PROMENADE) return promenade()
   // Une partie reprise (src/reprise.ts) : Plume est déjà à la halte, ou à la lisière.
   const repris = relireEtat(H, reprise)
   if (repris && (repris.lieu === 'riviere.rive-est' || repris.lieu === 'foret.lisiere')) {
