@@ -256,7 +256,7 @@ export interface PageTournee {
    *  (outils/trajets.ts, 21/12 ; comme src/tri.ts, feter). Ailleurs, elle reste comme elle est. */
   versLacet: number | null
   porterCasquette(): Promise<void>
-  direArrivee(n: number, revenir?: boolean): Promise<void>
+  direArrivee(n: number, revenir?: boolean): Promise<boolean>
   readonly garderPartie: () => true | void
   /** L'enfant peut toucher ce qui est ouvert (rien n'est désigné ; à la souris, le survol l'éclaire). Tenu quand il a touché. */
   attendreToucher(): Promise<Touchable>

@@ -248,6 +248,14 @@ export const BUTS_PROLOGUE: But[] = [
 /** Sur la place, si l'enfant hésite encore après le but redit : les choix qu'il a (Jérémie, 23/12). */
 export const CHOIX_DE_LA_PLACE: DitPrologue = { qui: 'plume', texte: 'D’ici, je peux aller à la poste, à la boulangerie, au port, ou dans la rue de Mirabou.', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G0' }
 
+/** Juste après le jeu du chat, tant que la lettre du banc attend : on était venu pour elle, et le jeu l'a fait oublier (Jérémie,
+ *  26/12). Il a demandé que le banc soit nommé, et qu'on dise de le toucher. PROPOSÉE, à relire en jeu. */
+export const ET_LE_BANC: Pick<But, 'lieu' | 'si' | 'dit'> = {
+  lieu: 'village.place',
+  si: { tous: [...EN_TOURNEE, { non: { joue: 'lettre-sous-le-banc' } }] },
+  dit: { qui: 'plume', texte: 'Tiens… je n’étais pas là pour faire quelque chose avec ce banc ? Touche-le, pour voir !', emotion: CURIEUSE, consigne: true, cle: 'V4a' },
+}
+
 /** Comment glisser une lettre (Jérémie, 23/12) : `aChoisir`, devant une boîte lue de près (« déplace l'explication une fois devant
  *  la boîte ») ; `enMain`, une lettre touchée. Vrai devant toute boîte : on ne dit pas si c'est la bonne. PROPOSÉES, à relire en jeu. */
 export const DEVANT_LA_BOITE: Record<'aChoisir' | 'enMain', DitPrologue> = {
