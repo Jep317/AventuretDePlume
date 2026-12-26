@@ -1298,7 +1298,7 @@ async function revenirAuPont(titres: string[] = []): Promise<void> {
     void (augustin.racine.position.distanceTo(auSol(PLACES.augustinT1.x, PLACES.augustinT1.z)) > 0.3
       ? sautiller(augustin, [new Vector3(-5.3, PASSE_Y, 0.72), auSol(-6.2, 1.7), auSol(PLACES.augustinT1.x, PLACES.augustinT1.z)], 0.4).then(() => lacets.set(augustin, 1.3))
       : Promise.resolve())
-    await sautiller(plume, [...(surPont ? [new Vector3(5.2, PASSE_Y, 0.86), new Vector3(1.5, PASSE_Y, 0.8), new Vector3(-5.3, PASSE_Y, 0.72)] : []), auSol(...CARREFOUR)], 0.4)
+    await sautiller(plume, [...(surPont ? [new Vector3(5.2, PASSE_Y, 0.86), new Vector3(1.5, PASSE_Y, 0.8), new Vector3(-5.3, PASSE_Y, 0.72)].filter((q) => q.x < plume.racine.position.x) : []), auSol(...CARREFOUR)], 0.4)      // du milieu du pont (Lino), sans repasser par l'autre bout
   }
   lacets.set(plume, 1.9)
   if (etat.lieu !== 'riviere.rive-ouest') await arriver('riviere.rive-ouest')

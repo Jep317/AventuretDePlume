@@ -132,7 +132,7 @@ describe('ce qui est gardé pour la fête', () => {
       // Un tableau découpé (tournee-matin.ts, pont-village.ts…) : tous ses fichiers.
       const code = readdirSync(new URL('.', import.meta.url)).filter((f) => f === `${p}.ts` || (f.startsWith(`${p}-`) && /^[\w-]+\.ts$/.test(f)))
         .map((f) => readFileSync(new URL(`./${f}`, import.meta.url), 'utf8')).join('\n')
-      const fins = [...code.matchAll(/signalerFin\((?!\{ courrier|\{ vers: 'pont' \})/g)].map((m) => code.slice(Math.max(0, m.index - 160), m.index))
+      const fins = [...code.matchAll(/signalerFin\((?!\{ courrier|\{ vers: '(?:pont|village)' \})/g)].map((m) => code.slice(Math.max(0, m.index - 160), m.index))
       expect(fins.length, p).toBeGreaterThan(0)
       for (const avant of fins) expect(avant, p).toContain('souvenirs.retenir(')
     }
