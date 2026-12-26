@@ -50,7 +50,7 @@ function montagnes(x: number, z: number): number {
 function sol(x: number, z: number): number {
   let y = 0
   const droite = doux(2.5, 11, x)                                                      // à droite, la colline s'ouvre sur la vallée
-  y += 6.5 * doux(BOUCHE_Z + 0.4, BOUCHE_Z - 8, z) * (0.75 + 0.5 * bruit(x, z, 6)) * (1 - 0.8 * droite)   // la colline derrière la bouche
+  y += 5 * doux(BOUCHE_Z + 0.4, BOUCHE_Z - 8, z) * (0.75 + 0.5 * bruit(x, z, 6)) * (1 - 0.8 * droite)   // la colline derrière la bouche
   y += 7 * doux(-11, -26, z) * (1 - doux(4, 16, x))                              // plus haut derrière, le sommet de la colline
   y += 4.0 * doux(-3, -12, x) * doux(6, -4, z)                                         // à gauche, elle monte encore
   y -= 11 * doux(3.5, 22, x) * (1 - 0.4 * doux(BOUCHE_Z, -16, z))                       // à droite, la pente vers la vallée
@@ -61,7 +61,13 @@ function sol(x: number, z: number): number {
   y -= 0.3 * Math.max(0, z - 40)                                                       // l'île descend à la mer, au sud
   const plat = Math.max(boite(x, z, -3.6, 3.4, BOUCHE_Z - 0.2, 2.6, 1.8), 0)
   const chemin = pres(CHEMIN, x, z)[0]
-  return y * (1 - plat) * (chemin < 1.2 ? 0.92 : 1)
+  // Le talus (27/12, Jérémie : « c'est un monticule, pas inscrit dans le paysage ») : la colline monte d'un coup au fond de la
+  // terrasse, à la hauteur de la roche. La bouche est une falaise DANS la pente, pas une bosse posée devant elle. Il s'abaisse
+  // à droite avec la vallée, et laisse la gorge creuse (la roche de la bouche couvre ce creux).
+  const gorge = z < BOUCHE_Z ? Math.max(doux(1.6, 2.3, Math.abs(x)), doux(BOUCHE_Z - 1.9, BOUCHE_Z - 3.3, z)) : 1      // le sol de la gorge reste à plat, puis remonte en pente sous la roche
+  const large = doux(3.3, 6, Math.abs(x))            // derrière la roche, le talus est raide (elle le couvre) ; sur les côtés, une pente d'herbe
+  const talus = 2.3 * doux(BOUCHE_Z - 0.5 + 1.2 * large, BOUCHE_Z - 1.9 - 4 * large, z) * (1 - 0.65 * doux(3, 8, x)) * (0.55 + 0.45 * doux(-11, -5, x)) * gorge
+  return y * (1 - plat) * (chemin < 1.2 ? 0.92 : 1) * gorge + talus
 }
 /** Le lit du ruisseau : l'eau suit le sol, sans jamais remonter. */
 let leLit: Lit | undefined
@@ -93,7 +99,8 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
   if (y > 46) c = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)
   else if (y > 28) c = nappe('pierre', large, 1, 2)
   else if (pres(CHEMIN, x, z)[0] < 0.55) c = nappe('terre', b, 2.2, 2.8)
-  else c = pente(large * 0.7 + b * 0.3, p, [1.0, 1.3, 1.25, 1.7])
+  // le talus derrière la bouche est une pente d'herbe : sa roche, c'est celle de la bouche (pas de pierre à facettes au-dessus d'elle)
+  else c = pente(large * 0.7 + b * 0.3, Math.abs(x) < 9 && z < BOUCHE_Z - 0.3 && z > BOUCHE_Z - 7 ? Math.min(p, 0.3) : p, [1.0, 1.3, 1.25, 1.7])
   return lointain(c, Math.hypot(x, z - 10))
 }
 

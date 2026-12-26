@@ -652,6 +652,12 @@ La règle 2 de la charte (« facettes douces ») ne vaut donc plus pour la roche
 - **Propre à la scène** : la forme de l'affleurement de `grottes_bouche` (un éventail autour de l'arche, qui passe
   par-dessus et replonge dans la colline ; le bord de l'arche reste franc, `doux`), ses six blocs tombés, le lierre
   qui suit la roche (`devant(x, y)`), et le dessus (`chapeau`) : passé la crête, la roche porte l'herbe de la colline, d'un seul tenant et de la teinte du terrain. Jérémie (26/12) : « le dessus fait bizarre, il y a de l'herbe, c'est abrupt ? On ne sait pas » ; une tache de mousse vive sur un flanc ne se lit pas, un dessus se lit quand il continue le sol voisin.
+- **Inscrire la roche dans le paysage** (Jérémie, 27/12 : « c'est un monticule, ce n'est pas inscrit dans le paysage,
+  c'est une bosse »). Une roche posée DEVANT une pente reste une bosse, même belle. Règle : une façade de roche est
+  la coupe d'une pente. Le terrain monte donc à sa hauteur juste derrière elle (`talus`, `src/grottes-relief.ts` : raide
+  sous la roche qui le couvre, en pente d'herbe sur les côtés, à plat dans la gorge), et l'herbe du dessus de la roche
+  est celle du terrain. À vérifier sur tout affleurement : vu de la caméra, on ne doit jamais voir le ciel ou du vide
+  derrière sa crête, mais la colline.
 - **Coût** : l'objet passe de 13 000 à 23 600 triangles, la page de 6,70 à 6,86 Mo. Robot des grottes (voie D) et
   `fluidite-exacte` verts. Cadence au téléphone pas mesurée.
 - **À la deuxième fois** : un autre lieu qui veut sa roche lisse reprend `roche.py` tel quel ; si Jérémie le demande

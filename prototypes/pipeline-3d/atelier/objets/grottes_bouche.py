@@ -46,7 +46,7 @@ def decrire():
 
     def base(a, t):
         r0 = ovale(a, l + 0.07, h + 0.1, 2.8)
-        r1 = ovale(a, 4.3, 3.2, 2.3) * (1 + 0.16 * np.sin(3 * a + 1.0) + 0.09 * np.sin(5 * a + 2.0) + 0.05 * np.sin(9 * a))
+        r1 = ovale(a, 4.6, 3.45, 2.3) * (1 + 0.16 * np.sin(3 * a + 1.0) + 0.09 * np.sin(5 * a + 2.0) + 0.05 * np.sin(9 * a))
         q = t * np.pi / 2
         r = r0 + (r1 - r0) * np.sin(q) ** 0.9
         return np.stack([-np.cos(a) * r, np.sin(a) * (r - 0.9 * t ** 4), 0.1 - 4.3 * (1 - np.cos(q)) ** 1.6], axis=-1)
@@ -78,7 +78,7 @@ def decrire():
         """Le dessus : passé la crête de la façade, la roche est couverte de l'herbe de la colline (la même teinte que le
         terrain de la page), d'un seul tenant ; le bord de l'herbe retombe un peu sur la crête, en festons."""
         a = np.arctan2(np.maximum(Q[:, 1], 0), -Q[:, 0])
-        haut = ovale(a, 4.3, 3.2, 2.3) * np.sin(a)                       # la hauteur du dessus, à cet endroit de l'éventail
+        haut = ovale(a, 4.6, 3.45, 2.3) * np.sin(a)                       # la hauteur du dessus, à cet endroit de l'éventail
         feston = 0.45 * (bruit(Q * np.array([1.0, 0.0, 0.0]), 0.5, 4.0) - 0.5)
         m = np.clip((-0.55 + feston - Q[:, 2]) / 0.12, 0, 1) * np.clip((Q[:, 1] - 0.6 * haut) / 0.25, 0, 1)
         return m, ton('herbe', 1.2 + 0.45 * bruit(Q, 1.4, 9.0))
