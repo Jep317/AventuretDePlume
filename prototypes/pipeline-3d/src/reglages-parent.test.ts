@@ -26,6 +26,17 @@ describe('les réglages du parent, suivis par l’aventure', () => {
       expect([r.volumeDuParent(), r.clavierAzerty()]).toEqual([1, false])
     }
   })
+  it('la longueur des textes : tout seul d’après les dictées réussies, ou celle du parent', async () => {
+    const save = (n: number, textes: string) => ({ dictees: Array.from({ length: 22 }, (_, i) => ({ id: `d${i}` })), progress: Object.fromEntries(Array.from({ length: n }, (_, i) => [`d${i}`, { bestStars: 2 }])), settings: { textes } })
+    for (const [s, attendue] of [[{}, 'P1'], ['{abîmée', 'P1'], [save(7, 'auto'), 'P1'], [save(8, 'auto'), 'P3'], [save(16, 'auto'), 'P5'], [save(22, 'P1'), 'P1'], [save(0, 'P5'), 'P5']] as const) {
+      ouvrir(s)
+      expect((await import('./page')).VERSION).toBe(attendue)
+    }
+  })
+  it('une partie fabriquée par une page garde la longueur montrée : son contexte porte `version`', () => {
+    const sans = readdirSync(__dirname).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts') && /outils: \[\] \}/.test(readFileSync(`${__dirname}/${f}`, 'utf8')))
+    expect(sans).toEqual([])
+  })
   it('aucun son fabriqué ne va droit aux haut-parleurs : il passe par `sortie`', () => {
     const droit = readdirSync(__dirname).filter((f) => f.endsWith('.ts') && !f.startsWith('reglages-parent') && /\.destination\b/.test(readFileSync(`${__dirname}/${f}`, 'utf8')))
     expect(droit).toEqual([])

@@ -82,7 +82,7 @@ const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
 // ─── Le moteur : une partie menée jusqu'au lendemain matin de la fin du prologue, sur le quai du port ───────────
 const H = upToTranche(AVENTURE, 3)
 const ix = indexOf(H)
-const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [], version: VERSION }
 function partieAuPort(): Etat {
   let e = start(H, newGame(H, 'owl', 7), ctx)
   for (const a of search(H, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini', jourMax: 3 }) ?? []) e = play(H, e, ctx, a)

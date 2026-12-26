@@ -8,8 +8,19 @@ export function lireGazette(o: { texte: string; titre?: string; lireAvec: (texte
   return new Promise((ok) => {
     const p = ouvrirPanneau({ titre: o.titre ?? 'La gazette de Margot', classe: 'gazette' })
     const page = element('p', 'gazette-texte', o.texte.replace(/ ([!?:;»])/g, '\u00a0$1')), b = element('div', 'annexe-boutons')
-    b.append(bouton('Lire avec Plume', () => { o.taire(); o.lireAvec(o.texte) }), bouton('J’ai lu', () => { o.taire(); p.fermer(); ok() }, 'vert'))
+    // Un long texte ne tient pas d'un coup au téléphone : « La suite » descend d'une page, « J'ai lu » vient à la fin.
+    const reste = () => page.scrollHeight - page.clientHeight - page.scrollTop > 4
+    const lu = bouton('J’ai lu', () => {
+      if (reste()) { page.scrollBy({ top: page.clientHeight - 1.4 * parseFloat(getComputedStyle(page).fontSize) }); return }
+      o.taire()
+      p.fermer()
+      ok()
+    }, 'vert')
+    const suivre = () => { lu.textContent = reste() ? 'La suite ▼' : 'J’ai lu' }
+    b.append(bouton('Lire avec Plume', () => { o.taire(); o.lireAvec(o.texte) }), lu)
     p.corps.append(page, b)
+    suivre()
+    page.addEventListener('scroll', suivre)
   })
 }
 

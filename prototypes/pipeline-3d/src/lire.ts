@@ -9,6 +9,7 @@
 import { Mesh, PerspectiveCamera, Vector3, type WebGLRenderer } from 'three'
 import type { Camera, Vue } from './camera'
 import { insecable, plaque, poser } from './etiquette'
+import { SEUIL } from './lisible'
 import type { Objet } from './tableau'
 
 export type Matiere = 'papier' | 'bois' | 'pierre' | 'craie'
@@ -30,13 +31,14 @@ function teintes(s: Style): { encre: string; fond: string | null; effet?: 'craie
   return { encre: '#2B1A0E', fond: null }                    // peint sur le bois
 }
 
-/** Écrit `texte` sur l'étiquette `nom` de l'objet ; rend la plaque (déjà posée dans l'objet). `lignes` : au plus. `famille` : les
+/** Écrit `texte` sur l'étiquette `nom` de l'objet ; rend la plaque (déjà posée dans l'objet). `lignes` : au plus (1 : un nom), pour un texte
+ *  court ; un moyen ou un long en prend davantage, sinon il s'écrirait tout petit. `famille` : les
  *  mots parmi lesquels on choisit, tous à la même taille (etiquette.ts). */
 export function ecrire(renderer: WebGLRenderer, objet: Objet, nom: string, texte: string, s: Style, lignes = 6, famille: string[] = []): Mesh {
   const e = objet.fiche.etiquettes?.find((x) => x.nom === nom)
   if (!e) throw new Error(`« ${objet.id} » n'a pas d'étiquette « ${nom} ».`)
   const t = teintes(s)
-  const m = plaque(renderer, texte, POLICES[s.ecriture], e.largeur, e.hauteur, s.encre ?? t.encre, s.surLaFeuille ? null : t.fond, lignes, t.effet, famille, false, s.haut)
+  const m = plaque(renderer, texte, POLICES[s.ecriture], e.largeur, e.hauteur, s.encre ?? t.encre, s.surLaFeuille ? null : t.fond, lignes > 1 && texte.length > 45 ? Math.max(lignes, 8) : lignes, t.effet, famille, false, s.haut)
   objet.racine.add(poser(m, e))
   return m
 }
@@ -60,9 +62,28 @@ export function vueDePres(objet: Objet, nom: string, camera: PerspectiveCamera, 
   return [p.x, p.y, p.z, c.x, c.y, c.z]
 }
 
+/** La vue `v`, avancée si un texte long y serait écrit trop petit au téléphone (src/lisible.ts) : juste assez pour qu'il se lise,
+ *  la feuille toujours entière dans l'image. Rend aussi la distance de l'œil. */
+function assezPres(objet: Objet, nom: string, texte: string, camera: PerspectiveCamera, v: Vue): { vue: Vue; distance: number } {
+  const e = objet.fiche.etiquettes!.find((x) => x.nom === nom)!
+  let haut = 0
+  objet.racine.traverse((o) => { const x = o.userData.ecrit as { texte: string; haut: number } | undefined; if (x?.texte === texte) haut = x.haut })
+  const oeil = new Vector3().fromArray(v), vise = new Vector3().fromArray(v, 3), t = 2 * Math.tan((camera.fov * Math.PI) / 360)
+  const la = Math.max(PLUS_PRES, oeil.distanceTo(vise))
+  const lisible = (haut * objet.echelle * 412) / (SEUIL * t), entiere = (1.04 * objet.echelle * Math.max(e.hauteur, e.largeur / camera.aspect)) / t
+  if (!haut || lisible >= la) return { vue: v, distance: la }
+  const d = Math.min(la, Math.max(lisible, entiere, 0.2))
+  oeil.sub(vise).setLength(d).add(vise)
+  return { vue: [oeil.x, oeil.y, oeil.z, vise.x, vise.y, vise.z], distance: d }
+}
+/** La caméra commune ne vient pas plus près (rendu.ts, minDistance). */
+const PLUS_PRES = 0.4
+
 /** La lecture de près : s'approcher, montrer le texte en grand, revenir. */
 export class Lecture {
   private avant: Vue | null = null
+  /** La distance la plus courte permise d'habitude, à remettre après avoir lu. */
+  private plusPres: number | null = null
   constructor(readonly camera: Camera, readonly ecran: { boite: HTMLElement; texte: HTMLElement }) {}
 
   /** S'approche de l'écrit et le montre en grand (le texte et son style : ceux qu'on a écrits sur l'objet).
@@ -70,7 +91,11 @@ export class Lecture {
   async approcher(objet: Objet, nom: string, texte: string, s: Style, duree = 1.4, marge = 1.25): Promise<void> {
     this.avant ??= this.camera.vue()
     this.ecran.boite.hidden = true
-    await this.camera.aller(vueDePres(objet, nom, this.camera.R.camera as PerspectiveCamera, marge), duree, { brute: true })
+    const oeil = this.camera.R.camera as PerspectiveCamera, orbite = this.camera.R.orbit
+    const { vue, distance } = assezPres(objet, nom, texte, oeil, vueDePres(objet, nom, oeil, marge))
+    this.plusPres ??= orbite.minDistance
+    orbite.minDistance = Math.min(this.plusPres, distance)
+    await this.camera.aller(vue, duree, { brute: true })
     this.ecran.texte.textContent = insecable(texte)
     this.ecran.boite.className = `lecture-pres ${s.matiere} ${s.ecriture}`
     this.ecran.boite.hidden = false
@@ -80,6 +105,7 @@ export class Lecture {
   quitter(): void {
     this.ecran.boite.hidden = true
     this.avant = null
+    this.reculer()
   }
 
   /** Cache le texte et revient à la vue d'avant. */
@@ -88,5 +114,10 @@ export class Lecture {
     const v = this.avant
     this.avant = null
     if (v) await this.camera.aller(v, duree, { brute: true })
+    this.reculer()
+  }
+  private reculer(): void {
+    if (this.plusPres !== null) this.camera.R.orbit.minDistance = this.plusPres
+    this.plusPres = null
   }
 }

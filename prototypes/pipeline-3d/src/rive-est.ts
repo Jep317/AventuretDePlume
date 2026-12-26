@@ -88,7 +88,7 @@ await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 // ─── Le moteur : la tranche 3 (radeau, grottes, bateau), une partie menée jusqu'à l'arrivée choisie ─────────────
 const H = upToTranche(AVENTURE, 3)
 const ix = indexOf(H)
-const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [], version: VERSION }
 const D = depart(H, ctx, ARRIVEE)
 let etat: Etat = D.etat
 /** La partie telle que la page la fabrique, dernier pas compris (qui a conduit le bateau y est supposé) : src/souvenirs.ts. */

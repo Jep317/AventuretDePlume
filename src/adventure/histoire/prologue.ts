@@ -706,7 +706,7 @@ export const DEFIS_PROLOGUE: Defi[] = [
     versions: {
       // « Une autre est au port » : la piste de la lettre de Barnabé dès le premier palier (Jérémie, 21/12).
       P1: { texte: 'Une lettre est sous le banc. Une autre est au port.' },
-      P3: { texte: 'Une lettre est sous le banc de la place. Une autre est dans le grand arbre de la rue.' },
+      P3: { texte: 'Une lettre est sous le banc de la place. Une autre est dans le grand arbre de la rue. La dernière est au port.' },
       P5: { texte: 'La lettre de Milo est sous le banc de la place, pas sous celui du port. Celle de Lucie s’est envolée dans le grand arbre de la rue. Et une lettre pour toi, Barnabé, est tombée entre les sacs du port.' },
     },
   },

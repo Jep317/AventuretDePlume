@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { HarvestTab } from './HarvestTab'
+import { LONGUEURS, passedDictations, startOf, versionFor, type ReglageTextes, type VersionLue } from '../adventure/socle/palier'
 import { activityLabel, kindOf } from '../map/activities'
 import { LECTURES, lectureRef } from '../data/lectures'
 import { ALL_KEYS as ALL_ITEM_KEYS, ITEMS } from '../data/wardrobe'
@@ -620,7 +621,38 @@ function VoiceTab() {
           </select>
         </label>
       </section>
+      <TextLength />
     </div>
+  )
+}
+
+/** La longueur des textes à lire dans l'aventure : elle monte toute seule avec les dictées réussies, le parent peut la fixer. */
+function TextLength() {
+  const save = useSave((s) => s)
+  const passed = passedDictations(save)
+  const now = versionFor(passed)
+  const name = (v: VersionLue) => LONGUEURS.find(([x]) => x === v)![1]
+  const next = LONGUEURS.find(([v]) => startOf(v) > passed)
+  return (
+    <section className="pcard">
+      <h2>Textes à lire dans l’aventure</h2>
+      <label>
+        Longueur des textes
+        <select value={save.settings.textes} onChange={(e) => updateSettings({ textes: e.target.value as ReglageTextes })}>
+          <option value="auto">Automatique (textes {name(now)} en ce moment)</option>
+          {LONGUEURS.map(([v, nom]) => (
+            <option key={v} value={v}>
+              Toujours {nom}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="muted">
+        En automatique, les textes s’allongent avec les dictées réussies (2 étoiles ou plus) : moyens à partir de {startOf('P3')} dictées,
+        longs à partir de {startOf('P5')}. Déjà réussies : {passed}.{next && ` Encore ${startOf(next[0]) - passed} avant les textes ${next[1]}.`} Un
+        texte déjà lu ne change plus.
+      </p>
+    </section>
   )
 }
 

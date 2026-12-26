@@ -2,12 +2,13 @@
 // tenir le journal du robot, viser du doigt, passer en plein écran. Rien d'un lieu ni de l'histoire ici.
 // Le reste de ce qui est commun : temps-page.ts (attendre), parole.ts (dire), polices.ts, chapitre.ts (les pages qui enchaînent des lieux).
 import { Vector2, type Camera, type Raycaster } from 'three'
+import { longueurDesTextes } from './reglages-parent'
 
 export const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 /** Ce que dit l'adresse après le `#` (vide hors d'un navigateur : les tests lisent aussi ces modules). */
 export const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.hash.slice(1))
-/** Les textes des fiches ont trois longueurs : `#version=P1|P3|P5`. */
-export const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
+/** Les textes des fiches ont trois longueurs : celle de l'enfant (src/reglages-parent.ts), ou `#version=P1|P3|P5` pour un essai. */
+export const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? longueurDesTextes()
 
 /** Donne à `dire` toute erreur de la page, même celle d'une promesse. */
 export function surErreur(dire: (message: string) => void): void {

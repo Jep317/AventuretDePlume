@@ -23,6 +23,9 @@ function suivre(el: HTMLElement): void {
   new ResizeObserver(() => document.documentElement.style.setProperty('--sacoche', el.offsetWidth ? `${el.offsetWidth + 16}px` : '0px')).observe(el)
 }
 
+/** Une longue adresse (textes moyens et longs) cacherait le décor : l'enveloppe montre qui, et tout le reste quand on la prend. */
+const abreger = (t: string | undefined) => (t && t.length > 25 && t.includes(', ') ? `${t.split(', ')[0]}…` : t)
+
 /** Remplit `el` (caché s'il n'y a rien) ; `adresse(l)` : une petite ligne d'imprimerie sous le nom (où l'apporter) ; `choisir(l)` est appelé au toucher d'une enveloppe. */
 export function remplirSacoche(el: HTMLElement, lettres: string[], choisie: string | null, ecrit: (l: string) => string | undefined, choisir: (l: string) => void, adresse?: (l: string) => string | undefined): void {
   suivre(el)
@@ -38,7 +41,7 @@ export function remplirSacoche(el: HTMLElement, lettres: string[], choisie: stri
       b.onclick = () => choisir(l)
       return b
     }
-    const t = ecrit(l), ou = t && adresse?.(l)
+    const t = l === choisie ? ecrit(l) : abreger(ecrit(l)), ou = t && adresse?.(l)
     b.innerHTML = t ? `<span class="attachee">${t.replace(/</g, '&lt;')}</span>` : '<span>✉️</span>'
     // Une lettre qui descend (p, g) ou un accent sur une capitale : plus de place, pour ne pas toucher l'adresse.
     if (ou && /[gjpqyÀÉÈ]/.test(t)) b.firstElementChild!.classList.add('haute')

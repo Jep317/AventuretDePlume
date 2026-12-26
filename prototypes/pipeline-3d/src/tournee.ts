@@ -2544,7 +2544,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   attentes.liberer()
   memoire.clear()
   journal.length = 0
-  const s0 = openSession(stock, { compagnon: 'owl', etoiles: {} }, 7)
+  const s = openSession(stock, { compagnon: 'owl', etoiles: {} }, 7), s0 = { ...s, ctx: { ...s.ctx, version: VERSION } }
   // La tournée commence à la poste, le tri fini (T1 : la fin du tri) ; « le choix du soir » : à la fin du prologue.
   // `#lieu=village.poste` : une partie neuve menée tout droit à un lieu (pour essayer les déplacements seuls).
   const lieu = params.get('lieu') ?? (VERS_MACHINE ? 'port.bout-du-quai' : null)

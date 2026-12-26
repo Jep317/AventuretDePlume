@@ -61,8 +61,12 @@ async function passerLaFin(f, jour, photo = async () => {}) {
   await continuer('carnet')
   await f.waitForSelector('.fin-journee', { state: 'detached', timeout: 30000 })
 }
+/** « La suite » tant que le texte continue (les longs), puis « J'ai lu ». */
+async function fermerLaGazette(f) {
+  for (let k = 0; k < 8 && (await f.$('.annexe.gazette .vert')); k++) { await f.click('.annexe.gazette .vert', { force: true }).catch(() => {}); await new Promise((r) => setTimeout(r, 300)) }
+}
 async function lireLaGazette(f, photo = async () => {}) {
-  const lu = async () => { await f.waitForSelector('.annexe.gazette', { timeout: 240000 }); await photo('gazette'); await f.click('.annexe.gazette .vert', { force: true }) }
+  const lu = async () => { await f.waitForSelector('.annexe.gazette', { timeout: 240000 }); await photo('gazette'); await fermerLaGazette(f) }
   const image = async (id) => { await f.waitForSelector('.carte-image', { timeout: 60000 }); await photo('gazette-question'); await f.click(`[data-image="${id}"]`, { force: true }) }
   // Plume remarque le journal ; l'enfant choisit d'aller le lire (23/12 ; l'autre choix : outils/jouer-matin.cjs).
   await f.waitForSelector('[data-choix="jouer:gazette-1"]', { timeout: 240000 })
@@ -97,4 +101,4 @@ async function mettreAuTableau(p, c, photo = async () => {}) {
   await epingler(la[0], 'comment')                       // pas la bonne case : Barnabé demande, le papier revient
   for (const id of la) await epingler(id, JUSTE[id])
 }
-module.exports = { passerLaFin, lireLaGazette, mettreAuTableau }
+module.exports = { fermerLaGazette, passerLaFin, lireLaGazette, mettreAuTableau }

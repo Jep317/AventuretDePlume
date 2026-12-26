@@ -127,7 +127,7 @@ await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
 const H = upToTranche(AVENTURE, 3)
 const H2 = upToTranche(AVENTURE, 2)
 const ix = indexOf(H)
-const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [], version: VERSION }
 const ORDRE = (() => { const a = ix.defis.get('notice-du-pont')!.attendu; return a.type === 'ordre' ? a.elements : ENFANTS })()
 function partieAuPont(): Etat {
   let e = start(H, newGame(H, 'owl', 7), ctx)
