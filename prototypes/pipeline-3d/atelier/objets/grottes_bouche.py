@@ -57,7 +57,7 @@ def decrire():
     N = np.cross(base(aa + e, tt) - base(aa - e, tt), base(aa, tt + e) - base(aa, np.maximum(tt - e, 0)))
     N /= np.linalg.norm(N, axis=-1, keepdims=True)
     N *= np.sign(N[na // 2, nt // 3, 2])                          # vers le dehors
-    P = roche.poser(B.reshape(-1, 3), N.reshape(-1, 3), doux=(0.25 + 0.75 * np.clip(tt / 0.22, 0, 1)).reshape(-1)).reshape(na, nt, 3)
+    P = roche.poser(B.reshape(-1, 3), N.reshape(-1, 3), doux=((0.25 + 0.75 * np.clip(tt / 0.22, 0, 1)) * (1 - 0.7 * np.clip((tt - 0.5) / 0.25, 0, 1))).reshape(-1)).reshape(na, nt, 3)
     # le tableau de l'arche : du bord, la roche rentre vers la gorge en s'évasant un peu (on ne voit jamais son épaisseur)
     S = np.linspace(1, 0, 6)[:-1]
     J = np.stack([np.concatenate([P[:, 0, :2] * (1 + 0.12 * s), P[:, 0, 2:3] - 1.0 * s], axis=1) for s in S], axis=1)
@@ -70,11 +70,23 @@ def decrire():
     nf = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
     if (nf[:, 2] * (c[:, 2] > -0.5)).sum() < 0:
         F = F[:, ::-1]
-    mousse = lambda x, z: 2.3 + 0.5 * np.cos(x * 0.6) + 1.2 * np.clip(z + 1.6, -1, 0)     # de la mousse en haut, de l'herbe derrière
-    R = roche.peinture(mousse=0.42, haut=mousse)
+    R = roche.peinture()
+    from fabrique.base import bruit
+    from fabrique.matieres import ton
+
+    def chapeau(Q):
+        """Le dessus : passé la crête de la façade, la roche est couverte de l'herbe de la colline (la même teinte que le
+        terrain de la page), d'un seul tenant ; le bord de l'herbe retombe un peu sur la crête, en festons."""
+        a = np.arctan2(np.maximum(Q[:, 1], 0), -Q[:, 0])
+        haut = ovale(a, 4.3, 3.2, 2.3) * np.sin(a)                       # la hauteur du dessus, à cet endroit de l'éventail
+        feston = 0.45 * (bruit(Q * np.array([1.0, 0.0, 0.0]), 0.5, 4.0) - 0.5)
+        m = np.clip((-0.55 + feston - Q[:, 2]) / 0.12, 0, 1) * np.clip((Q[:, 1] - 0.6 * haut) / 0.25, 0, 1)
+        return m, ton('herbe', 1.2 + 0.45 * bruit(Q, 1.4, 9.0))
 
     def paroi(Q):
         col = R(Q)
+        m, vert = chapeau(Q)
+        col = col * (1 - m[:, None]) + vert * m[:, None]
         dans = ((np.abs(Q[:, 0]) / (l * 1.22)) ** 2.8 + (np.maximum(Q[:, 1], 0) / (h * 1.18)) ** 2.8 < 1) & (Q[:, 2] < 0.0)
         return np.where(dans[:, None], col * np.clip(1 + Q[:, 2:3] / 0.75, 0.1, 1), col)          # le tableau s'enfonce dans le noir
     o.coque('roche', None, P, F, paroi)
