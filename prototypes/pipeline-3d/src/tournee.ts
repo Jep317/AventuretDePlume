@@ -42,7 +42,7 @@
 // (src/objets-trouves.ts), et les cartes postales de Barnabé (src/carte-postale.ts), avec leur mur.
 // `#annexe=objets-trouves`, `carte-postale`, `mot-doux`, `boulangerie`, `ardoise`, `theatre`, `facades`, `souhaits` : la page s'ouvre au bon endroit, la tournée déjà faite.
 import { direLesChemins } from './chemins-dits'
-import { FERMES } from './chemins-dits.textes'
+import { FERMES, SUITE_FERMEE } from './chemins-dits.textes'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
@@ -156,7 +156,7 @@ import { PLUME_ROSALIE, VISITES } from './visites-enquete'
 import { POEMES } from './poeme-rosalie'
 import { BUTS_MYSTERE } from '../../../src/adventure/histoire/mystere'
 import type { Point } from './reprise'
-import { APRES, Abandon, BOULANGERIE, COURRIER, type Decor, ENQUETE, type Faire, type Gens, type Invite, MOTS_CHOISIS, PONTON, VITE, type PageTournee } from './tournee-page'
+import { APRES, Abandon, BOULANGERIE, COURRIER, type Decor, ENQUETE, type Faire, type Gens, type Invite, MOTS_CHOISIS, PONTON, PROMENADE, TEMPETE_PASSEE, VITE, type PageTournee } from './tournee-page'
 import { monterPoste } from './tournee-poste'
 import { monterPhare } from './tournee-phare'
 import { monterHorloge } from './tournee-horloge'
@@ -267,7 +267,7 @@ if (ENQUETE) {
   LIEUX.set(BOULANGERIE, { ...LIEUX.get(BOULANGERIE)!, plume: [...PLUME_ROSALIE, 0.9] })
 }
 if (APRES) {
-  HABITANTS.rue.push({ id: 'lili', en: [0.3, -1.15], lacet: 0.1 })
+  if (TEMPETE_PASSEE) HABITANTS.rue.push({ id: 'lili', en: [0.3, -1.15], lacet: 0.1 })
   // Les enfants d'Augustin sont descendus au village (lot JA7) : Lulu à sa marelle, Lino à la poste.
   HABITANTS.place.push({ id: 'lulu', en: [MARELLE_PLACE.LULU[0], MARELLE_PLACE.LULU[1]], lacet: MARELLE_PLACE.LULU[2] })
   HABITANTS.poste = [{ id: 'lino', en: LINO_ICI, lacet: LINO_LACET }]
@@ -380,7 +380,7 @@ let trainDeLaGare: TrainVivant | null = null
 let horlogeDeLaGare: GrandeHorloge | null = null
 let aSonne = ''
 function mettreLaGareALHeure(lieu: string): void {
-  horlogeDeLaGare?.regler(etatDeLHorloge(APRES), heureDuMoment(etat.moment))
+  horlogeDeLaGare?.regler(etatDeLHorloge(TEMPETE_PASSEE), heureDuMoment(etat.moment))
   const quand = `${etat.jour}|${etat.moment}`
   if (!horlogeReparee() || aSonne === quand || !['village.rue-de-mirabou', 'village.place'].includes(lieu)) return
   aSonne = quand
@@ -471,7 +471,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   // Un lieu dehors décrit par son fichier de décor (la place, la rue : lot H) ; la boulangerie a aussi son tableau (lot I).
   const base = cle === 'boulangerie' ? ((await import('../scene/boulangerie.json')).default as unknown as DefTableau) : { nom: cle, meubles: [], objets: [], personnages: [], jeu: 0.002 }
   const DECOR = lireDecor(fichierDecor(cle))
-  if (APRES && cle === 'rue') DECOR.push({ id: 'pots', objet: 'rue_pots_peinture', en: [0.85, -1.3], lacet: -0.2 })
+  if (TEMPETE_PASSEE && cle === 'rue') DECOR.push({ id: 'pots', objet: 'rue_pots_peinture', en: [0.85, -1.3], lacet: -0.2 })
   if (ENQUETE && cle === 'boulangerie') DECOR.push(...lireDecor((await import('../scene/visites.decor.json')).default))
   // La boulangerie garde sa lettre sur le rebord (la recette de Rosalie).
   const T = await Tableau.monter(ajouterDecor({ ...base, objets: cle === 'boulangerie' ? base.objets : [], personnages: habitants(cle) }, DECOR), res)
@@ -480,7 +480,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   // Les noms des boîtes, les enseignes, les bras du poteau (fiches).
   ecrire(R.renderer, (id) => T.meubles.get(cle === 'boulangerie' && id === 'facade.boulangerie' ? 'boulangerie' : id))
   ranger(T, g)
-  await facades.monter(T, CHEZ, async (f) => R.image(PNG['../modele/objets/' + f]), APRES)
+  await facades.monter(T, CHEZ, async (f) => R.image(PNG['../modele/objets/' + f]), TEMPETE_PASSEE)
   if (cle === 'place') g.add((coinSouhaits = await monterSouhaits()).groupe, (invention = new InventionDeLaPlace()).groupe)
   const sol = detailsDuSol(cle)            // touffes, fleurettes, cailloux (charte des matières, lot V)
   if (sol) g.add(sol)
@@ -550,7 +550,7 @@ function majEnseignes(): void {
   const faites = couleurs().enseignes as Enseigne[], place = decors.get('place')?.T.meubles.get('facade.auberge')
   // La fenêtre de Plume, à l'étage : ce qu'elle a gardé du vide-grenier d'Augustin (jeu annexe 16).
   if (place) objetGarde = poserObjetGarde(place.racine, objetGarde)
-  if (place && (APRES || faites.includes('auberge'))) {
+  if (place && (TEMPETE_PASSEE || faites.includes('auberge'))) {
     planchePosee?.removeFromParent()
     place.racine.add((planchePosee = planche(R.renderer, faites.includes('auberge') ? ENSEIGNES.auberge.ecrit : 'Au …… ………')))
   }
@@ -2143,7 +2143,8 @@ function compterRelances(dt: number): void {
 }
 /** Vrai si quelque chose s'est dit. */
 async function direArrivee(n: number, revenir = false): Promise<boolean> {
-  if (APRES && !ditsArrivee.has(ARRIVEE.texte)) { ditsArrivee.add(ARRIVEE.texte); await dire(n, ARRIVEE.qui, ARRIVEE.texte) }
+  const bienvenue = PROMENADE ? OU_ALLER.promenade : ARRIVEE
+  if (APRES && !ditsArrivee.has(bienvenue.texte)) { ditsArrivee.add(bienvenue.texte); await dire(n, bienvenue.qui, bienvenue.texte) }
   if (COURRIER || APRES) return false
   // Un petit indice de lettre cachée (en arrivant ; `geste` : aussi après un geste), puis le but suivant, s'il est nouveau ici.
   let seul = false, dit = false
@@ -2259,7 +2260,7 @@ const garderPartie = () => APRES || !!MOTS_CHOISIS || garder(etat, COURRIER ? { 
 /** Une partie : on se promène tant qu'on veut (le moteur dit ce qui est ouvert, et ce qu'il y a à faire). */
 async function promenade(n: number, depart0: string | null): Promise<void> {
   // Repris à la poste après le tiroir : Plume a déjà la casquette de Barnabé sur la tête.
-  if (COURRIER || etat.joues['fin-du-prologue']) await porterCasquette()
+  if (COURRIER || PROMENADE || etat.joues['fin-du-prologue']) await porterCasquette()
   await arriver(n, etat.lieu, depart0)
   majDecor()
   await derouler(n)
@@ -2338,7 +2339,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       relancer(toucheIci, [...DELAIS.map((apres, i) => ({ apres, dire: () => direLa(i) })), { apres: DELAIS[1], dire: () => chemins(n, true) }], () => !!voix.parle || !!aLu)
     }
     if ((COURRIER || APRES) && !etat.enCours) void chemins(n)
-    if (APRES) relancer(toucheIci, [...DELAIS.map((apres) => ({ apres, dire: () => { const r = OU_ALLER[!annexes.aReussi(FACADES) ? 'facades' : !annexes.aReussi(SOUHAITS) ? 'souhaits' : !annexes.aReussi(MARELLE) ? 'marelle' : !annexes.aReussi(BLAGUES) ? 'blagues' : 'promenade']; return suspendre(dire(n, r.qui, r.texte, true)) } })), { apres: DELAIS[1], dire: () => chemins(n, true) }], () => !!voix.parle)
+    if (APRES) relancer(toucheIci, [...DELAIS.map((apres) => ({ apres, dire: () => { const r = OU_ALLER[TEMPETE_PASSEE && !annexes.aReussi(FACADES) ? 'facades' : !annexes.aReussi(SOUHAITS) ? 'souhaits' : !annexes.aReussi(MARELLE) ? 'marelle' : !annexes.aReussi(BLAGUES) ? 'blagues' : 'promenade']; return suspendre(dire(n, r.qui, r.texte, true)) } })), { apres: DELAIS[1], dire: () => chemins(n, true) }], () => !!voix.parle)
     const attente = Promise.race([toucheIci, guetterRelance()])
     if (question && !params.has('calme')) relancer(attente, [{ apres: DELAIS[0], dire: () => suspendre(dire(n, question.qui, question.texte, true)) }], () => !!voix.parle)
     // Pendant la tournée, l'enfant qui hésite : le but redit ; puis, sur la place, les choix qu'il a.
@@ -2705,12 +2706,13 @@ canvas.addEventListener('pointermove', (e) => {
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); autourDeNous()?.vie.survoler(null); autourDeNous()?.farces.survoler(null); canvas.style.cursor = '' })
 function cheminFerme(): { qui: string; texte: string } | null {
-  if (COURRIER || APRES || auMatin) return null
+  if (COURRIER || TEMPETE_PASSEE || auMatin) return null
   if (ENQUETE) return ici.touchables.some((x) => !EN_VILLE.includes(x.vers) && surZone(rayon, x, objetIci)) ? PLUS_TARD : null
   // Le soir, les autres chemins de la place attendent demain.
   if (auDodo()) return etat.lieu === 'village.place' && !etat.enCours && ici.touchables.some((x) => x.vers !== 'dormir' && surZone(rayon, x, objetIci)) ? TROP_TARD : null
   const F = FERMES[ici.lieu] ?? {}
   const t = ici.touchables.find((x) => F[x.vers] && !nav.ouverts.some((o) => o.vers === x.vers) && surZone(rayon, x, objetIci))
+  if (t && PROMENADE) return SUITE_FERMEE
   return t ? F[t.vers][aValider() ? 'barnabe' : 'tournee'] : null
 }
 /** Le doigt est sur le panneau d'un chemin fermé, DEVANT ce qu'il ouvrirait : de la place, MOULIN cache la porte de la
@@ -2729,10 +2731,10 @@ async function direFerme(n: number, ferme: { qui: string; texte: string }): Prom
   const lieu = etat.lieu, but = butIci()
   // Le soir, la porte de l'auberge montre tout de suite son rond doré.
   if (ferme === TROP_TARD && !rondDeLAuberge) { rondDeLAuberge = true; montrerTout() }
-  if (aValider() && but?.vers) montrerChemin(but.vers)
+  if (ferme !== SUITE_FERMEE && aValider() && but?.vers) montrerChemin(but.vers)
   try { await dire(n, ferme.qui, ferme.texte, true) } finally { montrerChemin(null) }
   // Il reste des lettres : le but du moment, s'il est encore là pour l'entendre.
-  if (but && ferme !== TROP_TARD && ferme !== PLUS_TARD && !aValider() && etat.lieu === lieu && pret && butIci() === but) await direBut(n, but)
+  if (but && ferme !== TROP_TARD && ferme !== PLUS_TARD && ferme !== SUITE_FERMEE && !aValider() && etat.lieu === lieu && pret && butIci() === but) await direBut(n, but)
 }
 nav.prendre = (t) => { if (pret && touche) { const f = touche; touche = null; pret = false; f(t) } }      // touchée pendant qu'on parlait encore (src/passer.ts)
 /** L'habitant que vise un doigt posé dans la zone d'une boîte aux lettres, ou null si c'est bien la boîte. */
@@ -2807,7 +2809,7 @@ canvas.addEventListener('pointerup', (e) => {
     if (farcesLibres() && autourDeNous() === decors.get('place') && invention?.toucher(rayon)) { noter('pour le plaisir : invention'); return }
     const b = vieOuverte() ? autourDeNous()?.vie.toucher(rayon) : null; if (b) { noter(`pour le plaisir : ${b}`); return }
     // Le panneau d'un chemin encore fermé (le moulin, avant la fin de la tournée) : Plume dit pourquoi elle n'y va pas.
-    const ferme = pret && farcesLibres() ? cheminFerme() : null
+    const ferme = pret && (PROMENADE ? gensLibres() : farcesLibres()) ? cheminFerme() : null
     if (ferme) { direFerme(partie, ferme).catch(() => {}); return }
     t = pret && touche ? nav.aCote(rayon) : null   // le doigt juste à côté de ce que l'histoire attend
     if (!t) return
