@@ -1113,7 +1113,7 @@ async function jouerAnnexe(n: number, quoi: string): Promise<void> {
 const page: PageTournee = {
   inviter, decorDe, noter, rentrer, toucherZones, devantDe, revenirEnVue, aDonnerIci, dire, fondu, ambiance, poserPlume, arriver, majDecor,
   approcherDe, allerVers, poemeADonner, aller, feter, majEnseignes, boitesALire, longer, lireBoite, glisserDansLaFente, direArrivee, attendreToucher,
-  direBut, jouerAnnexe, partir, sacoche, finirLeCourrier, derouler, montrerLecture, voirTout, quitter,
+  direBut, jouerAnnexe, lettreAuRebord, prendreAuRebord, partir, sacoche, finirLeCourrier, derouler, montrerLecture, voirTout, quitter,
   get etat() { return etat },
   set etat(v) { etat = v },
   get H() { return H },
@@ -1307,7 +1307,7 @@ let chante: number | null = null, regardChant: Vector3 | null = null
 // ─── Le petit théâtre, sur la place ──────────────────────────────────────────────────────────────────────────────
 let theatre: Theatre | null = null
 const lettresDeLaRue = () => ['l1', 'l2', 'l3', 'l4', 'l5'].every((l) => etat.joues[`livrer.${l}`])
-const { theatreOuvert, jouerAuTheatre, dresserTheatre, passer, lumiere, THEATRE_DEDANS, representer } = monterTheatre(page)   // le petit théâtre
+const { theatreOuvert, jouerAuTheatre, dresserTheatre, passer, lumiere, THEATRE_DEDANS, representer, surLaLettre, toucherLaLettre } = monterTheatre(page)   // le petit théâtre
 const { jouerLeGouter, offrirA, quitterBoutique, lesPlats, majPanier } = monterGourmandises(page)   // la boutique, le panier, offrir
 const corpsDe = (id: string) => (id === 'plume' ? plume : decor?.gens.get(id)?.b)
 /** Devant quelqu'un, à hauteur de bec. */
@@ -2131,6 +2131,46 @@ async function revenirEnVue(n: number, ...par: [number, number][]): Promise<void
   encore(n)
 }
 
+/** Un geste de l'enfant, jusqu'à ce que le moteur attende la suite. */
+async function faireLeGeste(n: number, f: Faire, t: Touchable): Promise<void> {
+  // Un geste : le moment commence (s'il n'est pas déjà en cours), puis la case ou la chose touchée devient une
+  // issue PAR LE MOTEUR (la bonne boîte, ou l'aide).
+  if (!etat.enCours) {
+    const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && x.moment === f.moment)!
+    etat = begin(H, etat, seance.ctx, a)
+  }
+  const w = waiting(H, etat, seance.ctx) as Attente
+  const g = w.pas as Geste
+  const issue = f.case ? issueAt(H, g, f.case) : f.issue!
+  etat = step(H, etat, seance.ctx, issue)
+  await issueMontree(n, f, t, g.issues.find((o) => o.id === issue)!)
+  // Une mauvaise boîte : la lettre revient dans la sacoche, le moment se rejouera (rien n'a changé).
+  const w2 = waiting(H, etat, seance.ctx)
+  if (f.case && w2?.pas.t === 'geste' && w2.quittable) { etat = leave(H, etat, seance.ctx); choisie = null }
+  await derouler(n)
+}
+const A_LA_FENETRE = 'lettre-de-la-fenetre'
+/** De la place : la lettre posée à la fenêtre de la boulangerie est là, et le moteur veut bien qu'on la prenne. */
+function lettreAuRebord(): boolean {
+  if (COURRIER || APRES || ENQUETE || etat.lieu !== 'village.place' || etat.enCours || etat.joues[A_LA_FENETRE]) return false
+  return listActions(H, play(H, etat, seance.ctx, { type: 'aller', vers: BOULANGERIE }), seance.ctx).some((a) => a.type === 'jouer' && a.moment === A_LA_FENETRE)
+}
+/** Plume va la chercher (touchée de la porte du théâtre, src/tournee-theatre.ts) : la boulangerie, la fenêtre, la sacoche. */
+async function prendreAuRebord(n: number): Promise<void> {
+  const de = etat.lieu, attendu = butIci()?.vers
+  // Tout droit vers la devanture, à côté : son chemin habituel part du milieu de la place.
+  await partir(n, { vers: BOULANGERIE, chemin: [[5.15, -1.6], [5.6, -1.4]] })
+  etat = aller(etat, { type: 'aller', vers: BOULANGERIE })
+  choisie = null
+  butDit.deplacer(etat.lieu, attendu)
+  await arriver(n, etat.lieu, de)
+  majDecor()
+  await derouler(n)
+  const t = ouverts().plus.find((x) => faires.get(x.vers)?.moment === A_LA_FENETRE)
+  if (t) await faireLeGeste(n, faires.get(t.vers)!, t)
+  sacoche()
+}
+
 let essaye = false
 const garderPartie = () => APRES || !!MOTS_CHOISIS || garder(etat, COURRIER ? { lues: [...lues], heure: ditHeure ? ['1'] : [], fini: courrierFini ? ['1'] : [] } : { dits: [...ditsArrivee] })
 /** Une partie : on se promène tant qu'on veut (le moteur dit ce qui est ouvert, et ce qu'il y a à faire). */
@@ -2149,9 +2189,11 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
   }
   let joue: { jeu: string; long: boolean } | null = null
   const jouerUnJeu = async (jeu: string) => {
-    const debut = performance.now()
+    const debut = performance.now(), la = etat.lieu
     await jouerAnnexe(n, jeu)
-    joue = { jeu, long: (performance.now() - debut) / 1000 > JEU_LONG }
+    // Le jeu a mené ailleurs (la lettre touchée pendant la visite du théâtre) : c'est de là que le but se dit.
+    if (etat.lieu !== la) aDire = 'geste'
+    else joue = { jeu, long: (performance.now() - debut) / 1000 > JEU_LONG }
     respirer()
   }
   await direEnsuite('arrivee')
@@ -2273,21 +2315,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     }
     if (f) {
       nav.cacher()
-      // Un geste : le moment commence (s'il n'est pas déjà en cours), puis la case ou la chose touchée devient une
-      // issue PAR LE MOTEUR (la bonne boîte, ou l'aide).
-      if (!etat.enCours) {
-        const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && x.moment === f.moment)!
-        etat = begin(H, etat, seance.ctx, a)
-      }
-      const w = waiting(H, etat, seance.ctx) as Attente
-      const g = w.pas as Geste
-      const issue = f.case ? issueAt(H, g, f.case) : f.issue!
-      etat = step(H, etat, seance.ctx, issue)
-      await issueMontree(n, f, t, g.issues.find((o) => o.id === issue)!)
-      // Une mauvaise boîte : la lettre revient dans la sacoche, le moment se rejouera (rien n'a changé).
-      const w2 = waiting(H, etat, seance.ctx)
-      if (f.case && w2?.pas.t === 'geste' && w2.quittable) { etat = leave(H, etat, seance.ctx); choisie = null }
-      await derouler(n)
+      await faireLeGeste(n, f, t)
       if (f.moment === 'a-l-auberge') {
         // La nuit passe ; enchaîné (ou `#matin`) : la fin de la journée, puis le matin sur la place, jusqu'au chemin du moulin.
         if (ENCHAINE || params.has('matin')) return matin(n)
@@ -2581,6 +2609,7 @@ const gensLibres = () => farcesOuvertes({ parle: false, defi: !$('#lecture').hid
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
+  if (surLaLettre(rayon)) { canvas.style.cursor = 'pointer'; return }
   const v = vieOuverte() && !!autourDeNous()?.vie.survoler(rayon, true)
   const n = nav.survoler(!v && pret && touche ? rayon : null)
   const f = !!autourDeNous()?.farces.survoler(!v && !n && farcesLibres() ? rayon : null)
@@ -2603,6 +2632,8 @@ canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
   if (visites.toucher(rayon)) return                 // un mot de la page qu'on lit, la loupe
+  // (Ce toucher-là ne sert qu'à elle : il ne fait pas aussi sauter la réplique suivante, src/passer.ts.)
+  if (toucherLaLettre(rayon)) { e.stopPropagation(); return }
   // Une boîte lue de près, une lettre en main : la toucher l'y glisse.
   if (lue) { if (rayon.intersectObject(decor!.objet(`boite.${lue}`)!.racine, true).length) glisserIci(); return }
   // (Tant que son carnet se lit, le chat du banc ouvre son jeu : src/siestes.ts.)

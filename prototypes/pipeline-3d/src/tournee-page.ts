@@ -88,6 +88,10 @@ export interface PageTournee {
   /** Pas dans un moment de l'histoire (la question de Barnabé, « Ta tournée est finie ? », peut attendre). */
   readonly jeuxDeLaPoste: () => boolean
   readonly lettresDeLaRue: () => boolean
+  /** De la place : la lettre posée à la fenêtre de la boulangerie est là, et le moteur veut bien qu'on la prenne. */
+  lettreAuRebord(): boolean
+  /** Plume va la chercher : la boulangerie, la fenêtre, la lettre dans la sacoche. */
+  prendreAuRebord(n: number): Promise<void>
   readonly attendentLeMenu: () => boolean
   /** Les lettres de la sacoche qu'on peut donner ICI (un moment proposé les demande). */
   aDonnerIci(): string[]
