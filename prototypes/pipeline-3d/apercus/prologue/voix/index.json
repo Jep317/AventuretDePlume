@@ -21431,5 +21431,565 @@
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": null
+ },
+ "48f5b5f6": {
+  "qui": "rosalie",
+  "texte": "Un tigre ! Où est le tigre ? J’ai mis ma casserole !",
+  "fichier": "48f5b5f6.mp3",
+  "sim": 1.0,
+  "entendu": "Un tigre, ou est le tigre ? J'ai mis ma casserole.",
+  "duree": 2.68,
+  "exag": 0.83,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "b457f9cd": {
+  "qui": "rosalie",
+  "texte": "La mer arrive ! J’ai mis ma casserole !",
+  "fichier": "b457f9cd.mp3",
+  "sim": 1.0,
+  "entendu": "La mer arrive, j'ai mis ma casserole.",
+  "duree": 2.95,
+  "exag": 0.83,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "3aba2858": {
+  "qui": "rosalie",
+  "texte": "Un gâteau géant ? Je n’ai rien fait ! J’ai mis ma casserole !",
+  "fichier": "3aba2858.mp3",
+  "sim": 1.0,
+  "entendu": "Un gâteau géant ? Je n'ai rien fait ! J'ai mis ma casserole !",
+  "duree": 3.82,
+  "exag": 0.83,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "300275f6": {
+  "qui": "rosalie",
+  "texte": "Milo est sur la lune ? Et s’il retombe ? J’ai mis ma casserole !",
+  "fichier": "300275f6.mp3",
+  "sim": 1.0,
+  "entendu": "Milo est sur la lune, et s'il retombe, j'ai mis ma casserole.",
+  "duree": 3.31,
+  "exag": 0.83,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "9a75f7d9": {
+  "qui": "hector",
+  "texte": "Cette casserole sent la soupe.",
+  "fichier": "9a75f7d9.mp3",
+  "sim": 1.0,
+  "entendu": "Cette casserole sent la soupe.",
+  "duree": 1.2,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "b6a6a097": {
+  "qui": "plume",
+  "texte": "Je regarde bien l’image. Quel titre vais-je imprimer ?",
+  "fichier": "b6a6a097.mp3",
+  "sim": 0.98,
+  "entendu": "Je regarde bien l'image. Quel titre ai-je imprimé ?",
+  "duree": 3.81,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "58d57495": {
+  "qui": "margot",
+  "texte": "Un vrai reporter ! Ton journal est sur le panneau.",
+  "fichier": "58d57495.mp3",
+  "sim": 1.0,
+  "entendu": "Un vrai reporter, ton journal est sur le panneau.",
+  "duree": 2.57,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "236f2a40": {
+  "qui": "margot",
+  "texte": "Et hop, on imprime !",
+  "fichier": "236f2a40.mp3",
+  "sim": 1.0,
+  "entendu": "Et hop, on imprime.",
+  "duree": 1.6,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "be849f0d": {
+  "qui": "margot",
+  "texte": "Oups. J’ai peut-être exagéré un tout petit peu.",
+  "fichier": "be849f0d.mp3",
+  "sim": 1.0,
+  "entendu": "Oups, j'ai peut-être exagéré un tout petit peu.",
+  "duree": 2.7,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "872986a2": {
+  "qui": "rosalie",
+  "texte": "J’ai regardé sur tous les toits. Pas un seul chat !",
+  "fichier": "872986a2.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai regardé sur tous les toits, pas un seul chat.",
+  "duree": 2.47,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "cd689560": {
+  "qui": "rosalie",
+  "texte": "Dans la mer ? Le Capitaine était tout sec !",
+  "fichier": "cd689560.mp3",
+  "sim": 1.0,
+  "entendu": "Dans la mer, le capitaine était tout sec.",
+  "duree": 2.25,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "cd99f6b5": {
+  "qui": "rosalie",
+  "texte": "Moi, je dormais ? Et qui a fait le pain ?",
+  "fichier": "cd99f6b5.mp3",
+  "sim": 1.0,
+  "entendu": "Moi, je dormais, et qui a fait le pain ?",
+  "duree": 2.56,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "6edd1159": {
+  "qui": "rosalie",
+  "texte": "Quelle pluie ? Mon linge est tout sec !",
+  "fichier": "6edd1159.mp3",
+  "sim": 1.0,
+  "entendu": "Quel pluie. Mon linge est tout sec.",
+  "duree": 1.87,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "2b01ae29": {
+  "qui": "margot",
+  "texte": "D’accord. Je garde l’encre au frais.",
+  "fichier": "2b01ae29.mp3",
+  "sim": 1.0,
+  "entendu": "D'accord, je garde l'encroffret.",
+  "duree": 2.18,
+  "exag": 0.59,
+  "cfg": 0.6,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "6a7fd36a": {
+  "qui": "margot",
+  "texte": "Je veux faire un grand journal ! Mais on dit que j’exagère…",
+  "fichier": "6a7fd36a.mp3",
+  "sim": 1.0,
+  "entendu": "Je veux faire un grand journal, mais on dit que j'exagère.",
+  "duree": 2.58,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "4729a490": {
+  "qui": "margot",
+  "texte": "Il me faut un reporter. Tu regardes, et tu choisis le titre ?",
+  "fichier": "4729a490.mp3",
+  "sim": 1.0,
+  "entendu": "Il me faut un reporter. Tu regardes et tu choisis le titre.",
+  "duree": 3.11,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "8a58a367": {
+  "qui": "margot",
+  "texte": "Vite, un rectificatif ! On imprime le vrai titre.",
+  "fichier": "8a58a367.mp3",
+  "sim": 1.0,
+  "entendu": "Vite, un rectificatif, on imprime le vrai titre.",
+  "duree": 3.3,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "388b5459": {
+  "qui": "plume",
+  "texte": "Je lis les trois titres, puis j’en touche un.",
+  "fichier": "388b5459.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis les trois titres, puis j'en touche un.",
+  "duree": 2.1,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b2462569": {
+  "qui": "plume",
+  "texte": "Je regarde l’image, et je relis chaque mot.",
+  "fichier": "b2462569.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde l'image et je relis chaque mot.",
+  "duree": 2.21,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "bf1a87e8": {
+  "qui": "margot",
+  "texte": "Mon reporter ! Tu viens pour le journal ?",
+  "fichier": "bf1a87e8.mp3",
+  "sim": 1.0,
+  "entendu": "Mon reporter, tu viens pour le journal ?",
+  "duree": 2.4,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "88420e89": {
+  "qui": "hector",
+  "texte": "Ah, je préfère. Merci, Plume.",
+  "fichier": "88420e89.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je préfère. Merci. Plume.",
+  "duree": 2.43,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "22516c40": {
+  "qui": "margot",
+  "texte": "Tiens, tiens. Même moi, je n’y avais pas pensé !",
+  "fichier": "22516c40.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, tiens, même moi, je n'y avais pas pensé.",
+  "duree": 2.85,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "ea90c072": {
+  "qui": "hector",
+  "texte": "Voilà un journal sérieux. Chaque mot est vrai.",
+  "fichier": "ea90c072.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà un journal sérieux, chaque mot est vrai.",
+  "duree": 2.32,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "ac54c85b": {
+  "qui": "lucie",
+  "texte": "Bravo, Plume ! Et bravo, Margot !",
+  "fichier": "ac54c85b.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo Plume et bravo Margot !",
+  "duree": 2.82,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "eefcfed2": {
+  "qui": "plume",
+  "texte": "Je regarde la photo, et je cherche sa légende.",
+  "fichier": "eefcfed2.mp3",
+  "sim": 1.0,
+  "entendu": "Je regarde la photo et je cherche sa légende.",
+  "duree": 2.58,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "02585354": {
+  "qui": "plume",
+  "texte": "Je mets de côté celles que j’ai déjà essayées.",
+  "fichier": "02585354.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets de côté celle que j'ai déjà essayé.",
+  "duree": 1.88,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0a5283b2": {
+  "qui": "capitaine",
+  "texte": "Voilà une page bien rangée. Merci, matelot.",
+  "fichier": "0a5283b2.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà une page bien rangée. Merci, Matlot.",
+  "duree": 2.39,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "7a757ace": {
+  "qui": "capitaine",
+  "texte": "Bien sûr. Ces photos ont attendu longtemps, elles attendront encore.",
+  "fichier": "7a757ace.mp3",
+  "sim": 1.0,
+  "entendu": "Bien sûr, ces photos ont attendu longtemps. Elles attendront encore.",
+  "duree": 5.16,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "1277d88f": {
+  "qui": "capitaine",
+  "texte": "Mes vieilles photos ont perdu leurs légendes. L’air de la mer a tout décollé.",
+  "fichier": "1277d88f.mp3",
+  "sim": 1.0,
+  "entendu": "Mes vieilles photos ont perdu leur légende. L'air de la mer a tout décollé.",
+  "duree": 5.37,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1
+  }
+ },
+ "6549327f": {
+  "qui": "capitaine",
+  "texte": "Mes yeux sont fatigués. Tu m’aides à les recoller ?",
+  "fichier": "6549327f.mp3",
+  "sim": 1.0,
+  "entendu": "Mes yeux sont fatigués. Tu m'aides à les recoller ?",
+  "duree": 3.52,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "31a0e3b4": {
+  "qui": "plume",
+  "texte": "Je lis chaque légende jusqu’au bout, puis j’en touche une.",
+  "fichier": "31a0e3b4.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis chaque légende jusqu'au bout, puis j'en touche une.",
+  "duree": 2.57,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "48133202": {
+  "qui": "plume",
+  "texte": "Non, pas celle-là. Je regarde bien la photo, et je relis.",
+  "fichier": "48133202.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas celle-là. Je regarde bien la photo et je relis.",
+  "duree": 2.99,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "e2846b94": {
+  "qui": "capitaine",
+  "texte": "Il reste des photos sans légende. On continue ?",
+  "fichier": "e2846b94.mp3",
+  "sim": 1.0,
+  "entendu": "Ils restent des photos sans légende. On continue ?",
+  "duree": 3.52,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "1486b6c2": {
+  "qui": "capitaine",
+  "texte": "Tous les soirs, Victor attendait la première étoile. Moi, j’attendais Victor.",
+  "fichier": "1486b6c2.mp3",
+  "sim": 1.0,
+  "entendu": "Tous les soirs, Victor attendait la première étoile.  Moi, j'attendais Victor.",
+  "duree": 6.15,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "6bd911ee": {
+  "qui": "capitaine",
+  "texte": "Ding, ding ! Dans le brouillard, je rentrais au port en écoutant sa clochette.",
+  "fichier": "6bd911ee.mp3",
+  "sim": 1.0,
+  "entendu": "Ding ding dans le brouillard, je rentrais au port en écoutant sa clochette.",
+  "duree": 4.72,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "2fe1d6a5": {
+  "qui": "capitaine",
+  "texte": "Ce fanal est encore plus vieux que moi. Et je suis très vieux !",
+  "fichier": "2fe1d6a5.mp3",
+  "sim": 1.0,
+  "entendu": "Ce fanal est encore plus vieux que moi, et je suis très vieux.",
+  "duree": 4.05,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "a35d28a3": {
+  "qui": "capitaine",
+  "texte": "Regarde comme elle était petite ! Le gardien choisit toujours le suivant.",
+  "fichier": "a35d28a3.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde comme elle était petite. Le gardien choisit toujours le suivant.",
+  "duree": 5.09,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "4b1531c2": {
+  "qui": "capitaine",
+  "texte": "C’est moi ! J’avais déjà ma casquette. Mais beaucoup moins de rides.",
+  "fichier": "4b1531c2.mp3",
+  "sim": 0.99,
+  "entendu": "C'est moi, je vais déjà ma casquette, mais beaucoup moins de ride.",
+  "duree": 4.23,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "b4d25a3b": {
+  "qui": "capitaine",
+  "texte": "Quelle fête ! J’ai dansé lentement. Mais j’ai dansé longtemps !",
+  "fichier": "b4d25a3b.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle fête ! J'ai dansé lentement, mais j'ai dansé longtemps.",
+  "duree": 4.68,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "f9ebfddf": {
+  "qui": "capitaine",
+  "texte": "Mille algues ! Le vent a encore tout décollé. On recommence ?",
+  "fichier": "f9ebfddf.mp3",
+  "sim": 1.0,
+  "entendu": "Milalgue. Le vent a encore tout décollé. On recommence.",
+  "duree": 3.94,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
  }
 }
