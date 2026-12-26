@@ -45,6 +45,7 @@ import { $, brancherPleinEcran, params, pleinEcran } from './page'
 import { Voix } from './voix'
 import { souvenirs } from './souvenirs'
 import { auBordDeLaSuite } from './parties'
+import { guetterLaSuite } from './mise-a-jour'
 import { CLE_COURRIER, ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
 
 // Les images d'attente : avec Plume, ou sans si une mascotte joue.
@@ -368,7 +369,8 @@ addEventListener('message', (e) => {
     b.disabled = false
     b.textContent = liste[rang].bouton
   }
-  if (m.fin && m.suite?.vers === 'a-suivre') return aSuivre(liste[rang].page)
+  // (Un tableau d'une version d'avant, gardé par le navigateur, peut croire la suite fermée : la partie, elle, la connaît.)
+  if (m.fin && m.suite?.vers === 'a-suivre') return auBordDeLaSuite(liste[rang].page, { reveil: true }) ? aSuivre(liste[rang].page) : location.reload()
   if (m.fin && courrier) { cadre?.remove(); cadre = null; ecran('À bientôt pour le courrier !', true); return }
   if (m.fin) {
     if (rang + 1 >= liste.length && !params.has('seulement') && !params.has('depart')) { const t = suite(liste[rang].page, m.suite, m.etat); if (t) liste.push(t) }
@@ -492,6 +494,7 @@ function aSuivre(page: string): void {
   document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
   boutonsDuBas([["🏝️ Retour à l'île", () => { taireEnChemin(); location.assign(MAISON) }], ...(tourneeFaite(page) ? [[boutonCourrier[0], () => { taireEnChemin(); ouvrirCourrier(true) }] as [string, () => void]] : [])])
   direEnChemin(PHRASE_A_SUIVRE)
+  guetterLaSuite(() => $('.titre').textContent === 'À suivre !' && !$('#carte').hidden && !cadre)
 }
 function boutonsDuBas(l: [string, () => void][]): void {
   const p = document.createElement('div')
