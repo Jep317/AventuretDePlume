@@ -7017,5 +7017,187 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "a360f4be": {
+  "qui": "rubis",
+  "texte": "Je lis le billet, je lis les wagons, et je touche le bon.",
+  "fichier": "a360f4be.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis le billet, je lis les wagons et je touche le bon.",
+  "duree": 4.14,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "bfe826fd": {
+  "qui": "rubis",
+  "texte": "Je relis le billet : qu’est-ce qu’il veut, dans le train ?",
+  "fichier": "bfe826fd.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le billet, qu'est-ce qu'il veut dans le train ?",
+  "duree": 2.55,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "798c8ec0": {
+  "qui": "rubis",
+  "texte": "Chef de halte, c’est un vrai métier ! Tchou, tchou !",
+  "fichier": "798c8ec0.mp3",
+  "sim": 1.0,
+  "entendu": "Chef de HALT, c'est un vrai métier, tchou, tchou !",
+  "duree": 3.25,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "65be2415": {
+  "qui": "rubis",
+  "texte": "Tu entends ? Le petit train siffle pour nous !",
+  "fichier": "65be2415.mp3",
+  "sim": 1.0,
+  "entendu": "Tu entends ? Le petit train siffle pour nous.",
+  "duree": 2.52,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f8f13b7d": {
+  "qui": "rubis",
+  "texte": "Oh, merci ! Je le mets à ma fenêtre, à l’auberge.",
+  "fichier": "f8f13b7d.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, merci ! Je le mets à ma fenêtre, à l'auberge.",
+  "duree": 3.29,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "526a78c6": {
+  "qui": "rubis",
+  "texte": "Je touche ce que je veux garder.",
+  "fichier": "526a78c6.mp3",
+  "sim": 1.0,
+  "entendu": "Je touche ce que je veux garder.",
+  "duree": 1.33,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "bdf0f966": {
+  "qui": "rubis",
+  "texte": "Le grenier est vide, et Augustin est content !",
+  "fichier": "bdf0f966.mp3",
+  "sim": 1.0,
+  "entendu": "Le grenier est vide et Augustin est content.",
+  "duree": 2.95,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "c6d39ba2": {
+  "qui": "rubis",
+  "texte": "Regarde ! La mer monte, la mer monte !",
+  "fichier": "c6d39ba2.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde, la mer monte, la mer monte !",
+  "duree": 2.36,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "fdd7b687": {
+  "qui": "rubis",
+  "texte": "Oh, des coquillages ! Touche-les, on les ramasse.",
+  "fichier": "fdd7b687.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, des coquillages ! Touche-les, on les ramasse !",
+  "duree": 2.98,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "6d2e90e2": {
+  "qui": "rubis",
+  "texte": "Mes plumes sentent le sel !",
+  "fichier": "6d2e90e2.mp3",
+  "sim": 1.0,
+  "entendu": "Mais plus me sentent le sel !",
+  "duree": 1.5,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "40b0e45d": {
+  "qui": "rubis",
+  "texte": "Fais tourner la grande aiguille. La petite suit.",
+  "fichier": "40b0e45d.mp3",
+  "sim": 1.0,
+  "entendu": "Fait tourner la grande aiguille. La petite suit.",
+  "duree": 2.18,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "37ecc6e5": {
+  "qui": "rubis",
+  "texte": "Je mets la grande aiguille à sa place. Trouve l’heure, toi !",
+  "fichier": "37ecc6e5.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets la grande aiguille à sa place.  Trouve l'heure, toi!",
+  "duree": 3.19,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b9759d7f": {
+  "qui": "rubis",
+  "texte": "La petite aiguille montre l’heure. La grande, en haut : heure pile. En bas : et demie.",
+  "fichier": "b9759d7f.mp3",
+  "sim": 1.0,
+  "entendu": "La petite aiguille montre l'heure, la grande en haut, heure pile, en bas et demi.",
+  "duree": 4.66,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

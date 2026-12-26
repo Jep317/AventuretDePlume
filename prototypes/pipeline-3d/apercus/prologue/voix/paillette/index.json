@@ -6933,5 +6933,187 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "139b931f": {
+  "qui": "paillette",
+  "texte": "Je lis le billet, je lis les wagons, et je touche le bon.",
+  "fichier": "139b931f.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis le billet, je lis les wagons et je touche le bon.",
+  "duree": 3.65,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ebf188d2": {
+  "qui": "paillette",
+  "texte": "Je relis le billet : qu’est-ce qu’il veut, dans le train ?",
+  "fichier": "ebf188d2.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le billet. Qu'est-ce qu'il veut dans le train ?",
+  "duree": 3.07,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cb54b30b": {
+  "qui": "paillette",
+  "texte": "Chef de halte, c’est un vrai métier ! Tchou, tchou !",
+  "fichier": "cb54b30b.mp3",
+  "sim": 1.0,
+  "entendu": "Chef de HALT, c'est un vrai métier.  Tchou, tchou!",
+  "duree": 4.18,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "56f00736": {
+  "qui": "paillette",
+  "texte": "Tu entends ? Le petit train siffle pour nous !",
+  "fichier": "56f00736.mp3",
+  "sim": 1.0,
+  "entendu": "Tu entends ? Le petit train siffle pour nous.",
+  "duree": 2.46,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "52213d48": {
+  "qui": "paillette",
+  "texte": "Oh, merci ! Je le mets à ma fenêtre, à l’auberge.",
+  "fichier": "52213d48.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, merci, je le mets à ma fenêtre, à l'auberge.",
+  "duree": 3.16,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b2523e69": {
+  "qui": "paillette",
+  "texte": "Je touche ce que je veux garder.",
+  "fichier": "b2523e69.mp3",
+  "sim": 1.0,
+  "entendu": "Je touche ce que je veux garder.",
+  "duree": 1.88,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b8307b39": {
+  "qui": "paillette",
+  "texte": "Le grenier est vide, et Augustin est content !",
+  "fichier": "b8307b39.mp3",
+  "sim": 1.0,
+  "entendu": "Le grenier est vide et Augustin est content.",
+  "duree": 2.85,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f2d77655": {
+  "qui": "paillette",
+  "texte": "Regarde ! La mer monte, la mer monte !",
+  "fichier": "f2d77655.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde, la mer monte, la mer monte !",
+  "duree": 2.97,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "3b2b7a7e": {
+  "qui": "paillette",
+  "texte": "Oh, des coquillages ! Touche-les, on les ramasse.",
+  "fichier": "3b2b7a7e.mp3",
+  "sim": 1.0,
+  "entendu": "Oh ! Des coquillages !  Touche-les, on les ramasse.",
+  "duree": 3.4,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "10221284": {
+  "qui": "paillette",
+  "texte": "Je sens bon le sel !",
+  "fichier": "10221284.mp3",
+  "sim": 1.0,
+  "entendu": "Je sens bon le sel.",
+  "duree": 1.32,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "50c4385e": {
+  "qui": "paillette",
+  "texte": "Fais tourner la grande aiguille. La petite suit.",
+  "fichier": "50c4385e.mp3",
+  "sim": 1.0,
+  "entendu": "Fais tourner la grande aiguille, la petite suie.",
+  "duree": 2.63,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "bf798bde": {
+  "qui": "paillette",
+  "texte": "Je mets la grande aiguille à sa place. Trouve l’heure, toi !",
+  "fichier": "bf798bde.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets la grande aiguille à sa place.  Trouve-leur toi !",
+  "duree": 3.3,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "2fc09804": {
+  "qui": "paillette",
+  "texte": "La petite aiguille montre l’heure. La grande, en haut : heure pile. En bas : et demie.",
+  "fichier": "2fc09804.mp3",
+  "sim": 1.0,
+  "entendu": "La petite aiguille montre l'heure, la grande en haut, heure pile, en bas et demi.",
+  "duree": 6.12,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }
