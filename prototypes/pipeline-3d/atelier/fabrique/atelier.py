@@ -164,6 +164,7 @@ def reporter(UV, FACES, W, H):
     face_at = -np.ones((H, W), dtype=np.int64)
     bary_at = np.zeros((H, W, 3), dtype=np.float32)
     prof_at = np.full((H, W), -9.0)
+    vus = np.zeros((H, W), dtype=np.uint8)                   # combien de triangles contiennent franchement ce point
     for t in range(len(FACES)):
         (x0, y0), (x1, y1), (x2, y2) = px[t]
         den = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
@@ -179,12 +180,15 @@ def reporter(UV, FACES, W, H):
         # distance au bord le plus proche, en points de l'image (négative dehors)
         dedans = np.minimum(np.minimum(w0 * h / math.hypot(x2 - x1, y2 - y1), w1 * h / math.hypot(x0 - x2, y0 - y2)), w2 * h / math.hypot(x1 - x0, y1 - y0))
         # un point juste dehors est pris tant qu'aucun triangle ne le contient mieux : les bords des îles sont couverts
+        vus[ay:by + 1, ax:bx + 1] += dedans > 0.3
         cur = prof_at[ay:by + 1, ax:bx + 1]
         m = (dedans > -1.2) & (dedans > cur)
         if m.any():
             face_at[ay:by + 1, ax:bx + 1][m] = t
             cur[m] = dedans[m]
             bary_at[ay:by + 1, ax:bx + 1][m] = np.stack([w0[m], w1[m], w2[m]], axis=1)
+    doubles = int((vus > 1).sum())
+    log(f'peau dépliée : {doubles} points de l\'image partagés par deux endroits' + (' (des taches possibles : baisser `depliage`)' if doubles > 300 else ''))
     return face_at, bary_at, float((prof_at >= 0).mean())
 
 
@@ -556,6 +560,11 @@ def rayons_peau(o, VERTS, WEIGHTS):
         for c in m['chaine']:
             c['rPeau'] = rayon(c['os'])
         m['pouce']['rPeau'] = rayon([m['pouce']['os']])
+        if m.get('plumes'):
+            # Un bout d'aile : une plume est large et mince, et c'est par son épaisseur qu'elle touche. Le rayon de prise est
+            # celui des formes, pas la demi-largeur (sinon le pouce et les plumes s'arrêteraient à 1 cm de ce qu'ils tiennent).
+            for c in (*m['chaine'], m['pouce']):
+                c['rPeau'] = round(0.97 * m['pouce']['r'], 5)      # le rayon des mains d'avant : les gestes déjà réglés ne changent pas
 
 
 def renseignements(o):

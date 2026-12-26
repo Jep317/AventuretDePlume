@@ -121,7 +121,7 @@ class Personnage(Ouvrage):
             self.membres[nom] = dict(s=s, d=d, Zp=Zp, sh=sh, el=el, wr=wr, hp=hp, dl=dl, kn=kn, an=an)
         return self.membres
 
-    def main(self, nom, style, *, paume, doigts, centre=0.06, demi=0.027):
+    def main(self, nom, style, *, paume, doigts, centre=0.06, demi=0.027, plumes=None):
         """Une main à trois doigts et un pouce, au bout du bras `nom`.
 
         style  : xs (écarts des doigts), y (départ des doigts depuis le poignet), len (deux phalanges), r,
@@ -130,6 +130,8 @@ class Personnage(Ouvrage):
         doigts : couleur, plat (1 : ronds ; moins : aplatis comme des plumes), bout (couleur de la 2e phalange),
                  paint (facultatif : une peinture pour la peau des doigts, qui remplace `couleur` et `bout`).
         centre : distance du poignet au milieu de la paume ; demi : demi-épaisseur de la paume.
+        plumes : le bout d'aile d'un oiseau (`_plumes`) à la place des doigts ronds : couleurs `fond`, `bout`, `dessus`.
+                 Les os, les charnières et les rayons de prise restent ceux de la main : elle tient les choses pareil.
         """
         m = self.membres[nom]
         s, d, Zp, wr = m['s'], m['d'], m['Zp'], m['wr']
@@ -154,11 +156,12 @@ class Personnage(Ouvrage):
             self.os(nb, p1, p2, na)
             self.charniere(na, axe, ouvert[0], ferme[0])
             self.charniere(nb, axe, ouvert[1], ferme[1])
-            fk = dict(plat=plat, face=Zp) if plat != 1.0 else {}
-            pa = dict(paint=doigts['paint']) if doigts.get('paint') else dict(couleur=doigts['couleur'])
-            pb = dict(paint=doigts['paint']) if doigts.get('paint') else dict(couleur=doigts.get('bout', doigts['couleur']))
-            self.forme(C(f'doigt{i + 1}a{nom}', na, base, p1, style['r'], proxy='doigt', partie='hand' + nom, **pa, **fk))
-            self.forme(C(f'doigt{i + 1}b{nom}', nb, p1, p2, style['r'] * 0.94, proxy='doigt', partie='hand' + nom, **pb, **fk))
+            if plumes is None:
+                fk = dict(plat=plat, face=Zp) if plat != 1.0 else {}
+                pa = dict(paint=doigts['paint']) if doigts.get('paint') else dict(couleur=doigts['couleur'])
+                pb = dict(paint=doigts['paint']) if doigts.get('paint') else dict(couleur=doigts.get('bout', doigts['couleur']))
+                self.forme(C(f'doigt{i + 1}a{nom}', na, base, p1, style['r'], proxy='doigt', partie='hand' + nom, **pa, **fk))
+                self.forme(C(f'doigt{i + 1}b{nom}', nb, p1, p2, style['r'] * 0.94, proxy='doigt', partie='hand' + nom, **pb, **fk))
             chaine.append(dict(base=base, dir=dr, axe=axe, len=style['len'], r=style['r'] * (1 + plat) / 2, os=[na, nb]))
         th = style['thumb']
         tb = wr + th['y'] * d + th['x'] * Zf + th['z'] * Zp
@@ -187,13 +190,60 @@ class Personnage(Ouvrage):
             a += 0.01
         self.os('thumb' + nom, tb, tb + th['len'] * t0, 'hand' + nom)
         self.charniere('thumb' + nom, axe_p, 0.0, a)
-        fk = dict(plat=plat, face=Zp) if plat != 1.0 else {}
-        pp = dict(paint=doigts['paint']) if doigts.get('paint') else dict(couleur=doigts['couleur'])
-        self.forme(C('pouce' + nom, 'thumb' + nom, tb, tb + th['len'] * t0, style['r'], proxy='doigt', partie='hand' + nom, **pp, **fk))
+        if plumes is None:
+            fk = dict(plat=plat, face=Zp) if plat != 1.0 else {}
+            pp = dict(paint=doigts['paint']) if doigts.get('paint') else dict(couleur=doigts['couleur'])
+            self.forme(C('pouce' + nom, 'thumb' + nom, tb, tb + th['len'] * t0, style['r'], proxy='doigt', partie='hand' + nom, **pp, **fk))
+        else:
+            self._plumes(nom, chaine, tb, t0, th['len'], **plumes)
         self.info['mains'][nom] = dict(os='hand' + nom, poignet=wr, doigts=d, paume=Zp, travers=Zf, centre=wr + centre * d, demiEpaisseur=demi, chaine=chaine,
                                        forme=dict(centre=wr + paume.get('y', 0.05) * d, rayons=list(paume['r'])),
-                                       pouce=dict(base=tb, dir=t0, len=th['len'], r=style['r'], os='thumb' + nom))
+                                       pouce=dict(base=tb, dir=t0, len=th['len'], r=style['r'], os='thumb' + nom), plumes=plumes is not None)
         return HF
+
+    def _plumes(self, nom, chaine, tb, t0, lp, *, fond, bout, dessus, serre=0.58, large=0.025):
+        """Le bout d'aile : trois grandes plumes qui se recouvrent, une petite devant (l'alule, qui sert de pouce) et des
+        couvertures sur le dos de la main. Chaque plume est une peau à part (elles glissent l'une sur l'autre sans se
+        souder), portée par les os du doigt : tout ce qui ferme, pince ou montre marche sans rien changer.
+        serre : de combien les plumes se rapprochent du milieu de la main (1 : à l'écart des os) ; large : demi-largeur."""
+        self.depliage = min(self.depliage, 50.0)      # à 78, la peau dépliée se recouvre dans l'image : taches aux poignets et aux pattes
+        m = self.membres[nom]
+        d, Zp, wr = m['d'], m['Zp'], m['wr']
+        fond, bout, dessus = (hexa(c) if isinstance(c, str) else np.asarray(c, float) for c in (fond, bout, dessus))
+
+        def lame(nom_, os_, pts, larg, k, bande, fond=fond, tris=300, proxy='doigt'):
+            """Une plume : une suite de boudins très plats le long de `pts`, un os par boudin. bande : où commence la couleur du bout."""
+            a, axe = pts[0], pts[-1] - pts[0]
+            n = float(np.linalg.norm(axe))
+            axe = axe / n
+            cote = unit(np.cross(axe, Zp))
+
+            def paint(P):
+                y, x = (P - a) @ axe / n, np.abs((P - a) @ cote)
+                col = np.tile(fond, (len(P), 1))
+                col[y + 6.0 * x > bande + 0.08] = bout                                    # le bout, en pointe vers la main
+                fil = (x > 0.0025) & (np.mod(y * n - 0.9 * x, 0.011) < 0.0017)       # les barbes : de fins traits en biais
+                col[fil] *= 0.9
+                tige = (0.3 * np.clip(1.6 - x / 0.0014, 0, 1) * np.clip((0.92 - y) * 12, 0, 1))[:, None]   # la tige, un peu plus claire
+                return col + (1 - col) * tige
+            self.morceau(nom_, tris=tris, planche=0)
+            self.morceaux['corps']['tris'] -= tris                              # les doigts fondus dans le corps coûtaient autant : même budget
+            self.morceaux[nom_]['voxel'] = 0.0025
+            for j, o in enumerate(os_):
+                self.forme(C(f'{nom_}{"ab"[j]}', o, pts[j], pts[j + 1], larg[j], larg[j + 1], plat=k, face=Zp, paint=paint, proxy=proxy, partie='hand' + nom), nom_)
+        rentre = lambda P: P - (1 - serre) * ((P - wr) @ Zf) * Zf
+        for i, c in enumerate(chaine):
+            na, nb = c['os']
+            e = (1 - i) * 0.003 * Zp                                 # rangées comme des tuiles, celle du pouce dessous
+            A, B, D = (rentre(q) + e for q in (self.bones[na]['tete'], self.bones[na]['bout'], self.bones[nb]['bout']))
+            u = unit(D - B)
+            D = B + u * (np.linalg.norm(D - B) + (-0.012, -0.001, 0.004)[i])     # de plus en plus longues vers l'avant, comme une aile ; pas plus que les doigts d'avant (table, manivelle)
+            lame(f'plume{i + 1}{nom}', c['os'], [A, B, D], [large * 0.75, large, large * 0.42], 0.3, 0.7)
+        lame('alule' + nom, ['thumb' + nom], [tb, tb + lp * t0], [large * 0.8, large * 0.42], 0.36, 2.0, fond=(fond + dessus) / 2)
+        for i, x in enumerate((-0.024, 0.002, 0.026)):              # elles sortent du bras et couvrent la racine des grandes plumes
+            a = wr - 0.008 * d + 0.6 * x * Zf - 0.006 * Zp
+            b = wr + (0.052, 0.062, 0.056)[i] * d + x * Zf - (0.0115 + 0.0025 * (i == 1)) * Zp
+            lame(f'couverture{i}{nom}', ['hand' + nom], [a, b], [0.017, 0.018], 0.36, 2.0, fond=(fond + 2 * dessus) / 3, tris=160, proxy=None)
 
     # ── Le visage ───────────────────────────────────────────────────────────────
     def oeil(self, nom, s, centre, repere, tete, *, rayon, visible, aplati=0.58, iris=(0.0, 0.0), couleurs, paupiere, marge=1.55):

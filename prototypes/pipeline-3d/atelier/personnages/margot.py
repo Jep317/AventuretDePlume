@@ -86,8 +86,9 @@ def decrire(vrai=True):
             a = o + y * d - Zf * 0.018 - Zp * 0.004 * j
             b = a + l * (d * math.cos(tilt) - Zf * math.sin(tilt))
             p.forme(C(f'penne{j}{nom}', os_ + nom, a, b, w, w * 0.45, plat=0.3, face=Zp, couleur=K[key]))
-        # Le bout de l'aile : une paume plate et trois grandes plumes qui servent de doigts.
-        p.main(nom, MAIN, paume=dict(r=(0.046, 0.036, 0.013), y=0.03, couleur=K['deep']), doigts=dict(couleur=K['deep'], plat=0.5, bout=K['tip']), centre=0.05, demi=0.013)
+        # Le bout de l'aile : une paume plate et de grandes plumes portées par les os des doigts.
+        p.main(nom, MAIN, paume=dict(r=(0.046, 0.036, 0.013), y=0.03, couleur=K['deep']), doigts=dict(plat=0.5), centre=0.05, demi=0.013,
+               plumes=dict(fond=K['deep'], bout=K['tip'], dessus=K['dark']))
 
         hp, dl, kn, an = m['hp'], m['dl'], m['kn'], m['an']
         p.forme(C('cuisse' + nom, 'thigh' + nom, hp, kn, 0.054, 0.03, couleur=K['belly'], proxy='membre'))
