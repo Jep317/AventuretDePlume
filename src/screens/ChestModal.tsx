@@ -205,7 +205,7 @@ export function ChestModal({ onClose }: { onClose: () => void }) {
 function Prize({ content, size, bounceKey, small }: { content: ChestContent; size: number; bounceKey?: string; small?: boolean }) {
   if (content.kind === 'item')
     // Un objet réservé à un compagnon est montré sur lui (ex. le nœud de queue sur le dragon).
-    return <Plume mood="joy" size={size} accessories={[content.key]} bounceKey={bounceKey} companion={parseKey(content.key)?.item.only} />
+    return <Plume mood="joy" size={size} accessories={[content.key]} show={content.key} bounceKey={bounceKey} companion={parseKey(content.key)?.item.only} />
   return (
     <div className={`gem-win${small ? ' tiny' : ''}`}>
       <GemIcon size={small ? 30 : size > 130 ? 90 : 64} />
