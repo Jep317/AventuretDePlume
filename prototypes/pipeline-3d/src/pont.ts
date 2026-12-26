@@ -1538,8 +1538,9 @@ async function auTrain(descendre?: Gare[]): Promise<boolean> {
   noter('Plume prend le petit train')
   await fondu(1)
   const ouvertes = garesOuvertes(H, etat, ctx)
-  const gare = await prendreLeTrain({ depuis: 'moulin', ouvertes, descendre: descendre ?? (PROMENADE ? ouvertes.filter((g) => g !== 'rive-est') : ouvertes), pont: monde.repare ? 'repare' : monde.pietons ? 'pietons' : monde.emportees ? 'au-barrage' : evalCondition(H, etat, ctx, { evenement: 'pont.decouvert' }) ? 'emporte' : 'sans', vite: VITE > 1, muet: params.has('muet') })
+  const gare = await prendreLeTrain({ depuis: 'moulin', ouvertes, descendre: descendre ?? ouvertes, visite: PROMENADE, pont: monde.repare ? 'repare' : monde.pietons ? 'pietons' : monde.emportees ? 'au-barrage' : evalCondition(H, etat, ctx, { evenement: 'pont.decouvert' }) ? 'emporte' : 'sans', vite: VITE > 1, muet: params.has('muet') })
   noter(`Plume descend du train : ${gare}`)
+  if (PROMENADE && ENCHAINE && gare === 'rive-est') { signalerFin({ vers: 'halte' }); return new Promise<boolean>(() => {}) }      // la halte se visite dans sa page
   if (gare === 'mirabou') await auVillage()
   else if (gare === 'moulin') await fondu(0)
   else await arriver('riviere.rive-est')
