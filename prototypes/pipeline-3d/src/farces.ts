@@ -373,7 +373,7 @@ export const ANIMS: Record<string, Anim> = {
         const a = Math.min(1, u / 3.2), h = Math.sin(a * Math.PI) * f.r('haut', 2.2), r = Math.sin(a * Math.PI) * f.r('large', 1.6)
         f.poser(o, new Vector3(Math.sin(a * Math.PI * 2) * r, h, Math.cos(a * Math.PI * 2) * r * 0.6 - r * 0.4), q(Y, a * Math.PI * 2))
       } else f.poser(o)
-      for (const [n, s] of [['g', 1], ['d', -1]] as const) f.poser(f.partie(n), undefined, q(Z, -s * vol * (0.4 + 0.8 * Math.sin(t * 26))))
+      for (const n of ['g', 'd']) f.poser(f.partie(n), undefined, q(Z, -vol * (0.4 + 0.8 * Math.sin(t * 26))))   // ensemble : l'accroche a déjà tourné chaque aile de son côté
     },
   },
   /** Sortir d'un trou (le coucou de l'horloge, le crabe du casier, la souris du mur) : caché au repos, l'objet monte de
@@ -435,7 +435,7 @@ export const ANIMS: Record<string, Anim> = {
       const on = u < 3.2, a = (u / 3.2) * Math.PI * 4, e = on ? Math.min(1, u / 0.3, (3.2 - u) / 0.3) : 0
       const L = f.r('large', 0.35)
       f.poser(o, new Vector3(Math.sin(a) * L * e, (f.r('haut', 0.2) + 0.03 * Math.sin(t * 17)) * e, Math.sin(a * 2) * L * 0.4 * e), q(Y, on ? Math.atan2(Math.cos(a), Math.cos(a * 2) * 0.8) : 0))
-      for (const [n, s] of [['g', 1], ['d', -1]] as const) f.poser(f.partie(n), undefined, q(Z, s * e * 0.7 * Math.sin(t * 60)))
+      for (const n of ['g', 'd']) f.poser(f.partie(n), undefined, q(Z, e * 0.7 * Math.sin(t * 60)))
     },
   },
   /** Ricochet (le galet de la berge) : file sur l'eau (+z local) en rebonds de plus en plus courts, coule, puis revient
@@ -548,7 +548,7 @@ export const ANIMS: Record<string, Anim> = {
   // Lot F4 (rive est et grottes, 22/12) : la chauve-souris du grenier sert une deuxième fois (bouche des grottes) et
   // devient commune ; tomber, ploc, luire et refermer sont nés là.
   /** La chauve-souris (grenier, bouche des grottes) : dort et respire ; touchée, elle déplie ses ailes (parties
-   *  « aile.g », « aile.d »), bat, fait un tour sur elle-même, se rendort. */
+   *  « aile.g », « aile.d ») et ouvre les yeux (partie « paupieres »), bat, fait un tour sur elle-même, se rendort. */
   'chauve-souris': {
     duree: 3, toujours: () => true,
     image(f, u, t) {
@@ -558,6 +558,7 @@ export const ANIMS: Record<string, Anim> = {
       f.o?.racine.scale.set(1, 1 + 0.03 * Math.sin(t * 1.6), 1)
       f.poser(f.partie('aile.g'), undefined, q(Z, -bat * 1.3).multiply(q(Y, bat * 0.4)))
       f.poser(f.partie('aile.d'), undefined, q(Z, bat * 1.3).multiply(q(Y, -bat * 0.4)))
+      f.poser(f.partie('paupieres'), undefined, q(X, reveil * 2.5))
     },
   },
   /** Tomber (le gland du chêne sur son tas) : caché au repos ; touché (on touche le tas), il tombe de `haut` m au-dessus

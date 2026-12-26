@@ -7,33 +7,45 @@ import numpy as np
 
 from fabrique.base import Bo, C, Cy, E, Rx, Ry, Rz, V
 from fabrique.ouvrage import Objet
+from objets._petites_betes import demi_dome, doux, fond, meler, net, oeil, patte_oiseau, pattes_coccinelle, tache, tete_coccinelle
 
 
 def hirondelle():
     """Une hirondelle posée au bord de son nid : origine sous les pattes, elle regarde +x ; ailes à part (accroches
     « aile.g » et « aile.d », comme le moineau de la place)."""
-    o = Objet('nature_hirondelle', 'Hirondelle', image=64, mode='assemble', lisse=True)
-    K = o.couleurs(dos='#23324F', ventre='#F3EEE4', gorge='#B8442E', bec='#1E1E24', oeil='#111114', patte='#3B3A48')
-    o.forme(E('corps', None, V(0, 0.05, 0), V(0.06, 0.032, 0.03), couleur=K['dos'], maille=0.5))
-    o.forme(E('ventre', None, V(0.008, 0.043, 0), V(0.045, 0.024, 0.026), couleur=K['ventre'], maille=0.5))
-    o.forme(E('tete', None, V(0.055, 0.075, 0), V(0.026, 0.024, 0.024), couleur=K['dos'], maille=0.5))
-    o.forme(E('gorge', None, V(0.072, 0.064, 0), V(0.012, 0.012, 0.016), couleur=K['gorge'], maille=0.3))
+    o = Objet('nature_hirondelle', 'Hirondelle', image=256, voxel=0.0017, tris=1200, mode='fondu', lisse=True)
+
+    def plumage(P):
+        x, y, z = P[:, 0], P[:, 1], np.abs(P[:, 2])
+        col = meler(fond(P, '#2B4270'), '#3F64A0', 0.7 * doux(y, 0.075, 0.1))
+        col = meler(col, '#F7F1E4', 1 - doux(y - 0.25 * np.clip(x, -0.06, 0.05), 0.041, 0.0445))        # le ventre
+        gorge = (1 - doux(np.hypot((y - 0.063) / 0.016, z / 0.0195), 0.85, 1.0)) * doux(x, 0.052, 0.058)
+        col = meler(col, '#C4502F', gorge)
+        col = meler(col, '#C4502F', (1 - doux(np.hypot((y - 0.093) / 0.0062, z / 0.011), 0.8, 1.05)) * doux(x, 0.06, 0.066))      # le front
+        return meler(col, '#22335A', (1 - doux(np.abs(y + 0.35 * (x - 0.05) - 0.05), 0.0015, 0.0035)) * doux(x, 0.035, 0.042) * (1 - gorge))      # le collier
+    k = dict(paint=plumage)
+    o.forme(E('corps', None, V(0, 0.05, 0), V(0.058, 0.0315, 0.0305), **k))
+    o.forme(E('poitrine', None, V(0.03, 0.056, 0), V(0.032, 0.03, 0.0285), **k))
+    o.forme(E('tete', None, V(0.056, 0.079, 0), V(0.0285, 0.0265, 0.027), **k))
+    o.forme(C('croupion', None, V(-0.035, 0.053, 0), V(-0.072, 0.058, 0), 0.02, 0.009, **k))
+    net(o)
     for s in (-1, 1):
-        o.forme(E(f'oeil{s}', None, V(0.07, 0.082, 0.017 * s), V(0.005, 0.005, 0.004), couleur=K['oeil'], maille=0.3))
-        o.forme(C(f'patte{s}', None, V(0.0, 0.025, 0.01 * s), V(0.004, 0.0, 0.01 * s), 0.003, couleur=K['patte']))
+        oeil(o, f'oeil{s}', (0.0705, 0.0845, 0.0165 * s), 0.0078, (0.72, 0.08, 0.75 * s))
+        patte_oiseau(o, f'patte{s}', (0.0, 0.025, 0.011 * s), (0.004, 0.0, 0.011 * s), '#5A4A48', 0.0022, 0.012)
         # la queue fourchue, deux longues pointes
-        o.forme(C(f'queue{s}', None, V(-0.05, 0.055, 0.004 * s), V(-0.13, 0.065, 0.022 * s), 0.012, 0.003, couleur=K['dos'], plat=0.3, face=V(0, 1, 0)))
-    o.forme(C('bec', None, V(0.078, 0.077, 0), V(0.093, 0.074, 0), 0.006, 0.0015, couleur=K['bec']))
+        o.forme(C(f'queue{s}', None, V(-0.06, 0.057, 0.005 * s), V(-0.13, 0.066, 0.024 * s), 0.0105, 0.0025, couleur='#22335A', plat=0.3, face=V(0, 1, 0), maille=0.6), 'net')
+    o.forme(C('bec_haut', None, V(0.08, 0.0795, 0), V(0.096, 0.076, 0), 0.0055, 0.0012, couleur='#2A2A33', maille=0.5), 'net')
+    o.forme(C('bec_bas', None, V(0.079, 0.0755, 0), V(0.092, 0.074, 0), 0.0042, 0.001, couleur='#4A4048', maille=0.5), 'net')
     # L'aile s'étend le long de son +x : l'accroche met ce +x vers l'extérieur (±z de l'oiseau), si bien que l'anim
     # « envoler » (qui tourne les ailes autour de leur z) les fait battre de haut en bas.
-    o.accroche('aile.g', [0.0, 0.065, 0.024], normale=(0, 1, 0), haut=(1, 0, 0))
-    o.accroche('aile.d', [0.0, 0.065, -0.024], normale=(0, 1, 0), haut=(-1, 0, 0))
+    o.accroche('aile.g', [0.0, 0.065, 0.024], normale=(0, 1, 0), haut=(0.955, 0, 0.296))
+    o.accroche('aile.d', [0.0, 0.065, -0.024], normale=(0, 1, 0), haut=(-0.955, 0, 0.296))
     return o
 
 
 def hirondelle_aile():
     """Une aile d'hirondelle, longue et pointue : origine à l'épaule, elle s'étend vers +x (l'accroche la tourne vers
-    l'extérieur), un peu balayée vers l'arrière."""
+    l'extérieur et la penche vers l'arrière : la même aile sert des deux côtés)."""
     o = Objet('nature_hirondelle_aile', "Aile d'hirondelle", image=64, mode='assemble', lisse=True)
     K = o.couleurs(aile='#1E2B45', bout='#121A2C')
 
@@ -41,7 +53,7 @@ def hirondelle_aile():
         col = np.tile(K['aile'], (len(P), 1))
         col[P[:, 0] > 0.07] = K['bout']
         return col
-    o.forme(E('aile', None, V(0.055, 0.0, 0.0), V(0.065, 0.006, 0.026), R=Ry(0.3), paint=plumes, maille=0.4))
+    o.forme(E('aile', None, V(0.055, 0.0, 0.0), V(0.065, 0.006, 0.026), paint=plumes, maille=0.4))
     return o
 
 
@@ -64,29 +76,31 @@ def nid():
 def coccinelle():
     """Une coccinelle (grosse comme une noix, pour qu'on la voie) : origine sous le ventre, tête vers +x ; ailes
     « g » et « d » à part (les élytres, qui s'ouvrent quand elle s'envole)."""
-    o = Objet('nature_coccinelle', 'Coccinelle', image=64, mode='assemble', lisse=True)
-    K = o.couleurs(noir='#1C1A1E', blanc='#F3EEE4')
-    o.forme(E('ventre', None, V(0, 0.012, 0), V(0.028, 0.01, 0.022), couleur=K['noir'], maille=0.35))
-    o.forme(E('tete', None, V(0.03, 0.014, 0), V(0.012, 0.01, 0.013), couleur=K['noir'], maille=0.3))
+    o = Objet('nature_coccinelle', 'Coccinelle', image=256, mode='assemble', lisse=True)
+    o.forme(E('ventre', None, V(-0.002, 0.012, 0), V(0.026, 0.0095, 0.0205), couleur='#231F24', maille=0.5))
+    net(o)
+    tete_coccinelle(o, 0.0265, 0.0155, 1.12)
+    pattes_coccinelle(o, 0.0075, 0.022, 1.1)
     for s in (-1, 1):
-        o.forme(E(f'tache{s}', None, V(0.038, 0.02, 0.007 * s), V(0.003, 0.003, 0.003), couleur=K['blanc'], maille=0.3))
         o.accroche('aile.g' if s > 0 else 'aile.d', [0.02, 0.018, 0.0], normale=(0, 1, 0), haut=(0, 0, -1))
     return o
 
 
 def coccinelle_elytre(cote):
     """Un élytre de coccinelle (rouge à points noirs) : origine à la charnière, au milieu du dos devant ; il couvre
-    le côté `cote` (g : +z, d : -z) et s'ouvre en tournant autour de x."""
+    le côté `cote` (g : +z, d : -z) et s'ouvre en tournant."""
     s = 1 if cote == 'g' else -1
-    o = Objet(f'nature_coccinelle_elytre_{cote}', 'Élytre de coccinelle', image=64, mode='assemble', lisse=True)
-    K = o.couleurs(rouge='#D8362C', noir='#1C1A1E')
+    o = Objet(f'nature_coccinelle_elytre_{cote}', 'Élytre de coccinelle', image=128, mode='assemble', lisse=True)
 
     def points(P):
-        col = np.tile(K['rouge'], (len(P), 1))
-        for cx, cz in ((-0.012, 0.011), (-0.03, 0.006), (-0.022, 0.017)):
-            col[(P[:, 0] - cx) ** 2 + (P[:, 2] - s * cz) ** 2 < 0.0045 ** 2] = K['noir']
-        return col
-    o.forme(E('elytre', None, V(-0.022, 0.0, 0.011 * s), V(0.027, 0.013, 0.012), paint=points, maille=0.35))
+        Q = P * V(1, 1, s)
+        col = meler(fond(P, '#DB352D'), '#F0604A', 0.6 * doux(P[:, 1], 0.004, 0.014))
+        for c, r in (((-0.0115, 0.0085, 0.0145), 0.0058), ((-0.0345, 0.009, 0.0105), 0.006), ((-0.0265, -0.0015, 0.0245), 0.005), ((-0.005, 0.0115, 0.0), 0.005)):
+            col = meler(col, '#231F24', tache(Q, c, r, 0.12))
+        return meler(col, '#231F24', 1 - doux(Q[:, 2], 0.0004, 0.0012))
+    v, f = demi_dome(s, (-0.0225, -0.0055, 0), (0.0275, 0.0215, 0.0255), -0.0095)
+    o.forme(E('charniere', None, V(-0.004, -0.002, 0.004 * s), V(0.003, 0.003, 0.003), couleur='#231F24', maille=0.3))      # cachée dessous
+    o.coque('elytre', None, v, f, points)
     return o
 
 

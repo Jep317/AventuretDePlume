@@ -6,36 +6,54 @@
 #   rue   : le linge sur son fil, l'arrosoir, le nichoir et sa mésange (cachée dedans au repos).
 import numpy as np
 
-from fabrique.base import Bo, C, Cy, E, Rx, Rz, V
+from fabrique.base import Bo, C, Cy, E, Rx, Rz, V, poil_sur
 from fabrique.ouvrage import Objet
 from objets._village import ETAGE, REZ, planches
+from objets._petites_betes import doux, fond, meler, net, oeil, trait
 
 
 def abeille():
     """Une abeille ronde (dessin d'enfant, 5 cm), posée sur les fleurs ; elle regarde +x. Ailes : accroches aile.g/d."""
-    o = Objet('place_abeille', 'Abeille', image=64, mode='assemble', lisse=True)
-    K = o.couleurs(jaune='#F4C542', noir='#2B2B33', oeil='#1E1E24', blanc='#FFFFFF')
+    o = Objet('place_abeille', 'Abeille', image=256, voxel=0.0012, tris=1100, mode='fondu', lisse=True)
 
-    def rayures(P):
-        col = np.tile(K['jaune'], (len(P), 1))
-        col[((P[:, 0] + 0.03) / 0.016) % 1 < 0.45] = K['noir']
-        return col
-    o.forme(E('corps', None, V(0, 0.022, 0), V(0.03, 0.02, 0.019), paint=rayures, maille=0.4))
-    o.forme(E('tete', None, V(0.03, 0.026, 0), V(0.014, 0.014, 0.014), couleur=K['noir'], maille=0.3))
+    def robe(P):
+        x = P[:, 0]
+        col = fond(P, '#F7C843')
+        col = meler(col, '#FFE08A', 1 - doux(P[:, 1], 0.006, 0.014))
+        bande = np.abs(((x + 0.0265) / 0.0165 + 0.5) % 1 - 0.5) * 0.0165       # la distance à la bande la plus proche
+        col = meler(col, '#33292B', (1 - doux(bande, 0.0036, 0.0048)) * (1 - doux(x, 0.012, 0.0125)))
+        col = poil_sur(col, P, pas=0.0011, force=0.1, axe=(1, 0, 0))
+        return meler(col, '#F2957A', 0.6 * (1 - doux(np.hypot(P[:, 1] - 0.0225, np.abs(P[:, 2]) - 0.0125), 0.001, 0.0042)) * doux(x, 0.032, 0.036))
+    k = dict(paint=robe)
+    o.forme(E('corps', None, V(-0.003, 0.022, 0), V(0.029, 0.0195, 0.0195), **k))
+    o.forme(E('tete', None, V(0.03, 0.027, 0), V(0.0165, 0.016, 0.017), **k))
+    net(o)
     for s in (-1, 1):
-        o.forme(E(f'oeil{s}', None, V(0.04, 0.03, 0.008 * s), V(0.004, 0.004, 0.004), couleur=K['blanc'], maille=0.3))
-        o.forme(C(f'antenne{s}', None, V(0.036, 0.036, 0.005 * s), V(0.046, 0.052, 0.012 * s), 0.0016, couleur=K['noir']))
-    o.forme(C('dard', None, V(-0.03, 0.02, 0), V(-0.04, 0.018, 0), 0.003, 0.0005, couleur=K['noir']))
+        oeil(o, f'oeil{s}', (0.0385, 0.0315, 0.0085 * s), 0.0066, (1, 0.12, 0.45 * s), iris='#3A2A22', clair='#6E4C34', large=0.66)
+        c = (0.0475, 0.0545, 0.0125 * s)
+        trait(o, f'antenne{s}', ((0.033, 0.041, 0.005 * s), (0.0385, 0.0505, 0.009 * s), c), 0.001, '#33292B')
+        o.forme(E(f'boule{s}', None, V(*c), V(0.0024, 0.0024, 0.0024), couleur='#33292B', maille=0.35), 'net')
+        for i, x in enumerate((0.012, 0.0, -0.012)):
+            trait(o, f'patte{s}{i}', ((x, 0.008, 0.01 * s), (x + 0.001, 0.0012, 0.0145 * s)), 0.0014, '#33292B')
+    trait(o, 'bouche', [(0.03 + 0.0167 * np.sqrt(1 - (dy / 0.016) ** 2 - (z / 0.017) ** 2), 0.027 + dy, z)
+                        for z, dy in ((-0.005, -0.0045), (-0.0026, -0.0062), (0, -0.0068), (0.0026, -0.0062), (0.005, -0.0045))], 0.0007, '#33292B')
+    o.forme(C('dard', None, V(-0.03, 0.021, 0), V(-0.0385, 0.02, 0), 0.0028, 0.0005, couleur='#33292B', maille=0.4), 'net')
+    # Comme l'hirondelle : le +x de l'aile va vers l'extérieur, un peu vers l'arrière. (Avant, les deux ailes partaient du même côté.)
     for nom, s in (('aile.g', 1), ('aile.d', -1)):
-        o.accroche(nom, [0.0, 0.038, 0.008 * s], normale=(0, 1, 0), haut=(0, 0, -1))
+        o.accroche(nom, [0.002, 0.0385, 0.005 * s], normale=(0, 1, 0), haut=(0.87 * s, 0, 0.5))
     return o
 
 
 def abeille_aile():
-    """Une aile d'abeille, translucide claire ; origine à l'épaule, elle s'étend vers +z (comme l'aile du moineau)."""
-    o = Objet('place_abeille_aile', "Aile d'abeille", image=32, mode='assemble', lisse=True)
-    K = o.couleurs(aile='#E8F3FA')
-    o.forme(E('aile', None, V(-0.004, 0.004, 0.016), V(0.012, 0.002, 0.016), couleur=K['aile'], maille=0.3))
+    """Une aile d'abeille, claire et nervurée ; origine à l'épaule, elle s'étend vers +x, un peu relevée. La même sert des deux
+    côtés : elle est donc pareille devant et derrière, c'est l'accroche qui la penche vers l'arrière."""
+    o = Objet('place_abeille_aile', "Aile d'abeille", image=128, mode='assemble', lisse=True)
+
+    def voile(P):
+        a, r = np.arctan2(P[:, 2], P[:, 0]), np.hypot(P[:, 0], P[:, 2])
+        nervure = 1 - doux(np.abs(((a + 0.18) / 0.36) % 1 - 0.5) * 0.36 * r, 0.0002, 0.0007)
+        return meler(meler(fond(P, '#EAF5FB'), '#B4D3E4', nervure * doux(r, 0.003, 0.008)), '#FFFFFF', 0.6 * doux(r, 0.024, 0.032))
+    o.forme(E('aile', None, V(0.0165, 0.0055, 0), V(0.0185, 0.0016, 0.0115), R=Rz(0.3), paint=voile, maille=0.6))
     return o
 
 
@@ -132,12 +150,25 @@ def nichoir():
 def mesange():
     """Une mésange bleue qui pointe la tête hors du nichoir : couchée le long de son +y (le nichoir l'accroche le +y vers
     dehors, son -z vers le haut), le bec au bout du +y, la calotte bleue vers -z (le haut, une fois sortie)."""
-    o = Objet('rue_mesange', 'Mésange', image=64, mode='assemble', lisse=True)
-    K = o.couleurs(bleu='#3F7FC4', jaune='#F2D04E', blanc='#FFFFFF', noir='#1E1E24', bec='#3B3A48')
-    o.forme(E('cou', None, V(0, 0.02, 0.003), V(0.022, 0.03, 0.021), couleur=K['jaune'], maille=0.4))
-    o.forme(E('tete', None, V(0, 0.058, 0), V(0.022, 0.024, 0.022), couleur=K['blanc'], maille=0.4))
-    o.forme(E('calotte', None, V(0, 0.06, -0.008), V(0.021, 0.02, 0.016), couleur=K['bleu'], maille=0.4))
+    o = Objet('rue_mesange', 'Mésange', image=256, voxel=0.0012, tris=1100, mode='fondu', lisse=True)
+
+    def plumage(P):
+        x, y, h = np.abs(P[:, 0]), P[:, 1], -P[:, 2]                       # h : la hauteur, une fois sortie
+        tete = doux(y, 0.034, 0.038)
+        col = meler(fond(P, '#F4D24C'), '#7C9A5C', doux(h, 0.004, 0.012))      # ventre jaune, dos vert-gris
+        col = meler(col, '#4C86C8', doux(h, -0.004, 0.0) * doux(x, 0.013, 0.017))      # l'aile bleue, de chaque côté
+        masque = fond(P, '#FFFDF4')
+        masque = meler(masque, '#3F7FC4', doux(h + 0.12 * (0.06 - y), 0.0125, 0.0145))      # la calotte
+        masque = meler(masque, '#27304A', 1 - doux(np.abs(h - 0.0035 - 0.08 * (y - 0.06)), 0.0014, 0.0028))      # le trait de l'œil
+        masque = meler(masque, '#27304A', (1 - doux(x, 0.004, 0.0065)) * doux(-h, 0.003, 0.0055))      # la bavette
+        masque = meler(masque, '#27304A', 1 - doux(y + 0.25 * h, 0.0375, 0.0405))      # le collier
+        return col * (1 - tete[:, None]) + masque * tete[:, None]
+    k = dict(paint=plumage)
+    o.forme(E('corps', None, V(0, 0.016, 0.003), V(0.0225, 0.032, 0.0215), **k))
+    o.forme(E('tete', None, V(0, 0.058, 0), V(0.0235, 0.0235, 0.0225), **k))
+    net(o)
     for s in (-1, 1):
-        o.forme(E(f'oeil{s}', None, V(0.018 * s, 0.066, -0.002), V(0.004, 0.004, 0.004), couleur=K['noir'], maille=0.3))
-    o.forme(C('bec', None, V(0, 0.078, 0), V(0, 0.094, 0), 0.005, 0.001, couleur=K['bec']))
+        oeil(o, f'oeil{s}', (0.0145 * s, 0.0695, -0.0045), 0.0066, (0.75 * s, 0.75, -0.1), haut=(0, 0, -1))
+    o.forme(C('bec_haut', None, V(0, 0.078, -0.0015), V(0, 0.0925, 0.0005), 0.0048, 0.001, couleur='#4A4A5C', maille=0.5), 'net')
+    o.forme(C('bec_bas', None, V(0, 0.077, 0.0015), V(0, 0.089, 0.002), 0.0038, 0.0009, couleur='#33333F', maille=0.5), 'net')
     return o
