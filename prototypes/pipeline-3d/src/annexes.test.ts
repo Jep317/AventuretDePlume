@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Annexes, assainir, CLE_ANNEXES, GEMMES_DE_DEPART, JEUX, PAGES, type Stock, type Trace } from './annexes'
+import { Annexes, assainir, BourseDuJeu, CLE_ANNEXES, GEMMES_DE_DEPART, JEUX, PAGES, type Stock, type Trace } from './annexes'
 
 const memoire = (contenu?: string): Stock & { m: Map<string, string> } => {
   const m = new Map<string, string>(contenu === undefined ? [] : [[CLE_ANNEXES, contenu]])
@@ -39,6 +39,21 @@ describe('le registre des jeux annexes', () => {
     b.reussir('theatre')
     a.voir('x')
     expect(b.timbres()).toEqual(['mot-doux', 'theatre'])
+  })
+  it('une seule bourse avec le jeu : ses gemmes changent, rien d’autre de sa sauvegarde', () => {
+    const s = memoire(), a = new Annexes(s, new BourseDuJeu(s))
+    expect(a.gemmes()).toBe(GEMMES_DE_DEPART)                      // pas encore de partie du jeu : la bourse d'essai
+    const save = { version: 2, gems: 7, owned: ['beanie:bleu'], progress: { d1: { bestStars: 2 } } }
+    s.setItem('plume.save', JSON.stringify(save))
+    expect(a.gemmes()).toBe(7)
+    expect(a.gagner(20)).toBe(27)
+    expect(a.depenser(28)).toBe(false)
+    expect(a.depenser(5)).toBe(true)
+    expect(JSON.parse(s.getItem('plume.save')!)).toEqual({ ...save, gems: 22 })
+    expect(a.lire().gemmes).toBe(GEMMES_DE_DEPART)
+    s.setItem('plume.save', '{abîmée')
+    a.gagner(1)
+    expect(s.getItem('plume.save')).toBe('{abîmée')
   })
   it('ne dépense pas ce qu’on n’a pas, et refuse un nombre qui n’a pas de sens', () => {
     const a = new Annexes(memoire())

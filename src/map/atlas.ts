@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { JEU_3D } from '../enLigne'
 
 /**
  * La carte au téléphone : les îles côte à côte et l'île de Plume dessous, sur une grande mer qu'on fait glisser au doigt dans tous
@@ -15,7 +16,7 @@ export function usePetitEcran(): boolean {
     m.addEventListener('change', h)
     return () => m.removeEventListener('change', h)
   }, [])
-  return oui
+  return JEU_3D && oui
 }
 
 export interface Vue { x: number; y: number; z: number }

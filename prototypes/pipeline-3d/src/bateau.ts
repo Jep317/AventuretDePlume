@@ -499,6 +499,8 @@ async function laMerMonte(): Promise<void> {
 const DEVANT: [number, number] = [1.2, -0.2]
 /** Où Plume s'assoit : au bord des planches, entre le panneau et la corde enroulée. */
 const ASSISE: [number, number] = [-0.1, 0.42]
+const HAUT_DES_AILES = new Vector3(0, 0, 1)
+let ailesLevees = 0
 
 // ─── E3-E4 : qui conduit, larguer l'amarre, la traversée ─────────────────────────────────────────────────
 async function quiConduit(): Promise<string> {
@@ -768,6 +770,12 @@ function image(dt: number): void {
     const tr = trajets.get(g.b)
     vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: humeurs.get(id) ?? { content: 0.6 }, bouche: voix.bouche(id), plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
     if (barre && g.b === barre.b) barre.poserMain()
+    // Assise au bord des planches, elle écarte un peu les ailes : le bout de ses doigts y entrait (Jérémie, 26/12).
+    if (id === 'plume' && (ailesLevees = Math.max(0, Math.min(1, ailesLevees + (g.b.assise ? dt : -dt) / 0.3)))) {
+      g.b.ajouter('upperArmL', HAUT_DES_AILES, 0.2 * ailesLevees)
+      g.b.ajouter('upperArmR', HAUT_DES_AILES, -0.2 * ailesLevees)
+      g.b.racine.updateMatrixWorld(true)
+    }
   }
   nav.image(horloge, R.camera)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)

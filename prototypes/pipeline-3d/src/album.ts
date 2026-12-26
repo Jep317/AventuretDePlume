@@ -6,6 +6,7 @@
 //   - `PRESENTATION` (annexes.textes.ts) : ce que dit Barnabé la première fois (une fois pour toutes : annexes.vu('album')).
 import { annexes, disponible, jeuDe, JEUX, PAGES, type JeuAnnexe } from './annexes'
 import { AUTRE_TIMBRE, TIMBRE_GAGNE } from './annexes.textes'
+import { montrerGain } from './gain'
 import { bouton, element, ouvrirPanneau, type Dire } from './panneau'
 import { aLeSouvenir, dessinSouvenir, monPassage } from './passages'
 import { timbre } from './timbres'
@@ -15,16 +16,7 @@ export const VU_ALBUM = 'album'
 export async function gagnerTimbre(id: string, dire: Dire): Promise<boolean> {
   const deja = annexes.vu(VU_ALBUM)
   if (!annexes.reussir(id)) return false
-  await new Promise<void>((fini) => {
-    const fermer = () => { p.fermer(); fini() }
-    const p = ouvrirPanneau({ titre: 'Tu gagnes un timbre !', classe: 'gagne', dire })
-    const img = element('div')
-    img.innerHTML = timbre(id)
-    p.corps.append(img, element('p', 'annexe-titre', jeuDe(id).titre), bouton('Continuer ▶', fermer, 'vert'))
-    const r = deja ? AUTRE_TIMBRE : TIMBRE_GAGNE
-    p.note(r.texte)
-    void p.dire([r.qui, r.texte])
-  })
+  await montrerGain({ titre: 'Tu gagnes un timbre !', dessin: timbre(id), nom: jeuDe(id).titre, replique: deja ? AUTRE_TIMBRE : TIMBRE_GAGNE, dire })
   return true
 }
 

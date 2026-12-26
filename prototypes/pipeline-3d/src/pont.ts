@@ -24,7 +24,7 @@
 // la rive ouest (riviere-monde.ts), la hutte (hutte-monde.ts), la boulangerie (son tableau du lot I).
 import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
-import { mainVers } from './deux-mains'
+import { joindreAiles } from './deux-mains'
 import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, Color, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -79,6 +79,7 @@ import { monterRiviere } from './riviere-monde'
 import { monterRocher, solCascade } from './cascade'
 import type { Coin } from './passage-coin'
 import { rocherPousse } from './passage-rocher'
+import { motsVisibles } from './passage-jeu'
 import { aLeSouvenir } from './passages'
 import { JEU as LINO_LIT } from './lino-lit'
 import { panneauOuvert } from './panneau'
@@ -670,6 +671,9 @@ function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
   // Les enfants d'Augustin bordent le passage : on passe devant eux par le milieu, jamais à travers (Jérémie, 24/12).
   if (b === plume && ici === 'riviere.rive-ouest') for (const p of j.slice(1, -1)) if (p.x > -5.5 && p.x < -2.4 && p.z > DEVANT_LES_ENFANTS && p.z < 1.4) p.z = DEVANT_LES_ENFANTS
     else if (p.x > -2.2 && p.x < -0.35 && p.z > DEVANT_LE_RATELIER && p.z < 1.4) p.z = DEVANT_LE_RATELIER
+  // Sur le passage, chaque pas se pose à la hauteur du plancher : tracés tout droit depuis la berge, plus basse, ses pieds
+  // entraient de 3 cm dans les planches (Jérémie, 26/12).
+  if (b === plume && ici === 'riviere.rive-ouest') for (const p of j.slice(1, -1)) if (Math.abs(p.x) < 6.05 && p.z > 0.36 && p.z < 1.36) p.y = Math.max(p.y, sol(p.x, p.z))
   // Plume s'envole sur les berges de la rivière. Pour TRAVERSER, elle passe à pied : sinon, à quoi bon réparer le pont ?
   const berge = ici === 'riviere.rive-ouest' && (j.every((p) => p.x < -5) || j.every((p) => p.x > 5.4))
   if (b === plume && berge) {
@@ -689,10 +693,7 @@ function ailesJointes(dt: number): void {
   const la = ici === 'riviere.rive-ouest' && !anim && !cordeTenue && (trajets.has(plume) ? p.z < 1.1 && p.x > -2.6 && p.x < 0.45 : Math.abs(p.z - DEVANT_LE_RATELIER) < 0.1 && p.x > -1.9 && p.x < -0.25)
   jointes = Math.max(0, Math.min(1, jointes + (la ? dt : -dt) / 0.25))
   if (!jointes || anim) return
-  for (const c of ['L', 'R'] as const) {
-    const x = c === 'L' ? 1 : -1
-    mainVers(plume, c, plume.versMonde(new Vector3(x * 0.07, 0.38, 0.3)), new Vector3(0, 0, -1), new Vector3(-x, 0.3, 0.2).normalize(), jointes, -2)
-  }
+  joindreAiles(plume, jointes)
 }
 /** Un nageur glisse à la surface jusqu'à `a` (la nage n'avance pas d'elle-même : la page le déplace). */
 function nager(b: Personnage, a: Vector3, d = 1.6): Promise<void> {
@@ -1759,8 +1760,8 @@ function image(dt: number): void {
     // Le morceau tenu se tourne vers la caméra, devant les ailes : sa moitié de mot se lit toujours (avant, l'aile la
     // cachait selon l'angle).
     const p = pres.ouvert ? aCote() : dansLesAiles(), n = R.camera.position.clone().sub(p).normalize()
-    horsDuVentre(tenu.position.lerp(p, Math.min(1, dt * 10)))
     tenu.tour.slerp(FACE.setFromUnitVectors(HAUT, n).multiply(GR.dansLaCase(PAIRES[0][1]).q), Math.min(1, dt * 8))
+    horsDuVentre(tenu.position.lerp(p, Math.min(1, dt * 10)), tenu)
     tenu.racine.updateMatrixWorld(true)
   }
   // J1 : la lucarne s'ouvre ou se ferme doucement ; les poutres tirées, ou qui bougent (l'urgence).
@@ -1864,7 +1865,7 @@ window.pont = {
   },
   ordre: () => [...ORDRE],
   /** Le passage de Gribouille (outils/jouer-passages.cjs). */
-  passage: () => ({ coin: !!coin, lire: !!aLu && !$('#lecture-pres').hidden, panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
+  passage: () => ({ coin: !!coin, lire: motsVisibles(), panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
   /** Lire de près pour choisir : la hauteur des mots à l'écran (null : pas ouvert). */
   pres: () => pres.etat(),
   paires: () => PAIRES.map((x) => [...x]),

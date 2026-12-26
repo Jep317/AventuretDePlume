@@ -4,8 +4,10 @@
 // Chaque page 3D fabrique sa partie et n'en garde rien : ce qu'un jeu annexe laisse (un timbre, une couleur de façade,
 // un cadeau, des gemmes) est gardé ici, dans une clé à part du navigateur, lue par toutes les pages de l'enchaînement
 // (même origine). C'est HORS de l'état du moteur (src/adventure/noyau) : l'histoire ne peut pas dépendre d'un jeu
-// annexe, et le robot-joueur ne grossit pas. Ni la sauvegarde ni les gemmes du vrai jeu ne sont touchées : la bourse
-// est une bourse D'ESSAI ; le branchement se fera à la mise en ligne.
+// annexe, et le robot-joueur ne grossit pas. De la sauvegarde du vrai jeu, une seule
+// chose est touchée : ses GEMMES (Jérémie, 26/12 : « que les gemmes gagnées s'additionnent au jeu et qu'il puisse les
+// utiliser »). Une seule bourse, donc, quelle que soit la mascotte ; sans partie du jeu sur l'appareil, ou pour un essai
+// (`#tableau=`, `#jeu`…), la bourse d'essai du registre la remplace.
 //
 //   - un jeu réussi : `annexes.reussir('mot-doux')` (vrai la première fois : montrer le timbre, src/album.ts) ;
 //   - une trace : `annexes.noter('facades', {...})`, relue par `annexes.trace('facades', estFacades)` : le lecteur
@@ -124,10 +126,31 @@ export function assainir(brut: unknown): Registre {
   return r
 }
 
+// ─── La bourse du jeu ───────────────────────────────────────────────────────────────────────────────────────────
+const CLE_DU_JEU = 'plume.save'
+/** Les gemmes de la sauvegarde du jeu (`gems`, src/state/store.ts). Tout le reste y est rendu tel quel. */
+export class BourseDuJeu {
+  constructor(private readonly stock: Stock) {}
+  private lire(): (Record<string, unknown> & { gems: number }) | null {
+    try {
+      const s: unknown = JSON.parse(this.stock.getItem(CLE_DU_JEU) ?? 'null')
+      return fiche(s) && entier(s.gems) ? { ...s, gems: s.gems } : null
+    } catch { return null }
+  }
+  /** null : pas de partie du jeu ici, ou illisible (le jeu s'en occupe) : on n'y touche pas. */
+  gemmes(): number | null { return this.lire()?.gems ?? null }
+  /** Faux si rien n'a pu être écrit. */
+  changer(de: number): boolean {
+    const s = this.lire()
+    if (!s || s.gems + de < 0) return false
+    try { this.stock.setItem(CLE_DU_JEU, JSON.stringify({ ...s, gems: s.gems + de })); return true } catch { return false }
+  }
+}
+
 export class Annexes {
   /** Si le navigateur refuse de garder (navigation privée, mémoire pleine), le registre vit au moins le temps de la page. */
   private secours: Registre | null = null
-  constructor(readonly stock: Stock | null) {}
+  constructor(readonly stock: Stock | null, private readonly jeu: BourseDuJeu | null = null) {}
 
   lire(): Registre {
     if (this.secours) return this.secours
@@ -172,11 +195,16 @@ export class Annexes {
     return t !== undefined && bonne(t) ? t : null
   }
 
-  gemmes(): number { return this.lire().gemmes }
-  gagner(n: number): number { return this.changer((r) => (r.gemmes += verifier(n))) }
+  gemmes(): number { return this.jeu?.gemmes() ?? this.lire().gemmes }
+  gagner(n: number): number {
+    verifier(n)
+    if (this.jeu?.changer(n)) return this.gemmes()
+    return this.changer((r) => (r.gemmes += n))
+  }
   /** Paie ; faux (et rien ne change) s'il n'y a pas assez de gemmes. */
   depenser(n: number): boolean {
     verifier(n)
+    if (this.jeu && this.jeu.gemmes() !== null) return this.jeu.changer(-n)
     return this.changer((r) => { if (r.gemmes < n) return false; r.gemmes -= n; return true })
   }
 
@@ -197,14 +225,15 @@ function stockDuNavigateur(): Stock | null {
 const adresse = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.hash.slice(1))
 /** `#jeu` (la liste « Jeux et défis » de la page de relecture) : ce jeu se joue à part, sur un registre à lui. Lu aussi dans
  *  l'adresse des pages qui enchaînent celle-ci, comme la mascotte (src/heros.ts) : les cadres partagent le même registre. */
-function aPart(): boolean {
+const aPart = () => dansLAdresse('jeu')
+function dansLAdresse(...mots: string[]): boolean {
   if (typeof window === 'undefined') return false
-  try { for (let w: Window = window; ; w = w.parent) { if (new URLSearchParams(w.location.hash.slice(1)).has('jeu')) return true; if (w === w.parent) return false } } catch { return false }
+  try { for (let w: Window = window; ; w = w.parent) { const p = new URLSearchParams(w.location.hash.slice(1)); if (mots.some((m) => p.has(m))) return true; if (w === w.parent) return false } } catch { return false }
 }
 const range = stockDuNavigateur(), aLui = (k: string) => k + '.jeu'
 const stock: Stock | null = range && aPart() ? { getItem: (k) => range.getItem(aLui(k)), setItem: (k, v) => range.setItem(aLui(k), v), removeItem: (k) => range.removeItem(aLui(k)) } : range
 /** `#livrer` est un essai (src/tournee.ts) : son registre vit le temps de la page, celui de l'enfant ne bouge pas. */
-export const annexes = new Annexes(adresse.has('livrer') ? null : stock)
+export const annexes = new Annexes(adresse.has('livrer') ? null : stock, range && !dansLAdresse('jeu', 'livrer', 'tableau', 'depart') ? new BourseDuJeu(range) : null)
 /** Aucun habitant ne propose un jeu de lui-même (les robots qui jouent l'histoire) ; on peut toujours aller le voir. */
 export const SANS_ANNEXES = adresse.has('sans-annexes')
 /** Entre deux jeux proposés, l'histoire respire (secondes) ; `#repit=0` : un robot qui veut les voir tous à la suite. */

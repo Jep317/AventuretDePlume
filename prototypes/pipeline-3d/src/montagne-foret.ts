@@ -405,14 +405,14 @@ function menerPlume(dt: number): void {
   if (B.enRoute) cam.poser(B.vue(dt), true)
 }
 /** Un bond de Plume jusqu'à un point (monter sur le siège, en descendre). */
-async function bondDePlume(vers: Vector3, lacet: number): Promise<void> { L.lacet = lacet; await bond(vers, GRAND) }
+async function bondDePlume(vers: Vector3, lacet: number, siege: 'dessus' | 'quitter'): Promise<void> { L.lacet = lacet; await bond(vers, GRAND, siege) }
 /** La montée : elle s'assoit, le poids saute dans le panier, ils se croisent, elle descend en haut. */
 async function monterEnBalancoire(avecEux: boolean, dire: Paroles): Promise<void> {
   B.pour(plume)
   cam.figee = true
   void L.voir('balancoire', 1.2)
   await L.allerA([B.auSol(0, -0.75, -0.5).x, B.auSol(0, -0.75, -0.5).z, B.lacet])
-  await bondDePlume(B.assise(), B.lacet)
+  await bondDePlume(B.assise(), B.lacet, 'dessus')
   asseoirSurSiege(plume, B.g!)
   assise = true
   L.mener = menerPlume
@@ -455,7 +455,7 @@ async function monterEnBalancoire(avecEux: boolean, dire: Paroles): Promise<void
   const course = avecEux ? Promise.all(ECUREUILS.map(async (e, i) => { e.dans = null; e.vol = null; await L.attendre(0.12 * i); await remonter(e, i); e.lacet = B.lacet })) : null
   assise = false
   plume.asseoir(null)
-  await bondDePlume(pied, versLeBas)
+  await bondDePlume(pied, versLeBas, 'quitter')
   L.lacet = versLeBas
   void L.vies.get(plume)!.jouer('joie')
   await (course ?? L.attendre(0.7))
@@ -498,12 +498,14 @@ Object.assign(VUES, {
   jardin: [...j(2.7, 1.75, 1.0).toArray(), ...j(-1.5, 0.35, 0).toArray()],
 })
 /** Un grand saut d'un point à l'autre (et des bonds sur place), à la place de sa marche. */
-function bond(vers: Vector3, forme: FormeSaut): Promise<void> {
+function bond(vers: Vector3, forme: FormeSaut, siege?: 'dessus' | 'quitter'): Promise<void> {
   const de = plume.racine.position.clone(), vie = L.vies.get(plume)!
   let t = 0
   return new Promise((ok) => (L.mener = (dt) => {
     t += dt
     const s = sauter(t, de, vers, forme)
+    // Sur la planchette, elle ne plie pas les pattes : son ventre passait à travers (Jérémie, 26/12).
+    if (siege === 'dessus' ? t > forme.elan + 0.2 : siege && t < forme.elan + 0.2) s.accroupi = 0
     plume.racine.position.copy(s.pos)
     plume.racine.rotation.y = L.lacet
     plume.racine.updateMatrixWorld(true)
@@ -550,10 +552,7 @@ async function leJardin(p: PageJeu, long: boolean): Promise<void> {
   await L.allerA([place.x, place.z, Math.atan2(d.x - place.x, d.z - place.z) + 0.5])
   await p.dire(T.jardin)
   await p.dire(T.mots)
-  const lire = async () => { await L.lire(jardin.pancarte, 'mots', mots, style); await L.voir('jardin', 0.8) }
-  await lire()
-  await p.dire(T.consigne)
-  await choisirEnLisant(p, { objets: jardin.carottes.map((id) => ({ id, objet: 'carotte.' + id + '#tout' })), bon: BONNE_CAROTTE, lire, relis: T.relis, relance: T.relanceCarottes, bouton: 'Relire la pancarte' })
+  await choisirEnLisant(p, { objets: jardin.carottes.map((id) => ({ id, objet: 'carotte.' + id + '#tout' })), bon: BONNE_CAROTTE, texte: mots, consigne: () => p.dire(T.consigne), relis: T.relis, relance: T.relanceCarottes })
   await jardin.tirer(BONNE_CAROTTE, plume.versMonde(plume.position('head')).add(new Vector3(0, -0.2, 0)))
   await Promise.all([troisBonds(), p.dire(T.trouve)])
   await p.dire(T.retour)
@@ -675,7 +674,7 @@ const chanson = {
     pepinDehors(true)
     musiqueIci('flute-pepin', 0.45)
     void L.voir('chanson', 1.6)
-    await L.allerA([JOUE.x - 1.35, JOUE.z + 0.35, 0.9])
+    await L.allerA([JOUE.x - 1.35, JOUE.z + 0.65, 1.0])      // un pas devant la souche du poème : plus près, elle avait le ventre et l'aile dedans
     musiqueIci(null, 0, 1.2)
     pepinDehors(false)
   },

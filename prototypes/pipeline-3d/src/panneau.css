@@ -30,6 +30,8 @@
 .touches.fini { visibility: hidden; }
 .rangee { display: flex; gap: 5px; justify-content: center; }
 .annexe .touches button { --k: clamp(38px, 11.6vh, 58px); width: calc(var(--k) * 1.08); height: var(--k); min-height: 0; padding: 0; font-size: calc(var(--k) * 0.56); line-height: 1; font-weight: bold; color: #2A5D9A; border-width: 1px; box-shadow: 0 2px 0 #D6CFBD; }
+/* AZERTY (réglage du parent) : dix touches par rangée. */
+.annexe .touches.azerty button:not(.espace) { width: min(calc(var(--k) * 1.08), calc((100vw - 320px) / 10)); }
 .annexe .touches .voyelle { color: #C4453F; }
 .annexe .touches .accents button { background: #F4EAD3; }
 .annexe .touches .plus { font-size: calc(var(--k) * 0.4); color: #6B5540; }
@@ -46,6 +48,7 @@
 .annexe .etiquette.prise { visibility: hidden; }
 
 /* Payer. */
+.payer-client { width: clamp(44px, 13vh, 72px); aspect-ratio: 1; margin-right: 12px; vertical-align: middle; border-radius: 50%; border: 3px solid #C9A97E; box-sizing: border-box; }
 .gemmes { white-space: nowrap; font-weight: bold; }
 .gemme { width: 1em; height: 0.92em; vertical-align: -0.1em; }
 .payer-prix { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 10px; font-size: clamp(20px, 5.4vh, 28px); }
@@ -102,6 +105,7 @@
   .touches .accents { flex-wrap: wrap; }
   .annexe .touches .espace { width: calc(var(--k) * 4) !important; }
   .annexe .touches button { width: min(calc(var(--k) * 1.08), calc((100vw - 74px) / 7)); }
+  .annexe .touches.azerty button:not(.espace) { width: min(calc(var(--k) * 1.08), calc((100vw - 89px) / 10)); }
 }
 @media (prefers-reduced-motion: reduce) { .tremble, .annexe.gagne .timbre { animation: none; } }
 
@@ -167,15 +171,26 @@ body:has(.annexe.etoiles) #outils, body:has(.annexe.panneaux) #outils { display:
   position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); z-index: 6; min-height: 44px; padding: 6px 16px;
   border: 0; border-radius: 22px; background: rgba(255, 250, 238, .88); color: #4F3B2B; font: 18px Andika, sans-serif; cursor: pointer;
 }
-/* Le goûter de Rosalie (jeu 1) : le billet du client, en haut, au-dessus du comptoir ; le panier ; le carnet. */
+/* Le goûter de Rosalie (jeu 1) : le billet du client ; le panier ; le carnet. La marelle et les objets trouvés s'en servent aussi. */
 .billet { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); z-index: 8; width: min(470px, 46vw); box-sizing: border-box; padding: clamp(6px, 2vh, 14px) 16px; border-radius: 4px; border: 2px solid #D9CBAA; background: #FFFDF5; box-shadow: 0 4px 12px rgba(60, 40, 20, 0.3); font-family: 'Andika', system-ui, sans-serif; color: #3B2A1A; touch-action: manipulation; }
 .billet p { margin: 0; }
 .billet .billet-texte { font-size: clamp(19px, 5.4vh, 28px); line-height: 1.35; }
-.billet .billet-note { margin-top: 4px; padding: 2px 8px; border-radius: 8px; background: #FFF1D6; font-size: clamp(15px, 4vh, 19px); line-height: 1.3; }
-.billet [hidden] { display: none; }
+:is(.billet, .billet-haut) .billet-note { margin-top: 4px; padding: 2px 8px; border-radius: 8px; background: #FFF1D6; font-size: clamp(15px, 4vh, 19px); line-height: 1.3; }
+:is(.billet, .billet-haut) [hidden] { display: none; }
 .billet-boutons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.billet button { min-height: 44px; padding: 4px 12px; font: clamp(15px, 4vh, 19px) 'Andika', sans-serif; border: 2px solid #C9A97E; border-radius: 12px; background: #FFFAF0; color: inherit; cursor: pointer; }
+:is(.billet, .billet-haut) button { min-height: 44px; padding: 4px 12px; font: clamp(15px, 4vh, 19px) 'Andika', sans-serif; border: 2px solid #C9A97E; border-radius: 12px; background: #FFFAF0; color: inherit; cursor: pointer; }
 .billet .vert { background: #3F8A4B; border-color: #2F6F3A; color: #fff; font-weight: bold; }
+/* À la boulangerie, il est sous les étiquettes du comptoir (elles finissent à 82 % de la hauteur) et à droite de Plume. */
+.billet.au-comptoir { left: 24vw; right: max(12px, env(safe-area-inset-right)); top: auto; bottom: max(4px, calc(env(safe-area-inset-bottom) - 14px)); width: auto; min-height: 15.5vh; padding: 2px 8px 2px 16px; display: flex; align-items: center; gap: 12px; border: 3px solid #E0A526; border-radius: 10px; animation: billet-arrive 0.9s ease-in-out 5; }
+/* (Sans cette ligne, le clignotement passerait devant le tremblement d'une erreur.) */
+.billet.au-comptoir.tremble { animation: tremble 0.4s ease; }
+.billet.au-comptoir .billet-texte { flex: 1; font-size: clamp(20px, 5.9vh, 38px); line-height: 1.2; }
+.billet.au-comptoir button { flex: none; }
+@keyframes billet-arrive { 50% { background: #FFE58A; box-shadow: 0 0 0 5px #E0A526, 0 0 22px 12px rgba(255, 205, 70, 0.85); } }
+@media (prefers-reduced-motion: reduce) { .billet.au-comptoir { animation: none; } }
+.billet-haut { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); z-index: 8; width: min(400px, 42vw); font-family: 'Andika', system-ui, sans-serif; color: #3B2A1A; touch-action: manipulation; }
+.billet-haut .billet-boutons { margin: 0; }
+.billet-haut .billet-note { margin: 8px 0 0; padding: 6px 12px; text-wrap: balance; }
 .en-boutique #barre, .en-boutique #sacoche, body:has(.billet) #bulle { visibility: hidden; }
 #panier { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(64px, env(safe-area-inset-bottom)); z-index: 4; min-height: 48px; padding: 4px 14px; font: bold 19px 'Andika', sans-serif; border: 2px solid #9A6B40; border-radius: 14px; background: #FFF4DC; color: #3B2A1A; box-shadow: 0 2px 6px rgba(80, 50, 20, 0.2); cursor: pointer; }
 /* En haut, sous la bulle et à côté de la sacoche : en bas, il couvrait les boîtes aux lettres au téléphone. */

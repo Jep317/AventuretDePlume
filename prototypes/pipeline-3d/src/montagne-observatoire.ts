@@ -22,6 +22,7 @@ import { habillerEcharpe } from './echarpe'
 import { Pancartes } from './pancartes'
 import { octets, rendu } from './rendu'
 import { Tableau, type Ressources } from './tableau'
+import type { FormeSaut } from './vie'
 import LIEU from '../scene/observatoire.lieu.json'
 import './page.css'
 import './halte.css'
@@ -67,6 +68,8 @@ const PLACES: Record<string, Place> = {
   devantAnatole: [0.15, -0.2, Math.PI],
 }
 // Les pancartes que Chevrette mélange ici aussi (jeu annexe 24), une fois celles de l'alpage rangées.
+/** Le petit bond pour monter sur le banc et en descendre : elle s'assoit aussitôt, sans s'accroupir. */
+const SUR_LE_BANC: FormeSaut = { hauteur: 0.2, elan: 0.22, vol: 0.42, recue: 0.04, accroupi: 0.2 }
 const pancartes = new Pancartes(R, 'montagne.observatoire', { banc: [-6.3, 2.2, 0.3], miroirs: [5.7, 2.5, -0.2], lunette: [2.6, -0.5, 0], escalier: [0.2, 4.2, 0] }, hauteur)
 const VUES: Record<string, number[]> = {
   large: (LIEU as unknown as DeclLieu).vue,
@@ -178,10 +181,18 @@ L.piloter({
   /** Attendre le soir sur le banc (geste commun : Plume s'assoit, le ciel tourne). */
   async soir() {
     const l = b0.rotation.y, d = new Vector3(Math.sin(l), 0, Math.cos(l))
+    const devant: Place = [b0.position.x + d.x * 0.6, b0.position.z + d.z * 0.6, l]
+    // La terrasse est derrière le dossier : elle fait le tour par le bout du banc, à l'aller et au retour.
+    const bout: [number, number] = [b0.position.x + d.z * 1.05, b0.position.z - d.x * 1.05]
+    // Plus petite que l'assise n'est haute, elle y SAUTE (debout au sol, le banc lui passait dans le ventre), au bord : la queue tient
+    // devant le dossier. Assise, elle se pose à la hauteur de ses pattes (`assise` 0).
+    const bord = b0.position.clone().addScaledVector(d, 0.19).setY(b0.position.y + 0.3)
     await attendreAuBanc({
-      plume, ciel, assise: 0.316, pause: L.attendre, duree: 3.5,
-      aller: async () => { void L.voir('banc', 1.6); await L.allerA([b0.position.x + d.x * 0.55, b0.position.z + d.z * 0.55, l]); await L.allerA([b0.position.x + d.x * 0.03, b0.position.z + d.z * 0.03, l]) },
+      plume, ciel, assise: 0, pause: L.attendre, duree: 3.5,
+      aller: async () => { void L.voir('banc', 1.6); await L.allerA(devant, [bout]); await L.attendre(0.3); await L.bondir([bord], SUR_LE_BANC, l) },
     })
+    await L.bondir([L.auSol(devant[0], devant[1])], SUR_LE_BANC, l)
+    await L.sautiller([L.auSol(...bout)])
     soir = true
     miroirs(bilan)
   },

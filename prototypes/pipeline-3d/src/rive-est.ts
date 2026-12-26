@@ -46,6 +46,8 @@ import { attendreAuBanc, Crepuscule } from './attendre'
 import { Camera } from './camera'
 import { ChoixDePres } from './choix-de-pres'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import { finDeJournee } from './fin-journee'
+import { AUTRE_RIVE_OUVERTE } from './parties'
 import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import { farcesOuvertes, jouerSon, pourLeRobot } from './farces'
@@ -214,13 +216,16 @@ function sautiller(pts: Vector3[], pas = 0.4): Promise<void> {
   return new Promise((tenir) => (trajet = { s: enRoute(j, plume, vies.get(plume)!, { vole: true }), t: 0, tenir }))
 }
 const tourner = (vers: Vector3) => (lacet = Math.atan2(vers.x - plume.racine.position.x, vers.z - plume.racine.position.z))
+const COIN_NORD: [number, number] = [2.8, -2.7]
 /** Aller à une place : par la rampe si l'on monte sur le quai ou si l'on en descend. */
 async function allerA([x, z, l]: [number, number, number], par: [number, number][] = []): Promise<void> {
   const ici = plume.racine.position, la = auSol(x, z)
   const rampe = surQuai(ici) !== surQuai(la) ? (surQuai(la) ? ACCES['station'] : [...ACCES['station']].reverse()) : []
   const abri = sousLAbri(ici) !== sousLAbri(la) ? [COTE_ABRI] : []
   const pas = sousLAbri(ici) ? [...abri, ...rampe] : [...rampe, ...abri]
-  await sautiller([...par, ...pas].map(([a, b]) => auSol(a, b)).concat(la))
+  // Du sentier de l'observatoire, au nord : par le bout de la rampe, sans couper son coin.
+  const nord = ici.z < COIN_NORD[1] && z > COIN_NORD[1] && !surQuai(ici) ? [COIN_NORD] : []
+  await sautiller([...par, ...nord, ...pas].map(([a, b]) => auSol(a, b)).concat(la))
   lacet = l
 }
 function poserPlume([x, z, l]: [number, number, number]): void {
@@ -292,9 +297,7 @@ async function margotArrive(): Promise<void> {
 async function margotRepart(): Promise<void> {
   margotVient = null
   const p = margotB.racine.position.clone()
-  await margot.vers([p, p.clone().add(new Vector3(-0.6, 0.9, 1.4)), p.clone().add(new Vector3(-3, 1.9, 2.4)), new Vector3(-14, 6, 4), CIEL_OUEST], 3.8 * VITE)
-  margot.poser()
-  margotB.racine.visible = false
+  await margot.partir([p, p.clone().add(new Vector3(-0.6, 0.9, 1.4)), p.clone().add(new Vector3(-3, 1.9, 2.4)), new Vector3(-14, 6, 4), CIEL_OUEST], 3.8 * VITE, R.camera).passe
 }
 
 // ─── L'hirondelle de l'abri : elle porte le mot de l'enfant au village ; elle revient avec Margot ─────────────────────────
@@ -670,6 +673,7 @@ async function trainSalue(): Promise<void> {
 }
 /** Le carrefour de la halte (et de la lisière) : on touche, la page fait ce que le moteur dit. */
 async function carrefour(): Promise<void> {
+  if (ENCHAINE && !AUTRE_RIVE_OUVERTE) return finirLaTraversee()
   await trainSalue()
   for (;;) {
     garder(etat, { dits: [...dits] })
@@ -772,6 +776,17 @@ async function carrefour(): Promise<void> {
       }
     }
   }
+}
+/** La rivière passée, par n'importe quel chemin : la partie ouverte en ligne finit ici (src/parties.ts). Sa récompense, puis la
+ *  partie gardée au bord de la suite : « Reprendre » la rendra à la halte. */
+async function finirLaTraversee(): Promise<void> {
+  while (voix.occupee) await voix.place()
+  await fondu(1)
+  const passage = ARRIVEE !== 'pont' ? ARRIVEE : params.has('train') ? 'train' : souvenirs.voie() === 'partagee' ? 'ensemble' : 'pont'
+  await finDeJournee({ jour: 'traversee', passage, train: train.visible, etat, dire: (q, t) => voix.dire(q, t), vite: VITE > 1, muet: params.has('muet') })
+  garder(etat, { dits: [...dits], reveil: true })
+  souvenirs.retenir(H, DEPART, etat)
+  signalerFin({ vers: 'a-suivre' })
 }
 async function finir(texte: string): Promise<void> {
   noter(`(fin) ${texte}`)

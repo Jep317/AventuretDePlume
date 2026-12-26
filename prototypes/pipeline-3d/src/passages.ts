@@ -6,7 +6,8 @@
 // passage restent dans son tableau (Pistache : src/salle-peinte.ts et grottes-jeu.ts).
 import { annexes, type PageAlbum } from './annexes'
 import { HEROS } from './heros'
-import { bouton, element, ouvrirPanneau, type Dire } from './panneau'
+import { montrerGain } from './gain'
+import type { Dire } from './panneau'
 import { SOUVENIR_GAGNE } from './passages.textes'
 
 interface Passage {
@@ -88,12 +89,5 @@ export function dessinSouvenir(s: Passage['souvenir'], gagne = true): string {
 export function gagnerSouvenir(dire: Dire): Promise<void> {
   const s = monPassage()!.souvenir
   annexes.noter(CLE, monPassage()!.id)
-  return new Promise((fini) => {
-    const p = ouvrirPanneau({ titre: 'Tu gagnes un souvenir !', classe: 'gagne', dire })
-    const img = element('div')
-    img.innerHTML = dessinSouvenir(s)
-    p.corps.append(img, element('p', 'annexe-titre', s.titre), bouton('Continuer ▶', () => { p.fermer(); fini() }, 'vert'))
-    p.note(SOUVENIR_GAGNE.texte)
-    void p.dire([SOUVENIR_GAGNE.qui, SOUVENIR_GAGNE.texte])
-  })
+  return montrerGain({ titre: 'Tu gagnes un souvenir !', dessin: dessinSouvenir(s), nom: s.titre, replique: SOUVENIR_GAGNE, dire })
 }

@@ -656,7 +656,7 @@ const pageJeu: PageJeu = {
   toucher: attendreToucher,
   fermer: () => { nav.cacher(); pret = false; touche = null },
   occupee: () => !$('#bulle').hidden,
-  pause: (oui) => { pret = !oui },
+  lireAvec: (t) => { voix.couper(); if (t) void voix.dire('plume', t, { lireEnsemble: true }) },
   noter,
 }
 async function laSallePeinte(): Promise<void> {
@@ -683,13 +683,10 @@ async function laSallePeinte(): Promise<void> {
   await voirSalle('dessins', 1.6)
   await dire(BRASERO.dragon.qui, BRASERO.dragon.texte, 'montrerR')
   await dire(BRASERO.mots.qui, BRASERO.mots.texte, 'pencher')
-  const lireMots = () => lirePres(SALLE.stele, 'mots', MOTS, PEINTURE, 'les mots peints')
   await voirSalle('pierres', 1.2)
-  await lireMots()
-  await dire(BRASERO.consigne.qui, BRASERO.consigne.texte, undefined, true)
   await choisirEnLisant(pageJeu, {
     objets: SALLE.pierres.map((id) => ({ id, objet: `pierre.${id}#tout` })), bon: BONNE_PIERRE,
-    lire: lireMots, relis: BRASERO.relis, relance: BRASERO.relancePierres, bouton: '📜 Les mots',
+    texte: MOTS, consigne: () => dire(BRASERO.consigne.qui, BRASERO.consigne.texte, undefined, true), relis: BRASERO.relis, relance: BRASERO.relancePierres,
   })
   if (!params.has('muet')) jouerSon('scintille')
   SALLE.donner(BONNE_PIERRE, plume.racine.position.clone().setY(plume.racine.position.y + 0.5))
@@ -768,13 +765,10 @@ async function lesCristauxChantent(): Promise<void> {
   await voirCristaux('dessin', 1.6)
   await dis(T.dessin, 'montrerR')
   await dis(T.mots, 'pencher')
-  const lireMots = () => lirePres(CRIST.stele, 'mots', MOTS_C, PEINTURE, 'les mots des cristaux')
   await voirCristaux('petits', 1.2)
-  await lireMots()
-  await dis(T.consigne)
   await choisirEnLisant(pageJeu, {
     objets: CRIST.petits.map((id) => ({ id, objet: `petit.${id}#tout` })), bon: BON_CRISTAL,
-    lire: lireMots, relis: T.relis, relance: T.relanceCristaux, bouton: '📜 Les mots',
+    texte: MOTS_C, consigne: () => dis(T.consigne), relis: T.relis, relance: T.relanceCristaux,
   })
   if (!params.has('muet')) tinter(1046, 0, 0.9, 3)
   CRIST.donner(BON_CRISTAL, plume.racine.position.clone().setY(plume.racine.position.y + 0.5))

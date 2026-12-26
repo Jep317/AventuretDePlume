@@ -7048,5 +7048,215 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "86096892": {
+  "qui": "boulon",
+  "texte": "Touche le bouton vert pour continuer.",
+  "fichier": "86096892.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le bouton vert pour continuer.",
+  "duree": 2.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "a6255118": {
+  "qui": "boulon",
+  "texte": "C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.",
+  "fichier": "a6255118.mp3",
+  "sim": 1.0,
+  "entendu": "C'est toi qui me guide, touche le ron jaune avec la flèche et j'y vais.",
+  "duree": 3.99,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "57f4c046": {
+  "qui": "boulon",
+  "texte": "Je lis le billet, je lis les wagons, et je touche le bon.",
+  "fichier": "57f4c046.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis le billet, je lis les wagons et je touche le bon.",
+  "duree": 3.58,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "1e086765": {
+  "qui": "boulon",
+  "texte": "Je relis le billet : qu’est-ce qu’il veut, dans le train ?",
+  "fichier": "1e086765.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le billet, qu'est-ce qu'il veut, dans le train.",
+  "duree": 2.53,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "37066aa8": {
+  "qui": "boulon",
+  "texte": "Chef de halte, c’est un vrai métier ! Tchou, tchou !",
+  "fichier": "37066aa8.mp3",
+  "sim": 1.0,
+  "entendu": "Chef de HALT, c'est un vrai métier !  Tchou, tchou !",
+  "duree": 3.3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "71e55c8d": {
+  "qui": "boulon",
+  "texte": "Tu entends ? Le petit train siffle pour nous !",
+  "fichier": "71e55c8d.mp3",
+  "sim": 1.0,
+  "entendu": "Tu entends ? Le petit train siffle pour nous.",
+  "duree": 2.42,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "29699235": {
+  "qui": "boulon",
+  "texte": "Oh, merci ! Je le mets à ma fenêtre, à l’auberge.",
+  "fichier": "29699235.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, merci. Je le mets à ma fenêtre.  À l'auberge.",
+  "duree": 2.85,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "bbfd537e": {
+  "qui": "boulon",
+  "texte": "Je touche ce que je veux garder.",
+  "fichier": "bbfd537e.mp3",
+  "sim": 1.0,
+  "entendu": "Je touche ce que je veux garder.",
+  "duree": 1.3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "aa5d95fe": {
+  "qui": "boulon",
+  "texte": "Le grenier est vide, et Augustin est content !",
+  "fichier": "aa5d95fe.mp3",
+  "sim": 1.0,
+  "entendu": "Le grenier est vide et Augustin est content.",
+  "duree": 2.95,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "8e18608a": {
+  "qui": "boulon",
+  "texte": "Regarde ! La mer monte, la mer monte !",
+  "fichier": "8e18608a.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde, la mer monte, la mer monte.",
+  "duree": 3.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "3778b57f": {
+  "qui": "boulon",
+  "texte": "Oh, des coquillages ! Touche-les, on les ramasse.",
+  "fichier": "3778b57f.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, des coquillages, touche-les, on les ramasse.",
+  "duree": 2.83,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "7a952b13": {
+  "qui": "boulon",
+  "texte": "Je sens bon le sel !",
+  "fichier": "7a952b13.mp3",
+  "sim": 1.0,
+  "entendu": "Je sens bon le sel.",
+  "duree": 1.32,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "dc70cf15": {
+  "qui": "boulon",
+  "texte": "Fais tourner la grande aiguille. La petite suit.",
+  "fichier": "dc70cf15.mp3",
+  "sim": 1.0,
+  "entendu": "Fais tourner la grande aiguille. La petite suit.",
+  "duree": 3.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "5d26f20d": {
+  "qui": "boulon",
+  "texte": "Je mets la grande aiguille à sa place. Trouve l’heure, toi !",
+  "fichier": "5d26f20d.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets la grande aiguille à sa place.  Trouve-leur, toi !",
+  "duree": 3.62,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "74b43e37": {
+  "qui": "boulon",
+  "texte": "La petite aiguille montre l’heure. La grande, en haut : heure pile. En bas : et demie.",
+  "fichier": "74b43e37.mp3",
+  "sim": 1.0,
+  "entendu": "La petite aiguille montre l'heure, la grande en haut, heure pile, en bas et demi.",
+  "duree": 4.98,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

@@ -351,9 +351,7 @@ async function margotArrive(): Promise<void> {
 }
 async function margotSEnVa(): Promise<void> {
   if (!margot.racine.visible) return
-  await vol.vers([A_LA_FENETRE, DEHORS], 1.4)
-  vol.poser()
-  margot.racine.visible = false
+  await vol.partir([A_LA_FENETRE, DEHORS], 1.4, R.camera).passe
   ouvrirVers = 0
 }
 /** « De la terre plein les plumes » : elle se secoue, des miettes tombent autour d'elle. */
@@ -940,7 +938,11 @@ function image(dt: number): void {
     if (a.fini) { const f = trajet.tenir; trajet = null; f() }
   } else lacet = tourner(lacet, versLacet, dt)
   plume.racine.rotation.y = lacet
-  plume.racine.scale.setScalar(ECHELLE * (1 - 0.32 * entre(-plume.racine.position.y, 0, 0.55)))      // le bord du trou est plus étroit que sa tête
+  // Le bord du trou est plus étroit que sa tête : elle rapetisse en y entrant. Un peu avant, au-dessus du trou : le vieux
+  // meuble est juste à côté, son aile y entrait (Jérémie, 26/12).
+  const auTrou = trajet && Math.abs(plume.racine.position.z - TROU.z) < 0.05 ? entre(-plume.racine.position.x, 0.92, 1.18) : 0
+  plume.racine.scale.setScalar(ECHELLE * (1 - 0.32 * entre(-plume.racine.position.y, -0.6 * auTrou, 0.55)))
+  if (auTrou > 0) viePlume.retenue.set('battre', 0); else viePlume.retenue.delete('battre')
   plume.racine.updateMatrixWorld(true)
   const parle = !!voix.parle, effort = poussee && !poste.immobile ? 1 : 0
   if (tireSurLaPlanche > 0) tireSurLaPlanche = Math.max(0, tireSurLaPlanche - dt)

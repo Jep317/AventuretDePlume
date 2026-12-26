@@ -38,7 +38,7 @@ const GRANDIE = 2.4
 const P = {
   attend: [1.32, 0.02, -2.5] as Place, manivelle: [0.72, -0.41, Math.PI] as Place, cadran: [1.0, 0.1, -2.7] as Place,
   hector: [-0.62, 0.95, 0.75] as Place, hectorDevant: [-0.42, -0.2, 0.6] as Place,
-  merci: [10.7, 4.35, -1.9] as Place, quai: [13.0, 6.95, 1.3] as Place, lettre: [11.75, 10.8, 1.35] as Place, hectorLettre: [13.35, 9.75, 0.1] as Place,
+  merci: [10.7, 4.35, -1.9] as Place, quai: [13.0, 6.95, 1.3] as Place, lettre: [11.75, 10.62, 1.35] as Place, hectorLettre: [13.35, 9.75, 0.1] as Place,
 }
 const V = {
   gestes: [0.2, 1.0, 1.35, 0.2, 0.75, -0.86],
