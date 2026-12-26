@@ -64,6 +64,10 @@ jouerAnnexe({ nom: 'boulangerie', parties: ['gouter', 'offrir', 'acheter', 'ardo
     await p.waitForSelector('.annexe.gagne'); await p.click('.annexe .vert')
     await p.waitForFunction(() => window.tournee.etat().decor === 'village.boulangerie')
     const e = await vueFin(joues); await capture('dehors')
+    // La flèche de la place est là en sortant (Jérémie, 26/12 : « on ne sait pas par où sortir »).
+    await p.waitForTimeout(1500)
+    const fl = await p.evaluate(() => window.chemins().ronds.map((r) => r.vers))
+    verif(fl.join() === 'village.place', `les flèches en sortant : ${fl.join(', ') || 'aucune'}`)
     verif(e.annexes.timbres.join() === 'boulangerie' && e.annexes.traces.boulangerie.panier.join() === 'croissant' && e.gens.includes('rosalie'), 'registre : ' + JSON.stringify(e.annexes))
   }
 
