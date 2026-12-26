@@ -376,7 +376,7 @@ function finir(): void {
 }
 
 // ─── Départ ───
-noir('La fête de la Grande Lanterne')
+noir('La fête de la Grande Lanterne', image)
 $('#recit-noir').textContent = LENDEMAIN ? 'Le lendemain de la fête, à la poste.' : 'Un beau matin, à la poste.'
 $('#aller').hidden = false
 $('#aller').textContent = params.get('etape') === 'place' ? '▶ Aller sur la place' : '▶ Entrer à la poste'

@@ -627,7 +627,8 @@ async function laLettreEtLeTableau(): Promise<void> {
 }
 
 // ─── Départ : le soir à la halte, le baromètre a annoncé la tempête ─────────────────────────────────
-noir(LETTRE ? 'La deuxième lettre violette' : MATIN ? 'Le matin après la tempête' : 'La nuit de tempête')
+// (Le matin : le ciel du petit jour, une image dirait d'avance ce que la nuit a cassé.)
+noir(LETTRE ? 'La deuxième lettre violette' : MATIN ? 'Le matin après la tempête' : 'La nuit de tempête', LETTRE ? imagePosteMatin : MATIN ? null : imagePosteNuit)
 $('#aller').hidden = false
 $('#aller').textContent = LETTRE ? '▶ Commencer' : MATIN ? '▶ Le matin' : '▶ Rentrer à la poste'
 $<HTMLButtonElement>('#aller').disabled = false

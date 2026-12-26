@@ -25,6 +25,9 @@ import { annexes } from './annexes'
 import { boucheEnCours } from './bouche'
 import { Camera } from './camera'
 import { attendreLeDepart, brancherBarre } from './chapitre'
+import { attendreLieu, selonLeHeros } from './attente'
+import plumeSommet from './attente/sommet.webp'
+import sansSommet from './attente/mascottes/sommet.webp'
 import { mainAuCote } from './deux-mains'
 import { clochette } from './echo'
 import { ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
@@ -66,6 +69,7 @@ import './fete-sommet.css'
 import { lisseBrut } from './courbes'
 
 type Fichiers = Record<string, string>
+const imageSommet = selonLeHeros(plumeSommet, sansSommet)
 const GLB = import.meta.glob(['../modele/{plume,barnabe,berenice}/{plume,barnabe,berenice}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{sommet_*,place_banc,hutte_buisson,hutte_fleurs,boulangerie_tarte_mures,gourmandise_*}.glb', '../modele/objets/{fete_guirlande_*,fete_lampe,fete_flamme,fete_bouquet,fete_banderole,fete_couvert,fete_gateau,fete_corbeille,fete_charrette,fete_roue,fete_caisse_*,fete_chaise_porteurs,fete_carton,fete_cadre_*,fete_gobelet,fete_lentille,fete_miroir,fete_lucioles,gare_tour,horloge_montre_hector,ponton_aiguille_*}.glb'], { query: '?inline', import: 'default', eager: true }) as Fichiers
 const PNG = import.meta.glob(['../modele/{plume,barnabe,berenice}/{plume,barnabe,berenice}.png', '../modele/barnabe/platre.png', '../modele/objets/{sommet_*,place_banc,hutte_buisson,hutte_fleurs,boulangerie_tarte_mures,gourmandise_*}.png', '../modele/objets/{fete_guirlande_*,fete_lampe,fete_flamme,fete_bouquet,fete_banderole,fete_couvert,fete_gateau,fete_corbeille,fete_charrette,fete_roue,fete_caisse_*,fete_chaise_porteurs,fete_carton,fete_cadre_*,fete_gobelet,fete_lentille,fete_miroir,fete_lucioles,gare_tour,horloge_montre_hector,ponton_aiguille_*}.png'], { query: '?inline', import: 'default', eager: true }) as Fichiers
 const FOULE_GLB = import.meta.glob('../modele/{berenice,rosalie,suzette,hector,mila,milo,lucie,lucien,capitaine,ondine,perle,margot,augustin,leo,lola,lili,lino,lulu,firmin,brindille,copeau,noisette,moka,gisele,chevrette,anatole,pepin}/{berenice,rosalie,suzette,hector,mila,milo,lucie,lucien,capitaine,ondine,perle,margot,augustin,leo,lola,lili,lino,lulu,firmin,brindille,copeau,noisette,moka,gisele,chevrette,anatole,pepin}.glb', { query: '?leger', import: 'default', eager: true }) as Fichiers
@@ -546,6 +550,7 @@ W.brouillard(1)
 W.ciel.sansEtoiles = true
 for (const m of gens) m.b.racine.visible = false
 void plan('arrivee', 0, true)
+attendreLieu($('#carte'), imageSommet)
 $('.titre').textContent = TITRE
 $('#recit-noir').textContent = RECIT
 $('#aller').textContent = PARTIR

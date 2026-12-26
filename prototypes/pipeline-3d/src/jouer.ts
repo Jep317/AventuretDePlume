@@ -27,6 +27,8 @@ import plumeGare from './attente/gare.webp'
 import sansGare from './attente/mascottes/gare.webp'
 import plumeForet from './attente/foret.webp'
 import sansForet from './attente/mascottes/foret.webp'
+import plumeSommet from './attente/sommet.webp'
+import sansSommet from './attente/mascottes/sommet.webp'
 import imageSouterrain from './attente/souterrain.webp'
 import plumeRiveEst from './attente/rive-est.webp'
 import sansRiveEst from './attente/mascottes/rive-est.webp'
@@ -62,6 +64,7 @@ const imagePosteMatin = selonLeHeros(plumePosteMatin, sansPosteMatin)
 const imageGare = selonLeHeros(plumeGare, sansGare)
 const imageForet = selonLeHeros(plumeForet, sansForet)
 const imageRiveEst = selonLeHeros(plumeRiveEst, sansRiveEst)
+const imageSommet = selonLeHeros(plumeSommet, sansSommet)
 
 // `enchaine` : le tableau d'avant finit par un toucher de l'enfant DANS L'IMAGE (l'arrivée : il touche le panneau ou la
 // rue de la poste, navigation commune) ; pas de bouton entre les deux, l'écran reste noir le temps que celui-ci se
@@ -84,7 +87,7 @@ const LIEUX: Record<string, { image: string; nom: string }> = {
   'preparatifs.html': { image: imagePosteDehors, nom: 'La fête de la Grande Lanterne' },
   'guet.html': { image: imagePosteDehors, nom: 'La nuit de guet' },
   'horloge.html': { image: imageGare, nom: 'L’horloge détraquée' },
-  'fete-sommet.html': { image: imageHalte, nom: 'Le sommet' },
+  'fete-sommet.html': { image: imageSommet, nom: 'Le sommet' },
   'sentier-jeu.html': { image: imageAlpage, nom: 'Le sentier du sommet' },
 }
 // Pendant l'enquête, on revient au village par la place, pas dans la poste ; et dans la forêt, pas à la halte.

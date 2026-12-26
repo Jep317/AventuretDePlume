@@ -206,7 +206,7 @@ function passerLeTemps(): { action: Action; bouton: string } | null {
   return { action: a, bouton: REPERES_HORLOGE.find((r) => r.id === a.jusqua || (b.id === 'les-colis' && r.moment === a.jusqua))?.bouton ?? (a.jusqua === 'apres-midi' ? BOUTONS.apresMidi : BOUTONS.dormir) }
 }
 async function nouveauMatin(): Promise<void> {
-  P.noir('Le lendemain matin')
+  P.noir('Le lendemain matin', imageGare)
   await P.attendre(1.6)
   await P.scene?.regler(reglage())
   P.lever()
@@ -257,7 +257,7 @@ async function journee(): Promise<void> {
       const jour = etat.jour
       etat = begin(H, etat, ctx, passerLeTemps()!.action)
       if (etat.jour !== jour) await nouveauMatin()
-      else if (etat.lieu === TOUR) { P.noir('L’après-midi'); await P.attendre(1.4); P.lever() }       // Dans la tour, on ne voit pas le jour passer.
+      else if (etat.lieu === TOUR) { P.noir('L’après-midi', imageGare); await P.attendre(1.4); P.lever() }       // Dans la tour, on ne voit pas le jour passer.
       await apres(avant)
     } else if (ici[id]) etat = jouer(ici[id])
     else if (id === RUE) { const l = aLaRiviere(); await aller(l.length > 1 ? await P.choisir(l) : l[0].id) }
@@ -273,12 +273,12 @@ async function finir(): Promise<void> {
     return signalerFin({ horloge: String(etat.faits['horloge.etat']) })
   }
   await P.attendre(1.2)
-  P.noir(A_SUIVRE)
+  P.noir(A_SUIVRE, imageGare)
   $('#fin').hidden = false
 }
 
 // ─── Départ : Plume arrive par la rue de Mirabou ───
-P.noir('L’horloge détraquée')
+P.noir('L’horloge détraquée', imageGare)
 $('#recit-noir').textContent = 'Un matin, à Mirabou. À la gare, on entend crier.'
 $('#aller').hidden = false
 $('#aller').textContent = '▶ Aller à la gare'
