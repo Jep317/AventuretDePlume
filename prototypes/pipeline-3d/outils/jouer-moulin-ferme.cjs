@@ -43,7 +43,7 @@ const DEPART = { tournee: '&livrer', barnabe: '&annexe=theatre', soir: '' }
     verif(o, `${vers} ne se touche nulle part`)
     await p.mouse.click(o.x, o.y)
   }
-  await p.goto('file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + `#vite=${val('--vite', '6')}&muet&sans-annexes${DEPART[cas]}`)
+  await p.goto(require('./heros.cjs').adresse('tournee', path.resolve(__dirname, '../dist-tournee/tournee.html')) + `#vite=${val('--vite', '6')}&muet&sans-annexes${DEPART[cas]}`)
   if (cas === 'soir') {
     await p.waitForFunction(() => window.tournee && window.tournee.etat(), null, { timeout: 120000 })
     await p.evaluate(() => document.querySelector('#choix-btn').click())
