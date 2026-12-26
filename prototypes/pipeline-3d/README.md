@@ -4760,8 +4760,8 @@ dialogues ». Tout est dans le commun (`src/passer.ts`, branché par `src/voix.t
 Demande de Jérémie (essai au téléphone) : « on ne sait vraiment pas où cliquer pour naviguer […] laisse en surbrillance, ou que
 parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace, pour les CHEMINS seulement, « rien ne brille au repos ».
 
-- *Un rond doré par chemin ouvert* (`src/reperes.ts`, posé par `Navigation.montrer`) : toujours là au doigt ; à la souris, 6 s à
-  l'arrivée puis 3 s toutes les 12 s. Même taille à l'écran partout ; hors du cadre, collé au bord, où il se touche. Il évite la
+- *Un rond doré par chemin ouvert* (`src/reperes.ts`, posé par `Navigation.montrer`) : toujours là, au doigt comme à la
+  souris (Jérémie, 26/12 : « laisse les flèches » ; avant, elle s'éteignait à la souris). Même taille à l'écran partout ; hors du cadre, collé au bord, où il se touche. Il évite la
   bulle, les boutons du bas, la pause et les ronds de la page. Une page donne seulement sa caméra : `nav.image(horloge, R.camera)`.
 - *Le tout premier déplacement s'explique, une seule fois* (Jérémie, 26/12 : « juste pour celle-là, pour lui expliquer comment le jeu
   fonctionne ») : au quai, `PREMIERE_FLECHE` (prologue.ts) dit de toucher le rond à flèche, qui sautille jusqu'au toucher ; redit une fois
@@ -4788,7 +4788,12 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
   Un bouton de `montrerBoutons` est relié tout seul si son id est le `vers` de la chose (ou `option:<id>`) ; sinon, `vers: […]`. Une
   page qui dessine ses propres boutons appelle `relier(bouton, vers)`. Sans rond dans l'image, la chose elle-même s'éclaire. Entre
   deux pages (montagne.html et son lieu) : `designer` et `surSurvol` de src/pilote.ts. Robot : outils/jouer-boutons-fleches.cjs.
-- *Leçon robot* : à la souris les ronds vont et viennent ; les lire dans le même `waitForFunction` qui les attend.
+- *La sortie reste là pendant qu'on propose un jeu* (Jérémie, 26/12, chez Rosalie et au théâtre : « on ne sait pas par où sortir ») :
+  `proposer` et `devantLesSorties` (src/proposer.ts) demandent à la page de montrer ses chemins (`preterSorties`, tournee.ts ;
+  `Navigation.montrer(…, enPassant)`). Un seul chemin : sa flèche ; plusieurs : une seule flèche au nom du lieu, qui ramène au plan
+  large (de près, elles s'entassaient). La toucher vaut « Une autre fois », sans réplique de plus. Seuls le rond et son nom se
+  touchent, pas le sol : il sert à couper une réplique. Un jeu nouveau qui pose sa question avec `proposer` l'a d'office ; avec
+  `montrerBoutons`, l'entourer de `devantLesSorties`. Robot : `outils/jouer-sorties.cjs`.
 
 - **Des boutons sur l'image ne couvrent rien de touchable** (`#choix.en-bas`, `src/nuit.css`). À la halte, au téléphone, les
   grands boutons couvraient Plume et le poteau : toucher le bras de l'alpage choisissait l'observatoire. Sous 480 points de

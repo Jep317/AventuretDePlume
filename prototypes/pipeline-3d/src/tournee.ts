@@ -46,6 +46,7 @@ import { FERMES, SUITE_FERMEE } from './chemins-dits.textes'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
+import { nomDuLieu } from './chemins-noms'
 import { designer, relier } from './liens-boutons'
 import { annexes, SANS_ANNEXES } from './annexes'
 import { ouvrirAlbum, VU_ALBUM } from './album'
@@ -95,7 +96,7 @@ import { GARDIENS } from '../../../src/adventure/histoire/gardiens'
 import { JEU as THEATRE } from './theatre'
 import { Theatre } from './theatre-scene'
 import type { Piece as Histoire } from './theatre.textes'
-import { peutProposer, respirer } from './proposer'
+import { peutProposer, preterSorties, respirer } from './proposer'
 import { poserObjetGarde } from './objet-garde'
 import { monterMachine, type Machine } from './atelier-phare'
 import type { Coin } from './passage-coin'
@@ -126,7 +127,7 @@ import { ecrire, renommer } from './ecriteaux'
 import { ecrire as ecrireSur, Lecture } from './lire'
 import { ajouter as ajouterDecor, animer as animerDecor, cachables as cachablesDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { solidesSous } from './solides'
-import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, parLesPortillons, placeLibre, rejoindre, surZone, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { arrivee, contourner, depart, estChemin, jalonner, lireLieu, Navigation, parLesPortillons, placeLibre, rejoindre, surZone, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { ecarter, recul as pourParler } from './ecart'
 import { octets, rendu } from './rendu'
 import { Crepuscule } from './attendre'
@@ -796,6 +797,8 @@ function touchablesDe(id: string, g: Geste, lettre?: string): Touchable[] {
 
 const COLIS = 'colis-a-etiqueter'
 const estEtiquetage = (moment: string) => COURRIER && moment.startsWith('etiqueter.')
+/** Les lieux où l'on peut aller d'ici. */
+const cheminsOuverts = (): string[] => listActions(H, etat, seance.ctx).flatMap((a) => (a.type === 'aller' && (!ENQUETE || EN_VILLE.includes(a.vers)) ? [a.vers] : []))
 /** Ce que le moteur ouvre maintenant, dans ce lieu : sorties, dormir, options d'un choix, gestes des moments proposés. */
 function ouverts(): { vers: Set<string>; plus: Touchable[] } {
   faires.clear()
@@ -807,9 +810,9 @@ function ouverts(): { vers: Set<string>; plus: Touchable[] } {
     return { vers: new Set(plus.map((t) => t.vers)), plus }
   }
   const vers = new Set<string>(), plus: Touchable[] = [], soir = auDodo()
+  // Le soir du prologue, on sort de la poste, et sur la place on ne va plus qu'à l'auberge.
+  if (!soir || etat.lieu !== 'village.place') for (const v of cheminsOuverts()) vers.add(v)
   for (const a of listActions(H, etat, seance.ctx)) {
-    // Le soir du prologue, on sort de la poste, et sur la place on ne va plus qu'à l'auberge.
-    if (a.type === 'aller' && (!soir || etat.lieu !== 'village.place') && (!ENQUETE || EN_VILLE.includes(a.vers))) vers.add(a.vers)
     if (a.type === 'dormir' && !COURRIER && !APRES && !ENQUETE && !soir) vers.add('dormir')
     if (ENQUETE && a.type === 'jouer') {
       // Le poème de Pépin passe devant : Rosalie le reçoit d'abord, son carnet reste à toucher.
@@ -861,6 +864,10 @@ function attendreToucher(): Promise<Touchable> {
   montrerTout()
   pret = true
   const p = new Promise<Touchable>((r) => (touche = r))
+  // Le chemin touché pendant qu'un habitant proposait son jeu : on y va.
+  const chemin = nav.ouverts.find((t) => t.vers === enSortant)
+  enSortant = null
+  if (chemin) { nav.prendre!(chemin); return p }
   // Un vrai choix (le choix du soir) : des boutons écrits, le texte des fiches (règle de Jérémie, 22/12). Toucher la porte
   // ou la lune dans l'image vaut toujours le même choix.
   const w = waiting(H, etat, seance.ctx)
@@ -1037,7 +1044,34 @@ function annexesATrouver(o: { vers: Set<string>; plus: Touchable[] }): { vers: S
 }
 /** Si la page recommence, un jeu annexe reste en suspens (il ne rend pas d'erreur). */
 const suspendre = <X>(p: Promise<X>): Promise<X> => p.catch((e) => { if (e instanceof Abandon) return new Promise<X>(() => {}); throw e })
-const direAnnexe = (n: number, qui: string, texte: string): Promise<void> => suspendre(dire(n, qui, texte))
+const direAnnexe = (n: number, qui: string, texte: string): Promise<void> => (enSortant ? Promise.resolve() : suspendre(dire(n, qui, texte)))
+// Pendant qu'un habitant propose son jeu, les chemins du lieu restent là (src/proposer.ts). En toucher un, c'est dire « une autre
+// fois » : le jeu se range comme après un non, sans un mot de plus, et Plume prend ce chemin.
+let enSortant: string | null = null
+const AU_LARGE = 'au-large'
+preterSorties({
+  montrer: () => {
+    // De près, plusieurs chemins s'entassaient au bord de l'image (devant le théâtre) : une seule flèche ramène alors au plan
+    // large, où chacun a la sienne.
+    const vers = ici.lieu === etat.lieu && !auDodo() ? cheminsOuverts() : [], seuls = ici.touchables.filter((t) => estChemin(t) && vers.includes(t.vers))
+    const large: Touchable = { vers: AU_LARGE, repere: true, nom: nomDuLieu(ici.lieu), zones: [{ centre: [ici.plume[0], 0.03, ici.plume[1]], taille: [0.6, 0.06, 0.6] }] }
+    const touchables = seuls.length > 1 ? [large] : seuls
+    nav.montrer({ ...ici, touchables }, new Set(touchables.map((t) => t.vers)), objetIci, true)
+  },
+  ranger: () => { if (!enSortant) nav.cacher() },
+  prise: () => !!enSortant,
+})
+/** Le doigt sur un chemin pendant qu'on propose un jeu ; vrai : on y va. */
+function toucherUneSortie(): boolean {
+  const t = nav.enPassant && !enSortant && noir < 0.5 ? nav.leRond(rayon) : null
+  if (!t) return false
+  noter(`le jeu attendra : ${t.vers}`)
+  enSortant = t.vers
+  nav.cacher(t.vers)
+  voix.couper()
+  cacherBoutons()
+  return true
+}
 async function jouerAnnexe(n: number, quoi: string): Promise<void> {
   await voix.place()
   encore(n)
@@ -2294,7 +2328,8 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       const jeu = [params.get('annexe') ?? '', TROUVES, CARTE, BLAGUES].find((j) => (j === TROUVES || j === CARTE || (j === BLAGUES && blaguesOuvertes())) && peutProposer(j))
       if (jeu) { await jouerUnJeu(jeu); continue }
     }
-    const seul = aJouerSeul()
+    // (L'enfant s'en va : Barnabé demandera la prochaine fois si la tournée est finie.)
+    const seul = enSortant ? null : aJouerSeul()
     if (seul && !etat.enCours) {
       await voix.place()
       encore(n)
@@ -2324,6 +2359,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     if (!bouteilleVue && bouteilleLa()) { bouteilleVue = true; await dire(n, ENCORE_UNE.qui, ENCORE_UNE.texte, true) }
     // La question de Barnabé attend de près : le plan large revient, pour que Milo et le mur de cartes restent à portée de doigt.
     if (etat.enCours && jeuxDeLaPoste()) void cam.aller(planLarge(), 0.9)
+    if (enSortant) aDire = joue = null
     if (aDire || joue) {
       const quoi = aDire as 'arrivee' | 'geste' | null, fini = joue as { jeu: string; long: boolean } | null
       aDire = joue = null
@@ -2638,6 +2674,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   lumiere.style.opacity = '0'
   lacherMot?.()
   bulle(null)
+  enSortant = null
   nav.cacher()
   pret = false
   touche = null
@@ -2700,7 +2737,7 @@ canvas.addEventListener('pointermove', (e) => {
   versRayon(e)
   if (surLaLettre(rayon)) { canvas.style.cursor = 'pointer'; return }
   const v = vieOuverte() && !!autourDeNous()?.vie.survoler(rayon, true)
-  const n = nav.survoler(!v && pret && touche ? rayon : null)
+  const n = nav.survoler(!v && ((pret && touche) || nav.enPassant) ? rayon : null)
   const f = !!autourDeNous()?.farces.survoler(!v && !n && farcesLibres() ? rayon : null)
   const b = !v && !n && !!autourDeNous()?.vie.survoler(vieOuverte() && !f ? rayon : null)
   const d = !v && !n && !f && !b && farcesLibres() && droles.survoler(rayon)
@@ -2768,7 +2805,7 @@ canvas.addEventListener('pointerup', (e) => {
   versRayon(e)
   if (visites.toucher(rayon)) return                 // un mot de la page qu'on lit, la loupe
   // (Ce toucher-là ne sert qu'à elle : il ne fait pas aussi sauter la réplique suivante, src/passer.ts.)
-  if (toucherLaLettre(rayon)) { e.stopPropagation(); return }
+  if (toucherLaLettre(rayon) || toucherUneSortie()) { e.stopPropagation(); return }
   // Une boîte lue de près, une lettre en main : la toucher l'y glisse.
   if (lue) { if (rayon.intersectObject(decor!.objet(`boite.${lue}`)!.racine, true).length) glisserIci(); return }
   // (Tant que son carnet se lit, le chat du banc ouvre son jeu : src/siestes.ts.)
