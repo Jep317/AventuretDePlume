@@ -1,5 +1,6 @@
 import { Plume } from '../components/Plume'
 import { useSave } from '../state/store'
+import { COMPANION_BY_ID, type CompanionId } from '../data/companions'
 import { decoOf } from '../house/catalog'
 import { Tree, Bush } from './scenes'
 import { LAYERS, islandShape, seedOf } from './scenery'
@@ -71,8 +72,22 @@ function HouseFacade({ roof, dark }: { roof: string; dark: string }) {
   )
 }
 
-/** L'île de Plume : la maison des compagnons. Toucher la maison l'ouvre. */
-export function HomeIsland({ onOpen }: { onOpen: () => void }) {
+/** Les compagnons qui attendent devant la maison : en toucher un propose de jouer avec lui. */
+function Friends({ who, size, onPick }: { who: CompanionId[]; size: number; onPick: (id: CompanionId) => void }) {
+  if (!who.length) return null
+  return (
+    <div className={`home-friends ${who.length > 5 ? 'many' : ''}`}>
+      {who.map((c) => (
+        <button key={c} type="button" className="home-friend" data-friend={c} aria-label={`Changer de mascotte : ${COMPANION_BY_ID[c].name}`} onClick={() => onPick(c)}>
+          <Plume companion={c} size={size} mood="smile" talking={false} />
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** L'île de Plume : la maison des compagnons. Toucher la maison l'ouvre ; toucher un compagnon, devant, propose d'en changer. */
+export function HomeIsland({ onOpen, onFriend }: { onOpen: () => void; onFriend: (id: CompanionId) => void }) {
   const hearts = useSave((s) => s.hearts)
   const chosen = useSave((s) => s.houseChosen)
   const deco = useMemo(() => decoOf(chosen), [chosen])
@@ -86,7 +101,7 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
   const current = useSave((s) => s.companion)
   const s = seedOf('home')
   // Le compagnon choisi se promène déjà sur la carte : on ne le montre pas une 2e fois ici.
-  const shown = owned.filter((c) => c !== current).slice(0, 5)
+  const shown = owned.filter((c) => c !== current)
   const reussie = useSave((s) => Object.values(s.progress).some((p) => p.bestStars > 0))
   const [dock, setDock] = useState<DockState>(EN_LIGNE && !reussie ? 'avant' : 'premiere')
   const [intro, setIntro] = useState(false)
@@ -164,13 +179,7 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
             <span>♥</span> {hearts}
           </span>
         </button>
-        {shown.length > 0 && (
-          <div className="home-friends" aria-hidden="true">
-            {shown.slice(0, W < 420 ? 3 : 5).map((c) => (
-              <Plume key={c} companion={c} size={88} mood="smile" talking={false} />
-            ))}
-          </div>
-        )}
+        <Friends who={shown} size={88} onPick={onFriend} />
         <div className="home-sign" aria-hidden="true">
           <HouseEmblem size={38} />
           <span className="map-name">l’île de Plume</span>
@@ -197,11 +206,7 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
           <span>♥</span> {hearts}
         </span>
       </button>
-      {shown.length > 0 && <div className="home-friends" aria-hidden="true">
-        {shown.map((c) => (
-          <Plume key={c} companion={c} size={shown.length > 3 ? 44 : 54} mood="smile" talking={false} />
-        ))}
-      </div>}
+      <Friends who={shown} size={shown.length > 3 ? 44 : 54} onPick={onFriend} />
       <div className="home-sign" aria-hidden="true">
         <HouseEmblem size={38} />
       </div>
