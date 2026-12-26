@@ -7126,5 +7126,201 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "2f2b344b": {
+  "qui": "gribouille",
+  "texte": "C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.",
+  "fichier": "2f2b344b.mp3",
+  "sim": 1.0,
+  "entendu": "C'est toi qui me guide, touche le rond jaune avec la flèche et j'y vais.",
+  "duree": 4.3,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "eb98bce1": {
+  "qui": "gribouille",
+  "texte": "Je lis le billet, je lis les wagons, et je touche le bon.",
+  "fichier": "eb98bce1.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis le billet, je lis les wagons et je touche le bon.",
+  "duree": 3.65,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "50f90724": {
+  "qui": "gribouille",
+  "texte": "Je relis le billet : qu’est-ce qu’il veut, dans le train ?",
+  "fichier": "50f90724.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le billet, qu'est-ce qu'il veut dans le train ?",
+  "duree": 2.72,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "938a6fe1": {
+  "qui": "gribouille",
+  "texte": "Chef de halte, c’est un vrai métier ! Tchou, tchou !",
+  "fichier": "938a6fe1.mp3",
+  "sim": 1.0,
+  "entendu": "Chef de HALT, c'est un vrai métier !  Tchou, tchou !",
+  "duree": 2.97,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "779540dc": {
+  "qui": "gribouille",
+  "texte": "Tu entends ? Le petit train siffle pour nous !",
+  "fichier": "779540dc.mp3",
+  "sim": 1.0,
+  "entendu": "Tu entends ?  Le petit trin cifle pour nous.",
+  "duree": 2.73,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f042dfb6": {
+  "qui": "gribouille",
+  "texte": "Oh, merci ! Je le mets à ma fenêtre, à l’auberge.",
+  "fichier": "f042dfb6.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, merci. Je le mets à ma fenêtre à l'auberge.",
+  "duree": 2.92,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b7051c6f": {
+  "qui": "gribouille",
+  "texte": "Je touche ce que je veux garder.",
+  "fichier": "b7051c6f.mp3",
+  "sim": 1.0,
+  "entendu": "Je touche ce que je veux garder.",
+  "duree": 1.64,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "23fa6d4f": {
+  "qui": "gribouille",
+  "texte": "Le grenier est vide, et Augustin est content !",
+  "fichier": "23fa6d4f.mp3",
+  "sim": 1.0,
+  "entendu": "Le grenier est vide et Augustin est content.",
+  "duree": 3.21,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "de26e0af": {
+  "qui": "gribouille",
+  "texte": "Regarde ! La mer monte, la mer monte !",
+  "fichier": "de26e0af.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ! La mer monte ! La mer monte !",
+  "duree": 3.18,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "3eb4d938": {
+  "qui": "gribouille",
+  "texte": "Oh, des coquillages ! Touche-les, on les ramasse.",
+  "fichier": "3eb4d938.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, des coquillages !  Touche-les, on les ramasse !",
+  "duree": 3.47,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "feb94e42": {
+  "qui": "gribouille",
+  "texte": "Je sens bon le sel !",
+  "fichier": "feb94e42.mp3",
+  "sim": 1.0,
+  "entendu": "Je sens bon le sel.",
+  "duree": 1.28,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "157267c8": {
+  "qui": "gribouille",
+  "texte": "Fais tourner la grande aiguille. La petite suit.",
+  "fichier": "157267c8.mp3",
+  "sim": 1.0,
+  "entendu": "Fais tourner la grande aiguille.  La petite suit.",
+  "duree": 2.64,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b5d6a094": {
+  "qui": "gribouille",
+  "texte": "Je mets la grande aiguille à sa place. Trouve l’heure, toi !",
+  "fichier": "b5d6a094.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets la grande aiguille à sa place.  Trouve-leur toi !",
+  "duree": 3.31,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "09fcec72": {
+  "qui": "gribouille",
+  "texte": "La petite aiguille montre l’heure. La grande, en haut : heure pile. En bas : et demie.",
+  "fichier": "09fcec72.mp3",
+  "sim": 1.0,
+  "entendu": "La petite aiguille montre l'heure, la grande en haut heure pile, en bas et demi.",
+  "duree": 6.1,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

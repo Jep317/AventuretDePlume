@@ -7058,5 +7058,201 @@
   "qui": "caramel",
   "texte": "Touche le bouton vert pour continuer.",
   "fichier": "650fd3de.mp3"
+ },
+ "000d9fdc": {
+  "qui": "caramel",
+  "texte": "C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.",
+  "fichier": "000d9fdc.mp3",
+  "sim": 1.0,
+  "entendu": "C'est toi qui me guides. Touche le rond jaune avec la flèche et j'y vais.",
+  "duree": 4.92,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "a155fd0a": {
+  "qui": "caramel",
+  "texte": "Je lis le billet, je lis les wagons, et je touche le bon.",
+  "fichier": "a155fd0a.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis le billet, je lis les wagons et je touche le bon.",
+  "duree": 3.94,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "941a0f71": {
+  "qui": "caramel",
+  "texte": "Je relis le billet : qu’est-ce qu’il veut, dans le train ?",
+  "fichier": "941a0f71.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le billet. Qu'est-ce qu'il veut dans le train?",
+  "duree": 2.89,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0363542c": {
+  "qui": "caramel",
+  "texte": "Chef de halte, c’est un vrai métier ! Tchou, tchou !",
+  "fichier": "0363542c.mp3",
+  "sim": 1.0,
+  "entendu": "Chef de Art, c'est un vrai métier. Tchou, tchou.",
+  "duree": 4.43,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b610c291": {
+  "qui": "caramel",
+  "texte": "Tu entends ? Le petit train siffle pour nous !",
+  "fichier": "b610c291.mp3",
+  "sim": 1.0,
+  "entendu": "Tu entends ? Le petit train siffle pour nous.",
+  "duree": 2.71,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e1109741": {
+  "qui": "caramel",
+  "texte": "Oh, merci ! Je le mets à ma fenêtre, à l’auberge.",
+  "fichier": "e1109741.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, merci ! Je le mets à ma fenêtre, à l'auberge.",
+  "duree": 3.97,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "45c9162a": {
+  "qui": "caramel",
+  "texte": "Je touche ce que je veux garder.",
+  "fichier": "45c9162a.mp3",
+  "sim": 1.0,
+  "entendu": "Je touche ce que je veux garder.",
+  "duree": 1.9,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2c2631e2": {
+  "qui": "caramel",
+  "texte": "Le grenier est vide, et Augustin est content !",
+  "fichier": "2c2631e2.mp3",
+  "sim": 1.0,
+  "entendu": "Le grenier est vide et Augustin est content.",
+  "duree": 3.52,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "7a14b32e": {
+  "qui": "caramel",
+  "texte": "Regarde ! La mer monte, la mer monte !",
+  "fichier": "7a14b32e.mp3",
+  "sim": 0.88,
+  "entendu": "La mer monte, la mer monte.",
+  "duree": 2.72,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "6968ac3b": {
+  "qui": "caramel",
+  "texte": "Oh, des coquillages ! Touche-les, on les ramasse.",
+  "fichier": "6968ac3b.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, des coquillages ? Touche-les, on les ramasse.",
+  "duree": 3.55,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e3c17ed7": {
+  "qui": "caramel",
+  "texte": "Je sens bon le sel !",
+  "fichier": "e3c17ed7.mp3",
+  "sim": 1.0,
+  "entendu": "Je sens bon le sel.",
+  "duree": 1.65,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "2c65b679": {
+  "qui": "caramel",
+  "texte": "Fais tourner la grande aiguille. La petite suit.",
+  "fichier": "2c65b679.mp3",
+  "sim": 1.0,
+  "entendu": "C'est tourner la grande aiguille ! La petite, suis !",
+  "duree": 4.47,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c1770e41": {
+  "qui": "caramel",
+  "texte": "Je mets la grande aiguille à sa place. Trouve l’heure, toi !",
+  "fichier": "c1770e41.mp3",
+  "sim": 1.0,
+  "entendu": "Je mets la grande aiguille à sa place. Trouve-leur, toi.",
+  "duree": 3.65,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "fd7244db": {
+  "qui": "caramel",
+  "texte": "La petite aiguille montre l’heure. La grande, en haut : heure pile. En bas : et demie.",
+  "fichier": "fd7244db.mp3",
+  "sim": 0.98,
+  "entendu": "La petite aiguille montre l'air, la grande en haut, heure pile, en bas et demi.",
+  "duree": 6.24,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }
