@@ -214,13 +214,16 @@ function sautiller(pts: Vector3[], pas = 0.4): Promise<void> {
   return new Promise((tenir) => (trajet = { s: enRoute(j, plume, vies.get(plume)!, { vole: true }), t: 0, tenir }))
 }
 const tourner = (vers: Vector3) => (lacet = Math.atan2(vers.x - plume.racine.position.x, vers.z - plume.racine.position.z))
+const COIN_NORD: [number, number] = [2.8, -2.7]
 /** Aller à une place : par la rampe si l'on monte sur le quai ou si l'on en descend. */
 async function allerA([x, z, l]: [number, number, number], par: [number, number][] = []): Promise<void> {
   const ici = plume.racine.position, la = auSol(x, z)
   const rampe = surQuai(ici) !== surQuai(la) ? (surQuai(la) ? ACCES['station'] : [...ACCES['station']].reverse()) : []
   const abri = sousLAbri(ici) !== sousLAbri(la) ? [COTE_ABRI] : []
   const pas = sousLAbri(ici) ? [...abri, ...rampe] : [...rampe, ...abri]
-  await sautiller([...par, ...pas].map(([a, b]) => auSol(a, b)).concat(la))
+  // Du sentier de l'observatoire, au nord : par le bout de la rampe, sans couper son coin.
+  const nord = ici.z < COIN_NORD[1] && z > COIN_NORD[1] && !surQuai(ici) ? [COIN_NORD] : []
+  await sautiller([...par, ...nord, ...pas].map(([a, b]) => auSol(a, b)).concat(la))
   lacet = l
 }
 function poserPlume([x, z, l]: [number, number, number]): void {

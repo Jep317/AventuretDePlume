@@ -60,7 +60,7 @@ export function monterLeGrenier(page: PagePont) {
   const COULOIR_G: [number, number][] = [[1.0, 0.27], [0.78, 0.62]]
   const CHEMINS_G: Record<string, [number, number][]> = {
     trappe: [...COULOIR_G, page.GR.trappe.en],
-    'morceau.1': [...COULOIR_G, [-0.6, 0.6], [-0.68, 0.51]],
+    'morceau.1': [...COULOIR_G, [-0.6, 0.64], [-0.68, 0.57]],
     'morceau.2': [],
     'morceau.3': [...COULOIR_G, [0.1, 0.6]],
     'morceau.4': [COULOIR_G[0], [0.82, 0.49]],

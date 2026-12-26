@@ -107,7 +107,9 @@ async function ramasser(): Promise<void> {
     relancer(touche, DELAIS.map((apres) => ({ apres, dire: () => P.dire(RAMASSER, true) })), () => !!L.parle)
     const id = await touche, o = M(id).racine, [x, z] = COQUILLAGES[Number(id.slice(4))]
     reste.splice(reste.indexOf(id), 1)
-    await L.allerA([x + 0.25, z - 0.35, -0.4])
+    // Du côté où il n'y a pas un autre coquillage : elle marchait dessus (Jérémie, 26/12).
+    const cote = COQUILLAGES.some(([a, b], i) => reste.includes(`coq.${i}`) && Math.hypot(a - x - 0.25, b - z + 0.35) < 0.4) ? -1 : 1
+    await L.allerA([x + 0.25 * cote, z - 0.35, -0.4 * cote])
     jouerSon('ding')
     const de = o.position.clone(), t0 = L.horloge
     for (let k = 0; k < 1;) {
