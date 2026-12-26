@@ -352,7 +352,7 @@ vol.passages = [{ centre: v(-1.62, 0.88, -0.35), rayon: 0.6, couche: 0.85 }]
 // L'ouverture est plus basse qu'elle (0,85 à 1,45 m ; elle fait 90 cm) : elle la passe allongée, puis elle plane entre deux poutres (z -0,35 et 0,25 ; dessous à 1,80 m), sous le plafond (sonde, 23/12 : l'œil dans la poutre).
 const DEHORS = v(-2.4, 0.88, -0.35), FENETRE = [v(-1.95, 0.88, -0.35), v(-1.3, 0.88, -0.35)], EN_L_AIR = v(-0.46, 0.88, -0.17)
 const entrer = () => vol.vers([DEHORS, ...FENETRE, EN_L_AIR], 1.2)
-const sortir = (vitesse: number) => vol.vers([margot.racine.position.clone(), ...[...FENETRE].reverse(), DEHORS], vitesse)
+const sortir = (vitesse: number) => vol.partir([margot.racine.position.clone(), ...[...FENETRE].reverse(), DEHORS], vitesse, R.camera).passe
 margot.racine.visible = false
 let margotLa = false
 async function margotEntre(): Promise<void> {
@@ -364,8 +364,6 @@ async function margotEntre(): Promise<void> {
   await entrer()
   await new Promise((r) => setTimeout(r, 2600))          // le temps de sa nouvelle (dite par la page de jeu, lot TJ)
   await sortir(1.6)
-  vol.poser()
-  margot.racine.visible = false
   ouvrirVers = 0
   margotLa = false
 }
@@ -503,8 +501,6 @@ if (PILOTEE) {
     if (!margotLa) return
     ouvrirVers = 1.15
     await sortir(1.2)
-    vol.poser()
-    margot.racine.visible = false
     ouvrirVers = 0
     margotLa = false
   }
