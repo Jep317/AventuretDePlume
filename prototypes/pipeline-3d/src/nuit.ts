@@ -19,6 +19,7 @@
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont ; défaut A), #muet, #vite (temps courts, pour le robot).
 // Les répliques, étiquettes et récits viennent des fiches (PROPOSÉS, à relire) ; ce qui manque est « à écrire ».
 import { ECRITURE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
+import { caseEpinglee, TABLEAU } from '../../../src/adventure/histoire/montagne'
 import './andika'
 import { animerSons, attendreLeDepart, brancherBarre, rideau, titrer } from './chapitre'
 import { mainApres } from './la-main'
@@ -26,6 +27,7 @@ import { SonDesLieux } from './ambiance-lieux'
 import { $, params, pleinEcran, surErreur, tenirJournal, VERSION } from './page'
 import { preparerDire } from './parole'
 import { DELAIS, relancer } from './relance'
+import { avecRelanceDuTableau } from './relances-tableau'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { textToShow } from '../../../src/adventure/noyau/textes'
@@ -35,7 +37,7 @@ import { PAROLES_NOEUD, TEMPETE, lieuDeLaNouvelle } from '../../../src/adventure
 import { viewValue } from '../../../src/adventure/noyau/etat'
 import { planNuit, portrait, type AideDuPlan } from './plan-nuit'
 import TEXTES from '../scene/qg.textes.json'
-import { avecLeBateau, auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, voieDeLaNuit, VOIES, type VoieNuit } from './nuit-partie'
+import { avecLeBateau, aLaLettreViolette, auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, voieDeLaNuit, VOIES, type VoieNuit } from './nuit-partie'
 import type { Scene } from './pilote'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Voix } from './voix'
@@ -68,13 +70,14 @@ const imagePosteNuit = selonLeHeros(plumePosteNuit, sansPosteNuit)
 /** L'adresse d'abord, puis le souvenir de la partie (src/souvenirs.ts). */
 const VOIE: VoieNuit = voieDeLaNuit(params.get('voie'), ENCHAINE ? souvenirs.voie() : null)
 const VITE = params.has('vite')
-const MATIN = params.has('matin')
+const LETTRE = params.has('lettre')              // la deuxième lettre violette et le tableau, rien d'autre
+const MATIN = LETTRE || params.has('matin')
 const ix = indexOf(H)
 
 // ─── Le moteur ──────────────────────────────────────────────────────────────────────────────────────
 /** `#mot=margot` : l'hirondelle a porté le mot tout droit à Margot (la page qui enchaîne le dit, d'après la rive est). */
 const MOT_ENVOYE = params.get('mot') === 'margot' ? 'margot' : 'ondine'
-let etat: Etat = MATIN ? auDernierGeste(VOIE, MOT_ENVOYE) : partieDeNuit(VOIE, MOT_ENVOYE)
+let etat: Etat = LETTRE ? aLaLettreViolette(VOIE) : MATIN ? auDernierGeste(VOIE, MOT_ENVOYE) : partieDeNuit(VOIE, MOT_ENVOYE)
 /** `#conduit=ondine|perle` : Plume est passée par le bateau, et c'est elle qui a conduit (la page qui enchaîne le dit). */
 const CONDUIT = (['ondine', 'perle'] as const).find((q) => q === params.get('conduit')) ?? (ENCHAINE ? souvenirs.conductrice() : null)
 if (CONDUIT) etat = avecLeBateau(etat, CONDUIT)
@@ -144,7 +147,7 @@ function reglageEnquete(): Record<string, unknown> {
   return {
     moment: 'matin', tableau: !!etat.faits['enquete.ouverte'], texte: t?.texte ?? 'à écrire', ecriture: ECRITURE_DE_BERENICE,
     lettre: etat.sait.includes('indice.porte-fermee') ? 'ramassee' : 'par-terre',
-    epinglee: etat.faits['enquete.pose.porte-fermee'] ? 'comment' : null,
+    epinglee: etat.faits['enquete.pose.porte-fermee'] ? caseEpinglee(etat.faits, 'indice.porte-fermee', TABLEAU['indice.porte-fermee']) : null,
   }
 }
 /** Ceux qui sont posés à ce lieu, par le nom de leur modèle. */
@@ -233,7 +236,8 @@ async function temps(montre: string): Promise<void> {
   noter(`(${montre})`)
   if (!$('#carte').hidden) { $('#recit-noir').textContent = phrase(montre); await attendre(2.2); return }
   $('#recit').textContent = phrase(montre)
-  $('#recit').hidden = false
+  // Un titre qui s'écrit sur le tableau se voit : la réplique qui le pose part avec lui.
+  $('#recit').hidden = montre.startsWith('sur le tableau, ')
   await (scene?.temps?.(montre) ?? attendre(1.6))
   $('#recit').hidden = true
 }
@@ -512,6 +516,7 @@ async function matin(): Promise<void> {
   garder(etat)
   await attendre(1)
   if (propose('lire-la-lettre-violette')) await laLettreEtLeTableau()
+  if (LETTRE) { attente = 'fin'; noir('La scène est finie.', null); $('#ile').hidden = true; $('#rejouer').textContent = '↻ Revoir la scène'; $('#fin').hidden = false; return }
   await laGazette()
   for (const lieu of ['port.quai', 'port.ponton', 'village.boulangerie', 'riviere.hutte']) {
     for (const a of cheminVers(etat, lieu)) {
@@ -574,6 +579,8 @@ async function avecRelance<T>(attendu: Promise<T>): Promise<T> {
   })()
   try { return await attendu } finally { fini = true }
 }
+/** Devant la lettre et le tableau : leur phrase à eux, même si aucune consigne n'a été dite (partie reprise). */
+const relanceDuTableau = { dire: (qui: string, texte: string) => { noter(`(relance) ${nomDe(qui)} : ${texte}`); return dire(qui, texte, true) }, occupee: () => !!voix.parle, vite: VITE }
 async function laLettreEtLeTableau(): Promise<void> {
   if (pageDe(etat.lieu)?.page !== pageCourante) await montrerLieu(etat.lieu)
   // Ramasser la lettre : le moteur pose le défi (lu avec Plume, sans voix) puis le geste ; la page montre le texte de près.
@@ -581,7 +588,7 @@ async function laLettreEtLeTableau(): Promise<void> {
   await derouler()
   let g = waiting(H, etat, ctx)!
   attente = 'geste'
-  const lue = await avecRelance(scene!.geste!(g.pas.t === 'geste' ? g.pas.sur : 'lettre-par-terre'))
+  const lue = await avecRelanceDuTableau(scene!.geste!(g.pas.t === 'geste' ? g.pas.sur : 'lettre-par-terre'), 'lettre', relanceDuTableau)
   attente = 'occupe'
   noter(`Lettre : ${lue}`)
   etat = step(H, etat, ctx, lue)
@@ -594,7 +601,7 @@ async function laLettreEtLeTableau(): Promise<void> {
     g = waiting(H, etat, ctx)!
     if (g.pas.t !== 'geste') throw new Error('au-tableau : un geste était attendu')
     attente = 'geste'
-    const c = await avecRelance(scene!.geste!(g.pas.sur))
+    const c = await avecRelanceDuTableau(scene!.geste!(g.pas.sur), 'papiers', relanceDuTableau)
     attente = 'occupe'
     noter(`Case : ${c}`)
     const issue = g.pas.issues.find((o) => o.id === c)
@@ -613,9 +620,9 @@ async function laLettreEtLeTableau(): Promise<void> {
 }
 
 // ─── Départ : le soir à la halte, le baromètre a annoncé la tempête ─────────────────────────────────
-noir(MATIN ? 'Le matin après la tempête' : 'La nuit de tempête')
+noir(LETTRE ? 'La deuxième lettre violette' : MATIN ? 'Le matin après la tempête' : 'La nuit de tempête')
 $('#aller').hidden = false
-$('#aller').textContent = MATIN ? '▶ Le matin' : '▶ Rentrer à la poste'
+$('#aller').textContent = LETTRE ? '▶ Commencer' : MATIN ? '▶ Le matin' : '▶ Rentrer à la poste'
 $<HTMLButtonElement>('#aller').disabled = false
 async function commencer(reprise: Point | null = null): Promise<void> {
   pleinEcran()
@@ -628,6 +635,7 @@ async function commencer(reprise: Point | null = null): Promise<void> {
   if (passee()) await matin()
   else await auPoste()
 }
+if (LETTRE) $('#maison').style.display = 'none'      // un essai seul : pas d'île où rentrer
 attendreLeDepart(commencer)
 brancherBarre()
 $('#rejoue-consigne').onclick = () => { const c = voix.consigne; if (c) void voix.dire(c.qui, c.texte) }

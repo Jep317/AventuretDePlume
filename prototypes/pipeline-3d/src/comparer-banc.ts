@@ -26,7 +26,7 @@ import TRI from '../scene/tri.json'
 import POSTE from '../scene/poste.decor.json'
 import ENQUETE from '../scene/enquete.decor.json'
 import TEXTES from '../scene/comparer.textes.json'
-import TITRES from '../scene/enquete.textes.json'
+import { QUESTIONS } from '../../../src/adventure/histoire/montagne'
 import './page.css'
 import './bulle.css'
 
@@ -80,7 +80,7 @@ const cam = new Camera(R)
 cam.ouvrir(50)
 R.orbit.maxDistance = 9
 
-for (const [k, t] of Object.entries(TITRES.cases)) ecrire(R.renderer, M('enquete'), `enquete.${k}`, t, { matiere: 'papier', ecriture: 'imprimerie' }, 1)
+for (const [k, t] of Object.entries(QUESTIONS)) ecrire(R.renderer, M('enquete'), `enquete.${k}`, t, { matiere: 'papier', ecriture: 'imprimerie' }, 1)
 for (const p of PAPIERS) {
   ecrire(R.renderer, M(p.id), 'texte', p.texte, MAINS[p.main], 5)
   // L'accroche de la tablette est le bas du papier : on le monte de sa demi-hauteur.

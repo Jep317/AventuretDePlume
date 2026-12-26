@@ -65,29 +65,34 @@ export const PERSONNAGES_MONTAGNE: Personnage[] = [
 // ─── Le tableau d'enquête : quel indice répond à quelle question (données simples) ───
 export const QUESTIONS = { qui: 'Qui ?', comment: 'Comment ?', pourquoi: 'Pourquoi ?' } as const
 type Question = keyof typeof QUESTIONS
-/** Un indice qu'on épingle : sa question, et ce que Plume y pose. */
-export interface Indice { question: Question; nom: string; tranche?: number }
+/** La petite phrase sous chaque titre court : de quoi l'on parle (Jérémie, 25/12 : « qui, comment, pourquoi, mais de quoi ? »). */
+export const SOUS_QUESTIONS: Record<Question, string> = {
+  qui: 'Qui les envoie ?',
+  comment: 'Comment elles arrivent jusqu’à nous ?',
+  pourquoi: 'Pourquoi on nous les envoie ?',
+}
+/** Un indice qu'on épingle : sa question (et une autre, quand les deux se défendent), et ce que Plume y pose. */
+export interface Indice { question: Question; aussi?: Question; nom: string; tranche?: number }
 /**
  * Indice (une connaissance) → la case du tableau où il va, et ce que Plume y épingle. Les indices d'avant (la 1re lettre
- * violette, les grottes) s'y posent aussi, dès qu'on les a. Chacun va dans UNE case (proposé) ; si Jérémie veut qu'un
- * indice aille dans deux cases, il suffit d'en faire une liste.
+ * violette, les grottes) s'y posent aussi, dès qu'on les a. `aussi` : une deuxième case est acceptée (proposé).
  */
 export const TABLEAU: Record<string, Indice> = {
-  'indice.encre-violette': { question: 'qui', nom: 'la première lettre violette' },
+  'indice.encre-violette': { question: 'qui', aussi: 'pourquoi', nom: 'la première lettre violette' },
   'indice.grosses-lettres': { question: 'qui', nom: 'les grosses lettres de la première lettre' },
   'indice.odeur-de-mure': { question: 'qui', nom: 'l’odeur de mûre des grottes', tranche: 3 },
-  'indice.tache-violette': { question: 'comment', nom: 'la tache violette sur la corde des grottes', tranche: 3 },
-  'indice.porte-fermee': { question: 'comment', nom: 'la deuxième lettre violette, arrivée porte fermée' },
+  'indice.tache-violette': { question: 'qui', aussi: 'comment', nom: 'la tache violette sur la corde des grottes', tranche: 3 },
+  'indice.porte-fermee': { question: 'comment', aussi: 'pourquoi', nom: 'la deuxième lettre violette, arrivée porte fermée' },
   'indice.poeme-bleu': { question: 'qui', nom: 'le poème bleu signé d’une note de musique' },
   'indice.laine-violette': { question: 'qui', nom: 'un brin de la laine violette de Gisèle' },
   'indice.lettres-attachees': { question: 'qui', nom: 'le mot de Gisèle, en lettres attachées' },
-  'indice.berenice-etoiles': { question: 'pourquoi', nom: 'ce qu’a dit Anatole : Bérénice ne voit plus les étoiles' },
+  'indice.berenice-etoiles': { question: 'pourquoi', aussi: 'qui', nom: 'ce qu’a dit Anatole : Bérénice ne voit plus les étoiles' },
 }
 /** Quand Plume se trompe de case, Barnabé pose la question de cette case (aide, jamais punition). PROPOSÉ. */
 const AIDES_DU_TABLEAU: Record<Question, string> = {
-  qui: 'Hmpf. Est-ce que ça nous dit QUI écrit les lettres ?',
-  comment: 'Hmpf. Est-ce que ça nous dit COMMENT la lettre est entrée ?',
-  pourquoi: 'Hmpf. Est-ce que ça nous dit POURQUOI on nous écrit ?',
+  qui: 'Hmpf. Est-ce que ça nous dit QUI envoie les lettres ?',
+  comment: 'Hmpf. Est-ce que ça nous dit COMMENT les lettres arrivent ?',
+  pourquoi: 'Hmpf. Est-ce que ça nous dit POURQUOI on nous les envoie ?',
 }
 
 /** Les deux lettres de la rive est (§ 7 de la préparation) : validés par Jérémie le 22/12 (textes 52 et 53), que l'écran montre quand on les livre. */
@@ -108,9 +113,16 @@ export const CONNAISSANCES_MONTAGNE = ['indice.porte-fermee', 'indice.poeme-bleu
 // ─── Les faits et les vues ───
 export const nomme = (id: string, libelle: string): FaitDef => ({ id, valeurs: 'oui-non', depart: false, definitif: [true], libelle })
 export const pose = (indice: string) => `enquete.pose.${indice.slice(7)}`
+/** La case choisie par l'enfant, pour les indices qui en ont deux. */
+const choisie = (indice: string) => `enquete.case.${indice.slice(7)}`
+export const casesChoisies = (indices: Record<string, Indice>): FaitDef[] =>
+  Object.entries(indices).flatMap(([i, { question, aussi }]) => (aussi ? [{ id: choisie(i), valeurs: [question, aussi], depart: question, pourLaFete: true }] : []))
+/** Où est épinglé un indice : la case que l'enfant a choisie, sinon la sienne. */
+export const caseEpinglee = (faits: Record<string, unknown>, indice: string, { question }: Indice): Question => (faits[choisie(indice)] as Question | undefined) ?? question
 export const FAITS_MONTAGNE: FaitDef[] = [
   { id: 'enquete.ouverte', valeurs: 'oui-non', depart: false, definitif: [true] },
   ...Object.keys(TABLEAU).map((i): FaitDef => ({ id: pose(i), valeurs: 'oui-non', depart: false, definitif: [true], pourLaFete: true })),
+  ...casesChoisies(TABLEAU),
   // Chevrette : à l'abri, elle joue et donne sa clochette ; échappée, elle remonte au sommet (retrouvée à la fête).
   { id: 'chevrette', valeurs: ['aucune', 'clochette', 'au-sommet'], depart: 'aucune', definitif: ['clochette', 'au-sommet'], pourLaFete: true },
   // La case « lumière » du carnet de la fête : une piste selon les miroirs de l'observatoire.
@@ -137,7 +149,7 @@ export const ELEMENTS_MONTAGNE: Element[] = [
     emplacements: 'trois cases, chacune avec sa question ; on y épingle les papiers et les cartes d’indice',
     gestes: 'glisser un indice dans une case',
     ecriture: 'imprimerie',
-    cases: (Object.keys(QUESTIONS) as Question[]).map((q) => ({ id: q, etiquette: QUESTIONS[q] })),
+    cases: (Object.keys(QUESTIONS) as Question[]).map((q) => ({ id: q, etiquette: `${QUESTIONS[q]} ${SOUS_QUESTIONS[q]}` })),
   },
   // Poussé au chapitre suivant (mystere.ts) : la planche coupée est dessous.
   { id: 'vieux-meuble', lieu: 'village.poste', etats: [{ id: 'pousse', si: { fait: 'meuble.pousse' } }, { id: 'vieux-meuble' }], gestes: 'pousser, en trois fois' },
@@ -167,7 +179,7 @@ const livre = (lettre: string, habitant: string): Effet[] => [{ retirer: lettre 
 const auSoir: Condition = { moment: ['soir'] }
 
 /** Poser un indice au tableau : la bonne case l'épingle ; une autre case, Barnabé pose sa question (aide). */
-export const auTableau = ([indice, { question, nom, tranche }]: [string, Indice]): Moment => ({
+export const auTableau = ([indice, { question, aussi, nom, tranche }]: [string, Indice]): Moment => ({
   id: `au-tableau.${indice.slice(7)}`,
   // Les indices des grottes (solution D) sont de la tranche 3.
   tranche: tranche ?? A,
@@ -181,8 +193,8 @@ export const auTableau = ([indice, { question, nom, tranche }]: [string, Indice]
       geste: 'glisser',
       sur: 'tableau-d-enquete',
       issues: (Object.keys(QUESTIONS) as Question[]).map((q): Issue =>
-        q === question
-          ? { id: q, montre: `Plume épingle ${nom} dans la case « ${QUESTIONS[q]} »`, effets: [{ mettre: pose(indice), a: true }, { evenement: 'indice.au-tableau', avec: { indice, question: q } }] }
+        q === question || q === aussi
+          ? { id: q, montre: `Plume épingle ${nom} dans la case « ${QUESTIONS[q]} »`, effets: [{ mettre: pose(indice), a: true }, ...(aussi ? [{ mettre: choisie(indice), a: q }] : []), { evenement: 'indice.au-tableau', avec: { indice, question: q } }] }
           : { id: q, aide: true, dit: { qui: 'barnabe', texte: AIDES_DU_TABLEAU[q], emotion: { nom: 'curiosite', force: 1, nuance: 'bougon' } } },
       ),
     },
@@ -255,8 +267,21 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     auto: true,
     si: { joue: 'lire-la-lettre-violette' },
     pas: [
-      { t: 'temps', montre: 'Barnabé accroche un grand panneau au mur, à côté du plan de l’île : trois cases' },
-      { t: 'dit', qui: 'barnabe', texte: 'On va tout noter ici : qui, comment, pourquoi.', emotion: { nom: 'determination', force: 1 }, cle: 'MO2' },
+      // La grande question se dit, elle ne s'écrit pas : Plume et Barnabé raisonnent tout haut, chacun son tour demande et
+      // répond, et ils écrivent les titres sous nos yeux (Jérémie, 25/12). Le titre s'écrit pendant la réplique. PROPOSÉ.
+      { t: 'temps', montre: 'Barnabé accroche un grand panneau au mur, à côté du plan de l’île : trois cases, sans un mot' },
+      { t: 'dit', qui: 'barnabe', texte: 'Deux lettres violettes, déjà ! Il faut comprendre. On s’organise ?', emotion: { nom: 'determination', force: 2, nuance: 'bougon' }, cle: 'MO2' },
+      { t: 'temps', montre: 'sur le tableau, Plume écrit un titre : « Qui ? »' },
+      { t: 'dit', qui: 'plume', texte: 'Oui ! D’abord : qui nous les envoie ?', emotion: { nom: 'curiosite', force: 2, nuance: 'vive' }, cle: 'MO2b' },
+      { t: 'dit', qui: 'barnabe', texte: 'Hmpf. Il n’y a pas de nom. Quelqu’un se cache !', emotion: { nom: 'curiosite', force: 2, nuance: 'bougon' }, cle: 'MO2c' },
+      { t: 'temps', montre: 'sur le tableau, Barnabé écrit un titre : « Comment ? »' },
+      { t: 'dit', qui: 'barnabe', texte: 'Et comment elles arrivent jusqu’à nous ?', emotion: { nom: 'curiosite', force: 2, nuance: 'réfléchit' }, cle: 'MO2d' },
+      { t: 'dit', qui: 'plume', texte: 'C’est vrai, ça ! On ne voit jamais passer personne.', emotion: { nom: 'surprise', force: 2 }, cle: 'MO2e' },
+      { t: 'dit', qui: 'barnabe', texte: 'Et toi, qu’est-ce que tu veux savoir encore ?', emotion: { nom: 'curiosite', force: 1 }, cle: 'MO2f' },
+      { t: 'temps', montre: 'sur le tableau, Plume écrit un titre : « Pourquoi ? »' },
+      { t: 'dit', qui: 'plume', texte: 'Pourquoi on nous les envoie, à nous ?', emotion: { nom: 'curiosite', force: 2, nuance: 'intriguée' }, cle: 'MO2g' },
+      { t: 'dit', qui: 'barnabe', texte: 'Bonne question. On a peut-être quelque chose à nous dire.', emotion: { nom: 'curiosite', force: 1, nuance: 'réfléchit' }, cle: 'MO2h' },
+      { t: 'dit', qui: 'plume', texte: 'Alors, cherchons ! Chaque indice nous aidera à répondre.', emotion: { nom: 'enthousiasme', force: 2 }, cle: 'MO2i' },
       // Lot JL0 (22/12) : l'enfant épingle d'abord la lettre (le but tout près) ; MO3, le but de la journée, vient après.
       { t: 'dit', qui: 'barnabe', texte: 'Épingle la lettre dans la bonne case.', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'MO2a' },
       { t: 'effets', effets: [{ mettre: 'enquete.ouverte', a: true }, { evenement: 'enquete.ouverte', public: true }] },

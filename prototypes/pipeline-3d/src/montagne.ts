@@ -49,7 +49,7 @@ import plumeSuite from './attente/fin-suite.webp'
 import sansSuite from './attente/mascottes/fin-suite.webp'
 import { finDeJournee as recompenser } from './fin-journee'
 import { A_SUIVRE } from './fin-journee.textes'
-import { TABLEAU } from '../../../src/adventure/histoire/montagne'
+import { caseEpinglee, TABLEAU } from '../../../src/adventure/histoire/montagne'
 import { ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
 import { $, params, pleinEcran, surErreur, tenirJournal, VERSION } from './page'
 import { preparerDire } from './parole'
@@ -66,6 +66,7 @@ import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHau
 import { respirer } from './proposer'
 import { Cadres, quand, type Scene } from './pilote'
 import { DELAIS, relancer } from './relance'
+import { avecRelanceDuTableau } from './relances-tableau'
 import { direSurvol, relier } from './liens-boutons'
 import { D_OU_VIENT_LA_POMME, OU_LA_POSER } from './pomme.textes'
 import { DEJA_DONNEE, PLUS_HAUT } from './poteau.textes'
@@ -156,7 +157,7 @@ const PAPIERS: { id: string; indice: string; ecriture: 'attachee' | 'imprimerie'
 ]
 const posee = (indice: string) => indice === 'indice.porte-fermee' || etat.faits[`enquete.pose.${indice.slice(7)}`] === true
 const auTableau = () => PAPIERS.filter((p) => posee(p.indice) || etat.sait.includes(p.indice))
-  .map((p) => ({ id: p.id, texte: p.texte(), ecriture: p.ecriture, epingle: posee(p.indice) ? TABLEAU[p.indice].question : null }))
+  .map((p) => ({ id: p.id, texte: p.texte(), ecriture: p.ecriture, epingle: posee(p.indice) ? caseEpinglee(etat.faits, p.indice, TABLEAU[p.indice]) : null }))
 /** Le lieu est dans un cadre : ses touchers remettent les relances à zéro. */
 let remettreAZero = () => {}
 const cadres = new Cadres($('#scene'), VITE ? '&vite' : '', () => remettreAZero())
@@ -630,9 +631,7 @@ async function journee(): Promise<void> {
 async function auSoir(): Promise<void> {
   while (auTableau().some((p) => !p.epingle)) {
     attente = 'papiers'
-    const relance = setInterval(() => { const c = voix.consigne; if (c && !voix.parle) void dire(c.qui, c.texte) }, (VITE ? 4 : 30) * 1000)
-    const [id, c] = (await scene!.geste!('papiers')).split(':')
-    clearInterval(relance)
+    const [id, c] = (await avecRelanceDuTableau(scene!.geste!('papiers'), 'papiers', { dire: (qui, texte) => dire(qui, texte, true), occupee: () => !!voix.parle, vite: VITE })).split(':')
     attente = 'occupe'
     noter(`au tableau : ${id} → ${c}`)
     const m = `au-tableau.${PAPIERS.find((p) => p.id === id)!.indice.slice(7)}`

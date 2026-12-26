@@ -5770,6 +5770,18 @@ La poste (`poste-mystere.html`) est le centre : on en part et on y revient. La t
 - **Page de relecture** : deux cases ne portent jamais le même nom, `caseDe` les confondrait (« secret » était dans l'enquête et dans la fête).
 - **Ce qui a coûté le plus** : le temps des robots. Trois à la fois sur quatre cœurs ; au-delà, les attentes de 90 s échouent sans que le jeu soit en cause.
 
+## Le tableau d'enquête se construit sous nos yeux (25/12, Jérémie : « qui, comment, pourquoi, mais de quoi ? »)
+
+- **Un défi de rangement dit toujours la question à laquelle on répond** : un titre court (« Comment ? ») et sa petite phrase (« Comment elles arrivent jusqu'à nous ? »), dans `QUESTIONS` et `SOUS_QUESTIONS` (moteur, montagne.ts). `src/titres-tableau.ts` les pose sur l'image, pour enquete.html et poste-mystere.html.
+- La grande question ne s'écrit pas : elle se dit, en dialogue. Chacun son tour demande et répond (jamais l'un qui questionne et l'autre qui répond), et celui qui demande écrit le titre pendant sa réplique.
+- `src/construire-tableau.ts` : `ecrire(qui, titre, étiquette)` montre une bande de papier, la main l'écrit (ecrire-plume.ts), puis la bande monte s'épingler. Les titres sont trop hauts pour les deux : c'est la bande qui voyage, pas eux. Tournés vers le panneau pour écrire, vers l'autre pour parler : on voit les visages.
+- Un indice que deux cases défendent porte `aussi` ; la case choisie est gardée (`enquete.case.<indice>`, `caseEpinglee`).
+- Les cartes de « Deviner » gardent leurs noms courts (`cartes`) ; le papier du tableau porte une phrase (`papiers`) ; un vrai écrit est commenté par Plume (`remarques`).
+- Un élément mesuré ne s'anime pas en taille : la bulle, calée sur le titre pendant son animation, le couvrait.
+- **Une relance a sa phrase à elle** (26/12) : redire la dernière consigne laisse muette une partie reprise ou un essai direct, qui n'en a entendu aucune. Devant la lettre et le tableau : `relances-tableau.ts`, phrases dans `tableau.textes.ts`.
+- La bulle tient à gauche des titres dans toutes les pages (`titres.rangerLaBulle(page)`, `--place-bulle` dans bulle.css), même quand le tableau est dans un cadre et la bulle dans la page du moteur ; le cadre endormi la libère.
+- Essai direct : `nuit.html#lettre` ; robots : jouer-nuit --matin, jouer-ranger, jouer-poste-mystere --matin.
+
 ## Ouvrir l'aventure en ligne partie par partie (26/12)
 
 - **Tout est dans `main`, la suite n'est pas publiée** : `outils/en-ligne.cjs` (à la racine) construit les seules pages des parties ouvertes (`lien.cjs --pages …`) et dit laquelle aux pages (`VITE_PARTIE_OUVERTE`, lu par `src/parties.ts`). Sans ce réglage, tout est ouvert : le lien ★ et les robots ne changent pas.

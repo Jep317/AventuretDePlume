@@ -11,6 +11,7 @@
 // Rien ne décide ici quelle case est la bonne : ce sera le moteur (lot MM, le tableau d'enquête en données) ; la page dit
 // seulement où chaque papier est épinglé.
 import { ECRITURE_DE_BERENICE, ENCRE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
+import { QUESTIONS } from '../../../src/adventure/histoire/montagne'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Color, Mesh, MeshStandardMaterial, PointLight, Raycaster, Vector3, type Object3D } from 'three'
@@ -18,7 +19,7 @@ import { Camera } from './camera'
 import { ajouter, animer, lire, montrer, placer } from './decor'
 import { ecrire, Lecture, type Style } from './lire'
 import { $, params, viserDuDoigt } from './page'
-import { Papiers, PLACES, TABLETTE, type Case, type Papier, type Zone } from './papiers-enquete'
+import { CASES, Papiers, PLACES, TABLETTE, type Case, type Papier, type Zone } from './papiers-enquete'
 import { chargerPolices } from './polices'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
@@ -29,13 +30,15 @@ import POSTE from '../scene/poste.decor.json'
 import QG from '../scene/qg.decor.json'
 import ENQUETE from '../scene/enquete.decor.json'
 import TEXTES from '../scene/enquete.textes.json'
+import { ConstruireTableau } from './construire-tableau'
+import { TitresDuTableau } from './titres-tableau'
 import { sortie } from './reglages-parent'
 import './page.css'
 import './gestes-pont.css'
 
-const GLB = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{casier_tri,poste,qg_plan,lettre_violette}.glb', '../modele/objets/poste_*.glb', '../modele/objets/qg_{enquete,vieux_meuble,poeme_bleu,mot_attache,carte_indice}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.png', '../modele/barnabe/platre.png', '../modele/objets/{casier_tri,poste,qg_plan,lettre_violette}.png', '../modele/objets/poste_*.png', '../modele/objets/qg_{enquete,vieux_meuble,poeme_bleu,mot_attache,carte_indice}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste,qg_plan,lettre_violette}.json', '../modele/objets/poste_*.json', '../modele/objets/qg_{enquete,vieux_meuble,poeme_bleu,mot_attache,carte_indice}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{casier_tri,poste,qg_plan,lettre_violette,terrier_plume_oie}.glb', '../modele/objets/poste_*.glb', '../modele/objets/qg_{enquete,vieux_meuble,poeme_bleu,mot_attache,carte_indice}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.png', '../modele/barnabe/platre.png', '../modele/objets/{casier_tri,poste,qg_plan,lettre_violette,terrier_plume_oie}.png', '../modele/objets/poste_*.png', '../modele/objets/qg_{enquete,vieux_meuble,poeme_bleu,mot_attache,carte_indice}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{barnabe,plume}/{barnabe,plume}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste,qg_plan,lettre_violette,terrier_plume_oie}.json', '../modele/objets/poste_*.json', '../modele/objets/qg_{enquete,vieux_meuble,poeme_bleu,mot_attache,carte_indice}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 
 await chargerPolices({ Andika: andika, 'Playwrite FR Trad': attachee })
@@ -48,10 +51,12 @@ const base = { ...(TRI as unknown as DefTableau), objets: [] }
 delete (base as { geste?: unknown }).geste
 // Plume devant le tableau, tournée vers lui (pas devant la lettre).
 base.personnages = [...base.personnages.filter((p) => p.id !== 'plume'), { id: 'plume', modele: 'plume', en: [-1.0, 1.45], lacet: -0.86 }]
-const DEF = ajouter(base, DECOR)
+// Pour écrire les titres du tableau (src/construire-tableau.ts) : deux plumes, et le colis où monte Plume.
+const POUR_ECRIRE = [{ id: 'plume.a', objet: 'terrier_plume_oie', en: [-1.2, 1.9] as [number, number] }, { id: 'plume.b', objet: 'terrier_plume_oie', en: [-1.2, 1.9] as [number, number] }, { id: 'marche', objet: 'poste_colis', en: [-1.2, 2.3] as [number, number], lacet: 1.4 }]
+const DEF = ajouter(base, [...DECOR, ...POUR_ECRIRE])
 const R = rendu($<HTMLCanvasElement>('#vue'))
 const T = await Tableau.monter(DEF, res)
-const poses = placer(T, DECOR)
+const poses = placer(T, [...DECOR, ...POUR_ECRIRE])
 montrer(poses, 'matin')
 await R.habiller(T, (c) => PNG['../modele/' + c])
 const cam = new Camera(R)
@@ -63,8 +68,9 @@ const barnabe = T.persos.get('barnabe')!, plume = T.persos.get('plume')!
 const VUES: Record<string, [number[], string, number?]> = {
   large: [[1.25, 1.3, 2.15, -0.85, 0.85, 0.15], 'La poste, le matin : Barnabé, le grand plan au mur', 56],
   enquete: [[0.15, 1.35, 3.0, -1.55, 0.7, 1.7], 'Le tableau d\'enquête, le vieux meuble, une lettre par terre', 50],
-  tableau: [[-0.5, 1.15, 2.3, -1.6, 1.08, 1.97], 'Le tableau : on lit un papier, puis on touche une case', 52],
+  tableau: [[-0.77, 1.075, 1.97, -1.6, 1.075, 1.97], 'Le tableau : on lit un papier, puis on touche une case', 50],
   soir: [[1.35, 1.45, 3.0, -1.0, 0.85, 1.15], 'Le soir : Barnabé et Plume devant le tableau', 54],
+  construire: [[0.25, 1.2, 1.9, -1.6, 1.0, 1.9], 'Plume et Barnabé écrivent les titres', 40],
   meuble: [[-0.1, 1.2, 3.0, -1.25, 0.25, 2.0], 'Le vieux meuble : une lettre violette par terre', 44],
 }
 let vueCourante = 'enquete'
@@ -82,7 +88,13 @@ R.orbit.minDistance = 0.12                              // lire de près : le pa
 
 // ─── Les écrits : titres des cases (proposés), papiers (à écrire) ────────────────────────────────────────────────────
 const CARTON: Style = { matiere: 'papier', ecriture: 'imprimerie' }
-for (const [k, t] of Object.entries(TEXTES.cases)) ecrire(R.renderer, tableau, `enquete.${k}`, t, CARTON, 1)
+const titresPeints = CASES.map((c) => ecrire(R.renderer, tableau, `enquete.${c}`, QUESTIONS[c], CARTON, 1))
+const titres = new TitresDuTableau($('#titres'), tableau, (c) => { if (P.tenu && (!PILOTEE || attendu)) journal.push(poserTenu(`case.${c}`)) })
+// La bulle est à la page du moteur ; le cadre endormi (un autre lieu est montré), elle reprend toute sa largeur.
+const pageDeLaBulle = PILOTEE ? parent.document : document
+if (PILOTEE) new MutationObserver(() => { if (document.documentElement.dataset.dort) { titres.cacher(); titres.rangerLaBulle(pageDeLaBulle) } }).observe(document.documentElement, { attributeFilter: ['data-dort'] })
+/** Le tableau se construit avec les répliques : les `n` premières questions sont écrites. */
+const titresEcrits = (n: number) => { titresPeints.forEach((m, i) => { m.visible = i < n }); titres.ecrits(CASES.slice(0, n)) }
 const lecture = new Lecture(cam, { boite: $('#lecture-pres'), texte: $('#ecrit') })
 
 // ─── Les papiers ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -212,13 +224,33 @@ $('#rendre').onclick = () => {
 // ─── Vivre ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 let apparait = 1
 const viePlume = new Vivant(plume, { graine: 3 }), vieBarnabe = new Vivant(barnabe, { graine: 5, repertoire: [], calme: 99 })
+const construire = new ConstruireTableau(R.renderer, tableau, [
+  { b: plume, cote: 'R', plume: M('plume.a'), en: [-1.2, 0.31, 2.36], lacet: -2.35, cause: 2.5, bande: [-0.02, 0.86] },
+  { b: barnabe, cote: 'L', plume: M('plume.b'), en: [-1.08, 0, 1.42], lacet: -0.75, cause: 0.65, bande: [0.08, 0.92] },
+], M('bequille'), M('marche'))
+let enConstruction = false
+/** `qui` écrit le titre de la case `c`, qui monte à sa place. */
+let ecriture: Promise<void> = Promise.resolve()
+function ecrireLeTitre(c: Case, qui: typeof plume): void {
+  ecriture = ecriture.then(() => construire.ecrire(qui, QUESTIONS[c], `enquete.${c}`)).then(() => titresEcrits(CASES.indexOf(c) + 1))
+}
+function commencerLeTableau(oui: boolean): void {
+  if (oui === enConstruction) return
+  enConstruction = oui
+  if (oui) construire.installer()
+  else construire.ranger()
+}
 const centreTableau = () => tableau.racine.localToWorld(new Vector3(0, 0.95, 0.05))
 function poser(t: number, dt: number): void {
+  const face = (b: typeof plume) => b.versMonde(b.position('head'))
+  // En construisant : la bande qui s'écrit, sinon l'autre (ils se parlent).
+  const ensemble = (autre: typeof plume) => construire.regard() ?? face(autre)
   const regard = P.tenu ? P.tenu.o.racine.getWorldPosition(new Vector3()) : centreTableau()
   viePlume.image(dt)
-  vivre(plume, viePlume, { t, regard, humeur: {} })
+  vivre(plume, viePlume, { t, regard: enConstruction ? ensemble(barnabe) : regard, humeur: {} })
   vieBarnabe.image(dt)
-  vivre(barnabe, vieBarnabe, { t, regard, humeur: { triste: 0.1 } })
+  vivre(barnabe, vieBarnabe, { t, regard: enConstruction ? ensemble(plume) : regard, humeur: { triste: 0.1 } })
+  if (enConstruction) construire.image(t, dt)
   for (const p of papiers) if (p.o.racine.visible) bouger(p, dt, t)
   if (apparait < 1) {
     // Barnabé accroche le tableau : il vient au mur en grandissant un peu, sans rebond qui attire l'œil.
@@ -231,6 +263,10 @@ function poser(t: number, dt: number): void {
   }
   animer(poses, t)
   cam.image(dt)
+  // De près, les titres se lisent sur l'image, avec leur petite phrase.
+  if (vueCourante === 'tableau' && tableau.racine.visible && $('#lecture-pres').hidden) titres.montrer(R.camera, canvas)
+  else titres.cacher()
+  titres.rangerLaBulle(pageDeLaBulle)
 }
 
 $('#chiffres').onclick = () => { $('#mesures').hidden = !$('#mesures').hidden }
@@ -265,6 +301,7 @@ function ecran(nom: string): [number, number] | null {
 }
 declare global { interface Window { essai: unknown } }
 window.essai = {
+  construire(c: Case, qui: 'plume' | 'barnabe', u: number, v = 'construire') { R.renderer.setAnimationLoop(null); commencerLeTableau(true); titresEcrits(CASES.indexOf(c)); cadrer(v); void construire.ecrire(qui === 'plume' ? plume : barnabe, QUESTIONS[c], `enquete.${c}`); for (let i = 0; i < u * 30; i++) poser(i / 30, 1 / 30); R.renderer.render(R.monde, R.camera) },
   voir(x: number, vue: string) { R.renderer.setAnimationLoop(null); if (vue) cadrer(vue); for (let i = 0; i < 30; i++) poser(x + i / 30, 1 / 30); R.renderer.render(R.monde, R.camera) },
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
   option() {},
@@ -313,6 +350,7 @@ if (PILOTEE) {
   const L = papiers.find((p) => p.id === 'lettre_violette_2')!
   for (const p of papiers) if (p !== L) { p.o.racine.visible = false; p.ou = 'cache' }
   tableau.racine.visible = false
+  titresEcrits(0)
   const VITE_P = params.has('vite') ? 0.15 : 1
   const pause = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * VITE_P))
   const versLaTablette = () => { if (L.ou === 'sol' || !L.ou.startsWith('tablette.')) envoyer(L, libre('tablette', TABLETTE)!) }
@@ -322,6 +360,7 @@ if (PILOTEE) {
     const nouveau = !estSoir
     if (nouveau) {
       estSoir = true
+      titresEcrits(3)
       soir()
       tableau.racine.visible = true
     }
@@ -348,7 +387,7 @@ if (PILOTEE) {
         L.style = { matiere: 'papier', ecriture: (e.ecriture as Style['ecriture']) ?? ECRITURE_DE_BERENICE, encre: ENCRE_DE_BERENICE }
         ecrire(R.renderer, L.o, 'texte', L.texte, L.style, 6)      // six lignes, comme la première lettre : de grosses lettres
       }
-      if (e.tableau && !tableau.racine.visible) tableau.racine.visible = true
+      if (e.tableau) { tableau.racine.visible = true; titresEcrits(3) }
       const c = e.epinglee as Case | null | undefined
       if (c && !L.ou.startsWith(`${c}.`)) envoyer(L, libre(c, PLACES)!)
       else if (!c && e.lettre !== 'par-terre' && tableau.racine.visible && !L.ou.startsWith('tablette.')) {
@@ -363,16 +402,17 @@ if (PILOTEE) {
       else if (montre.startsWith('grat')) { cadrer('meuble'); gratter(); await pause(2.4); cadrer('soir') }
       else if (montre.startsWith('sur le plancher')) { cadrer('meuble'); await pause(2.2) }
       else if (montre.startsWith('Barnabé accroche')) {
-        cadrer('enquete')
-        await pause(0.5)
+        commencerLeTableau(true)
+        cadrer('construire')
+        await pause(0.4)
         tableau.racine.visible = true
         apparait = 0
-        await pause(1.0)
-        if (L.ou === 'sol') versLaTablette()
-        await pause(1.2)
-      } else await pause(1.4)
+        await pause(0.9)
+      } else if (montre.startsWith('sur le tableau, ')) ecrireLeTitre(CASES.find((c) => montre.includes(QUESTIONS[c]))!, montre.includes('Barnabé') ? barnabe : plume)
+      else await pause(1.4)
     },
-    geste(sur) {
+    async geste(sur) {
+      if (enConstruction) { await ecriture; commencerLeTableau(false); if (L.ou === 'sol') versLaTablette() }
       if (sur !== 'lettre-par-terre' && sur !== 'tableau-d-enquete' && sur !== 'papiers') return Promise.reject(new Error(`geste inconnu ici : ${sur}`))
       cadrer(sur === 'lettre-par-terre' ? 'meuble' : 'tableau')
       $('#quoi').textContent = ''

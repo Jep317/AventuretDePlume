@@ -1,7 +1,7 @@
 import type { Emotion } from '../noyau/emotions'
 import type { Condition, Defi, Effet, Element, FaitDef, Issue, Lieu, Moment, Objet, Pas } from '../noyau/types'
 import { ECRITURE_DE_BERENICE, GARDIENS } from './gardiens'
-import { auTableau, nomme, pose, type Indice } from './montagne'
+import { auTableau, casesChoisies, nomme, pose, type Indice } from './montagne'
 import type { But } from './prologue'
 
 /**
@@ -68,12 +68,12 @@ export type Suspect = keyof typeof SUSPECTS
 
 /** Ce que Plume épingle au tableau d'enquête, en plus des indices de « Là-haut » (`TABLEAU`). */
 export const TABLEAU_MYSTERE: Record<string, Indice> = {
-  'indice.merci-pour-la-nuit': { question: 'qui', nom: 'la deuxième lettre, qui dit merci pour la nuit de la tempête' },
+  'indice.merci-pour-la-nuit': { question: 'qui', aussi: 'pourquoi', nom: 'la deuxième lettre, qui dit merci pour la nuit de la tempête' },
   'indice.terre-fraiche': { question: 'comment', nom: 'une pincée de terre fraîche, trouvée sous le vieux meuble' },
   'indice.regle-des-gardiens': { question: 'pourquoi', nom: 'la règle des gardiens de la Lanterne' },
   'indice.derniere-gardienne': { question: 'qui', nom: 'le nom de la dernière gardienne' },
   'indice.patte-violette': { question: 'qui', nom: 'la patte aux doigts violets' },
-  'indice.clochette': { question: 'qui', nom: 'la clochette, entendue sous le plancher' },
+  'indice.clochette': { question: 'qui', aussi: 'comment', nom: 'la clochette, entendue sous le plancher' },
 }
 export const CONNAISSANCES_MYSTERE = [...Object.keys(TABLEAU_MYSTERE), 'indice.gisele-ecartee', 'indice.poeme-ecarte', 'indice.rosalie-ecartee', 'indice.encre-de-mure']
 
@@ -81,7 +81,7 @@ export const CONNAISSANCES_MYSTERE = [...Object.keys(TABLEAU_MYSTERE), 'indice.g
 export const COLLE_A_BERENICE = ['berenice-etoiles', 'grosses-lettres', 'merci-pour-la-nuit', 'derniere-gardienne', 'regle-des-gardiens', 'patte-violette', 'clochette', 'odeur-de-mure', 'tache-violette']
 /** Ceux qui n'en parlent pas : ce que Barnabé répond (une aide, jamais « tu as faux »). PROPOSÉ. */
 const NE_COLLE_PAS: Record<string, string> = {
-  'encre-violette': 'Hmpf. L’encre est violette, oui. Mais ça ne dit pas de qui.',
+  'encre-violette': 'Hmpf. L’encre est violette, oui. Mais qui a de l’encre violette ?',
   'porte-fermee': 'Hmpf. Ça, ça dit COMMENT. Moi, je veux savoir QUI.',
   'terre-fraiche': 'Hmpf. Ça, ça dit par où on passe. Moi, je veux savoir QUI.',
   'poeme-bleu': 'Relis ce poème. Ses lettres sont-elles grosses ?',
@@ -94,6 +94,7 @@ const garde = (id: string): FaitDef => ({ id, valeurs: 'oui-non', depart: false,
 const enCours = (id: string): FaitDef => ({ id, valeurs: 'oui-non', depart: false, definitif: [true] })
 export const FAITS_MYSTERE: FaitDef[] = [
   ...Object.keys(TABLEAU_MYSTERE).map((i) => garde(pose(i))),
+  ...casesChoisies(TABLEAU_MYSTERE),
   garde('meuble.pousse'),
   garde('guet.fait'),
   garde('trappe.ouverte'),
