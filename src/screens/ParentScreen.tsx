@@ -17,8 +17,6 @@ import {
   deleteDictee,
   getState,
   progressOf,
-  readSaveFile,
-  replaceAll,
   resetAll,
   resetDictee,
   saveDictee,
@@ -27,6 +25,7 @@ import {
   updateSettings,
   useSave,
 } from '../state/store'
+import { readFullSave, restoreSave, writeSaveFile } from '../state/saveFile'
 
 type Tab = 'progress' | 'dictees' | 'voice' | 'sons' | 'data'
 
@@ -653,13 +652,16 @@ function DataTab() {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     setMsg({ ok: true, text: 'Fichier de sauvegarde téléchargé.' })
   }
-  const exportJson = () => download(JSON.stringify(getState(), null, 2), 'plume-sauvegarde')
+  const exportJson = () => download(writeSaveFile(getState()), 'plume-sauvegarde')
 
   const importJson = async (f: File) => {
     try {
-      const data = readSaveFile(await f.text())
-      if (!confirm(`Remplacer les données actuelles par celles du fichier (${data.dictees.length} dictée(s)) ?`)) return
-      replaceAll(data)
+      const data = readFullSave(await f.text())
+      const adventure = data.adventure
+        ? 'Les parties de l’aventure seront remplacées aussi.'
+        : 'Ce fichier ne contient pas l’aventure : celle de cet appareil sera gardée.'
+      if (!confirm(`Remplacer les données actuelles par celles du fichier (${data.save.dictees.length} dictée(s)) ? ${adventure}`)) return
+      restoreSave(data)
       setMsg({ ok: true, text: 'Données importées.' })
     } catch (e) {
       setMsg({ ok: false, text: `Import impossible : ${(e as Error).message}` })
@@ -672,7 +674,7 @@ function DataTab() {
         <h2>Sauvegarde</h2>
         <p className="muted">
           La progression est enregistrée automatiquement dans ce navigateur, sur cet appareil. Pour la transférer sur un autre appareil ou
-          la mettre à l’abri, exportez-la en fichier JSON.
+          la mettre à l’abri, exportez-la en fichier JSON. Le fichier contient aussi l’aventure de chaque mascotte.
         </p>
         <div className="row">
           <button type="button" className="pbtn primary" onClick={exportJson}>
