@@ -55,6 +55,10 @@ export const APRES = !COURRIER && (params.has('promenade') || params.has('apres-
 /** La même promenade AVANT la tempête (`#promenade`) : à la fin de la partie ouverte en ligne, l'enfant continue à explorer
  *  s'il veut (Jérémie, 26/12). Rien de la tempête : ni Lili et ses pots, ni murs gris, ni horloge arrêtée. */
 export const PROMENADE = APRES && params.has('promenade')
+/** Le chemin du moulin, sur la place. */
+export const MOULIN = 'riviere.rive-ouest'
+/** La gare, au bout de la rue de Mirabou : en promenade, on y prend le petit train, sans se promener sur sa place. */
+export const GARE = 'village.gare'
 /** Ce que la tempête a laissé au village se voit. */
 export const TEMPETE_PASSEE = APRES && !PROMENADE
 /** L'ENQUÊTE (`#enquete`, lot JE2) : le village le jour où l'on cherche qui écrit en violet. On va voir Rosalie et le Capitaine

@@ -3634,6 +3634,10 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&mach
 - *Un battant qui s'ouvre* (trappe, porte) : regarder l'image OUVERTE, pas seulement fermée. Celui du quai traversait la machine ; il
   s'ouvre du côté libre. Une lueur (toujours face à la caméra) se pose au ras de sa source, sinon elle tache ce qui est derrière.
 - *L'écrit court* des passages : une seule consigne, positive (« pas la feuille » retiré) ; la version longue garde « mais laisse… ».
+- *Un passage se montre avant qu'on quitte son lieu, jamais après* (Jérémie, 26/12 : le gros rocher ramenait Plume sur la rive qu'elle
+  venait de quitter). `rocherAvantDeTraverser` : le pont fini (les planches, ou à trois), juste avant la traversée ; sinon au
+  carrefour. `HEROS=gribouille jouer-pont.cjs --voie A` et `--voie CH` le vérifient (avec HEROS, le robot ouvre `apercus/prologue` :
+  refaire le lien d'abord, ou donner `SERVEUR=`).
 - *À relire en jeu* : toutes les répliques et les trois écrits (PROPOSÉS, sans voix enregistrée).
 
 ### L'aventure entière en une page privée claude.ai (24/12, « je reste bloqué sur le titre »)
@@ -3736,6 +3740,18 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&mach
 - **Au passage** : le bouton « Réentendre » de la nuit et de la montagne était caché sous la maison ; il est à sa droite.
 - **Resté au début du tableau** : l'arrivée en bateau, les grottes et le bateau des loutres (courts).
 - **À mesurer sur un vrai téléphone** : la durée de chaque attente.
+
+### Se promener entre deux parties en ligne (26/12)
+
+- **Le besoin** : la partie ouverte finie, l'enfant explorait le village, mais le chemin du moulin lui répondait « la suite est
+  fermée » alors qu'il avait déjà réparé le pont.
+- **La promenade** : `jouer.ts` (`suitePromenade`) passe du village (`tournee.html#promenade`) au pont
+  (`pont.html#promenade&voie=…`), aux grottes et au bateau. Rien n'est gardé : ni la partie, ni les souvenirs
+  (`src/souvenirs.ts` ne garde rien dans une page `#promenade`).
+- **Le pont comme il l'a laissé** : `src/pont-promenade.ts` le fabrique par le moteur d'après la voie de la rivière ; aucune sauvegarde à
+  convertir, une partie déjà arrêtée là le retrouve aussi.
+- **Règle** : un lieu où l'enfant est déjà allé reste ouvert ; seul ce qu'il n'a pas encore vu peut dire « encore fermé ».
+- Robots : `jouer-fin-traversee.cjs --seulement pont`, `jouer-pont.cjs --page ../../dist/pont.html --voie PR-augustin`.
 
 ### Les étoiles, les panneaux, les pelotes (lot JA2, 22/12)
 
@@ -3851,6 +3867,10 @@ Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel 
   `node outils/jouer-train.cjs [--lent] [--taille 915x412 --doigt]` ; `jouer-pont.cjs --voie TR` (Mirabou, le village) et `TRA` (la
   rive est après A) ; `jouer-rive-est.cjs --tout` et `jouer-montagne.cjs --voie A` prennent aussi le train. Tout robot peut
   le jouer par `outils/train-robot.cjs`.
+- *En se promenant après la fin* (26/12, `#promenade`) : au bout de la rue de Mirabou, « La gare » ouvre le train tout de suite, sans
+  le quai ni la place de la gare. Au moulin s'ouvre la visite du pont ; à la rive est, celle de la halte (`rive-est.html#promenade`),
+  où les chemins de la suite répondent `HALTE_FERMEE`. Pont pas réparé : Hector dit que le train s'arrête avant la rivière. Rien
+  n'est gardé. Robot : `outils/jouer-train-promenade.cjs augustin|partagee|firmin|aucune`, sur `dist/`.
 - *Devenu commun* : `REPLATS` et `NUS` (riviere-relief.ts), des places aplanies ou sans herbe dans le terrain de la rivière ;
   une page ouverte par-dessus une autre qui dort ; les couleurs et la locomotive du petit train (`petit_train.py`).
 - *Propre à la scène* : wagons, volets roulants, surprises, fumée, plans du voyage.
@@ -3862,8 +3882,16 @@ Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel 
 - *Ce qui bouge* (`src/train-vif.ts`, commun à la page du train, au pont, à la halte et à la gare du village) : `Roues` (rayons et
   bielle, d'après les accroches `roue.*` et `motrice.*` ; la hauteur de l'accroche est le rayon), `Fumee` (bouffées et vapeur),
   `TrainVivant` (l'objet petit_train d'un seul tenant : il suffit de lui donner l'image). Sans lui, les roues sont pleines.
+- *Partout le même train* (26/12, Jérémie : « c'est pas le train définitif ? ») : `petit_train` (pont, halte, gare du village, horloge)
+  est la locomotive et les trois wagons du voyage, volets baissés, d'un seul tenant ; `wagon()` (train_wagon.py) et `volet()`
+  (train_volet.py) dessinent les deux, donc un changement du wagon se voit partout (refabriquer aussi `petit_train`).
+  `nommerLesWagons` (train-vif.ts) écrit une gare sur chacun. 7,8 m de long : un décor qui le pose garde 6,7 m de rails derrière.
 - *Devenu commun à l'atelier* : `doux=True` sur une forme d'un morceau assemblé la rend ronde à la lumière (chaudière, dôme),
   ses fonds plats restant plats, sans arrondir les planches d'à côté.
+- *Le pont réparé : en train, ou à pied* (Jérémie, 26/12) : la dernière planche posée, deux boutons avant de traverser (`passerEnTrain`,
+  pont.ts) ; le train attend dans l'image (vue `train-attend`). En train, on ne descend qu'à la rive est (`auTrain(['rive-est'])`), puis la
+  page finit comme à pied. Avant, Plume traversait toute seule et le bouton du train ne venait qu'en revenant au moulin. Robot :
+  `jouer-pont.cjs --voie TRA` (en train), `A` (à pied), `TRB` (le train du carrefour), reprise `pont-A-passer`.
 - *Limites* : de la rive est et de la montagne, Mirabou et Le Moulin ne sont que des escales (ces pages ne savent pas montrer la
   suite) ; les répliques neuves n'ont pas de voix enregistrée.
 
@@ -5778,7 +5806,7 @@ La poste (`poste-mystere.html`) est le centre : on en part et on y revient. La t
 ## Ouvrir l'aventure en ligne partie par partie (26/12)
 
 - **Tout est dans `main`, la suite n'est pas publiée** : `outils/en-ligne.cjs` (à la racine) construit les seules pages des parties ouvertes (`lien.cjs --pages …`) et dit laquelle aux pages (`VITE_PARTIE_OUVERTE`, lu par `src/parties.ts`). Sans ce réglage, tout est ouvert : le lien ★ et les robots ne changent pas.
-- **Finir une partie** : la page garde un point au bord de la suite (`plus.reveil`), puis `signalerFin({ vers: 'a-suivre' })`. jouer.ts montre « À suivre ! », aussi quand l'enfant revient, et dit d'attendre un peu ; il ne propose pas de rejouer (cela effacerait ce point), mais dit qu'une autre mascotte peut jouer depuis le début : elle a sa propre partie. Le pont passé, l'enfant continue à explorer s'il veut (`tournee.html#promenade` : le village d'avant la tempête et ses petits jeux, rien n'en est gardé dans l'histoire) ou revient à la carte ; touché en promenade, le chemin du moulin dit que la suite est encore fermée (`SUITE_FERMEE`). Partie ouverte plus tard : « Reprendre » part de là. L'écran resté ouvert regarde si le site a changé quand on y revient, et se recharge alors (`src/mise-a-jour.ts`).
+- **Finir une partie** : la page garde un point au bord de la suite (`plus.reveil`), puis `signalerFin({ vers: 'a-suivre' })`. jouer.ts montre « À suivre ! », aussi quand l'enfant revient, et dit d'attendre un peu ; il ne propose pas de rejouer (cela effacerait ce point), mais dit qu'une autre mascotte peut jouer depuis le début : elle a sa propre partie. Le pont passé, l'enfant continue à explorer s'il veut (`tournee.html#promenade` : le village d'avant la tempête et ses petits jeux, rien n'en est gardé dans l'histoire), retourne au pont (« Se promener entre deux parties en ligne ») ou revient à la carte ; au bout du pont, le chemin de l’est dit que la suite est encore fermée (`SUITE_FERMEE`). Partie ouverte plus tard : « Reprendre » part de là. L'écran resté ouvert regarde si le site a changé quand on y revient, et se recharge alors (`src/mise-a-jour.ts`).
 - **Robots** : `jouer-prologue.cjs --lien ../../dist --partie1` (jeu construit avec `PARTIE=1`) ; `jouer-reprise.cjs --seulement tournee-reveil` (la suite vient de s'ouvrir).
 - **La fin de la partie 2** (`finirLaTraversee`, rive-est.ts) : les cinq chemins (et le train) arrivent tous à la halte ; la partie finit là, une fois pour toutes, et pas dans chaque page de traversée. Une phrase par chemin (`DE_L_AUTRE_COTE`), 20 gemmes, puis les deux lettres qui restent, sans dire où elles vont (c'est le défi du poteau). Elle n'existe que si la partie 3 est fermée : dans le lien ★, rien ne change. Robot : `jouer-fin-traversee.cjs`.
 
