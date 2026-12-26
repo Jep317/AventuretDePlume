@@ -3,7 +3,7 @@
 //              dans son adresse, sait qu'Ondine a conduit et que la voie est « aucune » ;
 //   grottes  : la sortie avec Mamie Bérénice (elle a guidé Plume, deux indices) ;
 //   la-haut  : le soir de la journée là-haut (Chevrette, la lumière, l'invitée, les indices au tableau) ;
-//   efface   : un essai ne lit ni n'écrit rien, un souvenir illisible n'arrête rien, « Recommencer du début » efface.
+//   efface   : un essai ne lit ni n'écrit rien, un souvenir illisible n'arrête rien, une partie neuve efface.
 // Usage : [CHROMIUM=…] node outils/jouer-souvenirs.cjs [--lien dossier] [--seulement bateau,grottes] [--captures dossier]
 const { val, verif, lancerNavigateur } = require('./robot.cjs')
 const { execFileSync } = require('node:child_process')
@@ -91,14 +91,12 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     efface: async () => {
       const garde = JSON.stringify({ version: 1, faits: { chevrette: 'clochette' }, indices: [], traversees: ['pont'] })
       const lu = () => p0.evaluate((k) => localStorage.getItem(k), SOUVENIRS)
-      const boutons = (t) => p0.locator('#carte button', { hasText: t }).click({ force: true })
       await ouvrir(p0, { [REPRISE]: partie('tri.html'), [SOUVENIRS]: garde })
       await ouvrir(p0, {}, '&tableau=arrivee')
       await partir()
       await p0.waitForTimeout(600)
       verif((await lu()) === garde, 'un essai a changé le souvenir')
-      await ouvrir(p0, {})
-      await boutons('Recommencer'); await boutons('Oui')
+      await ouvrir(p0, { [REPRISE]: null })     // plus de partie gardée : on commence du début
       verif((await lu()) === garde, 'effacé avant le nouveau départ')
       await p0.waitForFunction(() => window.prologue.etat().rang === 0 && window.prologue.etat().page === 'arrivee.html' && window.prologue.etat().pret, null, { timeout: 60000 })
       await partir()
