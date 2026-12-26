@@ -25,6 +25,8 @@ const foyers: Point[] = [], fleurs: Point[] = [], postes: Object3D[] = [], papil
 
 /** Une maison sur trois fume quand la même revient dans une rue. */
 const UNE_SUR = 3
+/** Deux cheminées qui fument sont au moins à cette distance (m). */
+const ECART = 4
 /** Un tableau monté (rendu.ts, `habiller`) : ses cheminées, ses pots de fleurs, sa poste. */
 export function noterLesVies(T: Tableau): void {
   const vues = new Map<string, number>()
@@ -53,7 +55,7 @@ const sousUn = (o: Object3D, porteur: Object3D): boolean => { for (let x: Object
 // ─── Les dessins ─────────────────────────────────────────────────────────────────────────────────
 const FIN = '#include <tonemapping_fragment>\n#include <colorspace_fragment>'
 /** Au plus tant de cheminées, de bouffées par cheminée, de papillons. */
-const CHEMINEES = 10, BOUFFEES = 9, PAPILLONS = 4
+const CHEMINEES = 8, BOUFFEES = 9, PAPILLONS = 4
 /** La place que prend un papillon en volant (m). */
 const COIN = new Vector3(1.05, 0.4, 0.85)
 /** Un oiseau au loin : sa distance (m), et l'envergure qui va avec. */
@@ -101,7 +103,7 @@ function fumees(): { objet: Points<BufferGeometry, ShaderMaterial>; poser(ou: Ve
   const g = new BufferGeometry().setAttribute('position', base).setAttribute('age', new BufferAttribute(age, 2))
   const m = new ShaderMaterial({
     fog: true, transparent: true, depthWrite: false,
-    uniforms: UniformsUtils.merge([UniformsLib.fog, { t: { value: 0 }, haut: { value: 400 }, clair: { value: 1 }, image: { value: null } }]),
+    uniforms: UniformsUtils.merge([UniformsLib.fog, { t: { value: 0 }, haut: { value: 400 }, clair: { value: 1 }, teinte: { value: new Color() }, image: { value: null } }]),
     vertexShader: `attribute vec2 age; uniform float t, haut; varying float vA; varying float vS;
       #include <fog_pars_vertex>
       void main() {
@@ -110,15 +112,15 @@ function fumees(): { objet: Points<BufferGeometry, ShaderMaterial>; poser(ou: Ve
         vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mvPosition;
         gl_PointSize = (0.42 + 1.05 * u) * (0.85 + 0.3 * age.y) * haut / -mvPosition.z;
-        vA = smoothstep(0.0, 0.07, u) * pow(1.0 - u, 1.1) * 0.85;
+        vA = smoothstep(0.0, 0.07, u) * pow(1.0 - u, 1.1) * 0.75;
         vS = age.y > 0.5 ? 1.0 : -1.0;
         #include <fog_vertex>
       }`,
-    fragmentShader: `uniform sampler2D image; uniform float clair; varying float vA; varying float vS;
+    fragmentShader: `uniform sampler2D image; uniform float clair; uniform vec3 teinte; varying float vA; varying float vS;
       #include <fog_pars_fragment>
       void main() {
         vec4 c = texture2D(image, vec2(0.5 + vS * (gl_PointCoord.x - 0.5), 1.0 - gl_PointCoord.y));
-        gl_FragColor = vec4(c.rgb, c.a * vA * clair);
+        gl_FragColor = vec4(c.rgb * teinte, c.a * vA * clair);
         ${FIN}
         #include <fog_fragment>
       }`,
@@ -300,7 +302,12 @@ export function poserPetitesVies(monde: Scene, camera: PerspectiveCamera, render
 
     if (foyers.length) {
       let vus = clair > 0.01 ? foyers.filter((f) => seVoit(f.o, monde)).map(place) : []
-      if (vus.length > CHEMINEES) vus = vus.map((p) => ({ p, d: p.distanceTo(camera.position) })).sort((a, b) => a.d - b.d).slice(0, CHEMINEES).map((x) => x.p)
+      // Les plus proches d'abord, et jamais deux colonnes côte à côte.
+      if (vus.length > 1) {
+        const tri = vus.map((p) => ({ p, d: p.distanceTo(camera.position) })).sort((a, b) => a.d - b.d), garde: Vector3[] = []
+        for (const { p } of tri) if (garde.length < CHEMINEES && garde.every((q) => q.distanceTo(p) > ECART)) garde.push(p)
+        vus = garde
+      }
       if (vus.length && !fumee) fumee = fumees()
       if (fumee) {
         const cle = vus.map((p) => p.toArray().map((x) => x.toFixed(2)).join()).join(' ')
@@ -310,6 +317,8 @@ export function poserPetitesVies(monde: Scene, camera: PerspectiveCamera, render
         const u = fumee.objet.material.uniforms
         u.t.value = t
         u.clair.value = clair
+        // Le soir, sous un ciel couvert : la couleur du ciel, pas un blanc de plein jour.
+        if (clair > 0.01) (u.teinte.value as Color).set('#FFFFFF').lerp(fond!, 0.75 * (1 - jour))
         u.haut.value = renderer.getDrawingBufferSize(taille).y * camera.projectionMatrix.elements[5] / 2
       }
     }

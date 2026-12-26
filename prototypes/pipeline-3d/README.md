@@ -5948,7 +5948,7 @@ Avant, un chemin étroit peint triangle par triangle avait un bord en dents de s
 - **Oiseaux au loin** : quatre petits vols qui tournent autour de la caméra, à 60 m, seulement sur le bleu du jour (`partDeJour`). Un
   relief les cache. Au quai et au ponton, les mouettes d'avant restent.
 - **Fumée des cheminées** : une maison fume si sa fiche a une accroche `foyer…` (`o.accroche` à l'atelier, à la bouche de la cheminée ;
-  `facade` de `_village.py` la donne d'office). Quand la même maison revient dans une rue, une sur trois fume. Rien dans le noir. Le train
+  `facade` de `_village.py` la donne d'office). Quand la même maison revient dans une rue, une sur trois fume, et deux colonnes sont à 4 m au moins. Le soir, la fumée prend la couleur du ciel ; rien dans le noir. Le train
   et le pain brûlé gardent `src/fumee.ts` : leurs bouffées partent à la demande.
 - **Papillons** : le jour, au plus quatre, sur les fleurs les plus proches dans l'image (`fleurettes` de `details.ts`, objets `*_fleurs`), jamais
   là où ils traverseraient un meuble, un mur ou un personnage. Un lieu qui a ses `place_papillon` garde les siens.
