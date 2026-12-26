@@ -9622,5 +9622,63 @@
   "exag": 0.85,
   "cfg": 0.3,
   "emotion": null
+ },
+ "7121c060": {
+  "qui": "boulon",
+  "texte": "Le mot du professeur ! Il dit quand l’étoile se lève.",
+  "fichier": "7121c060.mp3",
+  "sim": 1.0,
+  "entendu": "Le mot du professeur, il dit quand l'étoile se lève.",
+  "duree": 3.52,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "elle s’en souvient"
+  }
+ },
+ "be0112b1": {
+  "qui": "boulon",
+  "texte": "Elle est là ! Vite, on pose la lumière dans la Lanterne !",
+  "fichier": "be0112b1.mp3",
+  "sim": 1.0,
+  "entendu": "Elle est là. Vite, on pose la lumière dans la lanterne.",
+  "duree": 3.27,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "c81161aa": {
+  "qui": "boulon",
+  "texte": "Touche nos amis : ils ont tous quelque chose à te dire !",
+  "fichier": "c81161aa.mp3",
+  "sim": 1.0,
+  "entendu": "Touche nos amis, ils ont tous quelque chose à te dire.",
+  "duree": 3.01,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "31bb3f82": {
+  "qui": "boulon",
+  "texte": "On a rallumé la Grande Lanterne. Toi et moi !",
+  "fichier": "31bb3f82.mp3",
+  "sim": 1.0,
+  "entendu": "On a rallumé la grande lanterne. Toi et moi,",
+  "duree": 3.3,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émue"
+  }
  }
 }
