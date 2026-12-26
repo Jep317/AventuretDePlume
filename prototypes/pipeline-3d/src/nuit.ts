@@ -22,6 +22,7 @@ import { ECRITURE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
 import './andika'
 import { animerSons, attendreLeDepart, brancherBarre, rideau, titrer } from './chapitre'
 import { mainApres } from './la-main'
+import { insecable } from './etiquette'
 import { Aides } from './aides'
 import { SonDesLieux } from './ambiance-lieux'
 import { $, params, pleinEcran, surErreur, tenirJournal, VERSION } from './page'
@@ -290,7 +291,7 @@ const ecrit = $('#ecrit-nuit')
 const echelleEcrit = () => { $('#ecrit-nuit .en-table').style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 915, innerHeight / 412)})` }
 addEventListener('resize', echelleEcrit)
 function montrerEcrit(texte: string): void {
-  $('#ecrit-nuit .en-papier').textContent = texte
+  $('#ecrit-nuit .en-papier').textContent = insecable(texte)      // jamais un « ! » seul à la ligne
   $('#ecrit-nuit .en-boutons').innerHTML = ''
   echelleEcrit()
   ecrit.hidden = false
@@ -647,7 +648,7 @@ window.nuit = {
     attente, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, page: pageCourante, carte: !$('#carte').hidden,
     voie: VOIE, conductrice: etat.faits['bateau.conductrice'] ?? null,
     veilles: etat.faits['tempete.veilles'], passee: passee(), lieux: lieuxDesAides(), plan: plan.ouvert, tenu: plan.tenu, prevenu: etat.faits['tempete.prevenu'],
-    ecrit: ecrit.hidden ? null : { texte: $('#ecrit-nuit .en-papier').textContent, boutons: Array.from(ecrit.querySelectorAll<HTMLElement>('.en-boutons button'), (b) => b.dataset.id) }, gazette: !!etat.joues['gazette-2'],
+    ecrit: ecrit.hidden ? null : { texte: $('#ecrit-nuit .en-papier').textContent!.replace(/[\u00a0\u202f]/g, ' '), boutons: Array.from(ecrit.querySelectorAll<HTMLElement>('.en-boutons button'), (b) => b.dataset.id) }, gazette: !!etat.joues['gazette-2'],
     panneau: document.querySelector('.annexe')?.className ?? null,
     bilans: Object.fromEntries(TEMPETE.POSTES.map((p) => [p, bilan(p)])), sait: [...etat.sait],
     vues: pagesVues, enquete: { lettre: etat.sait.includes('indice.porte-fermee'), ouverte: !!etat.faits['enquete.ouverte'], epinglee: !!etat.faits['enquete.pose.porte-fermee'], but: !!etat.joues['en-route-pour-la-haut'] }, choix: Array.from(document.querySelectorAll<HTMLElement>('#choix:not([hidden]) button, #ecrit-nuit:not([hidden]) button[data-choix]'), (b) => b.dataset.id),
