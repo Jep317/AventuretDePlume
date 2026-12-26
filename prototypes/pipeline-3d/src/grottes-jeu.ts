@@ -9,7 +9,7 @@
 //   D2 la galerie : dans le noir, à l'écho (22/12) : Mamie passe devant, déroule la corde et sonne sa clochette ; l'onde
 //      de lumière dessine un instant la grotte ; l'enfant touche du côté où elle a sonné et Plume, qui tremble, y va à
 //      petits pas ; de l'autre côté, une flaque (elle se mouille les pattes et revient) ; jamais perdu, jamais pressé ;
-//   D3 le carrefour : « Lis-moi les plaques » ; Mamie dit où elle veut aller (version courte : « Il faut sortir. »,
+//   D3 le carrefour : « Lis-moi les plaques » ; Mamie dit où elle veut aller (« Je veux revoir le jour, moi ! » ;
 //      longue : « là où il y a des arbres ») ; on touche une plaque : le moteur juge ; la salle des cristaux : Mamie dit
 //      non (réplique PROPOSÉE) et on relit ; la sortie : on monte la galerie de gauche ;
 //   D4 la sortie du haut : l'odeur de mûre, la tache violette sur la corde nouée au crochet, le jour ; Mamie dit au
@@ -53,6 +53,7 @@ import { ECHO_NOM, PROPOSER as SON_ECHO } from './echo-farceur.textes'
 import { jeuDemande, jouerAPart } from './jeux-a-part'
 import { peutProposer, proposer } from './proposer'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
+import { PAS_LA_SALLE, PLAQUE } from './guide.textes'
 import { DELAIS, relancer } from './relance'
 import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
 import { panneauOuvert, type Dire } from './panneau'
@@ -89,7 +90,6 @@ const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
 
 /** Répliques de la page, PROPOSÉES (à relire en jeu, puis à passer dans les fiches si elles restent). */
 const PROPOSE = {
-  salle: 'Hum… par là, ça descend. Moi, je veux sortir ! Relis bien.',
   salleLongue: 'Hum… par là, ça descend vers l’eau. Moi, je veux voir des arbres ! Relis bien.',
   // Les relances de l'entrée (lot CR7).
   ouverture: 'Il y a une grande ouverture toute noire, dans la colline…',
@@ -445,7 +445,8 @@ async function temps(montre: string): Promise<void> {
     // Les deux paroles sont dans la fiche (le texte entre guillemets) : courte et moyenne, ou longue.
     const q = [...montre.matchAll(/«\s*([^»]+?)\s*»/g)].map((x) => x[1])
     tourner(mamie, plume.racine.position)
-    await dire(MAMIE, (VERSION === 'P5' ? q[1] : q[0]) ?? q[0], 'ecouter')
+    envieDeMamie = { qui: MAMIE, texte: (VERSION === 'P5' ? q[1] : q[0]) ?? q[0] }
+    await dire(MAMIE, envieDeMamie.texte, 'ecouter', true)
   } else if (montre.startsWith('Plume sent une odeur de mûre')) {
     // D4 : la galerie de gauche, qui monte ; la corde jusqu'au crochet ; la tache violette ; le jour.
     suivre = true
@@ -851,6 +852,15 @@ async function laCloche(): Promise<void> {
   await derouler()
 }
 
+/** Où Mamie veut aller, telle qu'elle vient de le dire. */
+let envieDeMamie = { qui: MAMIE, texte: '' }
+/** Les deux plaques se touchent ; à qui attend, le geste, puis ce que Mamie veut (jamais le mot de la plaque). */
+function plaqueTouchee(): Promise<Touchable> {
+  const attente = attendreToucher([{ vers: 'case:sortie', objets: ['carrefour#sortie'] }, { vers: 'case:salle', objets: ['carrefour#salle'] }])
+  const redire = (r: { qui: string; texte: string }) => { const d = dire(r.qui, r.texte, undefined, true); voix.libre(d); return d }
+  relancer(attente, [{ apres: DELAIS[0], dire: () => redire(PLAQUE) }, { apres: DELAIS[1], dire: () => redire(envieDeMamie) }], () => !!voix.parle || !$('#bulle').hidden)
+  return attente
+}
 // ─── D2, D3, D4 : la galerie, le carrefour, la sortie du haut ─────────────────────────────────────
 async function laGalerie(): Promise<void> {
   // On entre ensemble dans la bouche, puis le noir.
@@ -879,14 +889,14 @@ async function laGalerie(): Promise<void> {
     if (!w || w.pas.t !== 'geste') break
     const pas = w.pas as Geste
     noter('le carrefour : sortie, salle')
-    const t = CRISTAUX_DIRECT ? { vers: 'case:sortie' } : await attendreToucher([{ vers: 'case:sortie', objets: ['carrefour#sortie'] }, { vers: 'case:salle', objets: ['carrefour#salle'] }])
+    const t = CRISTAUX_DIRECT ? { vers: 'case:sortie' } : await plaqueTouchee()
     const cas = t.vers.slice(5)
     const issue = issueAt(H, pas, cas)
     noter(`touché : la plaque « ${cas} » → le moteur répond « ${issue} »`)
     etat = step(H, etat, ctx, issue)
     if (pas.issues.find((o) => o.id === issue)?.aide) {
       void gens.get(MAMIE)!.vie.jouer('non')
-      await dire(MAMIE, VERSION === 'P5' ? PROPOSE.salleLongue : PROPOSE.salle, 'non', true)
+      await dire(MAMIE, VERSION === 'P5' ? PROPOSE.salleLongue : PAS_LA_SALLE.texte, 'non', true)
       continue
     }
     await lesCristaux()

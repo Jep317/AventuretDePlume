@@ -94,7 +94,7 @@ const L = new LieuPilote({
   vues: VUES,
   autres: { anatole },
   choses: {
-    reveil: { objets: ['reveil#cadran', 'reveil', 'maison#fenetre'], place: PLACES.reveil },
+    reveil: { objets: ['reveil#cadran', 'reveil', 'maison#fenetre', 'tour#porte'], place: PLACES.reveil },
     telescope: { objets: ['lunette#oculaire', 'lunette', 'tube'], place: PLACES.lunette, par: [[l0.x, l0.z + 1.12]] },
     'attendre:soir': { objets: ['banc'] },
     anatole: { objets: ['perso:anatole', 'tour#porte'], place: PLACES.devantAnatole },

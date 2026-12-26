@@ -14,10 +14,10 @@ export const BRASERO = {
   // Tout le monde.
   vu: d('plume', 'Oh, un vieux brasero ! Il est tout froid. Et derrière, on ne voit rien.', 'curiosite'),
   attend: d(MAMIE, 'Il attend la flamme d’un petit dragon. Un jour, peut-être…', 'tendresse'),
-  suite: d(MAMIE, 'Viens, la sortie n’est plus très loin !', 'tendresse'),
+  suite: d(MAMIE, 'Viens, le jour n’est plus très loin !', 'tendresse'),
   // Pistache.
   demande: d(MAMIE, 'Il attend la flamme d’un petit dragon… comme toi ! Tu veux l’allumer ?', 'malice'),
-  relance: d('plume', 'Je souffle sur le brasero ? Ou on continue vers la sortie ?', 'curiosite'),
+  relance: d('plume', 'Je souffle sur le brasero ? Ou on continue le chemin ?', 'curiosite'),
   pret: d('plume', 'Je prends beaucoup d’air… et je souffle !', 'joie'),
   dessins: d('plume', 'Oh ! Il y a des dessins partout sur les murs !', 'surprise', 2),
   salle: d(MAMIE, 'La salle peinte ! Je croyais qu’elle n’existait pas.', 'surprise'),

@@ -25,6 +25,7 @@ import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { $, params, pleinEcran, surErreur, tenirJournal, VERSION } from './page'
 import { preparerDire } from './parole'
+import { PLACER } from './guide.textes'
 import { DELAIS, relancer } from './relance'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
@@ -380,7 +381,8 @@ function relancerALaPoste(): void {
   const occupe = () => attente !== 'poste' || !$('#bulle').hidden
   remettreAZero = relancer(p, [
     { apres: DELAIS[0], dire: () => { if (!tousPoses()) return dire(GUIDE.poser.qui, GUIDE.poser.texte, true); montrerLaSortie(); return dire(GUIDE.porte.qui, GUIDE.porte.texte, true) } },
-    { apres: DELAIS[1], dire: () => { montrerLaSortie(); return dire(GUIDE.vite.qui, GUIDE.vite.texte, true) } },
+    // Barnabé ne presse de partir que si tout le monde est posé ; sinon, on aide à placer, le plan sous les yeux (Jérémie, 26/12).
+    { apres: DELAIS[1], dire: () => { if (!tousPoses()) { if (!plan.ouvert) ouvrirPlan(); return dire(PLACER.qui, PLACER.texte, true) } montrerLaSortie(); return dire(GUIDE.vite.qui, GUIDE.vite.texte, true) } },
   ], occupe)
 }
 

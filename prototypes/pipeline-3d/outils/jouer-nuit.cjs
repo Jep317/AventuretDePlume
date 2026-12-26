@@ -153,6 +153,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   verifier(compte > but && compte < e.journal.findIndex((l) => /^Plume : Qui va où/.test(l)), 'Barnabé dit que le placement compte, avant le plan', e.journal)
   verifier(!e.journal.some((l) => /à écrire/.test(l)), 'plus rien « à écrire » dans la nuit', e.journal.filter((l) => /à écrire/.test(l)))
   await photo('poste-plan')
+  verifier(await p.evaluate(() => document.querySelector('#pn-partir').matches('.seul:not(.pret)')), 'personne n’est placé : « Partir » reste petit et gris', e)
   // Le plan : trois lieux, chacun avec son appel à lire ; cinq portraits en bande, assez gros pour un doigt.
   verifier((await p.locator('#plan-nuit .pn-lieu').count()) === 3 && (await p.locator('#plan-nuit .pn-aide').count()) === 5, 'trois lieux et cinq portraits', e)
   for (const l of ['port', 'boulangerie', 'riviere']) lisible(await mesure(`#plan-nuit [data-lieu="${l}"] .pn-appel`), `l'appel (${l})`)

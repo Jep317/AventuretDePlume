@@ -195,10 +195,17 @@ fs.mkdirSync(dossier, { recursive: true })
       await ouvert('case:salle')
       e = await etat()
       const chezLui = process.env.HEROS === 'pistache' && val('--passage', 'oui') !== 'non'
-      verifier((e.feu > 0.8) === chezLui && e.journal.some((j) => j.includes('la sortie n’est plus')), chezLui ? 'retour au chemin, le feu brûle' : 'le brasero reste froid, on continue')
+      verifier((e.feu > 0.8) === chezLui && e.journal.some((j) => j.includes('le jour n’est plus')), chezLui ? 'retour au chemin, le feu brûle' : 'le brasero reste froid, on continue')
       e = await etat()
       verifier(e.deroule > 0.3 && e.deroule < 0.7, `la corde déroulée jusqu'au carrefour (${e.deroule.toFixed(2)})`)
       await capture('carrefour')
+      if (args.includes('--patience')) {
+        await attendre(() => window.grottes.etat().journal.some((j) => j.includes('Touche la plaque qui mène dehors')))
+        await attendre(() => window.grottes.etat().journal.filter((j) => j.includes('Je veux revoir le jour, moi')).length > 1)
+        verifier(true, 'deux relances devant les plaques : le geste, puis ce que Mamie veut')
+        e = await etat()
+      }
+      verifier(!e.journal.some((j) => /^(Mamie|Plume).* : .*\bsorti(r|e)\b/.test(j)), 'personne ne dit le mot de la plaque avant qu’on la lise')
       await toucher('case:salle')
       await p.waitForTimeout(800)
       await capture('mamie-dit-non')

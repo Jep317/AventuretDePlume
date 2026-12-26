@@ -1619,6 +1619,11 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   de la rive est (banc après le poteau, baromètre le soir, un chemin qui quitte la page se confirme) ; nuit de
   tempête (Barnabé envoie à la porte quand tout le monde est posé, relances). Le matin d'après est déjà une visite
   guidée ; grottes et crique enchaînent vers la halte.
+- **Une relance dit le but et le geste, pas seulement les chemins** (26/12, revue « l'enfant sait-il quoi faire ? ») :
+  d'abord ce qu'il y a à faire ici (« Touche le banc pour attendre »), les chemins en second (`montagne.ts`, `butIci`). Elle
+  dépend de l'état : Barnabé ne presse de partir que si tout le monde est placé. Les boutons d'un choix arrivent avec la
+  question (`voix.libre`), jamais après. Devant un défi, la relance ne contient pas le mot à lire (les plaques : « revoir
+  le jour », pas « sortir »). Textes : `src/guide.textes.ts`.
 - *Leçon robot* : un mauvais choix rouvre les mêmes touchables très vite ; attendre « pret = faux » rate la fenêtre.
   Lire le toucher reçu au journal (`touché : …`) est sûr (jouer-rive-est).
 
@@ -2749,8 +2754,8 @@ voyait pas où toucher pour aider les castors. Enchaînement validé (21/12, 0 h
 - **La dispute de près** (nouveau moment `la-dispute`) : seulement au toucher d'Augustin, de Firmin ou du tas de
   poutres ; Firmin monte sur la berge à côté d'Augustin ; chacun dit en une phrase ce qu'il ferait des poutres ; P2
   annonce le choix. Les voies (`lire-la-notice`, `chez-firmin`, `proposer-la-passe`) demandent `dispute.entendue`.
-- **Le choix en boutons écrits** (`#choix-voie`, tous pareils) : Aider Augustin, Aider Firmin, (Partager les poutres
-  si le vieux plan est recollé), Pas encore. Les boutons viennent de ce que le moteur ouvre.
+- **Le choix en boutons écrits** (`#choix-voie`, tous pareils) : Aider Augustin : le pont, Aider Firmin : le barrage, (Partager les poutres
+  si le vieux plan est recollé), Chercher une autre idée (Lola appelle au grenier) ou Pas encore. Les boutons viennent de ce que le moteur ouvre.
 - Voie A plus courte : porter-poser 1,6 fois plus vite (depuis le 23/12, la vitesse est dans porter.ts même), Augustin va à la place pendant que Plume
   porte, un seul mot par planche dit pendant qu'elle revient. Mauvaise planche : elle tombe à l'eau, Brindille nage
   jusqu'à elle et la renvoie d'un coup de queue en arc sur le passage (vue `repeche`).

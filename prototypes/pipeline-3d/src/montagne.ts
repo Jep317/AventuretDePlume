@@ -67,6 +67,7 @@ import { respirer } from './proposer'
 import { Cadres, quand, type Scene } from './pilote'
 import { DELAIS, relancer } from './relance'
 import { direSurvol, relier } from './liens-boutons'
+import { A_ANATOLE, A_GISELE, ATTENDRE_LE_SOIR, LETTRE_ANATOLE, LETTRE_GISELE, MOT_DE_LA_PORTE, MOT_GISELE, PAPIER_BLEU, TELESCOPE } from './guide.textes'
 import { D_OU_VIENT_LA_POMME, OU_LA_POSER } from './pomme.textes'
 import { DEJA_DONNEE, PLUS_HAUT } from './poteau.textes'
 import { remplirSacoche } from './sacoche'
@@ -399,11 +400,23 @@ function but(): { qui: string; texte: string } | null {
   if (gisele && anatole) return etat.lieu === 'riviere.rive-est' ? replique('MO17') : null
   return anatole ? replique('MO20') : gisele ? replique('MO25') : null
 }
+/** Ce qu'il y a à faire dans ce lieu, d'après ce qui s'y touche (Jérémie, 26/12 : la relance disait les chemins, jamais le
+ *  but) ; null : rien de propre au lieu, le but de la journée suffit. La pomme en main a déjà sa consigne. */
+function butIci(ids: string[]): { qui: string; texte: string } | null {
+  if (enEnquete() || choisie === 'pomme') return null
+  if (ids.includes('papier-bleu')) return PAPIER_BLEU
+  if (propose('livrer.gisele')) return choisie === 'lettre.gisele' ? A_GISELE : LETTRE_GISELE
+  if (propose('mot-de-gisele')) return MOT_GISELE
+  if (ids.includes('attendre:soir')) return ATTENDRE_LE_SOIR
+  if (ids.includes('reveil')) return MOT_DE_LA_PORTE
+  if (propose('livrer.anatole')) return choisie === 'lettre.anatole' ? A_ANATOLE : LETTRE_ANATOLE
+  return ids.includes('telescope') ? TELESCOPE : null
+}
 /** Après un détour, le but de la journée est redit. */
 async function redire(): Promise<void> { const c = but(); if (c) await dire(c.qui, c.texte, true) }
 /** Le but redit pendant que l'enfant a la main : il se tait dès qu'il choisit (seulement une réplique à la fois : une
  *  liste comme celle des chemins s'attendrait elle-même). */
-const relance = (): Promise<void> => { const d = redire(); voix.libre(d); return d }
+const relance = (c = but()): Promise<void> => { const d = c ? dire(c.qui, c.texte, true) : Promise.resolve(); voix.libre(d); return d }
 /** Les relances d'une attente (src/relance.ts : deux au plus, jamais pendant une parole ni une marche ; un toucher
  *  remet le compte à zéro et les coupe). `marche` : Plume est déjà partie, l'attente n'est tenue qu'à l'arrivée. */
 function relancerIci(attendu: Promise<unknown>, marche: () => boolean, dires: (() => Promise<void>)[]): void {
@@ -462,7 +475,7 @@ async function attendreToucher(ids: string[]): Promise<string | null> {
   const aLaMain = () => attente === 'toucher' && ouvertsIci === ids && !!(la.etat?.() as { pret?: boolean } | undefined)?.pret
   const chemins = (relance: boolean) => direLesChemins({ lieu: etat.lieu, ouverts: () => (aLaMain() ? ids : []), parler: (v) => la.parlerChemin?.(v), dire: (qui, texte) => dire(qui, texte) }, relance)
   if (!etat.enCours) void quand(() => aLaMain() || attente !== 'toucher' || ouvertsIci !== ids).then(() => chemins(false))
-  relancerIci(touche, () => !aLaMain(), [() => (but() ? relance() : chemins(true)), () => chemins(true)])
+  relancerIci(touche, () => !aLaMain(), [() => { const b = butIci(ids) ?? but(); return b ? relance(b) : chemins(true) }, () => chemins(true)])
   try {
     return await touche
   } finally {
@@ -483,7 +496,7 @@ async function demander(autres: () => { id: string; bouton: string }[] = () => [
     const plus = autres()
     attente = 'choix'
     const choix = choisir([...options, ...plus], image && (() => scene!.toucher!(Object.keys(image))), image, enBas)
-    if (enBas) relancerIci(choix, () => false, [relance, relance])
+    if (enBas) relancerIci(choix, () => false, [() => relance(), () => relance()])
     const touche = await choix
     attente = 'occupe'
     const id = image?.[touche] ?? touche

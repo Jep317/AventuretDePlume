@@ -31,6 +31,8 @@
 #plan-nuit #pn-partir { display: flex; align-items: center; justify-content: center; flex-direction: row; gap: 8px; width: auto; padding: 0 20px; height: 68px; border-radius: 16px; background: #fffaf0; font-size: 28px; line-height: 32px; font-weight: 700;
   box-shadow: 0 4px 0 #c9a97e, 0 8px 14px rgba(0, 0, 0, 0.3); }
 #plan-nuit #pn-partir span { font-size: 30px; line-height: 34px; }
+#plan-nuit #pn-partir.seul { height: 48px; padding: 0 14px; font-size: 20px; font-weight: 400; background: #cfc8bc; color: #4d463d; box-shadow: 0 2px 0 #9a8f80; }
+#plan-nuit #pn-partir.seul span { font-size: 20px; filter: grayscale(1); }
 #plan-nuit #pn-partir.pret { background: #ffe9a8; animation: pn-pret 1.4s ease-in-out infinite; }
 @keyframes pn-pret { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 @media (prefers-reduced-motion: reduce) { #plan-nuit #pn-partir.pret { animation: none; } }
