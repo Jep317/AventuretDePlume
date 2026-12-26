@@ -235,7 +235,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
     // La nouvelle de Margot : un écrit à lire (jamais dit par la voix), encore à l'écran quand on choisit.
     verifier(e.ecrit && e.ecrit.texte.length > 8 && !e.journal.some((l) => l === `Margot : ${e.ecrit.texte}`), 'la nouvelle de Margot est à lire, pas dite', e.ecrit)
     lisible(await mesure('#ecrit-nuit .en-papier'), 'la nouvelle de Margot')
-    if (i === 0) await photo('margot-nouvelle')
+    await photo(`margot-nouvelle-${i + 1}`)
     verifier((await farcesPoste()).ouvertes === false, 'pas de farce pendant le choix et la veille', await farcesPoste())
     // Margot est déjà repartie : le message est pour Plume.
     verifier((await cadre('qg.html').evaluate(() => window.scene.etat())).margot === false, 'Margot repart avant qu’on lise', e.journal.slice(-6))
