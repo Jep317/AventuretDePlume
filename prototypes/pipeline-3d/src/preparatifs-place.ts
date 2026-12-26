@@ -20,19 +20,22 @@ import { chargerPolices } from './polices'
 import { PorterPoser } from './porter'
 import { octets, rendu } from './rendu'
 import { detailsDuSol } from './sol-village'
+import { RUE_DANS_PLACE, surIle } from './survol-lieux'
+import { lointainDuVillage, PORTEE } from './village-lointain'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Vivant } from './vie'
 import PLACE from '../scene/place.decor.json'
 import LIEU from '../scene/place.lieu.json'
+import RUE from '../scene/rue.decor.json'
 import TEXTES from '../scene/fete.textes.json'
 import './page.css'
 import './gestes-pont.css'
 
-const GLB = { ...import.meta.glob(['../modele/{plume,barnabe,capitaine}/{plume,barnabe,capitaine}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{place,rue,village,ile,auberge}_*.glb', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,table_basse,poste_fauteuil,poste_tabouret,fete_charrette,fete_roue,fete_chaise_porteurs,fete_brancard,fete_gateau,fete_lentille,fete_miroir,fete_lucioles,fete_guirlande_eclats}.glb', '../modele/objets/fete_caisse_*.glb'], { query: '?inline', import: 'default', eager: true }),
+const GLB = { ...import.meta.glob(['../modele/{plume,barnabe,capitaine}/{plume,barnabe,capitaine}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{place,rue,village,auberge}_*.glb', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,train_gare,boulangerie,table_basse,poste_fauteuil,poste_tabouret,fete_charrette,fete_roue,fete_chaise_porteurs,fete_brancard,fete_gateau,fete_lentille,fete_miroir,fete_lucioles,fete_guirlande_eclats}.glb', '../modele/objets/fete_caisse_*.glb'], { query: '?inline', import: 'default', eager: true }),
   ...import.meta.glob('../modele/{rosalie,gisele,firmin,copeau,brindille,augustin,mila,milo,lola,leo}/{rosalie,gisele,firmin,copeau,brindille,augustin,mila,milo,lola,leo}.glb', { query: '?leger', import: 'default', eager: true }) } as Record<string, string>
-const PNG = { ...import.meta.glob(['../modele/{plume,barnabe,capitaine}/{plume,barnabe,capitaine}.png', '../modele/barnabe/platre.png', '../modele/objets/{place,rue,village,ile,auberge}_*.png', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,table_basse,poste_fauteuil,poste_tabouret,fete_charrette,fete_roue,fete_chaise_porteurs,fete_brancard,fete_gateau,fete_lentille,fete_miroir,fete_lucioles,fete_guirlande_eclats}.png', '../modele/objets/fete_caisse_*.png'], { query: '?inline', import: 'default', eager: true }),
+const PNG = { ...import.meta.glob(['../modele/{plume,barnabe,capitaine}/{plume,barnabe,capitaine}.png', '../modele/barnabe/platre.png', '../modele/objets/{place,rue,village,auberge}_*.png', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,train_gare,boulangerie,table_basse,poste_fauteuil,poste_tabouret,fete_charrette,fete_roue,fete_chaise_porteurs,fete_brancard,fete_gateau,fete_lentille,fete_miroir,fete_lucioles,fete_guirlande_eclats}.png', '../modele/objets/fete_caisse_*.png'], { query: '?inline', import: 'default', eager: true }),
   ...import.meta.glob('../modele/{rosalie,gisele,firmin,copeau,brindille,augustin,mila,milo,lola,leo}/{rosalie,gisele,firmin,copeau,brindille,augustin,mila,milo,lola,leo}.png', { query: '?leger', import: 'default', eager: true }) } as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,barnabe,capitaine,rosalie,gisele,firmin,copeau,brindille,augustin,mila,milo,lola,leo}/{plume,barnabe,capitaine,rosalie,gisele,firmin,copeau,brindille,augustin,mila,milo,lola,leo}.json', '../modele/barnabe/platre.json', '../modele/objets/{place,rue,village,ile,auberge}_*.json', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,table_basse,poste_fauteuil,poste_tabouret,fete_charrette,fete_roue,fete_chaise_porteurs,fete_brancard,fete_gateau,fete_lentille,fete_miroir,fete_lucioles,fete_guirlande_eclats}.json', '../modele/objets/fete_caisse_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const FICHES = import.meta.glob(['../modele/{plume,barnabe,capitaine,rosalie,gisele,firmin,copeau,brindille,augustin,mila,milo,lola,leo}/{plume,barnabe,capitaine,rosalie,gisele,firmin,copeau,brindille,augustin,mila,milo,lola,leo}.json', '../modele/barnabe/platre.json', '../modele/objets/{place,rue,village,auberge}_*.json', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,train_gare,boulangerie,table_basse,poste_fauteuil,poste_tabouret,fete_charrette,fete_roue,fete_chaise_porteurs,fete_brancard,fete_gateau,fete_lentille,fete_miroir,fete_lucioles,fete_guirlande_eclats}.json', '../modele/objets/fete_caisse_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 await chargerPolices({ Andika: andika })
 
@@ -46,8 +49,11 @@ const LUMIERES = ['lentille', 'miroir', 'lucioles'] as const
 const CAISSES = { vaisselle: 'vaisselle', musique: 'instruments', decorations: 'decorations' } as const
 type Caisse = keyof typeof CAISSES
 const PAR_TERRE: Record<Caisse, [number, number]> = { vaisselle: [-1.05, 1.75], musique: [-0.5, 1.85], decorations: [0.05, 1.75] }
+/** Entre la poste et l'auberge, la rue et la gare au bout : ses sols et ses maisons (scene/rue.decor.json), pour le regard seulement. */
+const rueAuFond = lire(RUE).filter((d) => /^(rue_sol|rue_gare_sol|train_gare)$/.test(d.objet) || (/^rue_maison_[abc]$/.test(d.objet) && d.en[1] === -2.3))
+  .map((d): Decor => ({ objet: d.objet, en: surIle(RUE_DANS_PLACE, d.en), lacet: (d.lacet ?? 0) + RUE_DANS_PLACE.lacet }))
 const DECOR: Decor[] = [
-  ...lire(PLACE),
+  ...lire(PLACE), ...rueAuFond,
   { id: 'fauteuil', objet: 'poste_fauteuil', en: [FAUTEUIL.x, FAUTEUIL.z], lacet: FAUTEUIL.lacet },
   { id: 'tabouret', objet: 'poste_tabouret', en: devantLui(0.395, -0.105) },
   { id: 'table', objet: 'table_basse', en: [LUM.x, LUM.z], echelle: LUM.taille },
@@ -84,7 +90,7 @@ const DEF = {
 const R = rendu(document.querySelector<HTMLCanvasElement>('#vue')!, true)
 R.monde.background = new Color('#CFE7F3')
 R.monde.fog = new Fog('#CFE7F3', 32, 75)
-R.camera.far = 110
+R.camera.far = PORTEE
 R.camera.updateProjectionMatrix()
 R.monde.traverse((o: Object3D) => {
   const l = o as DirectionalLight
@@ -98,7 +104,7 @@ R.monde.traverse((o: Object3D) => {
 const T = await Tableau.monter(ajouter(DEF, DECOR), res)
 const poses = placer(T, DECOR)
 await R.habiller(T, (c) => PNG['../modele/' + c])
-R.monde.add(detailsDuSol('place')!)
+R.monde.add(detailsDuSol('place')!, lointainDuVillage('place'))
 separerArbres(R.monde)
 const M = (id: string) => T.meubles.get(id) ?? T.objets.get(id)!
 ecriteaux(R.renderer, (id) => T.meubles.get(id))
