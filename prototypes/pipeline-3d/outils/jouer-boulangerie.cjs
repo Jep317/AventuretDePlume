@@ -1,14 +1,16 @@
 // Le robot des jeux annexes 1 et 28 (lot JA1), dans la page de la tournée construite (dist-tournee/tournee.html), EN
-// TOUCHANT L'ÉCRAN. Quatre parties, à lancer à la fois (une page chacune) :
+// TOUCHANT L'ÉCRAN. Cinq parties, à lancer à la fois (une page chacune) :
 //   gouter  : Rosalie propose, on refuse (elle ne redemande pas), on la touche ; trois billets, avec toutes les aides du
 //             plateau, une gourmandise reposée, la somme, la monnaie ; une gourmandise à offrir ; le timbre ;
 //   offrir  : (registre préparé) le carnet, un cadeau gentil et un péché mignon dans la rue, Mila et ses deux boutons,
 //             Barnabé à la poste ;
 //   acheter : chez Rosalie avec ses gemmes, manger ; pas assez pour la suite ; sortir ;
+//   rejouer : au village après la fin de la partie (#promenade) : la boutique se touche, un goûter, on s'en va, on revient,
+//             Rosalie redemande, d'autres billets ; ni gemmes ni second timbre ;
 //   ardoise : Hector a faim, Suzette demande ; la phrase dans le désordre, l'aide, le menu écrit, le plat, le timbre ; il est
 //             encore là après un rechargement ; Hector et Milo sont rentrés dans la rue.
 // Partout : l'histoire n'a pas bougé d'un pas, et Plume se voit à la fin.
-// Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-boulangerie.cjs gouter|offrir|acheter|ardoise [--captures dossier] [--taille 960x540 | --pixel7] [--vite 8]
+// Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-boulangerie.cjs gouter|offrir|acheter|rejouer|ardoise [--captures dossier] [--taille 960x540 | --pixel7] [--vite 8]
 const { jouerAnnexe } = require('./robot-annexe.cjs')
 /** Dans la rue, on se rapproche avec les flèches si l'on ne voit pas quelqu'un. */
 async function longerLaRue(p, k) {
@@ -19,7 +21,7 @@ async function longerLaRue(p, k) {
   return true
 }
 
-jouerAnnexe({ nom: 'boulangerie', parties: ['gouter', 'offrir', 'acheter', 'ardoise'], siens: ['boulangerie', 'ardoise'], patience: 60000, degage: true, approcher: longerLaRue }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
+jouerAnnexe({ nom: 'boulangerie', parties: ['gouter', 'offrir', 'acheter', 'rejouer', 'ardoise'], siens: ['boulangerie', 'ardoise'], patience: 60000, degage: true, approcher: longerLaRue }, async ({ p, partie, adresse, capture, etat, verif, dit, pret, choix, toucher, vueFin }) => {
   const zone = async (z) => { await toucher('dedans#' + z); await p.waitForTimeout(150) }
   const note = (x) => p.waitForFunction((x) => document.querySelector('.billet-note')?.textContent.includes(x), x)
   const payer = async (sacs, nom) => { await p.waitForSelector('.annexe.payer'); for (const s of sacs) await p.click(`.reserve [data-sac="${s}"]`); if (nom) await capture(nom); await p.click('.annexe .vert'); await p.waitForSelector('.comptoir.juste'); await p.click('.annexe .vert') }
@@ -90,14 +92,55 @@ jouerAnnexe({ nom: 'boulangerie', parties: ['gouter', 'offrir', 'acheter', 'ardo
 
   if (partie === 'acheter') {
     // Avec ses 6 gemmes : un croissant (2), mangé ; puis une tarte (5) : pas assez.
-    await p.goto(adresse('boulangerie')); await pret()
-    await toucher('annexe:boulangerie'); await p.waitForSelector('[data-choix="acheter"]'); await capture('revenir'); await choix('acheter')
+    await p.goto(adresse('boulangerie'))          // elle a déjà servi : Rosalie demande d'elle-même
+    await p.waitForSelector('[data-choix="acheter"]'); await capture('revenir'); await choix('acheter')
     await zone('croissant'); await payer([2], 'acheter'); await choix('manger'); await dit('tout chaud')
     await zone('tarte'); await dit('pas assez de gemmes')
     await p.waitForSelector('[data-choix="sortir"]'); await choix('sortir')
     await p.waitForFunction(() => window.tournee.etat().decor === 'village.boulangerie')
     const e = await pret()
     verif(e.annexes.gemmes === 4, `il reste ${e.annexes.gemmes} gemmes (4 attendues)`)
+  }
+
+  if (partie === 'rejouer') {
+    await p.addInitScript(() => { if (!/^(file|http)/.test(location.protocol)) return; const k = 'plume.aventure.annexes.essai'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ version: 1, reussis: { boulangerie: 5 }, timbres: ['boulangerie'], traces: {}, gemmes: 6, vus: ['album', 'propose.boulangerie', 'propose.mot-doux', 'propose.reves', 'propose.theatre', 'propose.ardoise', 'propose.souhaits', 'propose.marelle', 'propose.gazette', 'propose.siestes'] })) })
+    const aller = async (vers) => { await toucher(vers); await p.waitForFunction((v) => window.tournee.etat().lieu === v, vers) }
+    // Il LIT le billet, comme l'enfant : les commandes sont tirées au sort (src/gouter-commandes.ts).
+    const PRIX = { croissant: 2, baguette: 2, brioche: 3, chou: 1, sable: 1, chausson: 4, tarte: 5 }, N = { un: 1, une: 1, deux: 2, trois: 3 }
+    const lire = async (avant) => {
+      const t = await (await p.waitForFunction((a) => { const x = document.querySelector('.billet-texte')?.textContent; return x && x !== a && x }, avant)).jsonValue()
+      const l = [...t.toLowerCase().matchAll(/(une?|deux|trois) ([a-zé]+)/g)].flatMap(([, n, mot]) => Array(N[n] * (t.includes('la même chose') ? 2 : 1)).fill(mot.replace('é', 'e').replace(/[sx]$/, '')))
+      return { t, l, prix: l.reduce((s, g) => s + PRIX[g], 0) }
+    }
+    const servir = async (sacsDeVingt) => {
+      let avant = ''
+      for (let k = 0; k < 3; k++) {
+        const b = await lire(avant)
+        avant = b.t
+        const vingt = k >= 3 - sacsDeVingt, sacs = []
+        for (let reste = vingt ? 20 - b.prix : b.prix; reste > 0;) { const s = [10, 5, 2, 1].find((x) => x <= reste); sacs.push(s); reste -= s }
+        console.log(`${b.t} : ${b.prix}${vingt ? ', il donne 20' : ''}`)
+        for (const z of b.l) await zone(z)
+        await capture('billet'); await p.click('.billet .vert'); await payer(sacs, 'compte')
+      }
+      await dit('elle est pour toi'); await zone('croissant'); await choix('manger')
+      await p.waitForFunction(() => window.tournee.etat().decor === 'village.boulangerie' && window.tournee.etat().pret)
+      return avant
+    }
+    await p.goto(adresse('boulangerie').replace('annexe=boulangerie', 'promenade'))
+    await aller('village.place'); await aller('village.boulangerie')
+    await p.waitForSelector('[data-choix="servir"]'); await capture('redemande'); await choix('non'); await pret()
+    await p.waitForTimeout(1200)
+    verif(!(await p.locator('[data-choix="servir"]').count()), 'Rosalie insiste')
+    const joues = (await etat()).joues.join()
+    await toucher('annexe:boulangerie'); await choix('servir')
+    await servir(1)
+    await capture('encore')
+    await aller('village.place'); await aller('village.boulangerie')
+    await choix('servir'); await lire(''); await p.click('.billet-haut >> text=Arrêter')
+    await p.waitForFunction(() => window.tournee.etat().decor === 'village.boulangerie')
+    const e = await vueFin(joues)
+    verif(e.annexes.gemmes === 6 && e.annexes.timbres.length === 1, 'servir a rapporté : ' + JSON.stringify(e.annexes))
   }
 
   if (partie === 'ardoise') {

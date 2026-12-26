@@ -63,6 +63,14 @@ export const MONNAIE: Record<string, Replique> = {
   milo: d('milo', 'J’ai un gros sac de dix gemmes ! Tu me rends la monnaie ?', 'joie'),
   lucie: d('lucie', 'Voilà un sac de dix gemmes. Tu me rends la monnaie ?', 'calme'),
 }
+/** Celui qui revient servir : un client donne un sac de vingt (src/gouter-commandes.ts). PROPOSÉES (26/12), sans voix. */
+export const MONNAIE_VINGT: Record<string, Replique> = {
+  hector: d('hector', 'Voici un gros sac : vingt gemmes. Tu me rends la monnaie ?', 'fierte'),
+  milo: d('milo', 'J’ai un énorme sac de vingt gemmes ! Tu me rends la monnaie ?', 'joie', 2),
+  mila: d('mila', 'Je n’ai qu’un sac de vingt gemmes. Tu me rends la monnaie ?', 'gene'),
+  lucie: d('lucie', 'Voilà un sac de vingt gemmes. Tu me rends la monnaie ?', 'calme'),
+  lucien: d('lucien', 'Hmm… J’ai un sac de vingt gemmes. Tu me rends la monnaie ?', 'calme', 1, 'ensommeillé'),
+}
 /** Les aides du plateau, de la plus légère à la plus grande (écrites et dites). */
 export const NOTES = {
   vide: d('plume', 'Le plateau est vide. Que dit le billet ?', 'curiosite'),

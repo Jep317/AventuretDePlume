@@ -16,7 +16,8 @@ import { proposer } from './proposer'
 import { NOM } from './objets-trouves.textes'
 import { DELAIS, relancer } from './relance'
 import * as T from './gouter.textes'
-import { GOURMANDISES, GOUTERS, GOUTS, LISTE, type Client, type Gourmandise, type Replique } from './gouter.textes'
+import { clientsDuGouter, prixDe } from './gouter-commandes'
+import { GOURMANDISES, GOUTS, LISTE, type Client, type Gourmandise, type Replique } from './gouter.textes'
 
 /** Le visage des clients, pour le panneau où ils paient. */
 const PORTRAITS = import.meta.glob('../modele/portraits/{hector,lucie,lucien,mila,milo}.jpg', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -37,8 +38,6 @@ const traceGouter = (): TraceGouter => annexes.trace(JEU, estGouter) ?? { panier
 export const panier = (): Gourmandise[] => traceGouter().panier
 /** La gourmandise la plus offerte (pour la table de la fête finale), ou null. */
 export const plusOfferte = (): Gourmandise | null => (Object.entries(traceGouter().offerts).sort((a, b) => b[1] - a[1])[0]?.[0] as Gourmandise | undefined) ?? null
-
-export const prixDe = (veut: Client['veut']): number => LISTE.reduce((s, g) => s + (veut[g] ?? 0) * GOURMANDISES[g].prix, 0)
 
 // ─── Le plateau (sans écran : essayé dans gouter.test.ts) ────────────────────────────────────────────────────────
 type Verdict = 'juste' | 'vide' | 'relire' | 'trop' | 'manque' | 'autre' | 'garde'
@@ -137,7 +136,7 @@ async function servir(h: HoteGouter, b: Boutique, c: Client): Promise<boolean> {
   } finally { billet.fermer() }
   h.taire()
   const prix = prixDe(c.veut), client = { nom: NOM[c.qui], portrait: PORTRAITS[`../modele/portraits/${c.qui}.jpg`] }
-  void dit(h, c.donne ? T.MONNAIE[c.qui] : T.PAYER)
+  void dit(h, c.donne ? (c.donne > 10 ? T.MONNAIE_VINGT : T.MONNAIE)[c.qui] : T.PAYER)
   const paye = c.donne
     ? await rendreMonnaie({ prix, donne: c.donne, client, dire: h.dire })
     : await composerSomme({ titre: 'Combien cela coûte-t-il ?', client, cible: prix, comptoir: addition(c.veut), dire: h.dire })
@@ -210,7 +209,7 @@ export async function jouerGouter(h: HoteGouter): Promise<boolean> {
     await b.sortir()
     return false
   }
-  const clients = GOUTERS[fois % GOUTERS.length]
+  const clients = clientsDuGouter(fois)
   const b = await h.entrer(clients.map((c) => c.qui))
   await dit(h, T.ENTREE)
   for (const c of clients) {
