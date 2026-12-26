@@ -44,7 +44,7 @@ import { pourHeros } from './heros-textes'
 import { $, brancherPleinEcran, params, pleinEcran } from './page'
 import { Voix } from './voix'
 import { souvenirs } from './souvenirs'
-import { LENDEMAIN_OUVERT } from './parties'
+import { auBordDeLaSuite } from './parties'
 import { CLE_COURRIER, ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
 
 // Les images d'attente : avec Plume, ou sans si une mascotte joue.
@@ -368,7 +368,7 @@ addEventListener('message', (e) => {
     b.disabled = false
     b.textContent = liste[rang].bouton
   }
-  if (m.fin && m.suite?.vers === 'a-suivre') return aSuivre()
+  if (m.fin && m.suite?.vers === 'a-suivre') return aSuivre(liste[rang].page)
   if (m.fin && courrier) { cadre?.remove(); cadre = null; ecran('À bientôt pour le courrier !', true); return }
   if (m.fin) {
     if (rang + 1 >= liste.length && !params.has('seulement') && !params.has('depart')) { const t = suite(liste[rang].page, m.suite, m.etat); if (t) liste.push(t) }
@@ -483,13 +483,14 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
   deuxBoutons()
 }
 /** La partie ouverte en ligne est finie (src/parties.ts). On ne propose pas de rejouer : cela effacerait la partie gardée pour
- *  la suite. Une autre mascotte, choisie au vestiaire, a la sienne et commence au début (src/reprise.ts). */
-function aSuivre(): void {
+ *  la suite. Une autre mascotte, choisie au vestiaire, a la sienne et commence au début (src/reprise.ts). Le courrier du jour,
+ *  proposé depuis le pont, le reste. */
+function aSuivre(page: string): void {
   cadre?.remove()
   cadre = null
   ecran('À suivre !', true)
   document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
-  boutonsDuBas([["🏝️ Retour à l'île", () => { taireEnChemin(); location.assign(MAISON) }]])
+  boutonsDuBas([["🏝️ Retour à l'île", () => { taireEnChemin(); location.assign(MAISON) }], ...(tourneeFaite(page) ? [[boutonCourrier[0], () => { taireEnChemin(); ouvrirCourrier(true) }] as [string, () => void]] : [])])
   direEnChemin(PHRASE_A_SUIVRE)
 }
 function boutonsDuBas(l: [string, () => void][]): void {
@@ -503,7 +504,7 @@ conductrice = estConductrice(gardee?.transmis.conduit)     // le courrier la lit
 if (params.has('depart')) void ouvrirDefi(params.get('depart')!)
 else if (params.has('courrier')) ouvrirCourrier(false)
 else if (params.has('apres-tempete') && !demande) ouvrirVillage(false)
-else if (gardee?.point?.plus.reveil === true && !LENDEMAIN_OUVERT) aSuivre()
+else if (gardee && auBordDeLaSuite(gardee.tableau.page, gardee.point?.plus)) aSuivre(gardee.tableau.page)
 else if (gardee) proposerDeReprendre(gardee)
 else {
   ecran(depart ? liste[depart].titre ?? null : TITRE)
