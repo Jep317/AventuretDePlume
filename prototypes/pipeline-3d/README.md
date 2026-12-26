@@ -3876,6 +3876,10 @@ Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel 
 - *Ce qui bouge* (`src/train-vif.ts`, commun à la page du train, au pont, à la halte et à la gare du village) : `Roues` (rayons et
   bielle, d'après les accroches `roue.*` et `motrice.*` ; la hauteur de l'accroche est le rayon), `Fumee` (bouffées et vapeur),
   `TrainVivant` (l'objet petit_train d'un seul tenant : il suffit de lui donner l'image). Sans lui, les roues sont pleines.
+- *Partout le même train* (26/12, Jérémie : « c'est pas le train définitif ? ») : `petit_train` (pont, halte, gare du village, horloge)
+  est la locomotive et les trois wagons du voyage, volets baissés, d'un seul tenant ; `wagon()` (train_wagon.py) et `volet()`
+  (train_volet.py) dessinent les deux, donc un changement du wagon se voit partout (refabriquer aussi `petit_train`).
+  `nommerLesWagons` (train-vif.ts) écrit une gare sur chacun. 7,8 m de long : un décor qui le pose garde 6,7 m de rails derrière.
 - *Devenu commun à l'atelier* : `doux=True` sur une forme d'un morceau assemblé la rend ronde à la lumière (chaudière, dôme),
   ses fonds plats restant plats, sans arrondir les planches d'à côté.
 - *Limites* : de la rive est et de la montagne, Mirabou et Le Moulin ne sont que des escales (ces pages ne savent pas montrer la

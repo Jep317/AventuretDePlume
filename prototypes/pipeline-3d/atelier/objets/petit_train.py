@@ -1,6 +1,7 @@
-# Le petit train : une petite locomotive à vapeur et une voiture ouverte, à l'échelle des habitants (Plume 0,9 m,
-# Barnabé 1,3 m), voie de 60 cm. Il va vers +x. Origine au milieu de la loco, au niveau du dessus des rails ; la voiture
-# suit derrière (-x). Redessiné le 23/12 (Jérémie : « Tu peux améliorer le design du train ») : la locomotive, les roues, le
+# Le petit train : une petite locomotive à vapeur et ses trois wagons, à l'échelle des habitants (Plume 0,9 m,
+# Barnabé 1,3 m), voie de 60 cm. Il va vers +x. Origine au milieu de la loco, au niveau du dessus des rails ; les wagons
+# suivent derrière (-x), aux mêmes places que dans la page du voyage (src/train.ts), volets baissés, un mot à écrire sur chacun
+# (étiquettes « plaque.1 » à « plaque.3 »). Le 26/12, ils ont remplacé la voiture ouverte : partout le même train. Redessiné le 23/12 (Jérémie : « Tu peux améliorer le design du train ») : la locomotive, les roues, le
 # toit bombé et les couleurs d'ici servent aussi à train_loco et train_wagon.
 # Accroches : « cheminee » (la fumée), « purge.g/d » (la vapeur des cylindres), « roue.* » (le centre de chaque roue ; sa
 # hauteur est son rayon) et « motrice.* » (celles que la bielle relie) : src/train-vif.ts y fait tourner les rayons.
@@ -200,33 +201,18 @@ def roulant(o, K, x, l, n=''):
             o.forme(T(f'{n}maillon{s}{j}', None, V(x + s * (l + 0.065 + 0.05 * j), 0.29 - 0.008 * j, 0), 0.028, 0.009, R=AXE_Z if j else np.eye(3), couleur=K['acier'], maille=0.4, doux=True))
 
 
+WAGONS = (-2.05, -3.95, -5.85)         # le milieu de chaque wagon derrière la locomotive
+
+
 def decrire():
+    from objets.train_volet import volet               # ici : ces deux-là prennent leurs couleurs et leurs roues plus haut
+    from objets.train_wagon import Z, wagon
     o = Objet('petit_train', 'Le petit train', image=1024, mode='assemble', lisse=False)
     o.decor()
     K = couleurs(o)
     locomotive(o, K)
-    # ─ La voiture ouverte, attachée derrière : la caisse rouge et le toit vert des wagons, des bancs ─
-    xv, l, z0 = -2.0, 0.78, 0.44
-    roulant(o, K, xv, l, 'v')
-    o.forme(Bo('v_plancher', None, V(xv, 0.385, 0), V(l, 0.02, z0), couleur=K['bois']))
-
-    def caisse(P):
-        col = np.tile(K['caisse'], (len(P), 1))
-        for axe, d, c in ((0, l, xv), (2, z0, 0.0)):
-            m = np.abs(np.abs(P[:, axe] - c) - d) > 0.03 if axe == 0 else np.zeros(len(P), bool)
-            col[m & ((((P[:, axe] - c) / 0.13) % 1) < 0.08)] = K['caisse_f']
-        col[np.abs(P[:, 1] - 0.72) < 0.014] = K['filet']
-        col[P[:, 1] > 0.734] = K['creme']
-        return col
-    for s in (-1, 1):
-        o.forme(Bo(f'v_flanc{s}', None, V(xv, 0.59, s * (z0 - 0.02)), V(l, 0.19, 0.02), paint=caisse))
-        o.forme(Bo(f'v_bout{s}', None, V(xv + s * (l - 0.02), 0.59, 0), V(0.02, 0.19, z0 - 0.03), paint=caisse))
-        o.forme(Bo(f'v_appui{s}', None, V(xv, 0.79, s * (z0 - 0.02)), V(l + 0.01, 0.014, 0.032), couleur=K['banc']))
-        o.forme(Bo(f'v_banc{s}', None, V(xv + s * 0.38, 0.6, 0), V(0.13, 0.02, 0.38), couleur=K['bois']))
-        o.forme(Bo(f'v_dossier{s}', None, V(xv + s * 0.53, 0.76, 0), V(0.015, 0.14, 0.38), couleur=K['bois']))
-        for x in (xv - l + 0.04, xv, xv + l - 0.04):
-            o.forme(Cy(f'v_montant{s}{x}', None, V(x, 0.8, s * (z0 - 0.02)), V(x, 1.42, s * (z0 - 0.02)), 0.018, couleur=K['laiton'], cotes=10, doux=True))
-        o.forme(Bo(f'v_frise{s}', None, V(xv, 1.395, s * (z0 - 0.02)), V(l, 0.03, 0.012), couleur=K['creme']))
-        lanterne(o, f'v{s}', (xv + l + 0.05, 1.3, s * (z0 - 0.06)), K, 0.036)
-    toit_bombe(o, 'v_toit', xv, l + 0.07, z0 + 0.09, 1.42, 0.13, K['chaudiere'], K['chaudiere_f'], 0.28)
+    for i, x in enumerate(WAGONS):
+        wagon(o, K, x, f'w{i + 1}')
+        volet(o, x, f'w{i + 1}v')
+        o.etiquette(f'plaque.{i + 1}', [x, 1.77, Z + 0.046], 1.5, 0.29)
     return o
