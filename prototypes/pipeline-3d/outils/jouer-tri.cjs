@@ -82,7 +82,8 @@ fs.mkdirSync(dossier, { recursive: true })
   const fin = await p.evaluate(() => window.tri.etat())
   const vu = await p.evaluate(() => window.__vu)
   const attendues = ['Bonjour ! Il y a quelqu’un ?', 'Il me tend sa sacoche. Touche-la pour la prendre !', 'Lis les prénoms sur le casier. Touche la bonne case !', 'Bravo ! Oui, c’est là !', 'Et celle-ci ? Lis l’enveloppe.']
-  const manquent = attendues.filter((t) => !vu.bulles.includes(t))
+  const lisse = (t) => t.replace(/\s+/g, ' ')          // « ! » et « ? » tiennent au mot par une espace insécable
+  const manquent = attendues.filter((t) => !vu.bulles.some((b) => lisse(b) === t))
   bilan.push(`répliques vues : ${vu.bulles.length} ; R9 à R12 ${manquent.length ? 'MANQUENT : ' + manquent.join(' | ') : 'toutes dites'} ; cible qui brille : ${vu.brille ? 'oui' : 'NON'}`)
   console.log(bilan.join('\n'))
   console.log('moments joués :', Object.keys(fin.joues).join(', '))
