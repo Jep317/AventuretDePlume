@@ -26887,5 +26887,526 @@
    "nom": "gene",
    "force": 1
   }
+ },
+ "2d78a98c": {
+  "qui": "anatole",
+  "texte": "L’horloge de la gare retarde. Je te prête ma montre.",
+  "fichier": "2d78a98c.mp3",
+  "sim": 1.0,
+  "entendu": "L'horloge de la gare retarde. Je te prête ma montre.",
+  "duree": 3.77,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "1e489296": {
+  "qui": "anatole",
+  "texte": "L’horloge de la gare dort encore. Je te prête ma montre.",
+  "fichier": "1e489296.mp3",
+  "sim": 1.0,
+  "entendu": "L'horloge de la gare dort encore. Je te prête ma montre.",
+  "duree": 4.22,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il bâille"
+  }
+ },
+ "cb2fa408": {
+  "qui": "plume",
+  "texte": "Le mot du professeur ! Il dit quand l’étoile se lève.",
+  "fichier": "cb2fa408.mp3",
+  "sim": 1.0,
+  "entendu": "Le mot du professeur, il dit quand l'étoile se lève.",
+  "duree": 3.52,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "elle s’en souvient"
+  }
+ },
+ "b9d5b2df": {
+  "qui": "anatole",
+  "texte": "J’ai écrit quand l’étoile se lève. Tiens, voilà mon mot.",
+  "fichier": "b9d5b2df.mp3",
+  "sim": 1.0,
+  "entendu": "J'écris quand l'étoile se lève. Tiens, voilà mon mot.",
+  "duree": 3.82,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "319b7359": {
+  "qui": "anatole",
+  "texte": "Lis mon mot, puis lis l’heure. Est-ce le moment ?",
+  "fichier": "319b7359.mp3",
+  "sim": 1.0,
+  "entendu": "Lis mon mot, puis lis l'heure. Est-ce le moment ?",
+  "duree": 3.56,
+  "exag": 0.61,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "8cfc3791": {
+  "qui": "anatole",
+  "texte": "Relis mon mot. Puis regarde bien où est la grande aiguille.",
+  "fichier": "8cfc3791.mp3",
+  "sim": 1.0,
+  "entendu": "Relis mon mot, puis regarde bien où est la grande aiguille.",
+  "duree": 4.02,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e140f4d8": {
+  "qui": "anatole",
+  "texte": "Oui, encore un peu de patience. Et maintenant ?",
+  "fichier": "e140f4d8.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, encore un peu de patience. Et maintenant ?",
+  "duree": 3.65,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "cac60c10": {
+  "qui": "anatole",
+  "texte": "Regarde bien le ciel. La première étoile, c’est toi qui la trouves.",
+  "fichier": "cac60c10.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde bien le ciel. La première étoile, c'est toi qui la trouves.",
+  "duree": 4.56,
+  "exag": 0.75,
+  "cfg": 0.26,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2,
+   "nuance": "chuchoté"
+  }
+ },
+ "441f93b1": {
+  "qui": "anatole",
+  "texte": "Pas là… Cherche un petit point qui brille.",
+  "fichier": "441f93b1.mp3",
+  "sim": 1.0,
+  "entendu": "Pas là, cherche un petit point qui brille,",
+  "duree": 2.64,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "e79cfaa9": {
+  "qui": "plume",
+  "texte": "Elle est là ! Vite, on pose la lumière dans la Lanterne !",
+  "fichier": "e79cfaa9.mp3",
+  "sim": 1.0,
+  "entendu": "Elle est là. Vite, on pose la lumière dans la lanterne.",
+  "duree": 3.07,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "c0c6d7e7": {
+  "qui": "mamie-berenice",
+  "texte": "Garde ton doigt dessus, tout doucement. La lumière va monter.",
+  "fichier": "c0c6d7e7.mp3",
+  "sim": 1.0,
+  "entendu": "Garde ton doigt dessus, tout doucement. La lumière va monter.",
+  "duree": 3.67,
+  "exag": 0.61,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "à mi-voix"
+  }
+ },
+ "84f33472": {
+  "qui": "plume",
+  "texte": "Touche nos amis : ils ont tous quelque chose à te dire !",
+  "fichier": "84f33472.mp3",
+  "sim": 1.0,
+  "entendu": "Touche nos amis, ils ont tous quelque chose à te dire.",
+  "duree": 2.6,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "72f96462": {
+  "qui": "margot",
+  "texte": "Et quand tu veux, touche-moi : je fais la photo !",
+  "fichier": "72f96462.mp3",
+  "sim": 1.0,
+  "entendu": "Et quand tu veux, touche-moi, je fais la photo.",
+  "duree": 2.04,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "cbb3d513": {
+  "qui": "mamie-berenice",
+  "texte": "Je t’ai fait un clin d’œil, parce que tu avais tout deviné !",
+  "fichier": "cbb3d513.mp3",
+  "sim": 1.0,
+  "entendu": "Je t'ai fait un clin d'œil parce que tu avais tout deviné.",
+  "duree": 2.55,
+  "exag": 0.75,
+  "cfg": 0.26,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "un clin d’œil"
+  }
+ },
+ "4c5ee1a2": {
+  "qui": "mamie-berenice",
+  "texte": "Je me suis bien cachée, parce que je voulais te faire la surprise.",
+  "fichier": "4c5ee1a2.mp3",
+  "sim": 1.0,
+  "entendu": "Je me suis bien caché parce que je voulais te faire la surprise.",
+  "duree": 3.15,
+  "exag": 0.75,
+  "cfg": 0.26,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "369f7e92": {
+  "qui": "augustin",
+  "texte": "La charrette a passé la rivière, parce que tu as réparé mon pont.",
+  "fichier": "369f7e92.mp3",
+  "sim": 1.0,
+  "entendu": "La charrette a passé la rivière parce que tu as réparé mon pont.",
+  "duree": 3.04,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "8764b016": {
+  "qui": "firmin",
+  "texte": "On a porté toutes les caisses, parce que tu nous as aidés au barrage !",
+  "fichier": "8764b016.mp3",
+  "sim": 0.99,
+  "entendu": "On a porté toutes les caisses parce que tu nous as aidé au barrage.",
+  "duree": 3.19,
+  "exag": 0.84,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "vantard"
+  }
+ },
+ "ef084ea8": {
+  "qui": "lili",
+  "texte": "Papa et Firmin chantent ensemble, parce que tu les as réconciliés.",
+  "fichier": "ef084ea8.mp3",
+  "sim": 1.0,
+  "entendu": "Papa et Firmin chantent ensemble, parce que tu les as réconciliés.",
+  "duree": 3.7,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "timide, tout bas"
+  }
+ },
+ "03e01eab": {
+  "qui": "gisele",
+  "texte": "Ma Chevrette est venue avec moi, parce que la nuit de tempête, tu nous as fait prévenir.",
+  "fichier": "03e01eab.mp3",
+  "sim": 1.0,
+  "entendu": "Ma chevrette est venue avec moi parce que la nuit de tempête, tu nous as fait prévenir.",
+  "duree": 4.1,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "23cd3673": {
+  "qui": "gisele",
+  "texte": "J’ai retrouvé ma Chevrette, parce que tu as pris le bon chemin !",
+  "fichier": "23cd3673.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai retrouvé ma chevrette, parce que tu as pris le bon chemin.",
+  "duree": 2.57,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "soulagée"
+  }
+ },
+ "3faa0b2e": {
+  "qui": "rosalie",
+  "texte": "Pépin joue à côté de moi, parce que tu l’as aidé à signer.",
+  "fichier": "3faa0b2e.mp3",
+  "sim": 1.0,
+  "entendu": "Pépin joue à côté de moi parce que tu l'as aidé à signer.",
+  "duree": 3.03,
+  "exag": 0.69,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "a028e74e": {
+  "qui": "rosalie",
+  "texte": "Une flûte joue pour moi dans les arbres, parce que tu m’as porté un poème.",
+  "fichier": "a028e74e.mp3",
+  "sim": 1.0,
+  "entendu": "Une flûte joue pour moi dans les arbres, parce que tu m'as porté un poème.",
+  "duree": 3.8,
+  "exag": 0.69,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "rêveuse"
+  }
+ },
+ "ed56082f": {
+  "qui": "hector",
+  "texte": "L’horloge a sonné pile à l’heure, parce que tu l’as réparée.",
+  "fichier": "ed56082f.mp3",
+  "sim": 1.0,
+  "entendu": "L'horloge a sonné pile à l'heure parce que tu l'as réparé.",
+  "duree": 2.71,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "digne"
+  }
+ },
+ "82ef2fe5": {
+  "qui": "hector",
+  "texte": "L’horloge sonne en retard, parce que sa roue est en bois. Chut !",
+  "fichier": "82ef2fe5.mp3",
+  "sim": 1.0,
+  "entendu": "L'horloge sonne en retard parce que sa roue est en bois. Chuu !",
+  "duree": 3.49,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "malice",
+   "force": 1,
+   "nuance": "il se retient de rire"
+  }
+ },
+ "22a4a153": {
+  "qui": "anatole",
+  "texte": "J’ai prêté ma montre, parce que l’horloge de la gare dort encore.",
+  "fichier": "22a4a153.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai prêté ma montre, parce que l'horloge de la gare dort encore.",
+  "duree": 4.37,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il bâille"
+  }
+ },
+ "cd0912bb": {
+  "qui": "rosalie",
+  "texte": "Mon gâteau est si grand, parce que tu as porté ma lettre à Gisèle.",
+  "fichier": "cd0912bb.mp3",
+  "sim": 1.0,
+  "entendu": "Mon gâteau est si grand parce que tu as porté ma lettre à Gisèle.",
+  "duree": 3.25,
+  "exag": 0.95,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "5fba79fd": {
+  "qui": "rosalie",
+  "texte": "C’est le gâteau de ma grand-mère, parce que tu m’as rapporté sa recette.",
+  "fichier": "5fba79fd.mp3",
+  "sim": 1.0,
+  "entendu": "C'est le gâteau de ma grand-mère parce que tu m'as rapporté sa recette.",
+  "duree": 3.22,
+  "exag": 0.69,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "c92bf65c": {
+  "qui": "rosalie",
+  "texte": "Le dessert est tout violet, parce que tu as aimé ma tarte aux mûres !",
+  "fichier": "c92bf65c.mp3",
+  "sim": 1.0,
+  "entendu": "Le dessert est tout violet, parce que tu as aimé ma tarte au mur.",
+  "duree": 3.45,
+  "exag": 0.83,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "339e0c01": {
+  "qui": "margot",
+  "texte": "Plus personne ne bouge ! Choisis le cadre que tu veux.",
+  "fichier": "339e0c01.mp3",
+  "sim": 1.0,
+  "entendu": "Plus personne ne bouge, choisis le cadre que tu veux.",
+  "duree": 2.77,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "a7c8240a": {
+  "qui": "plume",
+  "texte": "On a rallumé la Grande Lanterne. Toi et moi !",
+  "fichier": "a7c8240a.mp3",
+  "sim": 1.0,
+  "entendu": "On a rallumé la grande lanterne, toi et moi,",
+  "duree": 2.52,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émue"
+  }
+ },
+ "4da2d14b": {
+  "qui": "barnabe",
+  "texte": "La plus belle carte de ma poste. Hmpf. J’ai une poussière dans l’œil.",
+  "fichier": "4da2d14b.mp3",
+  "sim": 0.91,
+  "entendu": "La plus belle carte de ma poste, j'ai une poussière dans l'œil.",
+  "duree": 3.9,
+  "exag": 0.58,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 3,
+   "nuance": "ému, bougon"
+  }
+ },
+ "ee1a362b": {
+  "qui": "barnabe",
+  "texte": "L’île est à toi, petit facteur. Va où tu veux !",
+  "fichier": "ee1a362b.mp3",
+  "sim": 1.0,
+  "entendu": "L'île est à toi, petit facteur. Va où tu veux.",
+  "duree": 2.97,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "80746cf7": {
+  "qui": "rosalie",
+  "texte": "J’ai rempli cette assiette, parce que tu en as offert à tout le monde.",
+  "fichier": "80746cf7.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai rempli cette assiette parce que tu en as offert à tout le monde.",
+  "duree": 3.01,
+  "exag": 0.83,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "288ba118": {
+  "qui": "hector",
+  "texte": "Nous rejouons ta pièce ce soir, parce que c’est ta préférée.",
+  "fichier": "288ba118.mp3",
+  "sim": 1.0,
+  "entendu": "Nous rejouons ta pièce ce soir parce que c'est ta préférée.",
+  "duree": 3.1,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "digne"
+  }
+ },
+ "2b5465e8": {
+  "qui": "anatole",
+  "texte": "Il y a des dessins dans le ciel, parce que tu as relié les étoiles.",
+  "fichier": "2b5465e8.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a des dessins dans le ciel, parce que tu as relié les étoiles.",
+  "duree": 4.09,
+  "exag": 0.75,
+  "cfg": 0.26,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2ac6b89d": {
+  "qui": "lili",
+  "texte": "On voit nos maisons d’ici, parce que tu les as peintes.",
+  "fichier": "2ac6b89d.mp3",
+  "sim": 1.0,
+  "entendu": "On voit nos maisons d'ici, parce que tu les as peintes.",
+  "duree": 2.8,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "timide, ravie"
+  }
  }
 }

@@ -9548,5 +9548,63 @@
   "exag": 0.8,
   "cfg": 0.3,
   "emotion": null
+ },
+ "ff7093db": {
+  "qui": "roussette",
+  "texte": "Le mot du professeur ! Il dit quand l’étoile se lève.",
+  "fichier": "ff7093db.mp3",
+  "sim": 1.0,
+  "entendu": "Le mot du professeur, il dit quand l'étoile se lève.",
+  "duree": 3.92,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "elle s’en souvient"
+  }
+ },
+ "3d5013be": {
+  "qui": "roussette",
+  "texte": "Elle est là ! Vite, on pose la lumière dans la Lanterne !",
+  "fichier": "3d5013be.mp3",
+  "sim": 1.0,
+  "entendu": "Elle est là. Vite, on pose la lumière dans la lanterne.",
+  "duree": 3.97,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "ffcd5013": {
+  "qui": "roussette",
+  "texte": "Touche nos amis : ils ont tous quelque chose à te dire !",
+  "fichier": "ffcd5013.mp3",
+  "sim": 1.0,
+  "entendu": "Touche nos amis, ils ont tous quelque chose à te dire.",
+  "duree": 3.34,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "acdb5949": {
+  "qui": "roussette",
+  "texte": "On a rallumé la Grande Lanterne. Toi et moi !",
+  "fichier": "acdb5949.mp3",
+  "sim": 1.0,
+  "entendu": "On a rallumé la grande lanterne, toi et moi.",
+  "duree": 3.43,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émue"
+  }
  }
 }

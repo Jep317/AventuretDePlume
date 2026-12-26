@@ -9629,5 +9629,63 @@
   "exag": 0.56,
   "cfg": 0.45,
   "emotion": null
+ },
+ "3f2b373f": {
+  "qui": "gribouille",
+  "texte": "Le mot du professeur ! Il dit quand l’étoile se lève.",
+  "fichier": "3f2b373f.mp3",
+  "sim": 1.0,
+  "entendu": "Le mot du professeur, il dit quand l'étoile se lève.",
+  "duree": 3.35,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "elle s’en souvient"
+  }
+ },
+ "d03ad6da": {
+  "qui": "gribouille",
+  "texte": "Elle est là ! Vite, on pose la lumière dans la Lanterne !",
+  "fichier": "d03ad6da.mp3",
+  "sim": 1.0,
+  "entendu": "Elle est là, vite ! On pose la lumière dans la lanterne.",
+  "duree": 3.47,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "f8cc2947": {
+  "qui": "gribouille",
+  "texte": "Touche nos amis : ils ont tous quelque chose à te dire !",
+  "fichier": "f8cc2947.mp3",
+  "sim": 1.0,
+  "entendu": "Touche nos amis, ils ont tous quelque chose à te dire.",
+  "duree": 3.17,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "fa76d88d": {
+  "qui": "gribouille",
+  "texte": "On a rallumé la Grande Lanterne. Toi et moi !",
+  "fichier": "fa76d88d.mp3",
+  "sim": 1.0,
+  "entendu": "On a rallumé la grande lanterne, toi et moi.",
+  "duree": 2.81,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émue"
+  }
  }
 }
