@@ -628,8 +628,8 @@ fs.mkdirSync(dossier, { recursive: true })
     if (premiere && !e.journal.some((j) => j.startsWith('Augustin : Mon pont'))) throw new Error('la dispute ne s’est pas expliquée')
     // Les boutons viennent avec la question, et disent ce que chaque choix fait (Jérémie, 26/12).
     if (!e.journal.some((j) => j.includes('Qui est-ce que j’aide'))) throw new Error('la question ne vient pas avec les boutons')
-    const mots = await p.locator('#choix-voie button').allTextContents()
-    if (e.choix.includes('jouer:lire-la-notice') && !mots.includes('Aider Augustin : le pont')) throw new Error(`boutons : ${mots}`)
+    const mots = await p.locator('#choix-ecrit button[data-choix]').allTextContents()
+    if (e.choix.includes('jouer:lire-la-notice') && !mots.some((m) => m.includes('Aider Augustin') && m.includes('Réparer le pont'))) throw new Error(`boutons : ${mots}`)
     if (attendus && e.choix.join() !== attendus.join()) throw new Error(`boutons : ${e.choix} (attendus : ${attendus})`)
     bilan.push(`${premiere ? 'dispute entendue ; ' : ''}boutons : ${e.choix} → ${vers}`)
     // Rester au pont se trouve derrière « Aucun des deux », tant qu'il y a une autre idée.
