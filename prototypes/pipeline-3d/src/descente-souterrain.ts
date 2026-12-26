@@ -70,13 +70,17 @@ const auMetre = (s: number) => le_long(TUNNEL_JEU, borne(s) / LONG)
 /** Les haltes de Plume (mètres depuis le fond du trou) ; au bout, le terrier. */
 const HALTES = [3.3, 6.6, 9.9], AU_BOUT = LONG - 1.3
 const PIED = new Vector3(0, 0, -0.62)
-/** Le dessus des trois marches, lu sur l'objet, de la plus haute à la plus basse. */
+/** Où elle pose les pieds sur les marches, sous le trou, de haut en bas (le dessus est lu sur l'objet). Pas sur la plus haute :
+ *  sa tête y touchait le plancher de la poste (Jérémie, 26/12). */
 const MARCHES = (() => {
   const r = new Raycaster(), o = M('marches').racine
   o.updateWorldMatrix(true, true)
-  return [0.38, 0.12, -0.14].map((z) => { r.set(new Vector3(0, 1.1, z), new Vector3(0, -1, 0)); return new Vector3(0, r.intersectObject(o, true)[0]?.point.y ?? 0, z) })
+  return [0.09, -0.14].map((z) => { r.set(new Vector3(0, 1.1, z), new Vector3(0, -1, 0)); return new Vector3(0, r.intersectObject(o, true)[0]?.point.y ?? 0, z) })
 })()
-const DEHORS = new Vector3(0, TROU.y + 0.75, 0.3)
+const DEHORS = new Vector3(0, TROU.y + 0.75, 0.1)
+/** Le trou est plus étroit que sa tête : elle y rapetisse, comme à la poste (poste-mystere.ts). */
+const ECHELLE = plume.racine.scale.x
+const tailleAuTrou = () => 1 - 0.32 * Math.max(0, Math.min(1, (plume.racine.position.y - MARCHES[0].y) / 0.35))
 /** Derrière Plume, à hauteur de sa tête, un peu du côté libre (la corde est à main gauche en allant au terrier). */
 function vueDerriere(s: number, sens: 1 | -1): number[] {
   const a = auMetre(s - sens * 1.75), b = auMetre(s + sens * 1.7), o = a.p.clone().addScaledVector(a.droite, 0.12)
@@ -130,6 +134,7 @@ const L = new LieuPilote({
   sol: (x, z) => (ici === 'grottes.galerie' ? solGalerie(x, z) : terrier.sol(x, z)),
   autres: { 'mamie-berenice': mamie },
   image(t, dt) {
+    plume.racine.scale.setScalar(ECHELLE * (ici === 'village.sous-la-poste' ? tailleAuTrou() : 1))
     if (ici === 'village.sous-la-poste') tunnel.image(t, dt)
     else if (ici === 'grottes.galerie') galerie.image(t, dt)
     else terrier.image(t, dt)

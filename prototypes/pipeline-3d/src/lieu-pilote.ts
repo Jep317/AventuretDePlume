@@ -170,9 +170,11 @@ export class LieuPilote {
   parLesPoints(pts: Vector3[]): Promise<void> {
     return this.suivreTrajet(enRoute(jalonner([this.plume.racine.position.clone(), ...pts]), this.plume, this.vies.get(this.plume)!, { vole: false, pause: 0.03 / VITE }))
   }
-  /** Des bonds, un par point (une marche, un trou où l'on saute) : oiseau ou pas, tout le monde saute. */
-  bondir(pts: Vector3[], f: FormeSaut = GRAND): Promise<void> {
-    return this.suivreTrajet(new Sautiller([this.plume.racine.position.clone(), ...pts], f, 0.06, this.vies.get(this.plume)!))
+  /** Des bonds, un par point (une marche, un trou où l'on saute) : oiseau ou pas, tout le monde saute. `lacet` : sans se
+   *  tourner vers où l'on va (monter à reculons sur un banc). */
+  bondir(pts: Vector3[], f: FormeSaut = GRAND, lacet?: number): Promise<void> {
+    const s = new Sautiller([this.plume.racine.position.clone(), ...pts], f, 0.06, this.vies.get(this.plume)!)
+    return this.suivreTrajet(lacet === undefined ? s : { duree: s.duree, a: (t) => ({ ...s.a(t), lacet }) })
   }
   private suivreTrajet(s: Trajet): Promise<void> { return new Promise((tenir) => (this.trajet = { s, t: 0, tenir })) }
   async allerA([x, z, l]: Place, par: [number, number][] = []): Promise<void> {

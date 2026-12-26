@@ -355,6 +355,9 @@ chaque collision vue. Le résultat se trie dans l'onglet « Collisions » (« La
 - `vie.retenue.set('battre', 0)` ne replie pas les ailes d'un VOL : dans un passage étroit, aller à pied (`enRoute(…, { vole: false })`).
 - Déplacer un habitant peut le mettre derrière une pancarte ou une flèche, qui ne se touche plus : rejouer le robot du lieu jusqu'au bout.
 - Leçons du 24/12 : pour changer de maison dans la rue, passer par la chaussée, jamais au ras des boîtes ; ne pas pivoter sur une caisse à côté d'une autre.
+- Leçons du 26/12 : le but d'un trajet n'est jamais déplacé par `contourner`, c'est à la page de l'arrêter assez loin (ailes
+  ouvertes : 60 cm). S'asseoir plus haut que ses pattes n'arrivent (un banc) : `asseoir` ne sait que descendre le bassin, il faut
+  d'abord sauter dessus (`bondir` avec un `lacet`, puis `asseoir` à la hauteur 0). Une pancarte se plante hors des chemins de sortie.
 
 Un robot ne mesure un écran qu'une fois ses animations finies (`getAnimations`, outils/fin-journee-robot.cjs) : un dessin
 agrandi un instant pendant qu'il se colle faisait dire, de temps en temps, que le carnet débordait.

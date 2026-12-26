@@ -25,9 +25,10 @@ export const OBJETS_DE_LA_ROUE = ['horloge_roue_neuve', 'gare_colis_velo', 'gare
 
 const HAUT = new Vector3(0, 1, 0)
 const PAPIER = { matiere: 'papier', ecriture: 'imprimerie' } as const
-/** Les places de la gare : l'enfant devant le guichet, Hector à côté ; devant le quai des colis, Hector de l'autre côté. */
+/** Les places de la gare : l'enfant devant le guichet, Hector à côté ; devant le quai des colis, Hector de l'autre côté.
+ *  Au guichet, un peu avant le poteau de l'auvent : son bec y entrait (Jérémie, 26/12). */
 export const PLACES = {
-  guichet: [12.1, 4.45, 1.9] as Place, hectorGuichet: [12.35, 3.0, 0.9] as Place,
+  guichet: [12.08, 4.27, 1.9] as Place, hectorGuichet: [12.35, 3.0, 0.9] as Place,
   colis: [12.5, 9.15, 2.0] as Place, hectorColis: [13.0, 6.95, -0.35] as Place,
   notice: [-0.35, -0.35, -2.55] as Place, mecanisme: [0.95, 0.15, -2.6] as Place, vieilleRoue: [0.0, -0.3, -1.19] as Place,
 }

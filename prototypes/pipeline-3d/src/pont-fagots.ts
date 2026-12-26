@@ -121,7 +121,8 @@ export function monterFagots(page: PagePont) {
     }
   }
   /** De la berge ouest à l'autre bout du barrage : derrière Firmin, sur l'ancrage de branches, puis sur les poutres. */
-  const SUR_LE_BARRAGE: [number, number][] = [[-3.85, -0.6], [-3.95, -2.1], [-3.62, -2.6]]
+  // (D'abord au large du bout du tas : en biais, son aile frôlait le fagot du bas.)
+  const SUR_LE_BARRAGE: [number, number][] = [[-3.42, -0.45], [-3.72, -1.15], [-3.95, -2.1], [-3.62, -2.6]]
   /** Un point du chemin de poutres (la hauteur prise sur une poutre : le milieu tombe dans le joint entre les deux). */
   const surLesPoutres = (x: number) => new Vector3(x, page.HU.sol(x, -2.5), -2.6)
   async function solutionB(): Promise<void> {
