@@ -374,9 +374,7 @@ async function margotArrive(): Promise<void> {
 }
 async function margotSEnVa(): Promise<void> {
   if (!margot.racine.visible) return
-  await vol.vers([A_LA_FENETRE, DEHORS], 1.4)
-  vol.poser()
-  margot.racine.visible = false
+  await vol.partir([A_LA_FENETRE, DEHORS], 1.4, R.camera).passe
   ouvrirVers = 0
 }
 /** « De la terre plein les plumes » : elle se secoue, des miettes tombent autour d'elle. */

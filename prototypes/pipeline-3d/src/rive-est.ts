@@ -294,9 +294,7 @@ async function margotArrive(): Promise<void> {
 async function margotRepart(): Promise<void> {
   margotVient = null
   const p = margotB.racine.position.clone()
-  await margot.vers([p, p.clone().add(new Vector3(-0.6, 0.9, 1.4)), p.clone().add(new Vector3(-3, 1.9, 2.4)), new Vector3(-14, 6, 4), CIEL_OUEST], 3.8 * VITE)
-  margot.poser()
-  margotB.racine.visible = false
+  await margot.partir([p, p.clone().add(new Vector3(-0.6, 0.9, 1.4)), p.clone().add(new Vector3(-3, 1.9, 2.4)), new Vector3(-14, 6, 4), CIEL_OUEST], 3.8 * VITE, R.camera).passe
 }
 
 // ─── L'hirondelle de l'abri : elle porte le mot de l'enfant au village ; elle revient avec Margot ─────────────────────────

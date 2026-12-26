@@ -1677,6 +1677,7 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Commun nouveau `src/voler.ts` : `Voler` (chemin dans l'air lissé, départ et arrivée en douceur, lacet et pente qui suivent le chemin), `EnVol` (un personnage en vol : `vers(points)`, `planer()`, `poser()` ; « battre » en boucle tant qu'il est en l'air ; pattes à leur repos), `PapiersAuVent` (feuilles qui suivent un chemin en tournoyant). Rien n'y connaît l'histoire.
 - Propre à la scène : `src/passage-margot.ts` (entrer par la porte de la poste, planer, lâcher le mot qui tombe en voletant, repartir) ; dans `arrivee.ts`, `coupDeVent()` et la vue `vent`.
 - Leçon : un message écrit par un personnage doit avoir une raison d'être écrit (il ne peut pas parler, il ne peut pas rester) ; sinon l'enfant se demande pourquoi on ne le lui dit pas.
+- **Partir pour de bon (26/12, Jérémie : « elle disparaît soudainement »)** : un personnage qui s'en va en volant ne se cache jamais au bout d'un chemin écrit à la main, qui tombe dans l'image sur un écran plus large. `EnVol.partir(points, vitesse, camera)` file sans ralentir, continue vers le bord de l'image et ne cache l'oiseau qu'une fois hors du cadre ; `passe` rend la main à l'histoire au bout du chemin, `sorti` quand on ne le voit plus. Les feuilles du quai font pareil (`lancer(…, camera)`). Test : `npx vitest run --root . src/voler.test.ts`.
 - Limites : pas de décollage ni d'atterrissage dessinés (on part et on finit en l'air) ; les ailes battent au rythme du mouvement « battre » de l'atelier, pas plus vite en vol.
 
 ### La rive ouest et le pont du moulin (lot PC du pont, 21/12) : le relief
@@ -3783,6 +3784,11 @@ rideau ; le cahier garde neuf pièces à revoir et la préférée (`trace('theat
   vraie place ; Hector, Lucien et Milo, prêtés à la place, y restent donc quand on y va (`dresserTheatre`, `mettreATable`).
   Avant, ils rentraient rue de Mirabou, et le théâtre restait vide dans l'image. `tournee.ouSeTient(id)` le vérifie.
 - « Passer ⏭ » est toujours là pendant la pièce.
+- *Une chose utile qu'on voit pendant un jeu se touche pendant ce jeu* (26/12, Jérémie) : de la porte du théâtre, on voit de près la
+  lettre de la boulangerie. La toucher, pendant une réplique, une question ou une marche, arrête la visite et Plume va la prendre
+  (`toucherLaLettre`, `prendreAuRebord`). Pour arrêter un jeu en route : ce qui en reste attend pour toujours (`tantQue`), les boutons et la
+  voix se coupent, et une proposition restée sans réponse pourra être refaite. Dans la salle, on ne la voit plus : rien à toucher.
+  Robot : `outils/jouer-theatre.cjs --lettre --pixel7`.
 - *Essayer* : `tournee.html#annexe=theatre&annexes=neuf`. Robot : `outils/jouer-theatre.cjs` (`--pixel7`, `--piece
   hector,foret,boite,dodo`, `--spectacle` : la représentation seule, une image par réplique, avec `SONDE=`). Sans carte
   graphique, il fige la 3D pendant qu'un panneau est ouvert : sinon chaque toucher attend une image.
@@ -3902,6 +3908,12 @@ Seul : `montagne-alpage.html#planer` (ou `#planer=retour`), qui enchaîne l'alle
   téléphone. Les flèches ◀ ▶ du panier vont de l'une à l'autre, cadrées de près, sans dire à qui offrir.
 - *Leçon : deux touchables l'un devant l'autre.* Les bras du poteau couvraient l'ardoise : c'est `Touchable.devant` qui
   départage, pas un déplacement du décor.
+- *Leçon : ce qui se lit va près de ce qui se touche* (Jérémie, 26/12). Le billet, en haut à gauche, ne se voyait pas : il est
+  sous les étiquettes du comptoir et clignote cinq fois à son arrivée (`.au-comptoir`, panneau.css). C'est la consigne qui
+  attire l'œil, jamais la bonne assiette. Les boutons d'aide et le mot de Plume restent en haut.
+- *Leçon : un panneau qui cache celui qui parle montre son visage* (Jérémie, 26/12 : « il n'y a pas de client ? »). Le client
+  est derrière le panneau des sacs : `composerSomme` et `rendreMonnaie` prennent `client` (nom, portrait). Portraits légers :
+  `outils/portraits.cjs <nom>`, réduits à 160 px en `modele/portraits/<nom>.jpg` (les `.png` partent tous dans le plan de la nuit).
 - *Bogue trouvé au passage* : `revenirEnVue` prenait le lacet de Plume pour sa profondeur et la posait dans la fontaine.
 - *Laissé de côté* : la farine qui manque et les crêpes de châtaignes (voie des castors) ; cette page ne connaît pas
   encore la voie choisie au pont.

@@ -13,9 +13,13 @@ import { cacherBoutons, montrerBoutons } from './boutons'
 import { bouton, element, ouvrirPanneau, trembler, type Dire } from './panneau'
 import { acheter, composerSomme, gemmes, rendreMonnaie } from './payer'
 import { proposer } from './proposer'
+import { NOM } from './objets-trouves.textes'
 import { DELAIS, relancer } from './relance'
 import * as T from './gouter.textes'
 import { GOURMANDISES, GOUTERS, GOUTS, LISTE, type Client, type Gourmandise, type Replique } from './gouter.textes'
+
+/** Le visage des clients, pour le panneau où ils paient. */
+const PORTRAITS = import.meta.glob('../modele/portraits/{hector,lucie,lucien,mila,milo}.jpg', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 
 export const JEU = 'boulangerie'
 const PANIER_MAX = 3
@@ -96,17 +100,17 @@ function addition(veut: Client['veut']): (string | HTMLElement)[] {
 }
 
 // ─── Un client ───────────────────────────────────────────────────────────────────────────────────────────────────
-/** Le billet du client, posé en haut de l'image : on le lit pendant qu'on remplit le plateau. */
+/** Le billet du client, sous les étiquettes du comptoir : on le lit pendant qu'on remplit le plateau. Il clignote quand il
+ *  arrive (panneau.css), pour qu'on le voie. En haut, à l'écart des assiettes : partir, l'aide à la lecture, le mot de Plume. */
 function ouvrirBillet(h: HoteGouter, c: Client, valider: () => void, arreter: () => void) {
-  const e = element('div', 'billet')
-  const note = element('p', 'billet-note')
+  const e = element('div', 'billet au-comptoir'), haut = element('div', 'billet-haut')
+  const note = element('p', 'billet-note'), lignes = element('div', 'billet-boutons')
   note.hidden = true
-  const lignes = element('div', 'billet-boutons')
-  const pret = bouton('C’est prêt !', valider, 'vert')
-  lignes.append(bouton('◀ Arrêter', arreter), bouton('Lire avec Plume', () => h.lireEnsemble(c.billet)), pret)
-  e.append(element('p', 'billet-texte', c.billet), note, lignes)
-  document.body.append(e)
-  return { note: (t: string) => { note.textContent = t; note.hidden = !t }, trembler: () => trembler(e), fermer: () => e.remove() }
+  lignes.append(bouton('◀ Arrêter', arreter), bouton('Lire avec Plume', () => h.lireEnsemble(c.billet)))
+  haut.append(lignes, note)
+  e.append(element('p', 'billet-texte', c.billet), bouton('C’est prêt !', valider, 'vert'))
+  document.body.append(haut, e)
+  return { note: (t: string) => { note.textContent = t; note.hidden = !t }, trembler: () => trembler(e), fermer: () => { e.remove(); haut.remove() } }
 }
 /** Sert un client ; faux si l'enfant a arrêté. */
 async function servir(h: HoteGouter, b: Boutique, c: Client): Promise<boolean> {
@@ -132,11 +136,11 @@ async function servir(h: HoteGouter, b: Boutique, c: Client): Promise<boolean> {
     }
   } finally { billet.fermer() }
   h.taire()
-  const prix = prixDe(c.veut)
+  const prix = prixDe(c.veut), client = { nom: NOM[c.qui], portrait: PORTRAITS[`../modele/portraits/${c.qui}.jpg`] }
   void dit(h, c.donne ? T.MONNAIE[c.qui] : T.PAYER)
   const paye = c.donne
-    ? await rendreMonnaie({ prix, donne: c.donne, dire: h.dire })
-    : await composerSomme({ titre: 'Combien cela coûte-t-il ?', cible: prix, comptoir: addition(c.veut), dire: h.dire })
+    ? await rendreMonnaie({ prix, donne: c.donne, client, dire: h.dire })
+    : await composerSomme({ titre: 'Combien cela coûte-t-il ?', client, cible: prix, comptoir: addition(c.veut), dire: h.dire })
   h.taire()
   if (!paye) return false
   await b.donner(c.qui)
