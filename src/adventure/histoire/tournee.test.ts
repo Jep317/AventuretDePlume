@@ -86,6 +86,7 @@ describe('tournée du village : les répliques V1 à V19', () => {
     va('village.place', 'village.poste')
     joue('remettre.l7', 'donnee')
     expect(place()).toBe('G5.0.village.place')
+    expect(but('village.place')!.vers).toBe('village.poste')
     expect(evalCondition(H, e, ctx, moment('tournee-finie').si!)).toBe(true)
     expect(['lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-du-filet'].some((m) => e.joues[m])).toBe(false)
   })
@@ -114,6 +115,16 @@ describe('tournée du village : les répliques V1 à V19', () => {
     const remises = (n: number) => ({ joues: { 'lettre-sous-le-banc': 1 }, sacoche: [], journal: [{ evenements: Array.from({ length: n }, () => ({ id: 'lettre.livree' })) }] })
     expect(texte('village.rue-de-mirabou', remises(5))).toMatch(/^Cinq lettres remises/)
     for (const n of [4, 6, 7]) expect(texte('village.rue-de-mirabou', remises(n)), `${n}`).toMatch(/^Margot a vu une lettre/)
+  })
+  it('tout est remis : partout, le but est d’aller le dire à Barnabé ; puis, le soir, l’auberge', () => {
+    const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+    const joues = Object.fromEntries(['livrer.l1', 'livrer.l2', 'livrer.l3', 'livrer.l4', 'livrer.l5', 'remettre.l7', 'remettre.l8', 'remettre.recette', 'lettre-sous-le-banc', 'lettre-des-caisses'].map((m) => [m, 1]))
+    const e = { ...start(H, newGame(H, 'owl', 7), ctx), sait: ['indices-de-margot.lus'], joues, enCours: null } as unknown as ReturnType<typeof newGame>
+    const but = (lieu: string, x = e) => BUTS_PROLOGUE.find((b) => b.lieu === lieu && evalCondition(H, { ...x, lieu }, ctx, b.si))
+    for (const lieu of ['village.place', 'village.rue-de-mirabou', 'village.boulangerie', 'port.quai', 'port.bout-du-quai']) expect(but(lieu)?.dit.texte, lieu).toMatch(/Barnabé/)
+    expect(but('village.place')!.vers).toBe('village.poste')
+    const soir = { ...e, joues: { ...joues, 'fin-du-prologue': 1 } } as typeof e
+    for (const lieu of ['village.poste', 'village.place']) expect(but(lieu, soir)?.dit.texte, lieu).toMatch(/auberge/i)
   })
   it('la tournée ne se finit pas sans la lettre du banc et celle du port', () => {
     const si = JSON.stringify(moment('tournee-finie').si)

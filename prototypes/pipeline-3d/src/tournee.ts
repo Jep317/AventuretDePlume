@@ -107,7 +107,7 @@ import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/geste
 import { dictatedWord, textToShow } from '../../../src/adventure/noyau/textes'
 import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, AUBERGISTE, BUTS_PROLOGUE, CHERCHE_L_AUBERGE, HEURE_DE_DORMIR, TROP_TARD, CHOIX_DE_LA_PLACE, DEVANT_LA_BOITE, ET_LE_BANC, LIS_L_ENVELOPPE, QUI_EST_QUI, RAPPEL_DU_MOT, RELANCES_PROLOGUE, etapeDuBut, type But, type Relance } from '../../../src/adventure/histoire/prologue'
+import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, AUBERGISTE, BUTS_PROLOGUE, CHERCHE_L_AUBERGE, HEURE_DE_DORMIR, TOURNEE_PRETE, TROP_TARD, CHOIX_DE_LA_PLACE, DEVANT_LA_BOITE, ET_LE_BANC, LIS_L_ENVELOPPE, QUI_EST_QUI, RAPPEL_DU_MOT, RELANCES_PROLOGUE, etapeDuBut, type But, type Relance } from '../../../src/adventure/histoire/prologue'
 import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
@@ -2711,7 +2711,28 @@ function cheminFerme(): { qui: string; texte: string } | null {
   if (auDodo()) return etat.lieu === 'village.place' && !etat.enCours && ici.touchables.some((x) => x.vers !== 'dormir' && surZone(rayon, x, objetIci)) ? TROP_TARD : null
   const F = FERMES[ici.lieu] ?? {}
   const t = ici.touchables.find((x) => F[x.vers] && !nav.ouverts.some((o) => o.vers === x.vers) && surZone(rayon, x, objetIci))
-  return t ? F[t.vers][etat.joues['fin-du-prologue'] ? 'soir' : 'tournee'] : null
+  return t ? F[t.vers][aValider() ? 'barnabe' : 'tournee'] : null
+}
+/** Le doigt est sur le panneau d'un chemin fermé, DEVANT ce qu'il ouvrirait : de la place, MOULIN cache la porte de la
+ *  boulangerie, et le toucher y menait (26/12). */
+function panneauDevant(t: Touchable): boolean {
+  const F = FERMES[ici.lieu] ?? {}
+  return ici.touchables.some((x) => F[x.vers] && !nav.ouverts.some((o) => o.vers === x.vers) && surZone(rayon, x, objetIci, 0) && (x.objets ?? []).some((ref) => {
+    const h = rayon.intersectObject(objetIci(ref.split('#')[0])!.racine, true)[0]
+    return !!h && h.distance < nav.distance(rayon, t)
+  }))
+}
+/** Il ne reste qu'à voir Barnabé : ce qu'il faut est remis, et aucune lettre n'attend dans la sacoche. */
+const aValider = () => evalCondition(H, etat, seance.ctx, TOURNEE_PRETE) && !etat.sacoche.some((o) => o in ADRESSES_DES_LETTRES)
+/** Un chemin encore fermé, touché : pourquoi elle n'y va pas, puis où aller à la place (Jérémie, 26/12). */
+async function direFerme(n: number, ferme: { qui: string; texte: string }): Promise<void> {
+  const lieu = etat.lieu, but = butIci()
+  // Le soir, la porte de l'auberge montre tout de suite son rond doré.
+  if (ferme === TROP_TARD && !rondDeLAuberge) { rondDeLAuberge = true; montrerTout() }
+  if (aValider() && but?.vers) montrerChemin(but.vers)
+  try { await dire(n, ferme.qui, ferme.texte, true) } finally { montrerChemin(null) }
+  // Il reste des lettres : le but du moment, s'il est encore là pour l'entendre.
+  if (but && ferme !== TROP_TARD && ferme !== PLUS_TARD && !aValider() && etat.lieu === lieu && pret && butIci() === but) await direBut(n, but)
 }
 nav.prendre = (t) => { if (pret && touche) { const f = touche; touche = null; pret = false; f(t) } }      // touchée pendant qu'on parlait encore (src/passer.ts)
 /** L'habitant que vise un doigt posé dans la zone d'une boîte aux lettres, ou null si c'est bien la boîte. */
@@ -2751,6 +2772,7 @@ canvas.addEventListener('pointerup', (e) => {
   const bete = vieOuverte() && !auChat ? autourDeNous()?.vie.toucher(rayon, true) : null
   if (bete) { noter(`pour le plaisir : ${bete}`); return }
   let t = pret && touche ? nav.toucher(rayon) : null
+  if (t && !nav.sousLeRond(rayon) && panneauDevant(t) && cheminFerme()) t = null
   const a = pret && touche ? receveur(t, e) : null
   if (a) {
     // Pas pour lui, et on ne sait pas encore qui c'est : il dit d'abord son nom ; la lettre reste en main.
@@ -2786,7 +2808,7 @@ canvas.addEventListener('pointerup', (e) => {
     const b = vieOuverte() ? autourDeNous()?.vie.toucher(rayon) : null; if (b) { noter(`pour le plaisir : ${b}`); return }
     // Le panneau d'un chemin encore fermé (le moulin, avant la fin de la tournée) : Plume dit pourquoi elle n'y va pas.
     const ferme = pret && farcesLibres() ? cheminFerme() : null
-    if (ferme) { dire(partie, ferme.qui, ferme.texte).catch(() => {}); return }
+    if (ferme) { direFerme(partie, ferme).catch(() => {}); return }
     t = pret && touche ? nav.aCote(rayon) : null   // le doigt juste à côté de ce que l'histoire attend
     if (!t) return
   }
@@ -2934,14 +2956,18 @@ window.tournee = {
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   /** Un point de l'écran qui touche un chemin fermé (robots : le soir, les autres chemins de la place). */
   parle: () => !!voix.parle,
-  ouFerme: (vers: string) => {
+  ouFerme: (vers: string, milieu = false) => {
     const t = ici.touchables.find((x) => x.vers === vers)!, q = canvas.getBoundingClientRect(), r = new Raycaster()
+    const la: { x: number; y: number }[] = []
     for (let y = 0.1; y < 0.95; y += 0.02) for (let x = 0.03; x < 0.97; x += 0.02) {
       r.setFromCamera(new Vector2(x * 2 - 1, 1 - y * 2), R.camera)
       const ou = { x: q.left + x * q.width, y: q.top + y * q.height }
-      if (surZone(r, t, objetIci, 0) && document.elementFromPoint(ou.x, ou.y) === canvas) return ou
+      if (surZone(r, t, objetIci, 0) && document.elementFromPoint(ou.x, ou.y) === canvas) la.push(ou)
     }
-    return null
+    if (!milieu || !la.length) return la[0] ?? null
+    // Le plus au milieu : au bord d'un panneau, le doigt prendrait aussi la chose voisine.
+    const mx = la.reduce((k, o) => k + o.x, 0) / la.length, my = la.reduce((k, o) => k + o.y, 0) / la.length
+    return la.sort((a, b) => Math.hypot(a.x - mx, a.y - my) - Math.hypot(b.x - mx, b.y - my))[0]
   },
   // La lettre du rebord de la boulangerie (robots) : vue ou non, et où à l'écran.
   lettreRebord: () => auVent.map(({ o, ou }) => {

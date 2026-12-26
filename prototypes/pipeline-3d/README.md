@@ -4828,6 +4828,19 @@ accueilli. Bien sûr on lui dit où aller précisément à l'oral. » Remplace l
 - *Robots* : jouer-tournee (`--soir` : cette fin seule), jouer-tournee-lettres, jouer-prologue, jouer-fin-journee. Un parcours borné à N jours ne voit pas une
   fin qui fait dormir : voir `auSoir` dans robot.test.ts.
 
+### Un chemin fermé dit où aller à la place (26/12)
+
+Jérémie : Plume disait « je finis d'abord ma tournée » alors que tout était distribué ; il ne manquait que d'aller voir Barnabé.
+Un refus dit donc l'étape où l'on en est (`FERMES`, chemins-dits.textes.ts ; `direFerme`, tournee.ts) :
+
+- il reste des lettres : « je finis d'abord ma tournée », puis le but du moment est redit ;
+- tout ce qu'il faut est remis (`aValider`) : aller voir Barnabé à la poste, et le chemin de la poste se montre ;
+- le soir : dormir à l'auberge (`TROP_TARD`), et la porte montre son rond doré tout de suite.
+
+Le panneau MOULIN passe devant la porte de la boulangerie : le doigt sur le panneau, c'est le moulin (`panneauDevant`).
+
+Robot : `outils/jouer-moulin-ferme.cjs tournee|barnabe|soir [--pixel7]` (une minute chacun).
+
 ## Remarquer, puis choisir d'y aller (23/12, le matin sur la place)
 
 Jérémie : la mascotte partait seule lire le journal, « on ne sait pas pourquoi il y va » ; et elle traversait le banc.
