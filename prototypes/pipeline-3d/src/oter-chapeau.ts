@@ -8,7 +8,7 @@ import type { Cote, Personnage } from './personnage'
 
 /** Plus petit que cela (mètres du monde) : un nœud, une fleur, une barrette se prennent d'une seule main. */
 const PETIT = 0.09
-interface Etape { duree: number; de: Vector3; vers: () => Vector3; qDe: Quaternion; q: () => Quaternion; taille: [number, number]; t: number; fini?: boolean; tenir: () => void }
+interface Etape { duree: number; de: Vector3; vers: () => Vector3; qDe: Quaternion; q: () => Quaternion; taille: [number, number]; avance: number; t: number; fini?: boolean; tenir: () => void }
 
 /** Ce qu'il porte sur la tête (null : rien). */
 export const surSaTete = (b: Personnage): string | null => [...b.pieces.values()].find((p) => p.fiche.emplacement === 'tete')?.fiche.id ?? null
@@ -40,6 +40,9 @@ function figer(b: Personnage, peau: SkinnedMesh): Mesh {
   m.quaternion.copy(q)
   return m
 }
+
+/** De la tête aux mains, il passe devant le visage : le chemin s'écarte d'autant (en mètres), sinon il traverse le front et le bec. */
+const DEVANT_LE_VISAGE = 0.24
 
 export class OterChapeau {
   private m: Mesh | null = null
@@ -83,7 +86,7 @@ export class OterChapeau {
     suite()
     b.retirer(id)
     porteIci.visible = true
-    await this.aller(devant, 0.6, () => b.racine.getWorldQuaternion(new Quaternion()))
+    await this.aller(devant, 0.6, () => b.racine.getWorldQuaternion(new Quaternion()), 1, DEVANT_LE_VISAGE)
     suite()
     await attendre(0.35)
     suite()
@@ -106,6 +109,7 @@ export class OterChapeau {
       e.t += dt
       const u = Math.min(1, e.t / e.duree), s = u * u * (3 - 2 * u)
       m.position.lerpVectors(e.de, e.vers(), s)
+      if (e.avance) m.position.addScaledVector(new Vector3(0, 0, 1).applyQuaternion(this.b.racine.getWorldQuaternion(new Quaternion())), e.avance * Math.sin(Math.PI * s))
       m.quaternion.slerpQuaternions(e.qDe, e.q(), s)
       m.scale.setScalar(e.taille[0] + (e.taille[1] - e.taille[0]) * u ** 3)
       if (u >= 1 && !e.fini) { e.fini = true; e.tenir() }
@@ -136,8 +140,8 @@ export class OterChapeau {
     const s = this.b.volumes.find((v) => v.piece === 'sacoche')
     return s ? this.b.versMonde(this.b.pointPorte(s.v.os, new Vector3(...s.v.c!))) : this.b.versMonde(this.b.position('hips'))
   }
-  private aller(vers: () => Vector3, duree: number, q = () => this.surTete(), taille = 1): Promise<void> {
+  private aller(vers: () => Vector3, duree: number, q = () => this.surTete(), taille = 1, avance = 0): Promise<void> {
     const m = this.m!
-    return new Promise((tenir) => { this.etape = { duree, de: m.position.clone(), vers, qDe: m.quaternion.clone(), q, taille: [m.scale.x, taille], t: 0, tenir } })
+    return new Promise((tenir) => { this.etape = { duree, de: m.position.clone(), vers, qDe: m.quaternion.clone(), q, taille: [m.scale.x, taille], avance, t: 0, tenir } })
   }
 }
