@@ -161,6 +161,16 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; seul?: true; gest
   },
 ]
 
+/** Les lettres en plus, qu'on peut manquer, et leur indice du lieu (V6a, V3b, V15a). */
+const EN_PLUS = { 'lettre-du-tilleul': 'V6a', 'lettre-de-la-fenetre': 'V3b', 'lettre-du-filet': 'V15a' }
+/** Chez Barnabé, quand il ne reste qu'UNE lettre à trouver : son indice est redit, mot pour mot (Jérémie, 26/12 : « rappelle
+ *  l'indice directement au niveau de Barnabé »). Pas plus fort qu'en route ; à deux ou trois, rien de plus. */
+const INDICE_DE_LA_DERNIERE: Pas[] = Object.entries(EN_PLUS).map(([lettre, cle]) => {
+  const { qui, texte, emotion } = ARRIVEES_PROLOGUE.find((a) => a.dit.cle === cle)!.dit
+  const autres = Object.keys(EN_PLUS).filter((l) => l !== lettre)
+  return { t: 'dit', qui, texte, emotion, si: { tous: [{ non: { joue: lettre } }, ...autres.map((l) => ({ joue: l }))] }, cle: `V18d.${cle}` }
+})
+
 /**
  * Le but suivant de la tournée, pas à pas (Jérémie, 23/12 : « que l'enfant soit vraiment un peu guidé pas à pas pour le
  * début »). Le premier de la liste qui tient, dans ce lieu, est LE but : dit quand il devient nouveau (en arrivant, ou
@@ -534,6 +544,7 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     pas: [
       // La question en dernier : c'est elle que l'enfant doit entendre en voyant les boutons.
       { t: 'dit', qui: 'plume', texte: 'Il en reste encore à trouver…', emotion: { nom: 'determination', force: 1 }, si: { un: ['lettre-sous-le-banc', 'lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-des-caisses', 'lettre-du-filet'].map((m) => ({ non: { joue: m } })) }, cle: 'V18d' },
+      ...INDICE_DE_LA_DERNIERE,
       { t: 'dit', qui: 'barnabe', texte: 'Alors, ta tournée est finie ?', emotion: { nom: 'curiosite', force: 1, nuance: 'bourru' }, consigne: true, cle: 'V18c' },
       {
         t: 'choix',
