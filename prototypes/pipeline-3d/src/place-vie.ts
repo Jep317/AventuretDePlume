@@ -7,7 +7,7 @@
 // Même façon de faire que les farces du grenier : « depuis quand on l'a touché » → une pose.
 import { Box3, MeshBasicMaterial, MeshStandardMaterial, Vector3, type Mesh, type Raycaster } from 'three'
 import type { Pose } from './decor'
-import { lisse } from './courbes'
+import { bougerChat, TOILETTE } from './chat'
 
 export interface VieDuVillage {
   /** Ce que le doigt touche (la plus petite chose gagne) : la bête ou la farce part, et on rend son nom ; sinon null.
@@ -29,7 +29,6 @@ export interface VieDuVillage {
 
 /** Ce qui se touche pour le plaisir (les morceaux d'une chose portent son nom, suivi d'un point). */
 const TOUCHABLE = /^(moineau\.\d+|chat|girouette)$/
-const TOILETTE = 7          // secondes : se redresser, faire sa toilette, se recoucher
 
 /** Le temps qu'il fait (src/meteo.ts), si la page en a un : la girouette se met dans le vent,
  *  les papillons s'abritent la nuit et sous la pluie. */
@@ -40,7 +39,7 @@ export function monterVie(poses: Pose[], meteo?: TempsVie): VieDuVillage {
   let horloge = 0
   const parId = new Map(poses.filter((p) => p.d.id).map((p) => [p.d.id!, p]))
   const noms = [...parId.keys()].filter((id) => TOUCHABLE.test(id))
-  /** Une chose et ses morceaux (chat → chat, chat.tete, chat.pattes, chat.queue). */
+  /** Une chose et ses morceaux (chat → chat, chat.tete, chat.queue…). */
   const morceaux = (nom: string) => poses.filter((p) => p.d.id === nom || p.d.id?.startsWith(nom + '.'))
   const boite = (nom: string) => {
     const b = new Box3()
@@ -128,26 +127,9 @@ export function monterVie(poses: Pose[], meteo?: TempsVie): VieDuVillage {
           o.racine.rotation.set(0, (p.d.lacet ?? 0) + Math.floor((t * 0.9 + ph) / 3) * 0.9, -bec)
           o.racine.scale.set(1, 1, 1)
         }
-      } else if (id === 'chat' || id === 'chat.tete' || id === 'chat.pattes') {
-        // Le chat dort (il respire, la tête posée) ; touché : il se redresse assis, fait sa toilette, se recouche.
-        const kk = k('chat')
-        const assis = kk < 1 ? lisse(kk) : kk < TOILETTE - 1.2 ? 1 : kk < TOILETTE ? 1 - lisse((kk - (TOILETTE - 1.2)) / 1.2) : 0
-        const leche = kk > 1.2 && kk < TOILETTE - 1.4 ? 1 : 0
-        if (id === 'chat') {
-          o.racine.rotation.z = 0.55 * assis
-          o.racine.scale.y = o.racine.scale.x * (1 + 0.025 * Math.sin(t * 1.6) * (1 - assis))
-        } else if (id === 'chat.pattes') {
-          // Assis, les pattes avant descendent droit jusqu'à l'assise (de l'épaule levée : 0,23 m plus bas).
-          const droit = -Math.PI / 2 + 0.08 - 0.55 + 0.12
-          o.racine.rotation.set(0, 0, droit * assis)
-          o.racine.scale.set(1 + 1.15 * assis, 1, 1)
-        } else {
-          // La tête reste droite quand il s'assoit ; elle dort penchée, ou lèche le poitrail à petits coups.
-          const coup = Math.max(0, Math.sin((kk - 1.2) * 9))
-          o.racine.rotation.set(0.25 * leche * Math.sin((kk - 1.2) * 1.3), 0, -0.55 * assis - 0.18 * (1 - assis) + leche * (-0.55 - 0.25 * coup) + 0.03 * Math.sin(t * 1.6) * (1 - assis))
-        }
-      } else if (id === 'chat.queue') {
-        o.racine.rotation.set(0, 0.35 * Math.sin(t * 1.3) + 0.15 * Math.sin(t * 3.1), 0)
+      } else if (id === 'chat' || id.startsWith('chat.')) {
+        // Il dort (il respire, la tête posée) et entrouvre parfois les yeux ; touché, il s'assoit, fait sa toilette, se recouche.
+        bougerChat(id.slice(5), o.racine, t, k('chat'), true)
       } else if (/^papillon\.\d+$/.test(id)) {
         const a = t * 0.8 + ph
         o.position.set(x + Math.cos(a) * 0.45, (p.d.y ?? 0.5) + Math.sin(t * 2.3 + ph) * 0.12, z + Math.sin(a * 1.3) * 0.35)

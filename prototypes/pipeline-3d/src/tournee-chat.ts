@@ -1,5 +1,6 @@
 // Dans la tournée : le chat qui dort dans toute l'île, et son carnet sur le banc de la place (jeu annexe 21 ; siestes.ts).
 import { annexes, disponible, SANS_ANNEXES } from './annexes'
+import { MORCEAUX } from './chat'
 import { bancVide, enCours as siestesEnCours, JEU as SIESTES, LeChat, lireSonCarnet, petitCarnet, trouverLeChat } from './siestes'
 import { Vector3 } from 'three'
 import { COURRIER, type PageTournee } from './tournee-page'
@@ -7,7 +8,7 @@ import { COURRIER, type PageTournee } from './tournee-page'
 export function monterChat(page: PageTournee) {
   const leChat = new LeChat(page.R), sonCarnet = petitCarnet()
   const siestesOuvertes = () => !SANS_ANNEXES && !COURRIER && page.etat.lieu === 'village.place' && !page.etat.enCours && !page.auMatin && !page.auDodo() && !bancVide() && disponible(SIESTES) && !annexes.aReussi(SIESTES)
-  const lesBouts = ['chat', 'chat.tete', 'chat.pattes', 'chat.queue']
+  const lesBouts = ['chat', ...Object.keys(MORCEAUX).map((m) => `chat.${m}`)]
   async function installerLeChat(): Promise<void> {
     if (COURRIER) return
     await leChat.installer(page.decor!.groupe, page.etat.lieu)

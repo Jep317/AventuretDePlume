@@ -5922,3 +5922,17 @@ du village le relief de l'île (`ile-relief.ts`), à l'échelle 1 : collines, bo
   la sienne ne la fabrique plus.
 - **Préparatifs de la fête** : entre la poste et l'auberge, il n'y avait pas de rue. La page monte ses sols, une rangée de maisons et la gare (`rueAuFond`).
 - *Mesures, gare* : 164 000 à 177 000 triangles, 4 objets dessinés de plus, aucune ombre en plus. Pas essayé sur un vrai téléphone.
+
+## Le chat de la place, refait (26/12, Jérémie : « le chat n'est pas très bien fait »)
+
+- **Ce qui change** : corps, tête et queue sont chacun une seule peau fondue (avant : des boules posées côte à côte) ; un cou ; des oreilles
+  plates et roses dedans ; un sourire ; de vrais yeux ronds, comme les habitants. Il dort les yeux fermés, les entrouvre par moments sur la
+  place, les ouvre en grand quand on le touche. Dans le jeu des siestes, il dort toujours.
+- **Les pièces** : les quatre d'avant, mêmes noms, mêmes accroches, et une cinquième, `place_chat_paupieres`, accrochée à la tête : un objet
+  n'a pas d'os, une pièce qui tourne autour de l'axe des deux yeux suffit pour les fermer. À reprendre pour toute petite bête qui doit cligner.
+- **Commun** : `src/chat.ts` (`bougerChat`, `MORCEAUX`, `TOILETTE`) remplace trois copies de ses mouvements (place-vie.ts, village.ts, siestes.ts).
+- **Pelage sans couture ni escalier** : la peinture dépend de la place du point, pas de la forme (`pelage` dans `place_chat.py`), et chaque bord
+  passe par `doux(x, a, b)`, qui fond sur 1 à 2 mm. Le poil se peint AVANT le crème : sur du clair, il fait sale.
+- **Leçons** : une demi-boule tournée de 90° ne découvre que la moitié de l'œil (il faut environ 150°) ; une patte qui s'allonge sort du corps,
+  elle ne s'étire pas ; la queue bat vers l'extérieur, jamais dans le flanc.
+- *Propre à lui* : les mesures et les rayures. *Limite* : assis, ses pieds de derrière se soulèvent un peu. Pas essayé sur un vrai téléphone.

@@ -23,7 +23,7 @@ import { detailsDuSol } from './sol-village'
 import { lointainDuVillage, PORTEE } from './village-lointain'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import './page.css'
-import { lisse } from './courbes'
+import { bougerChat, TOILETTE } from './chat'
 
 const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{place,rue,village,ile,auberge}_*.glb', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{place,rue,village,ile,auberge}_*.png', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,gare_tour,gare_tour_porte,gare_guichet,gare_quai_colis,ponton_aiguille_heures,ponton_aiguille_minutes,train_quai,petit_train,voie_ferree}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -200,7 +200,6 @@ let voirHabitants = false
 // ─── La vie de la place ──────────────────────────────────────────────────────────────────────────
 // Chaque petite bête a son état : le moineau qui s'envole (depuis), le chat qui lève la tête (depuis).
 const depuis = new Map<string, number>()
-const TOILETTE = 7          // secondes : se redresser, faire sa toilette, se recoucher
 const drapeaux = new Map<string, number>()          // boîte → instant où son drapeau a été levé (ou baissé : négatif)
 let horloge = 0
 const tFarces = new Map<Lieu, number>()
@@ -233,26 +232,8 @@ function vivre(l: Lieu, t: number): void {
         o.racine.rotation.set(0, (p.d.lacet ?? 0) + Math.floor((t * 0.9 + ph) / 3) * 0.9, -bec)
         o.racine.scale.set(1, 1, 1)
       }
-    } else if (id === 'chat' || id === 'chat.tete' || id === 'chat.pattes') {
-      // Le chat dort (il respire, la tête posée) ; touché : il se redresse assis, fait sa toilette, se recouche.
-      const d = depuis.get(l.nom + 'chat'), k = d === undefined ? 99 : t - d
-      const assis = k < 1 ? lisse(k) : k < TOILETTE - 1.2 ? 1 : k < TOILETTE ? 1 - lisse((k - (TOILETTE - 1.2)) / 1.2) : 0
-      const leche = k > 1.2 && k < TOILETTE - 1.4 ? 1 : 0
-      if (id === 'chat') {
-        o.racine.rotation.z = 0.55 * assis
-        o.racine.scale.y = o.racine.scale.x * (1 + 0.025 * Math.sin(t * 1.6) * (1 - assis))
-      } else if (id === 'chat.pattes') {
-        // Assis, les pattes avant descendent droit jusqu'à l'assise (de l'épaule levée : 0,23 m plus bas).
-        const droit = -Math.PI / 2 + 0.08 - 0.55 + 0.12
-        o.racine.rotation.set(0, 0, droit * assis)
-        o.racine.scale.set(1 + 1.15 * assis, 1, 1)
-      } else {
-        // La tête reste droite quand il s'assoit ; elle dort penchée, ou lèche le poitrail à petits coups.
-        const coup = Math.max(0, Math.sin((k - 1.2) * 9))
-        o.racine.rotation.set(0.25 * leche * Math.sin((k - 1.2) * 1.3), 0, -0.55 * assis - 0.18 * (1 - assis) + leche * (-0.55 - 0.25 * coup) + 0.03 * Math.sin(t * 1.6) * (1 - assis))
-      }
-    } else if (id === 'chat.queue') {
-      o.racine.rotation.set(0, 0.35 * Math.sin(t * 1.3) + 0.15 * Math.sin(t * 3.1), 0)
+    } else if (id === 'chat' || id.startsWith('chat.')) {
+      bougerChat(id.slice(5), o.racine, t, t - (depuis.get(l.nom + 'chat') ?? -99), true)
     } else if (id.startsWith('papillon')) {
       const a = t * 0.8 + ph
       o.position.set(x + Math.cos(a) * 0.45, (p.d.y ?? 0.5) + Math.sin(t * 2.3 + ph) * 0.12, z + Math.sin(a * 1.3) * 0.35)
