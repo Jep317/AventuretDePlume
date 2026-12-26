@@ -1,4 +1,4 @@
-html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: system-ui, sans-serif; color: #3a2a1a; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: 'Andika', system-ui, sans-serif; color: #3a2a1a; }
 [hidden] { display: none !important; }
 /* Toute l'aventure se joue en PAYSAGE sur un téléphone (Jérémie, 22/12). Le plein écran le verrouille quand le navigateur
    sait le faire (pleinEcran, jouer.ts) ; sinon, téléphone tenu debout, la page entière est couchée d'un quart de tour :

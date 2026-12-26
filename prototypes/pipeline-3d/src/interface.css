@@ -1,0 +1,21 @@
+/* Ce que toute page partage (src/interface.ts). Les panneaux : fond crème #fffaf0, bord #c9a97e, coins arrondis ; seuls
+   les écrits qui sont des OBJETS de l'histoire (papier, bois, craie, lettre violette) gardent leur matière. */
+
+/* Les lettres de l'école, et sous le même nom nos icônes : un 📜 ou un 🔊 écrit en Andika est le même sur tous les
+   téléphones (dessins Twemoji, réduits à ceux du jeu : src/icones, à refaire si un nouveau signe apparaît). */
+@font-face { font-family: 'Andika'; src: url('../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Andika'; src: url('./icones/icones.woff2') format('woff2');
+  unicode-range: U+1F4A1, U+1F504, U+2709, U+1F319, U+1F3F7, U+1F4EC, U+2600, U+1F4C5, U+1F50A, U+1F331, U+26F5, U+1F4A7, U+1F4AC, U+1F3A8, U+1F9ED, U+1F309, U+1F3DD, U+1F5FA, U+1F3A9, U+1F682, U+1F463, U+1F3E1, U+1F34E, U+1F4D6, U+1F3AD, U+1F49B, U+270F, U+1F4DC, U+1FAB5, U+1F30A, U+1F33F, U+1F9FA, U+1F332, U+1F56F, U+1F9AB, U+1F514, U+1F6AA, U+1F440, U+1F4F1, U+23F0, U+1F3E0, U+1F3B5, U+1F3AB, U+23ED, U+FE0F; }
+:where(html, body) { font-family: 'Andika', system-ui, sans-serif; }
+:where(button, input, textarea, select) { font-family: inherit; }   /* sinon le navigateur prend la police de l'appareil */
+
+/* Plein écran : quatre coins dessinés (le signe ⛶ manque sur beaucoup de téléphones). */
+button#plein { font-size: 0 !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a2a1a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: center !important; background-size: 22px !important; }
+
+/* Le visage de qui parle, à gauche de la bulle. */
+#bulle.avec-visage { position: relative; min-height: 52px; padding-left: 62px; }
+#bulle.avec-visage::before { content: ''; position: absolute; left: 6px; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; border: 2px solid #c9a97e; box-sizing: border-box; background: #f3e6c8 var(--visage) center / cover; }
+@media (max-height: 500px) {
+  #bulle.avec-visage { min-height: 44px; padding-left: 52px; }
+  #bulle.avec-visage::before { left: 4px; width: 40px; height: 40px; margin-top: -20px; }
+}

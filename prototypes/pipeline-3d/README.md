@@ -5922,3 +5922,14 @@ du village le relief de l'île (`ile-relief.ts`), à l'échelle 1 : collines, bo
   la sienne ne la fabrique plus.
 - **Préparatifs de la fête** : entre la poste et l'auberge, il n'y avait pas de rue. La page monte ses sols, une rangée de maisons et la gare (`rueAuFond`).
 - *Mesures, gare* : 164 000 à 177 000 triangles, 4 objets dessinés de plus, aucune ombre en plus. Pas essayé sur un vrai téléphone.
+
+## L'interface commune (tour des graphismes, lot 4, 26/12)
+
+- `src/interface.ts` et `interface.css` sont ajoutés à **chaque page** par `vite.config.ts` : aucune page à retoucher.
+- Une seule police, Andika, boutons compris ; les icônes (📜 🔊 🏠…) sont **dessinées et embarquées** (`src/icones`,
+  refaites par `outils/icones.py`) : un nouveau signe s'ajoute à sa liste, sinon il change d'un téléphone à l'autre.
+- Un panneau est crème (`#fffaf0`, bord `#c9a97e`). Seuls les écrits qui sont des objets de l'histoire gardent leur
+  matière (papier, bois, craie, lettre violette).
+- La bulle montre **le visage de qui parle**, d'après le nom écrit : une image de 96 px par personnage dans
+  `src/visages-bulle/`. Personnage nouveau : l'ajouter à `src/portraits.ts`, `outils/portraits.cjs`, puis en faire la
+  petite image (webp 96 px). Sans image, la bulle reste comme avant.

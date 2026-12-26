@@ -1,10 +1,10 @@
 @import './page.css';
 #noms { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-.nom { position: absolute; left: 0; top: 0; padding: 3px 8px; border: 0; border-radius: 8px; background: rgba(255, 250, 240, 0.92); color: #3a2a1a; font: 600 13px/1.25 system-ui, sans-serif; white-space: nowrap; pointer-events: auto; cursor: pointer; }
+.nom { position: absolute; left: 0; top: 0; padding: 3px 8px; border: 0; border-radius: 8px; background: rgba(255, 250, 240, 0.92); color: #3a2a1a; font: 600 13px/1.25 'Andika', system-ui, sans-serif; white-space: nowrap; pointer-events: auto; cursor: pointer; }
 .nom.plus-tard { font-style: italic; font-weight: 500; background: rgba(255, 250, 240, 0.72); }
 .nom b { display: inline-block; min-width: 16px; margin-left: 5px; padding: 0 4px; border-radius: 8px; background: #b5291b; color: #fff; font-size: 11.5px; text-align: center; }
 .nom.choisi { background: #3a2a1a; color: #fffaf0; }
-.repere { position: absolute; left: 0; top: 0; padding: 3px 8px; border-radius: 8px; color: #fff; font: 600 13px/1.25 system-ui, sans-serif; white-space: nowrap; }
+.repere { position: absolute; left: 0; top: 0; padding: 3px 8px; border-radius: 8px; color: #fff; font: 600 13px/1.25 'Andika', system-ui, sans-serif; white-space: nowrap; }
 .repere.montre { background: #b5291b; }
 .repere.vrai { background: #1f6b3a; }
 #outils { position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 20px); font-size: 14px; }
