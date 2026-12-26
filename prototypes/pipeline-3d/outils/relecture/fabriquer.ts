@@ -13,6 +13,8 @@ import { CARACTERES } from '../../../../src/adventure/histoire/caracteres'
 import { MOMENTS_FETE } from '../../../../src/adventure/histoire/fete'
 import { MOMENTS_HORLOGE } from '../../../../src/adventure/histoire/horloge'
 import { ECRITEAUX } from '../../../../src/adventure/histoire/monde'
+import { chooseVersion, VERSIONS } from '../../../../src/adventure/noyau/textes'
+import { startOf } from '../../../../src/adventure/socle/palier'
 import { MOMENTS_MYSTERE } from '../../../../src/adventure/histoire/mystere'
 import { DEFAULT_DICTEES } from '../../../../src/data/dictees'
 import { collisions } from './collisions'
@@ -141,9 +143,14 @@ function quand(c: O | undefined): string {
   if (c.moment) return `le ${c.moment.join(' ou ')}`
   return ''
 }
-const NIVEAU: Record<string, string> = { P1: 'Lecture facile', P3: 'Lecture moyenne', P5: 'Lecture longue' }
+const NIVEAU: Record<string, string> = { P1: 'Texte court', P3: 'Texte moyen', P5: 'Texte long' }
 const docs: Record<string, O> = {}
 function doc(id: string, but: string, ecriture: string, l: [string, string][]): O { docs[id] = { b: but, w: ecriture, l }; return { k: 'd', id } }
+/** Le texte que montre chaque longueur, s'il change de l'une à l'autre : [de quoi, texte]. */
+type Longueurs = Record<string, [string, string][]>
+const siChange = (v: Longueurs): Longueurs | undefined => (new Set(Object.values(v).map((x) => JSON.stringify(x))).size > 1 ? v : undefined)
+/** Les écrits lus dans l'histoire et ce qui se dit autrement selon la longueur : l'onglet « Textes côte à côte ». */
+const memes: string[] = [], variantes: O[] = []
 function docDuDefi(id: string): O | null {
   const d = AVENTURE.defis.find((x) => x.id === id)
   if (!d) return null
@@ -157,7 +164,16 @@ function docDuDefi(id: string): O | null {
   for (const [n, t] of l) vus.set(t, vus.has(t) ? `${vus.get(t)}, ${n.toLowerCase()}` : n)
   if (!l.length && d.attendu.type !== 'un') return null
   if (d.attendu.type === 'un' || d.attendu.type === 'choisir') vus.set(d.attendu.parmi.join(' · '), 'Réponses proposées')
-  return doc(id, d.but, d.consigne, [...vus].map(([t, n]) => [n, t]))
+  const objets = [...new Set(VERSIONS.flatMap((n) => Object.keys(d.versions[n]?.parObjet ?? {})))]
+  const v = siChange(Object.fromEntries(VERSIONS.map((n) => {
+    // Comme le jeu : une longueur pas écrite prend la plus proche.
+    const texte = (o?: string) => { const la = chooseVersion(d, n, o), x = la ? d.versions[la] : undefined; return (o === undefined ? x?.texte : x?.parObjet?.[o]) ?? '' }
+    return [n, objets.length ? objets.map((o): [string, string] => [AVENTURE.objets.find((x) => x.id === o)?.nom ?? lisible(o), texte(o)]) : [['', texte()]]]
+  })))
+  const r = doc(id, d.but, d.consigne, [...vus].map(([t, n]) => [n, t]))
+  if (v) docs[id].v = v
+  else if (l.length && !memes.includes(id)) memes.push(id)
+  return r
 }
 
 interface Bloc { titre: string; /** Le fichier src/<module>.textes.ts d'où il vient : les voix d'un jeu se comptent là. */ module?: string; si?: string; l: O[]; /** Un moment des fiches : il se joue ici et nulle part ailleurs. */ moment?: boolean }
@@ -172,6 +188,14 @@ function lisible(id: string): string {
 for (const m of AVENTURE.moments) {
   const id = caseDe.get(m.id)
   if (!id) continue
+  // Une parole qui change avec la longueur : la fiche donne les deux dans son « temps » (src/grottes-jeu.ts, envieDeMamie).
+  for (const p of m.pas as O[]) if (p.t === 'temps' && /versions? courte.*version longue/.test(p.montre)) {
+    const [a, b] = [...p.montre.matchAll(/«\s*([^»]+?)\s*»/g)].map((x: string[]) => x[1])
+    variantes.push({ c: id, b: 'Mamie Bérénice dit où elle veut aller', v: { P1: [['', a]], P3: [['', a]], P5: [['', b]] } })
+    const relis = /salleLongue: '([^']+)'/.exec(readFileSync('src/grottes-jeu.ts', 'utf8'))?.[1]
+    if (!relis) oublies.push('la parole « salleLongue » de src/grottes-jeu.ts')
+    else variantes.push({ c: id, b: 'Mamie Bérénice, si l’enfant se trompe de plaque', v: { P1: [['', textes.guide.PAS_LA_SALLE.texte]], P3: [['', textes.guide.PAS_LA_SALLE.texte]], P5: [['', relis]] } })
+  }
   const ch = id, l: O[] = [], vusDocs = new Set<string>()
   const poserDoc = (d?: string) => { if (!d || vusDocs.has(d)) return; vusDocs.add(d); const x = docDuDefi(d); if (x) l.push(x) }
   const dit = (qui: string, texte: string, emotion?: O, si?: string) => {
@@ -248,7 +272,12 @@ for (const c of CASES) {
       const l = repliques(x, c.id).filter((y) => !vus.has(y.id))
       l.forEach((y) => vus.add(y.id))
       const e = ecritures(x)
-      if (e.length) l.push(doc(`${mod}.${exp}`, `Écrit à l’écran : ${lisible(exp).toLowerCase()}`, '', e.map(([a, b]) => [a, b])))
+      if (e.length) {
+        l.push(doc(`${mod}.${exp}`, `Écrit à l’écran : ${lisible(exp).toLowerCase()}`, '', e.map(([a, b]) => [a, b])))
+        // Un passage n'a que deux textes : le moyen est le court (`VERSION === 'P5' ? long : court`, dans les pages).
+        const { court, long } = x as O
+        if (typeof court === 'string' && typeof long === 'string') docs[`${mod}.${exp}`].v = { P1: [['', court]], P3: [['', court]], P5: [['', long]] }
+      }
       // Le nom de la liste dit quand la phrase sert (« relance », « plus tard ») : une fois, sur la première.
       if (l.length && l[0].k === 'v') l[0].si = lisible(exp).toLowerCase()
       tout.push(...l)
@@ -466,7 +495,7 @@ const donnees = {
     blocs: blocs.get(c.id)!.filter((b) => b.l.length).map(({ titre, si, module, l }) => ({ titre, si, module, l })), sons: sonsDe(c), farces: farces.get(c.id),
   })),
   jeux: groupes((id) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? lisible(id), (d, m) => DEFAULT_DICTEES.find((x) => x.id === d)?.words.find((w) => w.id === m)?.text ?? m),
-  voix, docs, bruits,
+  voix, docs, bruits, memes, variantes, seuils: { P3: startOf('P3'), P5: startOf('P5') },
   collisions: collisions(path.join(RELEVES, 'collisions'), voies, { cases: CASES, seJoue: seJoue as never, heros: HEROS, lisible, oiseau: (id) => /chouette|hibou|duc|mouette|héron|hirondelle|moineau|oiseau/i.test(AVENTURE.personnages.find((p) => p.id === id)?.espece ?? ''), nom: (id) => (id === 'plume' ? 'Plume' : AVENTURE.personnages.find((p) => p.id === id)?.nom ?? lisible(id)), poser: (nom, f) => paquets.poser(nom, f) }),
 }
 for (const g of donnees.jeux) for (const d of g.l) if (!CASES.some((c) => c.id === d.tableau)) oublies.push(`défi « ${d.titre} » → tableau « ${d.tableau} »`); else if (d.module && !blocs.get(d.tableau)!.some((b) => b.module === d.module)) oublies.push(`défi « ${d.titre} » : le tableau « ${d.tableau} » n'a pas les textes « ${d.module} »`)

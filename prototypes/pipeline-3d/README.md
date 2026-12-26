@@ -4971,6 +4971,11 @@ animations au toucher ; « Modifier » ouvre un fil. RÈGLE : elle est toujours 
   d'après `apercus/prologue/voix/**/index.json`. Un jeu du village compte les voix de son seul fichier `*.textes.ts` (`module` dans
   `defis.ts` ; `TEXTES` si le fichier porte un autre nom) ; un défi de l'histoire, celles de tout son tableau.
   Hors du compte : « Lire avec Plume », toujours en voix de synthèse.
+- LONGUEUR DES TEXTES (demande de Jérémie du 26/12) : « Textes à lire » (courts, moyens, longs, les trois) choisit ce que montrent les
+  écrits et ce qu'ouvrent les boutons « Jouer » (`&version=`). L'onglet « Textes côte à côte » (`#textes`) aligne tout ce qui change.
+  Rien à tenir à la main : `docs[id].v` vient des `versions` d'un défi ou d'un export `{ court, long }` d'un `*.textes.ts`. Une PAROLE
+  qui change de longueur n'a pas de forme commune (deux seulement, aux grottes) : l'ajouter à `variantes`, dans `fabriquer.ts`.
+  Les images viennent des robots en textes courts ; la page le dit.
 - COLLISIONS (demande de Jérémie du 24/12) : l'onglet « Collisions » montre, tableau par tableau, chaque personnage qui entre dans
   une chose ou dans quelqu'un et que l'enfant voit, avec un film (une seconde avant, une seconde après, et de près au ralenti).
   Jérémie choisit « À corriger » ou « Je tolère » ; RIEN ne se corrige avant. « Faire corriger » envoie les siennes dans un fil.
