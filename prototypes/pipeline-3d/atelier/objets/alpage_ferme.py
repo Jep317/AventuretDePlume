@@ -55,6 +55,7 @@ def decrire():
     # la cheminée, à droite, et sa pierre plate
     o.forme(Bo('cheminee', None, V(1.1, FAITE - 0.1, -PZ * 0.6), V(0.24, 0.75, 0.24), paint=P))
     o.forme(Bo('chapeau', None, V(1.1, FAITE + 0.7, -PZ * 0.6), V(0.32, 0.04, 0.32), couleur=K['lauze2']))
+    o.accroche('foyer', (1.1, FAITE + 0.75, -PZ * 0.6), normale=(0, 1, 0), haut=(0, 0, -1))       # la fumée : src/petites-vies.ts
     # ── La façade : la porte, le seuil, les fenêtres à volets, le balcon fleuri ────────────────────────────────
     o.forme(Bo('porte', None, V(0, 0.98, 0.02), V(0.42, 0.95, 0.03), paint=planches(K['porte'], K['sombre'], axe=0, pas=0.14, part=0.08)))
     o.forme(Bo('linteau', None, V(0, 1.98, 0.05), V(0.56, 0.06, 0.06), paint=bois(axe=(1, 0, 0))))

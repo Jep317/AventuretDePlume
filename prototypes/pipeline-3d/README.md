@@ -5920,6 +5920,26 @@ Avant, un chemin étroit peint triangle par triangle avait un bord en dents de s
 - *Laissé* : les sols fabriqués à l'atelier (place, rue, gare, quai) : leurs pavés ont un vrai bord et leur herbe varie déjà.
 - Tests : `src/relief.test.ts`.
 
+## Les petites vies du plein air (26/12, lot 7 du tour des graphismes)
+
+`src/petites-vies.ts`, posé par `src/rendu.ts` comme le ciel : **aucune page n'a rien à faire**.
+
+- **Oiseaux au loin** : quatre petits vols qui tournent autour de la caméra, à 60 m, seulement sur le bleu du jour (`partDeJour`). Un
+  relief les cache. Au quai et au ponton, les mouettes d'avant restent.
+- **Fumée des cheminées** : une maison fume si sa fiche a une accroche `foyer…` (`o.accroche` à l'atelier, à la bouche de la cheminée ;
+  `facade` de `_village.py` la donne d'office). Quand la même maison revient dans une rue, une sur trois fume. Rien dans le noir. Le train
+  et le pain brûlé gardent `src/fumee.ts` : leurs bouffées partent à la demande.
+- **Papillons** : le jour, au plus quatre, sur les fleurs les plus proches dans l'image (`fleurettes` de `details.ts`, objets `*_fleurs`), jamais
+  là où ils traverseraient un meuble, un mur ou un personnage. Un lieu qui a ses `place_papillon` garde les siens.
+- **La poste** : un voile de lumière et des grains, de la fenêtre au sol, dans le sens du soleil de `rendu.ts` ; pas la nuit. La poussière
+  vient du grenier : c'est `src/poussiere.ts`, commun aux deux.
+- **Coût** : chaque sorte est UN objet dessiné, animé par la carte graphique ; deux à cinq commandes de plus par image, quelques centaines
+  de triangles, moins de 0,1 ms de calcul au banc. Pas mesuré sur le téléphone de Jérémie. Pour comparer : `#vies=non`.
+- **Leçons** : un oiseau de profil, ailes à plat, n'est qu'un trait : on le tourne de trois quarts. Un papillon semé au hasard tombe hors de
+  l'image une fois sur deux : on le choisit dans la vue. Rien n'est accroché aux maisons elles-mêmes : leur boîte (toucher, collisions)
+  grandirait ; on garde le point, et l'on regarde si la maison se voit.
+- *Limites* : les maisons sans fiche (`rue_maison_fond`, la hutte, les cabanes de `quai_rive`) ne fument pas.
+
 ## Le lointain du village : la vraie île derrière la gare et la place (26/12)
 
 Tour des graphismes du 26/12 : derrière la gare, l'herbe était plate jusqu'au ciel. `src/village-lointain.ts` pose autour des sols

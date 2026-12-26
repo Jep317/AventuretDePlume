@@ -204,6 +204,7 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
     if cheminee:
         o.forme(Bo(f'cheminee{n}', None, P_(lx * 0.55, h + d * 0.62, -lz * 0.9), V(0.13, 0.32, 0.13), R=Ry_, couleur=K['brique']))
         o.forme(Bo(f'chapeau{n}', None, P_(lx * 0.55, h + d * 0.62 + 0.33, -lz * 0.9), V(0.16, 0.03, 0.16), R=Ry_, couleur=K['pierre']))
+        o.accroche(f'foyer{n}', P_(lx * 0.55, h + d * 0.62 + 0.37, -lz * 0.9), normale=(0, 1, 0), haut=(0, 0, -1))       # la fumée : src/petites-vies.ts
 
     if porte_x is not None and porte_double:
         px, PL = porte_x, PORTE_L2

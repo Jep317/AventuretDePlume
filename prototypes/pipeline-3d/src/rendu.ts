@@ -19,6 +19,7 @@ import { garderOmbres } from './ombres'
 import { regrouper } from './regrouper'
 import { allegerLumiere } from './lumiere-legere'
 import { poserCiel } from './ciel'
+import { noterLesVies, poserPetitesVies } from './petites-vies'
 
 installerMatrices()
 
@@ -170,6 +171,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
     }
     // Ce qui est déjà accroché à un autre meuble (decor.placer : une lettre dans un arbre, un drapeau) y reste.
     for (const o of [...T.meubles.values(), ...T.objets.values()]) if (!o.racine.parent) monde.add(o.racine)
+    noterLesVies(T)
   }
 
   function cadrer(v: number[]): void {
@@ -219,9 +221,12 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   }
   // Le ciel du jour (src/ciel.ts) : il suit la caméra et le fond de la scène, sans rien demander aux pages.
   const ciel = poserCiel(monde, camera)
+  // Les oiseaux au loin, la fumée des cheminées, les papillons, la poussière de la poste (src/petites-vies.ts) : de même.
+  const vies = poserPetitesVies(monde, camera, renderer)
   const veille = (now: number): void => {
     requestAnimationFrame(veille)
     ciel(now)
+    vies(now)
     const e = now - avant
     avant = now
     if (e <= 0 || e > 1000) return         // onglet caché, chargement : rien à apprendre

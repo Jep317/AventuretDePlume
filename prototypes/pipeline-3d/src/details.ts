@@ -14,6 +14,7 @@ import { BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry,
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { jeunesArbres } from './arbres'
 import { ton, type Famille } from './matieres'
+import { noterDesFleurs } from './petites-vies'
 import type { Hauteur } from './relief'
 
 type Liste = [number, number, number][]
@@ -159,6 +160,7 @@ function fleurettes(liste: Liste, h: Hauteur, couleurs: number[] = [2, 1, 3]): G
     })
     g.add(semis(mergeGeometries(pts), parts[j], h, ([, , t]) => [0.01, t, t, t], false))
   })
+  noterDesFleurs(g, liste.map(([x, z]) => new Vector3(x, h(x, z), z)))          // les papillons y viennent (src/petites-vies.ts)
   return g
 }
 
