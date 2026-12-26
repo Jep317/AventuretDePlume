@@ -3,7 +3,7 @@
 //     vérifie les gemmes, le carnet, et que tout tient dans l'écran avec des mots d'au moins 22 points (28 pour ce que dit Plume) ;
 //   - `lireLaGazette(cadre, photo)` : la gazette du matin, une mauvaise image, la gazette relue, la bonne ;
 //   - `mettreAuTableau(page, cadre de enquete.html, photo)` : le soir, les papiers rapportés, une mauvaise case d'abord.
-const GEMMES = { tournee: 20, nuit: 30, 'la-haut': 40, enquete: 50, horloge: 60 }
+const GEMMES = { tournee: 20, traversee: 20, nuit: 30, 'la-haut': 40, enquete: 50, horloge: 60 }
 const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi}${plus === undefined ? '' : ' : ' + JSON.stringify(plus)}`) }
 const { cle } = require('./heros.cjs')   // la bourse du jeu ; sans lui, une bourse d'essai par mascotte
 const bourse = (f) => f.evaluate((k) => JSON.parse(localStorage.getItem('plume.save') ?? '{}').gems ?? JSON.parse(localStorage.getItem(k) ?? '{"gemmes":30}').gemmes, cle('plume.aventure.annexes.essai'))
@@ -39,6 +39,8 @@ async function passerLaFin(f, jour, photo = async () => {}) {
   await continuer('gemmes')
   verifier((await bourse(f)) === avant + GEMMES[jour], `${GEMMES[jour]} gemmes dans la bourse`, [avant, await bourse(f)])
   if (jour === 'tournee') await continuer('casquette')
+  // La rivière passée (la fin de la partie 2 en ligne) : Plume dit ce qui reste à faire, sans carnet.
+  if (jour === 'traversee') { await etape('suite'); await continuer('suite'); return f.waitForSelector('.fin-journee', { state: 'detached', timeout: 30000 }) }
   // L'horloge ne met rien dans le carnet : la journée finit sur les gemmes.
   if (jour === 'horloge') return f.waitForSelector('.fin-journee', { state: 'detached', timeout: 30000 })
   await etape('carnet-rempli')
