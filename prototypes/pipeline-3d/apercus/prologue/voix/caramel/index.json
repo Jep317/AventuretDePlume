@@ -8671,5 +8671,491 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "4e40d5eb": {
+  "qui": "caramel",
+  "texte": "On va les aider ! Touche Hector pour lui parler.",
+  "fichier": "4e40d5eb.mp3",
+  "sim": 1.0,
+  "entendu": "On va les aider. Touche Hector pour lui parler.",
+  "duree": 3.23,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "0ebf3586": {
+  "qui": "caramel",
+  "texte": "Deux montres, et deux heures ! Laquelle peut nous aider ?",
+  "fichier": "0ebf3586.mp3",
+  "sim": 1.0,
+  "entendu": "Deux montres et deux heures Laquelle peut nous aider ?",
+  "duree": 3.17,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "483dbc5e": {
+  "qui": "caramel",
+  "texte": "Je n’entends pas de tic-tac. Relis son étiquette.",
+  "fichier": "483dbc5e.mp3",
+  "sim": 1.0,
+  "entendu": "Je n'entends pas de tic-tac. Relis son étiquette.",
+  "duree": 4.45,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e4721e14": {
+  "qui": "caramel",
+  "texte": "Quelle heure est-il vraiment ? Tourne les aiguilles du cadran.",
+  "fichier": "e4721e14.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle heure est-il vraiment ? Tourne les aiguilles du cadran ?",
+  "duree": 2.91,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "716c8eb5": {
+  "qui": "hector",
+  "texte": "Neuf heures ! Voilà l’heure vraie. Merci bien, Caramel.",
+  "fichier": "716c8eb5.mp3",
+  "sim": 0.95,
+  "entendu": "Neuveur. Voilà l'horvée. Merci bien Caramelle.",
+  "duree": 2.89,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "soulagé"
+  }
+ },
+ "30af2326": {
+  "qui": "caramel",
+  "texte": "Oh, que de roues ! Il en manque une, au milieu.",
+  "fichier": "30af2326.mp3",
+  "sim": 0.95,
+  "entendu": "Oh, que de roux ! Il en manque une au milieu !",
+  "duree": 3.64,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "28632d29": {
+  "qui": "caramel",
+  "texte": "Il y a une notice sur le mur. Touche-la, on va la lire.",
+  "fichier": "28632d29.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une note sur le mur, touche là, on va la lire.",
+  "duree": 4.19,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "74bcb992": {
+  "qui": "caramel",
+  "texte": "Voilà la roue qu’il nous faut ! Hector sait peut-être où en trouver une.",
+  "fichier": "74bcb992.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà la roue qu'il nous faut. Hector sait peut-être où en trouver une.",
+  "duree": 4.37,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "f8175eba": {
+  "qui": "caramel",
+  "texte": "Merci, Augustin ! Vite, à la tour de la gare !",
+  "fichier": "f8175eba.mp3",
+  "sim": 1.0,
+  "entendu": "Merci, Augustin. Vite à la tour de la gare.",
+  "duree": 3.52,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "5d212093": {
+  "qui": "caramel",
+  "texte": "C’est la bonne ! Vite, à la tour de la gare !",
+  "fichier": "5d212093.mp3",
+  "sim": 1.0,
+  "entendu": "C'est la bonne ! Vite à la tour de la gare !",
+  "duree": 2.7,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ac5d2041": {
+  "qui": "caramel",
+  "texte": "Elle brille ! Vite, dans la tour !",
+  "fichier": "ac5d2041.mp3",
+  "sim": 1.0,
+  "entendu": "Elle brille ! Vite dans la tour !",
+  "duree": 2.57,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "6726db7b": {
+  "qui": "caramel",
+  "texte": "On a la roue ! Relis la notice, et fais les gestes dans l’ordre.",
+  "fichier": "6726db7b.mp3",
+  "sim": 1.0,
+  "entendu": "On a la roue, relie la notice et fait les gestes dans l'ordre.",
+  "duree": 4.58,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "1f9d1a40": {
+  "qui": "caramel",
+  "texte": "Pas encore ! Relis la notice : quel geste vient maintenant ?",
+  "fichier": "1f9d1a40.mp3",
+  "sim": 1.0,
+  "entendu": "Pas encore, au relis la notice, quel geste vient maintenant ?",
+  "duree": 4.79,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5af7087a": {
+  "qui": "caramel",
+  "texte": "Tic, tac ! Elle marche !",
+  "fichier": "5af7087a.mp3",
+  "sim": 1.0,
+  "entendu": "Tic-tac ! Elle marche !",
+  "duree": 1.69,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "90d26b70": {
+  "qui": "hector",
+  "texte": "Ding, dong ! Mirabou est à l’heure. Merci, Caramel !",
+  "fichier": "90d26b70.mp3",
+  "sim": 0.92,
+  "entendu": "DIN, DON, MIRABOU est à l'heure, merci Caramel.",
+  "duree": 3.76,
+  "exag": 0.79,
+  "cfg": 0.39,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "digne, puis débordant"
+  }
+ },
+ "9669a58a": {
+  "qui": "hector",
+  "texte": "Enfin ! Lis-la avec moi, Caramel.",
+  "fichier": "9669a58a.mp3",
+  "sim": 1.0,
+  "entendu": "Enfin, Lila avec moi, Caramel.",
+  "duree": 2.47,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "impatient, digne"
+  }
+ },
+ "b7680104": {
+  "qui": "caramel",
+  "texte": "Hector a besoin de nous. On va lui parler, à la gare.",
+  "fichier": "b7680104.mp3",
+  "sim": 1.0,
+  "entendu": "Héctor a besoin de nous. On va lui parler à la gare.",
+  "duree": 3.76,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "1d0ef36f": {
+  "qui": "caramel",
+  "texte": "Les deux montres sont sur la table d’Hector, à la gare.",
+  "fichier": "1d0ef36f.mp3",
+  "sim": 1.0,
+  "entendu": "Les deux montres sont sur la table d'Hector, à la gare.",
+  "duree": 3.72,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "95c9db3d": {
+  "qui": "caramel",
+  "texte": "On cherche l’heure vraie. Le cadran est sur la table d’Hector.",
+  "fichier": "95c9db3d.mp3",
+  "sim": 1.0,
+  "entendu": "On cherche l'heure vraie. Le cadran est sur la table d'ector.",
+  "duree": 4.23,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "62f49cec": {
+  "qui": "caramel",
+  "texte": "On cherchera l’heure vraie demain matin, avec Hector.",
+  "fichier": "62f49cec.mp3",
+  "sim": 1.0,
+  "entendu": "On cherchera leur vrai demain matin avec Hector.",
+  "duree": 4.38,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "fa9bf1bd": {
+  "qui": "caramel",
+  "texte": "On monte dans la tour, et on lit la notice.",
+  "fichier": "fa9bf1bd.mp3",
+  "sim": 1.0,
+  "entendu": "On monte dans la tour et on lit la notice.",
+  "duree": 3.08,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "143de504": {
+  "qui": "caramel",
+  "texte": "Notre roue arrive à la gare, par le train.",
+  "fichier": "143de504.mp3",
+  "sim": 1.0,
+  "entendu": "Notre roue arrive à la gare par le train.",
+  "duree": 2.99,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "aad7950d": {
+  "qui": "caramel",
+  "texte": "On va voir Augustin, au moulin, pour sa roue de rechange.",
+  "fichier": "aad7950d.mp3",
+  "sim": 1.0,
+  "entendu": "On va voir Augustin au moulin pour sa route de rechange.",
+  "duree": 4.74,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "3c9d9266": {
+  "qui": "caramel",
+  "texte": "On va voir Noisette et Moka, à la berge, près du moulin.",
+  "fichier": "3c9d9266.mp3",
+  "sim": 1.0,
+  "entendu": "on va voir noisette et moca à la berge, près du moulin",
+  "duree": 4.72,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "f0f8044e": {
+  "qui": "caramel",
+  "texte": "On va commander la roue au guichet de la gare.",
+  "fichier": "f0f8044e.mp3",
+  "sim": 1.0,
+  "entendu": "On va commander la roue au guichet de la gare.",
+  "duree": 3.0,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "8e65d78f": {
+  "qui": "caramel",
+  "texte": "Il nous faut une roue. Hector sait à qui la demander.",
+  "fichier": "8e65d78f.mp3",
+  "sim": 1.0,
+  "entendu": "Il nous faut une rôme ! Héctor, c'est à qui l'a demandé !",
+  "duree": 3.39,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "dcc48252": {
+  "qui": "caramel",
+  "texte": "On retourne dans la tour, et on suit la notice.",
+  "fichier": "dcc48252.mp3",
+  "sim": 1.0,
+  "entendu": "On retourne dans la tour et on suit la notice.",
+  "duree": 3.07,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "cc84fefd": {
+  "qui": "caramel",
+  "texte": "Il reste à mettre l’horloge à l’heure, dans la tour.",
+  "fichier": "cc84fefd.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste à mettre leur loge à l'heure dans la tour.",
+  "duree": 3.51,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "9d303033": {
+  "qui": "caramel",
+  "texte": "On mettra l’horloge à l’heure dans l’après-midi. On attend un peu ?",
+  "fichier": "9d303033.mp3",
+  "sim": 1.0,
+  "entendu": "On mettra leur loge à l'heure dans l'après-midi. On attend un peu.",
+  "duree": 4.35,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "74be9bd2": {
+  "qui": "caramel",
+  "texte": "Touche une montre, pour la voir de près.",
+  "fichier": "74be9bd2.mp3",
+  "sim": 1.0,
+  "entendu": "touche une montre pour l'avoir de près",
+  "duree": 3.6,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "ee086408": {
+  "qui": "caramel",
+  "texte": "Et l’autre montre, que dit-elle ?",
+  "fichier": "ee086408.mp3",
+  "sim": 1.0,
+  "entendu": "Et l'autre montre, que dit-elle ?",
+  "duree": 2.34,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "fa2865d9": {
+  "qui": "caramel",
+  "texte": "Garde ton doigt sur la manivelle, et je tourne !",
+  "fichier": "fa2865d9.mp3",
+  "sim": 1.0,
+  "entendu": "garde ton doigt sur la manivelle et je tourne.",
+  "duree": 3.87,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "1b6c09d4": {
+  "qui": "caramel",
+  "texte": "Au bout de la rue, il y a la gare et la grande horloge.",
+  "fichier": "1b6c09d4.mp3",
+  "sim": 1.0,
+  "entendu": "Au bout de la rue, il y a la gare et la grande horloge.",
+  "duree": 4.23,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "2cef0b6d": {
+  "qui": "caramel",
+  "texte": "Par là, je retourne dans la rue de Mirabou.",
+  "fichier": "2cef0b6d.mp3",
+  "sim": 0.96,
+  "entendu": "Par là, je retourne dans la rue de Mirabeau.",
+  "duree": 2.55,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "24dac23e": {
+  "qui": "caramel",
+  "texte": "Je pourrais monter dans la tour de l’horloge.",
+  "fichier": "24dac23e.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrais monter dans la tour de l'horloge.",
+  "duree": 2.58,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "8758622e": {
+  "qui": "caramel",
+  "texte": "Par l’escalier, je redescends sur la place de la gare.",
+  "fichier": "8758622e.mp3",
+  "sim": 1.0,
+  "entendu": "par l'escalier, je redescends sur la place de la gare",
+  "duree": 3.63,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": null
  }
 }
