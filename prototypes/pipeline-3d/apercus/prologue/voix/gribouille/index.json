@@ -8122,5 +8122,201 @@
   "exag": 0.55,
   "cfg": 0.45,
   "emotion": null
+ },
+ "cc28d712": {
+  "qui": "lino",
+  "texte": "Gribouille, j’apprends à lire ! Mais parfois, je dis un mot pour un autre.",
+  "fichier": "cc28d712.mp3",
+  "sim": 0.96,
+  "entendu": "Grébouille je prends à lire, mais parfois je dis un mot pour un autre.",
+  "duree": 3.76,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "f6ae7c62": {
+  "qui": "lino",
+  "texte": "J’ai lu toute l’histoire ! Merci, Gribouille !",
+  "fichier": "f6ae7c62.mp3",
+  "sim": 0.96,
+  "entendu": "J'ai lu toute l'histoire, merci Grigouille.",
+  "duree": 2.87,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "5a49c321": {
+  "qui": "lulu",
+  "texte": "Gribouille ! J’ai écrit des mots dans ma marelle. Mais tout est mélangé !",
+  "fichier": "5a49c321.mp3",
+  "sim": 1.0,
+  "entendu": "Gris bouille, j'ai écrit des mots dans ma marrelle.  Mais tout est mélangé !",
+  "duree": 4.65,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "8e25e88e": {
+  "qui": "gribouille",
+  "texte": "Je réécoute Lino, et je suis avec mon doigt.",
+  "fichier": "8e25e88e.mp3",
+  "sim": 1.0,
+  "entendu": "Je réécoute Lino et je suis avec mon doigt.",
+  "duree": 2.77,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "1c740377": {
+  "qui": "gribouille",
+  "texte": "Je suis chaque mot avec mon doigt pendant que Lino lit.",
+  "fichier": "1c740377.mp3",
+  "sim": 1.0,
+  "entendu": "Je suis chaque mot avec mon doigt pendant que l'inno lit.",
+  "duree": 2.97,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d0e74b77": {
+  "qui": "gribouille",
+  "texte": "Je relis la question, puis chaque fin.",
+  "fichier": "d0e74b77.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis la question, puis chaque fin.",
+  "duree": 2.19,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "a28d84c7": {
+  "qui": "gribouille",
+  "texte": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "fichier": "a28d84c7.mp3",
+  "sim": 1.0,
+  "entendu": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "duree": 3.05,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e4b469fe": {
+  "qui": "gribouille",
+  "texte": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "fichier": "e4b469fe.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "duree": 3.45,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "78c5a684": {
+  "qui": "gribouille",
+  "texte": "Je relis le début. Quel mot vient après ?",
+  "fichier": "78c5a684.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le début. Quel mot vient après ?",
+  "duree": 2.82,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "19f66c91": {
+  "qui": "gribouille",
+  "texte": "Une phrase commence par une majuscule.",
+  "fichier": "19f66c91.mp3",
+  "sim": 1.0,
+  "entendu": "Une phrase commence par une majuscule.",
+  "duree": 2.77,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "d3d49c4b": {
+  "qui": "gribouille",
+  "texte": "Non, pas encore ce mot. Je relis le début.",
+  "fichier": "d3d49c4b.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas encore ce mot. Je relis le début.",
+  "duree": 3.15,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f3379dfe": {
+  "qui": "gribouille",
+  "texte": "Le dernier mot a un point derrière lui.",
+  "fichier": "f3379dfe.mp3",
+  "sim": 1.0,
+  "entendu": "Le dernier mot a un point derrière lui.",
+  "duree": 2.57,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "17cf5343": {
+  "qui": "gribouille",
+  "texte": "Lulu joue à la marelle, sur la place. On va sauter avec elle ?",
+  "fichier": "17cf5343.mp3",
+  "sim": 1.0,
+  "entendu": "Lulu joue à la marrelle sur la place. On va sauter avec elle.",
+  "duree": 3.82,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e74f5fef": {
+  "qui": "gribouille",
+  "texte": "Lino est à la poste, avec ses blagues. On va l’écouter ?",
+  "fichier": "e74f5fef.mp3",
+  "sim": 1.0,
+  "entendu": "Lino est à la poste avec ses blagues. On va l'écouter ?",
+  "duree": 2.7,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
