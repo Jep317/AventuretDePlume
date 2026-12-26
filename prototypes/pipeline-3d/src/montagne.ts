@@ -546,7 +546,7 @@ async function choixDePepin(): Promise<void> {
 async function auVillage(): Promise<void> {
   attente = 'fin'
   voix.consigne = null
-  noir('Vers le village')
+  noir('Vers le village', imageForet)
   etat = menerA(etat, 'village.place')
   garder(etat)
   noter(`Fin avec Pépin : ${JSON.stringify({ poeme: etat.faits['pepin.poeme'], sacoche: etat.sacoche })}`)
@@ -678,15 +678,15 @@ async function finir(): Promise<void> {
 }
 
 // ─── Départ : le matin d'après la tempête ─────────────────────────────────────────────────────────────
-noir('La journée là-haut')
+noir('La journée là-haut', imageHalte)
 $('#recit-noir').textContent = 'Le lendemain de la tempête. Deux lettres attendent là-haut.'
 $('#aller').hidden = false
 $('#aller').textContent = '▶ Monter à la halte'
 // `#ravin`, `#piste` : le passage de Caramel, celui de Roussette, tout de suite (comme `#brasero` et `#horloge`).
-if (PEPIN) { noir('Dans la forêt des Murmures'); $('#recit-noir').textContent = 'Une petite flûte joue dans la forêt.'; $('#aller').hidden = false; $('#aller').textContent = '▶ Suivre la flûte' }
+if (PEPIN) { noir('Dans la forêt des Murmures', imageForet); $('#recit-noir').textContent = 'Une petite flûte joue dans la forêt.'; $('#aller').hidden = false; $('#aller').textContent = '▶ Suivre la flûte' }
 for (const id of PASSAGES_FORET) if (params.has(id)) params.set('annexe', id)
 const ESSAI = params.get('annexe') && ESSAIS[params.get('annexe')!] ? params.get('annexe')! : null
-if (ESSAI) { noir('Là-haut, un petit jeu'); $('#recit-noir').textContent = ''; $('#aller').hidden = false; $('#aller').textContent = '▶ Y aller' }
+if (ESSAI) { noir('Là-haut, un petit jeu', imageHalte); $('#recit-noir').textContent = ''; $('#aller').hidden = false; $('#aller').textContent = '▶ Y aller' }
 async function commencer(reprise: Point | null = null): Promise<void> {
   pleinEcran()
   $('#aller').hidden = true

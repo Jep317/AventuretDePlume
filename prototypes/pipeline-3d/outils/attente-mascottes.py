@@ -13,6 +13,7 @@ CADRES = {
     'grottes': (5, 28, 230), 'ponton': (30, 5, 212), 'fin-tournee': (8, 62, 200), 'fin-nuit': (300, 20, 180), 'fin-la-haut': (100, 0, 295), 'fin-suite': (288, 30, 192),
     'gare': (100, 0, 272), 'fin-horloge': (0, 0, 416),
 }
+# sommet : pas de cadre ici, sa version sans Plume est la même vue prise sans Plume (mascottes/sommet.webp).
 (ICI / 'mascottes').mkdir(exist_ok=True)
 for f in sorted(ICI.glob('*.webp')):
     if f.stem not in CADRES: continue  # la casquette, les images de la gazette : sans Plume
