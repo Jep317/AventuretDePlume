@@ -61,7 +61,7 @@ async function viser(p, f, ou, quoi) {
     await f.click('#j-ai-lu', { force: true })
     const photo = (n) => p.screenshot({ path: `${captures}/${nom}-${n}.jpg`, type: 'jpeg', quality: 80 })
     await f.waitForSelector('.fin-journee[data-etape="journee"]', { timeout: 240000 })
-    const dite = await f.evaluate(() => document.querySelector('.fj-parole').textContent)
+    const dite = await f.evaluate(() => document.querySelector('.fj-parole').textContent.replace(/\u00a0/g, ' '))
     verif(dite.includes(phrase), `${nom} : la phrase est « ${dite} »`)
     await photo('phrase')
     await passerLaFin(f, 'traversee', photo)

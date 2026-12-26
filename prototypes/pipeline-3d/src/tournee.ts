@@ -1804,6 +1804,8 @@ async function glisserDansLaFente(n: number, c: string, sens: number): Promise<v
 let tendue: { m: Object3D; qui: string; t: number; tenir: () => void } | null = null
 /** Milo joue derrière une palissade : on lui parle par-dessus. */
 const DEVANT_LA_PALISSADE = -1.85
+/** … et à droite des pots de fleurs posés au bout de la palissade : elle atterrissait dedans. */
+const A_COTE_DES_POTS = 1.12
 /** Le déroulé, en secondes : elle la sort, la tend, il la prend, il la regarde. */
 const TENDUE = { sortie: 0.6, passe: 1.0, prise: 1.6, fin: 2.4 }
 async function donnerEnMain(n: number, qui: string): Promise<void> {
@@ -1814,7 +1816,7 @@ async function donnerEnMain(n: number, qui: string): Promise<void> {
   // (Milo : de l'autre côté, un réverbère passe devant.)
   const cote = qui === 'milo' ? -1 : 1
   const pied = g.b.racine.position, v = tete(g.b), d = pourParler(plume, g.b), depart0 = plume.racine.position.clone().setY(0)
-  const ou = new Vector3(pied.x - cote * 0.3 * d, 0, Math.max(pied.z + 0.95 * d, DEVANT_LA_PALISSADE)), rue = Math.max(depart0.z, pied.z + 1.15, ou.z)
+  const ou = new Vector3(qui === 'milo' ? A_COTE_DES_POTS : pied.x - cote * 0.3 * d, 0, Math.max(pied.z + 0.95 * d, DEVANT_LA_PALISSADE)), rue = Math.max(depart0.z, pied.z + 1.15, ou.z)
   const haut = (v.y + tete(plume).y) / 2
   presX = null
   void cam.aller([v.x + cote * 1.65, haut + 0.4, ou.z + 0.5, (v.x + ou.x) / 2, haut - 0.12, (v.z + ou.z) / 2], 1.2)
