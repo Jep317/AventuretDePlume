@@ -72,6 +72,8 @@ fs.mkdirSync(dossier, { recursive: true })
   await p.waitForFunction(() => window.arrivee.ouverts().length > 0, null, { timeout: 120000 })
   const ouverts = await p.evaluate(() => window.arrivee.ouverts())
   if (ouverts.join() !== 'village.place') throw new Error(`au quai, ce qui se touche : ${ouverts.join(', ')} (attendu : le chemin de la poste)`)
+  // Le premier déplacement du jeu : Plume explique le rond à flèche (dit ici seulement), et l'enfant peut déjà toucher.
+  await p.waitForFunction(() => (window.arrivee.etat().bulle || '').startsWith('C’est toi qui me guides'), null, { timeout: 20000 })
   await p.waitForTimeout(2500)
   await capture('chemin-de-la-poste')
   // Les farces du quai (lot F1) : quand plus personne ne parle, chacune se touche, part, et ne déplace rien d'utile.
