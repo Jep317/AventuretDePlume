@@ -3386,6 +3386,8 @@ qui joue l'histoire ne les connaît pas, et une histoire finie sans eux est comp
   nouvelle coupe la précédente et la fermeture fait taire (sinon un enfant rapide entend une file de vieilles aides).
 - *La fin* (`src/album.ts`) : `gagnerTimbre(id, dire)` ; l'album est sur le comptoir de la poste, Barnabé le présente une
   fois. Les 28 dessins sont faits (`src/timbres.ts`).
+  Timbre et souvenir passent par `montrerGain` (`src/gain.ts`) : le mot de Plume, puis À SA PLACE « Touche le bouton vert
+  pour continuer. » (Jérémie, 26/12 : trop de texte, l'enfant ne savait pas quoi toucher). Une seule phrase à la fois.
 - *Modèle d'un jeu* : `mot-doux.ts` (règles, une interface `Hote` : les gestes que la page lui prête),
   `mot-doux.textes.ts` (tout ce qui se lit ou se dit, sans DOM ni CSS : `outils/voix/repliques.ts` le lit hors d'une page ;
   y ajouter le fichier du nouveau jeu), et dans la page : ce qui se touche, `jouerAnnexe`, les gestes.

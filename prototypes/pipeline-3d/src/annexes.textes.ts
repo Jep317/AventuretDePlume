@@ -41,4 +41,6 @@ export const PRESENTATION: { qui: string; texte: string; emotion: Emotion }[] = 
 ]
 export const TIMBRE_GAGNE = { qui: 'plume', texte: 'Un timbre ! C’est pour l’album de Barnabé, à la poste.', emotion: { nom: 'joie', force: 2 } as Emotion }
 export const AUTRE_TIMBRE = { qui: 'plume', texte: 'Encore un timbre pour l’album de Barnabé !', emotion: { nom: 'joie', force: 2 } as Emotion }
+/** Après un timbre ou un souvenir (src/gain.ts). Proposée le 26/12 : à relire par Jérémie, voix à enregistrer. */
+export const CONTINUER = { qui: 'plume', texte: 'Touche le bouton vert pour continuer.', emotion: { nom: 'calme', force: 1 } as Emotion }
 
