@@ -4,6 +4,7 @@ import { jalonner } from './navigation'
 import { mainAuCote, mainVers } from './deux-mains'
 import { Personnage, Piece, type FichePiece } from './personnage'
 import { enRoute } from './envolee'
+import { OterChapeau, surSaTete } from './oter-chapeau'
 import type { PageTournee } from './tournee-page'
 
 /** Les mains qui la tiennent (ou la poignée du tiroir) : chacune va vers sa prise, ou la lâche (`cible` 0). */
@@ -11,6 +12,8 @@ interface Prise { b: Personnage; cote: 'L' | 'R'; ou: 'poignee' | 'visiere' | 'c
 
 export function monterCasquette(page: PageTournee) {
   let prisesCq: Prise[] = []
+  /** Le chapeau que l'enfant lui a mis au vestiaire : Plume l'ôte et le range avant d'être coiffée. */
+  const chapeau = new OterChapeau(page.plume, page.R.monde)
   /** Barnabé la pose : elle va sur la tête, elle la touche. */
   let poseSurTete = false
   /** Où elle se tient sur la tête de Plume (au repos, depuis l'os de la tête) : là où on la posera. */
@@ -75,6 +78,7 @@ export function monterCasquette(page: PageTournee) {
   /** Le tiroir, la casquette puis les mains, à chaque image (après vivre() : les corps sont posés). */
   function imageCasquette(dt: number): void {
     page.tiroir?.image(dt)
+    chapeau.image(dt)
     for (const x of nuages) { x.t += dt; x.m.position.addScaledVector(x.v, dt); x.m.scale.setScalar(1 + x.t * 2); (x.m.material as MeshStandardMaterial).opacity = Math.max(0, 0.8 * (1 - x.t / 1.2)) }
     for (const x of nuages.filter((y) => y.t > 1.2)) x.m.removeFromParent()
     nuages.splice(0, nuages.length, ...nuages.filter((y) => y.t <= 1.2))
@@ -99,7 +103,7 @@ export function monterCasquette(page: PageTournee) {
   }
   /** De combien (en cm) la casquette tenue entre dans une tête, et laquelle : pour les robots (Jérémie, 22/12 : « la casquette
    *  passe dans la tête »). Les têtes sont les œufs des fiches ; 0 : elle ne touche rien. */
-  function casquetteDansTete(): { cm: number; qui: string; pose: boolean } | null {
+  function casquetteDansTete(): { cm: number; qui: string; pose: boolean; chapeau: string | null } | null {
     if (!page.cq || !page.cq.m.visible) return null
     const a = page.cq.m.geometry.getAttribute('position'), p = new Vector3(), barnabe = page.decor?.gens.get('barnabe')?.b
     let cm = 0, qui = ''
@@ -115,7 +119,7 @@ export function monterCasquette(page: PageTournee) {
         }
       }
     }
-    return { cm: Math.round(cm * 10) / 10, qui, pose: poseSurTete }
+    return { cm: Math.round(cm * 10) / 10, qui, pose: poseSurTete, chapeau: surSaTete(page.plume) }
   }
   async function porterCasquette(): Promise<void> {
     if (page.casquette) return
@@ -132,6 +136,7 @@ export function monterCasquette(page: PageTournee) {
   function reposerCasquette(): void {
     if (page.tiroir) { page.tiroir.ouvert = page.tiroir.k = 0; page.tiroir.image(0) }
     prisesCq = []
+    chapeau.annuler()
     page.regardeCasquette = page.sceneCasquette = poseSurTete = false
     page.viePlume.tenir('pencher', 0)
     page.viePlume.tenir('accroupir', 0)
@@ -268,6 +273,20 @@ export function monterCasquette(page: PageTournee) {
   /** Plume s'approche et baisse la tête ; Barnabé lève la casquette au-dessus d'elle, puis la pose. */
   async function coifferPlume(n: number): Promise<void> {
     const b = page.decor!.gens.get('barnabe')!
+    // Elle a déjà quelque chose sur la tête : tournée vers nous, elle l'ôte et le range dans sa sacoche (Jérémie, 26/12).
+    if (surSaTete(page.plume)) {
+      page.regardeCasquette = false
+      page.versLacet = 0.35
+      page.viePlume.tenir('pencher', 1)          // ses bras sont courts : la tête baissée, le chapeau vient à ses mains
+      await page.attendre(0.35)
+      page.encore(n)
+      const oter = chapeau.oter(devantLui(page.plume, -0.05, 0.4), page.attendre, () => page.encore(n))
+      void page.attendre(1.2).then(() => { if (n === page.partie) page.viePlume.tenir('pencher', 0) })
+      await oter
+      seTourner(b.b.racine.getWorldPosition(new Vector3()))
+      await page.attendre(0.3)
+      page.encore(n)
+    }
     // D'abord il la lève, plus haut que la tête de Plume ; elle vient dessous et se penche ; puis elle descend.
     // (en passant au large de son propre museau)
     page.regardeCasquette = false

@@ -83,10 +83,11 @@ Tout le code de l'aventure en 3D est dans `main`, mais seules les parties ouvert
 mascottes du jeu en 3D). Le lien d'essai (`prototypes/pipeline-3d/outils/lien.cjs`) montre toujours tout.
 
 - Partie 1 : du bateau d'Ondine à la récompense de la première journée. L'enfant voit alors « À suivre ! », et sa partie est gardée ; une autre mascotte peut jouer depuis le début.
+- Partie 2 (ouverte le 26/12) : le lendemain, le pont, et l'autre rive par n'importe quel chemin ; la récompense de la traversée, puis « À suivre ! ». Contrôle : `npm run build:en-ligne`, puis `node outils/jouer-fin-traversee.cjs` (dans `prototypes/pipeline-3d`).
 - Ouvrir la suivante : ajouter ses pages à `PARTIES`, augmenter `PARTIE` ; si elle s'arrête elle aussi en chemin, lui donner sa fin
-  comme `LENDEMAIN_OUVERT` (`prototypes/pipeline-3d/src/parties.ts`). « Reprendre » mène alors l'enfant à la suite.
+  comme `AUTRE_RIVE_OUVERTE` (`prototypes/pipeline-3d/src/parties.ts`). « Reprendre » mène alors l'enfant à la suite.
 - Une seule bourse : les gemmes de l'aventure sont celles du jeu (`BourseDuJeu`, `prototypes/pipeline-3d/src/annexes.ts`).
-- Contrôle : `node outils/jouer-prologue.cjs --lien ../../dist --partie1` (dans `prototypes/pipeline-3d`).
+- Contrôle de la partie 1 : `PARTIE=1 npm run build:en-ligne`, puis `node outils/jouer-prologue.cjs --lien ../../dist --partie1` (dans `prototypes/pipeline-3d`).
 
 ## Les mascottes 3D bougent d'elles-mêmes (les voltes)
 
