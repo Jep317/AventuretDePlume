@@ -12,7 +12,7 @@ import { gagnerTimbre } from './album'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { bouton, element, ouvrirPanneau, trembler, type Dire } from './panneau'
 import { acheter, composerSomme, gemmes, rendreMonnaie } from './payer'
-import { proposer } from './proposer'
+import { devantLesSorties, proposer } from './proposer'
 import { NOM } from './objets-trouves.textes'
 import { DELAIS, relancer } from './relance'
 import * as T from './gouter.textes'
@@ -205,7 +205,7 @@ export async function jouerGouter(h: HoteGouter): Promise<boolean> {
   } else {
     const venir = h.approcher()
     void dit(h, T.REVENIR)
-    const r = await montrerBoutons([{ id: 'servir', texte: 'Je sers les clients' }, { id: 'acheter', texte: 'Je choisis une gourmandise' }, { id: 'non', texte: 'Une autre fois' }])
+    const r = await devantLesSorties(() => montrerBoutons([{ id: 'servir', texte: 'Je sers les clients' }, { id: 'acheter', texte: 'Je choisis une gourmandise' }, { id: 'non', texte: 'Une autre fois' }]))
     await venir
     h.taire()
     if (r !== 'servir' && r !== 'acheter') { await dit(h, T.PLUS_TARD); return false }
@@ -250,7 +250,7 @@ export const aUnGout = (qui: string) => qui in GOUTS
  *  choisi. */
 export async function offrir(h: HoteOffrir, qui: string, autre?: string): Promise<'offert' | 'non' | 'autre'> {
   const uniques = [...new Set(panier())]
-  const r = await montrerBoutons([...uniques.map((g) => ({ id: g as string, texte: `J’offre ${GOURMANDISES[g].le}` })), ...(autre ? [{ id: 'autre', texte: autre }] : []), { id: 'non', texte: 'Plus tard' }])
+  const r = await devantLesSorties(() => montrerBoutons([...uniques.map((g) => ({ id: g as string, texte: `J’offre ${GOURMANDISES[g].le}` })), ...(autre ? [{ id: 'autre', texte: autre }] : []), { id: 'non', texte: 'Plus tard' }]))
   if (r === 'autre') return 'autre'
   if (!connue(r)) return 'non'
   const t = traceGouter(), k = t.panier.indexOf(r), bien = GOUTS[qui].aime === r
