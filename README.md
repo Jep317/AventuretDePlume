@@ -88,3 +88,13 @@ mascottes du jeu en 3D). Le lien d'essai (`prototypes/pipeline-3d/outils/lien.cj
   comme `AUTRE_RIVE_OUVERTE` (`prototypes/pipeline-3d/src/parties.ts`). « Reprendre » mène alors l'enfant à la suite.
 - Une seule bourse : les gemmes de l'aventure sont celles du jeu (`BourseDuJeu`, `prototypes/pipeline-3d/src/annexes.ts`).
 - Contrôle de la partie 1 : `PARTIE=1 npm run build:en-ligne`, puis `node outils/jouer-prologue.cjs --lien ../../dist --partie1` (dans `prototypes/pipeline-3d`).
+
+## Les mascottes 3D bougent d'elles-mêmes (les voltes)
+
+De face, un objet du dos ne se voit pas en 3D. `src/trois/voltes.ts` contient les animations qui tournent la mascotte (profil,
+trois quarts, demi-tour, défilé, pirouette, roue…), la font décoller (ailes ou sac fusée) et lui font ôter son chapeau.
+- Toute seule : `Portrait.flaner` (`portraits.ts`), quand l'écran est calme ; jamais pendant qu'elle parle, dans les 5 secondes
+  après un toucher, si elle est triste, ni deux mascottes à la fois.
+- Au vestiaire : mettre un objet du dos (ou l'essayer avant l'achat, ou le gagner au coffre : `show`) lance le défilé.
+- Nouvelle volte : l'ajouter à `V`, puis à `voltes()` ; un test vérifie qu'elle finit de face et à sa place.
+- Nouveau chapeau qui s'ôte : son id dans `CHAPEAUX`. Seuls les objets modelés s'ôtent, pas les vignettes « papier ».

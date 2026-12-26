@@ -1,4 +1,4 @@
-import { Group, Object3D, Vector3 } from 'three'
+import { Bone, Group, Matrix4, Object3D, Skeleton, Vector3 } from 'three'
 import { Personnage } from '../../prototypes/pipeline-3d/src/personnage'
 import type { CompanionId } from '../data/companions'
 import type { Effets } from './effets'
@@ -140,6 +140,8 @@ export class Acteur {
     const but = new Vector3(Math.sin(lx) * 3, 0.6 + Math.tan(ly) * 3, Math.cos(lx) * 3)
     b.regarder(but, 0.65, cou.lacet, cou.haut, cou.bas)
     poserTete(b, p)
+    this.poserChapeau(p)
+    this.poserDos(p, dt)
 
     // Le visage : l'humeur glisse de l'une à l'autre, les yeux clignent, la bouche parle.
     const h = N ? { ...this.humeur, ...p.humeur } : { ...p.humeur, ...this.humeur }
@@ -172,6 +174,61 @@ export class Acteur {
       this.local2(this.os('hand' + o.main), o.o.position).add(o.dec)
       o.o.updateMatrixWorld(true)
     }
+  }
+
+  /** L'os qui porte le chapeau : posé sur la tête, mais il peut la quitter (créé au premier geste). */
+  private couvre: Bone | null = null
+  private poserChapeau(p: Pose): void {
+    const C = p.chapeau
+    const la = C.prise > 0.001 || C.x || C.y || C.z || C.rx || C.ry || C.rz
+    if (!la && !this.couvre) return
+    const b = this.b, tete = b.os.head
+    const chapeau = [...b.pieces.values()].find((x) => x.fiche.emplacement === 'tete')
+    if (!la || !chapeau) {
+      if (this.couvre) {
+        this.couvre.position.set(0, 0, 0)
+        this.couvre.quaternion.identity()
+      }
+      return
+    }
+    const os = (this.couvre ??= tete.add(new Bone()).children.at(-1) as Bone)
+    // la peau du chapeau et ce qui y pend (la pointe d'un bonnet) passent de la tête à cet os
+    const S = chapeau.peau.skeleton
+    if (S.bones.includes(tete)) chapeau.peau.skeleton = new Skeleton(S.bones.map((o) => (o === tete ? os : o)), S.boneInverses)
+    chapeau.os.forEach((o, i) => {
+      if (chapeau.parents[i] !== tete) return
+      chapeau.parents[i] = os
+      os.add(o)
+    })
+    const V = chapeau.fiche.volumes.find((v) => v.os === 'head')
+    const c = new Vector3(...((V?.c ?? V?.a ?? [0, 0.86, -0.02]) as [number, number, number]))
+    const r = Array.isArray(V?.r) ? V.r[0] : (V?.r ?? 0.15)
+    const prise = new Vector3(c.x - r, c.y - 0.02, c.z + 0.05)
+    const T = (v: Vector3, s = 1) => new Matrix4().makeTranslation(v.x * s, v.y * s, v.z * s)
+    const M = T(new Vector3(C.x, C.y, C.z)).multiply(T(prise)).multiply(new Matrix4().makeRotationZ(C.rz)).multiply(new Matrix4().makeRotationX(C.rx)).multiply(T(prise, -1))
+      .multiply(T(c)).multiply(new Matrix4().makeRotationY(C.ry)).multiply(T(c, -1))
+    const repos = tete.userData.repos as Matrix4
+    new Matrix4().copy(repos).multiply(M).multiply(repos.clone().invert()).decompose(os.position, os.quaternion, new Vector3())
+    // sous un chapeau levé, les aigrettes et les oreilles se redressent
+    const leve = pas(Math.hypot(C.x, Math.max(0, C.y), C.z), 0.05, 0.22)
+    for (const x of chapeau.fiche.plie ?? []) b.ajouter(x.os, new Vector3(...x.axe), -x.angle * leve)
+    if (C.prise <= 0.001) return
+    b.racine.updateMatrixWorld(true)
+    const ou = prise.clone().applyMatrix4(M).applyMatrix4(repos).applyMatrix4(tete.matrixWorld)
+    const libre = b.mainLibre('R')
+    const tient = b.repereMain(new Vector3(0.25, 1, 0.1), new Vector3(1, -0.2, 0))
+    b.poserMain('R', libre.centre.clone().lerp(ou, C.prise), libre.repere.clone().slerp(tient, C.prise), new Vector3(-1, -0.4, -0.1))
+  }
+  /** Au dos : les flammes de la fusée s'allongent, la cape s'envole quand il tourne ou retombe. */
+  private avant = { ry: 0, y: 0, cape: 0 }
+  private poserDos(p: Pose, dt: number): void {
+    const b = this.b, A = this.avant
+    for (const n of ['flammeL', 'flammeR']) b.os[n]?.scale.set(1 + 0.35 * p.flamme, 1 + p.flamme, 1 + 0.35 * p.flamme)
+    const elan = dt > 0 ? Math.min(0.55, (0.07 * Math.abs(p.ry - A.ry) + 0.35 * Math.max(0, A.y - p.y)) / dt) : 0
+    A.cape += (elan - A.cape) * Math.min(1, dt * 7)
+    A.ry = p.ry
+    A.y = p.y
+    if (A.cape > 0.005) for (const n of ['cape1', 'cape2', 'cape3']) b.ajouter(n, new Vector3(1, 0, 0), A.cape * 0.6)
   }
 
   detruire(): void {

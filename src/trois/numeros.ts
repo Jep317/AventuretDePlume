@@ -1,4 +1,5 @@
 import type { Numero } from './acteur'
+import { choisirVolte, V, type Equipement } from './voltes'
 import { cloche, elastique, pas, plateau, ressort, saut } from './pose'
 
 /**
@@ -267,11 +268,13 @@ export function danser(p: Parameters<Numero['pose']>[0], t: number, w: number, s
 }
 
 export type NomNumero = keyof typeof N
+/** Une joie sur deux passe par une volte quand il a quelque chose à montrer dans le dos ou sur la tête, une sur trois sinon. */
+const joyeuse = (e: Equipement): Numero | null => (Math.random() < (e.dos || e.chapeau ? 0.5 : 0.34) ? V[choisirVolte(e, null)] : null)
 const auHasard = <T,>(l: T[]): T => l[Math.floor(Math.random() * l.length)]
 /** La réaction à une humeur du jeu (les six humeurs du dessin 2D). */
-export function reaction(mood: string): Numero | null {
+export function reaction(mood: string, e: Equipement): Numero | null {
   switch (mood) {
-    case 'joy': return N[auHasard(['saute', 'salto', 'toupie', 'danse', 'applaudit'] as const)]
+    case 'joy': return joyeuse(e) ?? N[auHasard(['saute', 'salto', 'toupie', 'danse', 'applaudit'] as const)]
     case 'encourage': return N.encourage
     case 'surprised': return N.sursaut
     case 'sad': return N.soupir
