@@ -10,8 +10,11 @@ const path = require('node:path')
 /** Les pages que chaque partie ajoute. */
 const PARTIES = [
   ['jouer', 'arrivee', 'tri', 'tournee'],   // 1 : du bateau d'Ondine à la récompense de la première journée
+  // 2 : le pont, et toutes les façons de passer la rivière, jusqu'à la récompense sur l'autre rive (src/parties.ts)
+  ['pont', 'train', 'vide-grenier', 'copeau', 'grottes-jeu', 'echo-farceur', 'bateau', 'heure-du-bain', 'rive-est'],
 ]
-const PARTIE = 1
+/** La dernière partie ouverte. `PARTIE=3 npm run build:en-ligne` : essayer la suivante ici, sans l'ouvrir en ligne. */
+const PARTIE = Number(process.env.PARTIE) || 2
 /** La carte, la maison et les mascottes du jeu en 3D : en ligne à la demande de Jérémie (26/12). `false` revient aux dessins. */
 const JEU_3D = true
 

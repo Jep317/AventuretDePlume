@@ -123,6 +123,8 @@ garder('pont-reconcilies', 'pont.html', reconcilier(H, c, apres), { reconcilies:
 const D = depart(H, c, 'pont')
 const halte = poser(H, aller(H, D.etat, 'riviere.rive-est'))
 garder('rive-est-halte', 'rive-est.html#arrivee=pont', halte, { montre: 'riviere.rive-est', pret: true })
+// La deuxième partie finie en ligne (src/parties.ts) : la suite s'est ouverte, Plume est à la halte.
+garder('rive-est-reveil', 'rive-est.html#arrivee=pont', halte, { montre: 'riviere.rive-est', pret: true }, { reveil: true, dits: [] })
 e = halte
 while (e.moment !== 'soir') e = play(H, e, c, { type: 'attendre', jusqua: 'soir' })
 garder('rive-est-soir', 'rive-est.html#arrivee=pont', e, { montre: 'riviere.rive-est', soir: 1, pret: true })

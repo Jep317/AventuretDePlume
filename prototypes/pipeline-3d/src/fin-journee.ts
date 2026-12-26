@@ -10,7 +10,7 @@ import './fin-journee.css'
 import { musiqueIci } from './ambiance'
 import { annexes, type Trace } from './annexes'
 import { CASES, desJoursDAvant, estTrouvaille, ranger, TROUVAILLES, trouvaillesDe, type Trouvaille } from './carnet'
-import { ET_AUJOURDHUI, FIN_DE, GEMMES_POUR_TOI, LA_CASQUETTE, LE_CARNET, POURQUOI, type Journee } from './fin-journee.textes'
+import { DE_L_AUTRE_COTE, DEUX_LETTRES, ET_AUJOURDHUI, FIN_DE, GEMMES_POUR_TOI, LA_CASQUETTE, LE_CARNET, POURQUOI, type Journee, type Passage } from './fin-journee.textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
 import { selonLeHeros } from './attente'
 import { HEROS } from './heros'
@@ -27,20 +27,25 @@ import plumeLaHaut from './attente/fin-la-haut.webp'
 import sansLaHaut from './attente/mascottes/fin-la-haut.webp'
 import plumeHorloge from './attente/fin-horloge.webp'
 import sansHorloge from './attente/mascottes/fin-horloge.webp'
+import plumeHalte from './attente/halte.webp'
+import sansHalte from './attente/mascottes/halte.webp'
+import plumeTrain from './attente/rive-est.webp'
+import sansTrain from './attente/mascottes/rive-est.webp'
 import imageEnquete from './attente/souterrain.webp'
 import imageCasquette from './attente/casquette.webp'
 
 /** Combien de gemmes pour chaque journée (la première : la récompense `fin-du-prologue` des fiches ; doublé partout par Jérémie, 24/12). */
-const GEMMES_DE: Record<Journee, number> = { tournee: 20, nuit: 30, 'la-haut': 40, enquete: 50, horloge: 60 }
+const GEMMES_DE: Record<Journee, number> = { tournee: 20, traversee: 20, nuit: 30, 'la-haut': 40, enquete: 50, horloge: 60 }
 const imageTournee = selonLeHeros(plumeTournee, sansTournee)
 const imageNuit = selonLeHeros(plumeNuit, sansNuit)
 const imageLaHaut = selonLeHeros(plumeLaHaut, sansLaHaut)
 const imageHorloge = selonLeHeros(plumeHorloge, sansHorloge)
-const IMAGES: Record<Journee, string> = { tournee: imageTournee, nuit: imageNuit, 'la-haut': imageLaHaut, enquete: imageEnquete, horloge: imageHorloge }
+const imageHalte = selonLeHeros(plumeHalte, sansHalte)
+const imageTrain = selonLeHeros(plumeTrain, sansTrain)     // la halte, le petit train au butoir (il ne roule qu'avec le pont d'Augustin)
+const IMAGES: Record<Journee, string> = { tournee: imageTournee, traversee: imageHalte, nuit: imageNuit, 'la-haut': imageLaHaut, enquete: imageEnquete, horloge: imageHorloge }
 const estCarnet = (t: Trace): t is Trouvaille[] => Array.isArray(t) && t.every(estTrouvaille)
 
-interface OptionsFin {
-  jour: Journee
+type OptionsFin = ({ jour: Exclude<Journee, 'traversee'> } | { jour: 'traversee'; passage: Passage; train: boolean }) & {
   /** La partie de la page : ce que la journée a fait trouver s'y lit (src/carnet.ts). */
   etat: Etat
   /** La voix de la page (sans sa bulle : ce qui est dit s'écrit ici). */
@@ -55,7 +60,7 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
   const ecran = element('div', 'fin-journee')
   ecran.dataset.jour = o.jour
   ecran.setAttribute('role', 'dialog')
-  ecran.style.backgroundImage = `url("${IMAGES[o.jour]}")`
+  ecran.style.backgroundImage = `url("${o.jour === 'traversee' && o.train ? imageTrain : IMAGES[o.jour]}")`
   const parole = element('p', 'fj-parole'), scene = element('div', 'fj-scene'), bourse = element('div', 'fj-bourse'), pied = element('div', 'fj-pied')
   const compte = element('b', '', String(annexes.gemmes()))
   bourse.innerHTML = GEMME
@@ -77,7 +82,7 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
   musiqueIci('musique-soir', 0.5)
   try {
     son(523, 0); son(659, 0.12); son(784, 0.24)
-    await dire('journee', FIN_DE[o.jour])
+    await dire('journee', o.jour === 'traversee' ? DE_L_AUTRE_COTE[o.passage] : FIN_DE[o.jour])
     await attendre(0.4)
     const marque = `fin:${o.jour}`
     if (!annexes.vu(marque)) {
@@ -100,6 +105,11 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
     // Une journée qui ne met rien de neuf dans le carnet (l'horloge) ne l'ouvre pas : « Qu'est-ce qu'on a trouvé ? » n'aurait pas de réponse.
     if (trouvaillesDe(o.jour, o.etat).length) {
       await ouvrirLeCarnet()
+      await continuer()
+    }
+    if (o.jour === 'traversee') {
+      scene.replaceChildren()
+      await dire('suite', DEUX_LETTRES)
       await continuer()
     }
     ecran.dataset.etape = 'finie'
