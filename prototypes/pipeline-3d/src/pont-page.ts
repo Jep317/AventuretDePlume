@@ -235,6 +235,8 @@ export interface PagePont {
   /** Le pont rouvert pour le plaisir (src/pont-promenade.ts). */
   readonly PROMENADE: boolean
   readonly rocher: Rocher
+  /** Le gros rocher se montre une fois, le pont fini, avant que Plume passe de l'autre côté. */
+  rocherAvantDeTraverser(): Promise<void>
   /** La petite cascade derrière le gros rocher (passage de Gribouille) : montée la première fois qu'on y entre. */
   coin: Coin | null
   readonly ouvreAller: (vers: string) => boolean

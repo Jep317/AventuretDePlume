@@ -63,8 +63,8 @@ fs.mkdirSync(dossier, { recursive: true })
   const apres = { TS: '&apres-tempete', TP: '&apres-tempete=plan', C: '&corde', CL: '&sans-corde', F: '&firmin', CH: '&chantier', CH3: '&chantier=3' }[voieDemandee] ?? (voieDemandee.startsWith('PR-') ? `&promenade&voie=${voieDemandee.slice(3)}&corde` : '')
   await require('./heros.cjs').choisir(p)
   // Un petit jeu se propose en chemin (Lino, au retour sur le pont) : « Une autre fois », et l'histoire continue.
-  await p.addInitScript(() => setInterval(() => { const e = document.querySelector('[data-choix="annexe-non"]'); if (e?.getClientRects().length) e.click() }, 400))
-  await p.goto(require('./heros.cjs').adresse('pont', path.resolve(val('--page', path.join(__dirname, '../dist-pont/pont.html')))) + '#vite=' + val('--vite', '6') + '&muet' + (require('./heros.cjs').heros === 'gribouille' ? '&sans-annexes' : '') + apres, { timeout: 300000 })
+  await p.addInitScript(() => setInterval(() => { const e = document.querySelector('[data-choix="annexe-non"], #choix-ecrit [data-choix="continuer"]'); if (e?.getClientRects().length) e.click() }, 400))      // (« continuer » : Gribouille laisse le gros rocher)
+  await p.goto(require('./heros.cjs').adresse('pont', path.resolve(val('--page', path.join(__dirname, '../dist-pont/pont.html')))) + '#vite=' + val('--vite', '6') + '&muet' + apres, { timeout: 300000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.pont.etat())
@@ -75,9 +75,15 @@ fs.mkdirSync(dossier, { recursive: true })
   await pretSurveille()
   async function pretSurveille() {
     await attendre(() => !!window.pont)
-    await p.evaluate(() => { window.surLeTrou = []; setInterval(() => { const e = window.pont.etat(); if (e.ici === 'riviere.rive-ouest' && e.pont !== 'repare' && !e.pietons && e.noir < 0.9 && Math.abs(e.plume[0]) < 1.2 && Math.abs(e.plume[2]) < 1.5) window.surLeTrou.push(e.plume.map((v) => +v.toFixed(2)).join(',')) }, 60) })
+    await p.evaluate(() => { window.surLeTrou = []; setInterval(() => { const e = window.pont.etat(); if (e.ici === 'riviere.rive-ouest' && e.pont !== 'repare' && !e.pietons && e.noir < 0.9 && Math.abs(e.plume[0]) < 1.2 && Math.abs(e.plume[2]) < 1.5) window.surLeTrou.push(e.plume.map((v) => +v.toFixed(2)).join(','))
+      // 26/12 (Jérémie) : le gros rocher ne ramène jamais Plume de l'autre rive (jouer-passages.cjs joue le passage lui-même).
+      if (e.ici === 'riviere.rive-ouest' && Math.hypot(e.plume[0] + 9.3, e.plume[2] + 6.9) < 3.5) { window.auRocher = true; if (window.avantX > 5) window.ramenee ??= e.journal.slice(-6).join(" ; ") }
+      window.avantX = e.plume[0] }, 60) })
   }
-  const jamaisSurLeTrou = async () => { const l = await p.evaluate(() => window.surLeTrou); if (l.length) throw new Error(`Plume est passée au-dessus du pont cassé : ${l.slice(0, 5).join(' ; ')}`); bilan.push('jamais au-dessus du pont cassé') }
+  const jamaisSurLeTrou = async () => { const l = await p.evaluate(() => window.surLeTrou); if (l.length) throw new Error(`Plume est passée au-dessus du pont cassé : ${l.slice(0, 5).join(' ; ')}`); bilan.push('jamais au-dessus du pont cassé'); await jamaisRamenee() }
+  const jamaisRamenee = async () => {
+    const r = await p.evaluate(() => window.ramenee); if (r) throw new Error(`le gros rocher a ramené Plume de l’autre rive : ${r}`)
+    bilan.push(`le gros rocher : ${(await p.evaluate(() => window.auRocher)) ? 'montré avant la traversée' : 'pas montré'}`) }
   const toucher = async (vers) => {
     await p.waitForTimeout(300)
     const e = await etat()
@@ -580,7 +586,7 @@ fs.mkdirSync(dossier, { recursive: true })
     if (e.journal.some((j) => j.startsWith('Augustin : Mon pont'))) throw new Error('la dispute s’explique avant qu’on s’approche')
     for (const x of ['jouer:la-dispute', 'aller:riviere.grenier']) if (!e.ouverts.includes(x)) throw new Error(`« ${x} » ne se touche pas à l’arrivée`)
   }
-  const carrefour = async (nom) => { await pret(); e = await etat(); await capture('carrefour-' + nom); bilan.push(`carrefour (${nom}) : ${e.ouverts}`) }
+  const carrefour = async (nom) => { await attendre(() => { const x = window.pont.etat(); return x.pret && !x.boutons.includes('continuer') }); e = await etat(); await capture('carrefour-' + nom); bilan.push(`carrefour (${nom}) : ${e.ouverts}`) }
   // Arrivée revue (21/12) : la première fois, on touche un des deux voisins (ou le tas de poutres) : la dispute de près ;
   // ensuite le choix annoncé, en boutons écrits ; « Pas encore » laisse la rive libre.
   const aider = async (vers, attendus) => {
@@ -627,13 +633,16 @@ fs.mkdirSync(dossier, { recursive: true })
     await attendre(() => window.pont.etat().fin)
     bilan.push('chemin du village : trois boutons, le port')
   } else if (voie === 'A') {
-    // « Pas encore » d'abord : la rive reste libre, le choix revient.
+    // « Pas encore » d'abord : la rive reste libre, le choix revient. (Gribouille aide tout de suite Augustin : le gros rocher
+    // ne s'est pas encore montré quand le pont est fini, il vient alors avant la traversée.)
+    if (require('./heros.cjs').heros !== 'gribouille') {
     await aider('pas-encore', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await carrefour('pas-encore')
     if (!e.journal.some((j) => j.includes('Viens au grenier'))) throw new Error('« Pas encore » : Lola n’a pas parlé du grenier')
     if (e.voie !== 'aucune' || !e.ouverts.includes('choix')) throw new Error('« Pas encore » a choisi, ou le choix ne revient pas')
+    }
     await aider('jouer:lire-la-notice', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await voieA(); await carrefour('apres-A'); porte()
     if (e.ouverts.includes('choix')) throw new Error('après A, le choix ne devrait plus revenir')
-    await toucher('chemin:est'); await fin()
+    await toucher('chemin:est'); await fin(); await jamaisRamenee()
   } else if (voie === 'B' || voie === 'BE') {
     await aider('aller:riviere.hutte'); await voieB()
     // 22/12 : après la traversée, Plume RESTE sur la rive est, chez les castors (le but dit, deux boutons écrits).
