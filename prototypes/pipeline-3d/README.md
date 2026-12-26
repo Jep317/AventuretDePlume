@@ -1372,6 +1372,8 @@ nom, comment remettre une lettre, et rien ne disait de retourner à la poste (ni
 - **Fin de tournée** : moment `tournee-finie` (répétable, à la poste, dès 5 lettres remises) ; fin-du-prologue demande
   `sait tournee.finie`. Le choix est en **boutons écrits** (`CHOIX_EN_BOUTONS`, `#fin-tournee`), pas dans l'image
   (Jérémie : « choix clair écrit avec bouton »). « Pas encore » ressort par la porte, la question revient à la visite suivante.
+- **La dernière lettre** (26/12) : quand il n'en reste qu'une à trouver, son indice du lieu (V6a, V3b ou V15a) est redit mot
+  pour mot chez Barnabé, avant sa question (`INDICE_DE_LA_DERNIERE`, prologue.ts) : les voix enregistrées servent. À deux ou trois, rien de plus.
 - **Propre à la scène** : la lettre du rebord agrandie (×2,2) qui frémit au vent (`venter`) ; noms des enveloppes l7,
   l8, recette dans `nom-sur-enveloppe` (P1).
 - **Un lieu vu d'un autre est souvent une autre copie** (22/12, « on ne voit toujours pas la lettre depuis la place ») :
@@ -1602,6 +1604,10 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   toucher, jamais pendant une parole ou une marche) ; **un choix important se fait par des boutons écrits clairs**
   (le texte `bouton` des options des fiches), pas en devinant une zone de l'image. Un chemin qui fait quitter le
   tableau ou sauter du temps se confirme par deux boutons (« Rentrer au village » / « Rester ici »).
+- **Un jeu annexe fait oublier pourquoi on était venu** (Jérémie, 26/12) : en le quittant, le but de l'histoire est redit s'il reste
+  à faire. Dans `tournee.ts`, `jouerUnJeu` : après le chat, `ET_LE_BANC` (le banc, tant que sa lettre attend) ; après un jeu de plus de
+  20 s (`JEU_LONG`), le but, même déjà dit. Robot : `jouer-siestes.cjs banc`. Pas encore fait au pont, à la rive est ni en montagne,
+  où seule la relance de 20 s redit le but.
 - « Ne jamais désigner la réponse » (ci-dessous) ne vaut que pour la **pédagogie** (lecture, défis) : ni doigt ni
   lueur sur la bonne réponse. Dire où aller, ce n'est pas donner la réponse.
 - Un tableau ne se finit jamais sur un décor muet : la dernière réplique dit ce qui vient ensuite.
@@ -3397,6 +3403,8 @@ qui joue l'histoire ne les connaît pas, et une histoire finie sans eux est comp
   nouvelle coupe la précédente et la fermeture fait taire (sinon un enfant rapide entend une file de vieilles aides).
 - *La fin* (`src/album.ts`) : `gagnerTimbre(id, dire)` ; l'album est sur le comptoir de la poste, Barnabé le présente une
   fois. Les 28 dessins sont faits (`src/timbres.ts`).
+  Timbre et souvenir passent par `montrerGain` (`src/gain.ts`) : le mot de Plume, puis À SA PLACE « Touche le bouton vert
+  pour continuer. » (Jérémie, 26/12 : trop de texte, l'enfant ne savait pas quoi toucher). Une seule phrase à la fois.
 - *Modèle d'un jeu* : `mot-doux.ts` (règles, une interface `Hote` : les gestes que la page lui prête),
   `mot-doux.textes.ts` (tout ce qui se lit ou se dit, sans DOM ni CSS : `outils/voix/repliques.ts` le lit hors d'une page ;
   y ajouter le fichier du nouveau jeu), et dans la page : ce qui se touche, `jouerAnnexe`, les gestes.
@@ -5461,7 +5469,7 @@ Trois jeux tenus par les enfants d'Augustin. Règles et panneaux : `src/lino-lit
 - **Rendu commun.** `tenue(id)` dans `lieu-pilote.ts` : un autre personnage dort, nage ou travaille tant que la page le dit.
 - **Resté propre à la scène.** La voix de l'écho, ce que Copeau porte, les « z », la bouteille qui flotte.
 - **Robots.** `jouer-ja10.cjs echo-farceur|copeau`, `jouer-bouteilles.cjs premiere|derniere`,
-  `jouer-siestes.cjs premiere|pain|poste|rue|port|pont|halte|retour`.
+  `jouer-siestes.cjs premiere|banc|pain|poste|rue|port|pont|halte|retour`.
 - **Ce qui a coûté le plus.** Placer le chat pour qu'on le voie dans chaque vue sans le montrer.
 
 ## Le moteur de la fête (24/12, lot FM)
