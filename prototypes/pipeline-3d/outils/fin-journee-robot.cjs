@@ -53,7 +53,7 @@ async function passerLaFin(f, jour, photo = async () => {}) {
   verifier(cases.every((c) => c.remplie === c.ouverte), 'seules les cases remplies se touchent', cases)
   await photo(`fin-${jour}-carnet-rempli`)
   const premiere = cases.find((c) => c.remplie).id
-  const dit = () => f.evaluate(() => document.querySelector('.fj-parole').textContent)
+  const dit = () => f.evaluate(() => document.querySelector('.fj-parole').textContent.replace(/\u00a0/g, ' '))
   const der = await dit()
   await f.click(`.fj-case[data-case="${premiere}"]`, { force: true })
   await f.waitForFunction(() => !document.querySelector('.fj-case.pleine, .fj-case.piste').disabled, null, { timeout: 60000 })
