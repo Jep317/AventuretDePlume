@@ -46,6 +46,8 @@ import { attendreAuBanc, Crepuscule } from './attendre'
 import { Camera } from './camera'
 import { ChoixDePres } from './choix-de-pres'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import { finDeJournee } from './fin-journee'
+import { AUTRE_RIVE_OUVERTE } from './parties'
 import { souvenirs } from './souvenirs'
 import type { Point } from './reprise'
 import { farcesOuvertes, jouerSon, pourLeRobot } from './farces'
@@ -668,6 +670,7 @@ async function trainSalue(): Promise<void> {
 }
 /** Le carrefour de la halte (et de la lisière) : on touche, la page fait ce que le moteur dit. */
 async function carrefour(): Promise<void> {
+  if (ENCHAINE && !AUTRE_RIVE_OUVERTE) return finirLaTraversee()
   await trainSalue()
   for (;;) {
     garder(etat, { dits: [...dits] })
@@ -770,6 +773,17 @@ async function carrefour(): Promise<void> {
       }
     }
   }
+}
+/** La rivière passée, par n'importe quel chemin : la partie ouverte en ligne finit ici (src/parties.ts). Sa récompense, puis la
+ *  partie gardée au bord de la suite : « Reprendre » la rendra à la halte. */
+async function finirLaTraversee(): Promise<void> {
+  while (voix.occupee) await voix.place()
+  await fondu(1)
+  const passage = ARRIVEE !== 'pont' ? ARRIVEE : params.has('train') ? 'train' : souvenirs.voie() === 'partagee' ? 'ensemble' : 'pont'
+  await finDeJournee({ jour: 'traversee', passage, train: train.visible, etat, dire: (q, t) => voix.dire(q, t), vite: VITE > 1, muet: params.has('muet') })
+  garder(etat, { dits: [...dits], reveil: true })
+  souvenirs.retenir(H, DEPART, etat)
+  signalerFin({ vers: 'a-suivre' })
 }
 async function finir(texte: string): Promise<void> {
   noter(`(fin) ${texte}`)

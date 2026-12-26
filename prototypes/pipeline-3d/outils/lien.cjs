@@ -6,13 +6,13 @@
 // la lecture d'avance). Le jeu (index.html) et ses mascottes en 3D
 // (trois/, depuis public/trois) sont refaits avec lui. Les voix (apercus/prologue/voix/) et les objets du vestiaire
 // (apercus/prologue/vestiaire/, à refaire avec outils/vestiaire.ts si un objet change) ne sont pas touchés.
-// Usage : node outils/lien.cjs [--sans-jeu] [--vers dossier]
+// Usage : node outils/lien.cjs [--sans-jeu] [--vers dossier] [--pages a,b]
 //   --sans-jeu : garde le index.html (le jeu, l'île de Plume) déjà là au lieu de le reconstruire à la racine du dépôt.
 const { execSync } = require('node:child_process')
 const path = require('node:path')
 const fs = require('node:fs')
 
-const PAGES = [
+const TOUTES = [
   'jouer', 'arrivee', 'tri', 'tournee', 'pont', 'train', 'vide-grenier', 'copeau', 'rive-est', 'chef-de-halte',
   'nuit', 'qg', 'ponton', 'boulangerie-nuit', 'tempete-barrage', 'enquete',
   'montagne', 'montagne-halte', 'montagne-foret', 'montagne-alpage', 'montagne-observatoire', 'montagne-luge',
@@ -24,6 +24,8 @@ const PAGES = [
   'vestiaire',
 ]
 const args = process.argv.slice(2)
+// --pages jouer,arrivee,… : seulement celles-là (le jeu en ligne, ouvert partie par partie : outils/en-ligne.cjs à la racine).
+const PAGES = args.includes('--pages') ? args[args.indexOf('--pages') + 1].split(',') : TOUTES
 const ici = path.resolve(__dirname, '..')
 const depot = path.resolve(ici, '../..')
 const vers = path.resolve(args.includes('--vers') ? args[args.indexOf('--vers') + 1] : path.join(ici, 'apercus/prologue'))

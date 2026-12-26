@@ -7,7 +7,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { DALLES, PAS, detour, maisonDeLaCarte } from '../trois/maison/dehors'
 import { THEMES, type PlanIle } from '../trois/ile'
 import { IslandGround, reliefPossible } from './IslandGround'
-import { AdventureDock, AdventureIntro, type DockState } from './AdventureDock'
+import { EN_LIGNE } from '../enLigne'
+import { sayText } from '../audio/voice'
+import { AdventureDock, AdventureIntro, PAS_ENCORE, type DockState } from './AdventureDock'
 
 /**
  * Build du prologue jouable (VITE_PROLOGUE_3D = adresse de la page 3D) : le bateau est là (1re fois), sans la barre
@@ -85,7 +87,8 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
   const s = seedOf('home')
   // Le compagnon choisi se promène déjà sur la carte : on ne le montre pas une 2e fois ici.
   const shown = owned.filter((c) => c !== current).slice(0, 5)
-  const [dock, setDock] = useState<DockState>('premiere')
+  const reussie = useSave((s) => Object.values(s.progress).some((p) => p.bestStars > 0))
+  const [dock, setDock] = useState<DockState>(EN_LIGNE && !reussie ? 'avant' : 'premiere')
   const [intro, setIntro] = useState(false)
   const relief = reliefPossible()
   const box = useRef<HTMLDivElement>(null)
@@ -113,9 +116,14 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `cle` résume deco, pousse et garden
   }, [relief, W, s, cle])
+  const ouvrir = () => {
+    if (PROLOGUE_3D && dock !== 'avant') return location.assign(PROLOGUE_3D)
+    if (dock === 'avant') sayText(PAS_ENCORE)
+    setIntro(true)
+  }
   const ponton = (
     <>
-      <AdventureDock state={dock} onOpen={() => (PROLOGUE_3D ? location.assign(PROLOGUE_3D) : setIntro(true))} />
+      <AdventureDock state={dock} onOpen={ouvrir} />
       {intro && <AdventureIntro state={dock} onClose={() => setIntro(false)} />}
       {!PROLOGUE_3D && <div className="dock-maquette">
         <b>Maquette</b>

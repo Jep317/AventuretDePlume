@@ -6,7 +6,7 @@ import { upToTranche } from '../noyau/tranche'
 import { QUI_CASE, type Contexte, type Pas } from '../noyau/types'
 import { AVENTURE } from './index'
 import { LETTRES } from './monde'
-import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, DEVANT_LA_BOITE, RELANCES_PROLOGUE } from './prologue'
+import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, DEVANT_LA_BOITE, ET_LE_BANC, RELANCES_PROLOGUE } from './prologue'
 
 /**
  * La tournée du village (fin du prologue) : répliques V1 à V19, validées provisoirement par Jérémie le 21/12
@@ -35,7 +35,7 @@ describe('tournée du village : les répliques V1 à V19', () => {
   it('en arrivant : les petits indices de l’arbre, de la fenêtre et de la boulangerie', () => {
     expect(ARRIVEES_PROLOGUE.map((a) => [a.lieu, a.dit.cle])).toEqual([['village.rue-de-mirabou', 'V6a'], ['village.place', 'V3b'], ['village.boulangerie', 'V12a'], ['port.quai', 'V15a'], ['port.bout-du-quai', 'V16a']])
     expect(RELANCES_PROLOGUE.map((r) => [r.dit.cle, r.apres])).toEqual([['V2a', 0], ['V14b', 45]])
-    for (const d of [...ARRIVEES_PROLOGUE, ...BUTS_PROLOGUE, ...RELANCES_PROLOGUE].map((x) => x.dit).concat(CHOIX_DE_LA_PLACE)) expect(mayBeSpoken(AVENTURE, d.texte)).toBe(true)
+    for (const d of [...ARRIVEES_PROLOGUE, ...BUTS_PROLOGUE, ...RELANCES_PROLOGUE].map((x) => x.dit).concat(CHOIX_DE_LA_PLACE, ET_LE_BANC.dit)) expect(mayBeSpoken(AVENTURE, d.texte)).toBe(true)
     // Une clé = une réplique dite une fois.
     const cles = [...ARRIVEES_PROLOGUE, ...BUTS_PROLOGUE].map((x) => x.dit.cle)
     expect(new Set(cles).size).toBe(cles.length)
@@ -134,6 +134,23 @@ describe('tournée du village : les répliques V1 à V19', () => {
     expect(moment('tournee-complete').pas.map((x) => x.t)).toEqual(['dit', 'effets'])
     // La question est la dernière chose entendue avant les boutons.
     expect(moment('tournee-finie').pas.at(-2)).toMatchObject({ t: 'dit', cle: 'V18c', consigne: true })
+  })
+  it('chez Barnabé, une seule lettre à trouver : son indice est redit avant la question ; à deux ou aucune, non', () => {
+    const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+    const EN_PLUS = ['lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-du-filet']
+    const dits = (...manquent: string[]) => {
+      const joues = Object.fromEntries(['lettre-sous-le-banc', 'lettre-des-caisses', ...EN_PLUS].filter((m) => !manquent.includes(m)).map((m) => [m, 1]))
+      const e = { ...start(H, newGame(H, 'owl', 7), ctx), joues } as unknown as ReturnType<typeof newGame>
+      return moment('tournee-finie').pas.flatMap((p) => (p.t === 'dit' && (!p.si || evalCondition(H, e, ctx, p.si)) ? [p.texte] : []))
+    }
+    const RESTE = 'Il en reste encore à trouver…', QUESTION = 'Alors, ta tournée est finie ?'
+    const indice = (cle: string) => ARRIVEES_PROLOGUE.find((a) => a.dit.cle === cle)!.dit.texte
+    expect(dits('lettre-du-tilleul')).toEqual([RESTE, indice('V6a'), QUESTION])
+    expect(dits('lettre-de-la-fenetre')).toEqual([RESTE, indice('V3b'), QUESTION])
+    expect(dits('lettre-du-filet')).toEqual([RESTE, indice('V15a'), QUESTION])
+    expect(dits('lettre-du-tilleul', 'lettre-du-filet')).toEqual([RESTE, QUESTION])
+    expect(dits(...EN_PLUS)).toEqual([RESTE, QUESTION])
+    expect(dits()).toEqual([QUESTION])
   })
   it('trouver une lettre : Plume le dit (V4, V6, V13, V15, V16)', () => {
     const trouve = (id: string) => geste(id).issues.find((o) => !o.aide)?.dit

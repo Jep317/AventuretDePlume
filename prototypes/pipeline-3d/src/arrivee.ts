@@ -20,6 +20,7 @@ import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { HISTOIRE as H, openSession, type Seance } from '../../../src/adventure/ecran/partie'
+import { PREMIERE_FLECHE } from '../../../src/adventure/histoire/prologue'
 import { ECRITURE_DE_BERENICE, ENCRE_DE_BERENICE } from '../../../src/adventure/histoire/gardiens'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera, type Vue } from './camera'
@@ -47,6 +48,7 @@ import { avance, enRoute, type Trajet } from './envolee'
 import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
 import { Ambiance } from './ambiance'
+import { DELAIS, relancer } from './relance'
 import { Droles } from './drole'
 import { EnVol, PapiersAuVent } from './voler'
 import './page.css'
@@ -846,8 +848,18 @@ async function versLaPoste(n: number): Promise<void> {
   tourner(P, lacetVers(plume.racine.position, poteau.position))
   nav.montrer(LIEU_QUAI, new Set([VERS_POSTE]), decorDe)
   noter('le chemin de la poste se touche (le panneau, la rue)')
-  const t = await new Promise<Touchable>((r) => (touche = r))
+  const choisi = new Promise<Touchable>((r) => (touche = r))
+  // Le tout premier déplacement du jeu : Plume explique le rond à flèche, qui sautille jusqu'au toucher ; redit une fois si l'enfant hésite.
+  const expliquer = () => dire(PREMIERE_FLECHE.qui, PREMIERE_FLECHE.texte, { consigne: true }).catch(() => {})   // une partie recommencée l'abandonne
+  nav.parler(VERS_POSTE)
+  relancer(choisi, [{ apres: DELAIS[0], dire: expliquer }], () => !!voix.parle)
+  void expliquer()             // l'enfant peut toucher pendant ce temps
+  const t = await choisi
   encore(n)
+  voix.couper()
+  bulle(null)
+  $('#reentendre').hidden = true
+  nav.parler(null)
   nav.cacher()
   canvas.style.cursor = ''
   etape = 'depart'

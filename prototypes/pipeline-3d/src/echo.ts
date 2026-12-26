@@ -6,6 +6,7 @@
 //   - `tinter` : le son de la cloche (fabriqué, aucun fichier), à gauche ou à droite, puis son écho qui s'éloigne ;
 //   - `clochette` : l'objet, à tenir dans une main.
 import { Color, DoubleSide, Group, LatheGeometry, Mesh, MeshStandardMaterial, SphereGeometry, Vector2, Vector3, Vector4, type Material, type Object3D } from 'three'
+import { sortie } from './reglages-parent'
 
 const ONDES = 4
 /** La vitesse de l'onde sur la roche (m/s) : assez lente pour qu'on la voie partir de la clochette. */
@@ -125,7 +126,7 @@ export function tinter(note = 1250, cote = 0, fort = 1, echos = 3): void {
       pan.pan.value = Math.max(-1, Math.min(1, cote * (e % 2 ? -0.5 : 1)))      // l'écho revient de l'autre paroi
       sourd.type = 'lowpass'
       sourd.frequency.value = 9000 / (1 + e * 1.6)
-      sourd.connect(pan).connect(c.destination)
+      sourd.connect(pan).connect(sortie(c))
       // les partiels d'une cloche : pas des multiples justes, les plus aigus s'éteignent les premiers
       for (const [k, v, d] of [[1, 1, 1], [2.0, 0.55, 0.7], [2.76, 0.4, 0.5], [5.4, 0.18, 0.25]] as const) {
         const o = c.createOscillator(), g = c.createGain()

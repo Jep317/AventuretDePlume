@@ -19,6 +19,7 @@ import { BoucheTexte, chargerBouches, donnerBouche, lireBouche, suivreSon } from
 import { HEROS, ROLE } from './heros'
 import { pourHeros } from './heros-textes'
 import { brancherVoix, ELAN, rappeler, TENUE, TENUE_CONSIGNE } from './passer'
+import { volumeDuParent } from './reglages-parent'
 
 /** La hauteur de la voix de chaque mascotte : l'enregistrement de Plume joué plus vite (aigu) ou plus lentement (grave). */
 const VOIX_HEROS: Record<string, number> = { pistache: 0.93, boulon: 0.9, gribouille: 0.85, roussette: 1.05, rubis: 1.16, caramel: 1.09, paillette: 1.02 }
@@ -329,7 +330,7 @@ export class Voix {
     const son = lecteur()
     son.onended = son.onerror = null
     son.src = enr.url
-    son.volume = 1
+    son.volume = volumeDuParent()
     const h = enr.vitesse
     son.preservesPitch = h === 1
     son.defaultPlaybackRate = son.playbackRate = h
@@ -388,6 +389,7 @@ export class Voix {
       const v = this.o.reglages[qui] ?? { pitch: 1, rate: 1 }
       u.pitch = v.pitch * hauteur(qui) ** 2
       u.rate = v.rate * (lireEnsemble ? 0.75 : 1)
+      u.volume = volumeDuParent()
       u.onend = u.onerror = () => { if (this.parle === parle || this.attente?.tenir === fini) fini() }
       speechSynthesis.cancel()
       speechSynthesis.speak(u)

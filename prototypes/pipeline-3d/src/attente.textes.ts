@@ -17,6 +17,8 @@ export const PHRASES_ATTENTE: Record<string, { qui: string; texte: string }> = {
 }
 /** Si l'attente dure. */
 export const PHRASE_LONGUE = plume('Encore un tout petit instant…')
+/** La fin de la partie ouverte en ligne (src/parties.ts) : la suite viendra ; une autre mascotte a sa propre partie, du début. */
+export const PHRASE_A_SUIVRE = plume('Pour la suite, il faut attendre un peu ! Tu peux aussi jouer l’histoire depuis le début avec une autre mascotte.')
 /** La phrase de la page `page` (son adresse, avec ce qui suit le dièse). */
 export function phraseVers(page: string): { qui: string; texte: string } | null {
   const [fichier, reste = ''] = page.split('#')

@@ -4,6 +4,8 @@
 // l'écran comme l'enfant (les tableaux sont dans un cadre plein écran) ; il vérifie qu'aucune barre ni bouton d'essai
 // n'est visible, qu'aucune erreur n'arrive, et prend des captures.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-prologue.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+//   --lien ../../dist --partie1 : le jeu EN LIGNE (outils/en-ligne.cjs à la racine). Le bateau attend une première dictée réussie ;
+//   l'aventure s'arrête à la récompense de la première journée, et la partie gardée attend la suite.
 const { lireLaGazette, passerLaFin } = require('./fin-journee-robot.cjs')
 const { devices } = require('playwright')
 const { args, val, verif, lancerNavigateur } = require('./robot.cjs')
@@ -53,6 +55,8 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   // Le jeu : l'île de Plume, le bateau d'Ondine au ponton.
   await require('./heros.cjs').choisir(p)
   await p.goto(base + 'index.html')
+  const PARTIE1 = args.includes('--partie1')
+  const reussir = () => p.evaluate(() => localStorage.setItem('plume.save', JSON.stringify({ version: 2, gems: 7, progress: { d1: { gauge: 0, challengeUnlocked: true, bestStars: 2, challengesDone: 1, words: {} } } })))
   await p.waitForTimeout(1500)
   for (let k = 0; k < 6 && !(await p.$('.adventure-dock')); k++) {
     // L'écran d'accueil du jeu : on entre (le premier bouton), jusqu'à la carte.
@@ -60,7 +64,18 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
     if (bouton) await bouton.click()
     await p.waitForTimeout(800)
   }
-  const dock = await p.$('.adventure-dock')
+  let dock = await p.$('.adventure-dock')
+  if (PARTIE1) {
+    verif(await p.$('.adventure-dock.dock-avant'), 'le bateau est là avant la première dictée réussie')
+    await dock.click()
+    await p.waitForSelector('.adventure-intro')
+    await capture('ile-sans-bateau')
+    await reussir()
+    await p.reload()
+    await p.waitForTimeout(1500)
+    for (let k = 0; k < 6 && !(await p.$('.adventure-dock')); k++) { await (await p.$('.splash button, button.btn-primary'))?.click(); await p.waitForTimeout(800) }
+    dock = await p.$('.adventure-dock.dock-premiere')
+  }
   verif(dock, 'pas de bateau sur l’île de Plume')
   await dock.scrollIntoViewIfNeeded()
   verif(!(await p.$('.dock-maquette')), 'la barre « Maquette » est là')
@@ -224,6 +239,32 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   await toucher('jouer:a-l-auberge', 'tournee-auberge', true)
   // La fin de la première journée, puis la gazette de Margot au panneau de la place (lot CR4).
   await passerLaFin(f, 'tournee', capture)
+  if (PARTIE1) {
+    const aSuivre = async (nom) => {
+      await p.waitForFunction(() => document.querySelector('.titre').textContent === 'À suivre !' && document.querySelectorAll('#carte .fin button').length === 1 && document.querySelector('#phrase').textContent.includes('autre mascotte') && !document.querySelector('iframe'), null, { timeout: 60000 })
+      await capture(nom)
+    }
+    const gardee = () => p.evaluate(() => localStorage.getItem('plume.aventure.reprise.essai'))
+    await aSuivre('a-suivre')
+    const avant = await gardee()
+    verif(JSON.parse(avant).point.plus.reveil === true, 'la partie gardée n’attend pas la suite')
+    fs.writeFileSync(`${dossier}/partie-gardee.json`, avant)
+    await p.reload()
+    await aSuivre('a-suivre-rouvert')
+    verif((await gardee()) === avant, 'la partie gardée a changé')
+    const gemmes = () => p.evaluate(() => JSON.parse(localStorage.getItem('plume.save')).gems)
+    verif((await gemmes()) === 27, `les gemmes de l'aventure ne sont pas dans la bourse du jeu : ${await gemmes()}`)
+    await Promise.all([p.waitForURL(/index\.html/), p.click('#carte .fin button:nth-child(1)')])
+    // De retour dans le jeu : les 27 gemmes sont là.
+    await p.waitForSelector('.splash button, button.btn-primary')
+    await p.click('.splash button, button.btn-primary')
+    await p.waitForFunction(() => [...document.querySelectorAll('.topbar .counter')].some((e) => e.textContent.trim() === '27'), null, { timeout: 15000 })
+    await capture('retour-au-jeu')
+    sansFautes()
+    console.log(`OK : la première partie en ligne, du jeu à « À suivre ! », ${n} captures dans ${dossier}`)
+    await b.close()
+    return serveur.close()
+  }
   await lireLaGazette(f, capture)
   // Le lendemain matin, sur la place (revu 21/12) : des cris au loin, Margot ; seul le chemin du moulin s'ouvre, et on
   // le trouve dans l'image (le bras « MOULIN » du poteau ou le chemin), sans bouton.

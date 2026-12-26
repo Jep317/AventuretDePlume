@@ -2,7 +2,7 @@
 // (des pelotes par paniers de dix : `unites`, lot JA2). Payer en gemmes : la seule monnaie du jeu, en petits sacs de 1, 2, 5 et 10. On pose
 // des sacs sur le comptoir jusqu'à la somme, on en reprend un en le touchant, on valide. Trois usages :
 //   - `composerSomme` : faire une somme (encaisser un client, compter une commande) ;
-//   - `acheter` : la même chose avec SES gemmes (bourse d'essai, src/annexes.ts), qui sont dépensées à la fin ;
+//   - `acheter` : la même chose avec SES gemmes (la bourse du jeu, src/annexes.ts), qui sont dépensées à la fin ;
 //   - `rendreMonnaie` : le client a donné trop, on lui rend la différence.
 // L'écran ne dit pas le total d'avance (c'est à l'enfant de compter). Aides : trop ou pas assez ; puis le total s'écrit ;
 // puis Plume arrange les sacs et en pose un bon. L'enfant finit toujours, sans rien perdre.

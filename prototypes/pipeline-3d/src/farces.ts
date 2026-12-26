@@ -30,6 +30,7 @@
 import { AdditiveBlending, Box3, CanvasTexture, Matrix4, Sprite, SpriteMaterial, Mesh, MeshBasicMaterial, Quaternion, Ray, RingGeometry, SphereGeometry, Vector3, type Camera, type MeshStandardMaterial, type Object3D, type Raycaster } from 'three'
 import type { Objet } from './tableau'
 import { lisse } from './courbes'
+import { sortie } from './reglages-parent'
 export { lisse } from './courbes'
 
 /** L'écart minimal entre une farce et une cible utile (m) : sinon la farce « vole » le toucher (piège du grenier, 21/12). */
@@ -72,7 +73,7 @@ function note(c: AudioContext, de: number, a: number, debut: number, duree: numb
   g.gain.setValueAtTime(0, t)
   g.gain.linearRampToValueAtTime(fort, t + 0.015)
   g.gain.exponentialRampToValueAtTime(0.0001, t + duree)
-  o.connect(g).connect(c.destination)
+  o.connect(g).connect(sortie(c))
   o.start(t)
   o.stop(t + duree + 0.05)
 }
@@ -84,7 +85,7 @@ function souffle(c: AudioContext, debut: number, duree: number, fort: number, co
   f.type = 'lowpass'
   f.frequency.value = coupe
   g.gain.value = fort
-  s.connect(f).connect(g).connect(c.destination)
+  s.connect(f).connect(g).connect(sortie(c))
   s.start(t)
 }
 const SONS: Record<Son, (c: AudioContext) => void> = {
