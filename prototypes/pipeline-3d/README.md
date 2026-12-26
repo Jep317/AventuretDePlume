@@ -384,12 +384,16 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   `GESTES_LIBRES`. Les ailes d'un oiseau se serrent d'elles-mêmes contre lui là où c'est étroit (`repliAiles`, 24/12), geste
   ou pas, du moins qu'il faut : une porte, une trappe, deux caisses. Il suffit que la page donne `obstacles` à Plume ; elle ne
   l'a pas d'office quand elle est montée à part de son décor (tournee.ts, horloge-gare.ts : on le lui donne à la main). Serrée,
-  elle fait encore 60 cm : passage plus étroit, ailes jointes devant elle (`ailesJointes`, pont.ts), 44 cm. Trou à sa taille :
+  elle fait encore 60 cm : passage plus étroit, ailes jointes devant elle (`joindreAiles`, deux-mains.ts : pont, portillon des jeux), 44 cm. Trou à sa taille :
   un saut `aplomb` (vie.ts), qui monte et tombe tout droit. Un objet qu'elle tient se suit dans SON repère (pont.ts, la
   corde) : suivi dans le monde, il lui passe à travers dès qu'elle se tourne.
 - *Ce qui va dans ses ailes s'arrête devant elle* (26/12) : viser `versMonde(0, 0.4, 0.36)`, jamais `racine.position` plus un
   peu : un coquillage, une roue y entraient dans son ventre ou sa tête. Une feuille vue de la tranche s'avance de sa
   demi-largeur (`horsDuVentre`, pont-grenier.ts). Qui porte (`porter.ts`) se redresse avant que l'objet passe sous sa tête.
+- *Trois vues par Jérémie en jouant* (26/12, rue de Mirabou). Les obstacles donnés à Plume sont ceux de TOUS les décors visibles :
+  le mur de la poste est dans la place, et elle y entrait depuis la rue. Une main qui porte un papier se penche AVEC lui, doigts à
+  plat (`fermer` à 0), et le papier ne paraît qu'une fois la main là (`imageEnveloppe`, tournee.ts). Un enclos se passe à pied,
+  ailes jointes, à 35 cm de la barrière, sans rien poser sur ce passage (le ballon y était). Mesurer TOUTE la livraison, pas un seul geste.
 - *La place où l'on s'arrête est libre* (`placeLibre` de `navigation.ts`) : devant une chose touchée, dehors, Plume recule
   jusqu'à ce que son corps, ailes au repos (36 cm), ne touche plus rien de solide.
 

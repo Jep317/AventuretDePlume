@@ -24,7 +24,7 @@
 // la rive ouest (riviere-monde.ts), la hutte (hutte-monde.ts), la boulangerie (son tableau du lot I).
 import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
-import { mainVers } from './deux-mains'
+import { joindreAiles } from './deux-mains'
 import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, Color, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -693,10 +693,7 @@ function ailesJointes(dt: number): void {
   const la = ici === 'riviere.rive-ouest' && !anim && !cordeTenue && (trajets.has(plume) ? p.z < 1.1 && p.x > -2.6 && p.x < 0.45 : Math.abs(p.z - DEVANT_LE_RATELIER) < 0.1 && p.x > -1.9 && p.x < -0.25)
   jointes = Math.max(0, Math.min(1, jointes + (la ? dt : -dt) / 0.25))
   if (!jointes || anim) return
-  for (const c of ['L', 'R'] as const) {
-    const x = c === 'L' ? 1 : -1
-    mainVers(plume, c, plume.versMonde(new Vector3(x * 0.07, 0.38, 0.3)), new Vector3(0, 0, -1), new Vector3(-x, 0.3, 0.2).normalize(), jointes, -2)
-  }
+  joindreAiles(plume, jointes)
 }
 /** Un nageur glisse à la surface jusqu'à `a` (la nage n'avance pas d'elle-même : la page le déplace). */
 function nager(b: Personnage, a: Vector3, d = 1.6): Promise<void> {
