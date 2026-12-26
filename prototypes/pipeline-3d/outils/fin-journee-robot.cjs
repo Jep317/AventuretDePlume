@@ -3,7 +3,7 @@
 //     vérifie les gemmes, le carnet, et que tout tient dans l'écran avec des mots d'au moins 22 points (28 pour ce que dit Plume) ;
 //   - `lireLaGazette(cadre, photo)` : la gazette du matin, une mauvaise image, la gazette relue, la bonne ;
 //   - `mettreAuTableau(page, cadre de enquete.html, photo)` : le soir, les papiers rapportés, une mauvaise case d'abord.
-const GEMMES = { tournee: 20, nuit: 30, 'la-haut': 40, enquete: 50, horloge: 60 }
+const GEMMES = { tournee: 20, traversee: 20, nuit: 30, 'la-haut': 40, enquete: 50, horloge: 60 }
 const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi}${plus === undefined ? '' : ' : ' + JSON.stringify(plus)}`) }
 const { cle } = require('./heros.cjs')   // la bourse du jeu ; sans lui, une bourse d'essai par mascotte
 const bourse = (f) => f.evaluate((k) => JSON.parse(localStorage.getItem('plume.save') ?? '{}').gems ?? JSON.parse(localStorage.getItem(k) ?? '{"gemmes":30}').gemmes, cle('plume.aventure.annexes.essai'))
@@ -30,8 +30,11 @@ async function passerLaFin(f, jour, photo = async () => {}) {
   }
   await f.waitForSelector(`.fin-journee[data-jour="${jour}"]`, { timeout: 240000 })
   // Machine chargée, page accélérée : le coffre a pu s'ouvrir seul avant cette lecture ; les gemmes y sont alors déjà.
-  const deja = await f.evaluate(([k, m]) => (JSON.parse(localStorage.getItem(k) ?? '{}').vus ?? []).includes(m), [cle('plume.aventure.annexes.essai'), `fin:${jour}`])
-  const avant = (await bourse(f)) - (deja ? GEMMES[jour] : 0)
+  // Les deux se lisent d'un seul coup : entre deux lectures, le coffre pourrait s'ouvrir.
+  const avant = await f.evaluate(([k, m, gain]) => {
+    const essai = JSON.parse(localStorage.getItem(k) ?? '{"gemmes":30}')
+    return (JSON.parse(localStorage.getItem('plume.save') ?? '{}').gems ?? essai.gemmes) - ((essai.vus ?? []).includes(m) ? gain : 0)
+  }, [cle('plume.aventure.annexes.essai'), `fin:${jour}`, GEMMES[jour]])
   // En accéléré, le coffre s'ouvre tout seul au bout de 1,2 s : une machine chargée peut ne jamais le voir fermé.
   await f.waitForFunction(() => ['coffre', 'gemmes'].includes(document.querySelector('.fin-journee')?.dataset.etape), null, { timeout: 120000 })
   await photo(`fin-${jour}-coffre`)
@@ -39,6 +42,8 @@ async function passerLaFin(f, jour, photo = async () => {}) {
   await continuer('gemmes')
   verifier((await bourse(f)) === avant + GEMMES[jour], `${GEMMES[jour]} gemmes dans la bourse`, [avant, await bourse(f)])
   if (jour === 'tournee') await continuer('casquette')
+  // La rivière passée (la fin de la partie 2 en ligne) : Plume dit ce qui reste à faire, sans carnet.
+  if (jour === 'traversee') { await etape('suite'); await continuer('suite'); return f.waitForSelector('.fin-journee', { state: 'detached', timeout: 30000 }) }
   // L'horloge ne met rien dans le carnet : la journée finit sur les gemmes.
   if (jour === 'horloge') return f.waitForSelector('.fin-journee', { state: 'detached', timeout: 30000 })
   await etape('carnet-rempli')
