@@ -16,7 +16,7 @@ import { proposer } from './proposer'
 import { octets, type Rendu } from './rendu'
 import * as T from './siestes.textes'
 import { CARNET, JOURS, type Jour } from './siestes.textes'
-import FICHE_CHAT from '../modele/objets/place_chat.json'
+import { bougerChat, MORCEAUX } from './chat'
 
 export const JEU = 'siestes'
 export const TOUCHER: Touchable = { vers: `annexe:${JEU}`, objets: ['chat.sieste'], devant: true }
@@ -37,10 +37,9 @@ function propositions(bon: Jour): Jour[] {
 }
 
 // ─── Le chat qui dort ───────────────────────────────────────────────────────────────────────────────
-const GLB = import.meta.glob('../modele/objets/place_chat{,_tete,_pattes,_queue}.glb', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob('../modele/objets/place_chat{,_tete,_pattes,_queue}.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob('../modele/objets/place_chat{,_tete,_pattes,_queue}.json', { import: 'default', eager: true }) as Record<string, unknown>
-const MORCEAUX = ['tete', 'pattes', 'queue'] as const
+const GLB = import.meta.glob('../modele/objets/place_chat{,_tete,_pattes,_queue,_paupieres}.glb', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob('../modele/objets/place_chat{,_tete,_pattes,_queue,_paupieres}.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob('../modele/objets/place_chat{,_tete,_pattes,_queue,_paupieres}.json', { import: 'default', eager: true }) as Record<string, unknown>
 /** Où il dort dans chaque lieu : [x, y, z], le lacet, la taille. */
 const COINS: Record<string, { en: [number, number, number]; lacet: number; echelle?: number; vue?: number[] }> = {
   'village.boulangerie': { en: [-0.1, 0, 0.42], lacet: 0.15, vue: [-0.35, 2.5, 3.9, -0.05, -0.72, 0.4] },
@@ -59,12 +58,13 @@ export class LeChat {
   constructor(private readonly R: Rendu) { this.groupe.visible = false; this.groupe.name = 'chat.sieste' }
   private async charger(): Promise<void> {
     const res = { glb: async (c: string) => octets(GLB['../modele/' + c]), fiche: async (c: string) => FICHES['../modele/' + c] }
-    const neuf = await chargerObjets(this.R, res, (c) => PNG['../modele/' + c], ['place_chat', ...MORCEAUX.map((m) => `place_chat_${m}`)])
+    const neuf = await chargerObjets(this.R, res, (c) => PNG['../modele/' + c], ['place_chat', ...Object.keys(MORCEAUX).map((m) => `place_chat_${m}`)])
     this.corps = neuf('place_chat')
-    for (const a of (FICHE_CHAT as unknown as { accroches: { nom: string; centre: [number, number, number] }[] }).accroches) {
-      const o = (this.bouts[a.nom] = neuf(`place_chat_${a.nom}`))
-      o.position.set(...a.centre)
-      this.corps.add(o)
+    for (const [nom, sur] of Object.entries(MORCEAUX)) {
+      const o = (this.bouts[nom] = neuf(`place_chat_${nom}`))
+      const fiche = FICHES[`../modele/objets/place_chat${sur && '_' + sur}.json`] as { accroches: { nom: string; centre: [number, number, number] }[] }
+      o.position.set(...fiche.accroches.find((a) => a.nom === nom)!.centre)
+      ;(sur ? this.bouts[sur] : this.corps).add(o)
     }
     this.groupe.add(this.corps)
   }
@@ -94,9 +94,8 @@ export class LeChat {
   }
   image(t: number): void {
     if (!this.groupe.visible || !this.corps) return
-    this.corps.scale.y = 1 + 0.03 * Math.sin(t * 1.6)
-    this.bouts.tete?.rotation.set(0, 0, -0.18 + 0.03 * Math.sin(t * 1.6))
-    this.bouts.queue?.rotation.set(0, 0.3 * Math.sin(t * 1.3) + 0.1 * Math.sin(t * 3.1), 0)
+    bougerChat('', this.corps, t)
+    for (const [nom, o] of Object.entries(this.bouts)) bougerChat(nom, o, t)
   }
 }
 /** Le petit carnet rouge, posé sur le banc près de lui. */

@@ -256,6 +256,16 @@
    "accroche": "tete"
   },
   {
+   "id": "chat.paupieres",
+   "objet": "place_chat_paupieres",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "chat.tete",
+   "accroche": "paupieres"
+  },
+  {
    "id": "chat.pattes",
    "objet": "place_chat_pattes",
    "en": [
