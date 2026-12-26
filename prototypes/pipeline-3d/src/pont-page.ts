@@ -14,6 +14,7 @@ import { Corde, Nouer } from './corde'
 import { Radeau, type EtatRadeau } from './radeau'
 import { Navigation, type ObjetLieu, type Touchable } from './navigation'
 import { ARelire } from './a-relire'
+import type { Option } from './boutons'
 import type { Relance } from './relance'
 import { Personnage } from './personnage'
 import { PorterPoser } from './porter'
@@ -232,17 +233,28 @@ export interface PagePont {
    *  boutons : prendre le chemin de la forêt (le chemin au bout du pont se touche aussi), ou revenir au moulin. */
   aLEst: boolean
   readonly estOuvert: () => boolean
+  /** Le pont rouvert pour le plaisir (src/pont-promenade.ts). */
+  readonly PROMENADE: boolean
   readonly rocher: Rocher
+  /** Le gros rocher se montre une fois, le pont fini, avant que Plume passe de l'autre côté. */
+  rocherAvantDeTraverser(): Promise<void>
   /** La petite cascade derrière le gros rocher (passage de Gribouille) : montée la première fois qu'on y entre. */
   coin: Coin | null
   readonly ouvreAller: (vers: string) => boolean
   tirage: boolean
   bout(id: "augustin" | "firmin", nom: "bout.haut" | "bout.bas"): Vector3
   solutionA(reprise?: boolean): Promise<void>
+  passerEnTrain(): Promise<boolean>
   solutionB(): Promise<void>
   /** La passe : Plume déroule le vieux plan entre les deux voisins et propose (trois étiquettes) ; le moteur juge. */
   proposerLaPasse(): Promise<void>
-  readonly GUIDE: { versLEst: { qui: string; texte: string; }; versLEst2: { qui: string; texte: string; }; versLEst3: { qui: string; texte: string; }; attendDeLautreCote: { qui: string; texte: string; }; crient: { qui: string; texte: string; }; lequel: { qui: string; texte: string; }; grenier: { qui: string; texte: string; }; passe: { qui: string; texte: string; }; firmin: { qui: string; texte: string; }; berge: { qui: string; texte: string; }; village: { qui: string; texte: string; }; villageOuPort: { qui: string; texte: string; }; allerAuxGrottes: { qui: string; texte: string; }; grottes: { qui: string; texte: string; }; bateau: { qui: string; texte: string; }; autreIdee: { qui: string; texte: string; }; }
+  readonly GUIDE: Record<'crient' | 'lequel' | 'grenier' | 'passe' | 'berge' | 'autreIdee' | 'pourAugustin' | 'pourFirmin', { qui: string; texte: string }>
+  /** Le visage de chacun, pour les boutons (modele/portraits). */
+  readonly VISAGES: Record<string, string>
+  readonly BOUTONS: Record<'rester', string>
+  attendreChoix(t: Touchable[], options: Option[], rappels?: Relance[], directs?: string[]): Promise<string>
+  montrerEnDisant(d: { qui: string; texte: string }): () => void
+  ailleurs(): { t: Touchable[]; grenier: Option[]; berge: Option[] }
   readonly fagotsPartis: Set<string>
   butDit: boolean
   firminInvite: boolean
@@ -264,7 +276,8 @@ export interface PagePont {
   readonly BOUDENT: { firmin: Vector3; brindille: Vector3; copeau: Vector3; }
   castorsDos(): void
   /** `reprise` : le radeau est commencé (partie reprise) ; les écureuils sont au chantier, Plume descend, sans la liane. */
-  solutionC(reprise?: boolean): Promise<void>
+  solutionC(reprise?: boolean): Promise<boolean>
+  ecureuilsAuChantier(): void
   finir(enTrain?: boolean): Promise<void>
   /** Le grenier : Plume entre par la porte du moulin et monte ; Lola la rejoint ; la première fois, l'enveloppe ; puis
    *  les morceaux, jusqu'au plan entier ou jusqu'à ce qu'on redescende par la trappe (rien n'est perdu). */

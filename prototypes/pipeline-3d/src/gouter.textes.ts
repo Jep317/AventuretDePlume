@@ -19,8 +19,19 @@ export const GOURMANDISES = {
 export type Gourmandise = keyof typeof GOURMANDISES
 export const LISTE = Object.keys(GOURMANDISES) as Gourmandise[]
 
-/** Un client : son billet (l'enfant le lit), et ce qu'il veut vraiment. Le dernier de chaque goûter paie d'un sac de dix. */
-export interface Client { qui: string; billet: string; veut: Partial<Record<Gourmandise, number>>; donne?: number }
+type Voulu = Partial<Record<Gourmandise, number>>
+/** Un client : son billet (l'enfant le lit), et ce qu'il veut vraiment. */
+export interface Client {
+  qui: string
+  billet: string
+  veut: Voulu
+  /** Il change d'avis quand son plateau est prêt : un second billet, et ce qu'il veut finalement (le tout, pas la différence). */
+  change?: { billet: string; veut: Voulu }
+  /** Les gemmes qu'il donne : trop, on lui rend la monnaie ; pas assez, on cherche ce qui manque. Absent : l'enfant fait la somme. */
+  donne?: number
+  /** Cet ami paie la moitié. */
+  partage?: string
+}
 export const GOUTERS: Client[][] = [
   [
     { qui: 'hector', billet: 'Deux baguettes, bien droites. Merci bien.', veut: { baguette: 2 } },
@@ -63,6 +74,25 @@ export const MONNAIE: Record<string, Replique> = {
   milo: d('milo', 'J’ai un gros sac de dix gemmes ! Tu me rends la monnaie ?', 'joie'),
   lucie: d('lucie', 'Voilà un sac de dix gemmes. Tu me rends la monnaie ?', 'calme'),
 }
+/** Celui qui revient servir : un client donne un sac de vingt (src/gouter-commandes.ts). PROPOSÉES (26/12), sans voix. */
+export const MONNAIE_VINGT: Record<string, Replique> = {
+  hector: d('hector', 'Voici un gros sac : vingt gemmes. Tu me rends la monnaie ?', 'fierte'),
+  milo: d('milo', 'J’ai un énorme sac de vingt gemmes ! Tu me rends la monnaie ?', 'joie', 2),
+  mila: d('mila', 'Je n’ai qu’un sac de vingt gemmes. Tu me rends la monnaie ?', 'gene'),
+  lucie: d('lucie', 'Voilà un sac de vingt gemmes. Tu me rends la monnaie ?', 'calme'),
+  lucien: d('lucien', 'Hmm… J’ai un sac de vingt gemmes. Tu me rends la monnaie ?', 'calme', 1, 'ensommeillé'),
+}
+/** Le plateau est prêt, et le client change d'avis. La voix annonce le billet, elle ne le lit pas. PROPOSÉES (26/12), sans voix. */
+export const CHANGE: Record<string, Replique> = {
+  hector: d('hector', 'Un instant ! J’ai changé d’avis. Tout est sur mon billet.', 'gene'),
+  milo: d('milo', 'Oh ! Attends, attends ! J’ai changé d’avis. Lis mon billet !', 'surprise', 2),
+  mila: d('mila', 'Pardon… J’ai changé d’avis. Tu veux bien relire mon billet ?', 'gene'),
+  lucie: d('lucie', 'Oh, attends ! J’ai changé d’avis. C’est écrit sur mon billet.', 'surprise'),
+  lucien: d('lucien', 'Hmm… Attends. J’ai changé d’avis. Lis mon billet.', 'calme', 1, 'ensommeillé'),
+}
+/** D'autres façons de compter que la somme et la monnaie. PROPOSÉES (26/12), sans voix. */
+export const MANQUE = d('rosalie', 'Oh, le compte n’y est pas ! Combien de gemmes manque-t-il ?', 'curiosite')
+export const MOITIE = d('rosalie', 'Deux amis paient ensemble, la même chose chacun. Combien paie chacun ?', 'curiosite')
 /** Les aides du plateau, de la plus légère à la plus grande (écrites et dites). */
 export const NOTES = {
   vide: d('plume', 'Le plateau est vide. Que dit le billet ?', 'curiosite'),

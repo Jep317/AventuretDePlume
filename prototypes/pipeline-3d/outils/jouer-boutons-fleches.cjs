@@ -1,6 +1,6 @@
 // Le robot des boutons reliés à leur flèche (Jérémie, 24/12, src/liens-boutons.ts), à la souris :
 //   - la halte du matin (montagne.html : les boutons sont dans une page, les flèches dans l'autre) : sur « Vers l'alpage »,
-//     une fois les ronds éteints, la flèche de la lisière se montre SEULE ; sur la flèche, le bouton s'éclaire, lui seul ;
+//     la flèche de la lisière est là (elle l'est toujours depuis le 26/12) ; sur la flèche, le bouton s'éclaire, lui seul ;
 //   - la halte de la rive est (rive-est.html, boutons communs de src/boutons.ts) : « Prendre le petit train », et le train.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-boutons-fleches.cjs [dossier construit] [--captures dossier]
 const { args, lancerNavigateur } = require('./robot.cjs')
@@ -22,18 +22,14 @@ const verifier = (ok, quoi, vu) => { if (!ok) throw new Error(`RATÉ : ${quoi} $
   /** `page` : celle des flèches ; `ronds` et `ou` : ce qu'elle dit au robot. */
   async function essayer(quoi, page, ronds, ou, bouton, vers, id) {
     const vus = () => page.evaluate(ronds)
-    // La souris loin de tout ; les ronds de l'arrivée s'éteignent.
+    // La souris loin de tout ; les ronds restent (Jérémie, 26/12).
     await p.mouse.move(600, 640)
-    for (let i = 0; (await vus()).length; i++) { if (i > 400) throw new Error('les ronds ne s’éteignent pas'); await p.waitForTimeout(100) }
+    await p.waitForTimeout(7000)
+    verifier((await vus()).some((x) => x.vers === vers), `${quoi} : la flèche reste, la souris au loin`)
     await p.hover(bouton)
-    let l = []
-    for (let i = 0; i < 40 && !l.length; i++) { l = await vus(); await p.waitForTimeout(40) }
-    verifier(l.length && l[0].vers === vers, `${quoi} : sur le bouton, sa flèche se montre`, l)
-    verifier(l.length === 1, `${quoi} : elle seule`, l)
     await p.waitForTimeout(500)
     await photo(`${id}-bouton`)
-    l = await vus()
-    const r = l.find((x) => x.vers === vers) ?? (await page.evaluate(ou, vers))
+    const r = (await vus()).find((x) => x.vers === vers) ?? (await page.evaluate(ou, vers))
     await p.mouse.move(r.x, r.y)
     await p.waitForFunction(() => document.querySelector('button.designe'), null, { timeout: 15000 }).catch(() => {})
     const e = await eclaires()

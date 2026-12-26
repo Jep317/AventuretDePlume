@@ -14,7 +14,7 @@ vi.stubGlobal('localStorage', {
   removeItem: (k: string) => box.delete(k),
 })
 const { defaultSave, getState, setState } = await import('./store')
-const { adventureEntries, readFullSave, restoreSave, writeSaveFile } = await import('./saveFile')
+const { adventureEntries, readFullSave, restartStory, restoreSave, startedStories, writeSaveFile } = await import('./saveFile')
 
 const PLUME = 'plume.aventure.reprise.essai'
 const PISTACHE = 'plume.aventure.annexes.essai.pistache'
@@ -25,6 +25,17 @@ beforeEach(() => {
   refuse = ''
   box.clear()
   setState(() => ({ ...defaultSave(), gems: 40 }))
+})
+
+describe('recommencer l’histoire', () => {
+  it('ne remet au début que la mascotte choisie, et garde ses jeux', () => {
+    const roussette = PLUME + '.roussette'
+    put({ ...parts, [roussette]: '{"version":1}' })
+    expect(startedStories()).toEqual([{ key: PLUME, name: 'Plume' }, { key: roussette, name: 'Roussette' }])
+    restartStory(roussette)
+    expect(startedStories()).toEqual([{ key: PLUME, name: 'Plume' }])
+    expect(adventureEntries()).toEqual(parts)
+  })
 })
 
 describe('le fichier de sauvegarde', () => {

@@ -2,7 +2,7 @@
 // cliquer pour naviguer […] laisse en surbrillance, ou que parfois ça clignote »). Commun à tous les tableaux :
 // src/navigation.ts en pose un sur chaque chemin que le moteur ouvre ; aucune page ne les dessine.
 //   - Seulement les chemins (`estChemin`) : une lettre, une boîte, un défi n'en ont jamais (on ne désigne pas la réponse).
-//   - Au doigt, toujours là, et ils battent doucement ; à la souris, MONTRE s à l'arrivée, puis RAPPEL s toutes les CYCLE s.
+//   - Toujours là, au doigt comme à la souris, et ils battent doucement (Jérémie, 26/12 : « laisse les flèches »).
 //   - Leur flèche suit le chemin. Ils gardent la même taille à l'écran, si loin que soit le chemin ; un chemin hors du
 //     cadre a le sien collé au bord : il se touche là (la caméra ne se tourne plus à la main).
 //   - À la souris, le chemin survolé montre son rond, un peu plus gros (`survole`).
@@ -11,8 +11,6 @@
 import { hautDesBoutons } from './boutons'
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from 'three'
 
-/** Secondes à la souris : montrés à l'arrivée ; puis montrés à nouveau, à chaque cycle. */
-export const MONTRE = 6, RAPPEL = 3, CYCLE = 12
 /** Le rayon à l'écran (points), au doigt et à la souris ; la marge gardée au bord. */
 const RAYON_DOIGT = 22, RAYON_SOURIS = 19, BORD = 34, COIN = 240
 /** Le bouton de pause (src/pause.ts) : son milieu, depuis les deux bords ; son rayon. */
@@ -98,7 +96,6 @@ interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: G
 export class Reperes {
   readonly groupe = new Group()
   private liste: Repere[] = []
-  private debut: number | null = null
   private avant = 0
   private force = 0
   private parle: string | null = null
@@ -125,7 +122,6 @@ export class Reperes {
     this.groupe.add(r.o)
     if (r.nom) this.groupe.add(r.nom.s)
     this.liste.push(r)
-    this.debut = null
   }
   /** Le rond couché : posé sur le sol, dans le décor (un panneau ou quelqu'un devant lui le cache un peu, comme un vrai). */
   private coucher(f: RondAuSol): NonNullable<Repere['sol']> {
@@ -167,9 +163,7 @@ export class Reperes {
     const dt = Math.min(0.1, Math.max(0, t - this.avant))
     this.avant = t
     if (!this.liste.length) return
-    this.debut ??= t
-    const age = t - this.debut
-    const montre = !this.caches() && (doigt || !!this.parle || !!this.survole || age < MONTRE || (age - MONTRE) % CYCLE > CYCLE - RAPPEL)
+    const montre = !this.caches()
     this.force += Math.sign((montre ? 1 : 0) - this.force) * Math.min(Math.abs((montre ? 1 : 0) - this.force), dt * 4)
     for (const r of this.liste) {
       const designe = !this.caches() && this.designes.includes(r.vers)

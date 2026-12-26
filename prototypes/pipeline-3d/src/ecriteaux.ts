@@ -6,6 +6,7 @@ import type { WebGLRenderer } from 'three'
 import { ECRITEAUX, ELEMENTS } from '../../../src/adventure/histoire/monde'
 import { plaque, poser } from './etiquette'
 import type { Objet } from './tableau'
+import { nommerLesWagons } from './train-vif'
 
 /** Les façades de la place et le lieu dont elles portent le nom ; sa couleur de fond (null : peint sur le bandeau). */
 const FACADES: Record<string, [string, string | null, string]> = {
@@ -15,7 +16,7 @@ const FACADES: Record<string, [string, string | null, string]> = {
   'facade.boulangerie': ['village.boulangerie', null, '#5A3418'],
 }
 /** Les bras du poteau (étiquettes « <bras>.avant|arriere ») et le lieu où ils mènent. */
-const BRAS: Record<string, string> = { port: 'port.quai', rue: 'village.rue-de-mirabou', moulin: 'riviere.rive-ouest' }
+const BRAS: Record<string, string> = { port: 'port.quai', rue: 'village.rue-de-mirabou', gare: 'village.gare', moulin: 'riviere.rive-ouest' }
 
 /** Écrit (ou réécrit) l'enseigne d'une façade : ce que l'enfant a ajouté la remplace (jeu annexe 4). */
 function nommer(renderer: WebGLRenderer, o: Objet, texte: string, encre: string, fond: string | null): void {
@@ -46,4 +47,6 @@ export function ecrire(renderer: WebGLRenderer, meuble: (id: string) => Objet | 
     const mot = ECRITEAUX[BRAS[e.nom.split('.')[0]]]
     if (mot) poteau!.racine.add(poser(plaque(renderer, mot, 'Andika', e.largeur, e.hauteur, '#3A2A1A', null), e, 0.002))
   }
+  const train = meuble('petit_train')
+  if (train) nommerLesWagons(renderer, train)
 }

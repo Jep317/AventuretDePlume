@@ -94,6 +94,8 @@ const planche = (x: Etat, id: string) => faire(H, x.enCours ? avancer(H, step(H,
 for (const id of ORDRE.slice(0, 2)) e = planche(e, id)
 garder('pont-A-2-planches', 'pont.html', poser(H, e), { ici: 'riviere.rive-ouest', posees: ORDRE.slice(0, 2), planches: 2, pret: true }, { ou: 'A', posees: ORDRE.slice(0, 2) })
 for (const id of ORDRE.slice(2)) e = planche(e, id)
+// La dernière planche posée, pas encore passée : le choix « en train » ou « à pied » revient (26/12).
+garder('pont-A-passer', 'pont.html', e, { pont: 'repare', boutons: ['pont:en-train', 'pont:a-pied'] }, { ou: 'A', posees: ORDRE })
 garder('pont-A-repare', 'pont.html', e, { pont: 'repare', ouvertsAvec: 'chemin:est', pret: true }, { ou: 'rive', posees: ORDRE, aLEst: true, butDit: true })
 e = faire(H, aller(H, dispute, 'riviere.hutte'), 'chez-firmin')
 e = faire(H, faire(H, e, 'poser-un-fagot', 'saule'), 'poser-un-fagot', 'saule')

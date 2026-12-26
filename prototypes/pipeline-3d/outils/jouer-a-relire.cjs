@@ -58,7 +58,9 @@ fs.mkdirSync(dossier, { recursive: true })
       await f.waitForFunction(() => window.pont.etat().choix.length > 0, null, { timeout: 120000 })
       await p.waitForTimeout(300)
       await capture('choix')
-      await f.tap(`#choix-voie button[data-vers="${quoi === 'notice' ? 'jouer:lire-la-notice' : 'aller:riviere.hutte'}"]`, { force: true })
+      // Au doigt, le premier toucher montre, le second choisit.
+      await f.tap(`#choix-ecrit button[data-choix="${quoi === 'notice' ? 'jouer:lire-la-notice' : 'aller:riviere.hutte'}"]`, { force: true })
+      await f.tap(`#choix-ecrit button[data-choix="${quoi === 'notice' ? 'jouer:lire-la-notice' : 'aller:riviere.hutte'}"]`, { force: true })
       await lire()
       if (quoi === 'plan') {
         for (const x of await f.evaluate(() => window.pont.bons())) { await toucher('fagot:' + x); await f.waitForFunction(() => !window.pont.etat().pret) }

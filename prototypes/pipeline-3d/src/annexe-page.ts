@@ -97,7 +97,7 @@ export class PageAnnexe {
     const { voix } = this
     if (voix.occupee && !(await voix.place())) return
     const moi = ++this.bulles
-    ecrireBulle(nomDe(r.qui), insecable(ecrit))
+    ecrireBulle(nomDe(r.qui), ecrit)
     this.noter(`${r.qui} : ${r.texte}`)
     if (voix.saute(r.qui, r.texte, consigne)) return ecrireBulle(null)      // l'enfant est passé à la suite
     this.L.parle = r.qui

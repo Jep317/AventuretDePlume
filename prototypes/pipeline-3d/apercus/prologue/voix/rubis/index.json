@@ -7658,5 +7658,61 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "b461b3cc": {
+  "qui": "rubis",
+  "texte": "Où est-ce que je vais d’abord ?",
+  "fichier": "b461b3cc.mp3",
+  "sim": 1.0,
+  "entendu": "Où est-ce que je vais d'abord ?",
+  "duree": 2.54,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "87119609": {
+  "qui": "rubis",
+  "texte": "Augustin veut refaire son pont. Je l’aide ?",
+  "fichier": "87119609.mp3",
+  "sim": 1.0,
+  "entendu": "Augustin veut refaire son pont. Je l'aide ?",
+  "duree": 2.4,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "aa990eb1": {
+  "qui": "rubis",
+  "texte": "Firmin veut refaire son barrage. Je l’aide ?",
+  "fichier": "aa990eb1.mp3",
+  "sim": 1.0,
+  "entendu": "Firmin veut refaire son barrage. Je l'aide ?",
+  "duree": 2.35,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8f3e7297": {
+  "qui": "rubis",
+  "texte": "Touche encore le bouton, et j’y vais !",
+  "fichier": "8f3e7297.mp3",
+  "sim": 1.0,
+  "entendu": "Touche encore le bouton et j'y vais.",
+  "duree": 2.38,
+  "exag": 0.73,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
  }
 }

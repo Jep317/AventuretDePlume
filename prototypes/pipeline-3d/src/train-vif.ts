@@ -2,8 +2,10 @@
 // Commun à la page du train (train.ts) et au train qui passe le pont (riviere-monde.ts). Les places viennent des accroches de
 // l'objet (atelier/objets/petit_train.py) : roue.*, motrice.*, cheminee, purge.*. L'objet garde des roues pleines : une page
 // qui n'emploie pas ce module montre un train immobile, mais entier.
-import { BoxGeometry, BufferAttribute, Color, CylinderGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3, type BufferGeometry, type Object3D } from 'three'
+import { BoxGeometry, BufferAttribute, Color, CylinderGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3, type BufferGeometry, type Object3D, type WebGLRenderer } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { GARES, type Gare } from '../../../src/adventure/histoire/train'
+import { plaque, poser, type Etiquette } from './etiquette'
 import { Fumee } from './fumee'
 
 interface Accroche { nom: string; centre: number[] }
@@ -66,8 +68,20 @@ export function accrocheMonde(racine: Object3D, accroches: readonly Accroche[] |
   return racine.localToWorld(new Vector3(...(a.centre as [number, number, number])))
 }
 
-/** Le petit train d'un seul tenant (objet petit_train), là où la page le pose ou le fait rouler : ses roues suivent son
- *  déplacement, il fume (peu à l'arrêt). La fumée vit dans le même groupe que lui : elle se cache avec son lieu. */
+/** Dans cet ordre depuis la locomotive : à la gare du village, le wagon du moulin reste derrière la tour, loin du colis
+ *  « Roue de moulin » que l'enfant lit (chapitre de l'horloge). */
+const NOMS_DES_WAGONS: readonly Gare[] = ['mirabou', 'rive-est', 'moulin']
+/** Le nom d'une gare sur chacun des trois wagons (« plaque.1 » à « plaque.3 »), écrit comme pendant le voyage (src/train.ts).
+ *  La page l'appelle une fois le décor monté et la police Andika chargée. */
+export function nommerLesWagons(renderer: WebGLRenderer, o: { racine: Object3D; fiche: { etiquettes?: readonly Etiquette[] } }): void {
+  NOMS_DES_WAGONS.forEach((id, i) => {
+    const e = o.fiche.etiquettes?.find((x) => x.nom === `plaque.${i + 1}`)
+    if (e) o.racine.add(poser(plaque(renderer, GARES.find((g) => g.id === id)!.nom, 'Andika', e.largeur, e.hauteur, '#2A1E14', null), e))
+  })
+}
+
+/** Le petit train d'un seul tenant (objet petit_train : la locomotive et ses trois wagons, comme en voyage), là où la page
+ *  le pose ou le fait rouler : ses roues suivent son déplacement, il fume (peu à l'arrêt). La fumée vit dans le même groupe que lui : elle se cache avec son lieu. */
 export class TrainVivant {
   private readonly roues: Roues
   private readonly fumee: Fumee

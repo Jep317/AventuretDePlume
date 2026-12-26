@@ -533,6 +533,11 @@
   },
   {
    "vers": "village.rue-de-mirabou",
+   "touche": "poteau",
+   "zone": "bras.gare"
+  },
+  {
+   "vers": "village.rue-de-mirabou",
    "touche": "sol",
    "zone": "chemin.rue"
   },

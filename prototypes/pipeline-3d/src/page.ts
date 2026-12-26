@@ -2,6 +2,7 @@
 // tenir le journal du robot, viser du doigt, passer en plein écran. Rien d'un lieu ni de l'histoire ici.
 // Le reste de ce qui est commun : temps-page.ts (attendre), parole.ts (dire), polices.ts, chapitre.ts (les pages qui enchaînent des lieux).
 import { Vector2, type Camera, type Raycaster } from 'three'
+import { insecable } from './etiquette'
 
 export const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 /** Ce que dit l'adresse après le `#` (vide hors d'un navigateur : les tests lisent aussi ces modules). */
@@ -33,7 +34,7 @@ export function ecrireBulle(nom: string | null, texte = ''): void {
   $('#bulle').hidden = nom === null
   if (nom === null) return
   $('#qui').textContent = nom + ' : '
-  $('#dit').textContent = texte
+  $('#dit').textContent = insecable(texte)      // jamais un « ? » seul à la ligne
 }
 
 /** Le rayon qui part de l'œil et passe sous le doigt (x, y : points de la fenêtre). */
