@@ -1,20 +1,64 @@
 import { describe, expect, it } from 'vitest'
-import { Plateau, estGouter, prixDe, PLATEAU_MAX } from './gouter'
-import { CADEAUX, GOURMANDISES, GOUTERS, GOUTS, LISTE, MONNAIE, SERVI } from './gouter.textes'
+import { Plateau, estGouter, PLATEAU_MAX } from './gouter'
+import { aCompter, clientsDuGouter, prixDe, voulu } from './gouter-commandes'
+import { CADEAUX, CHANGE, GOURMANDISES, GOUTERS, GOUTS, LISTE, MONNAIE, MONNAIE_VINGT, SERVI } from './gouter.textes'
 import { ecrit, estMenu, etiquettesDuJour, lireMenu } from './ardoise'
 import { HECTOR, MILO } from './ardoise.textes'
 import { Phrase } from './etiquettes-phrase'
 
 describe('le goûter', () => {
   it('chaque goûter se sert : le plateau suffit, les prix se paient, chacun a sa réplique', () => {
-    for (const g of GOUTERS) for (const c of g) {
-      const p = new Plateau(c.veut)
-      for (const q of LISTE) for (let k = 0; k < (c.veut[q] ?? 0); k++) expect(p.poser(q)).toBe(true)
-      expect(p.poses.length).toBeLessThan(PLATEAU_MAX)          // une place de reste : on peut se tromper
-      expect(p.valider()).toBe('juste')
-      expect(prixDe(c.veut)).toBeLessThan(c.donne ?? 10)
+    for (let fois = 0; fois < 60; fois++) for (const c of clientsDuGouter(fois)) {
+      let poses: Plateau['poses'] = []
+      for (const veut of c.change ? [c.veut, c.change.veut] : [c.veut]) {
+        const p = new Plateau(veut)
+        for (const q of LISTE) for (let k = 0; k < (veut[q] ?? 0); k++) expect(p.poser(q)).toBe(true)
+        expect(p.poses.length).toBeLessThan(PLATEAU_MAX)          // une place de reste : on peut se tromper
+        expect(p.valider()).toBe('juste')
+        expect(p.poses).not.toEqual(poses)
+        poses = p.poses
+      }
+      const { sorte, cible } = aCompter(c)
+      expect(Number.isInteger(cible) && cible > 0 && cible < 20).toBe(true)
       expect(SERVI[c.qui]).toBeTruthy()
-      if (c.donne) expect(MONNAIE[c.qui]).toBeTruthy()
+      if (c.change) expect(CHANGE[c.qui]).toBeTruthy()
+      if (sorte === 'monnaie') expect((c.donne! > 10 ? MONNAIE_VINGT : MONNAIE)[c.qui]).toBeTruthy()
+    }
+  })
+  it('à force de rejouer, les billets changent et les calculs montent', () => {
+    const vus = new Set<string>()
+    for (let fois = GOUTERS.length; fois < 60; fois++) {
+      const l = clientsDuGouter(fois), aise = fois >= 2 * GOUTERS.length, prix = l.map((c) => prixDe(voulu(c)))
+      expect(clientsDuGouter(fois)).toEqual(l)
+      expect(new Set(l.map((c) => c.qui)).size).toBe(3)
+      expect(new Set(prix).size).toBe(3)
+      for (const p of prix) { expect(p).toBeGreaterThanOrEqual(aise ? 10 : 7); expect(p).toBeLessThanOrEqual(aise ? 19 : 12) }
+      // Ce n'est pas toujours la monnaie : une fois au plus, et toujours quelqu'un qui change d'avis.
+      const sortes = l.map((c) => aCompter(c).sorte)
+      expect(sortes.filter((s) => s === 'monnaie').length).toBeLessThanOrEqual(1)
+      expect(new Set(sortes).size).toBeGreaterThan(1)
+      expect(l.some((c) => c.change)).toBe(true)
+      vus.add(l.map((c) => c.billet).join('|'))
+    }
+    expect(vus.size).toBe(60 - GOUTERS.length)
+  })
+  it('un billet dit exactement ce que le client veut, et le second ce qu’il change', () => {
+    const N: Record<string, number> = { un: 1, une: 1, deux: 2, trois: 3 }
+    const lire = (t: string) => [...t.toLowerCase().matchAll(/(une?|deux|trois) ([a-zé]+)/g)].map(([, n, mot]) => {
+      const g = LISTE.find((q) => (n.startsWith('un') ? GOURMANDISES[q].nom : GOURMANDISES[q].plusieurs) === mot)
+      expect(g, t).toBeTruthy()
+      return [g!, N[n]] as const
+    })
+    for (let fois = GOUTERS.length; fois < 60; fois++) for (const { billet, veut, change } of clientsDuGouter(fois)) {
+      const lu: Record<string, number> = {}
+      for (const [g, n] of lire(billet)) lu[g] = n * (billet.includes('la même chose') ? 2 : 1)
+      expect(lu, billet).toEqual(veut)
+      if (!change) continue
+      const [[g, n] = ['tarte', 0] as const] = lire(change.billet), place = change.billet.match(/^(?:À la place (?:du|de la)|Finalement, je ne veux plus de) ([a-zé]+)/)?.[1]
+      lu[g] = (lu[g] ?? 0) + (change.billet.includes('de moins') ? -n : n)
+      if (place) lu[LISTE.find((q) => GOURMANDISES[q].nom === place)!]--
+      for (const q of LISTE) if (lu[q] === 0) delete lu[q]
+      expect(lu, change.billet).toEqual(change.veut)
     }
   })
   it('les aides montent, puis ce qui est bon reste et l’enfant finit', () => {
