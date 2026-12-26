@@ -8675,5 +8675,548 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "a6316db7": {
+  "qui": "boulon",
+  "texte": "On va les aider ! Touche Hector pour lui parler.",
+  "fichier": "a6316db7.mp3",
+  "sim": 1.0,
+  "entendu": "On va les aider. Touche Hector pour lui parler.",
+  "duree": 2.82,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "aad37112": {
+  "qui": "boulon",
+  "texte": "Deux montres, et deux heures ! Laquelle peut nous aider ?",
+  "fichier": "aad37112.mp3",
+  "sim": 1.0,
+  "entendu": "deux montres et deux heures, laquelle peut nous aider.",
+  "duree": 2.75,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "ea6211c2": {
+  "qui": "boulon",
+  "texte": "Je n’entends pas de tic-tac. Relis son étiquette.",
+  "fichier": "ea6211c2.mp3",
+  "sim": 1.0,
+  "entendu": "Je n'entends pas de tic-tac. Relis son étiquette.",
+  "duree": 2.87,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ce9fd550": {
+  "qui": "boulon",
+  "texte": "Quelle heure est-il vraiment ? Tourne les aiguilles du cadran.",
+  "fichier": "ce9fd550.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle heure est-il vraiment ? Tourne les aiguilles du cadran.",
+  "duree": 2.82,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "75fc710f": {
+  "qui": "hector",
+  "texte": "Neuf heures ! Voilà l’heure vraie. Merci bien, Boulon.",
+  "fichier": "75fc710f.mp3",
+  "sim": 1.0,
+  "entendu": "Neuf heures. Voilà l'heure vraie.  Merci bien Boulon.",
+  "duree": 3.21,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "soulagé"
+  }
+ },
+ "68a60602": {
+  "qui": "boulon",
+  "texte": "Oh, que de roues ! Il en manque une, au milieu.",
+  "fichier": "68a60602.mp3",
+  "sim": 0.98,
+  "entendu": "Au que deux roues, il en manque une au milieu.",
+  "duree": 3.02,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "d5ffd7c5": {
+  "qui": "boulon",
+  "texte": "Il y a une notice sur le mur. Touche-la, on va la lire.",
+  "fichier": "d5ffd7c5.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une notice sur le mur. Touche-la, on va la lire.",
+  "duree": 4.92,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2e41392e": {
+  "qui": "boulon",
+  "texte": "Voilà la roue qu’il nous faut ! Hector sait peut-être où en trouver une.",
+  "fichier": "2e41392e.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà la roue qu'il nous faut. Hector sait peut-être où en trouver une.",
+  "duree": 3.71,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "c81da306": {
+  "qui": "boulon",
+  "texte": "Merci, Augustin ! Vite, à la tour de la gare !",
+  "fichier": "c81da306.mp3",
+  "sim": 1.0,
+  "entendu": "Merci, Augustin. Vite à la tour de la gare.",
+  "duree": 3.02,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "f02cdd5f": {
+  "qui": "boulon",
+  "texte": "C’est la bonne ! Vite, à la tour de la gare !",
+  "fichier": "f02cdd5f.mp3",
+  "sim": 1.0,
+  "entendu": "C'est la bonne. Vite à la tour de la gare !",
+  "duree": 2.92,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0ae69f6d": {
+  "qui": "boulon",
+  "texte": "Elle brille ! Vite, dans la tour !",
+  "fichier": "0ae69f6d.mp3",
+  "sim": 1.0,
+  "entendu": "Elle brille vite dans la tour.",
+  "duree": 2.08,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0bd18751": {
+  "qui": "boulon",
+  "texte": "Bip bip ! Cette roue est toute tordue. J’ai ma clé, je vais la redresser !",
+  "fichier": "0bd18751.mp3",
+  "sim": 1.0,
+  "entendu": "Bip bip, cette roue est toute tordue, j'ai ma clé, je vais la redresser.",
+  "duree": 5.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "fier de son idée"
+  }
+ },
+ "aed64a93": {
+  "qui": "boulon",
+  "texte": "Garde ton doigt sur la roue, et je serre !",
+  "fichier": "aed64a93.mp3",
+  "sim": 1.0,
+  "entendu": "Garde ton doigt sur la roue, et je serre.",
+  "duree": 2.5,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "20541be9": {
+  "qui": "boulon",
+  "texte": "Bip ! Comme neuve ! Je suis un robot réparateur !",
+  "fichier": "20541be9.mp3",
+  "sim": 0.98,
+  "entendu": "Bip ! Comme nœud, je suis un robot réparateur.",
+  "duree": 3.01,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3
+  }
+ },
+ "e79e1f8f": {
+  "qui": "boulon",
+  "texte": "On a la roue ! Relis la notice, et fais les gestes dans l’ordre.",
+  "fichier": "e79e1f8f.mp3",
+  "sim": 0.94,
+  "entendu": "On a la ronde. Relis la notice et fais les gestes dans l'ordre.",
+  "duree": 4.15,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "bb814334": {
+  "qui": "boulon",
+  "texte": "Pas encore ! Relis la notice : quel geste vient maintenant ?",
+  "fichier": "bb814334.mp3",
+  "sim": 0.97,
+  "entendu": "Pas encore, relis la notice qu'elle geste bien maintenant.",
+  "duree": 3.67,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f7b2cc96": {
+  "qui": "boulon",
+  "texte": "Tic, tac ! Elle marche !",
+  "fichier": "f7b2cc96.mp3",
+  "sim": 1.0,
+  "entendu": "Tic-tac ! Elle marche !",
+  "duree": 1.56,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "aee169b6": {
+  "qui": "hector",
+  "texte": "Ding, dong ! Mirabou est à l’heure. Merci, Boulon !",
+  "fichier": "aee169b6.mp3",
+  "sim": 0.92,
+  "entendu": "Ding, donc, Mirabou est à l'heure.  Merci Boulang.",
+  "duree": 3.01,
+  "exag": 0.79,
+  "cfg": 0.39,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "digne, puis débordant"
+  }
+ },
+ "6b97e862": {
+  "qui": "hector",
+  "texte": "Enfin ! Lis-la avec moi, Boulon.",
+  "fichier": "6b97e862.mp3",
+  "sim": 1.0,
+  "entendu": "Enfin, l'Illa avec moi, Boulon.",
+  "duree": 2.21,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "impatient, digne"
+  }
+ },
+ "9381f730": {
+  "qui": "boulon",
+  "texte": "Hector a besoin de nous. On va lui parler, à la gare.",
+  "fichier": "9381f730.mp3",
+  "sim": 0.92,
+  "entendu": "Héctor, à besoin de nous, on va du parler à la guerre.",
+  "duree": 3.45,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "11cbab33": {
+  "qui": "boulon",
+  "texte": "Les deux montres sont sur la table d’Hector, à la gare.",
+  "fichier": "11cbab33.mp3",
+  "sim": 1.0,
+  "entendu": "Les deux montres sont sur la table d'Hector à la gare.",
+  "duree": 2.98,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a72d87b9": {
+  "qui": "boulon",
+  "texte": "On cherche l’heure vraie. Le cadran est sur la table d’Hector.",
+  "fichier": "a72d87b9.mp3",
+  "sim": 1.0,
+  "entendu": "On cherche leurs vrais.  Le cadran est sur la table d'ector.",
+  "duree": 2.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "3f923238": {
+  "qui": "boulon",
+  "texte": "On cherchera l’heure vraie demain matin, avec Hector.",
+  "fichier": "3f923238.mp3",
+  "sim": 1.0,
+  "entendu": "On cherchera leur vrai demain matin avec Hector.",
+  "duree": 2.63,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "ba554fe9": {
+  "qui": "boulon",
+  "texte": "On monte dans la tour, et on lit la notice.",
+  "fichier": "ba554fe9.mp3",
+  "sim": 1.0,
+  "entendu": "On monte dans la tour et on lit la notice.",
+  "duree": 3.3,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "ee2ca128": {
+  "qui": "boulon",
+  "texte": "Notre roue arrive à la gare, par le train.",
+  "fichier": "ee2ca128.mp3",
+  "sim": 1.0,
+  "entendu": "Notre roue arrive à la gare par le train.",
+  "duree": 2.98,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "d545fdd9": {
+  "qui": "boulon",
+  "texte": "On va voir Augustin, au moulin, pour sa roue de rechange.",
+  "fichier": "d545fdd9.mp3",
+  "sim": 0.99,
+  "entendu": "On va voir Augustin au Moulin pour que sa roue de rechange.",
+  "duree": 3.66,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a68db5b2": {
+  "qui": "boulon",
+  "texte": "On va voir Noisette et Moka, à la berge, près du moulin.",
+  "fichier": "a68db5b2.mp3",
+  "sim": 0.97,
+  "entendu": "On va voir Moisette et Moca à la Berge près du Moulin.",
+  "duree": 3.47,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "bbebdae2": {
+  "qui": "boulon",
+  "texte": "On va commander la roue au guichet de la gare.",
+  "fichier": "bbebdae2.mp3",
+  "sim": 0.96,
+  "entendu": "On va commander la roue au bichet de la gare.",
+  "duree": 2.65,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "2bbdbad5": {
+  "qui": "boulon",
+  "texte": "La vieille roue est dans la tour. Je peux la redresser !",
+  "fichier": "2bbdbad5.mp3",
+  "sim": 0.98,
+  "entendu": "La vieille eau roue est dans la tour. Je peux la redresser.",
+  "duree": 3.49,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "4c6ce6e3": {
+  "qui": "boulon",
+  "texte": "Il nous faut une roue. Hector sait à qui la demander.",
+  "fichier": "4c6ce6e3.mp3",
+  "sim": 1.0,
+  "entendu": "Il nous faut une roue.  Héctor, c'est à qui l'a demandé.",
+  "duree": 3.37,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "c5863176": {
+  "qui": "boulon",
+  "texte": "On retourne dans la tour, et on suit la notice.",
+  "fichier": "c5863176.mp3",
+  "sim": 1.0,
+  "entendu": "On retourne dans la tour et on suit la notice.",
+  "duree": 2.76,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "125175b9": {
+  "qui": "boulon",
+  "texte": "Il reste à mettre l’horloge à l’heure, dans la tour.",
+  "fichier": "125175b9.mp3",
+  "sim": 0.95,
+  "entendu": "ils restent à mettre leurs loges à l'heure dans la tour.",
+  "duree": 2.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "eb2f53c7": {
+  "qui": "boulon",
+  "texte": "On mettra l’horloge à l’heure dans l’après-midi. On attend un peu ?",
+  "fichier": "eb2f53c7.mp3",
+  "sim": 0.99,
+  "entendu": "On mettra l'orloge à l'heure ou dans l'après-midi, on attend un peu.",
+  "duree": 3.25,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "1ed31c2e": {
+  "qui": "boulon",
+  "texte": "Touche une montre, pour la voir de près.",
+  "fichier": "1ed31c2e.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une montre pour l'avoir de près.",
+  "duree": 2.38,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f9124154": {
+  "qui": "boulon",
+  "texte": "Et l’autre montre, que dit-elle ?",
+  "fichier": "f9124154.mp3",
+  "sim": 1.0,
+  "entendu": "et l'autre montre, que dit-elle.",
+  "duree": 1.63,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "a1be88cd": {
+  "qui": "boulon",
+  "texte": "Garde ton doigt sur la manivelle, et je tourne !",
+  "fichier": "a1be88cd.mp3",
+  "sim": 1.0,
+  "entendu": "« Garde ton doigt sur la manivelle et je tourne.",
+  "duree": 2.77,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "dbc44688": {
+  "qui": "boulon",
+  "texte": "Au bout de la rue, il y a la gare et la grande horloge.",
+  "fichier": "dbc44688.mp3",
+  "sim": 1.0,
+  "entendu": "Au bout de la rue, il y a la gare et la grande horloge.",
+  "duree": 2.82,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "fcf28c89": {
+  "qui": "boulon",
+  "texte": "Par là, je retourne dans la rue de Mirabou.",
+  "fichier": "fcf28c89.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je retourne dans la rue de Mirabou.",
+  "duree": 2.28,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "e879b102": {
+  "qui": "boulon",
+  "texte": "Je pourrais monter dans la tour de l’horloge.",
+  "fichier": "e879b102.mp3",
+  "sim": 1.0,
+  "entendu": "je pourrais monter dans la tour de l'horloge.",
+  "duree": 2.02,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "3b7b7c82": {
+  "qui": "boulon",
+  "texte": "Par l’escalier, je redescends sur la place de la gare.",
+  "fichier": "3b7b7c82.mp3",
+  "sim": 1.0,
+  "entendu": "Par l'escalier, je redescends sur la place de la gare.",
+  "duree": 3.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
  }
 }

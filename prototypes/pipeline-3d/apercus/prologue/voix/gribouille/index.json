@@ -8739,5 +8739,491 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "7ef6a82a": {
+  "qui": "gribouille",
+  "texte": "On va les aider ! Touche Hector pour lui parler.",
+  "fichier": "7ef6a82a.mp3",
+  "sim": 1.0,
+  "entendu": "On va les aider.  Touche Hector pour lui parler.",
+  "duree": 2.47,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "750102b9": {
+  "qui": "gribouille",
+  "texte": "Deux montres, et deux heures ! Laquelle peut nous aider ?",
+  "fichier": "750102b9.mp3",
+  "sim": 1.0,
+  "entendu": "2 montres et 2 heures la qu'elle peut nous aider.",
+  "duree": 3.52,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "f594352d": {
+  "qui": "gribouille",
+  "texte": "Je n’entends pas de tic-tac. Relis son étiquette.",
+  "fichier": "f594352d.mp3",
+  "sim": 1.0,
+  "entendu": "Je n'entends pas de tic-tac. Relis son étiquette.",
+  "duree": 2.92,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "95bfbf29": {
+  "qui": "gribouille",
+  "texte": "Quelle heure est-il vraiment ? Tourne les aiguilles du cadran.",
+  "fichier": "95bfbf29.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle heure est-il vraiment ?  Tourne les aiguilles du cadran !",
+  "duree": 2.91,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d237b812": {
+  "qui": "hector",
+  "texte": "Neuf heures ! Voilà l’heure vraie. Merci bien, Gribouille.",
+  "fichier": "d237b812.mp3",
+  "sim": 0.94,
+  "entendu": "9 heures. Voilà l'heure vraie. Merci bien, Glybouille.",
+  "duree": 3.27,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "soulagé"
+  }
+ },
+ "f46f6c91": {
+  "qui": "gribouille",
+  "texte": "Oh, que de roues ! Il en manque une, au milieu.",
+  "fichier": "f46f6c91.mp3",
+  "sim": 0.98,
+  "entendu": "Oh, que deux roues ! Il en manque une au milieu.",
+  "duree": 2.91,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "f19b4336": {
+  "qui": "gribouille",
+  "texte": "Il y a une notice sur le mur. Touche-la, on va la lire.",
+  "fichier": "f19b4336.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une notice sur le mur, touche là, on va la lire.",
+  "duree": 3.44,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8c505097": {
+  "qui": "gribouille",
+  "texte": "Voilà la roue qu’il nous faut ! Hector sait peut-être où en trouver une.",
+  "fichier": "8c505097.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà la roue qu'il nous faut. Hector sait peut-être où en trouver une.",
+  "duree": 3.94,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "1e50e503": {
+  "qui": "gribouille",
+  "texte": "Merci, Augustin ! Vite, à la tour de la gare !",
+  "fichier": "1e50e503.mp3",
+  "sim": 1.0,
+  "entendu": "Merci Augustin, vite, à la tour de la gare !",
+  "duree": 2.78,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "82223824": {
+  "qui": "gribouille",
+  "texte": "C’est la bonne ! Vite, à la tour de la gare !",
+  "fichier": "82223824.mp3",
+  "sim": 1.0,
+  "entendu": "C'est la bonne.  Vite à la tour de la gare !",
+  "duree": 2.77,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "8b163914": {
+  "qui": "gribouille",
+  "texte": "Elle brille ! Vite, dans la tour !",
+  "fichier": "8b163914.mp3",
+  "sim": 1.0,
+  "entendu": "Elle brille vite dans la tour !",
+  "duree": 2.13,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "f497eefe": {
+  "qui": "gribouille",
+  "texte": "On a la roue ! Relis la notice, et fais les gestes dans l’ordre.",
+  "fichier": "f497eefe.mp3",
+  "sim": 1.0,
+  "entendu": "On a la roue, relis la notice et fait les gestes dans l'ordre.",
+  "duree": 3.72,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "5a280b89": {
+  "qui": "gribouille",
+  "texte": "Pas encore ! Relis la notice : quel geste vient maintenant ?",
+  "fichier": "5a280b89.mp3",
+  "sim": 1.0,
+  "entendu": "Pas encore.  Relis la notice.  Quelle geste vient maintenant ?",
+  "duree": 3.79,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0142cca7": {
+  "qui": "gribouille",
+  "texte": "Tic, tac ! Elle marche !",
+  "fichier": "0142cca7.mp3",
+  "sim": 1.0,
+  "entendu": "Tic-tac ! Elle marche !",
+  "duree": 1.7,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "a57ff451": {
+  "qui": "hector",
+  "texte": "Ding, dong ! Mirabou est à l’heure. Merci, Gribouille !",
+  "fichier": "a57ff451.mp3",
+  "sim": 1.0,
+  "entendu": "Ding dong, Mirabou est à l'heure, merci Gribouille.",
+  "duree": 3.46,
+  "exag": 0.79,
+  "cfg": 0.39,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "digne, puis débordant"
+  }
+ },
+ "9b096db7": {
+  "qui": "hector",
+  "texte": "Enfin ! Lis-la avec moi, Gribouille.",
+  "fichier": "9b096db7.mp3",
+  "sim": 1.0,
+  "entendu": "Enfin, Lila avec moi gribouille.",
+  "duree": 2.73,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "impatient, digne"
+  }
+ },
+ "8489e427": {
+  "qui": "gribouille",
+  "texte": "Hector a besoin de nous. On va lui parler, à la gare.",
+  "fichier": "8489e427.mp3",
+  "sim": 1.0,
+  "entendu": "Héctor a besoin de nous, on va lui parler à la gare.",
+  "duree": 2.72,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "d459e540": {
+  "qui": "gribouille",
+  "texte": "Les deux montres sont sur la table d’Hector, à la gare.",
+  "fichier": "d459e540.mp3",
+  "sim": 1.0,
+  "entendu": "Les deux montres sont sur la table d'Hector.  À la gare !",
+  "duree": 3.53,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "ca8649bc": {
+  "qui": "gribouille",
+  "texte": "On cherche l’heure vraie. Le cadran est sur la table d’Hector.",
+  "fichier": "ca8649bc.mp3",
+  "sim": 0.97,
+  "entendu": "On cherche l'or vrai.  Le cadran est sur la table d'ector.",
+  "duree": 3.28,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a933fe17": {
+  "qui": "gribouille",
+  "texte": "On cherchera l’heure vraie demain matin, avec Hector.",
+  "fichier": "a933fe17.mp3",
+  "sim": 0.97,
+  "entendu": "On cherchera l'or vrai demain matin avec Héctor.",
+  "duree": 2.58,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "5c1c4cb2": {
+  "qui": "gribouille",
+  "texte": "On monte dans la tour, et on lit la notice.",
+  "fichier": "5c1c4cb2.mp3",
+  "sim": 1.0,
+  "entendu": "On monte dans la tour et on lit la notice.",
+  "duree": 2.96,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "95878a3d": {
+  "qui": "gribouille",
+  "texte": "Notre roue arrive à la gare, par le train.",
+  "fichier": "95878a3d.mp3",
+  "sim": 1.0,
+  "entendu": "Notre roue arrive à la gare par le train.",
+  "duree": 2.0,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "f890244e": {
+  "qui": "gribouille",
+  "texte": "On va voir Augustin, au moulin, pour sa roue de rechange.",
+  "fichier": "f890244e.mp3",
+  "sim": 0.97,
+  "entendu": "On va voir au Bustin, au Moulin, pour sa roue de rechange.",
+  "duree": 3.59,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "4a42ad27": {
+  "qui": "gribouille",
+  "texte": "On va voir Noisette et Moka, à la berge, près du moulin.",
+  "fichier": "4a42ad27.mp3",
+  "sim": 1.0,
+  "entendu": "On va voir Noisette et Moka à la Berge près du Moulin.",
+  "duree": 4.02,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "12c7565f": {
+  "qui": "gribouille",
+  "texte": "On va commander la roue au guichet de la gare.",
+  "fichier": "12c7565f.mp3",
+  "sim": 0.96,
+  "entendu": "On va commander la roue au bichet de la gare.",
+  "duree": 1.85,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "69a07b50": {
+  "qui": "gribouille",
+  "texte": "Il nous faut une roue. Hector sait à qui la demander.",
+  "fichier": "69a07b50.mp3",
+  "sim": 1.0,
+  "entendu": "Il nous faut une roue.  Héctor sait à qui l'a demandé.",
+  "duree": 2.95,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "0a95de7d": {
+  "qui": "gribouille",
+  "texte": "On retourne dans la tour, et on suit la notice.",
+  "fichier": "0a95de7d.mp3",
+  "sim": 1.0,
+  "entendu": "On retourne dans la tour et on suit la notice.",
+  "duree": 2.9,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "91dafcc8": {
+  "qui": "gribouille",
+  "texte": "Il reste à mettre l’horloge à l’heure, dans la tour.",
+  "fichier": "91dafcc8.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste à mettre l'horloge à l'heure dans la tour.",
+  "duree": 2.63,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "7d6faa40": {
+  "qui": "gribouille",
+  "texte": "On mettra l’horloge à l’heure dans l’après-midi. On attend un peu ?",
+  "fichier": "7d6faa40.mp3",
+  "sim": 1.0,
+  "entendu": "On mettra l'horloge à l'heure dans l'après-midi.  On attend un peu.",
+  "duree": 4.46,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "fc64894f": {
+  "qui": "gribouille",
+  "texte": "Touche une montre, pour la voir de près.",
+  "fichier": "fc64894f.mp3",
+  "sim": 1.0,
+  "entendu": "touche une montre pour l'avoir de près.",
+  "duree": 2.55,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "e0782a67": {
+  "qui": "gribouille",
+  "texte": "Et l’autre montre, que dit-elle ?",
+  "fichier": "e0782a67.mp3",
+  "sim": 1.0,
+  "entendu": "Et l'autre montre, que dit-elle ?",
+  "duree": 1.67,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "9ea68280": {
+  "qui": "gribouille",
+  "texte": "Garde ton doigt sur la manivelle, et je tourne !",
+  "fichier": "9ea68280.mp3",
+  "sim": 1.0,
+  "entendu": "garde ton doigt sur la manivelle  et je tourne",
+  "duree": 2.7,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "82acd9ff": {
+  "qui": "gribouille",
+  "texte": "Au bout de la rue, il y a la gare et la grande horloge.",
+  "fichier": "82acd9ff.mp3",
+  "sim": 1.0,
+  "entendu": "Au bout de la rue, il y a la gare et la grande horloge.",
+  "duree": 2.75,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "7904a54e": {
+  "qui": "gribouille",
+  "texte": "Par là, je retourne dans la rue de Mirabou.",
+  "fichier": "7904a54e.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je retourne dans la rue de Mirabou.",
+  "duree": 2.52,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "7f4b0e21": {
+  "qui": "gribouille",
+  "texte": "Je pourrais monter dans la tour de l’horloge.",
+  "fichier": "7f4b0e21.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrais monter dans la tour de l'horloge.",
+  "duree": 2.04,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "40a66cdf": {
+  "qui": "gribouille",
+  "texte": "Par l’escalier, je redescends sur la place de la gare.",
+  "fichier": "40a66cdf.mp3",
+  "sim": 1.0,
+  "entendu": "Par l'escalier, je redescends sur la place de la gare.",
+  "duree": 2.91,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
  }
 }

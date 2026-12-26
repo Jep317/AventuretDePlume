@@ -8592,5 +8592,491 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "967ba59b": {
+  "qui": "pistache",
+  "texte": "On va les aider ! Touche Hector pour lui parler.",
+  "fichier": "967ba59b.mp3",
+  "sim": 1.0,
+  "entendu": "On va les aider, touche Hector pour lui parler.",
+  "duree": 2.42,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "6f760516": {
+  "qui": "pistache",
+  "texte": "Deux montres, et deux heures ! Laquelle peut nous aider ?",
+  "fichier": "6f760516.mp3",
+  "sim": 1.0,
+  "entendu": "deux montres et deux heures, laquelle peut nous aider.",
+  "duree": 2.92,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "e1e3430e": {
+  "qui": "pistache",
+  "texte": "Je n’entends pas de tic-tac. Relis son étiquette.",
+  "fichier": "e1e3430e.mp3",
+  "sim": 1.0,
+  "entendu": "Je n'entends pas de tic-tac, relit son étiquette.",
+  "duree": 2.63,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5b181784": {
+  "qui": "pistache",
+  "texte": "Quelle heure est-il vraiment ? Tourne les aiguilles du cadran.",
+  "fichier": "5b181784.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle heure est-il vraiment ?  Tourne les aiguilles du cadran ?",
+  "duree": 2.79,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "65872957": {
+  "qui": "hector",
+  "texte": "Neuf heures ! Voilà l’heure vraie. Merci bien, Pistache.",
+  "fichier": "65872957.mp3",
+  "sim": 0.9,
+  "entendu": "9h, voilà l'heure vraie. Merci bien, pistache.",
+  "duree": 2.75,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "soulagé"
+  }
+ },
+ "420004b6": {
+  "qui": "pistache",
+  "texte": "Oh, que de roues ! Il en manque une, au milieu.",
+  "fichier": "420004b6.mp3",
+  "sim": 0.93,
+  "entendu": "Oh que de roue ! Il en manque une au milieu !",
+  "duree": 4.08,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "8cb95b79": {
+  "qui": "pistache",
+  "texte": "Il y a une notice sur le mur. Touche-la, on va la lire.",
+  "fichier": "8cb95b79.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une notice sur le mur, touche-la, on va la lire.",
+  "duree": 2.35,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fe1d8a02": {
+  "qui": "pistache",
+  "texte": "Voilà la roue qu’il nous faut ! Hector sait peut-être où en trouver une.",
+  "fichier": "fe1d8a02.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà la roue qu'il nous faut. Hector sait peut-être où en trouver une.",
+  "duree": 3.02,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "6a9cc68a": {
+  "qui": "pistache",
+  "texte": "Merci, Augustin ! Vite, à la tour de la gare !",
+  "fichier": "6a9cc68a.mp3",
+  "sim": 1.0,
+  "entendu": "Merci Augustin.  Vite à la tour de la gare !",
+  "duree": 2.68,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "c5c622c3": {
+  "qui": "pistache",
+  "texte": "C’est la bonne ! Vite, à la tour de la gare !",
+  "fichier": "c5c622c3.mp3",
+  "sim": 1.0,
+  "entendu": "C'est la bonne !  Vite à la tour de la gare !",
+  "duree": 2.53,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "68ea6d51": {
+  "qui": "pistache",
+  "texte": "Elle brille ! Vite, dans la tour !",
+  "fichier": "68ea6d51.mp3",
+  "sim": 0.94,
+  "entendu": "Elle brille, vute dans la tour !",
+  "duree": 2.52,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "85aa488b": {
+  "qui": "pistache",
+  "texte": "On a la roue ! Relis la notice, et fais les gestes dans l’ordre.",
+  "fichier": "85aa488b.mp3",
+  "sim": 1.0,
+  "entendu": "On a la roue, relis la notice et fais les gestes dans l'ordre.",
+  "duree": 3.68,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "7e376df0": {
+  "qui": "pistache",
+  "texte": "Pas encore ! Relis la notice : quel geste vient maintenant ?",
+  "fichier": "7e376df0.mp3",
+  "sim": 0.94,
+  "entendu": "Pas encore, relis la notice, qu'est-ce geste bien maintenant ?",
+  "duree": 3.3,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "73d9dc8a": {
+  "qui": "pistache",
+  "texte": "Tic, tac ! Elle marche !",
+  "fichier": "73d9dc8a.mp3",
+  "sim": 0.96,
+  "entendu": "ou tic-tac elle marche",
+  "duree": 1.39,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "51adc8b6": {
+  "qui": "hector",
+  "texte": "Ding, dong ! Mirabou est à l’heure. Merci, Pistache !",
+  "fichier": "51adc8b6.mp3",
+  "sim": 0.97,
+  "entendu": "Ding Dong, Mirabu est à l'heure.  Merci pistache.",
+  "duree": 3.17,
+  "exag": 0.79,
+  "cfg": 0.39,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "digne, puis débordant"
+  }
+ },
+ "607f5196": {
+  "qui": "hector",
+  "texte": "Enfin ! Lis-la avec moi, Pistache.",
+  "fichier": "607f5196.mp3",
+  "sim": 1.0,
+  "entendu": "Enfin, Lila, avec moi, pistache.",
+  "duree": 2.84,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "impatient, digne"
+  }
+ },
+ "05585674": {
+  "qui": "pistache",
+  "texte": "Hector a besoin de nous. On va lui parler, à la gare.",
+  "fichier": "05585674.mp3",
+  "sim": 1.0,
+  "entendu": "Héctor a besoin de nous, on va lui parler à la gare.",
+  "duree": 2.77,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "730c6fbf": {
+  "qui": "pistache",
+  "texte": "Les deux montres sont sur la table d’Hector, à la gare.",
+  "fichier": "730c6fbf.mp3",
+  "sim": 1.0,
+  "entendu": "Les deux montres sont sur la table d'ector à la gare.",
+  "duree": 2.69,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "0c13532d": {
+  "qui": "pistache",
+  "texte": "On cherche l’heure vraie. Le cadran est sur la table d’Hector.",
+  "fichier": "0c13532d.mp3",
+  "sim": 1.0,
+  "entendu": "On cherche leurs vrais.  Le cadran est sur la table d'hectores.",
+  "duree": 3.35,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "88f7031c": {
+  "qui": "pistache",
+  "texte": "On cherchera l’heure vraie demain matin, avec Hector.",
+  "fichier": "88f7031c.mp3",
+  "sim": 1.0,
+  "entendu": "On cherchera leur vrai demain matin avec Hector.",
+  "duree": 2.68,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "31fc878d": {
+  "qui": "pistache",
+  "texte": "On monte dans la tour, et on lit la notice.",
+  "fichier": "31fc878d.mp3",
+  "sim": 1.0,
+  "entendu": "On monte dans la tour et on lit la notice.",
+  "duree": 2.5,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "46484734": {
+  "qui": "pistache",
+  "texte": "Notre roue arrive à la gare, par le train.",
+  "fichier": "46484734.mp3",
+  "sim": 1.0,
+  "entendu": "Notre roue arrive à la gare par le train.",
+  "duree": 2.22,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "e521c35d": {
+  "qui": "pistache",
+  "texte": "On va voir Augustin, au moulin, pour sa roue de rechange.",
+  "fichier": "e521c35d.mp3",
+  "sim": 0.96,
+  "entendu": "On va voir Augustin au moulin pour sa robe de rechange.",
+  "duree": 2.61,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "6431c1f6": {
+  "qui": "pistache",
+  "texte": "On va voir Noisette et Moka, à la berge, près du moulin.",
+  "fichier": "6431c1f6.mp3",
+  "sim": 1.0,
+  "entendu": "On va voir Noisette et Moka à la berge, près du moulin.",
+  "duree": 2.95,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "e39b1a7e": {
+  "qui": "pistache",
+  "texte": "On va commander la roue au guichet de la gare.",
+  "fichier": "e39b1a7e.mp3",
+  "sim": 1.0,
+  "entendu": "On va commander la roue au guichet de la gare.",
+  "duree": 1.86,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "0a76059f": {
+  "qui": "pistache",
+  "texte": "Il nous faut une roue. Hector sait à qui la demander.",
+  "fichier": "0a76059f.mp3",
+  "sim": 1.0,
+  "entendu": "Il nous faut une roue.  Héctor, c'est à qui il a demandé ?",
+  "duree": 3.04,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "82f73142": {
+  "qui": "pistache",
+  "texte": "On retourne dans la tour, et on suit la notice.",
+  "fichier": "82f73142.mp3",
+  "sim": 1.0,
+  "entendu": "On retourne dans la tour et on suit la notice.",
+  "duree": 2.5,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "de8f8c8d": {
+  "qui": "pistache",
+  "texte": "Il reste à mettre l’horloge à l’heure, dans la tour.",
+  "fichier": "de8f8c8d.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste à mettre l'horloge à l'heure dans la tour.",
+  "duree": 2.39,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "4105cd63": {
+  "qui": "pistache",
+  "texte": "On mettra l’horloge à l’heure dans l’après-midi. On attend un peu ?",
+  "fichier": "4105cd63.mp3",
+  "sim": 0.99,
+  "entendu": "On mettra alors l'orge à l'heure dans l'après-midi.  On attend un peu...",
+  "duree": 3.11,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "5656a462": {
+  "qui": "pistache",
+  "texte": "Touche une montre, pour la voir de près.",
+  "fichier": "5656a462.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une montre pour l'avoir de près.",
+  "duree": 1.54,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "f66be678": {
+  "qui": "pistache",
+  "texte": "Et l’autre montre, que dit-elle ?",
+  "fichier": "f66be678.mp3",
+  "sim": 1.0,
+  "entendu": "Et l'autre montre, que dit-elle ?",
+  "duree": 1.59,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "8d4bae69": {
+  "qui": "pistache",
+  "texte": "Garde ton doigt sur la manivelle, et je tourne !",
+  "fichier": "8d4bae69.mp3",
+  "sim": 1.0,
+  "entendu": "Garde ton doigt sur la manivelle et je tourne.",
+  "duree": 2.09,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "78faaca4": {
+  "qui": "pistache",
+  "texte": "Au bout de la rue, il y a la gare et la grande horloge.",
+  "fichier": "78faaca4.mp3",
+  "sim": 0.93,
+  "entendu": "Au bout de la rue, il y a la gare et la grande danloge.",
+  "duree": 2.63,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "58125f1d": {
+  "qui": "pistache",
+  "texte": "Par là, je retourne dans la rue de Mirabou.",
+  "fichier": "58125f1d.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je retourne dans la rue de Mirabou.",
+  "duree": 2.38,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "f4b390ae": {
+  "qui": "pistache",
+  "texte": "Je pourrais monter dans la tour de l’horloge.",
+  "fichier": "f4b390ae.mp3",
+  "sim": 0.96,
+  "entendu": "Je pourrais monter dans la tour de leur loge.",
+  "duree": 1.83,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "3d1febfe": {
+  "qui": "pistache",
+  "texte": "Par l’escalier, je redescends sur la place de la gare.",
+  "fichier": "3d1febfe.mp3",
+  "sim": 1.0,
+  "entendu": "Par l'escalier, je redescends sur la place de la gare.",
+  "duree": 3.17,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
  }
 }
