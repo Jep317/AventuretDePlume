@@ -7929,5 +7929,201 @@
   "exag": 0.51,
   "cfg": 0.45,
   "emotion": null
+ },
+ "69256ba0": {
+  "qui": "lino",
+  "texte": "Paillette, j’apprends à lire ! Mais parfois, je dis un mot pour un autre.",
+  "fichier": "69256ba0.mp3",
+  "sim": 1.0,
+  "entendu": "paillettes, j'apprends à lire, mais parfois je dis un mot pour un autre.",
+  "duree": 4.31,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "592a65a0": {
+  "qui": "lino",
+  "texte": "J’ai lu toute l’histoire ! Merci, Paillette !",
+  "fichier": "592a65a0.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai lu toute l'histoire. Merci paillettes.",
+  "duree": 2.72,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "da57ba73": {
+  "qui": "lulu",
+  "texte": "Paillette ! J’ai écrit des mots dans ma marelle. Mais tout est mélangé !",
+  "fichier": "da57ba73.mp3",
+  "sim": 1.0,
+  "entendu": "Pas yet. J'ai écrit des mots dans ma marelle, mais tout est mélangé.",
+  "duree": 4.22,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "8a4af7b0": {
+  "qui": "paillette",
+  "texte": "Je réécoute Lino, et je suis avec mon doigt.",
+  "fichier": "8a4af7b0.mp3",
+  "sim": 1.0,
+  "entendu": "Je réécoute Lino et je suis avec mon doigt.",
+  "duree": 2.61,
+  "exag": 0.51,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "582c42b5": {
+  "qui": "paillette",
+  "texte": "Je suis chaque mot avec mon doigt pendant que Lino lit.",
+  "fichier": "582c42b5.mp3",
+  "sim": 1.0,
+  "entendu": "Je suis chaque mot avec mon doigt pendant que l'inolie.",
+  "duree": 3.43,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b450f585": {
+  "qui": "paillette",
+  "texte": "Je relis la question, puis chaque fin.",
+  "fichier": "b450f585.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis la question, puis chaque fin.",
+  "duree": 2.37,
+  "exag": 0.51,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c331e735": {
+  "qui": "paillette",
+  "texte": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "fichier": "c331e735.mp3",
+  "sim": 1.0,
+  "entendu": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "duree": 2.75,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8661ccb4": {
+  "qui": "paillette",
+  "texte": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "fichier": "8661ccb4.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "duree": 4.03,
+  "exag": 0.51,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "280fd8d6": {
+  "qui": "paillette",
+  "texte": "Je relis le début. Quel mot vient après ?",
+  "fichier": "280fd8d6.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le début. Quel mot vient après ?",
+  "duree": 2.87,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9c020e5f": {
+  "qui": "paillette",
+  "texte": "Une phrase commence par une majuscule.",
+  "fichier": "9c020e5f.mp3",
+  "sim": 1.0,
+  "entendu": "Une phrase commence par une majuscule.",
+  "duree": 2.52,
+  "exag": 0.51,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "6c0677cd": {
+  "qui": "paillette",
+  "texte": "Non, pas encore ce mot. Je relis le début.",
+  "fichier": "6c0677cd.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas encore ce mot. Je relis le début.",
+  "duree": 2.77,
+  "exag": 0.51,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "22922bc0": {
+  "qui": "paillette",
+  "texte": "Le dernier mot a un point derrière lui.",
+  "fichier": "22922bc0.mp3",
+  "sim": 1.0,
+  "entendu": "Le dernier mot a un point derrière lui.",
+  "duree": 2.13,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "28965d49": {
+  "qui": "paillette",
+  "texte": "Lulu joue à la marelle, sur la place. On va sauter avec elle ?",
+  "fichier": "28965d49.mp3",
+  "sim": 1.0,
+  "entendu": "Lulu joue à la marelle sur la place. On va sauter avec elle.",
+  "duree": 4.17,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5e0f6a49": {
+  "qui": "paillette",
+  "texte": "Lino est à la poste, avec ses blagues. On va l’écouter ?",
+  "fichier": "5e0f6a49.mp3",
+  "sim": 1.0,
+  "entendu": "Lino est à la poste avec ses blagues. On va l'écouter ?",
+  "duree": 3.84,
+  "exag": 0.56,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

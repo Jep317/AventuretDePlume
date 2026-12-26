@@ -8058,5 +8058,201 @@
   "exag": 0.85,
   "cfg": 0.3,
   "emotion": null
+ },
+ "ad1d7139": {
+  "qui": "lino",
+  "texte": "Boulon, j’apprends à lire ! Mais parfois, je dis un mot pour un autre.",
+  "fichier": "ad1d7139.mp3",
+  "sim": 0.99,
+  "entendu": "Boulot, j'apprends à lire, mais parfois je dis un mot pour un autre.",
+  "duree": 3.92,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "7204a2a5": {
+  "qui": "lino",
+  "texte": "J’ai lu toute l’histoire ! Merci, Boulon !",
+  "fichier": "7204a2a5.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai lu toute l'histoire.  Merci Boulon.",
+  "duree": 2.46,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "701c2adc": {
+  "qui": "lulu",
+  "texte": "Boulon ! J’ai écrit des mots dans ma marelle. Mais tout est mélangé !",
+  "fichier": "701c2adc.mp3",
+  "sim": 1.0,
+  "entendu": "Boulon, j'ai écrit des mots dans ma marrelle, mais tout est mélangé.",
+  "duree": 4.87,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "608885e3": {
+  "qui": "boulon",
+  "texte": "Je réécoute Lino, et je suis avec mon doigt.",
+  "fichier": "608885e3.mp3",
+  "sim": 1.0,
+  "entendu": "Je réécoute Lino et je suis avec mon doigt.",
+  "duree": 3.02,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "75ed5e00": {
+  "qui": "boulon",
+  "texte": "Je suis chaque mot avec mon doigt pendant que Lino lit.",
+  "fichier": "75ed5e00.mp3",
+  "sim": 1.0,
+  "entendu": "Je suis chaque mot avec mon doigt pendant que Lino lit.",
+  "duree": 2.79,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d8b287f6": {
+  "qui": "boulon",
+  "texte": "Je relis la question, puis chaque fin.",
+  "fichier": "d8b287f6.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis la question, puis chaque fin.",
+  "duree": 2.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7369cf32": {
+  "qui": "boulon",
+  "texte": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "fichier": "7369cf32.mp3",
+  "sim": 1.0,
+  "entendu": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "duree": 3.98,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f9fa2d41": {
+  "qui": "boulon",
+  "texte": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "fichier": "f9fa2d41.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "duree": 3.66,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f28088bb": {
+  "qui": "boulon",
+  "texte": "Je relis le début. Quel mot vient après ?",
+  "fichier": "f28088bb.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le début. Quel mot vient après ?",
+  "duree": 3.22,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "14c43b80": {
+  "qui": "boulon",
+  "texte": "Une phrase commence par une majuscule.",
+  "fichier": "14c43b80.mp3",
+  "sim": 1.0,
+  "entendu": "Une phrase commence par une majuscule.",
+  "duree": 1.86,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "06b47a0e": {
+  "qui": "boulon",
+  "texte": "Non, pas encore ce mot. Je relis le début.",
+  "fichier": "06b47a0e.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas encore ce mot. Je relis le début.",
+  "duree": 2.4,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0b9a3df1": {
+  "qui": "boulon",
+  "texte": "Le dernier mot a un point derrière lui.",
+  "fichier": "0b9a3df1.mp3",
+  "sim": 1.0,
+  "entendu": "Le dernier mot a un point derrière lui.",
+  "duree": 2.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ea5a01d6": {
+  "qui": "boulon",
+  "texte": "Lulu joue à la marelle, sur la place. On va sauter avec elle ?",
+  "fichier": "ea5a01d6.mp3",
+  "sim": 1.0,
+  "entendu": "Lulu joue à la marrelle sur la place. On va sauter avec elle.",
+  "duree": 4.24,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ac550d2e": {
+  "qui": "boulon",
+  "texte": "Lino est à la poste, avec ses blagues. On va l’écouter ?",
+  "fichier": "ac550d2e.mp3",
+  "sim": 1.0,
+  "entendu": "Lino est à la poste avec ses blagues. On va l'écouter ?",
+  "duree": 3.41,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

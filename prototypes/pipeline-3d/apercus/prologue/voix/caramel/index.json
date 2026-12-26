@@ -8054,5 +8054,201 @@
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": null
+ },
+ "2a19d041": {
+  "qui": "lino",
+  "texte": "Caramel, j’apprends à lire ! Mais parfois, je dis un mot pour un autre.",
+  "fichier": "2a19d041.mp3",
+  "sim": 1.0,
+  "entendu": "Caramel, j'apprends à lire, mais parfois je dis un mot pour un autre.",
+  "duree": 4.23,
+  "exag": 0.64,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "5ac1bd91": {
+  "qui": "lino",
+  "texte": "J’ai lu toute l’histoire ! Merci, Caramel !",
+  "fichier": "5ac1bd91.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai lu toute l'histoire. Merci, Caramelle.",
+  "duree": 3.74,
+  "exag": 0.65,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "26d9dd54": {
+  "qui": "lulu",
+  "texte": "Caramel ! J’ai écrit des mots dans ma marelle. Mais tout est mélangé !",
+  "fichier": "26d9dd54.mp3",
+  "sim": 1.0,
+  "entendu": "Caramel, j'ai écrit des mots dans ma marelle, mais tout est mélangé.",
+  "duree": 4.04,
+  "exag": 0.71,
+  "cfg": 0.27,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "7e42f4b7": {
+  "qui": "caramel",
+  "texte": "Je réécoute Lino, et je suis avec mon doigt.",
+  "fichier": "7e42f4b7.mp3",
+  "sim": 1.0,
+  "entendu": "Je réécoute l'inaud et je suis avec mon doigt.",
+  "duree": 3.46,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ac5dc66c": {
+  "qui": "caramel",
+  "texte": "Je suis chaque mot avec mon doigt pendant que Lino lit.",
+  "fichier": "ac5dc66c.mp3",
+  "sim": 1.0,
+  "entendu": "Je suis chaque mot avec mon doigt pendant que l'inaurie.",
+  "duree": 4.07,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "14fb6562": {
+  "qui": "caramel",
+  "texte": "Je relis la question, puis chaque fin.",
+  "fichier": "14fb6562.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis la question puis chaque fin.",
+  "duree": 3.36,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f53dbca6": {
+  "qui": "caramel",
+  "texte": "Dans une blague, un mot peut vouloir dire deux choses.",
+  "fichier": "f53dbca6.mp3",
+  "sim": 1.0,
+  "entendu": "dans une blague, un mot peut vouloir dire deux choses.",
+  "duree": 4.01,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0a315275": {
+  "qui": "caramel",
+  "texte": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "fichier": "0a315275.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis tous les mots, puis je cherche celui qui commence la phrase.",
+  "duree": 3.56,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "a688373f": {
+  "qui": "caramel",
+  "texte": "Je relis le début. Quel mot vient après ?",
+  "fichier": "a688373f.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le début qu'elle m'en vient après.",
+  "duree": 2.77,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0ed1dda4": {
+  "qui": "caramel",
+  "texte": "Une phrase commence par une majuscule.",
+  "fichier": "0ed1dda4.mp3",
+  "sim": 1.0,
+  "entendu": "Une phrase commence par une majuscule.",
+  "duree": 2.9,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "a7559b5a": {
+  "qui": "caramel",
+  "texte": "Non, pas encore ce mot. Je relis le début.",
+  "fichier": "a7559b5a.mp3",
+  "sim": 1.0,
+  "entendu": "Non, pas encore ce mot. Je relis le début.",
+  "duree": 3.15,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "fb93d205": {
+  "qui": "caramel",
+  "texte": "Le dernier mot a un point derrière lui.",
+  "fichier": "fb93d205.mp3",
+  "sim": 1.0,
+  "entendu": "Le dernier mot à un point derrière lui.",
+  "duree": 2.91,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d59dc2d2": {
+  "qui": "caramel",
+  "texte": "Lulu joue à la marelle, sur la place. On va sauter avec elle ?",
+  "fichier": "d59dc2d2.mp3",
+  "sim": 1.0,
+  "entendu": "Lui lui joue à la marêle, sur la place. On va sauter avec elle.",
+  "duree": 5.08,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "adbb2d12": {
+  "qui": "caramel",
+  "texte": "Lino est à la poste, avec ses blagues. On va l’écouter ?",
+  "fichier": "adbb2d12.mp3",
+  "sim": 1.0,
+  "entendu": "Nino est à la poste avec ses blagues, on va l'écouter.",
+  "duree": 3.25,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
