@@ -7045,5 +7045,19 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "71df1be7": {
+  "qui": "roussette",
+  "texte": "C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.",
+  "fichier": "71df1be7.mp3",
+  "sim": 1.0,
+  "entendu": "C'est toi qui me guide, touche le rond jaune avec la flèche égivée.",
+  "duree": 4.49,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

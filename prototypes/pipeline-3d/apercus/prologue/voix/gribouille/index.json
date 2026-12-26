@@ -7126,5 +7126,19 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "2f2b344b": {
+  "qui": "gribouille",
+  "texte": "C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.",
+  "fichier": "2f2b344b.mp3",
+  "sim": 1.0,
+  "entendu": "C'est toi qui me guide, touche le rond jaune avec la flèche et j'y vais.",
+  "duree": 4.3,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

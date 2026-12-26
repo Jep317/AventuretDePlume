@@ -7062,5 +7062,19 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "a6255118": {
+  "qui": "boulon",
+  "texte": "C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.",
+  "fichier": "a6255118.mp3",
+  "sim": 1.0,
+  "entendu": "C'est toi qui me guide, touche le ron jaune avec la flèche et j'y vais.",
+  "duree": 3.99,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

@@ -7017,5 +7017,19 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "0308dc60": {
+  "qui": "rubis",
+  "texte": "C’est toi qui me guides ! Touche le rond jaune avec la flèche, et j’y vais.",
+  "fichier": "0308dc60.mp3",
+  "sim": 1.0,
+  "entendu": "C'est toi qui me guide, touche le ron jaune avec la flèche et j'y vais.",
+  "duree": 3.73,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
