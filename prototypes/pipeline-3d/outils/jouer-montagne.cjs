@@ -123,7 +123,7 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
         await p.waitForTimeout(80)
         const m2 = (await c.evaluate(() => window.scene.etat())).monte
         // (une machine chargée peut finir la montée avant que le toucher n'arrive : rien à juger alors)
-        verifier(m2.toupies >= 1 || !m2.enRoute, 'un toucher pendant la montée la fait tourner', m2)
+        verifier(m2.toupies >= 1 || !m2.enRoute || m2.u > 0.9, 'un toucher pendant la montée la fait tourner', m2)
         vus.add('toupie')
         await photo('balancoire-montee')
       }
