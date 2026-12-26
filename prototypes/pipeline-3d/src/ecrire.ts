@@ -13,27 +13,39 @@ import { chars, normalize } from '../../../src/engine/spelling'
 import { askHelp, canAskHelp, eraseAll, eraseLast, newAttempt, typeChar, validate, type Feedback, type WordAttempt } from '../../../src/engine/training'
 import type { Outcome, Word } from '../../../src/engine/types'
 import { dictableWords } from '../../../src/adventure/socle/dictables'
+import { DICTEES_DU_PARENT } from '../../../src/adventure/socle/dictees-du-parent'
 import { NOTES_ECRIRE } from './annexes.textes'
 import { bouton, element, ouvrirPanneau, trembler, type Dire } from './panneau'
+import { clavierAzerty } from './reglages-parent'
 
+/** Le mot tel que le parent l'a laissé dans ses dictées ; sinon celui des dictées fournies : une scène écrite d'avance garde
+ *  son mot, même retiré ou changé par le parent. */
+function motConnu(texte: string): Word | undefined {
+  const voulu = normalize(texte)
+  for (const dictees of [DICTEES_DU_PARENT, DEFAULT_DICTEES]) {
+    const memes = dictees.flatMap((d) => d.words).filter((w) => normalize(w.text) === voulu)
+    // Le même mot dans deux dictées : celui qui a des indices.
+    if (memes.length) return memes.find((w) => w.hints?.length) ?? memes[0]
+  }
+}
 /** Le mot des dictées (ses indices, sa prononciation) ; une erreur s'il n'y est pas. */
 export function motAEcrire(texte: string): Word {
-  const voulu = normalize(texte)
-  for (const d of DEFAULT_DICTEES) for (const w of d.words) if (normalize(w.text) === voulu) return w
+  const mot = motConnu(texte)
+  if (mot) return mot
   throw new Error(`« ${texte} » n'est pas un mot des dictées : l'enfant ne l'écrit pas (src/data/dictees.ts)`)
 }
 /** Un mot imposé par l'histoire (`OptionsEcrire.impose`) : celui des dictées s'il y est, sinon le mot seul. */
 export function motImpose(texte: string): Word {
-  const voulu = normalize(texte)
-  return DEFAULT_DICTEES.flatMap((d) => d.words).find((w) => normalize(w.text) === voulu) ?? { id: `impose.${voulu}`, text: texte }
+  return motConnu(texte) ?? { id: `impose.${normalize(texte)}`, text: texte }
 }
 /** Les mots qu'un jeu peut faire écrire, les moins sûrs d'abord. Pendant l'essai, toutes les dictées comptent comme
  *  réussies ; à la mise en ligne, on donnera les étoiles et la sûreté du vrai jeu. */
 export function motsPossibles(etoiles?: Record<string, number>, surete?: Record<string, Record<string, number>>, graine = 0): string[] {
-  return dictableWords(DEFAULT_DICTEES, etoiles ?? Object.fromEntries(DEFAULT_DICTEES.map((d) => [d.id, 3])), surete, graine)
+  return dictableWords(DICTEES_DU_PARENT, etoiles ?? Object.fromEntries(DICTEES_DU_PARENT.map((d) => [d.id, 3])), surete, graine)
 }
 
-const LETTRES = ['abcdefg', 'hijklmn', 'opqrstu', 'vwxyz'].map((r) => [...r])
+const AZERTY = clavierAzerty()
+const LETTRES = (AZERTY ? ['azertyuiop', 'qsdfghjklm', 'wxcvbn'] : ['abcdefg', 'hijklmn', 'opqrstu', 'vwxyz']).map((r) => [...r])
 const ACCENTS = [...'éèêàçù'], AUTRES = [..."âîôûëïœ'-"]
 const TOUCHES = new Set([...LETTRES.flat(), ...ACCENTS, ...AUTRES])
 const VOYELLES = new Set('aeiouyéèêëàâîïôûùœ')
@@ -98,7 +110,7 @@ export function ecrireMot(o: OptionsEcrire): Promise<Outcome | null> {
     const valider = bouton('Valider', () => { if (reussi) return finir(reussi); const r = validate(a, mot); a = r.attempt; repondre(r.feedback) }, 'vert')
     const boutons = element('div', 'annexe-boutons')
     boutons.append(effacer, tout, aide, valider)
-    const gauche = element('div', 'ecrire-gauche'), touches = element('div', 'touches')
+    const gauche = element('div', 'ecrire-gauche'), touches = element('div', AZERTY ? 'touches azerty' : 'touches')
     gauche.append(cases, boutons)
     p.corps.append(gauche, touches)
 
@@ -115,11 +127,11 @@ export function ecrireMot(o: OptionsEcrire): Promise<Outcome | null> {
       return r
     }
     function monterTouches(): void {
-      const derniere = rangee(LETTRES[3])
+      const derniere = rangee(LETTRES.at(-1)!)
       const b = bouton('â…', () => { plus = !plus; monterTouches() }, plus ? 'plus ouvert' : 'plus')
       b.setAttribute('aria-label', 'Autres signes')
       derniere.append(b)
-      touches.replaceChildren(...(plus ? [rangee(AUTRES.slice(0, 5), 'accents'), rangee(AUTRES.slice(5), 'accents')] : [...LETTRES.slice(0, 3).map((r) => rangee(r))]), derniere, rangee([...ACCENTS, ...(lettres.includes(' ') ? [' '] : [])], 'accents'))
+      touches.replaceChildren(...(plus ? [rangee(AUTRES.slice(0, 5), 'accents'), rangee(AUTRES.slice(5), 'accents')] : [...LETTRES.slice(0, -1).map((r) => rangee(r))]), derniere, rangee([...ACCENTS, ...(lettres.includes(' ') ? [' '] : [])], 'accents'))
     }
     function peindre(): void {
       peindreCases(cases, a, mot, !!reussi)

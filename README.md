@@ -9,7 +9,7 @@ Tout est dit à voix haute : l'enfant n'a pas besoin de savoir lire pour jouer.
 - **Sans connexion** : ouvrir le fichier `index.html` produit par `npm run build` (dossier `dist/`) dans Chrome, Edge ou Safari. Ce fichier unique contient tout le jeu.
 - Sur tablette ou téléphone, depuis la version en ligne : « Ajouter à l'écran d'accueil ». Le jeu fonctionne ensuite hors ligne.
 
-La progression est enregistrée dans le navigateur de l'appareil. L'espace parent permet de l'exporter et de l'importer en JSON.
+La progression est enregistrée dans le navigateur de l'appareil. L'espace parent permet de l'exporter et de l'importer en JSON, avec les parties de l'aventure (`src/state/saveFile.ts`).
 
 ## Déroulement pour l'enfant
 

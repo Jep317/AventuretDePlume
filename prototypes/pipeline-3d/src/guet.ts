@@ -53,6 +53,7 @@ import TRI from '../scene/tri.json'
 import POSTE from '../scene/poste.decor.json'
 import QG from '../scene/qg.decor.json'
 import ENQUETE from '../scene/enquete.decor.json'
+import { sortie } from './reglages-parent'
 import './page.css'
 import './tri.css'
 import './arrivee.css'
@@ -428,7 +429,7 @@ function tinter(k: number): void {
     o.frequency.value = f
     g.gain.setValueAtTime(v * Math.max(0.08, k), t)
     g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1)
-    o.connect(g).connect(c.destination)
+    o.connect(g).connect(sortie(c))
     o.start(t)
     o.stop(t + 1.2)
   }
