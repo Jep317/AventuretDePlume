@@ -62,10 +62,9 @@ const FAUTE = 'zz'
   const figer = () => p.evaluate(() => window.tournee.figer()), reprendre = () => p.evaluate(() => window.tournee.reprendre())
   const carte = async (titre, id) => {
     await p.waitForSelector(`.annexe.theatre >> text=${titre}`)
-    verif(await p.locator('.annexe .vert').isDisabled(), `« ${titre} » : une carte est déjà choisie`)
-    await p.click(`[data-mot="${id}"]`)
+    verif(!(await p.locator('.annexe .choisi').count()), `« ${titre} » : une carte est déjà choisie`)
     await cadre(`carte-${id}`)
-    await p.click('.annexe .vert')
+    await p.click(`[data-mot="${id}"]`)
   }
   const taper = async (mot) => { for (const c of mot) await p.locator(`.touches [data-lettre="${c}"]`).first().click() }
   const valider = () => p.click('.annexe .vert')

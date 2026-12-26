@@ -92,7 +92,7 @@ export async function jouerReporter(h: HoteReporter): Promise<boolean> {
   const id = prochain(faits), image = { url: h.images[id], nom: T.NOM[id] }
   /** Choisir un titre devant l'image ; null si l'enfant a arrêté. */
   const choisir = async (titre: string, ecartees: Choix[], note: Replique | null): Promise<Choix | null> => {
-    const c = choisirCarte({ titre, image, ecartees, note: note?.texte, prendre: 'Imprimer !', classe: 'titres', classeCarte: 'titre-journal', lireEnsemble: h.lireEnsemble, cartes: ordre(id, faits.length).map((x) => ({ id: x, texte: insecable(TITRES[id][x]) })) })
+    const c = choisirCarte({ titre, image, ecartees, note: note?.texte, classe: 'titres', classeCarte: 'titre-journal', lireEnsemble: h.lireEnsemble, cartes: ordre(id, faits.length).map((x) => ({ id: x, texte: insecable(TITRES[id][x]) })) })
     relancer(c, [{ apres: DELAIS[0], dire: () => dit(T.RELANCE) }])
     const x = await c
     h.taire()

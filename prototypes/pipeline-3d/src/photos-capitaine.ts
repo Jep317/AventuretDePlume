@@ -58,7 +58,7 @@ export async function jouerPhotos(h: HotePhotos): Promise<boolean> {
     for (;;) {
       const aide = essayees.length > 1 ? T.ECARTER : essayees.length ? T.RELIRE : null
       const c = choisirCarte({
-        titre: 'Quelle est la légende de cette photo ?', image: { url: h.images[id], nom: 'Une vieille photo' }, prendre: 'Coller !', classe: 'legendes', classeCarte: 'legende-photo',
+        titre: 'Quelle est la légende de cette photo ?', image: { url: h.images[id], nom: 'Une vieille photo' }, classe: 'legendes', classeCarte: 'legende-photo',
         cartes: melees(id, t.tour).map((x) => ({ ...x, texte: insecable(x.texte) })), ecartees: essayees.length > 1 ? essayees : [], note: aide?.texte, lireEnsemble: h.lireEnsemble,
       })
       if (aide) void dit(aide)

@@ -141,7 +141,7 @@ export async function trouverLeChat(lieu: string, h: HoteSiestes): Promise<boole
   if (bon !== 'dimanche') await dit(h, T.LE_VOILA)
   if (trouvees()!.length < 2) await dit(h, T.ICI)
   for (;;) {
-    const c = await choisirCarte({ titre: T.TITRE, cartes, prendre: T.PRENDRE, classe: 'titres carnet-chat en-bas', classeCarte: 'ligne-carnet', lireEnsemble: h.lireEnsemble, dire: h.dire, ecartees })
+    const c = await choisirCarte({ titre: T.TITRE, cartes, classe: 'titres carnet-chat en-bas', classeCarte: 'ligne-carnet', lireEnsemble: h.lireEnsemble, dire: h.dire, ecartees })
     h.taire()
     if (!c) return false
     if (c.id === bon) break
