@@ -8124,5 +8124,61 @@
    "nom": "surprise",
    "force": 3
   }
+ },
+ "7f32eb34": {
+  "qui": "boulon",
+  "texte": "Où est-ce que je vais d’abord ?",
+  "fichier": "7f32eb34.mp3",
+  "sim": 1.0,
+  "entendu": "Où est-ce que je vais d'abord ?",
+  "duree": 2.96,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c5705ea1": {
+  "qui": "boulon",
+  "texte": "Augustin veut refaire son pont. Je l’aide ?",
+  "fichier": "c5705ea1.mp3",
+  "sim": 1.0,
+  "entendu": "Augustin veut refaire son pont. Je l'aide.",
+  "duree": 3.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7f853179": {
+  "qui": "boulon",
+  "texte": "Firmin veut refaire son barrage. Je l’aide ?",
+  "fichier": "7f853179.mp3",
+  "sim": 1.0,
+  "entendu": "Firmin veut refaire son barrage. Je l'aide ?",
+  "duree": 2.84,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "39fb4b7f": {
+  "qui": "boulon",
+  "texte": "Touche encore le bouton, et j’y vais !",
+  "fichier": "39fb4b7f.mp3",
+  "sim": 1.0,
+  "entendu": "Touche encore le bouton et j'y vais.",
+  "duree": 2.76,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
  }
 }

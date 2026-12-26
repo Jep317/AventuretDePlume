@@ -1345,7 +1345,7 @@ const GUIDE = {
   allerAuxGrottes: { qui: 'plume', texte: 'Ce sentier monte vers les grottes. J’y vais ?' },
   grottes: { qui: 'lola', texte: 'Derrière le moulin, il y a un sentier qui va aux grottes !' },
   bateau: { qui: 'plume', texte: 'Et Ondine ? Son bateau passe peut-être par la mer…' },
-  // Jérémie, 26/12 : le choix se fait par des boutons, dès les appels ; toucher un bouton dit d'abord ce qu'on y fera. PROPOSÉES.
+  // Jérémie, 26/12 : le choix se fait par des boutons, dès les appels ; toucher un bouton dit d'abord ce qu'on y fera. ACCEPTÉES par lui le 26/12, voix faites.
   dAbord: { qui: 'plume', texte: 'Où est-ce que je vais d’abord ?' },
   pourAugustin: { qui: 'plume', texte: 'Augustin veut refaire son pont. Je l’aide ?' },
   pourFirmin: { qui: 'plume', texte: 'Firmin veut refaire son barrage. Je l’aide ?' },
