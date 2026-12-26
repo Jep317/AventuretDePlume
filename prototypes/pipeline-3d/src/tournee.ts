@@ -131,7 +131,7 @@ import { octets, rendu } from './rendu'
 import { Crepuscule } from './attendre'
 import { avantLaCasquette } from './vestiaire'
 import { Tiroir } from './tiroir'
-import { mainVers } from './deux-mains'
+import { joindreAiles, mainVers } from './deux-mains'
 import { separerArbres } from './arbres'
 import { detailsDuSol } from './sol-village'
 import { obstaclesDes, Tableau, type DefTableau, type FicheObjet, type Ressources } from './tableau'
@@ -253,7 +253,7 @@ const HABITANTS: Record<string, { id: string; sur?: string; place?: string; en?:
     { id: 'mila', sur: 'maison.mila', place: 'seuil', lacet: -0.35 },
     { id: 'lucien', sur: 'maison.lucien', place: 'seuil', lacet: 0.2 },
     { id: 'hector', en: [-1.7, -1.0], lacet: -0.7 },          // à un bras de sa boîte et du réverbère
-    { id: 'milo', en: [0.85, -3.0], lacet: -0.45 },
+    { id: 'milo', en: [0.64, -3.17], lacet: -0.45 },
     { id: 'lucie', sur: 'maison.lucie', place: 'seuil', lacet: 0.55 },
   ],
   boulangerie: [{ id: 'rosalie', sur: 'boulangerie', place: 'seuil' }],
@@ -298,9 +298,12 @@ const viePlume = new Vivant(plume, { graine: 5 })
 const presDePlume = new WeakMap<Decor, ReturnType<typeof obstaclesDes>>()
 plume.obstacles = () => {
   if (!decor) return []
-  let l = presDePlume.get(decor)
-  if (!l) { const { T } = decor; presDePlume.set(decor, (l = obstaclesDes(() => [...T.meubles.values()].map((o) => o.racine)))) }
-  return l(plume)
+  // Les décors voisins qu'on voit aussi : le mur de la poste est au bout de la rue, contre la maison de Mila (Jérémie, 26/12).
+  return [...new Set([decor, ...[...decors.values()].filter((d) => d.groupe.visible)])].flatMap((d) => {
+    let l = presDePlume.get(d)
+    if (!l) presDePlume.set(d, (l = obstaclesDes(() => [...d.T.meubles.values()].map((o) => o.racine))))
+    return l(plume)
+  })
 }
 // Margot, qui ne fait que passer à la poste (fin du tri) : src/passage-margot.ts.
 const TM = await Tableau.monter({ nom: 'Margot', meubles: [], objets: [], personnages: [{ id: 'margot', modele: 'margot', en: [0, 0] }], jeu: 0.002 }, res)
@@ -709,7 +712,7 @@ const surLaTrappe = (points: Vector3[]) => {
   const { x, z } = machine.trappe
   return points.map((p) => (Math.abs(p.x - x) < 0.48 && Math.abs(p.z - z) < 0.43 ? p.clone().setY(Math.max(p.y, 0.03)) : p))
 }
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(surLaTrappe(contourner(sceneCasquette ? points : ecarter(parLesPortillons(points, ici.clotures ?? []), plume, autour()), obstacles())), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
+const sautiller = (points: Vector3[], vole = !decor?.interieur) => new Promise<void>((tenir) => { trajet = { s: enRoute(surLaTrappe(contourner(sceneCasquette ? points : ecarter(parLesPortillons(points, ici.clotures ?? []), plume, autour()), obstacles())), plume, viePlume, { vole }), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l
@@ -1691,26 +1694,39 @@ async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
     lacet = Math.atan2(c.x - but!.x, c.z - but!.z)
   }
   if (depart0.distanceTo(but) < 0.1) return tourne()
-  await sautiller(jalonner([depart0, ...retour, ...aller, but], decor!.interieur ? 0.36 : 0.45))
+  // Jusqu'au portillon, elle vole si elle veut ; dedans, c'est étroit : en petits sauts, les ailes fermées (Jérémie, 26/12).
+  const seuil = aller.length && !decor!.interieur ? aller.shift()! : null
+  if (seuil) {
+    await sautiller(jalonner([depart0, ...retour, seuil], 0.45))
+    encore(n)
+    await sautiller(jalonner([seuil, ...aller, but], 0.36), false)
+  } else await sautiller(jalonner([depart0, ...retour, ...aller, but], decor!.interieur ? 0.36 : 0.45))
   encore(n)
   tourne()
+}
+/** La place devant une boîte aux lettres : son centre `c`, de quel côté est la rue (`nrm`), et où se tenir (`but`). */
+function devantBoite(o: NonNullable<ReturnType<Decor['T']['meubles']['get']>>, cote: number, recul: number, libre: boolean): { c: Vector3; nrm: Vector3; but: Vector3 } | null {
+  const e = o.fiche.etiquettes?.find((x) => x.nom === 'nom')
+  if (!e) return null
+  o.racine.updateMatrixWorld(true)
+  const c = new Box3().setFromObject(o.racine).getCenter(new Vector3()).setY(0)
+  const nrm = new Vector3(...e.normale).transformDirection(o.racine.matrixWorld).setY(0)
+  if (nrm.lengthSq() < 1e-4) return null
+  nrm.normalize()
+  const but = c.clone().addScaledVector(nrm, recul).add(new Vector3(nrm.z, 0, -nrm.x).multiplyScalar(cote))
+  return { c, nrm, but: libre ? placeLibre(but, but.clone().sub(nrm), obstacles(), 0.44) : but }
 }
 /**
  * Une boîte aux lettres : Plume se met DEVANT elle (du côté de son nom, sur la normale de l'étiquette « nom »), en
  * passant par la rue : elle s'écarte d'abord de la boîte où elle est, puis revient devant la suivante ; elle ne
  * traverse jamais les boîtes (Jérémie, 21/12 : « elle pourrait juste être devant »). `cote` : de combien elle se tient à
- * droite (ou à gauche, négatif) de la boîte, pour ne pas en cacher le nom.
+ * droite (ou à gauche, négatif) de la boîte, pour ne pas en cacher le nom. `libre` : si un mur est là (la poste, à gauche
+ * de chez Mila), elle s'avance dans la rue jusqu'à ne plus y toucher.
  */
-async function allerDevantBoite(n: number, t: Touchable, cote = 0, recul = 0.5): Promise<void> {
-  const o = decor!.T.meubles.get(t.objets![0])
-  const e = o?.fiche.etiquettes?.find((x) => x.nom === 'nom')
-  if (!o || !e) return allerVers(n, t, 0.55)
-  o.racine.updateMatrixWorld(true)
-  const c = new Box3().setFromObject(o.racine).getCenter(new Vector3()).setY(0)
-  const nrm = new Vector3(...e.normale).transformDirection(o.racine.matrixWorld).setY(0)
-  if (nrm.lengthSq() < 1e-4) return allerVers(n, t, 0.55)
-  nrm.normalize()
-  const but = c.clone().addScaledVector(nrm, recul).add(new Vector3(nrm.z, 0, -nrm.x).multiplyScalar(cote))
+async function allerDevantBoite(n: number, t: Touchable, cote = 0, recul = 0.5, libre = false): Promise<void> {
+  const o = decor!.T.meubles.get(t.objets![0]), place = o && devantBoite(o, cote, recul, libre)
+  if (!place) return allerVers(n, t, 0.55)
+  const { c, nrm, but } = place
   const depart0 = plume.racine.position.clone().setY(0)
   if (depart0.distanceTo(but) < 0.1) return
   // S'écarter dans la rue (à 0,9 m de la rangée des boîtes), longer, puis venir devant.
@@ -1736,10 +1752,11 @@ async function montrerLaReponse(n: number, c: string, t: Touchable): Promise<voi
   presX = b.x
   // Ce qui doit se voir : la boîte, Plume (la plus large des mascottes tient dans 0,45 m de chaque côté), l'habitant.
   await glisserDansLaFente(n, c, sens)
-  const pts = [new Vector3(b.x, boite.max.y, b.z), new Vector3(b.x + cote + sens * 0.45, 0.1, b.z + 0.5), new Vector3(b.x + cote + sens * 0.45, 1.15, b.z + 0.5)]
+  const elle = devantBoite(decor!.T.meubles.get(`boite.${c}`)!, cote, 0.5, true)?.but.z ?? b.z + 0.5
+  const pts = [new Vector3(b.x, boite.max.y, b.z), new Vector3(b.x + cote + sens * 0.45, 0.1, elle), new Vector3(b.x + cote + sens * 0.45, 1.15, elle)]
   if (v) for (const x of [-0.35, 0.35]) pts.push(new Vector3(v.x + x, v.y + 0.3, v.z), new Vector3(v.x + x, v.y - 0.35, v.z))
   void cam.aller(vueDeFace(v ? (b.x + v.x) / 2 : b.x, pts), 1.3, { brute: true })
-  await allerDevantBoite(n, t, cote)
+  await allerDevantBoite(n, t, cote, 0.5, true)
 }
 /**
  * La mascotte met la lettre dans la boîte (Jérémie, 23/12 : « on ne voit pas la mascotte mettre la lettre ») : elle vient tout
@@ -1754,7 +1771,7 @@ async function glisserDansLaFente(n: number, c: string, sens: number): Promise<v
   o.racine.updateMatrixWorld(true)
   const fente = o.racine.localToWorld(new Vector3(...o.fiche.prises!.find((p) => p.nom === 'fente')!.centre!))
   void cam.aller([fente.x - sens * 0.45, 0.95, fente.z + 0.95, fente.x + sens * 0.12, 0.52, fente.z + 0.12], 1.1)
-  await allerDevantBoite(n, { vers: '', objets: [`boite.${c}`] }, sens * 0.3, 0.42)
+  await allerDevantBoite(n, { vers: '', objets: [`boite.${c}`] }, sens * 0.36, 0.46)
   lacet = Math.PI
   await attendre(0.25)
   encore(n)
@@ -1782,9 +1799,9 @@ async function glisserDansLaFente(n: number, c: string, sens: number): Promise<v
  * l'habitant, lui tend l'enveloppe, il la prend et la regarde un instant.
  */
 let tendue: { m: Object3D; qui: string; t: number; tenir: () => void } | null = null
-/** Le déroulé, en secondes : elle la sort, la tend, il la prend, il la regarde. */
 /** Milo joue derrière une palissade : on lui parle par-dessus. */
 const DEVANT_LA_PALISSADE = -1.85
+/** Le déroulé, en secondes : elle la sort, la tend, il la prend, il la regarde. */
 const TENDUE = { sortie: 0.6, passe: 1.0, prise: 1.6, fin: 2.4 }
 async function donnerEnMain(n: number, qui: string): Promise<void> {
   $('#longer-g').hidden = $('#longer-d').hidden = boutonLarge.hidden = true
@@ -1846,15 +1863,28 @@ function imageEnveloppe(dt: number): void {
   const taille = 1.5, demi = 0.08 * taille, devant = x.fente.clone().add(new Vector3(0, 0, demi + 0.01))
   x.m.position.lerpVectors(x.de, devant, doux(0.1, E.sortie))
   x.m.position.z -= doux(E.devant, E.dedans) * (2 * demi + 0.02)
-  x.m.scale.setScalar(taille * (0.3 + 0.7 * doux(0, 0.35)))
+  x.m.scale.setScalar(taille * (0.3 + 0.7 * doux(0.3, 0.55)))
   // Sortie penchée, l'adresse vers nous ; à plat devant la fente.
-  x.m.quaternion.setFromAxisAngle(new Vector3(1, 0, 0), 0.9 * (1 - doux(0.35, E.sortie))).multiply(DE_COTE)
-  x.m.visible = x.t < E.dedans
-  // La main porte le bout qui reste dehors, par-dessous (on voit l'enveloppe), et ne la suit pas dans la boîte.
-  const main = x.m.position.clone().add(new Vector3(0, -0.004, demi * 0.75))
+  const penche = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.9 * (1 - doux(0.35, E.sortie)))
+  x.m.quaternion.copy(penche).multiply(DE_COTE)
+  // Elle paraît quand la main est là pour la tenir : avant, le bras qui montait passait au travers.
+  x.m.visible = x.t >= 0.36 && x.t < E.dedans
+  // La main porte le bout qui reste dehors, par-dessous (on voit l'enveloppe), et ne la suit pas dans la boîte. Elle se
+  // penche avec l'enveloppe, les doigts à plat : droite sous un papier penché, ils passaient au travers (Jérémie, 26/12).
+  const main = new Vector3(0, -0.012, demi * 0.75).applyQuaternion(penche).add(x.m.position)
   main.z = Math.max(main.z, x.fente.z + 0.1)      // du milieu de la main au bout des doigts
-  mainVers(plume, x.cote, main, new Vector3(0, 1, 0), new Vector3(0, 0, 1), Math.min(doux(0, 0.35), 1 - doux(E.dedans, E.fin)))
+  const versElle = plume.racine.getWorldQuaternion(new Quaternion()).invert().multiply(penche), k = Math.min(doux(0, 0.35), 1 - doux(E.dedans, E.fin))
+  if (k > 0.001) plume.fermer(x.cote, { doigts: [0, 0, 0], pouce: 0 })
+  mainVers(plume, x.cote, main, new Vector3(0, 1, 0).applyQuaternion(versElle), new Vector3(0, 0, -1).applyQuaternion(versElle), k)
   if (x.t >= E.fin) x.tenir()
+}
+/** Au portillon de l'aire de jeux et le long de sa barrière, il n'y a que la largeur du corps : à pied, elle joint ses ailes devant elle. */
+let jointes = 0
+function imagePortillon(dt: number): void {
+  const p = plume.racine.position
+  const la = ici.lieu === 'village.rue-de-mirabou' && !!trajet && !viePlume.vol && Math.abs(p.x) < 1.2 && p.z < -1.5 && p.z > -2.75
+  jointes = Math.max(0, Math.min(1, jointes + (la ? dt : -dt) / 0.2))
+  joindreAiles(plume, jointes)
 }
 /** Une vue de la rue, l'œil en `x`, un peu au-dessus, au plus près où tous ces points sont dans l'image, sous la bulle. */
 function vueDeFace(x: number, pts: Vector3[]): number[] {
@@ -2789,6 +2819,7 @@ function image(dt: number): void {
   imageCasquette(dt)
   imageEnveloppe(dt)
   imageTendue(dt)
+  imagePortillon(dt)
   if (decor === decors.get('place')) coinSouhaits?.tenir()
   if (ici.lieu === THEATRE_DEDANS) theatre?.image(dt)
   if (ici.lieu === JARDIN) jardin?.image(horloge)
