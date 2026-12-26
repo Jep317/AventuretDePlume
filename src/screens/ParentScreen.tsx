@@ -26,7 +26,7 @@ import {
   updateSettings,
   useSave,
 } from '../state/store'
-import { readFullSave, restoreSave, writeSaveFile } from '../state/saveFile'
+import { readFullSave, restartStory, restoreSave, startedStories, writeSaveFile } from '../state/saveFile'
 
 type Tab = 'progress' | 'dictees' | 'voice' | 'sons' | 'data'
 
@@ -671,6 +671,7 @@ function DataTab() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   const [unreadable] = useState(unreadableSaves)
+  const [stories, setStories] = useState(startedStories)
 
   const download = (data: string, name: string) => {
     const blob = new Blob([data], { type: 'application/json' })
@@ -694,6 +695,7 @@ function DataTab() {
         : 'Ce fichier ne contient pas l’aventure : celle de cet appareil sera gardée.'
       if (!confirm(`Remplacer les données actuelles par celles du fichier (${data.save.dictees.length} dictée(s)) ? ${adventure}`)) return
       restoreSave(data)
+      setStories(startedStories())
       setMsg({ ok: true, text: 'Données importées.' })
     } catch (e) {
       setMsg({ ok: false, text: `Import impossible : ${(e as Error).message}` })
@@ -740,6 +742,31 @@ function DataTab() {
             {unreadable.map((text, i) => (
               <button key={i} type="button" className="pbtn" onClick={() => download(text, `plume-sauvegarde-abimee-${i + 1}`)}>
                 Télécharger l’ancienne sauvegarde{unreadable.length > 1 ? ` n° ${i + 1}` : ''}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {stories.length > 0 && (
+        <section className="pcard">
+          <h2>Recommencer l’aventure</h2>
+          <p className="muted">
+            Chaque mascotte a sa propre histoire. La recommencer la remet au tout début ; les gemmes, les accessoires, les petits jeux et les
+            dictées sont gardés.
+          </p>
+          <div className="row">
+            {stories.map(({ key, name }) => (
+              <button
+                key={key}
+                type="button"
+                className="pbtn danger"
+                onClick={() => {
+                  if (!confirm(`Recommencer l’aventure de ${name} depuis le début ? Sa partie en cours sera perdue.`)) return
+                  restartStory(key)
+                  setStories(startedStories())
+                }}
+              >
+                Recommencer avec {name}
               </button>
             ))}
           </div>
