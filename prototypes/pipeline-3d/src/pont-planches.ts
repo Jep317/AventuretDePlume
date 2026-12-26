@@ -134,8 +134,12 @@ export function monterPlanches(page: PagePont) {
     void page.sautiller(page.augustin, [new Vector3(-6.2, 0, 0.1), new Vector3(-5.4, 0.1, 0.1), new Vector3(-1.8, 0.1, 0.1), page.PLACES.augustinPoutre], 0.4)
     await page.sautiller(page.plume, [page.auSol(-6.0, 0.86), new Vector3(-5.3, page.PASSE_Y, 0.72), page.PLACES.plumeAttente], 0.4)
     page.lacets.set(page.plume, Math.PI / 2)
-    page.montrerRelire(page.NOTICE)
-    await page.dire(PAROLES_PONT.prendre.qui, PAROLES_PONT.prendre.texte, true)
+    // (Reprise après la dernière planche : il ne reste qu'à passer.)
+    const aPoser = page.etat.faits['pont.etat'] !== 'repare'
+    if (aPoser) {
+      page.montrerRelire(page.NOTICE)
+      await page.dire(PAROLES_PONT.prendre.qui, PAROLES_PONT.prendre.texte, true)
+    }
     // T2 : les planches, jusqu'à ce que le pont soit réparé (le moteur le dit).
     while (page.etat.faits['pont.etat'] !== 'repare') {
       page.garderIci('A')
@@ -146,13 +150,16 @@ export function monterPlanches(page: PagePont) {
     }
     page.montrerRelire(null)
     // E6 : les enfants acclament le pont.
-    for (const d of PAROLES_PONT.repare) {
+    for (const d of aPoser ? PAROLES_PONT.repare : []) {
       const g = ({ lola: 'hourra', lino: 'rire' } as Record<string, string>)[d.qui]
       if (g) void page.gens.get(d.qui)?.vie.jouer(g)
       await page.dire(d.qui, d.texte, true, d.qui === 'augustin' ? 'non' : undefined)
     }
     await page.rocherAvantDeTraverser()
     for (const id of page.ENFANTS) void page.gens.get(id)!.vie.jouer('applaudir')
+    page.garderIci('A')
+    if (!params.has('muet')) jouerSon('sifflet')      // le train attend, à côté
+    if (await page.passerEnTrain()) return
     await traverserLePont()
   }
   /** Plume traverse le pont réparé ; le petit train passe derrière elle. */
