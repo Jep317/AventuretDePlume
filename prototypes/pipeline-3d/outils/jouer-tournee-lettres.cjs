@@ -99,7 +99,6 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     await p.waitForTimeout(500)
     e = await etat()
     verif(e.boite.nom.toLowerCase() === c, `la boîte ${c} montre « ${e.boite.nom} »`)
-    verif(!e.boite.glisser, `boîte ${c} : le bouton « Glisser » est là pendant la tournée`)
     if (nom) await capture(nom)
     await p.click('#boite-revenir')
     await p.waitForFunction(() => !window.tournee.etat().boite, null, { timeout: 15000 })

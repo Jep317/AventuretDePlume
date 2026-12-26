@@ -38,7 +38,8 @@ let laPage
     for (;;) {
       await p.waitForFunction(() => window.tournee.etat().pret || window.tournee.etat().boutons.includes('annexe-non'))
       if ((await etat()).pret) break
-      await p.click('[data-choix="annexe-non"]'); await p.waitForTimeout(500)
+      // (autres-jeux.cjs refuse aussi, de son côté : le bouton a pu partir.)
+      await p.click('[data-choix="annexe-non"]', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(500)
     }
   }
   // Toucher une chose dans l'image ; de près dans la rue, longer jusqu'à la voir.
@@ -56,12 +57,19 @@ let laPage
     verif(o, `${vers} n'est pas dans l'écran`)
     await p.mouse.click(o.x, o.y)
   }
-  const boite = async (c, nom) => {
-    await toucher(`lire:${c}`)
-    await attendre((x) => window.tournee.etat().boite?.lue === x, c)
-    verif((await p.textContent('#boite-glisser')).includes('le mot') && (await p.locator('#boite-glisser').isVisible()), `boîte ${c} : pas de « Glisser le mot »`)
-    if (nom) { await p.waitForTimeout(500); await capture(nom) }
-    await p.click('#boite-glisser')
+  // Le mot en main : toucher la boîte l'y glisse, sans bouton ; toucher l'habitant le lui donne (Jérémie, 26/12).
+  const boite = (c) => toucher(`lire:${c}`)
+  const enMain = async (c) => {
+    await pret()
+    const ou = () => p.evaluate((x) => { const q = window.tournee.aLEcran(x); return q && Math.abs(q.x) < 0.9 && Math.abs(q.y) < 0.8 ? { x: ((q.x + 1) / 2) * innerWidth, y: ((1 - q.y) / 2) * innerHeight + 8 } : null }, c)
+    let o = await ou()
+    for (let k = 0; !o && k < 14; k++) {
+      const fl = k < 5 ? '#longer-d' : '#longer-g'
+      if (await p.$eval(fl, (x) => !x.hidden && !x.disabled)) { await p.click(fl); await p.waitForTimeout(900) }
+      o = await ou()
+    }
+    verif(o, `${c} n'est pas dans l'image`)
+    await p.mouse.click(o.x, o.y)
   }
   const prendreMot = async (id) => { await p.click(`[data-mot="${id}"]`); await p.click('.annexe .vert') }
 
@@ -92,7 +100,7 @@ let laPage
   await dit('Choisis à qui tu veux le donner')
   verif((await p.textContent('.mot-tenu')).includes('Choisis à qui tu veux le donner'), 'la consigne ne reste pas écrite avec le mot')
   await pret(); await capture('mot-en-main')
-  await boite('mila', 'boite-mila'); await dit('c’est ma boîte')
+  await boite('mila'); await dit('c’est ma boîte')
   // Changer de mot, puis le glisser à Milo.
   await pret(); await p.click('.mot-tenu >> text=Changer')
   await p.waitForSelector('.annexe.mots'); await prendreMot('rire')
@@ -111,8 +119,7 @@ let laPage
 
   // À la poste : l'album, présenté une fois.
   await toucher('village.place'); await attendre(() => window.tournee.etat().lieu === 'village.place')
-// Sans répit, la place propose ses jeux l'un après l'autre (le théâtre, l'ardoise) : une autre fois, à chacun.
-  await p.click('[data-choix="annexe-non"]')
+  // Sans répit, la place propose ses jeux l'un après l'autre (le théâtre, l'ardoise) : une autre fois, à chacun.
   await refuser()
   await toucher('village.poste')
   await dit('sous ton aile'); await p.waitForTimeout(150); await capture('barnabe-presente')
@@ -132,7 +139,18 @@ let laPage
   e = await pret()
   verif(e.annexes.timbres.join() === 'mot-doux' && e.ouverts.includes('annexe:mot-doux'), 'registre perdu')
   await toucher('annexe:mot-doux'); await p.click('[data-choix="annexe-oui"]')
-  await p.waitForSelector('.annexe.mots'); await p.click('.annexe-sortie')
+  await p.waitForSelector('.annexe.mots'); await p.click('[data-mot]:first-of-type'); await p.click('.annexe .vert')
+  // En main propre : à Mila, non (elle l'a écrit) ; à Milo, oui, par-dessus la palissade.
+  const aQui = async () => (await etat()).journal.filter((x) => x.includes('Choisis à qui tu veux le donner')).length
+  await pret()
+  const avant = await aQui()
+  await enMain('mila'); await p.waitForFunction((k) => window.tournee.etat().journal.filter((x) => x.includes('Choisis à qui tu veux le donner')).length > k, avant)
+  await enMain('milo')
+  const v = await (await attendre(() => { const x = window.tournee.tendue(); return x && x.t > 0.8 && x })).jsonValue()
+  await capture('en-main'); console.log('en main :', JSON.stringify(v))
+  verif(v.qui === 'milo', 'donné à ' + v.qui)
+  await attendre(() => window.tournee.etat().annexes.traces['mot-doux']?.a === 'milo')
+  await p.waitForSelector('.annexe.gagne').catch(() => {}); await p.click('.annexe .vert').catch(() => {})
   await pret()
   verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | '))
   console.log(`rechargé : OK ; ${n} captures dans ${dossier}`)

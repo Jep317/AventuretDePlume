@@ -1560,8 +1560,10 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   clic sur les boîtes directement ». Désormais, dans la rue, **toucher une boîte = la lire de près** (geste commun
   `lire.ts`, `Lecture`, troisième usage après le pont) : la caméra vient en face de l'étiquette « nom », le nom
   s'écrit aussi en grand en bas (la bulle parle en haut) ; « ◀ Revenir ». Une lettre en main, toucher la boîte (de près ou de loin) l'y glisse, sans
-  bouton (Jérémie, 23/12 : « une mécanique inutile ») ; le moteur juge la case. Le bouton « Glisser » ne reste que pour le
-  mot doux et le courrier du jour. Toutes les boîtes se lisent, avec ou sans lettre : rien ne
+  bouton (Jérémie, 23/12 : « une mécanique inutile ») ; le moteur juge la case. Pareil pour le mot doux et le courrier du
+  jour : plus aucun bouton « Glisser ». **Toucher l'habitant vaut toucher sa boîte** (Jérémie, 26/12 : « personnage ou boîte aux
+  lettres ») : l'enveloppe passe de main en main (`receveur`, `donnerEnMain`) ; si la lettre n'est pas pour lui et qu'on ne le
+  connaît pas encore, il dit d'abord son nom. Toutes les boîtes se lisent, avec ou sans lettre : rien ne
   désigne la bonne. La voix ne lit pas le nom. Les boîtes à lire ne forcent pas le cadrage du plan large (voirTout).
 - **Les noms se déchiffrent aussi en longeant la rue** (23/12), sans toucher à la taille de la boîte ni de l'étiquette
   (Jérémie a refusé un écriteau plus grand, « mal intégré », et une boîte plus grosse) : `plaque(…, plein)` remplit la
