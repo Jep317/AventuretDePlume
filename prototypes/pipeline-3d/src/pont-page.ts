@@ -240,6 +240,7 @@ export interface PagePont {
   tirage: boolean
   bout(id: "augustin" | "firmin", nom: "bout.haut" | "bout.bas"): Vector3
   solutionA(reprise?: boolean): Promise<void>
+  passerEnTrain(): Promise<boolean>
   solutionB(): Promise<void>
   /** La passe : Plume déroule le vieux plan entre les deux voisins et propose (trois étiquettes) ; le moteur juge. */
   proposerLaPasse(): Promise<void>

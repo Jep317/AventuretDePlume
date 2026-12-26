@@ -15,7 +15,7 @@ const FACADES: Record<string, [string, string | null, string]> = {
   'facade.boulangerie': ['village.boulangerie', null, '#5A3418'],
 }
 /** Les bras du poteau (étiquettes « <bras>.avant|arriere ») et le lieu où ils mènent. */
-const BRAS: Record<string, string> = { port: 'port.quai', rue: 'village.rue-de-mirabou', moulin: 'riviere.rive-ouest' }
+const BRAS: Record<string, string> = { port: 'port.quai', rue: 'village.rue-de-mirabou', gare: 'village.gare', moulin: 'riviere.rive-ouest' }
 
 /** Écrit (ou réécrit) l'enseigne d'une façade : ce que l'enfant a ajouté la remplace (jeu annexe 4). */
 function nommer(renderer: WebGLRenderer, o: Objet, texte: string, encre: string, fond: string | null): void {

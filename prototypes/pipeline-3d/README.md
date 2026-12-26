@@ -3741,7 +3741,7 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&mach
 - **Règle** : une page nouvelle appelle `garder` / `relireEtat`, et ajoute un endroit à `outils/reprise-parties.ts` (une
   partie fabriquée par le moteur, et ce que `etat()` de la page doit dire après la reprise).
   Robot : `node outils/jouer-reprise.cjs [--lien dossier] [--seulement pont] [--part 1/3]` (24 essais, 2 à 3 min en trois parts).
-- **L'accueil** : « Reprendre » ou « Recommencer du début » (redemandé ; l'ancienne partie n'est remplacée qu'au nouveau départ).
+- **L'accueil** : « Reprendre », sans bouton pour recommencer du début (retiré à la demande de Jérémie, 26/12) : c'est dans l'espace parent du jeu (`restartStory`, src/state/saveFile.ts). Une autre mascotte commence sa propre partie.
 - **L'attente** (src/attente.ts) : l'image du lieu où Plume va, son nom, trois plumes qui sautillent ; dans jouer, nuit et montagne.
   Images prises dans le jeu, `src/attente/*.webp` (1100 × 510, 412 ko en tout), à refaire si le décor change beaucoup.
   Le matin après la tempête, un ciel sans lieu : l'image dirait d'avance ce que la nuit a cassé. Un tableau qui
@@ -3877,6 +3877,10 @@ Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel 
   `TrainVivant` (l'objet petit_train d'un seul tenant : il suffit de lui donner l'image). Sans lui, les roues sont pleines.
 - *Devenu commun à l'atelier* : `doux=True` sur une forme d'un morceau assemblé la rend ronde à la lumière (chaudière, dôme),
   ses fonds plats restant plats, sans arrondir les planches d'à côté.
+- *Le pont réparé : en train, ou à pied* (Jérémie, 26/12) : la dernière planche posée, deux boutons avant de traverser (`passerEnTrain`,
+  pont.ts) ; le train attend dans l'image (vue `train-attend`). En train, on ne descend qu'à la rive est (`auTrain(['rive-est'])`), puis la
+  page finit comme à pied. Avant, Plume traversait toute seule et le bouton du train ne venait qu'en revenant au moulin. Robot :
+  `jouer-pont.cjs --voie TRA` (en train), `A` (à pied), `TRB` (le train du carrefour), reprise `pont-A-passer`.
 - *Limites* : de la rive est et de la montagne, Mirabou et Le Moulin ne sont que des escales (ces pages ne savent pas montrer la
   suite) ; les répliques neuves n'ont pas de voix enregistrée.
 
@@ -5160,7 +5164,7 @@ Les choix passaient d'une page à l'autre dans l'adresse ; rien ne gardait toute
 - **Leçon : une page suppose plus qu'elle ne sait.** Elle fabrique sa partie (la rive est fait toujours conduire Perle) : garder son état
   tel quel aurait gardé des choix que l'enfant n'a pas faits. On garde la différence entre la partie fabriquée et la partie finie. Une page qui
   fait encore un pas supposé en arrivant le compte dans son départ (`arrivee`, rive-est-depart.ts).
-- *Un essai* (`#tableau=…`) a un registre à lui, dans la mémoire de la page ouverte. « Recommencer du début » efface, au nouveau départ seulement.
+- *Un essai* (`#tableau=…`) a un registre à lui, dans la mémoire de la page ouverte. Une partie neuve efface, à son départ seulement.
   Une partie d'avant ce registre est complétée à la reprise avec ce que jouer.ts se transmettait ; le reste de son passé n'est pas connu.
 - Robot : `node outils/jouer-souvenirs.cjs [--seulement bateau,grottes,la-haut,efface]` (2 min) ; `jouer-prologue.cjs` vérifie l'arrivée, la tournée et le pont.
 
