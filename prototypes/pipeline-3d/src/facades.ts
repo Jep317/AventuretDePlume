@@ -114,7 +114,7 @@ export async function jouerFacades(h: HoteFacades): Promise<boolean> {
   for (let tour = 0; ; tour++) {
     void dit(T.LIRE)
     const carte = await choisirCarte({
-      titre: 'Quelle maison veux-tu repeindre ?', prendre: 'On y va !', classe: 'mots', classeCarte: 'mot-doux', lireEnsemble: h.lireEnsemble,
+      titre: 'Quelle maison veux-tu repeindre ?', classe: 'mots', classeCarte: 'mot-doux', lireEnsemble: h.lireEnsemble,
       cartes: aPeindre(couleurs().maisons, tour).map((id) => ({ id, texte: MOTS[id].texte })),
       orner: (c, b) => b.append(element('span', 'signature', MAISON_DE[c.id].replace('La maison de ', '').replace('La maison d’', '').replace('La boulangerie', 'Rosalie'))),
     })

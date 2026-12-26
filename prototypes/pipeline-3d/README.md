@@ -3399,8 +3399,8 @@ qui joue l'histoire ne les connaît pas, et une histoire finie sans eux est comp
   erreur sinon). Correction et aides : celles de l'entraînement du jeu. Les mots, leurs indices et
   leur prononciation sont ceux du parent (« Les réglages du parent », à la fin de ce carnet). Le mot est dit, jamais écrit (la bulle de la
   page se cache). « tout à coup » : un mot par ligne.
-- *Choisir une carte en la lisant* (`src/cartes.ts`) : `choisirCarte({ titre, cartes, prendre, classe, classeCarte })`, avec
-  « Lire avec Plume » et, au besoin, un bouton de plus par carte (lot JA3).
+- *Choisir une carte en la lisant* (`src/cartes.ts`) : `choisirCarte({ titre, cartes, classe, classeCarte })` : toucher
+  la carte la prend, son 🔊 la lit. Avec `plus` (le cahier du théâtre), on la touche puis on prend un bouton.
 - *Composer une phrase* (`src/etiquettes-phrase.ts`), *payer et rendre la monnaie* (`src/payer.ts`), *le panneau commun*
   (`src/panneau.ts` : titre, « Arrêter » toujours là, note de Plume). Dans un panneau, dire par `p.dire(...)` : une aide
   nouvelle coupe la précédente et la fermeture fait taire (sinon un enfant rapide entend une file de vieilles aides).
@@ -3592,9 +3592,12 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&horl
   pilotée (la montée) l'a par `LieuPilote.pagePassage(dire)` et `passage` de la `Scene` ; la voix et le souvenir restent à la page
   du moteur. `enPlus` : des objets à toucher qui ne viennent pas de l'atelier. `figer`, `avancer`, `rendre` : tout lieu piloté se
   joue pas à pas, sans attendre le rendu.
-- *Le geste prouve la lecture : pas de « J'ai lu »* (Jérémie, 26/12) : quand l'enfant doit toucher ce que l'écrit demande, les mots
-  restent à l'écran avec « Lire avec Plume » pendant tout le choix (`choisirEnLisant`, `#mots-passage`), et toucher un objet suffit.
-  « J'ai lu » ne sert plus qu'à refermer un papier qui cache l'image.
+- *« J'ai lu », oui ou non ?* (Jérémie, 26/12, règle précisée). GARDER le bouton quand l'écrit est un indice, une lettre, ou une
+  consigne à lire avant de continuer : là, il faut attendre l'enfant. L'ENLEVER quand la phrase demande un choix ou un geste que
+  l'enfant peut faire tout de suite (choisir une clé) : toucher la bonne chose montre qu'il a lu. Les mots restent alors à l'écran
+  avec « Lire avec Plume » (`choisirEnLisant`, `#mots-passage`). Même chose pour les phrases à choisir (`choisirCarte`, les
+  blagues) : toucher la phrase la prend, sans bouton vert ensuite, et le 🔊 de chaque carte la lit sans la choisir. Un bouton pour
+  valider reste quand la réponse a plusieurs morceaux (un mot au clavier, des pièces, une heure) : lui seul dit que c'est fini.
 - *Un seul mot décide, jamais le même genre* : la couleur (Pistache), la taille (Rubis), la place (Caramel), la forme (Paillette).
 - *Quand le passage se présente* : après l'histoire du lieu, jamais au milieu (la poste rangée ; le papier bleu ramassé ; la plaque
   « sortie » lue). Puis le but est redit. L'horloge et le ravin se touchent ensuite quand on veut.

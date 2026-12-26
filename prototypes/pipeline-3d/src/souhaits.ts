@@ -36,7 +36,7 @@ export async function jouerSouhaits(h: HoteSouhaits): Promise<boolean> {
   while (!c) {
     void dit(T.LIRE)
     const carte = await choisirCarte({
-      titre: 'Quel souhait choisis-tu ?', prendre: 'Ce souhait-là !', classe: 'mots', classeCarte: 'mot-doux', lireEnsemble: h.lireEnsemble,
+      titre: 'Quel souhait choisis-tu ?', classe: 'mots', classeCarte: 'mot-doux', lireEnsemble: h.lireEnsemble,
       cartes: CONSTRUCTIONS.map((id) => ({ id, texte: SOUHAITS[id].texte })),
       orner: (x, b) => b.append(element('span', 'signature', SOUHAITS[x.id].signe)),
     })

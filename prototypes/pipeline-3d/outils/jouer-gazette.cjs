@@ -21,9 +21,8 @@ jouerAnnexe({ nom: 'gazette', parties: ['vrai', 'margot', 'faux', 'album', 'suit
   }
   const carte = async (id, nom) => {
     await p.waitForSelector(`.annexe [data-mot="${id}"]:not([disabled])`)
-    if (nom) { await p.waitForTimeout(250); await lisible('.annexe .cartes button'); await capture(nom) }
+    if (nom) { await p.waitForTimeout(250); await lisible('.annexe .cartes [data-mot]'); await capture(nom) }
     await p.click(`.annexe [data-mot="${id}"]`)
-    await p.click('.annexe .vert')
   }
   const timbre = async () => { await p.waitForSelector('.annexe.gagne'); await p.click('.annexe .vert') }
   const une = async (nom) => { await p.waitForSelector('.annexe.une'); await p.waitForTimeout(250); await lisible('.une-titre, .une-rectificatif'); await capture(nom); await p.click('.annexe .vert') }

@@ -78,8 +78,8 @@ jouerAnnexe({ nom: 'poste-jeux', parties: ['trouves', 'carte', 'soir'], patience
     await p.waitForSelector('[data-choix="annexe-oui"]'); await p.waitForTimeout(400); await capture('proposition')
     const joues = (await etat()).joues.filter((j) => j !== 'tournee-finie').join()
     await choix('annexe-oui')
-    await p.waitForSelector('[data-mot="pistache"]'); await p.click('[data-mot="pistache"]'); await capture('ami'); await p.click('.annexe .vert')
-    await p.waitForSelector('[data-mot="phare"]'); await p.click('[data-mot="phare"]'); await capture('image'); await p.click('.annexe .vert')
+    await p.waitForSelector('[data-mot="pistache"]'); await capture('ami'); await p.click('[data-mot="pistache"]')
+    await p.waitForSelector('[data-mot="phare"]'); await capture('image'); await p.click('[data-mot="phare"]')
     const poser = async (l) => { for (const t of l) await p.click(`.phrase-tas .etiquette:text-is("${t}")`) }
     await p.waitForSelector('.annexe.phrase'); await poser(['Ici,', 'brille', 'un grand phare', 'sur la mer.']); await capture('phrase')
     await p.click('.annexe .vert'); await p.click('.annexe .vert')          // relire ; puis le début juste reste

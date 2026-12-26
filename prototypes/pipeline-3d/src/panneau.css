@@ -79,6 +79,11 @@
 
 /* Choisir une carte en la lisant (src/cartes.ts) ; les mots doux (jeu 27). */
 .cartes { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+/* Toucher la carte la prend ; dessous (ou à droite, en liste), le 🔊 qui la lit avec Plume. */
+.carte-et-son { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.annexe .carte-son.carte-son.carte-son { flex: none; width: 56px; min-width: 56px; min-height: 48px; padding: 0; font-size: 22px; line-height: 1; text-align: center; border: 2px solid #C9A97E; border-radius: 12px; background: #FFFDF6; box-shadow: none; }
+:is(.titres, .legendes, .carnet-chat) .carte-et-son { flex-direction: row; width: 100%; }
+:is(.titres, .legendes, .carnet-chat) .carte-et-son > :first-child { flex: 1; min-width: 0; }
 .annexe .mot-doux { width: min(250px, 28vw); min-width: 170px; min-height: clamp(96px, 32vh, 150px); padding: 10px 14px; border-radius: 4px; border-color: #E3B8C0; background: #FFF4F2; font-size: clamp(20px, 5.6vh, 27px); line-height: 1.35; box-shadow: 0 3px 6px rgba(80, 40, 30, 0.2); }
 .annexe .mot-doux.choisi { border-color: #C4577A; border-width: 4px; }
 

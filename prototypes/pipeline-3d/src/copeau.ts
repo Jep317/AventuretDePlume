@@ -7,7 +7,7 @@ import { chargerPolice, PageAnnexe } from './annexe-page'
 import { annexes } from './annexes'
 import { Camera } from './camera'
 import { choisirCarte } from './cartes'
-import { ACCUEIL, CONSIGNE, FIN, HM, HM_NON, IL_PARLE, PAS_CA, PRENDRE, SCENES, TITRE, type Scene } from './copeau.textes'
+import { ACCUEIL, CONSIGNE, FIN, HM, HM_NON, IL_PARLE, PAS_CA, SCENES, TITRE, type Scene } from './copeau.textes'
 import { mainVers } from './deux-mains'
 import { jouerSon } from './farces'
 import { monterHutte } from './hutte-monde'
@@ -234,7 +234,7 @@ async function jouerScene(s: Scene, k: number): Promise<void> {
     await L.voir(vue, 1.1)
     await P.dire(HM)
     if (!k && !ecartees.length) await P.dire(CONSIGNE, true)
-    const c = await choisirCarte({ titre: TITRE, cartes: phrases, prendre: PRENDRE, classe: 'titres a-cote-de-lui', classeCarte: 'titre-journal', lireEnsemble: (t) => P.lireEnsemble(t), dire: P.direPanneau, ecartees })
+    const c = await choisirCarte({ titre: TITRE, cartes: phrases, classe: 'titres a-cote-de-lui', classeCarte: 'titre-journal', lireEnsemble: (t) => P.lireEnsemble(t), dire: P.direPanneau, ecartees })
     if (!c) return void P.finir(false)
     P.voix.couper()
     P.noter(`choisi : ${c.texte}`)

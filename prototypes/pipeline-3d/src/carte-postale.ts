@@ -118,11 +118,11 @@ async function ecrire(h: HoteCarte): Promise<Carte | null> {
   const fois = annexes.lire().reussis[JEU] ?? 0, jour = choixDuJour(fois, HEROS)
   const commun = { classe: 'theatre', classeCarte: 'carte-theatre', lireEnsemble: h.lireEnsemble }
   demander(T.QUESTIONS.ami)
-  const ami = await choisirCarte({ ...commun, titre: 'À qui veux-tu écrire ?', prendre: 'Je lui écris', cartes: jour.amis.map((id) => ({ id, texte: AMIS[id].cher })) })
+  const ami = await choisirCarte({ ...commun, titre: 'À qui veux-tu écrire ?', cartes: jour.amis.map((id) => ({ id, texte: AMIS[id].cher })) })
   if (!ami) return null
   demander(T.QUESTIONS.image)
   const image = await choisirCarte({
-    ...commun, titre: 'Quelle image ?', prendre: 'Je prends celle-là', cartes: jour.images.map((id) => ({ id, texte: IMAGES[id].legende })), classeCarte: 'carte-theatre carte-a-image',
+    ...commun, titre: 'Quelle image ?', cartes: jour.images.map((id) => ({ id, texte: IMAGES[id].legende })), classeCarte: 'carte-theatre carte-a-image',
     orner: (c, b) => { const i = element('span', 'vignette'); i.style.backgroundImage = `url("${URL_IMAGE[c.id]}")`; b.prepend(i) },
   })
   if (!image) return null

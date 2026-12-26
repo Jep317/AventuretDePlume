@@ -65,8 +65,8 @@ let rater
     verif(taille >= 28, `phrases trop petites : ${taille}`)
     await capture(`${jour}-phrases`)
     const carte = (j, oui = true) => p.locator('.carnet-chat .ligne-carnet', oui ? { hasText: new RegExp(j, 'i') } : { hasNotText: new RegExp(j, 'i') }).first()
-    if (seTromper) { await carte(jour, false).tap(); await p.click('.annexe .vert'); await p.waitForFunction(() => document.querySelector('.carnet-chat .ligne-carnet[disabled], .carnet-chat .ecartee')) }
-    await carte(jour).tap(); await p.click('.annexe .vert')
+    if (seTromper) { await carte(jour, false).tap(); await p.waitForFunction(() => document.querySelector('.carnet-chat .ligne-carnet[disabled], .carnet-chat .ecartee')) }
+    await carte(jour).tap()
   }
   const aller = async (l) => { await toucher(l); await p.waitForFunction((l) => { const e = window.tournee.etat(); return e.lieu === l && e.pret }, l); await p.waitForTimeout(900) }
   const cle = require('./heros.cjs').cle('plume.aventure.annexes.essai')
