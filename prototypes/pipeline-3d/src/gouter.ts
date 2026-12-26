@@ -1,6 +1,6 @@
 // Jeu annexe 1, le goûter (la boulangerie de Rosalie, lot JA1). Rosalie a les pattes dans la pâte : Plume passe derrière
 // le comptoir. Trois clients, chacun son billet : l'enfant LIT, touche les assiettes, compte ce qu'il faut payer (le
-// dernier donne un sac de dix : on rend la monnaie). Puis une gourmandise au choix, à manger ou à offrir ; ensuite on
+// dernier donne un sac de dix : on rend la monnaie). Quand on revient, d'autres situations : gouter-commandes.ts. Puis une gourmandise au choix, à manger ou à offrir ; ensuite on
 // peut revenir servir, ou acheter avec ses gemmes. Dans son panier, Plume garde jusqu'à trois gourmandises ; le carnet de
 // Rosalie dit, sans nommer la gourmandise, ce que chacun aime.
 // Trace (`boulangerie`) : le panier, qui a reçu quoi, les péchés mignons trouvés. La plus offerte ira sur la table de la
@@ -16,7 +16,7 @@ import { proposer } from './proposer'
 import { NOM } from './objets-trouves.textes'
 import { DELAIS, relancer } from './relance'
 import * as T from './gouter.textes'
-import { clientsDuGouter, prixDe } from './gouter-commandes'
+import { aCompter, clientsDuGouter, voulu } from './gouter-commandes'
 import { GOURMANDISES, GOUTS, LISTE, type Client, type Gourmandise, type Replique } from './gouter.textes'
 
 /** Le visage des clients, pour le panneau où ils paient. */
@@ -101,21 +101,20 @@ function addition(veut: Client['veut']): (string | HTMLElement)[] {
 // ─── Un client ───────────────────────────────────────────────────────────────────────────────────────────────────
 /** Le billet du client, sous les étiquettes du comptoir : on le lit pendant qu'on remplit le plateau. Il clignote quand il
  *  arrive (panneau.css), pour qu'on le voie. En haut, à l'écart des assiettes : partir, l'aide à la lecture, le mot de Plume. */
-function ouvrirBillet(h: HoteGouter, c: Client, valider: () => void, arreter: () => void) {
+function ouvrirBillet(h: HoteGouter, texte: string, avant: string | null, valider: () => void, arreter: () => void) {
   const e = element('div', 'billet au-comptoir'), haut = element('div', 'billet-haut')
   const note = element('p', 'billet-note'), lignes = element('div', 'billet-boutons')
   note.hidden = true
-  lignes.append(bouton('◀ Arrêter', arreter), bouton('Lire avec Plume', () => h.lireEnsemble(c.billet)))
-  haut.append(lignes, note)
-  e.append(element('p', 'billet-texte', c.billet), bouton('C’est prêt !', valider, 'vert'))
+  lignes.append(bouton('◀ Arrêter', arreter), bouton('Lire avec Plume', () => h.lireEnsemble(texte)))
+  haut.append(lignes, ...(avant ? [element('p', 'billet-avant', `Avant : ${avant}`)] : []), note)
+  e.append(element('p', 'billet-texte', texte), bouton('C’est prêt !', valider, 'vert'))
   document.body.append(haut, e)
   return { note: (t: string) => { note.textContent = t; note.hidden = !t }, trembler: () => trembler(e), fermer: () => { e.remove(); haut.remove() } }
 }
-/** Sert un client ; faux si l'enfant a arrêté. */
-async function servir(h: HoteGouter, b: Boutique, c: Client): Promise<boolean> {
-  const p = new Plateau(c.veut)
+/** Un billet, un plateau (celui-là, `p.poses` peut déjà être garni) ; faux si l'enfant a arrêté. */
+async function preparer(h: HoteGouter, b: Boutique, p: Plateau, texte: string, avant: string | null): Promise<boolean> {
   let agir: (x: 'valider' | 'arreter') => void = () => {}
-  const billet = ouvrirBillet(h, c, () => agir('valider'), () => agir('arreter'))
+  const billet = ouvrirBillet(h, texte, avant, () => agir('valider'), () => agir('arreter'))
   const aider = (r: Replique) => { billet.note(r.texte); h.taire(); void dit(h, r) }
   try {
     for (;;) {
@@ -129,19 +128,37 @@ async function servir(h: HoteGouter, b: Boutique, c: Client): Promise<boolean> {
       if (typeof x === 'number') { p.retirer(x); billet.note(''); continue }
       if (x !== 'valider') { if (p.poser(x)) billet.note(''); else aider(T.NOTES.plein); continue }
       const v = p.valider()
-      if (v === 'juste') break
+      if (v === 'juste') return true
       billet.trembler()
       aider(T.NOTES[v])
     }
-  } finally { billet.fermer() }
-  h.taire()
-  const prix = prixDe(c.veut), client = { nom: NOM[c.qui], portrait: PORTRAITS[`../modele/portraits/${c.qui}.jpg`] }
-  void dit(h, c.donne ? (c.donne > 10 ? T.MONNAIE_VINGT : T.MONNAIE)[c.qui] : T.PAYER)
-  const paye = c.donne
-    ? await rendreMonnaie({ prix, donne: c.donne, client, dire: h.dire })
-    : await composerSomme({ titre: 'Combien cela coûte-t-il ?', client, cible: prix, comptoir: addition(c.veut), dire: h.dire })
-  h.taire()
-  if (!paye) return false
+  } finally { billet.fermer(); h.taire() }
+}
+/** Le client paie : une somme, la monnaie, ce qui manque ou la moitié. Faux si l'enfant a arrêté. */
+async function encaisser(h: HoteGouter, c: Client): Promise<boolean> {
+  const { sorte, prix, cible } = aCompter(c), nom = NOM[c.qui]
+  const client = { nom, portrait: PORTRAITS[`../modele/portraits/${c.qui}.jpg`] }
+  void dit(h, sorte === 'somme' ? T.PAYER : sorte === 'manque' ? T.MANQUE : sorte === 'moitie' ? T.MOITIE : (c.donne! > 10 ? T.MONNAIE_VINGT : T.MONNAIE)[c.qui])
+  try {
+    if (sorte === 'monnaie') return await rendreMonnaie({ prix, donne: c.donne!, client, dire: h.dire })
+    const [titre, comptoir] = sorte === 'somme' ? ['Combien cela coûte-t-il ?', addition(voulu(c))]
+      : sorte === 'manque' ? ['Combien manque-t-il ?', ['Prix : ', gemmes(prix), `${nom} te donne : `, gemmes(c.donne!)]]
+      : ['Combien paie chacun ?', ['Prix : ', gemmes(prix), `${nom} et ${c.partage} paient la même chose.`]]
+    return await composerSomme({ titre, client, cible, comptoir, dire: h.dire })
+  } finally { h.taire() }
+}
+/** Sert un client ; faux si l'enfant a arrêté. */
+async function servir(h: HoteGouter, b: Boutique, c: Client): Promise<boolean> {
+  const p = new Plateau(c.veut)
+  if (!(await preparer(h, b, p, c.billet, null))) return false
+  if (c.change) {
+    // Au dernier moment, il change d'avis : le plateau reste comme il est, à l'enfant de le corriger.
+    void dit(h, T.CHANGE[c.qui])
+    const q = new Plateau(c.change.veut)
+    q.poses = p.poses
+    if (!(await preparer(h, b, q, c.change.billet, c.billet))) return false
+  }
+  if (!(await encaisser(h, c))) return false
   await b.donner(c.qui)
   await dit(h, T.SERVI[c.qui])
   return true

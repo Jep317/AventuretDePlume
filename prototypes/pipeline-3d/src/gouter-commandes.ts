@@ -1,7 +1,9 @@
 // Les commandes du goûter. Les trois premiers goûters sont écrits à la main (gouter.textes.ts) ; ensuite, chaque goûter est
 // nouveau et les calculs montent (Jérémie, 26/12 : « faire varier les calculs. S'il le fait plusieurs fois, il est à l'aise ») :
-//   - goûters 4 à 6 : des sommes de 7 à 12, des billets courts, et le dernier client donne un sac de vingt ;
-//   - à partir du 7e : des sommes de 10 à 19, et les deux derniers donnent un sac de vingt.
+// des sommes de 7 à 12 aux goûters 4 à 6, de 10 à 19 à partir du 7e.
+// Et ce n'est pas toujours la même histoire (Jérémie, 26/12 : « trois brioches, puis au dernier moment il en enlève une ») :
+// un client change d'avis quand son plateau est prêt, un autre n'a pas assez, deux amis partagent. La monnaie à rendre ne
+// revient qu'une fois par goûter, au plus. PROGRAMME dit qui fait quoi.
 // Le rang du goûter fixe le tirage : qui s'arrête au milieu retrouve les mêmes billets.
 import { GOURMANDISES, GOUTERS, LISTE, type Client, type Gourmandise } from './gouter.textes'
 
@@ -43,17 +45,75 @@ const DEMANDES: Client['veut'][] = (() => {
   return out
 })()
 
+type Avis = 'enlever' | 'ajouter' | 'echanger' | null
+type Compte = 'somme' | 'monnaie' | 'manque' | 'moitie'
+/** Les goûters 4, 5 et 6, puis ceux qui tournent. Pour chaque client : son changement d'avis, et ce qu'il y a à compter. */
+const PROGRAMME: [Avis, Compte][][] = [
+  [['enlever', 'somme'], [null, 'manque'], [null, 'monnaie']],
+  [['ajouter', 'somme'], [null, 'manque'], ['enlever', 'somme']],
+  [[null, 'monnaie'], ['echanger', 'somme'], [null, 'manque']],
+]
+const PROGRAMME_AISE: [Avis, Compte][][] = [
+  [['echanger', 'somme'], [null, 'moitie'], [null, 'monnaie']],
+  [['enlever', 'manque'], [null, 'somme'], ['ajouter', 'moitie']],
+  [[null, 'manque'], ['enlever', 'monnaie'], ['echanger', 'somme']],
+  [['ajouter', 'somme'], [null, 'moitie'], ['enlever', 'manque']],
+]
+const pieces = (veut: Client['veut']) => LISTE.reduce((s, g) => s + (veut[g] ?? 0), 0)
+const avec = (veut: Client['veut'], g: Gourmandise, n: number): Client['veut'] => { const { [g]: avant = 0, ...reste } = veut; return avant + n ? { ...reste, [g]: avant + n } : reste }
+
+/** Le changement d'avis se prépare à l'envers : de ce que le client veut finalement (`fin`) à ce qu'il demande d'abord. */
+function changer(fin: Client['veut'], avis: NonNullable<Avis>, h: () => number): { avant: Client['veut']; billet: string } | null {
+  const l = melanger(LISTE, h), a = (g: Gourmandise) => fin[g] ?? 0
+  if (avis === 'enlever') {
+    const g = pieces(fin) < PIECES_MAX && (l.find((x) => a(x) === 2) ?? l.find((x) => a(x) < 2 && (a(x) || Object.keys(fin).length < 3)))
+    return g ? { avant: avec(fin, g, 1), billet: a(g) ? `Finalement, ${dire(g, 1)} de moins, s’il te plaît.` : `Finalement, je ne veux plus de ${GOURMANDISES[g].nom}.` } : null
+  }
+  if (avis === 'ajouter') {
+    const g = l.find((x) => a(x) && pieces(fin) > 2), n = g && a(g) > 1 && pieces(fin) > 3 ? 2 : 1
+    return g ? { avant: avec(fin, g, -n), billet: `Ajoute ${a(g) > n ? 'encore' : 'aussi'} ${dire(g, n)}, s’il te plaît.` } : null
+  }
+  const g = l.find((x) => a(x) === 1), autre = l.find((x) => !a(x))!
+  if (!g) return null
+  const { le } = GOURMANDISES[autre]
+  return { avant: avec(avec(fin, g, -1), autre, 1), billet: `À la place ${le.startsWith('le ') ? `du ${le.slice(3)}` : `de ${le}`}, je veux ${dire(g, 1)}.` }
+}
+
+/** Ce que le client veut quand il paie. */
+export const voulu = (c: Client): Client['veut'] => c.change?.veut ?? c.veut
+/** Ce que l'enfant doit trouver, en gemmes. */
+export function aCompter(c: Client): { sorte: Compte; prix: number; cible: number } {
+  const prix = prixDe(voulu(c))
+  if (c.partage) return { sorte: 'moitie', prix, cible: prix / 2 }
+  if (!c.donne) return { sorte: 'somme', prix, cible: prix }
+  return c.donne > prix ? { sorte: 'monnaie', prix, cible: c.donne - prix } : { sorte: 'manque', prix, cible: prix - c.donne }
+}
+
 /** Les trois clients du goûter de rang `fois` (0 : le premier). */
 export function clientsDuGouter(fois: number): Client[] {
   if (fois < GOUTERS.length) return GOUTERS[fois]
-  const h = hasard(fois), aise = fois >= 2 * GOUTERS.length
-  const [bas, haut] = aise ? [10, 19] : [7, 12]
+  const h = hasard(fois), rang = fois - GOUTERS.length, aise = rang >= PROGRAMME.length
+  const [bas, haut] = aise ? [10, 19] : [7, 12], sac = aise ? 10 : 5
+  const programme = aise ? PROGRAMME_AISE[(rang - PROGRAMME.length) % PROGRAMME_AISE.length] : PROGRAMME[rang]
   const sommes = new Set<number>()
   return melanger(Object.keys(AMI), h).slice(0, 3).map((qui, i) => {
+    const [avis, compte] = programme[i]
     // Trois sommes différentes dans un même goûter : on recompte à chaque fois.
-    const veut = melanger(DEMANDES.filter((v) => { const p = prixDe(v); return Object.keys(v).length <= (aise || i === 2 ? 3 : 2) && p >= bas && p <= haut && !sommes.has(p) }), h)[0]
-    sommes.add(prixDe(veut))
-    const billet = ecrire(melanger(Object.entries(veut) as [Gourmandise, number][], h), qui, h)
-    return { qui, billet, veut, ...(i === 2 || (aise && i === 1) ? { donne: 20 } : {}) }
+    const possibles = DEMANDES.filter((v) => {
+      const p = prixDe(v)
+      return Object.keys(v).length <= (aise || i === 2 ? 3 : 2) && p >= bas && p <= haut && !sommes.has(p) && (compte !== 'manque' || p > sac) && (compte !== 'moitie' || p % 2 === 0)
+    })
+    for (const veut of melanger(possibles, h)) {
+      const c = avis && changer(veut, avis, h)
+      if (avis && !c) continue
+      sommes.add(prixDe(veut))
+      const debut = c ? c.avant : veut
+      return {
+        qui, veut: debut, billet: ecrire(melanger(Object.entries(debut) as [Gourmandise, number][], h), qui, h),
+        ...(c ? { change: { billet: c.billet, veut } } : {}),
+        ...(compte === 'monnaie' ? { donne: 20 } : compte === 'manque' ? { donne: sac } : compte === 'moitie' ? { partage: AMI[qui] } : {}),
+      }
+    }
+    throw new Error(`Pas de commande pour ${avis}, ${compte}`)
   })
 }
