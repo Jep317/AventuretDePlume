@@ -4,6 +4,7 @@ import { annexes } from './annexes'
 import { COFFRE } from './fin-journee.dessins'
 import { bouton, element } from './panneau'
 import { GEMME } from './payer'
+import { sortie } from './reglages-parent'
 
 interface PourLeCoffre {
   ecran: HTMLElement
@@ -78,7 +79,7 @@ export function note(f: number, dans: number): void {
     g.gain.setValueAtTime(0.0001, t)
     g.gain.exponentialRampToValueAtTime(0.07, t + 0.015)
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35)
-    o.connect(g).connect(sons.destination)
+    o.connect(g).connect(sortie(sons))
     o.start(t)
     o.stop(t + 0.4)
   } catch { /* pas de son ici : l'image suffit */ }

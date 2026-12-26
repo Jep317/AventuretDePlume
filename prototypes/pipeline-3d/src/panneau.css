@@ -30,6 +30,8 @@
 .touches.fini { visibility: hidden; }
 .rangee { display: flex; gap: 5px; justify-content: center; }
 .annexe .touches button { --k: clamp(38px, 11.6vh, 58px); width: calc(var(--k) * 1.08); height: var(--k); min-height: 0; padding: 0; font-size: calc(var(--k) * 0.56); line-height: 1; font-weight: bold; color: #2A5D9A; border-width: 1px; box-shadow: 0 2px 0 #D6CFBD; }
+/* AZERTY (réglage du parent) : dix touches par rangée. */
+.annexe .touches.azerty button:not(.espace) { width: min(calc(var(--k) * 1.08), calc((100vw - 320px) / 10)); }
 .annexe .touches .voyelle { color: #C4453F; }
 .annexe .touches .accents button { background: #F4EAD3; }
 .annexe .touches .plus { font-size: calc(var(--k) * 0.4); color: #6B5540; }
@@ -102,6 +104,7 @@
   .touches .accents { flex-wrap: wrap; }
   .annexe .touches .espace { width: calc(var(--k) * 4) !important; }
   .annexe .touches button { width: min(calc(var(--k) * 1.08), calc((100vw - 74px) / 7)); }
+  .annexe .touches.azerty button:not(.espace) { width: min(calc(var(--k) * 1.08), calc((100vw - 89px) / 10)); }
 }
 @media (prefers-reduced-motion: reduce) { .tremble, .annexe.gagne .timbre { animation: none; } }
 
