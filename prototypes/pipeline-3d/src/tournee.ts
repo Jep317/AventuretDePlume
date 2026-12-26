@@ -2348,7 +2348,7 @@ async function finirLeCourrier(n: number): Promise<'fini'> {
 }
 
 // ─── Le matin, sur la place (revu le 21/12 : il faut une raison et un chemin pour aller au pont) ─────────────
-const { rejoindreMargot, lireLaGazette, matin, leLendemain, afficherLeJournal, versLeMoulin, leMatin } = monterMatin(page)   // le lendemain matin
+const { rejoindreMargot, lireLaGazette, matin, seReveiller, leLendemain, afficherLeJournal, versLeMoulin, leMatin } = monterMatin(page)   // le lendemain matin
 /** Où Margot se pose : la margelle de la fontaine (place_fontaine en 0,4 ; -1, sa margelle à 40 cm, côté Plume). */
 const MARGELLE = new Vector3(0.4, 0.42, -0.33)
 /** La gazette du matin, punaisée au milieu du panneau (la place « affiche » que l'atelier lui gardait). */
@@ -2508,6 +2508,9 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
       await arriver(n, etat.lieu, null)
       majDecor()
       await versLeMoulin(n)
+    } else if (repris && reprise!.plus.reveil === true) {
+      await porterCasquette()
+      await seReveiller(n)
     } else if (!repris && params.has('matin')) {
       await porterCasquette()
       await leMatin(n)

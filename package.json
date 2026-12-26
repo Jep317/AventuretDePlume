@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:en-ligne": "tsc -b && node outils/en-ligne.cjs",
     "test": "vitest run",
     "lint": "oxlint src",
     "preview": "vite preview"

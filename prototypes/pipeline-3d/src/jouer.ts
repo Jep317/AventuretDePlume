@@ -44,6 +44,7 @@ import { pourHeros } from './heros-textes'
 import { $, brancherPleinEcran, params, pleinEcran } from './page'
 import { Voix } from './voix'
 import { souvenirs } from './souvenirs'
+import { LENDEMAIN_OUVERT } from './parties'
 import { CLE_COURRIER, ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
 
 // Les images d'attente : avec Plume, ou sans si une mascotte joue.
@@ -367,6 +368,7 @@ addEventListener('message', (e) => {
     b.disabled = false
     b.textContent = liste[rang].bouton
   }
+  if (m.fin && m.suite?.vers === 'a-suivre') return aSuivre()
   if (m.fin && courrier) { cadre?.remove(); cadre = null; ecran('À bientôt pour le courrier !', true); return }
   if (m.fin) {
     if (rang + 1 >= liste.length && !params.has('seulement') && !params.has('depart')) { const t = suite(liste[rang].page, m.suite, m.etat); if (t) liste.push(t) }
@@ -480,6 +482,19 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
   }
   deuxBoutons()
 }
+/** La partie ouverte en ligne est finie (src/parties.ts) : rentrer à l'île, ou tout rejouer. Recommencer efface la partie gardée
+ *  pour la suite : on le redemande, comme dans `proposerDeReprendre`. */
+function aSuivre(): void {
+  cadre?.remove()
+  cadre = null
+  const avec = (titre: string, l: [string, () => void][]) => {
+    ecran(titre, true)
+    document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
+    boutonsDuBas(l)
+  }
+  avec('À suivre !', [["🏝️ Retour à l'île", () => location.assign(MAISON)], ['↻ Rejouer', () =>
+    avec('Recommencer toute l’histoire ?', [['Non', aSuivre], ['Oui, depuis le début', neuve]])]])
+}
 function boutonsDuBas(l: [string, () => void][]): void {
   const p = document.createElement('div')
   p.className = 'fin'
@@ -491,6 +506,7 @@ conductrice = estConductrice(gardee?.transmis.conduit)     // le courrier la lit
 if (params.has('depart')) void ouvrirDefi(params.get('depart')!)
 else if (params.has('courrier')) ouvrirCourrier(false)
 else if (params.has('apres-tempete') && !demande) ouvrirVillage(false)
+else if (gardee?.point?.plus.reveil === true && !LENDEMAIN_OUVERT) aSuivre()
 else if (gardee) proposerDeReprendre(gardee)
 else {
   ecran(depart ? liste[depart].titre ?? null : TITRE)

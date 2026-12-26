@@ -5713,3 +5713,9 @@ La poste (`poste-mystere.html`) est le centre : on en part et on y revient. La t
 - **Une caméra qui suit** quelqu'un dans une galerie qui tourne passe à travers la roche si elle est en retard : la ramener devant la paroi APRÈS l'adoucissement (`devantLaParoi`, src/grottes-jeu.ts). Aucun robot ne le voit ; il faut regarder les images pendant la marche.
 - **Page de relecture** : deux cases ne portent jamais le même nom, `caseDe` les confondrait (« secret » était dans l'enquête et dans la fête).
 - **Ce qui a coûté le plus** : le temps des robots. Trois à la fois sur quatre cœurs ; au-delà, les attentes de 90 s échouent sans que le jeu soit en cause.
+
+## Ouvrir l'aventure en ligne partie par partie (26/12)
+
+- **Tout est dans `main`, la suite n'est pas publiée** : `outils/en-ligne.cjs` (à la racine) construit les seules pages des parties ouvertes (`lien.cjs --pages …`) et dit laquelle aux pages (`VITE_PARTIE_OUVERTE`, lu par `src/parties.ts`). Sans ce réglage, tout est ouvert : le lien ★ et les robots ne changent pas.
+- **Finir une partie** : la page garde un point au bord de la suite (`plus.reveil`), puis `signalerFin({ vers: 'a-suivre' })`. jouer.ts montre « À suivre ! », aussi quand l'enfant revient ; recommencer est redemandé, car cela efface ce point. Partie ouverte plus tard : « Reprendre » part de là.
+- **Robots** : `jouer-prologue.cjs --lien ../../dist --partie1` ; `jouer-reprise.cjs --seulement tournee-reveil` (la suite vient de s'ouvrir).

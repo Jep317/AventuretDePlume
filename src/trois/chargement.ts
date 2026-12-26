@@ -2,6 +2,7 @@ import { MeshStandardMaterial, SRGBColorSpace, Texture, type SkinnedMesh } from 
 import { Personnage, type Fiche } from '../../prototypes/pipeline-3d/src/personnage'
 import type { CompanionId } from '../data/companions'
 import { TACTILE, webgl } from './moteur'
+import { JEU_3D } from '../enLigne'
 
 /**
  * Les modèles des compagnons (public/trois/, rangés par prototypes/pipeline-3d/outils/compagnons.ts) : à part du
@@ -73,7 +74,7 @@ let oui: boolean | null = null
 /** La 3D est-elle possible ici ? (`#2d` dans l'adresse la coupe, pour comparer.) */
 export function troisPossible(): boolean {
   if (oui === null) {
-    oui = location.protocol !== 'file:' && !/(^|[#&])2d\b/.test(location.hash) && webgl()
+    oui = JEU_3D && location.protocol !== 'file:' && !/(^|[#&])2d\b/.test(location.hash) && webgl()
   }
   return oui
 }

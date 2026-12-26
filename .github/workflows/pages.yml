@@ -23,9 +23,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            prototypes/pipeline-3d/package-lock.json
       - run: npm ci
+      - run: npm ci
+        working-directory: prototypes/pipeline-3d
       - run: npm test
-      - run: npm run build
+      - run: npm run build:en-ligne
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
