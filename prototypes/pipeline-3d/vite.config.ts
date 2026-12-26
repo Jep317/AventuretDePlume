@@ -133,11 +133,19 @@ function pause(): Plugin {
   }
 }
 
+// L'interface commune (src/interface.ts : lettres, icônes, visage de qui parle), ajoutée à chaque page.
+function interfaceCommune(): Plugin {
+  return {
+    name: 'interface-commune',
+    transformIndexHtml: { order: 'pre', handler: () => [{ tag: 'script', attrs: { type: 'module', src: '/src/interface.ts' }, injectTo: 'head' as const }] },
+  }
+}
+
 // Une seule page, dans un seul fichier : le modèle et son image y sont rangés.
 // PAGE=poste npx vite build : la page d'un tableau (poste.html), dans dist-poste/.
 const page = process.env.PAGE
 export default defineConfig({
-  plugins: [modelesAlleges(), pause(), ...(pages ? [fichiersAnnonces()] : [viteSingleFile()])],
+  plugins: [modelesAlleges(), pause(), interfaceCommune(), ...(pages ? [fichiersAnnonces()] : [viteSingleFile()])],
   resolve: { dedupe: ['three'] },
   assetsInclude: ['**/*.glb'],
   ...(pages ? { base: './' } : {}),

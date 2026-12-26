@@ -5883,3 +5883,14 @@ L'aventure suit ce que le parent a réglé dans le jeu (`plume.save`, lue à l'o
 - **Un écrit nouveau s'essaie dans les trois longueurs** : `LONGUEUR=P5` devant n'importe quel robot, avec l'espion de lecture (28 points à 915 × 412). Trouvé ainsi : une feuille limitée à 3 ou 4 lignes écrit un texte long tout petit (`ecrire`, `src/lire.ts`, en permet maintenant 8) ; `Lecture` s'approche d'elle-même quand il le faut (`assezPres`) ; la gazette longue se lit en deux fois (« La suite ») ; les plaques du carrefour des grottes se lisent de près (`ChoixDePres`), même courtes elles étaient trop petites.
 - **La vue de près ne recule jamais** (`assezPres`, src/lire.ts) : elle part de la distance la plus courte de la page (`orbit.minDistance` : 10 à 12 cm à la gare et à la poste, 40 ailleurs). Un minimum écrit en dur avait rendu illisible le petit mot de la montre d'Hector, dans les trois longueurs. Quand `lire.ts` change, regarder aussi un tout petit papier (`jouer-horloge.cjs --jusque heure`), pas seulement une grande feuille.
 - **Une aide ou une consigne reste juste dans les trois longueurs** : ne pas parler d'un numéro de ligne ou « du nombre » si une des versions n'en a pas, ou en a deux.
+
+## L'interface commune (tour des graphismes, lot 4, 26/12)
+
+- `src/interface.ts` et `interface.css` sont ajoutés à **chaque page** par `vite.config.ts` : aucune page à retoucher.
+- Une seule police, Andika, boutons compris ; les icônes (📜 🔊 🏠…) sont **dessinées et embarquées** (`src/icones`,
+  refaites par `outils/icones.py`) : un nouveau signe s'ajoute à sa liste, sinon il change d'un téléphone à l'autre.
+- Un panneau est crème (`#fffaf0`, bord `#c9a97e`). Seuls les écrits qui sont des objets de l'histoire gardent leur
+  matière (papier, bois, craie, lettre violette).
+- La bulle montre **le visage de qui parle**, d'après le nom écrit : une image de 96 px par personnage dans
+  `src/visages-bulle/`. Personnage nouveau : l'ajouter à `src/portraits.ts`, `outils/portraits.cjs`, puis en faire la
+  petite image (webp 96 px). Sans image, la bulle reste comme avant.

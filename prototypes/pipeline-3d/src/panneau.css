@@ -11,7 +11,7 @@
 .annexe-son { width: 48px; padding: 0; border-radius: 24px !important; }
 .annexe-corps { display: flex; flex-direction: column; gap: clamp(6px, 2vh, 14px); align-items: center; }
 .annexe-boutons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.annexe-note { margin: 0; align-self: center; padding: 4px 14px; border-radius: 12px; background: #FFF; border: 1px solid #E0CDA8; font-size: clamp(16px, 4.2vh, 21px); line-height: 1.35; text-align: center; }
+.annexe-note { margin: 0; align-self: center; padding: 4px 14px; border-radius: 12px; background: #FFFAF0; border: 1px solid #C9A97E; font-size: clamp(16px, 4.2vh, 21px); line-height: 1.35; text-align: center; }
 .tremble { animation: tremble 0.4s ease; }
 @keyframes tremble { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
 

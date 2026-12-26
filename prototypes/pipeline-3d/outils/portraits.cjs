@@ -2,6 +2,7 @@
 //   [CHROMIUM=/opt/pw-browsers/chromium] node outils/portraits.cjs ondine perle …   → modele/portraits/<nom>.png
 const { lancerNavigateur } = require('./robot.cjs')
 const path = require('path')
+const { servir } = require('./serveur.cjs')
 const fs = require('fs')
 ;(async () => {
   const noms = process.argv.slice(2)
@@ -10,7 +11,8 @@ const fs = require('fs')
   const b = await lancerNavigateur()
   const p = await b.newPage({ viewport: { width: 256, height: 256 } })
   p.on('pageerror', (e) => console.log('ERR', e.message))
-  await p.goto('file://' + path.resolve(__dirname, '../dist-portraits/portraits.html'))
+  const s = servir(path.resolve(__dirname, '../dist-portraits'))  // les mascottes se lisent à côté de la page
+  await p.goto(s.base + 'portraits.html')
   await p.waitForFunction(() => window.pret, null, { timeout: 120000 })
   for (const n of noms) {
     const url = await p.evaluate((n) => window.portrait(n), n)
@@ -18,4 +20,5 @@ const fs = require('fs')
     console.log('portrait', n)
   }
   await b.close()
+  s.fermer()
 })()
