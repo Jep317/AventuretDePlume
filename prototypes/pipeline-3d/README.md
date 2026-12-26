@@ -5717,5 +5717,5 @@ La poste (`poste-mystere.html`) est le centre : on en part et on y revient. La t
 ## Ouvrir l'aventure en ligne partie par partie (26/12)
 
 - **Tout est dans `main`, la suite n'est pas publiée** : `outils/en-ligne.cjs` (à la racine) construit les seules pages des parties ouvertes (`lien.cjs --pages …`) et dit laquelle aux pages (`VITE_PARTIE_OUVERTE`, lu par `src/parties.ts`). Sans ce réglage, tout est ouvert : le lien ★ et les robots ne changent pas.
-- **Finir une partie** : la page garde un point au bord de la suite (`plus.reveil`), puis `signalerFin({ vers: 'a-suivre' })`. jouer.ts montre « À suivre ! », aussi quand l'enfant revient ; recommencer est redemandé, car cela efface ce point. Partie ouverte plus tard : « Reprendre » part de là.
+- **Finir une partie** : la page garde un point au bord de la suite (`plus.reveil`), puis `signalerFin({ vers: 'a-suivre' })`. jouer.ts montre « À suivre ! », aussi quand l'enfant revient, et dit d'attendre un peu ; il ne propose pas de rejouer (cela effacerait ce point), mais dit qu'une autre mascotte peut jouer depuis le début : elle a sa propre partie. Partie ouverte plus tard : « Reprendre » part de là.
 - **Robots** : `jouer-prologue.cjs --lien ../../dist --partie1` ; `jouer-reprise.cjs --seulement tournee-reveil` (la suite vient de s'ouvrir).

@@ -5,7 +5,7 @@
 // POURQUOI elle se remplit (Jérémie, 23/12 : « Pourquoi on a trouvé ça ? »), et le redit quand on touche la case.
 //   await finDeJournee({ jour: 'nuit', etat, dire, vite, muet })
 // À appeler par la page du moteur, à la fin de la journée et avant `signalerFin`. Les gemmes ne se donnent qu'une fois par
-// partie (registre, `fin:<jour>`), dans la bourse d'ESSAI de l'aventure (src/annexes.ts) : jamais dans la sauvegarde du jeu.
+// partie (registre, `fin:<jour>`), dans la bourse du jeu (src/annexes.ts).
 import './fin-journee.css'
 import { musiqueIci } from './ambiance'
 import { annexes, type Trace } from './annexes'

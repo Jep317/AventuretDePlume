@@ -37,7 +37,7 @@ import sansGrottes from './attente/mascottes/grottes.webp'
 import plumeSuite from './attente/fin-suite.webp'
 import sansSuite from './attente/mascottes/fin-suite.webp'
 import { oublierLesJournees } from './fin-journee'
-import { PHRASE_LONGUE, phraseVers } from './attente.textes'
+import { PHRASE_A_SUIVRE, PHRASE_LONGUE, phraseVers } from './attente.textes'
 import { ambianceVoulue, garderAmbiance } from './ambiance'
 import { lireDAvance, suspendre } from './avance'
 import { pourHeros } from './heros-textes'
@@ -482,18 +482,15 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
   }
   deuxBoutons()
 }
-/** La partie ouverte en ligne est finie (src/parties.ts) : rentrer à l'île, ou tout rejouer. Recommencer efface la partie gardée
- *  pour la suite : on le redemande, comme dans `proposerDeReprendre`. */
+/** La partie ouverte en ligne est finie (src/parties.ts). On ne propose pas de rejouer : cela effacerait la partie gardée pour
+ *  la suite. Une autre mascotte, choisie au vestiaire, a la sienne et commence au début (src/reprise.ts). */
 function aSuivre(): void {
   cadre?.remove()
   cadre = null
-  const avec = (titre: string, l: [string, () => void][]) => {
-    ecran(titre, true)
-    document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
-    boutonsDuBas(l)
-  }
-  avec('À suivre !', [["🏝️ Retour à l'île", () => location.assign(MAISON)], ['↻ Rejouer', () =>
-    avec('Recommencer toute l’histoire ?', [['Non', aSuivre], ['Oui, depuis le début', neuve]])]])
+  ecran('À suivre !', true)
+  document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
+  boutonsDuBas([["🏝️ Retour à l'île", () => { taireEnChemin(); location.assign(MAISON) }]])
+  direEnChemin(PHRASE_A_SUIVRE)
 }
 function boutonsDuBas(l: [string, () => void][]): void {
   const p = document.createElement('div')

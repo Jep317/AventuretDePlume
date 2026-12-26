@@ -5,8 +5,8 @@
 //   - `mettreAuTableau(page, cadre de enquete.html, photo)` : le soir, les papiers rapportés, une mauvaise case d'abord.
 const GEMMES = { tournee: 20, nuit: 30, 'la-haut': 40, enquete: 50, horloge: 60 }
 const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi}${plus === undefined ? '' : ' : ' + JSON.stringify(plus)}`) }
-const { cle } = require('./heros.cjs')   // une bourse par mascotte
-const bourse = (f) => f.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{"gemmes":30}').gemmes, cle('plume.aventure.annexes.essai'))
+const { cle } = require('./heros.cjs')   // la bourse du jeu ; sans lui, une bourse d'essai par mascotte
+const bourse = (f) => f.evaluate((k) => JSON.parse(localStorage.getItem('plume.save') ?? '{}').gems ?? JSON.parse(localStorage.getItem(k) ?? '{"gemmes":30}').gemmes, cle('plume.aventure.annexes.essai'))
 /** Ce qui dépasse de l'écran, ou s'écrit trop petit. */
 const defauts = (f) => f.evaluate(async () => {
   // Les dessins qui se collent (agrandis un instant, fj-colle) dépassent leur place : on juge l'écran posé.

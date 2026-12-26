@@ -241,7 +241,7 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   await passerLaFin(f, 'tournee', capture)
   if (PARTIE1) {
     const aSuivre = async (nom) => {
-      await p.waitForFunction(() => document.querySelector('.titre').textContent === 'À suivre !' && document.querySelectorAll('#carte .fin button').length === 2 && !document.querySelector('iframe'), null, { timeout: 60000 })
+      await p.waitForFunction(() => document.querySelector('.titre').textContent === 'À suivre !' && document.querySelectorAll('#carte .fin button').length === 1 && document.querySelector('#phrase').textContent.includes('autre mascotte') && !document.querySelector('iframe'), null, { timeout: 60000 })
       await capture(nom)
     }
     const gardee = () => p.evaluate(() => localStorage.getItem('plume.aventure.reprise.essai'))
@@ -251,12 +251,15 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
     fs.writeFileSync(`${dossier}/partie-gardee.json`, avant)
     await p.reload()
     await aSuivre('a-suivre-rouvert')
-    await p.click('#carte .fin button:nth-child(2)')
-    await capture('recommencer')
-    await p.click('#carte .fin button:nth-child(1)')
-    await aSuivre('a-suivre-non')
     verif((await gardee()) === avant, 'la partie gardée a changé')
+    const gemmes = () => p.evaluate(() => JSON.parse(localStorage.getItem('plume.save')).gems)
+    verif((await gemmes()) === 27, `les gemmes de l'aventure ne sont pas dans la bourse du jeu : ${await gemmes()}`)
     await Promise.all([p.waitForURL(/index\.html/), p.click('#carte .fin button:nth-child(1)')])
+    // De retour dans le jeu : les 27 gemmes sont là.
+    await p.waitForSelector('.splash button, button.btn-primary')
+    await p.click('.splash button, button.btn-primary')
+    await p.waitForFunction(() => [...document.querySelectorAll('.topbar .counter')].some((e) => e.textContent.trim() === '27'), null, { timeout: 15000 })
+    await capture('retour-au-jeu')
     sansFautes()
     console.log(`OK : la première partie en ligne, du jeu à « À suivre ! », ${n} captures dans ${dossier}`)
     await b.close()
