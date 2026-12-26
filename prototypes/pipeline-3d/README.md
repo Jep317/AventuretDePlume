@@ -3784,6 +3784,11 @@ rideau ; le cahier garde neuf pièces à revoir et la préférée (`trace('theat
   vraie place ; Hector, Lucien et Milo, prêtés à la place, y restent donc quand on y va (`dresserTheatre`, `mettreATable`).
   Avant, ils rentraient rue de Mirabou, et le théâtre restait vide dans l'image. `tournee.ouSeTient(id)` le vérifie.
 - « Passer ⏭ » est toujours là pendant la pièce.
+- *Une chose utile qu'on voit pendant un jeu se touche pendant ce jeu* (26/12, Jérémie) : de la porte du théâtre, on voit de près la
+  lettre de la boulangerie. La toucher, pendant une réplique, une question ou une marche, arrête la visite et Plume va la prendre
+  (`toucherLaLettre`, `prendreAuRebord`). Pour arrêter un jeu en route : ce qui en reste attend pour toujours (`tantQue`), les boutons et la
+  voix se coupent, et une proposition restée sans réponse pourra être refaite. Dans la salle, on ne la voit plus : rien à toucher.
+  Robot : `outils/jouer-theatre.cjs --lettre --pixel7`.
 - *Essayer* : `tournee.html#annexe=theatre&annexes=neuf`. Robot : `outils/jouer-theatre.cjs` (`--pixel7`, `--piece
   hector,foret,boite,dodo`, `--spectacle` : la représentation seule, une image par réplique, avec `SONDE=`). Sans carte
   graphique, il fige la 3D pendant qu'un panneau est ouvert : sinon chaque toucher attend une image.
