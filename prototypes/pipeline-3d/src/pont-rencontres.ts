@@ -71,14 +71,11 @@ export function monterRencontres(page: PagePont) {
     toucher: page.attendreToucher,
     fermer: () => { page.nav.cacher(); page.pret = false; page.touche = null },
     occupee: () => !$('#bulle').hidden || !!page.aLu,
-    pause: (oui) => { page.pret = !oui },
+    lireAvec: (t) => { page.voix.couper(); if (t) void page.voix.dire('plume', t, { lireEnsemble: true }) },
     noter: page.noter,
     aller: async (points, r) => { await page.sautiller(page.plume, points.map((p) => page.auSol(p.x, p.z)), 0.35); versLe(page.plume, r) },
     vue: (v, duree = 1.4) => page.cam.aller(v, duree / VITE, { brute: true }),
     attendre: page.attendre,
-    lire: async (o, texte, style) => {
-      await page.lireDePres({ objet: o, nom: 'pres', texte, style, titre: 'l’écrit du coin caché' })
-    },
     entrer: async (c, texte) => {
       await page.fondu(1)
       if (!c.ecrit.racine.userData.ecrit) { c.ecrit.racine.userData.ecrit = true; ecrire(page.R.renderer, c.ecrit, 'mots', texte, c.style, 3) }

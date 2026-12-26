@@ -79,6 +79,7 @@ import { monterRiviere } from './riviere-monde'
 import { monterRocher, solCascade } from './cascade'
 import type { Coin } from './passage-coin'
 import { rocherPousse } from './passage-rocher'
+import { motsVisibles } from './passage-jeu'
 import { aLeSouvenir } from './passages'
 import { JEU as LINO_LIT } from './lino-lit'
 import { panneauOuvert } from './panneau'
@@ -670,6 +671,9 @@ function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
   // Les enfants d'Augustin bordent le passage : on passe devant eux par le milieu, jamais à travers (Jérémie, 24/12).
   if (b === plume && ici === 'riviere.rive-ouest') for (const p of j.slice(1, -1)) if (p.x > -5.5 && p.x < -2.4 && p.z > DEVANT_LES_ENFANTS && p.z < 1.4) p.z = DEVANT_LES_ENFANTS
     else if (p.x > -2.2 && p.x < -0.35 && p.z > DEVANT_LE_RATELIER && p.z < 1.4) p.z = DEVANT_LE_RATELIER
+  // Sur le passage, chaque pas se pose à la hauteur du plancher : tracés tout droit depuis la berge, plus basse, ses pieds
+  // entraient de 3 cm dans les planches (Jérémie, 26/12).
+  if (b === plume && ici === 'riviere.rive-ouest') for (const p of j.slice(1, -1)) if (Math.abs(p.x) < 6.05 && p.z > 0.36 && p.z < 1.36) p.y = Math.max(p.y, sol(p.x, p.z))
   // Plume s'envole sur les berges de la rivière. Pour TRAVERSER, elle passe à pied : sinon, à quoi bon réparer le pont ?
   const berge = ici === 'riviere.rive-ouest' && (j.every((p) => p.x < -5) || j.every((p) => p.x > 5.4))
   if (b === plume && berge) {
@@ -1864,7 +1868,7 @@ window.pont = {
   },
   ordre: () => [...ORDRE],
   /** Le passage de Gribouille (outils/jouer-passages.cjs). */
-  passage: () => ({ coin: !!coin, lire: !!aLu && !$('#lecture-pres').hidden, panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
+  passage: () => ({ coin: !!coin, lire: motsVisibles(), panneau: panneauOuvert(), souvenir: aLeSouvenir() }),
   /** Lire de près pour choisir : la hauteur des mots à l'écran (null : pas ouvert). */
   pres: () => pres.etat(),
   paires: () => PAIRES.map((x) => [...x]),

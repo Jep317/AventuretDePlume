@@ -1,7 +1,7 @@
 // Margot passe à la poste sans se poser (fin du tri, T1 de la tournée) : elle a suivi les lettres envolées depuis le
 // quai et court encore après la dernière ; elle entre en volant par la porte ouverte, reste en l'air le temps de dire
 // sa réplique, lâche son mot (il tombe en voletant sur le plancher) et repart par la porte. Le vol est commun (voler.ts).
-import { Object3D, Vector3 } from 'three'
+import { type Camera, Object3D, Vector3 } from 'three'
 import type { Personnage } from './personnage'
 import { EnVol } from './voler'
 import { Vivant, vivre } from './vie'
@@ -20,7 +20,7 @@ export class PassageMargot {
   readonly vie: Vivant
   private readonly vol: EnVol
   private chute: { o: Object3D; de: Vector3; t: number } | null = null
-  constructor(readonly b: Personnage) {
+  constructor(readonly b: Personnage, private readonly camera: Camera) {
     this.vie = new Vivant(b, { graine: 11, repertoire: [], calme: 99 })
     this.vol = new EnVol(b, this.vie)
     // La double porte : elle y passe les ailes repliées.
@@ -38,9 +38,7 @@ export class PassageMargot {
     mot.visible = true
     mot.position.copy(this.b.versMonde(this.b.position('head')))
     this.chute = { o: mot, de: mot.position.clone(), t: 0 }
-    await this.vol.vers([this.b.racine.position.clone(), AXE, SEUIL.clone().setY(0.45), DEHORS], 1.7)
-    this.vol.poser()
-    this.b.racine.visible = false
+    await this.vol.partir([this.b.racine.position.clone(), AXE, SEUIL.clone().setY(0.45), DEHORS], 1.7, this.camera).passe
   }
   /** Ailleurs que la poste (deuxième usage, le matin sur la place) : elle arrive en volant par ces points (repère du
    *  lieu) et s'y pose, sur la fontaine par exemple. */
@@ -60,9 +58,7 @@ export class PassageMargot {
     this.b.racine.position.copy(de)
     await this.vol.vers([de, au], 1.6)
     await parler()
-    await this.vol.vers([au, vers], 1.8)
-    this.vol.poser()
-    this.b.racine.visible = false
+    await this.vol.partir([au, vers], 1.8, this.camera).passe
   }
   /** Une partie neuve : elle n'est plus là. */
   effacer(): void { this.vol.poser(); this.chute = null; this.b.racine.visible = false }

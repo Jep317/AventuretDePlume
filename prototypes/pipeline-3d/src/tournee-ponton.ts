@@ -34,8 +34,10 @@ export function monterPonton(page: PageTournee) {
     if (met === enAnorak) return
     enAnorak = met
     // (La casquette de Barnabé, elle, est mise par la page, `porterCasquette` : elle reste sur sa tête.)
-    const tenue = [...await tenueDeLHistoire(page.plume.fiche.id), ...(page.casquette ? ['casquette:marine'] : [])], objets = await objetsDuVestiaire(page.plume.fiche.id)
-    await mettreTenue(page.plume, met ? [...tenue.filter((k) => objets[k.split(':')[0]]?.emplacement !== objets.puffer?.emplacement), 'puffer:bleu'] : tenue, page.R.image)
+    // Elle a remplacé le chapeau du vestiaire : le remettre ici l'ôterait.
+    const objets = await objetsDuVestiaire(page.plume.fiche.id), ou = (k: string) => objets[k.split(':')[0]]?.emplacement
+    const tenue = await tenueDeLHistoire(page.plume.fiche.id).then((t) => (page.casquette ? [...t.filter((k) => ou(k) !== 'head'), 'casquette:marine'] : t))
+    await mettreTenue(page.plume, met ? [...tenue.filter((k) => ou(k) !== objets.puffer?.emplacement), 'puffer:bleu'] : tenue, page.R.image)
   }
   /** Ce qui se voit quand le petit mot est fait. */
   async function motDuPonton(n: number, mot: string): Promise<void> {

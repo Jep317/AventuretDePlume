@@ -439,7 +439,7 @@ export function CollectionScreen({ go }: { go: Go }) {
       {confirm && (
         <Overlay onClose={cancelBuy}>
           <div className="confirm-buy">
-            <Plume mood="joy" size={170} bounceKey={confirm} accessories={onePerSlot([...equipped, confirm])} />
+            <Plume mood="joy" size={170} bounceKey={confirm} show={confirm} accessories={onePerSlot([...equipped, confirm])} />
             <div className="confirm-price" aria-label={`${priceOf(owned, confirm)} gemmes`}>
               <GemIcon size={44} />
               <span>{priceOf(owned, confirm)}</span>

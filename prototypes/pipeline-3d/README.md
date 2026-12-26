@@ -355,6 +355,9 @@ chaque collision vue. Le résultat se trie dans l'onglet « Collisions » (« La
 - `vie.retenue.set('battre', 0)` ne replie pas les ailes d'un VOL : dans un passage étroit, aller à pied (`enRoute(…, { vole: false })`).
 - Déplacer un habitant peut le mettre derrière une pancarte ou une flèche, qui ne se touche plus : rejouer le robot du lieu jusqu'au bout.
 - Leçons du 24/12 : pour changer de maison dans la rue, passer par la chaussée, jamais au ras des boîtes ; ne pas pivoter sur une caisse à côté d'une autre.
+- Leçons du 26/12 : le but d'un trajet n'est jamais déplacé par `contourner`, c'est à la page de l'arrêter assez loin (ailes
+  ouvertes : 60 cm). S'asseoir plus haut que ses pattes n'arrivent (un banc) : `asseoir` ne sait que descendre le bassin, il faut
+  d'abord sauter dessus (`bondir` avec un `lacet`, puis `asseoir` à la hauteur 0). Une pancarte se plante hors des chemins de sortie.
 
 Un robot ne mesure un écran qu'une fois ses animations finies (`getAnimations`, outils/fin-journee-robot.cjs) : un dessin
 agrandi un instant pendant qu'il se colle faisait dire, de temps en temps, que le carnet débordait.
@@ -1674,6 +1677,7 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Commun nouveau `src/voler.ts` : `Voler` (chemin dans l'air lissé, départ et arrivée en douceur, lacet et pente qui suivent le chemin), `EnVol` (un personnage en vol : `vers(points)`, `planer()`, `poser()` ; « battre » en boucle tant qu'il est en l'air ; pattes à leur repos), `PapiersAuVent` (feuilles qui suivent un chemin en tournoyant). Rien n'y connaît l'histoire.
 - Propre à la scène : `src/passage-margot.ts` (entrer par la porte de la poste, planer, lâcher le mot qui tombe en voletant, repartir) ; dans `arrivee.ts`, `coupDeVent()` et la vue `vent`.
 - Leçon : un message écrit par un personnage doit avoir une raison d'être écrit (il ne peut pas parler, il ne peut pas rester) ; sinon l'enfant se demande pourquoi on ne le lui dit pas.
+- **Partir pour de bon (26/12, Jérémie : « elle disparaît soudainement »)** : un personnage qui s'en va en volant ne se cache jamais au bout d'un chemin écrit à la main, qui tombe dans l'image sur un écran plus large. `EnVol.partir(points, vitesse, camera)` file sans ralentir, continue vers le bord de l'image et ne cache l'oiseau qu'une fois hors du cadre ; `passe` rend la main à l'histoire au bout du chemin, `sorti` quand on ne le voit plus. Les feuilles du quai font pareil (`lancer(…, camera)`). Test : `npx vitest run --root . src/voler.test.ts`.
 - Limites : pas de décollage ni d'atterrissage dessinés (on part et on finit en l'air) ; les ailes battent au rythme du mouvement « battre » de l'atelier, pas plus vite en vol.
 
 ### La rive ouest et le pont du moulin (lot PC du pont, 21/12) : le relief
@@ -2268,6 +2272,10 @@ Jérémie voyait Plume et Margot cogner la porte de la poste, et la main de Plum
 - `src/deux-mains.ts` : tenir un objet léger qui passe de main en main. L'objet suit SON chemin ; après `vivre()`, chaque main va à lui (`mainVers` : un point, une paume, des doigts ; `mainAuCote` : le côté d'un objet rond). Une main ne lâche une prise qu'une fois arrivée à la suivante. Lourd et à deux prises : porter.ts.
 - Leçons : (1) un objet qu'on sort sort DROIT, le corps se redresse d'abord, puis l'objet vient devant lui, loin du visage ; (2) coiffer quelqu'un : lever plus haut que la tête au large de son propre museau, l'autre vient dessous, puis descendre ; (3) ces passages se MESURENT : `tournee.casquette()` dit de combien elle entre dans une tête, jouer-tournee.cjs refuse plus d'1 cm ; (4) pendant une scène à deux, `ecoute` vrai pour qu'aucun coup d'œil ne parte ailleurs ; (5) échanger deux modèles (tenu, porté) : charger le second AVANT d'ôter le premier, sinon il disparaît un instant.
 - Un objet porté (pièce du vestiaire, peau) se montre seul en reprenant sa géométrie ; dans la page, les modèles sont allégés (quantifiés), et la mise à l'échelle des sommets passe dans l'os qui les porte : appliquer os.matrixWorld × boneInverse × bindMatrix, sinon l'objet sort cinq fois trop grand (src/tournee.ts, casquetteLibre).
+
+- Un chapeau du vestiaire s'ôte d'abord (Jérémie, 26/12) : `src/oter-chapeau.ts`. Avant, il restait sur la tête jusqu'à ce que la casquette le traverse, puis disparaissait d'un coup. Plume se tourne vers nous, baisse la tête (ses bras sont courts), l'ôte à deux mains (une seule pour un nœud ou une fleur) et le range dans sa sacoche. Rien n'est propre à un objet : la pièce portée est figée là où elle est, ses mesures disent où la prendre. Les lunettes et masques restent : ils vont avec la casquette. Leçon : le chapeau porté est caché, pas retiré, tant que l'autre n'est pas au-dessus de la tête, sinon les aigrettes et les oreilles couchées dessous se redressent au travers. Interrompu (« Recommencer »), il retrouve son chapeau.
+- Qui remet une tenue (`mettreTenue`) ne garde qu'un seul objet d'emplacement `head` : le dernier mis ôte l'autre (l'anorak du ponton, le chef de halte).
+- Contrôle : jouer-tournee.cjs --soir refuse une casquette posée par-dessus un chapeau ; l'essayer avec `HEROS=plume TENUE=tophat:noir` (et `SERVEUR=` un dossier où tournee.html est à côté de vestiaire/ et mascottes/).
 
 Sa place devant le tiroir (`placeDuTiroir`) est mesurée, pas devinée : avec le coin du casier d'un côté et le comptoir
 de l'autre, on a posé Plume en 16 endroits et 3 directions et lu la sonde à chaque fois (une minute), au lieu de corriger
@@ -3573,6 +3581,9 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&horl
   pilotée (la montée) l'a par `LieuPilote.pagePassage(dire)` et `passage` de la `Scene` ; la voix et le souvenir restent à la page
   du moteur. `enPlus` : des objets à toucher qui ne viennent pas de l'atelier. `figer`, `avancer`, `rendre` : tout lieu piloté se
   joue pas à pas, sans attendre le rendu.
+- *Le geste prouve la lecture : pas de « J'ai lu »* (Jérémie, 26/12) : quand l'enfant doit toucher ce que l'écrit demande, les mots
+  restent à l'écran avec « Lire avec Plume » pendant tout le choix (`choisirEnLisant`, `#mots-passage`), et toucher un objet suffit.
+  « J'ai lu » ne sert plus qu'à refermer un papier qui cache l'image.
 - *Un seul mot décide, jamais le même genre* : la couleur (Pistache), la taille (Rubis), la place (Caramel), la forme (Paillette).
 - *Quand le passage se présente* : après l'histoire du lieu, jamais au milieu (la poste rangée ; le papier bleu ramassé ; la plaque
   « sortie » lue). Puis le but est redit. L'horloge et le ravin se touchent ensuite quand on veut.
@@ -3588,7 +3599,7 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&horl
 #### Boulon, Gribouille, Roussette (22/12)
 Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&machine` (Boulon, le bout du quai), `tableau=pont&rocher`
 (Gribouille, derrière le moulin), `tableau=montagne&piste` (Roussette, la forêt). Robots : `jouer-passages.cjs machine|rocher|piste` ;
-`jouer-coins.cjs machine|rocher` va plus loin (deux erreurs, relire par le bouton, `--passage non`, `--pixel7 --version P5`).
+`jouer-coins.cjs machine|rocher` va plus loin (deux erreurs, « Lire avec », `--passage non`, `--pixel7 --version P5`).
 - **Commun : le coin caché à part, `src/passage-coin.ts`** : un `Coin` (décor, objets, vues, places, l'écrit) et `visiterLeCoin`
   (entrer, découvrir, lire, choisir, recevoir, sortir). La page prête une `PageCoin`. L'écrit est peint avant l'arrivée ; ses
   `etiquettes` ont un second cadre, « pres », plus bas que les mots : les boutons ne couvrent pas la dernière ligne au téléphone.
@@ -4727,6 +4738,9 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - *Un rond doré par chemin ouvert* (`src/reperes.ts`, posé par `Navigation.montrer`) : toujours là au doigt ; à la souris, 6 s à
   l'arrivée puis 3 s toutes les 12 s. Même taille à l'écran partout ; hors du cadre, collé au bord, où il se touche. Il évite la
   bulle, les boutons du bas, la pause et les ronds de la page. Une page donne seulement sa caméra : `nav.image(horloge, R.camera)`.
+- *Le tout premier déplacement s'explique, une seule fois* (Jérémie, 26/12 : « juste pour celle-là, pour lui expliquer comment le jeu
+  fonctionne ») : au quai, `PREMIERE_FLECHE` (prologue.ts) dit de toucher le rond à flèche, qui sautille jusqu'au toucher ; redit une fois
+  après 20 s sans toucher. Les flèches suivantes n'ont pas ce conseil.
 - *Ce qui est un chemin* : `estChemin` (un lieu des fiches, `aller:…`, `chemin:…`, le train) ; sinon `repere: true` sur la chose (l'entrée
   des grottes, la passerelle). Jamais une lettre, une boîte, un bras de poteau à lire, ni « dormir » (essai : `src/chemins.test.ts`).
 - *Plume dit ses chemins* (`src/chemins-dits.ts`, textes dans `src/chemins-dits.textes.ts`) : à l'arrivée s'il y en a deux au moins, une
@@ -5722,7 +5736,8 @@ La poste (`poste-mystere.html`) est le centre : on en part et on y revient. La t
 
 - **Tout est dans `main`, la suite n'est pas publiée** : `outils/en-ligne.cjs` (à la racine) construit les seules pages des parties ouvertes (`lien.cjs --pages …`) et dit laquelle aux pages (`VITE_PARTIE_OUVERTE`, lu par `src/parties.ts`). Sans ce réglage, tout est ouvert : le lien ★ et les robots ne changent pas.
 - **Finir une partie** : la page garde un point au bord de la suite (`plus.reveil`), puis `signalerFin({ vers: 'a-suivre' })`. jouer.ts montre « À suivre ! », aussi quand l'enfant revient, et dit d'attendre un peu ; il ne propose pas de rejouer (cela effacerait ce point), mais dit qu'une autre mascotte peut jouer depuis le début : elle a sa propre partie. Partie ouverte plus tard : « Reprendre » part de là.
-- **Robots** : `jouer-prologue.cjs --lien ../../dist --partie1` ; `jouer-reprise.cjs --seulement tournee-reveil` (la suite vient de s'ouvrir).
+- **Robots** : `jouer-prologue.cjs --lien ../../dist --partie1` (jeu construit avec `PARTIE=1`) ; `jouer-reprise.cjs --seulement tournee-reveil` (la suite vient de s'ouvrir).
+- **La fin de la partie 2** (`finirLaTraversee`, rive-est.ts) : les cinq chemins (et le train) arrivent tous à la halte ; la partie finit là, une fois pour toutes, et pas dans chaque page de traversée. Une phrase par chemin (`DE_L_AUTRE_COTE`), 20 gemmes, puis les deux lettres qui restent, sans dire où elles vont (c'est le défi du poteau). Elle n'existe que si la partie 3 est fermée : dans le lien ★, rien ne change. Robot : `jouer-fin-traversee.cjs`.
 
 ## Les réglages du parent (26/12)
 
