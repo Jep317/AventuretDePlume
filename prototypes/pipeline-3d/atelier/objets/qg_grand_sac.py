@@ -10,7 +10,7 @@ HAUT = 0.62
 
 
 def decrire():
-    o = Objet('qg_grand_sac', 'Grand sac postal (cachette)', image=512, mode='assemble', lisse=True)
+    o = Objet('qg_grand_sac', 'Grand sac postal (cachette)', image=1024, mode='assemble', lisse=True)
     K = o.couleurs(toile='#8A6A48', clair='#9C7B56', fonce='#6A4E34', couture='#C9A06A', lettre='#FBF6E8', lettre2='#F3D9A0', dedans='#2E2016',
                    cuir='#5A3B25', laiton='#C9A040', bleu='#3D5F95')
 

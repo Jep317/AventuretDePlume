@@ -12,6 +12,7 @@ import numpy as np
 
 from fabrique.base import Bo, C, E, T, V, Rx, Ry, Rz
 from fabrique.ouvrage import Objet
+from objets._casier import cases
 
 FOND, GAUCHE, DROITE = -1.25, -1.6, 1.8   # où sont les trois murs
 AVANT = 4.3                          # le bord des murs de côté, derrière la caméra du plan large (3,0 avant le lot ED1 : le mur
@@ -35,7 +36,7 @@ def peindre_plancher(P, K):
 
 
 def decrire():
-    o = Objet('poste', 'Poste du village', image=1024, mode='assemble', lisse=False)
+    o = Objet('poste', 'Poste du village', image=2048, mode='assemble', lisse=False)
     K = o.couleurs(papier='#F2E2C2', motif='#E3CDA4', lambris='#B98A5E', joint='#9C6F47', plinthe='#7E5536',
                    bois='#B07A4F', fonce='#5A3B25', tapis='#C8573F', bordure='#EBC37E', sol='#D7B88E',
                    ciel='#BFE0F2', cadre='#8C5E3A', colline='#8DBF6A', toit='#C8573F', maison='#F4E8D0',
@@ -43,8 +44,14 @@ def decrire():
                    rainure='#9E7046', dehors='#CDBB98', pave='#B7A47F', herbe='#93C46E', feuille='#5E9E48', tronc='#7A5233',
                    liege='#C9965A', note1='#F6EFA0', note2='#F2B8C6', note3='#BFE3F0', epingle='#D04A3A',
                    cadran='#FBF4E2', aiguille='#3A2A1E', laiton='#C9A040', casquette='#3D5F95', visiere='#26344F',
-                   parapluie='#2F4A7A', vert='#3F8A5A', paillasson='#7C9A5A', tiroir='#9E6A42', bouton='#E3C27A')
+                   parapluie='#2F4A7A', vert='#3F8A5A', paillasson='#7C9A5A', tiroir='#9E6A42', bouton='#E3C27A',
+                   clair='#9A6840', creux='#5A3B25', tranche='#B98358', etiquette='#EBC37E', paquet='#D9B98A', pli='#F3E6C8', ficelle='#8C5E3A')
     o.decor()
+    # On n'est jamais derrière les murs, sous le plancher, ni au-dessus du plafond.
+    def cachee(C, n):
+        return (((C[:, 2] < FOND - 0.001) | (C[:, 0] < GAUCHE - 0.059) & (C[:, 0] > GAUCHE - 0.07) | (C[:, 0] > DROITE + 0.059) & (C[:, 0] < DROITE + 0.07) | (C[:, 1] > HAUTEUR + 0.001) | (n[:, 1] < -0.9))
+                & (C[:, 0] < DROITE + 0.07))
+    o.nettete(cachee)
 
     def mur(P, u):
         # papier peint à petits losanges au-dessus, lambris de bois en bas, plinthe.
@@ -184,30 +191,28 @@ def decrire():
     cx, cy, lx, ly, lz = 0.45, 1.12, 0.5, 0.33, 0.14
     z0 = FOND + lz
 
-    def casiers(P):
-        col = np.tile(K['bois'], (len(P), 1))
-        avant = P[:, 2] > z0 + lz - 0.002
-        u = (P[:, 0] - (cx - lx)) / (2 * lx) * 3
-        v = (P[:, 1] - (cy - ly)) / (2 * ly) * 2
-        creux = avant & ((u % 1) > 0.07) & ((u % 1) < 0.93) & ((v % 1) > 0.1) & ((v % 1) < 0.9)
-        col[creux] = K['fonce']
-        etiquette = avant & ((u % 1) > 0.3) & ((u % 1) < 0.7) & ((v % 1) > 0.02) & ((v % 1) < 0.09)
-        col[etiquette] = K['bordure']
-        return col
-    o.forme(Bo('casiers', None, V(cx, cy, z0), V(lx, ly, lz), paint=casiers, proxy='meuble', partie='meuble'))
+    # Les cases sont creuses (objets/_casier.py), le volume reste le bloc plein ; le tri à venir (deux paquets ficelés, des plis
+    # debout) attend dans quatre d'entre elles.
+    o.volume(Bo('casiers', None, V(cx, cy, z0), V(lx, ly, lz), couleur=K['bois'], proxy='meuble', partie='meuble'))
+    cl, ch = 2 * lx / 3, ly
+    cases(o, 'casiers', (cx, cy, z0), (lx, ly, lz), 3, 2, bord=0.07 * cl, bas=0.1 * ch, haut=0.1 * ch, K=K, fond=0.03, etiquette=(0.4 * cl, 0.075 * ch, 0.0015))
+    for i, (c, r, l, h) in enumerate(((0, 1, 0.075, 0.045), (2, 0, 0.06, 0.06))):
+        x, y = cx - lx + (c + 0.5) * cl, cy - ly + (r + 0.1) * ch + h
+        o.forme(Bo(f'paquet{i}', None, V(x, y, z0 + 0.02), V(l, h, 0.07), R=Ry(0.12 - 0.3 * i), couleur=K['paquet']))
+        o.forme(Bo(f'ficelle{i}', None, V(x, y, z0 + 0.02), V(0.004, h + 0.001, 0.071), R=Ry(0.12 - 0.3 * i), couleur=K['ficelle']))
+    for i, (c, r, k) in enumerate(((1, 1, 4), (1, 0, 3))):
+        for j in range(k):
+            x = cx - lx + (c + 0.5) * cl + (j - k / 2) * 0.03
+            o.forme(Bo(f'pli{i}{j}', None, V(x, cy - ly + (r + 0.1) * ch + 0.057, z0 + 0.02), V(0.004, 0.055 - 0.004 * (j % 2), 0.08), R=Rz(-0.06), couleur=K['pli'] if j % 3 else K['paquet']))
 
     # Sous les casiers, un meuble à tiroirs (deux rangées de trois).
-    def meuble_bas(P):
-        col = np.tile(K['bois'], (len(P), 1))
-        avant = P[:, 2] > FOND + 0.25 - 0.002
-        u = (P[:, 0] - (cx - lx)) / (2 * lx) * 3
-        v = P[:, 1] / 0.7 * 2
-        tir = avant & ((u % 1) > 0.06) & ((u % 1) < 0.94) & ((v % 1) > 0.1) & ((v % 1) < 0.9) & (P[:, 1] > 0.06)
-        col[tir] = K['tiroir']
-        bouton = avant & (np.abs((u % 1) - 0.5) < 0.05) & (np.abs((v % 1) - 0.5) < 0.07)
-        col[bouton] = K['bouton']
-        return col
-    o.forme(Bo('meuble_bas', None, V(cx, 0.36, FOND + 0.125), V(lx, 0.36, 0.125), paint=meuble_bas, proxy='meuble', partie='meuble'))
+    # Chaque tiroir est une façade posée sur le meuble (7 mm), avec sa plaque de laiton.
+    o.forme(Bo('meuble_bas', None, V(cx, 0.36, FOND + 0.125), V(lx, 0.36, 0.125), couleur=K['bois'], proxy='meuble', partie='meuble'))
+    for r in range(2):
+        for c in range(3):
+            x, bas_, haut_ = cx - lx + (c + 0.5) * cl, max(0.06, 0.35 * (r + 0.1)), 0.35 * (r + 0.9)
+            o.forme(Bo(f'tiroir{r}{c}', None, V(x, (bas_ + haut_) / 2, FOND + 0.25), V(0.44 * cl, (haut_ - bas_) / 2, 0.007), couleur=K['tiroir']))
+            o.forme(Bo(f'bouton{r}{c}', None, V(x, 0.35 * (r + 0.5), FOND + 0.259), V(0.05 * cl, 0.0245, 0.004), couleur=K['bouton']))
     o.forme(Bo('dessus_bas', None, V(cx, 0.735, FOND + 0.135), V(lx + 0.02, 0.015, 0.135), couleur=K['fonce']))
 
     # L'horloge et le tableau de liège, au-dessus du comptoir ; la patère, sur le mur de droite.

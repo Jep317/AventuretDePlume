@@ -19,10 +19,12 @@ PENCHE = 0.35                                    # les papiers de la tablette s'
 TABLETTE_X = (-0.3, -0.1, 0.1, 0.3)              # où reposent les papiers pas encore épinglés
 
 
-def papier(ident, nom, largeur, hauteur, K, dessin=None, epaisseur=0.0012, marge=0.012):
+def papier(ident, nom, largeur, hauteur, K, dessin=None, epaisseur=0.0012, marge=0.012, image=256):
     """Un papier couché : une feuille, une étiquette vierge « texte » (le jeu y écrit), un dessin à la peinture (pas un
     mot). K : couleurs (« papier », « dos », « bord », « zone » pour le fond de l'étiquette)."""
-    o = Objet(ident, nom, image=256, mode='assemble', lisse=False)
+    o = Objet(ident, nom, image=image, mode='assemble', lisse=False)
+    if image > 256:                           # lu de près : le dos du papier laisse la place à sa face
+        o.nettete(lambda C, n: n[:, 1] < 0.5)
     Kc = o.couleurs(**K)
     K.update({k: Kc[k] for k in K})          # le dessin de l'appelant lit les mêmes couleurs
     lx, lz, e = largeur / 2, hauteur / 2, epaisseur / 2

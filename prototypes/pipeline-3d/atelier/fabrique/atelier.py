@@ -137,14 +137,22 @@ def assembler(parts):
     return np.concatenate(vs), np.concatenate(fs), np.concatenate(qui)
 
 
-def deplier(scene, nom, verts, faces, angle=78.0, ranger='AABB'):
-    """Déplie un lot à part et range ses îles dans un carré : rend les coordonnées de chaque coin de triangle."""
+def deplier(scene, nom, verts, faces, angle=78.0, ranger='AABB', echelle=None):
+    """Déplie un lot à part et range ses îles dans un carré : rend les coordonnées de chaque coin de triangle.
+    `echelle` : par triangle, la finesse voulue dans l'image (1 : la même pour tous)."""
     tmp = new_object(scene, 'deplie-' + nom, verts, faces)
     activate(scene, tmp)
     tmp.data.uv_layers.new(name='UVMap')
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=0.004, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    if echelle is not None:
+        bpy.ops.object.mode_set(mode='OBJECT')
+        uv = np.zeros(len(tmp.data.loops) * 2)
+        tmp.data.uv_layers[0].data.foreach_get('uv', uv)
+        tmp.data.uv_layers[0].data.foreach_set('uv', (uv.reshape(-1, 3, 2) * echelle[:, None, None]).reshape(-1))
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(udim_source='CLOSEST_UDIM', rotate=True, scale=True, margin_method='FRACTION', margin=0.004, shape_method=os.environ.get('RANGER', ranger))
     bpy.ops.object.mode_set(mode='OBJECT')
@@ -158,6 +166,22 @@ def deplier(scene, nom, verts, faces, angle=78.0, ranger='AABB'):
 
 
 # ─── La peinture ──────────────────────────────────────────────────────────────
+def finesse(o, lot, cachee):
+    """La finesse de chaque triangle (Objet.nettete) : une forme d'une seule couleur, ou une face que personne ne voit,
+    n'a rien à montrer. Elle prend un quart de la finesse, et la place gagnée va aux faces dessinées."""
+    e = []
+    for pc in lot:
+        T = pc['verts'][pc['faces']]
+        n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+        n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+        unie = np.array([p.paint is None for p in pc['parts']])[pc['qui'][pc['faces'][:, 0]]]
+        k = np.where(unie, 0.25, 1.0)
+        if cachee is not True:
+            k[cachee(T.mean(axis=1), n)] = 0.25
+        e.append(k)
+    return np.concatenate(e)
+
+
 def reporter(UV, FACES, W, H):
     """Pour chaque point de l'image : le triangle qui le couvre et où il tombe dedans."""
     px = UV.reshape(-1, 3, 2) * [W, H]
@@ -384,7 +408,8 @@ def fabriquer(o, out, base=None, mouvements=None):
             fs.append(fc + n0)
             n0 += sum(len(x) for x in vs) - n0
         uv = deplier(scene, lot[0]['nom'], np.concatenate(vs), np.concatenate(fs), min(66.0, o.depliage) if any(pc.get('qui') is not None for pc in lot) else o.depliage,
-                     'CONCAVE' if o.genre == 'personnage' else 'AABB')   # serré pour un personnage (40 s), rapide pour le reste
+                     'CONCAVE' if o.genre == 'personnage' else 'AABB',   # serré pour un personnage (40 s), rapide pour le reste
+                     finesse(o, lot, o.cachee) if getattr(o, 'cachee', None) else None)
         l0, l1 = lot[0]['f0'] * 3, lot[-1]['f1'] * 3
         UV[l0:l1, 0] = ((uv[:, 0] * 0.98 + 0.01) + col) / NP
         UV[l0:l1, 1] = uv[:, 1] * 0.98 + 0.01
@@ -503,7 +528,7 @@ def fabriquer(o, out, base=None, mouvements=None):
     np.savez_compressed(chemin('npz'), VERTS=VERTS, FACES=FACES, UV=UV)
 
     # La fiche : ce que le jeu doit savoir.
-    volumes = [p.volume() for p in o.parts() if p.proxy]
+    volumes = [p.volume() for p in o.parts() + getattr(o, 'volumes_seuls', []) if p.proxy]
     fiche = dict(id=o.id, nom=o.nom, genre=o.genre, images=images)
     if o.bones:
         fiche['os'] = {nom: dict(tete=L(b['tete']), bout=L(b['bout']), parent=b['parent']) for nom, b in o.bones.items() if b['deform']}
