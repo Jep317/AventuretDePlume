@@ -298,9 +298,9 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   await toucherPont('jouer:la-dispute')
   await g.waitForFunction(() => window.pont.etat().choix.length > 0, null, { timeout: 240000 })
   await capture('pont-choix')
-  const bouton = await g.evaluate(() => { const r = document.querySelector('#choix-voie button[data-vers="jouer:lire-la-notice"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })
+  const bouton = await g.evaluate(() => { const r = document.querySelector('#choix-ecrit button[data-choix="jouer:lire-la-notice"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })
   const rc = await (await g.frameElement()).boundingBox()
-  if (args.includes('--pixel7')) await p.touchscreen.tap(rc.x + bouton.x, rc.y + bouton.y)
+  if (args.includes('--pixel7')) for (let k = 0; k < 2; k++) await p.touchscreen.tap(rc.x + bouton.x, rc.y + bouton.y)      // au doigt : montrer, puis choisir
   else await p.mouse.click(rc.x + bouton.x, rc.y + bouton.y)
   await g.waitForFunction(() => window.pont.etat().lecture, null, { timeout: 240000 })
   await capture('pont-notice')

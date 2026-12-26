@@ -31,7 +31,7 @@
 // Le petit train (22/12, PAGE=train construite) : `TR` : pas de train avant la dispute ; « Pas encore », puis le train jusqu'à
 // Mirabou et retour (Rive est n'est pas proposée, la voie est coupée) ; le train jusqu'au village, la nuit, le retour au
 // pont. `TRA` : A d'abord ; le train passe alors la rivière et la page finit à la rive est.
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG|GR|PO|TR|TRA] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG|GR|PO|TR|TRA|RB] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { devices } = require('playwright')
 const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
@@ -150,7 +150,7 @@ fs.mkdirSync(dossier, { recursive: true })
     await bouton('radeau')
   }
   async function voieDuRadeau(corde) {
-    await toucher('aller:riviere.berge-aux-saules')
+    await bouton('aller:riviere.berge-aux-saules')
     await descendre(corde)
     await lire('plan-du-radeau')
     await pret()
@@ -554,7 +554,9 @@ fs.mkdirSync(dossier, { recursive: true })
     if (premiere && !e.journal.some((j) => j.startsWith('Augustin : Mon pont'))) throw new Error('la dispute ne s’est pas expliquée')
     if (attendus && e.choix.join() !== attendus.join()) throw new Error(`boutons : ${e.choix} (attendus : ${attendus})`)
     bilan.push(`${premiere ? 'dispute entendue ; ' : ''}boutons : ${e.choix} → ${vers}`)
-    await p.click(`#choix-voie button[data-vers="${vers}"]`)
+    // Rester au pont se trouve derrière « Aucun des deux », tant qu'il y a une autre idée.
+    if (vers === 'pas-encore' && e.choix.includes('aucun')) { await bouton('aucun'); await p.waitForTimeout(1500); await capture('aucun-des-deux') }
+    await bouton(vers)
   }
   /** Firmin ne porte Plume qu'une fois les voisins réconciliés. */
   const porte = () => { if (e.ouverts.includes('dos:firmin') !== !!e.reconcilies) throw new Error(`le dos de Firmin : ${e.ouverts} (réconciliés : ${e.reconcilies})`) }
@@ -589,10 +591,10 @@ fs.mkdirSync(dossier, { recursive: true })
     bilan.push('chemin du village : trois boutons, le port')
   } else if (voie === 'A') {
     // « Pas encore » d'abord : la rive reste libre, le choix revient.
-    await aider('pas-encore', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await carrefour('pas-encore')
+    await aider('pas-encore', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'aucun']); await carrefour('pas-encore')
     if (!e.journal.some((j) => j.includes('Viens au grenier'))) throw new Error('« Pas encore » : Lola n’a pas parlé du grenier')
     if (e.voie !== 'aucune' || !e.ouverts.includes('choix')) throw new Error('« Pas encore » a choisi, ou le choix ne revient pas')
-    await aider('jouer:lire-la-notice', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await voieA(); await carrefour('apres-A'); porte()
+    await aider('jouer:lire-la-notice', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'aucun']); await voieA(); await carrefour('apres-A'); porte()
     if (e.ouverts.includes('choix')) throw new Error('après A, le choix ne devrait plus revenir')
     await toucher('chemin:est'); await fin()
   } else if (voie === 'B' || voie === 'BE') {
@@ -622,7 +624,7 @@ fs.mkdirSync(dossier, { recursive: true })
     await carrefour('apres-grenier')
     if (!e.sait.includes('passe-a-eau')) throw new Error('après le plan recollé, la passe devrait se savoir')
     if (e.ouverts.includes('aller:riviere.grenier')) throw new Error('le grenier se touche encore, plan recollé')
-    await aider('jouer:proposer-la-passe', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'jouer:proposer-la-passe', 'pas-encore'])
+    await aider('jouer:proposer-la-passe', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'jouer:proposer-la-passe', 'aucun'])
     await passe()
     await carrefour('apres-passe')
     if (e.ouverts.includes('choix')) throw new Error('après la passe, le choix revient encore')
@@ -633,7 +635,7 @@ fs.mkdirSync(dossier, { recursive: true })
     await carrefour('grenier-quitte')
     if (!e.ouverts.includes('aller:riviere.grenier')) throw new Error('le grenier devrait se toucher encore')
     // La passe ne se propose pas sans le plan recollé.
-    await aider('jouer:lire-la-notice', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await voieA(); await est()
+    await aider('jouer:lire-la-notice', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'aucun']); await voieA(); await est()
   } else if (voie === 'PG') {
     // Le pont d'abord (A), puis le grenier : le plan recollé ne donne que l'indice (pas de passe).
     await aider('jouer:lire-la-notice'); await voieA()
@@ -686,6 +688,21 @@ fs.mkdirSync(dossier, { recursive: true })
   } else if (voie === 'C' || voie === 'CL') {
     if (!e.ouverts.includes('aller:riviere.berge-aux-saules')) throw new Error('le sentier de la berge ne se touche pas')
     await voieDuRadeau(voie === 'C')
+  } else if (voie === 'RB') {
+    // Descendre à la berge n'engage à rien (26/12) : du haut, puis de la grève un tronc posé, Plume remonte ; le tronc reste.
+    const berge = 'aller:riviere.berge-aux-saules', remonte = async (dit) => { await bouton('retour'); await attendre((b) => window.pont.etat().boutons.includes(b), berge); e = await etat(); if (e.lieu !== 'riviere.rive-ouest') throw new Error(`${dit} : ${e.lieu}`); await p.waitForTimeout(2500); await capture(dit); bilan.push(`${dit} : ${e.boutons}`) }
+    await bouton(berge); await remonte('remontee-du-haut')
+    await bouton(berge); await bouton('a-pied'); await lire('plan-du-radeau'); await pret(); await p.waitForTimeout(2500); await capture('greve')
+    await toucher('tronc:1'); await pret()
+    if ((await etat()).troncs !== 1) throw new Error('le tronc ne se pose pas')
+    await remonte('remontee-de-la-greve')
+    await aider('pas-encore'); await carrefour('sans-la-berge')
+    if (e.ouverts.includes(berge)) throw new Error('la flèche de la berge est sous Augustin et Firmin tant que le choix reste à faire')
+    await toucher('choix'); await bouton('aucun'); await bouton('retour'); await attendre(() => window.pont.etat().choix.includes('aucun'))
+    await bouton('aucun'); await bouton(berge); await bouton('retour'); await pret()
+    if ((await etat()).troncs !== 1) throw new Error('le tronc posé a disparu')
+    await bouton('choix'); await bouton('jouer:lire-la-notice'); await lire('notice')
+    bilan.push('après la berge, on aide Augustin')
   } else if (voie === 'TS' || voie === 'TP') {
     // Le matin après la tempête : les deux voisins côte à côte (NR1, NR2), Plume parle (NR3 avec le plan, NR4 sans).
     const dits = e.journal.join('\n')
