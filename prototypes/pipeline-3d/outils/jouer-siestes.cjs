@@ -111,7 +111,11 @@ let rater
   } else if (partie === 'port') {
     await p.waitForFunction(() => window.tournee?.etat().pret); await aller('port.quai'); await aller('port.bout-du-quai'); await trouver('jeudi')
     verif((await traces()).length === 5, 'registre : ' + (await traces()))
-  } else if (partie === 'pont') { await p.waitForFunction(() => window.pont?.etat().pret); await p.waitForTimeout(6000); await trouver('vendredi') }
+  } else if (partie === 'pont') { 
+    // Le chat se montre une fois la dispute entendue (26/12) : on l'écoute, puis on reste au pont sans choisir.
+    for (const id of ['jouer:la-dispute', 'aucun', 'pas-encore']) await p.locator(`#choix-ecrit button[data-choix="${id}"]`).click()
+    await p.waitForFunction(() => window.pont.etat().pret && window.pont.etat().ouverts.includes('annexe:siestes')); await p.waitForTimeout(3000); await trouver('vendredi')
+  }
   else if (partie === 'halte') {
     await p.waitForFunction(() => { if (window.rive?.etat().pret) return true; document.querySelector('#lecture-pres:not([hidden]) #j-ai-lu')?.click(); return false }, null, { polling: 300 }); await p.waitForTimeout(1200)
     await trouver('samedi'); await p.waitForSelector('.carnet-chat >> text=Aujourd’hui'); await capture('derniere-ligne')
