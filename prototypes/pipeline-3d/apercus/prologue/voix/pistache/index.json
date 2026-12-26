@@ -6965,5 +6965,19 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "f6473fce": {
+  "qui": "pistache",
+  "texte": "Touche le bouton vert pour continuer.",
+  "fichier": "f6473fce.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le bouton vert pour continuer.",
+  "duree": 2.1,
+  "exag": 0.65,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

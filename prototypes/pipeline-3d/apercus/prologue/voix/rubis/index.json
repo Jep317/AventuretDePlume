@@ -7003,5 +7003,19 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "8ae0b44a": {
+  "qui": "rubis",
+  "texte": "Touche le bouton vert pour continuer.",
+  "fichier": "8ae0b44a.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le bouton vert pour continuer.",
+  "duree": 2.94,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

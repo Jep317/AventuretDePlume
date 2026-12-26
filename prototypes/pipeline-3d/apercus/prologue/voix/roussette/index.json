@@ -7031,5 +7031,19 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "75da8a3d": {
+  "qui": "roussette",
+  "texte": "Touche le bouton vert pour continuer.",
+  "fichier": "75da8a3d.mp3",
+  "sim": 1.0,
+  "entendu": "Touche le bouton vert pour continuer.",
+  "duree": 2.6,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

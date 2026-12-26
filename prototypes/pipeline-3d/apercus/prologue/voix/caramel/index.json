@@ -7044,5 +7044,19 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "650fd3de": {
+  "sim": 1.0,
+  "entendu": "touche le bouton vert pour continuer",
+  "duree": 2.33,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "qui": "caramel",
+  "texte": "Touche le bouton vert pour continuer.",
+  "fichier": "650fd3de.mp3"
  }
 }
