@@ -7,6 +7,7 @@
 import { Group, Matrix4, type Object3D } from 'three'
 import { lire, type Decor } from './decor'
 import { detailsDuSol } from './sol-village'
+import { lointainDuVillage } from './village-lointain'
 import PLACE from '../scene/place.decor.json'
 
 const BETES = /^place_(chat|moineau|papillon|abeille)/
@@ -31,12 +32,12 @@ export function autourDeLaBoulangerie(): Decor[] {
   return vuDe(ici, place.filter((d) => !dehors.has(d.id ?? '') && !BETES.test(d.objet)))
 }
 
-/** Les touffes et cailloux du sol de la place, dans le même repère. */
+/** Les touffes et cailloux du sol de la place, et l'île au loin, dans le même repère. */
 export function solDeLaPlace(): Object3D | null {
   const sol = detailsDuSol('place'), facade = lire(PLACE).find((d) => d.id === 'facade.boulangerie')!
   if (!sol) return null
   const g = new Group()
-  g.add(sol)
+  g.add(sol, lointainDuVillage('place'))
   g.applyMatrix4(new Matrix4().makeRotationY(facade.lacet ?? 0).setPosition(facade.en[0], 0, facade.en[1]).invert())
   return g
 }
