@@ -30,10 +30,11 @@
 // Lot CR7 : `GR` (le sentier des grottes, rester puis y aller), `PO` (le chemin du village : le port et le bateau).
 // Le petit train (22/12, PAGE=train construite) : `TR` : pas de train avant la dispute ; « Pas encore », puis le train jusqu'à
 // Mirabou et retour (Rive est n'est pas proposée, la voie est coupée) ; le train jusqu'au village, la nuit, le retour au
-// pont. `TRA` : A d'abord ; le train passe alors la rivière et la page finit à la rive est.
+// pont. `TRA` : A d'abord, puis « Passer le pont en train » (une escale à Mirabou d'abord) : la page finit à la rive est.
+// `TRB` : A, le pont passé à pied, retour au moulin ; le train du carrefour passe la rivière.
 // `PR-augustin`, `PR-firmin`, `PR-partagee` (26/12, #promenade) : le pont rouvert pour le plaisir, cette voie faite ; le chemin de
 // l'est dit que la suite est fermée, le radeau ramène au moulin, puis le grenier. Avec `--page ../../dist/pont.html` : le jeu en ligne.
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG|GR|PO|TR|TRA] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG|GR|PO|TR|TRA|TRB|PR-augustin|PR-firmin|PR-partagee] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { devices } = require('playwright')
 const { args, val, lancerNavigateur } = require('./robot.cjs')
 const path = require('node:path')
@@ -272,7 +273,7 @@ fs.mkdirSync(dossier, { recursive: true })
   const voie = val('--voie', 'A')
   const lire = async (nom) => { await attendre(() => window.pont.etat().lecture); await capture(nom); await p.click('#j-ai-lu') }
   const fin = async () => { await attendre(() => window.pont.etat().fin); await capture('fin'); e = await etat(); bilan.push(`fin : lieu ${e.lieu}, jour ${e.jour}, pont ${e.pont}, barrage ${e.barrage}, traversée ${e.traversee}`); if (!e.traversee) throw new Error('pas de traversée') }
-  async function voieA() {
+  async function voieA(passer = 'pont:a-pied') {
     await attendre(() => window.pont.etat().journal.some((j) => j.includes('tournent le dos')))
     await p.waitForTimeout(500)
     await capture('castors-boudent')
@@ -304,12 +305,21 @@ fs.mkdirSync(dossier, { recursive: true })
     bilan.push(`mauvaise planche (${ordre[1]}) : revenue au râtelier, rien de posé ; voie ${e.voie}`)
     for (const id of ordre) {
       await toucher('planche:' + id)
-      await pret()
+      // La dernière posée : à pied, ou en train (26/12).
+      if (id === ordre.at(-1)) await attendre(() => window.pont.etat().boutons.includes('pont:a-pied'))
+      else await pret()
       e = await etat()
       bilan.push(`planche ${id} : ${e.planches} posée(s)`)
     }
     e = await etat()
     if (e.pont !== 'repare') throw new Error(`le pont n'est pas réparé : ${e.pont}`)
+    if (e.boutons.join() !== 'pont:en-train,pont:a-pied') throw new Error(`passer le pont : ${e.boutons}`)
+    await p.waitForTimeout(2500)
+    await capture('a-pied-ou-en-train')
+    if (!passer) return
+    await bouton(passer)
+    await pret()
+    e = await etat()
     await capture('repare-est')
     bilan.push(`pont réparé, Plume a traversé ; ouvert : ${e.ouverts}`)
   }
@@ -684,10 +694,10 @@ fs.mkdirSync(dossier, { recursive: true })
     bilan.push('fin du plan après A : ' + e.journal.filter((j) => j.startsWith('Lola : Trop tard')).join(''))
     bilan.push('indice des passages appris, pas de passe')
     await est()
-  } else if (voie === 'TR' || voie === 'TRA') {
+  } else if (voie.startsWith('TR')) {
     if (e.boutons.includes('train')) throw new Error('le train se propose avant la dispute')
-    const train = async (trajet, gares) => {
-      await bouton('train')
+    const train = async (trajet, gares, id = 'train') => {
+      await bouton(id)
       const c = await cadreDuTrain(p)
       await c.waitForFunction(() => window.train.etat().billets.length, null, { timeout: 120000 })
       const b = (await c.evaluate(() => window.train.etat())).billets
@@ -705,6 +715,10 @@ fs.mkdirSync(dossier, { recursive: true })
       await train(['mirabou'], ['mirabou'])
       await carrefour('apres-le-village')
       if (e.jour !== jour + 1) throw new Error(`le village devrait mener au lendemain (jour ${jour} → ${e.jour})`)
+    } else if (voie === 'TRA') {
+      await aider('jouer:lire-la-notice'); await voieA('')
+      await train(['mirabou', 'rive-est'], ['mirabou', 'rive-est'], 'pont:en-train')
+      await fin()
     } else {
       await aider('jouer:lire-la-notice'); await voieA()
       await bouton('retour')
