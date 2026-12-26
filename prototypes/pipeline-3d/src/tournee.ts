@@ -306,7 +306,7 @@ plume.obstacles = () => {
 // Margot, qui ne fait que passer à la poste (fin du tri) : src/passage-margot.ts.
 const TM = await Tableau.monter({ nom: 'Margot', meubles: [], objets: [], personnages: [{ id: 'margot', modele: 'margot', en: [0, 0] }], jeu: 0.002 }, res)
 await R.habiller(TM, (c) => PNG['../modele/' + c])
-const margot = new PassageMargot(TM.persos.get('margot')!)
+const margot = new PassageMargot(TM.persos.get('margot')!, R.camera)
 
 // ─── Les décors : montés la première fois qu'on y va, gardés ensuite ─────────────────────────────
 const decors = new Map<string, Decor>()
