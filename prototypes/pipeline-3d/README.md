@@ -5901,3 +5901,21 @@ Tour des graphismes du 26/12 : le ciel était le même bleu pâle uni partout. `
   aussi aux intérieurs et à la météo.
 - Pour comparer : `#ciel=non` dans l'adresse. Test : `src/ciel.test.ts`.
 - Limite connue : l'arrivée en bateau a ses propres nuages (des modèles) ; les deux styles peuvent se côtoyer dans le haut de l'image.
+
+## Le lointain du village : la vraie île derrière la gare et la place (26/12)
+
+Tour des graphismes du 26/12 : derrière la gare, l'herbe était plate jusqu'au ciel. `src/village-lointain.ts` pose autour des sols
+du village le relief de l'île (`ile-relief.ts`), à l'échelle 1 : collines, bois, montagne du Grand Sapin, côte, mer.
+
+- **Commun** : `lointainDuVillage('place' | 'rue')`, dans le repère de ce décor, UNE fois par monde (dans la tournée et `village.ts`, avec la
+  place, toujours montrée avec la rue), et `R.camera.far = PORTEE`. Servi par la gare, l'horloge, la tournée, les préparatifs, la nuit de la
+  boulangerie. L'ancien fond inventé (`ile_reliefs`) n'est plus dans la place ni la rue ; le quai l'a encore.
+- **Rien à changer sur la carte de l'île** : c'est elle qui est montrée. Une colline déplacée dans `ile-plan.ts` bouge aussi ici.
+- **Une seule triche, la hauteur** (`TASSE`, 0,6) : à sa vraie hauteur, la colline prenait tout le ciel et la montagne sortait de l'image
+  derrière l'horloge. Directions et distances restent vraies. La mer est au sud et à l'ouest : on la voit de la rue, pas derrière la gare, au nord.
+- **La brume de la page est faite pour les maisons** (75 m) : le lointain la lit trois fois plus loin (`brumeAuLoin`), sans changer sa couleur ;
+  soir, pluie et nuit suivent donc seuls.
+- **Leçon** : `bois()` et `matiere()` lisaient la grille entière de l'île ; `bois` accepte maintenant la hauteur déjà connue, et un décor qui a
+  la sienne ne la fabrique plus.
+- **Préparatifs de la fête** : entre la poste et l'auberge, il n'y avait pas de rue. La page monte ses sols, une rangée de maisons et la gare (`rueAuFond`).
+- *Mesures, gare* : 164 000 à 177 000 triangles, 4 objets dessinés de plus, aucune ombre en plus. Pas essayé sur un vrai téléphone.

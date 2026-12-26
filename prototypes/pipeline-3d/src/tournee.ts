@@ -136,6 +136,7 @@ import { Tiroir } from './tiroir'
 import { joindreAiles, mainVers } from './deux-mains'
 import { separerArbres } from './arbres'
 import { detailsDuSol } from './sol-village'
+import { lointainDuVillage, PORTEE } from './village-lointain'
 import { obstaclesDes, Tableau, type DefTableau, type FicheObjet, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
 import { avance, enRoute, sEnvole, type Trajet } from './envolee'
@@ -487,6 +488,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   if (cle === 'place') g.add((coinSouhaits = await monterSouhaits()).groupe, (invention = new InventionDeLaPlace()).groupe)
   const sol = detailsDuSol(cle)            // touffes, fleurettes, cailloux (charte des matières, lot V)
   if (sol) g.add(sol)
+  if (cle === 'place') g.add(lointainDuVillage('place'))          // la rue et la boulangerie montrent toujours la place avec elles
   separerArbres(g)          // aucun arbre dans un autre
   if (cle === 'rue') { trainDeLaGare = new TrainVivant(T.meubles.get('petit_train')!); horlogeDeLaGare = new GrandeHorloge((id) => T.meubles.get(id)!) }
   // La lettre du rebord se voit mieux (retour de Jérémie le 21/12 : introuvable de la place) : plus grande, et son coin
@@ -658,7 +660,7 @@ const OMBRE_DEHORS = { left: -7, right: 7, top: 6, bottom: -6 }
 function ambiance(d: Decor, decl: DeclLieu): void {
   R.monde.background = new Color(d.interieur ? '#E9D9BE' : '#CFE7F3')
   R.monde.fog = d.interieur ? null : new Fog('#CFE7F3', 22, decl.brume ?? 80)
-  R.camera.far = d.interieur ? 40 : ici.lieu === PONTON ? 320 : 150      // du ponton, on voit le large
+  R.camera.far = d.interieur ? 40 : ici.lieu === PONTON ? 320 : Object.values(VOISINS).some((l) => l.decor === cleDe(ici.lieu)) ? PORTEE : 150      // du ponton, on voit le large
   R.orbit.maxDistance = d.interieur ? 7 : 30
   Object.assign(soleil.shadow.camera, d.interieur ? OMBRE_DEDANS : OMBRE_DEHORS)
   soleil.shadow.camera.far = d.interieur ? 10 : 30

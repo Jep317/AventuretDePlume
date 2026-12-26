@@ -10,6 +10,7 @@
 import './andika'
 import { BoxGeometry, BufferAttribute, CatmullRomCurve3, Color, CylinderGeometry, EdgesGeometry, Fog, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, TorusGeometry, TubeGeometry, Vector3, type AmbientLight, type DirectionalLight, type HemisphereLight } from 'three'
 import { autourDeLaBoulangerie, solDeLaPlace } from './autour-place'
+import { PORTEE } from './village-lointain'
 import { Camera } from './camera'
 import { separerArbres } from './arbres'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
@@ -25,9 +26,9 @@ import { aideDuGeste, aLEcran, PILOTEE, piloter, surObjets } from './pilote'
 import { equipeDeNuit } from './equipe-nuit'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/boulangerie_{nuit,volet,volet_bas,charrette,bache,palette,sac,sac_mouille,flaque,debris}.glb', '../modele/objets/{place,village}_*.glb', '../modele/objets/{ile_reliefs,rue_maison_a,rue_maison_c,auberge_table,auberge_ardoise,quai_reverbere,quai_tonneau,quai_pot_fleurs}.glb', '!../modele/objets/place_{chat,moineau,papillon,abeille}*'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/boulangerie_{nuit,volet,volet_bas,charrette,bache,palette,sac,sac_mouille,flaque,debris}.png', '../modele/objets/{place,village}_*.png', '../modele/objets/{ile_reliefs,rue_maison_a,rue_maison_c,auberge_table,auberge_ardoise,quai_reverbere,quai_tonneau,quai_pot_fleurs}.png', '!../modele/objets/place_{chat,moineau,papillon,abeille}*'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/boulangerie_{nuit,volet,volet_bas,charrette,bache,palette,sac,sac_mouille,flaque,debris}.json', '../modele/objets/{place,village}_*.json', '../modele/objets/{ile_reliefs,rue_maison_a,rue_maison_c,auberge_table,auberge_ardoise,quai_reverbere,quai_tonneau,quai_pot_fleurs}.json', '!../modele/objets/place_{chat,moineau,papillon,abeille}*'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/boulangerie_{nuit,volet,volet_bas,charrette,bache,palette,sac,sac_mouille,flaque,debris}.glb', '../modele/objets/{place,village}_*.glb', '../modele/objets/{rue_maison_a,rue_maison_c,auberge_table,auberge_ardoise,quai_reverbere,quai_tonneau,quai_pot_fleurs}.glb', '!../modele/objets/place_{chat,moineau,papillon,abeille}*'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/boulangerie_{nuit,volet,volet_bas,charrette,bache,palette,sac,sac_mouille,flaque,debris}.png', '../modele/objets/{place,village}_*.png', '../modele/objets/{rue_maison_a,rue_maison_c,auberge_table,auberge_ardoise,quai_reverbere,quai_tonneau,quai_pot_fleurs}.png', '!../modele/objets/place_{chat,moineau,papillon,abeille}*'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/boulangerie_{nuit,volet,volet_bas,charrette,bache,palette,sac,sac_mouille,flaque,debris}.json', '../modele/objets/{place,village}_*.json', '../modele/objets/{rue_maison_a,rue_maison_c,auberge_table,auberge_ardoise,quai_reverbere,quai_tonneau,quai_pot_fleurs}.json', '!../modele/objets/place_{chat,moineau,papillon,abeille}*'], { import: 'default', eager: true }) as Record<string, unknown>
 const BRUT = (await import('../scene/boulangerie-nuit.decor.json')).default
 const DECOR = [...lire(BRUT), ...autourDeLaBoulangerie()]
 const TONNEAU = DECOR.find((d) => d.id === 'tonneau')!
@@ -40,7 +41,7 @@ const ETATS = (BRUT as unknown as { etats: Record<string, Etat> }).etats
 
 // ─── Monter le lieu ─────────────────────────────────────────────────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
-R.camera.far = 90
+R.camera.far = PORTEE
 R.camera.updateProjectionMatrix()
 R.orbit.maxDistance = 22
 const T = await Tableau.monter(DEF, res)

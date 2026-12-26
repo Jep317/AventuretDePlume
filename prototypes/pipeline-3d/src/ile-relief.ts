@@ -142,9 +142,8 @@ export function hauteur(x: number, z: number): number {
 /** La pente au point de la grille (0 plat, 1 à 45°). */
 export const penteEn = (x: number, z: number): number => Math.hypot(hauteur(x + ZONE.pas, z) - hauteur(x - ZONE.pas, z), hauteur(x, z + ZONE.pas) - hauteur(x, z - ZONE.pas)) / (2 * ZONE.pas)
 /** Une forêt : 0 (pré) à 1 (bois serré). L'est est la forêt des Murmures ; à l'ouest, des bois sur les collines. */
-export function bois(x: number, z: number): number {
+export function bois(x: number, z: number, y = hauteur(x, z)): number {
   const est = doux(10, 26, x) * doux(56, 40, z), b = bruit(x + 70, z + 20, 24)
-  const y = hauteur(x, z)
   return Math.max(est * doux(0.24, 0.42, b), doux(0.5, 0.62, b) * doux(6, 11, y)) * (1 - doux(33, 42, y))
 }
 
@@ -174,7 +173,7 @@ export function matiere(x: number, y: number, z: number, p: number, b: number): 
     if (PAVES.some(([a, k, r]) => Math.hypot(x - a, z - k) < r + (b - 0.5) * 2) || auPort(x, z) > 0.98) c = nappe('pave', b, 1.6, 2.6)
     else if (ruisseau(x, z) < 1.3) c = nappe('pierre', b, 1.5, 2.3)
     else if (voie(x, z)[0] < 1.4) c = nappe('pierre', b, 1.8, 2.3)
-    else c.lerp(ton('sapin', 1.1), 0.62 * bois(x, z) * (1 - doux(0.9, 1.4, p)))        // le sol des bois est sombre
+    else c.lerp(ton('sapin', 1.1), 0.62 * bois(x, z, y) * (1 - doux(0.9, 1.4, p)))        // le sol des bois est sombre
   }
   return c
 }
