@@ -5,8 +5,8 @@
 // va et vient entre le village de la côte et la gare, les cheminées fument, la Grande Lanterne brille mal.
 import {
   CatmullRomCurve3,
-  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
-  NormalBlending, Quaternion, RingGeometry, Sprite, SpriteMaterial, Vector3,
+  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
+  NormalBlending, Quaternion, Sprite, SpriteMaterial, Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { chargeur } from './chargeur'
@@ -14,13 +14,13 @@ import { Eau, coulerTout } from './eau'
 import { lueur } from './grande-lanterne'
 import { lanterneRallumee } from './lanterne-rallumee'
 import { hexton, nappe, ton } from './matieres'
+import { monterRivage, type Reflet } from './mer'
 import { bosquet, bruit, rochers, semer } from './relief'
 import { BARQUES, BATIMENTS, CHEMINS, DIGUE, GROS, PAVES_CHEMINS, PHARE, RUISSEAUX, SENTIERS, VOIE, type Pose3 } from './ile-plan'
 import { PONT } from './sentier-place'
 import { auPort, bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, ruisseau, RUISSEAU_JARDIN, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
 import { largeurEau } from './ruisseau'
 import { RAPIDES } from './riviere-relief'
-import { hasardEn } from './courbes'
 
 export const ECHELLE = 0.2
 type T3 = [number, number, number]
@@ -302,14 +302,13 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
     }
     for (const b of bouts) if (b.length > 2) eaux.push(new Eau(b, { largeur: jardin && b === bouts[0] ? b.map((_, i) => largeurEau(i * 0.7, 1.5)) : 1.5, vitesse: 0.9, motif: 1.4, couleur: hexton('eau', 2.2), clair: '#D3EEF4' }))
   }
-  // l'écume le long de la côte : une ligne blanche qui avance et recule
+  // le bord de l'île : l'eau claire des hauts-fonds et les vagues qui se cassent (src/mer.ts)
   const cote = [...LITTORAL, LITTORAL[0]].filter(([x, z]) => !(Math.abs(x - centre(62)) < 12 && z > 50)).map(([x, z]) => new Vector3(x, 0.2, z))
   const morceaux: Vector3[][] = [[]]
   for (const p of cote) { const m = morceaux[morceaux.length - 1], q = m[m.length - 1]; if (q && q.distanceTo(p) > 16) morceaux.push([p]); else m.push(p) }
-  const ressac = morceaux.filter((m) => m.length > 2).map((m) => new Eau(m, { genre: 'ecume', largeur: 2.6, vitesse: 0.25, motif: 2.6, opacite: 0.8 }))
-  const tourPhare = Array.from({ length: 19 }, (_, i) => new Vector3(PHARE.x + Math.cos(i / 9 * Math.PI) * PHARE.r, 0.2, PHARE.z + Math.sin(i / 9 * Math.PI) * PHARE.r))
-  ressac.push(new Eau(tourPhare, { genre: 'ecume', largeur: 2.2, vitesse: 0.25, motif: 2.2, opacite: 0.8 }))
-  eaux.push(...ressac)
+  const tourPhare = Array.from({ length: 24 }, (_, i) => new Vector3(PHARE.x + Math.cos(i / 12 * Math.PI) * PHARE.r, 0.2, PHARE.z + Math.sin(i / 12 * Math.PI) * PHARE.r))
+  const rivage = monterRivage([...morceaux.filter((m) => m.length > 2).map((points) => ({ points, ferme: false })), { points: tourPhare, ferme: true }], hauteur)
+  groupe.add(rivage.groupe)
   for (const e of eaux) groupe.add(e.mesh)
 
   // ─── La digue du phare : à demi sous l'eau, à marée haute on ne voit que des pierres ───
@@ -346,7 +345,7 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
     groupe,
     image(t: number) {
       coulerTout(eaux, t)
-      ressac.forEach((e, i) => { e.mesh.position.y = 0.05 * Math.sin(t * 0.9 + i); (e.mesh.material as MeshStandardMaterial).opacity = 0.62 + 0.22 * Math.sin(t * 0.9 + i * 1.7) })
+      rivage.image(t)
       for (const f of fumees) f.image(t)
       rouler(t)
       roue.rotation.x = -t * 0.9
@@ -358,38 +357,14 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
   }
 }
 
-/** La mer autour du bateau, jusqu'à l'horizon : claire près de nous, plus profonde au loin (la couleur se fond d'un
- *  anneau à l'autre, sans bord), avec des crêtes de vagues qui naissent et s'effacent. `avance` : le chemin fait (m). */
-export function monterMer(): { groupe: Group; image(t: number, avance?: number): void } {
-  const groupe = new Group()
-  const RAYONS = [0, 6, 14, 26, 42, 70, 700], PROFONDEUR = [0, 0.08, 0.3, 0.6, 0.85, 1, 1], TOURS = 48
-  // (les deux bleus de la mer du quai, atelier/objets/quai_mer.py : c'est la même mer)
-  const pres = new Color('#4E9CC2'), loin = new Color('#3F8BB5')
-  const eau = new RingGeometry(0, 1, TOURS, RAYONS.length - 1), p = eau.getAttribute('position'), col = new Float32Array(p.count * 3)
-  for (let i = 0; i < p.count; i++) {
-    const k = Math.floor(i / (TOURS + 1)), a = ((i % (TOURS + 1)) / TOURS) * Math.PI * 2
-    p.setXYZ(i, Math.cos(a) * RAYONS[k], Math.sin(a) * RAYONS[k], 0)
-    pres.clone().lerp(loin, PROFONDEUR[k]).toArray(col, i * 3)
-  }
-  eau.setAttribute('color', new BufferAttribute(col, 3))
-  eau.rotateX(-Math.PI / 2)
-  groupe.add(new Mesh(eau, new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 })))
-  const N = 320, PROFOND = 90
-  const cretes = new InstancedMesh(new CircleGeometry(1, 6).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: '#A9D6E8', roughness: 0.8, transparent: true, opacity: 0.5, depthWrite: false }), N)
-  cretes.frustumCulled = false
-  const m = new Matrix4(), q = new Quaternion(), ou = new Vector3(), k = new Vector3()
-  groupe.add(cretes)
-  return {
-    groupe,
-    image(t: number, avance = 0) {
-      for (let i = 0; i < N; i++) {
-        const z = -((((hasardEn(i, 1) * PROFOND - avance) % PROFOND) + PROFOND) % PROFOND) + 20
-        const vie = Math.sin(t * (0.5 + 0.4 * hasardEn(i, 2)) + hasardEn(i, 3) * 6.28), g = Math.max(0, 0.45 + 0.55 * vie)
-        ou.set((hasardEn(i, 4) - 0.5) * 110, 0.012, z)
-        k.set((0.35 + 0.5 * hasardEn(i, 5)) * g, 1, (0.07 + 0.07 * hasardEn(i, 6)) * g)
-        cretes.setMatrixAt(i, m.compose(ou, q, k))
-      }
-      cretes.instanceMatrix.needsUpdate = true
-    },
-  }
+/** Le contour de l'île vue du large, pour son reflet dans la mer (src/mer.ts) : à chaque x, le plus haut du terrain ; ce qui est
+ *  en retrait compte moins, comme à l'œil depuis le bateau. */
+export function refletIle(groupe: Group): Reflet {
+  const { x0, x1, z0 } = ZONE, z = Math.max(...LITTORAL.map((p) => p[1])) - 6, LOIN = 250
+  const hauteurs = Array.from({ length: 128 }, (_, i) => {
+    let h = 0
+    for (let zz = z; zz > z0; zz -= 5) h = Math.max(h, hauteur(x0 + ((i + 0.5) / 128) * (x1 - x0), zz) * (LOIN / (LOIN + z - zz)))
+    return h * ECHELLE
+  })
+  return { groupe, x0: x0 * ECHELLE, x1: x1 * ECHELLE, z: z * ECHELLE, hauteurs }
 }

@@ -5904,3 +5904,19 @@ Tour des graphismes du 26/12 : le ciel était le même bleu pâle uni partout. `
   aussi aux intérieurs et à la météo.
 - Pour comparer : `#ciel=non` dans l'adresse. Test : `src/ciel.test.ts`.
 - Limite connue : l'arrivée en bateau a ses propres nuages (des modèles) ; les deux styles peuvent se côtoyer dans le haut de l'image.
+
+## La mer au large (26/12, tour des graphismes : « la mer au large est toute plate »)
+
+`src/mer.ts`, commun à l'arrivée en bateau, à l'île qu'on fait tourner et à la carte à survoler.
+
+- **`monterMer(reflet?)`** : un seul disque. Sa matière lit deux fois une petite image dessinée par le code (rouge : la houle ;
+  vert : les crêtes ; bleu : les éclats), qui glisse dans deux sens : les taches et les crêtes naissent et s'effacent sans
+  aucun calcul par vague (les 320 crêtes posées à chaque image ont disparu). Vue rasante, l'eau prend la couleur du ciel ; les
+  éclats sont du côté du soleil. `refletIle(groupe)` (src/ile-monde.ts) donne le profil de l'île, qui se mire devant la côte.
+- **`monterRivage(côtes, hauteur)`** : l'eau claire des hauts-fonds et deux lignes d'écume qui avancent vers la plage. La vague
+  a un mètre de haut : du bateau, au ras de l'eau, une écume à plat ne fait pas un point à l'écran.
+- **`Sillage`** : l'écume autour de la coque, les vagues de l'étrave, la traînée, l'ombre de la coque dans l'eau. Sans lui, un
+  bateau a l'air posé sur une vitre.
+- **Au quai de l'arrivée**, la même mer passe un centimètre au-dessus de l'eau peinte du décor, qui était immobile. Le quai de
+  la tournée garde l'eau peinte : à reprendre de la même façon si l'on y revient.
+- **Leçon** : un ruban dont les triangles sont à l'envers est éclairé par-dessous, donc brun et presque invisible, sans erreur.

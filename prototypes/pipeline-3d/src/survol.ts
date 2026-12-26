@@ -8,7 +8,8 @@ import {
   CatmullRomCurve3, Color, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, MOUSE, Object3D, Quaternion, SphereGeometry, TOUCH, TubeGeometry, Vector3,
 } from 'three'
 import { orienter } from './decor'
-import { ECHELLE, lireFormes, monterIle, monterMer } from './ile-monde'
+import { ECHELLE, lireFormes, monterIle } from './ile-monde'
+import { monterMer } from './mer'
 import { BATIMENTS, GROS, LIEUX, PASSAGES, PONT_Y, REPLATS } from './ile-plan'
 import { centre, hauteur, hauteurVraie, largeur, niveau, voie } from './ile-relief'
 import { $ } from './page'
