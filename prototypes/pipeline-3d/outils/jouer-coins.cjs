@@ -1,8 +1,8 @@
 // Le robot des passages des mascottes à coin caché (src/passage-coin.ts), en TOUCHANT L'ÉCRAN, l'endroit tout de suite :
 //   HEROS=boulon node outils/jouer-coins.cjs machine          (la vieille machine du quai)
 //   HEROS=gribouille node outils/jouer-coins.cjs rocher        (le gros rocher derrière le moulin)
-// La mascotte qui sait ouvrir : l'endroit touché, l'écrit lu, deux objets faux (l'écrit se relit de près), relu une fois par
-// le bouton, puis le bon ; le souvenir est gardé, on revient d'où l'on vient. `--passage non` : elle refuse, rien n'est
+// La mascotte qui sait ouvrir : l'endroit touché, les mots à l'écran sans rien à valider, « Lire avec Plume », deux objets
+// faux (les mots restent), puis le bon ; le souvenir est gardé, on revient d'où l'on vient. `--passage non` : elle refuse, rien n'est
 // gardé. Une autre (sans HEROS : Plume) : on en parle, aucun bouton, on continue.
 // Usage : [CHROMIUM=…] [SERVEUR=…] [HEROS=…] node outils/jouer-coins.cjs machine [--passage non] [--captures dossier] [--pixel7] [--version P5] [--vite 4]
 const { devices } = require('playwright')
@@ -47,13 +47,8 @@ fs.mkdirSync(dossier, { recursive: true })
     if (dessus !== 'vue') throw new Error(`${vers} est caché par #${dessus}`)
     await p.mouse.click(o.x, o.y)
   }
-  const lire = async (nom) => {
-    await quand(({ F }) => window[F].passage().lire)
-    await p.waitForTimeout(200)
-    if (nom) await capture(nom)
-    await p.locator('#lecture-pres button.vert:visible').click()
-    await quand(({ F }) => !window[F].passage().lire)
-  }
+  /** Les mots restent là pendant tout le choix : rien à valider (Jérémie, 26/12). */
+  const motsLa = async () => { if (!(await passage()).lire) throw new Error('les mots ne sont plus à l\'écran') }
   if (heros.heros !== P.qui) {
     await journal('peut-être')
     await p.waitForTimeout(200)
@@ -80,18 +75,17 @@ fs.mkdirSync(dossier, { recursive: true })
       await quand(({ F }) => window[F].passage().coin)
       await p.waitForTimeout(900)
       await capture('coin')
-      await lire('lire')
-      await p.waitForSelector('#relire-passage:not([hidden])')
-      await capture('choix')
+      await quand(({ F }) => window[F].passage().lire)
       const [bon, ...faux] = P.objets
+      await quand(({ F, a }) => window[F].etat().ouverts.includes(a), 'choix:' + bon)
+      await p.waitForTimeout(1500)
+      await capture('choix')
+      await p.click('#mots-passage button')
       await toucher('choix:' + faux[0])
+      await motsLa()
       await toucher('choix:' + faux[1])
-      await lire()
-      dire('deux erreurs : l\'écrit se relit de près')
-      await p.waitForSelector('#relire-passage:not([hidden])')
-      await p.click('#relire-passage')
-      await lire()
-      dire('le bouton relit l\'écrit')
+      await motsLa()
+      dire('aucun « J\'ai lu » ; deux erreurs : les mots restent à l\'écran')
       await toucher('choix:' + bon)
       await p.waitForTimeout(700)
       await capture('trouve')

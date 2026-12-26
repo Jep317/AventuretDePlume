@@ -806,7 +806,7 @@ async function coupDeVent(n: number): Promise<void> {
   void cam.aller(VUES.vent, 1.6)
   void son.bruit('rafale', { volume: 0.7, cote: 0.3 })
   const pm = margot.racine.position.clone()
-  const vent = papiers.lancer([new Vector3(3.0, 1.3, 0.6), new Vector3(1.5, 1.7, 1.0), new Vector3(0.0, 1.4, 0.6), new Vector3(-0.8, 1.9, -0.4), new Vector3(0.6, 2.3, -1.6), new Vector3(3.2, 2.6, -3.2)], 2.2, 0.3)
+  const vent = papiers.lancer([new Vector3(3.0, 1.3, 0.6), new Vector3(1.5, 1.7, 1.0), new Vector3(0.0, 1.4, 0.6), new Vector3(-0.8, 1.9, -0.4), new Vector3(0.6, 2.3, -1.6), new Vector3(3.2, 2.6, -3.2)], 2.2, 0.3, R.camera)
   P.regard = () => papiers.groupe.children.find((m) => m.visible)?.getWorldPosition(new Vector3()) ?? tete(margot)
   M.regard = P.regard
   await attendre(1.1)
@@ -819,10 +819,9 @@ async function coupDeVent(n: number): Promise<void> {
   M.regard = () => margot.racine.position.clone().add(new Vector3(1, 0.3, -1))
   P.regard = () => tete(margot)
   void son.bruit('ailes', { volume: 0.55, cote: 0.3 })
-  await volMargot.vers([pm, pm.clone().add(new Vector3(0.15, 0.5, -0.1)), new Vector3(1.4, 1.4, -0.8), new Vector3(2.6, 1.9, -2.0), new Vector3(4.2, 2.4, -3.5)], 1.6)
+  // Elle file jusqu'à sortir de l'image (Jérémie, 26/12 : elle disparaissait d'un coup), pendant que Plume la rappelle.
+  await volMargot.partir([pm, pm.clone().add(new Vector3(0.15, 0.5, -0.1)), new Vector3(1.4, 1.4, -0.8), new Vector3(2.6, 1.9, -2.0), new Vector3(4.2, 2.4, -3.5)], 1.6, R.camera).passe
   encore(n)
-  volMargot.poser()
-  margot.racine.visible = false
   await vent
   encore(n)
 }

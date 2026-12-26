@@ -30,7 +30,7 @@ export function monterPhare(page: PageTournee) {
     },
     fermer: () => { page.nav.cacher(); page.pret = false; page.touche = null },
     occupee: () => !!page.voix.parle || !$('#lecture-pres').hidden,
-    pause: (oui) => { page.pret = !oui },
+    lireAvec: (t) => { page.voix.couper(); if (t) void page.voix.dire('plume', t, { lireEnsemble: true }) },
     noter: page.noter,
   })
   const pageMachine = (n: number): PageMachine => {
@@ -42,19 +42,6 @@ export function monterPhare(page: PageTournee) {
       aller: async (points, r) => { await page.suspendre(page.sautiller([page.plume.racine.position.clone().setY(0), ...points]).then(() => page.encore(n))); versLe(r) },
       vue: (v, duree = 1.4) => page.cam.aller(v, duree, { brute: true }),
       attendre: (s) => page.suspendre(page.attendre(s).then(() => page.encore(n))),
-      lire: async (o, texte, style) => {
-        const [ensemble, lu] = [$('#passage-ensemble'), $('#passage-lu')]
-        const montrer = (oui: boolean) => { ensemble.hidden = lu.hidden = !oui; $('#boite-revenir').hidden = oui }
-        montrer(true)
-        $('#ecrit').hidden = false
-        await page.lecture.approcher(o, 'pres', texte, style)
-        ensemble.onclick = () => { page.voix.couper(); void page.voix.dire('plume', texte, { lireEnsemble: true }) }
-        await new Promise<void>((f) => (lu.onclick = () => f()))
-        page.voix.couper()
-        page.noter("l'enfant a lu")
-        await page.suspendre(page.lecture.revenir().then(() => page.encore(n)))
-        montrer(false)
-      },
       entrer: async (c, texte) => {
         await page.suspendre(page.fondu(1).then(() => page.encore(n)))
         ecritDuCoin ??= ecrireSur(page.R.renderer, c.ecrit, 'mots', texte, c.style, 3)

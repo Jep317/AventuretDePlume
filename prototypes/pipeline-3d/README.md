@@ -1677,6 +1677,7 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Commun nouveau `src/voler.ts` : `Voler` (chemin dans l'air lissé, départ et arrivée en douceur, lacet et pente qui suivent le chemin), `EnVol` (un personnage en vol : `vers(points)`, `planer()`, `poser()` ; « battre » en boucle tant qu'il est en l'air ; pattes à leur repos), `PapiersAuVent` (feuilles qui suivent un chemin en tournoyant). Rien n'y connaît l'histoire.
 - Propre à la scène : `src/passage-margot.ts` (entrer par la porte de la poste, planer, lâcher le mot qui tombe en voletant, repartir) ; dans `arrivee.ts`, `coupDeVent()` et la vue `vent`.
 - Leçon : un message écrit par un personnage doit avoir une raison d'être écrit (il ne peut pas parler, il ne peut pas rester) ; sinon l'enfant se demande pourquoi on ne le lui dit pas.
+- **Partir pour de bon (26/12, Jérémie : « elle disparaît soudainement »)** : un personnage qui s'en va en volant ne se cache jamais au bout d'un chemin écrit à la main, qui tombe dans l'image sur un écran plus large. `EnVol.partir(points, vitesse, camera)` file sans ralentir, continue vers le bord de l'image et ne cache l'oiseau qu'une fois hors du cadre ; `passe` rend la main à l'histoire au bout du chemin, `sorti` quand on ne le voit plus. Les feuilles du quai font pareil (`lancer(…, camera)`). Test : `npx vitest run --root . src/voler.test.ts`.
 - Limites : pas de décollage ni d'atterrissage dessinés (on part et on finit en l'air) ; les ailes battent au rythme du mouvement « battre » de l'atelier, pas plus vite en vol.
 
 ### La rive ouest et le pont du moulin (lot PC du pont, 21/12) : le relief
@@ -3582,6 +3583,9 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&horl
   pilotée (la montée) l'a par `LieuPilote.pagePassage(dire)` et `passage` de la `Scene` ; la voix et le souvenir restent à la page
   du moteur. `enPlus` : des objets à toucher qui ne viennent pas de l'atelier. `figer`, `avancer`, `rendre` : tout lieu piloté se
   joue pas à pas, sans attendre le rendu.
+- *Le geste prouve la lecture : pas de « J'ai lu »* (Jérémie, 26/12) : quand l'enfant doit toucher ce que l'écrit demande, les mots
+  restent à l'écran avec « Lire avec Plume » pendant tout le choix (`choisirEnLisant`, `#mots-passage`), et toucher un objet suffit.
+  « J'ai lu » ne sert plus qu'à refermer un papier qui cache l'image.
 - *Un seul mot décide, jamais le même genre* : la couleur (Pistache), la taille (Rubis), la place (Caramel), la forme (Paillette).
 - *Quand le passage se présente* : après l'histoire du lieu, jamais au milieu (la poste rangée ; le papier bleu ramassé ; la plaque
   « sortie » lue). Puis le but est redit. L'horloge et le ravin se touchent ensuite quand on veut.
@@ -3597,7 +3601,7 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&horl
 #### Boulon, Gribouille, Roussette (22/12)
 Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&machine` (Boulon, le bout du quai), `tableau=pont&rocher`
 (Gribouille, derrière le moulin), `tableau=montagne&piste` (Roussette, la forêt). Robots : `jouer-passages.cjs machine|rocher|piste` ;
-`jouer-coins.cjs machine|rocher` va plus loin (deux erreurs, relire par le bouton, `--passage non`, `--pixel7 --version P5`).
+`jouer-coins.cjs machine|rocher` va plus loin (deux erreurs, « Lire avec », `--passage non`, `--pixel7 --version P5`).
 - **Commun : le coin caché à part, `src/passage-coin.ts`** : un `Coin` (décor, objets, vues, places, l'écrit) et `visiterLeCoin`
   (entrer, découvrir, lire, choisir, recevoir, sortir). La page prête une `PageCoin`. L'écrit est peint avant l'arrivée ; ses
   `etiquettes` ont un second cadre, « pres », plus bas que les mots : les boutons ne couvrent pas la dernière ligne au téléphone.
