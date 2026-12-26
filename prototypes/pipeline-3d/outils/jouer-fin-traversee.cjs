@@ -1,7 +1,7 @@
 // Le robot de la fin de la partie 2 en ligne (src/parties.ts) : la rivière passée, par CHAQUE chemin, sans rejouer le pont.
 // Pour chacun : la partie gardée au début de la rive est, « Reprendre », la halte et son panneau, la récompense (la phrase du
 // chemin, 20 gemmes, les deux lettres), « À suivre ! », la même chose en rouvrant la page, et le courrier du jour qui s'ouvre.
-// Sur le jeu en ligne construit avec la partie 2 : PARTIE=2 npm run build:en-ligne (à la racine).
+// Sur le jeu en ligne construit avec la partie 2 : npm run build:en-ligne (à la racine).
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-fin-traversee.cjs [--lien ../../dist] [--seulement pont,train] [--captures dossier] [--taille 915x412]
 const { passerLaFin } = require('./fin-journee-robot.cjs')
 const { val, verif, lancerNavigateur } = require('./robot.cjs')

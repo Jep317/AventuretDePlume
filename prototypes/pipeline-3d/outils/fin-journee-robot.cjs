@@ -30,8 +30,11 @@ async function passerLaFin(f, jour, photo = async () => {}) {
   }
   await f.waitForSelector(`.fin-journee[data-jour="${jour}"]`, { timeout: 240000 })
   // Machine chargée, page accélérée : le coffre a pu s'ouvrir seul avant cette lecture ; les gemmes y sont alors déjà.
-  const deja = await f.evaluate(([k, m]) => (JSON.parse(localStorage.getItem(k) ?? '{}').vus ?? []).includes(m), [cle('plume.aventure.annexes.essai'), `fin:${jour}`])
-  const avant = (await bourse(f)) - (deja ? GEMMES[jour] : 0)
+  // Les deux se lisent d'un seul coup : entre deux lectures, le coffre pourrait s'ouvrir.
+  const avant = await f.evaluate(([k, m, gain]) => {
+    const essai = JSON.parse(localStorage.getItem(k) ?? '{"gemmes":30}')
+    return (JSON.parse(localStorage.getItem('plume.save') ?? '{}').gems ?? essai.gemmes) - ((essai.vus ?? []).includes(m) ? gain : 0)
+  }, [cle('plume.aventure.annexes.essai'), `fin:${jour}`, GEMMES[jour]])
   // En accéléré, le coffre s'ouvre tout seul au bout de 1,2 s : une machine chargée peut ne jamais le voir fermé.
   await f.waitForFunction(() => ['coffre', 'gemmes'].includes(document.querySelector('.fin-journee')?.dataset.etape), null, { timeout: 120000 })
   await photo(`fin-${jour}-coffre`)
