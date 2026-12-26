@@ -65,6 +65,8 @@ export function monterRadeau(page: PagePont) {
     apied: { qui: 'moka', texte: 'D’accord, à pied. Le premier en bas a gagné !', cle: 'LI9' },
   }
   const BOUTONS_LIANE = { glisser: '🌿 Glisser sur la liane', pied: 'Descendre à pied', encore: '🌿 Encore une glissade', radeau: '🪵 Voir le radeau' }
+  /** Descendre à la berge n'engage à rien : on peut remonter tant que le radeau n'est pas à l'eau (Jérémie, 26/12). */
+  const REVENIR = { id: 'retour', texte: '↩ Revenir au pont' }
   const HAUT_BERGE: Record<string, [number, number, number]> = { plume: [-6.35, 5.3, 1.1], moka: [-5.75, 6.4, 2.6], noisette: [-6.4, 6.35, 2.2] }
   const liane = new Liane([page.B('moka'), page.plume, page.B('noisette')], hauteur, niveau)
   page.ouest.add(liane.groupe)
@@ -238,21 +240,42 @@ export function monterRadeau(page: PagePont) {
   }
   /** Les troncs ne sont pas encore attachés : on peut en mettre ou en enlever. */
   const aBatir = () => page.propose('poser-un-tronc') || page.propose('reprendre-un-tronc')
-  /** `reprise` : le radeau est commencé (partie reprise) ; les écureuils sont au chantier, Plume descend, sans la liane. */
-  async function solutionC(reprise = false): Promise<void> {
+  /** Le radeau est commencé : les écureuils sont au chantier. */
+  function ecureuilsAuChantier(): void {
+    for (const id of ECUREUILS) { const { p, lacet } = placeChantier(id); page.B(id).racine.position.copy(p); page.lacets.set(page.B(id), lacet) }
+    if (aBatir()) page.B('noisette').racine.position.copy(page.auSol(...PRES_DU_TAS))
+  }
+  /** Plume remonte au pont par le sentier ; ce qui est déjà bâti reste. */
+  async function remonterAuPont(depuis: [number, number][]): Promise<void> {
+    page.noter('Plume remonte au pont')
+    page.surLeChantier = false
+    page.montrerRelire(null)
+    page.humeurs.delete('plume')
+    const dispute = !page.joue('la-dispute') && !page.joue('voisins-apres-la-tempete')
+    void page.voir(dispute ? 'appels' : 'carrefour', 2.0)
+    await page.sautiller(page.plume, [...depuis, dispute ? page.AU_BOUT_DU_CHEMIN : page.CARREFOUR].map(([x, z]) => page.auSol(x, z)), 0.4)
+    page.lacets.set(page.plume, 1.9)
+    if (page.etat.lieu !== 'riviere.rive-ouest') await page.arriver('riviere.rive-ouest')
+  }
+  /** Rend faux si Plume est remontée au pont sans traverser. Une fois le radeau commencé (`reprise`, ou un retour), elle descend
+   *  sans la liane. */
+  async function solutionC(reprise = page.joue('berge-aux-saules')): Promise<boolean> {
     if (reprise) {
-      for (const id of ECUREUILS) { const { p, lacet } = placeChantier(id); page.B(id).racine.position.copy(p); page.lacets.set(page.B(id), lacet) }
-      if (aBatir()) page.B('noisette').racine.position.copy(page.auSol(...PRES_DU_TAS))
+      ecureuilsAuChantier()
       void voirB('chantier', 2.0)
       await page.sautiller(page.plume, [...SENTIER_BERGE.map(([x, z]) => page.auSol(x, z)), page.auSol(...QUAI_BERGE), placeChantier('plume').p], 0.4)
-    } else await descendreALaBerge()
+      if (page.etat.lieu !== 'riviere.berge-aux-saules') page.passer('riviere.berge-aux-saules')
+    } else if (!(await descendreALaBerge())) return false
     page.humeurs.delete('plume')
     page.lacets.set(page.plume, placeChantier('plume').lacet)
     for (const id of ECUREUILS) page.tourner(page.B(id), page.plume.racine.position)
     if (page.propose('berge-aux-saules')) { page.jouer('berge-aux-saules'); await page.derouler() }
     page.montrerRelire(PLAN_RADEAU)
     page.surLeChantier = true
-    await construire()
+    if (!(await construire())) {
+      await remonterAuPont([QUAI_BERGE, ...[...SENTIER_BERGE].reverse()])
+      return false
+    }
     page.surLeChantier = false
     page.etat = step(page.H, page.etat, page.ctx, 'a-l-eau')
     page.noter(`le moteur : radeau ${page.etat.faits.radeau}`)
@@ -263,9 +286,11 @@ export function monterRadeau(page: PagePont) {
     page.montrerRelire(null)
     for (const d of PAROLES_RADEAU.essayer) await page.dire(d.qui, d.texte, false, GESTES_ECUREUILS[d.qui][0])
     await traverserEnRadeau()
+    return true
   }
-  /** Le radeau, d'après le plan : tout se touche dès le début, le moteur dit ce qui est juste, et rien ne dit la suite. */
-  async function construire(): Promise<void> {
+  /** Le radeau, d'après le plan : tout se touche dès le début, le moteur dit ce qui est juste, et rien ne dit la suite.
+   *  Rend faux si l'enfant préfère remonter au pont. */
+  async function construire(): Promise<boolean> {
     const avecCorde = page.etat.sacoche.includes('corde')
     page.M('corde').racine.visible = avecCorde && aBatir()
     page.M('lianes').racine.visible = !avecCorde          // une seule chose pour attacher : la corde du Capitaine, sinon les lianes
@@ -280,7 +305,7 @@ export function monterRadeau(page: PagePont) {
     const LE_RADEAU = () => ({ vers: 'radeau', objets: ['radeau', 'chantier', ...page.TRONCS.filter((k) => !libres().includes(k)).map((k) => `tronc.${k}`)] })
     const LE_PLAN = { vers: 'plan', objets: ['plan'] }
     /** Ce que touche l'enfant ; le plan se relit, et l'on attend encore. */
-    const choisir = async (l: Touchable[], boutons: typeof BOUTONS_RADEAU = []): Promise<string> => {
+    const choisir = async (l: Touchable[], boutons: { id: string; texte: string }[] = []): Promise<string> => {
       for (;;) {
         const vers = await page.attendreGuide([...l, LE_PLAN], [], boutons)
         if (vers !== 'plan') return vers
@@ -308,7 +333,8 @@ export function monterRadeau(page: PagePont) {
       page.garderIci('C')
       const attache = !!page.etat.faits['radeau.attache']
       const poses = Number(page.etat.faits['radeau.troncs'] ?? 0)
-      const v = await choisir([...libres().map((k) => ({ vers: `tronc:${k}`, objets: [`tronc.${k}`] })), ...(attache ? [] : [{ vers: 'attache', objets: [avecCorde ? 'corde' : 'lianes'] }]), LE_RADEAU()], surLeRadeau ? BOUTONS_RADEAU : [])
+      const v = await choisir([...libres().map((k) => ({ vers: `tronc:${k}`, objets: [`tronc.${k}`] })), ...(attache ? [] : [{ vers: 'attache', objets: [avecCorde ? 'corde' : 'lianes'] }]), LE_RADEAU()], surLeRadeau ? BOUTONS_RADEAU : [REVENIR])
+      if (v === REVENIR.id) return false
       surLeRadeau = false
       page.noter(`touché : ${v}`)
       if (v.startsWith('tronc:')) {
@@ -329,10 +355,11 @@ export function monterRadeau(page: PagePont) {
         page.jouer('pousser-le-radeau')
         await page.derouler()
         await maintenir(2.6, (p) => page.radeau.pousser(p), () => void page.dire(PAROLES_RADEAU.pousser.qui, PAROLES_RADEAU.pousser.texte, true, 'oui'))
-        return
+        return true
       } else if (v === 'attache' && poses && faux++) renvoyer(faux > 2 && !page.propose('poser-un-tronc') ? PAROLES_RADEAU.plein : PAROLES_RADEAU.compte)
       else renvoyer(PAROLES_RADEAU.tropTot[v === 'attache' && poses ? 0 : trop++ % 2])
     }
+    return true
   }
   /** Plume va prendre la corde lovée sur la grève et la rapporte au chantier, dans ses ailes. */
   async function prendreLaCorde(): Promise<void> {
@@ -375,15 +402,16 @@ export function monterRadeau(page: PagePont) {
     for (const id of ECUREUILS) void page.gens.get(id)!.vie.jouer(GESTES_ECUREUILS[id][1])
     await page.derouler()
   }
-  async function descendreALaBerge(): Promise<void> {
+  async function descendreALaBerge(): Promise<boolean> {
     // En haut de la berge : la liane des écureuils (22/12), ou le sentier à pied ; les deux mènent à la grève.
     void voirB('haut', 2.0)
     const [hx, hz, hl] = HAUT_BERGE.plume
     await page.sautiller(page.plume, [...SENTIER_BERGE.slice(0, 2).map(([x, z]) => page.auSol(x, z)), page.auSol(hx, hz)], 0.4)
     page.lacets.set(page.plume, hl)
     for (const d of PAROLES_LIANE.accueil) await page.dire(d.qui, d.texte, d.qui === 'noisette', d.qui === 'moka' ? 'applaudir' : 'expliquer')
-    const choix = await page.attendreGuide([{ vers: 'liane', objets: ['balancoire'] }], page.relances(page.parole(PAROLES_LIANE.relance)), [{ id: 'liane', texte: BOUTONS_LIANE.glisser }, { id: 'a-pied', texte: BOUTONS_LIANE.pied }])
+    const choix = await page.attendreGuide([{ vers: 'liane', objets: ['balancoire'] }], page.relances(page.parole(PAROLES_LIANE.relance)), [{ id: 'liane', texte: BOUTONS_LIANE.glisser }, { id: 'a-pied', texte: BOUTONS_LIANE.pied }, REVENIR])
     page.noter(`en haut de la berge : ${choix}`)
+    if (choix === REVENIR.id) { await remonterAuPont([SENTIER_BERGE[1], SENTIER_BERGE[0]]); return false }
     if (choix === 'liane') {
       for (let n = 0; ; n++) {
         await glissade(n === 0)
@@ -422,6 +450,7 @@ export function monterRadeau(page: PagePont) {
       void voirB('chantier', 1.8)
       await page.sautiller(page.plume, [placeChantier('plume').p], 0.35)
     }
+    return true
   }
   /** La traversée : tous à bord, le radeau dérive un peu puis accoste au débarcadère de la rive est. */
   async function traverserEnRadeau(): Promise<void> {
@@ -445,5 +474,5 @@ export function monterRadeau(page: PagePont) {
     await page.attendre(1.2)
   }
 
-  return { liane, voirB, bondir, PLAN_RADEAU, solutionC, etatDuRadeau, surRadeau, A_BORD, ouRadeau }
+  return { liane, voirB, bondir, PLAN_RADEAU, solutionC, ecureuilsAuChantier, etatDuRadeau, surRadeau, A_BORD, ouRadeau }
 }

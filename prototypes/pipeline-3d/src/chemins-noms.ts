@@ -43,6 +43,9 @@ const AUTREMENT: Record<string, Record<string, string | null>> = {
 /** Sur la place, rien d'écrit : le poteau et les enseignes suffisent (choix de Jérémie, 24/12). */
 const SANS_NOM = new Set(['village.place'])
 
+/** Le nom d'un lieu, pour la flèche qui y ramène quand on est de près. */
+export const nomDuLieu = (lieu: string): string | undefined => NOMS[lieu]
+
 export function nomDuChemin(lieu: string, vers: string): string | null {
   if (SANS_NOM.has(lieu)) return null
   const cle = vers.replace(/^aller:/, ''), ici = AUTREMENT[lieu]

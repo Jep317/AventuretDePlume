@@ -1,7 +1,7 @@
 // Le robot de la reprise (src/reprise.ts, lot CR2). Deux sortes d'essais, sur un lien construit (outils/lien.cjs) :
 //   - les ENDROITS (outils/reprise-parties.ts) : la partie gardée est posée dans le navigateur, on ouvre jouer.html, on
 //     touche « Reprendre », et le tableau doit rendre la main là où l'enfant était (planches, fagots, lettres… en place) ;
-//   - le PARCOURS (`parcours`) : jouer vraiment (sacoche, une lettre), recharger la page, reprendre, recommencer ; les
+//   - le PARCOURS (`parcours`) : jouer vraiment (sacoche, une lettre), recharger la page, reprendre ; les
 //     sauvegardes illisibles ; et la sauvegarde du vrai jeu, qui ne doit pas bouger d'un octet ;
 //   - les MASCOTTES (`mascottes`) : chacune a sa partie, et reprend la sienne quand on revient à elle.
 // HEROS=pistache devant : les mêmes essais avec cette mascotte, choisie au vestiaire du jeu.
@@ -80,7 +80,7 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     const enquete = x.nom.startsWith('mystere-')
     const village = nom === 'montagne' || nom === 'horloge' || enquete || x.page.includes('apres-tempete')
     const courrier = enquete || !['arrivee', 'tri', 'tournee'].includes(nom)
-    verif(pareil(await boutons(p), ['▶ Reprendre', ...(courrier ? ['📬 Le courrier du jour'] : []), ...(village ? ['🎨 Se promener au village'] : []), '↻ Recommencer du début']), 'boutons : ' + (await boutons(p)).join(', '))
+    verif(pareil(await boutons(p), ['▶ Reprendre', ...(courrier ? ['📬 Le courrier du jour'] : []), ...(village ? ['🎨 Se promener au village'] : [])]), 'boutons : ' + (await boutons(p)).join(', '))
     await p.click('#aller', { force: true })
     const f = p.frames().find((y) => y.url().includes(`/${nom}.html`))
     let e
@@ -121,19 +121,6 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     f = await tri(); await libre()
     const e = await f.evaluate(() => window.tri.etat())
     verif(e.lettres === 1 && e.moment === 'trier.l2', `repris : ${e.lettres} lettre(s), ${e.moment}`)
-    // Recommencer : demandé deux fois, la partie n'est remplacée qu'au départ du bateau.
-    await p.reload(); await pret(p)
-    const cliquer = (t) => p.locator('#carte button', { hasText: t }).click({ force: true })
-    await cliquer('Recommencer')
-    await p.screenshot({ path: `${captures}/parcours-recommencer.jpg`, type: 'jpeg', quality: 80 })
-    await cliquer('Non, je reprends')
-    verif((await boutons(p))[0] === '▶ Reprendre', 'non : ' + (await boutons(p)).join(', '))
-    await cliquer('Recommencer'); await cliquer('Oui')
-    const gardee = () => p.evaluate((k) => JSON.parse(localStorage.getItem(k)).tableau.page, CLE)
-    verif((await gardee()) === 'tri.html', 'la partie est partie avant le nouveau départ')
-    await p.waitForFunction(() => window.prologue.etat().rang === 0 && window.prologue.etat().pret, null, { timeout: 60000 })
-    await p.click('#aller', { force: true })
-    verif((await gardee()) === 'arrivee.html', 'la nouvelle partie n’est pas gardée')
     return p
   })
 

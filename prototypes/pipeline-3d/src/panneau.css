@@ -196,6 +196,7 @@ body:has(.annexe.etoiles) #outils, body:has(.annexe.panneaux) #outils { display:
 .billet-haut { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); z-index: 8; width: min(400px, 42vw); font-family: 'Andika', system-ui, sans-serif; color: #3B2A1A; touch-action: manipulation; }
 .billet-haut .billet-boutons { margin: 0; }
 .billet-haut .billet-note { margin: 8px 0 0; padding: 6px 12px; text-wrap: balance; }
+.billet-haut .billet-avant { margin: 8px 0 0; padding: 4px 12px; border-radius: 8px; background: #FFFDF5; font-size: clamp(15px, 4vh, 19px); line-height: 1.3; opacity: 0.92; text-wrap: balance; }
 .en-boutique #barre, .en-boutique #sacoche, body:has(.billet) #bulle { visibility: hidden; }
 #panier { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(64px, env(safe-area-inset-bottom)); z-index: 4; min-height: 48px; padding: 4px 14px; font: bold 19px 'Andika', sans-serif; border: 2px solid #9A6B40; border-radius: 14px; background: #FFF4DC; color: #3B2A1A; box-shadow: 0 2px 6px rgba(80, 50, 20, 0.2); cursor: pointer; }
 /* En haut, sous la bulle et à côté de la sacoche : en bas, il couvrait les boîtes aux lettres au téléphone. */

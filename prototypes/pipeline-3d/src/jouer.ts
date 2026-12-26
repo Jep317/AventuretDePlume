@@ -37,7 +37,7 @@ import sansGrottes from './attente/mascottes/grottes.webp'
 import plumeSuite from './attente/fin-suite.webp'
 import sansSuite from './attente/mascottes/fin-suite.webp'
 import { oublierLesJournees } from './fin-journee'
-import { PHRASE_A_SUIVRE, PHRASE_LONGUE, phraseVers } from './attente.textes'
+import { PHRASE_A_SUIVRE, PHRASE_A_SUIVRE_AU_VILLAGE, PHRASE_LONGUE, phraseVers } from './attente.textes'
 import { ambianceVoulue, garderAmbiance } from './ambiance'
 import { lireDAvance, suspendre } from './avance'
 import { pourHeros } from './heros-textes'
@@ -89,6 +89,7 @@ const LIEUX: Record<string, { image: string; nom: string }> = {
 }
 // Pendant l'enquête, on revient au village par la place, pas dans la poste ; et dans la forêt, pas à la halte.
 const LIEUX_ENQUETE: typeof LIEUX = {
+  'tournee.html#promenade': { image: imagePosteDehors, nom: 'Le village de Mirabou' },
   'tournee.html#enquete': { image: imagePosteDehors, nom: 'Au village' },
   'montagne.html#pepin': { image: imageForet, nom: 'Dans la forêt des Murmures' },
 }
@@ -226,12 +227,30 @@ let courrier = false
  *  quand la nuit de tempête est passée ; `#apres-tempete` seul l'ouvre tout de suite. */
 const VILLAGE: Tableau = { page: 'tournee.html#apres-tempete', bouton: '🎨 Entrer ▶', titre: 'Le village après la tempête' }
 const tempetePassee = (page: string) => /^(montagne|horloge|preparatifs|sentier-jeu|fete-sommet)\.html|#apres-tempete/.test(page) || deLEnquete(page)
+/** Le même village avant la tempête : à la fin de la partie ouverte en ligne (`aSuivre`), l'enfant continue à explorer s'il veut. */
+const PROMENADE: Tableau = { page: 'tournee.html#promenade', bouton: '🧭 Entrer ▶', titre: 'Le village de Mirabou' }
+/** Le pont de la promenade (src/pont-promenade.ts), avec la voie de l'enfant. */
+const PONT_PROMENADE = (): Tableau => ({ page: `pont.html#promenade&voie=${voieRiviere === 'aucune' ? souvenirs.voie() ?? 'aucune' : voieRiviere}`, bouton: '🌉 Entrer ▶', titre: 'Le pont du moulin' })
+/** En promenade, on va et vient entre le village, le pont, les grottes et le bateau, sans bouton ; le pont est retrouvé comme on
+ *  l'a laissé tant que cette page est ouverte. Le petit train mène aussi à la halte de l'autre rive (rive-est.ts, PROMENADE) ;
+ *  des autres façons de passer la rivière, on revient au pont. */
+function suitePromenade(page: string, s: Record<string, string> | undefined): Tableau {
+  pointDeSuite = null
+  if (page.startsWith('pont.html')) pontQuitte = { page, point }
+  if (/^(pont|tournee|rive-est)\.html/.test(page)) {
+    const vers = { village: PROMENADE.page, halte: 'rive-est.html#promenade&arrivee=pont&train', grottes: 'grottes-jeu.html#promenade', bateau: 'bateau.html#promenade' }[s?.vers ?? '']
+    if (vers) return { page: vers, bouton: 'Entrer ▶', enchaine: true }
+  }
+  pointDeSuite = pontQuitte?.point ?? null
+  return { ...PONT_PROMENADE(), titre: undefined, enchaine: true }
+}
 let village = false
-function ouvrirVillage(touche: boolean): void {
+function ouvrirVillage(touche: boolean, tableau = VILLAGE): void {
   village = true
-  liste = [VILLAGE]
+  pontQuitte = null
+  liste = [tableau]
   charger(0)
-  ecran(VILLAGE.titre!)
+  ecran(tableau.titre!)
   seul = touche
   if (touche) { $('#aller').hidden = true; pleinEcran() }
 }
@@ -331,6 +350,7 @@ function charger(i: number, depuis: Point | null = null): void {
 function ecran(titre: string | null, quitter = false): void {
   $('#carte').hidden = false
   const carte = $('#carte')
+  carte.classList.remove('a-suivre')
   // La fin du lien : une image du jeu, comme entre deux lieux (jamais l'écran noir).
   const lieu = quitter ? { image: imageSuite, nom: titre ?? '' } : lieuDe(liste[rang])
   carte.classList.toggle('noir', !lieu && (rang > 0 || quitter))
@@ -373,7 +393,7 @@ addEventListener('message', (e) => {
   if (m.fin && m.suite?.vers === 'a-suivre') return auBordDeLaSuite(liste[rang].page, { reveil: true }) ? aSuivre(liste[rang].page) : location.reload()
   if (m.fin && courrier) { cadre?.remove(); cadre = null; ecran('À bientôt pour le courrier !', true); return }
   if (m.fin) {
-    if (rang + 1 >= liste.length && !params.has('seulement') && !params.has('depart')) { const t = suite(liste[rang].page, m.suite, m.etat); if (t) liste.push(t) }
+    if (rang + 1 >= liste.length && !params.has('seulement') && !params.has('depart')) { const t = village && liste[rang].page.includes('#promenade') ? suitePromenade(liste[rang].page, m.suite) : suite(liste[rang].page, m.suite, m.etat); if (t) liste.push(t) }
     if (rang + 1 < liste.length) {
       charger(rang + 1, pointDeSuite)
       garderPartie()
@@ -458,8 +478,8 @@ function relirePont(v: string | undefined): typeof pontQuitte {
 function relirePoint(v: string | undefined): Point | null {
   try { const p: unknown = JSON.parse(v || 'null'); return estPoint(p) ? p : null } catch { return null }
 }
-/** Une partie gardée : « Reprendre » ou « Recommencer du début » (confirmé : un toucher de trop n'efface pas la partie,
- *  qui n'est remplacée qu'au départ du nouveau premier tableau). Le tableau gardé se charge pendant ce temps. */
+/** Une partie gardée : « Reprendre », avec le courrier et le village quand ils sont ouverts. Pas de bouton pour recommencer
+ *  du début (Jérémie, 26/12) : il est dans l'espace parent du jeu. Le tableau gardé se charge pendant ce temps. */
 function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): void {
   voieRiviere = g.transmis.voie ?? 'aucune'
   avecPlan = g.transmis.plan === '1'
@@ -474,26 +494,25 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
   const r = i < 0 ? liste.length - 1 : i
   liste[r] = { ...liste[r], bouton: '▶ Reprendre' }
   charger(r, g.point)
-  const deuxBoutons = () => {
-    ecran(TITRE)
-    boutonsDuBas([...(tourneeFaite(g.tableau.page) ? [boutonCourrier] : []), ...(tempetePassee(g.tableau.page) ? [boutonVillage] : []), ['↻ Recommencer du début', () => {
-      ecran('Recommencer toute l’histoire ?')
-      $('#aller').hidden = true
-      boutonsDuBas([['Non, je reprends', deuxBoutons], ['Oui, depuis le début', neuve]])
-    }]])
-  }
-  deuxBoutons()
+  ecran(TITRE)
+  const autres = [...(tourneeFaite(g.tableau.page) ? [boutonCourrier] : []), ...(tempetePassee(g.tableau.page) ? [boutonVillage] : [])]
+  if (autres.length) boutonsDuBas(autres)
 }
 /** La partie ouverte en ligne est finie (src/parties.ts). On ne propose pas de rejouer : cela effacerait la partie gardée pour
  *  la suite. Une autre mascotte, choisie au vestiaire, a la sienne et commence au début (src/reprise.ts). Le courrier du jour,
- *  proposé depuis le pont, le reste. */
+ *  proposé depuis le pont, le reste, et le village avec ses petits jeux aussi : l'enfant continue à explorer s'il veut, ou
+ *  revient à la carte (Jérémie, 26/12). */
 function aSuivre(page: string): void {
   cadre?.remove()
   cadre = null
   ecran('À suivre !', true)
+  $('#carte').classList.add('a-suivre')
   document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
-  boutonsDuBas([["🏝️ Retour à l'île", () => { taireEnChemin(); location.assign(MAISON) }], ...(tourneeFaite(page) ? [[boutonCourrier[0], () => { taireEnChemin(); ouvrirCourrier(true) }] as [string, () => void]] : [])])
-  direEnChemin(PHRASE_A_SUIVRE)
+  const village = tourneeFaite(page)
+  const carte: [string, () => void] = ['🗺️ Revenir à la carte', () => location.assign(MAISON)]
+  const boutons = village ? [['🧭 Continuer à explorer', () => ouvrirVillage(true, PROMENADE)] as [string, () => void], ['🌉 Retourner au pont', () => ouvrirVillage(true, PONT_PROMENADE())] as [string, () => void], carte, boutonCourrier] : [carte]
+  boutonsDuBas(boutons.map(([texte, f]) => [texte, () => { taireEnChemin(); f() }]))
+  direEnChemin(village ? PHRASE_A_SUIVRE_AU_VILLAGE : PHRASE_A_SUIVRE)
   guetterLaSuite(() => $('.titre').textContent === 'À suivre !' && !$('#carte').hidden && !cadre)
 }
 function boutonsDuBas(l: [string, () => void][]): void {
@@ -503,6 +522,7 @@ function boutonsDuBas(l: [string, () => void][]): void {
   $('.boite').append(p)
 }
 const gardee = demande || !stockage ? null : lireReprise(stockage, PAGES)
+voieRiviere = gardee?.transmis.voie ?? 'aucune'            // le pont de la promenade la montre
 conductrice = estConductrice(gardee?.transmis.conduit)     // le courrier la lit, même ouvert tout droit
 if (params.has('depart')) void ouvrirDefi(params.get('depart')!)
 else if (params.has('courrier')) ouvrirCourrier(false)

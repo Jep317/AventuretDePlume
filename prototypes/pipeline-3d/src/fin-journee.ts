@@ -17,6 +17,7 @@ import { HEROS } from './heros'
 import { chapeauDuJeu, CASQUETTE_RECUE } from './vestiaire'
 import { bouton, element } from './panneau'
 import { GEMME } from './payer'
+import { insecable } from './etiquette'
 import { note, ouvrirLeCoffre, rayons } from './coffre'
 import { dessin } from './fin-journee.dessins'
 import plumeTournee from './attente/fin-tournee.webp'
@@ -72,7 +73,7 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
   /** Plume le dit et c'est écrit ; `etape` : ce que le robot attend. */
   const dire = async (etape: string, r: { qui: string; texte: string }) => {
     ecran.dataset.etape = etape
-    parole.textContent = r.texte
+    parole.textContent = insecable(r.texte)
     await o.dire(r.qui, r.texte)
   }
   /** « Continuer ▶ » : tenu quand l'enfant l'a touché. */

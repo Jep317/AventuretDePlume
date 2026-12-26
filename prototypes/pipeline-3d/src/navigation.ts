@@ -376,7 +376,7 @@ export class Navigation {
   readonly groupe = new Group()
   private cibles: Cible[] = []
   private static toutes = new Set<Navigation>()
-  constructor() { this.groupe.add(this.reperes.groupe); if (!Navigation.toutes.size) preterOuverture(() => [...Navigation.toutes].some((n) => n.cibles.length > 0)); Navigation.toutes.add(this) }
+  constructor() { this.groupe.add(this.reperes.groupe); if (!Navigation.toutes.size) preterOuverture(() => [...Navigation.toutes].some((n) => n.cibles.length > 0 && !n.enPassant)); Navigation.toutes.add(this) }
   /** Tout ce qui se touche en ce moment dans la page, la première zone de chaque chose (contrôle des cadrages). */
   static montrees(): { vers: string; zone: Mesh }[] {
     return [...Navigation.toutes].flatMap((n) => n.cibles.flatMap((c) => (c.zones[0] ? [{ vers: c.t.vers, zone: c.zones[0] }] : [])))
@@ -392,9 +392,12 @@ export class Navigation {
   /**
    * Montre ce qui se touche : `ouverts` (ce que le moteur permet), parmi les touchables du lieu.
    * `objet(nom)` : l'objet du lieu qui porte ce nom (pour l'éclairer et le toucher).
+   * `enPassant` : quelqu'un parle ou propose un jeu ; les chemins restent, mais l'enfant n'a pas la main pour autant. Seuls leur
+   * rond et leur nom se touchent (`leRond`) : le sol, on le touche pour couper une réplique.
    */
-  montrer(lieu: DeclLieu, ouverts: Set<string>, objet: (nom: string) => ObjetLieu | undefined): void {
+  montrer(lieu: DeclLieu, ouverts: Set<string>, objet: (nom: string) => ObjetLieu | undefined, enPassant = false): void {
     this.ranger()
+    this.enPassant = enPassant
     if (typeof window !== 'undefined') window.chemins = () => ({ lieu: lieu.lieu, ronds: this.reperes.vus, etiquettes: this.reperes.etiquettes })
     for (const t of lieu.touchables) {
       if (!ouverts.has(t.vers)) continue
@@ -488,8 +491,9 @@ export class Navigation {
         }
       }
     }
-    if (this.cibles.length) donnerLaMain((r) => this.refaire(r as Raycaster))
+    if (this.cibles.length && !enPassant) donnerLaMain((r) => this.refaire(r as Raycaster))
   }
+  enPassant = false
   /** Ce que fait la page d'une chose touchée : pour le toucher gardé (chaque page le donne une fois). */
   prendre: ((t: Touchable) => void) | null = null
   /** Le toucher gardé (src/passer.ts) visait-il une de ces choses ? Un chemin qui s'en va ne compte que s'il est la seule
@@ -503,7 +507,7 @@ export class Navigation {
 
   /** Plus rien ne brille ni ne se touche (pendant un trajet, une parole). `garder` : ce qui reste allumé (le choix fait). */
   cacher(garder?: string): void {
-    if (this.cibles.length) signalerAgi()
+    if (this.cibles.length && !this.enPassant) signalerAgi()
     this.ranger(garder)
   }
   private ranger(garder?: string): void {
@@ -572,6 +576,8 @@ export class Navigation {
     const p = rayon.ray.at(1, new Vector3()).project(rayon.camera), vers = this.reperes.sousLEtiquette(((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight)
     return vers === null ? null : this.cibles.find((c) => c.t.vers === vers)?.t ?? null
   }
+  /** Le chemin dont on touche le rond ou le nom. */
+  leRond(rayon: Raycaster): Touchable | null { return this.sousLeRond(rayon) ?? this.surLEtiquette(rayon) }
   /** Plume parle de ce chemin : son rond sautille (null : elle a fini). Rien si le chemin n'est pas ouvert. */
   parler(vers: string | null): void { this.reperes.parler(vers) }
 
@@ -638,7 +644,7 @@ export class Navigation {
    * page mette le curseur main. Jamais appelé au doigt sur un écran tactile.
    */
   survoler(rayon: Raycaster | null): Touchable | null {
-    const t = rayon ? this.toucher(rayon) ?? this.surLEtiquette(rayon) : null
+    const t = !rayon ? null : this.enPassant ? this.leRond(rayon) : this.toucher(rayon) ?? this.surLEtiquette(rayon)
     this.survolee = t ? this.cibles.find((c) => c.t === t) ?? null : null
     return t
   }

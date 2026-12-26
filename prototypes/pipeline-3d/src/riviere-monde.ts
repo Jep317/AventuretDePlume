@@ -15,7 +15,7 @@ import { centre, devantRocher, EAU, hauteur, largeur, MER, niveau, PONTS_RUISSEA
 import { surSentierBerge } from './berge-relief'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
-import { TrainVivant } from './train-vif'
+import { nommerLesWagons, TrainVivant } from './train-vif'
 
 const RAIL = 0.16
 
@@ -150,6 +150,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   R.monde.add(tour)
 
   // ─── Le petit train : de la gare (ouest) vers la halte (est) ; il s'arrête avant le pont s'il est cassé ──
+  nommerLesWagons(R.renderer, M('train'))
   const vif = new TrainVivant(M('train'))
   const train = { o: M('train').racine, depart: 0, roule: false, get tchou() { return vif.tchou }, set tchou(f: (() => void) | null) { vif.tchou = f } }
   train.o.position.z = VOIE_Z
@@ -159,7 +160,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
     if (!train.roule) { o.position.x = ARRET - 1.1; o.position.y = RAIL; return }
     const k = t - train.depart
     let x: number
-    if (m.repare) x = -16 + ((k * 1.6) % 36)               // il traverse, puis repart de la gare
+    if (m.repare) x = -16 + ((k * 1.6) % 40)               // il traverse, puis repart de la gare une fois son dernier wagon passé
     else x = Math.min(ARRET - 1.1, -16 + k * 1.6 - 0.0 * k)         // il vient, freine, s'arrête
     if (!m.repare && x > ARRET - 2.6) x = ARRET - 1.1 - Math.max(0, 1.5 - (k * 1.6 - (ARRET - 1.1 + 16 - 1.5))) ** 2 / 3
     o.position.x = x

@@ -5,7 +5,7 @@ import { CanvasTexture, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, SRGB
 import type { FicheObjet } from './tableau'
 import type { MotEcrit } from './toucher-mot'
 
-type Etiquette = NonNullable<FicheObjet['etiquettes']>[number]
+export type Etiquette = NonNullable<FicheObjet['etiquettes']>[number]
 
 /** Les espaces qui ne se coupent pas en bout de ligne : après « et avant » ! ? : et ;. */
 export const insecable = (texte: string): string => texte.replace(/« /g, '«\u00a0').replace(/ ([»!?:;])/g, '\u00a0$1')

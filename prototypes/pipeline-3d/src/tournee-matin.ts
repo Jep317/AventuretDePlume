@@ -16,7 +16,7 @@ import { jalonner, type Touchable } from './navigation'
 import { ENCHAINE, garder, signalerFin } from './enchaine'
 import { LENDEMAIN_OUVERT } from './parties'
 import { souvenirs } from './souvenirs'
-import { VITE, type PageTournee } from './tournee-page'
+import { MOULIN, VITE, type PageTournee } from './tournee-page'
 
 export function monterMatin(page: PageTournee) {
 
@@ -74,7 +74,6 @@ export function monterMatin(page: PageTournee) {
     if (choix === 'moulin') { garder(page.etat, { dits: [...page.ditsArrivee], matin: true }); return partirAuMoulin(n, page.ici.touchables.find((t) => t.vers === MOULIN)!) }
     await versLeMoulin(n)
   }
-  const MOULIN = 'riviere.rive-ouest'
   const JOURNAL: Touchable = { vers: 'jouer:gazette-1', objets: ['panneau'] }
   const journalALire = () => listActions(page.H, page.etat, page.seance.ctx).some((x) => x.type === 'jouer' && x.moment === 'gazette-1')
   /** Ce qui se touche ce matin-là : le chemin du moulin (le reste de la place attend), et le journal tant qu'il n'est pas lu. */
