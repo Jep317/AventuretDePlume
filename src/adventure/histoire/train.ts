@@ -48,7 +48,7 @@ export function wagonsPour(vers: Gare, alea: () => number = Math.random): Wagon[
 /** Ce qui se dit au train. Aucune réplique ne dit le mot à lire : la voix ne donne jamais la réponse. */
 export const REPLIQUES = {
   accueil: { qui: 'hector', texte: 'Bonjour Plume ! Choisis ton billet.' },
-  /** La voie est coupée : pourquoi il n'y a qu'un billet. PROPOSÉE (26/12). */
+  /** La voie est coupée : pourquoi il n'y a qu'un billet. Acceptée par Jérémie le 26/12. */
   coupee: { qui: 'hector', texte: 'Le train ne passe pas encore la rivière. Il s’arrête juste avant !' },
   encore: { qui: 'hector', texte: 'Nous y voilà ! Tu descends, ou tu repars ?' },
   escale: { qui: 'hector', texte: 'Petit arrêt ! Quand tu veux repartir, choisis un billet.' },

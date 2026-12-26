@@ -14,7 +14,7 @@ export const FERMES: Record<string, Record<string, { tournee: { qui: string; tex
 }
 /** La halte de l'autre rive, où Plume arrive en promenade, en train ou à pied (Jérémie, 26/12) : en arrivant ; puis ce qui y est
  *  encore la suite de l'histoire (la longue-vue, le poteau, la station, la forêt) ; `A_PIED` : aucun train n'y passe
- *  (le pont n'est pas celui d'Augustin). PROPOSÉES. */
+ *  (le pont n'est pas celui d'Augustin). Acceptées par Jérémie le 26/12. */
 export const A_LA_HALTE = plume('Me voilà à la halte, de l’autre côté de la rivière !')
 export const HALTE_FERMEE = plume('Ça, c’est pour la suite de l’histoire. Elle est encore fermée ! En attendant, je peux reprendre le petit train.')
 export const HALTE_FERMEE_A_PIED = plume('Ça, c’est pour la suite de l’histoire. Elle est encore fermée ! En attendant, je peux retourner au pont.')
