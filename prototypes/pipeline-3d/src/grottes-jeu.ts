@@ -62,7 +62,7 @@ import { gagnerSouvenir, saitOuvrir } from './passages'
 import { BRASERO, CRISTAUX, MOTS_CRISTAUX, PEINT } from './passages.textes'
 import { octets, rendu } from './rendu'
 import { BON_CRISTAL } from './salle-cristaux'
-import { BONNE_PIERRE } from './salle-peinte'
+import { BONNE_PIERRE, VUE_BRASERO } from './salle-peinte'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { Attentes } from './temps-page'
 import { VIF, Vivant, vivre, type FormeSaut } from './vie'
@@ -632,7 +632,7 @@ const PEINTURE: Style = { matiere: 'pierre', ecriture: 'imprimerie' }
 ecrire(R.renderer, SALLE.stele, 'mots', MOTS, PEINTURE, 3)
 ecrire(R.renderer, galerie.cristaux.stele, 'mots', VERSION === 'P5' ? MOTS_CRISTAUX.long : MOTS_CRISTAUX.court, PEINTURE, 3)
 const VUES_SALLE = {
-  brasero: [0.1, 1.45, 1.0, -0.1, 0.72, -1.2],
+  brasero: VUE_BRASERO,
   entree: [0.15, 1.5, -1.45, 0, 1.05, -4.2],
   dessins: [0, 1.5, -2.15, 0, 1.42, -4.7],
   pierres: [0, 1.15, -1.7, 0, 0.66, -3.7],
