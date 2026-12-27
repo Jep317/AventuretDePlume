@@ -9494,5 +9494,1223 @@
    "force": 3,
    "nuance": "émue"
   }
+ },
+ "1b73c6ed": {
+  "qui": "paillette",
+  "texte": "Où je me cache ? Touche le gros sac, le comptoir ou la porte.",
+  "fichier": "1b73c6ed.mp3",
+  "sim": 1.0,
+  "entendu": "ou je me cache, touche le gros sac, le comptoir ou la porte.",
+  "duree": 3.92,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "27c02796": {
+  "qui": "paillette",
+  "texte": "Maintenant, touche la lampe du plafond pour l’éteindre.",
+  "fichier": "27c02796.mp3",
+  "sim": 1.0,
+  "entendu": "Maintenant, touche la lampe du plafond pour l'éteindre.",
+  "duree": 4.09,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "fa778a77": {
+  "qui": "paillette",
+  "texte": "Une patte toute violette !",
+  "fichier": "fa778a77.mp3",
+  "sim": 1.0,
+  "entendu": "Une pâte toute violette.",
+  "duree": 1.74,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "chuchoté"
+  }
+ },
+ "d7914152": {
+  "qui": "paillette",
+  "texte": "Cette clochette… Je la connais ! Je l’ai suivie dans les grottes.",
+  "fichier": "d7914152.mp3",
+  "sim": 1.0,
+  "entendu": "Cette clochette, je la connais. Je l'ai suivie dans les grottes.",
+  "duree": 3.75,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "chuchoté, se souvient"
+  }
+ },
+ "937c2c5c": {
+  "qui": "paillette",
+  "texte": "Une clochette, sous la terre… Comme c’est bizarre !",
+  "fichier": "937c2c5c.mp3",
+  "sim": 1.0,
+  "entendu": "Une clochette sous la terre, comme c'est bizarre.",
+  "duree": 3.74,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "chuchoté"
+  }
+ },
+ "ae234848": {
+  "qui": "paillette",
+  "texte": "Une clochette… Comme celle des gardiens, dans l’album !",
+  "fichier": "ae234848.mp3",
+  "sim": 1.0,
+  "entendu": "Une clochette comme celle des gardiens dans l'album.",
+  "duree": 3.15,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "chuchoté, se souvient"
+  }
+ },
+ "6d0a1f15": {
+  "qui": "paillette",
+  "texte": "Vite, la lettre ! Touche-la, je la ramasse.",
+  "fichier": "6d0a1f15.mp3",
+  "sim": 1.0,
+  "entendu": "Vite la lettre, touche-la, je la ramasse.",
+  "duree": 3.22,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "e91fe6d7": {
+  "qui": "paillette",
+  "texte": "Regarde, Barnabé : un tunnel ! On ira demain.",
+  "fichier": "e91fe6d7.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde Barnabé, un tunnel. On ira demain.",
+  "duree": 3.82,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "1bceb06c": {
+  "qui": "paillette",
+  "texte": "Touche deux papiers : on va les comparer.",
+  "fichier": "1bceb06c.mp3",
+  "sim": 1.0,
+  "entendu": "Touche, deux papiers. On va les comparer.",
+  "duree": 2.97,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "059cb14e": {
+  "qui": "paillette",
+  "texte": "Touche un autre papier.",
+  "fichier": "059cb14e.mp3",
+  "sim": 1.0,
+  "entendu": "Touche un autre papier.",
+  "duree": 1.51,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "9989d171": {
+  "qui": "paillette",
+  "texte": "Est-ce la même écriture ? Touche un papier pour le voir à la loupe.",
+  "fichier": "9989d171.mp3",
+  "sim": 1.0,
+  "entendu": "Est-ce la même écriture ?  Touche un papier pour le voir à la loupe.",
+  "duree": 3.42,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a4b0deb6": {
+  "qui": "paillette",
+  "texte": "Regarde bien les deux papiers. Est-ce la même écriture ?",
+  "fichier": "a4b0deb6.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde bien les deux papiers, est-ce la même écriture ?",
+  "duree": 3.8,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3d8f4a0c": {
+  "qui": "paillette",
+  "texte": "Regarde encore. Touche un papier, puis l’autre : la loupe les montre en grand.",
+  "fichier": "3d8f4a0c.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde encore.  Touche un papier, puis l'autre la loupe les montre en grand.",
+  "duree": 5.89,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "29176e0f": {
+  "qui": "paillette",
+  "texte": "Regarde la taille des lettres, sur un papier et sur l’autre.",
+  "fichier": "29176e0f.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde la taille des lettres sur un papier et sur l'autre.",
+  "duree": 4.88,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fed23580": {
+  "qui": "paillette",
+  "texte": "Regarde si les lettres sont attachées ou détachées.",
+  "fichier": "fed23580.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde si les lettres sont attachées ou détachées.",
+  "duree": 5.58,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "99d2dea7": {
+  "qui": "paillette",
+  "texte": "Oui. La même main a écrit les deux.",
+  "fichier": "99d2dea7.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, la même main a écrit les deux.",
+  "duree": 2.37,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "cbe2ab9b": {
+  "qui": "paillette",
+  "texte": "Oui. Ce sont deux mains différentes.",
+  "fichier": "cbe2ab9b.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, ce sont deux mains différentes.",
+  "duree": 2.26,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "419dcc6b": {
+  "qui": "paillette",
+  "texte": "Oh, Rosalie… Tes pattes !",
+  "fichier": "419dcc6b.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, Rosalie, tes pattes !",
+  "duree": 1.87,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "chuchoté"
+  }
+ },
+ "e37cb62c": {
+  "qui": "paillette",
+  "texte": "Lis son carnet avec moi. Touche le mot qui dit d’où vient le violet.",
+  "fichier": "e37cb62c.mp3",
+  "sim": 1.0,
+  "entendu": "Lis son carnet avec moi. Touche le mot qui dit d'où vient le violet.",
+  "duree": 4.18,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e7f6fb84": {
+  "qui": "paillette",
+  "texte": "Une tarte, oui. Mais qu’est-ce qu’il y a dedans ?",
+  "fichier": "e7f6fb84.mp3",
+  "sim": 1.0,
+  "entendu": "Une tarte. Oui. Mais qu'est-ce qu'il y a dedans ?",
+  "duree": 2.51,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a2ca2dab": {
+  "qui": "paillette",
+  "texte": "Ses pattes sont tachées, oui. Mais par quoi ?",
+  "fichier": "a2ca2dab.mp3",
+  "sim": 1.0,
+  "entendu": "Ces pattes sont tâchées, oui, mais par quoi ?",
+  "duree": 2.92,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "bd5447ad": {
+  "qui": "paillette",
+  "texte": "Maintenant, on compare son carnet et la lettre violette. Touche le carnet.",
+  "fichier": "bd5447ad.mp3",
+  "sim": 1.0,
+  "entendu": "Maintenant, on compare son carnet et la lettre violette. Touche le carnet.",
+  "duree": 5.13,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "8f52d80d": {
+  "qui": "paillette",
+  "texte": "Rosalie écrit tout petit. Ce n’est pas elle !",
+  "fichier": "8f52d80d.mp3",
+  "sim": 1.0,
+  "entendu": "Rosalie écrit tout petit, ce n'est pas elle.",
+  "duree": 3.12,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "soulagée"
+  }
+ },
+ "42795727": {
+  "qui": "paillette",
+  "texte": "Lis la page avec moi. Touche le nom de celle qui garde la Lanterne aujourd’hui.",
+  "fichier": "42795727.mp3",
+  "sim": 1.0,
+  "entendu": "Lis la page avec moi. Touche le nom de celle qui garde la lanterne aujourd'hui.",
+  "duree": 5.16,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "054d3bbc": {
+  "qui": "paillette",
+  "texte": "Merci, Capitaine ! J’épingle tout ça au tableau de la poste.",
+  "fichier": "054d3bbc.mp3",
+  "sim": 1.0,
+  "entendu": "Merci, capitaine. J'épingle tout ça au tableau de la poste.",
+  "duree": 4.04,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ca50858e": {
+  "qui": "paillette",
+  "texte": "Il fait noir, mais je n’ai pas peur. Touche la corde : je la suis.",
+  "fichier": "ca50858e.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait noir, mais je n'ai pas peur.  Touche la corde, je la suis.",
+  "duree": 3.67,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "se donne du courage"
+  }
+ },
+ "2f06ddf0": {
+  "qui": "paillette",
+  "texte": "La clochette des grottes ! C’était toi !",
+  "fichier": "2f06ddf0.mp3",
+  "sim": 1.0,
+  "entendu": "La clochette des grottes. C'était toi !",
+  "duree": 2.41,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "086e164a": {
+  "qui": "paillette",
+  "texte": "C’est ma toute première lettre violette ! Et ton encre sent la mûre.",
+  "fichier": "086e164a.mp3",
+  "sim": 0.99,
+  "entendu": "C'est ma toute première lettre, Yolette. Et ton encre sent la mûre.",
+  "duree": 3.67,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "émue"
+  }
+ },
+ "c0a53b00": {
+  "qui": "paillette",
+  "texte": "Tu cherches un nouveau gardien !",
+  "fichier": "c0a53b00.mp3",
+  "sim": 1.0,
+  "entendu": "Tu cherches un nouveau gardien ?",
+  "duree": 1.42,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "cca8880a": {
+  "qui": "paillette",
+  "texte": "Je remonte tout dire à Barnabé !",
+  "fichier": "cca8880a.mp3",
+  "sim": 1.0,
+  "entendu": "Je remonte tout dire à Barnabé.",
+  "duree": 2.22,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "dd781165": {
+  "qui": "paillette",
+  "texte": "C’est un secret !",
+  "fichier": "dd781165.mp3",
+  "sim": 1.0,
+  "entendu": "C'est un secret.",
+  "duree": 1.1,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "malice",
+   "force": 3
+  }
+ },
+ "fbc09503": {
+  "qui": "paillette",
+  "texte": "Quelqu’un jouait de la flûte, dans la forêt des Murmures. J’y retourne !",
+  "fichier": "fbc09503.mp3",
+  "sim": 1.0,
+  "entendu": "Quelqu'un jouait de la flûte dans la forêt des murs murs. J'y retourne.",
+  "duree": 4.54,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "a670e03c": {
+  "qui": "paillette",
+  "texte": "Touche une question du tableau : Barnabé nous donnera une piste.",
+  "fichier": "a670e03c.mp3",
+  "sim": 1.0,
+  "entendu": "touche une question du tableau, Barnabé nous donnera une piste.",
+  "duree": 3.5,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "d7bd1089": {
+  "qui": "paillette",
+  "texte": "Touche le meuble pour le pousser. Il est lourd : touche-le plusieurs fois !",
+  "fichier": "d7bd1089.mp3",
+  "sim": 1.0,
+  "entendu": "touche le meubles pour le pousser.  Il est lourd, touche-le plusieurs fois.",
+  "duree": 4.07,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "5a185a1f": {
+  "qui": "paillette",
+  "texte": "Barnabé m’aide ! Touche encore le meuble.",
+  "fichier": "5a185a1f.mp3",
+  "sim": 1.0,
+  "entendu": "Barnabé-Med, touche encore le meuble.",
+  "duree": 2.29,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "3315b3fd": {
+  "qui": "paillette",
+  "texte": "De la terre toute fraîche ! Quelqu’un passe par en dessous.",
+  "fichier": "3315b3fd.mp3",
+  "sim": 1.0,
+  "entendu": "De la terre toute fraîche, quelqu'un passe par en dessous.",
+  "duree": 3.47,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3
+  }
+ },
+ "f537cd3c": {
+  "qui": "paillette",
+  "texte": "Le poème est écrit tout petit. C’est quelqu’un d’autre !",
+  "fichier": "f537cd3c.mp3",
+  "sim": 1.0,
+  "entendu": "Le poème est écrit tout petit, c'est quelqu'un d'autre.",
+  "duree": 2.97,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "62724bef": {
+  "qui": "paillette",
+  "texte": "On guette ce soir, ou on cherche encore ?",
+  "fichier": "62724bef.mp3",
+  "sim": 1.0,
+  "entendu": "On guette ce soir, ou on cherche encore.",
+  "duree": 2.46,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "7a4972c0": {
+  "qui": "paillette",
+  "texte": "Qui écrit en violet ? Touche un portrait.",
+  "fichier": "7a4972c0.mp3",
+  "sim": 1.0,
+  "entendu": "qui écrit en violet, touche un portrait.",
+  "duree": 3.85,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "8578935d": {
+  "qui": "paillette",
+  "texte": "Gisèle, sous le plancher ? Avec ses cornes ?",
+  "fichier": "8578935d.mp3",
+  "sim": 1.0,
+  "entendu": "Gisèle, sous le plancher, avec ses cornes.",
+  "duree": 3.34,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "imagine la scène, rit"
+  }
+ },
+ "69acaf79": {
+  "qui": "paillette",
+  "texte": "Rosalie, dans ce petit trou ? Elle resterait coincée !",
+  "fichier": "69acaf79.mp3",
+  "sim": 1.0,
+  "entendu": "Rosalie dans ce petit trou, elle reste récoincée.",
+  "duree": 3.57,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "imagine la scène, rit"
+  }
+ },
+ "1bbf5307": {
+  "qui": "paillette",
+  "texte": "Le joueur de flûte ? Ses piquants s’accrocheraient partout !",
+  "fichier": "1bbf5307.mp3",
+  "sim": 1.0,
+  "entendu": "Le joueur de flûte, ses piquants s'accrocheraient partout.",
+  "duree": 3.53,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "imagine la scène, rit"
+  }
+ },
+ "7674802f": {
+  "qui": "paillette",
+  "texte": "Touche le trou du plancher : je descends !",
+  "fichier": "7674802f.mp3",
+  "sim": 1.0,
+  "entendu": "touche le trou du plancher, je descends.",
+  "duree": 2.62,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "3930292d": {
+  "qui": "paillette",
+  "texte": "La flûte est dans le tronc ! Pose le poème devant, et je recule.",
+  "fichier": "3930292d.mp3",
+  "sim": 1.0,
+  "entendu": "La flûte est dans le tronc. Pose le poème devant et je recule.",
+  "duree": 4.17,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "chuchoté"
+  }
+ },
+ "94c86cde": {
+  "qui": "paillette",
+  "texte": "On peut le porter comme ça, ou t’aider à signer. Que fait-on ?",
+  "fichier": "94c86cde.mp3",
+  "sim": 1.0,
+  "entendu": "On peut le porter comme ça, ou t'aider à signer.  Que fait-on ?",
+  "duree": 3.85,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "b355bb03": {
+  "qui": "paillette",
+  "texte": "Je porte le poème à Rosalie.",
+  "fichier": "b355bb03.mp3",
+  "sim": 1.0,
+  "entendu": "Je porte le poème à Rosalie.",
+  "duree": 2.3,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "b2bf6055": {
+  "qui": "paillette",
+  "texte": "Touche le papier posé sur la tablette, puis choisis sa case.",
+  "fichier": "b2bf6055.mp3",
+  "sim": 1.0,
+  "entendu": "touche le papier posé sur la tablette, puis choisie sa case.",
+  "duree": 3.42,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8620b730": {
+  "qui": "paillette",
+  "texte": "Dans quelle case va ce papier ? Touche-la.",
+  "fichier": "8620b730.mp3",
+  "sim": 1.0,
+  "entendu": "Dans quelle case va ce papier ? Touche-la.",
+  "duree": 3.21,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "12607f85": {
+  "qui": "paillette",
+  "texte": "Prenons aussi une lettre violette, pour comparer. Touche un autre papier.",
+  "fichier": "12607f85.mp3",
+  "sim": 1.0,
+  "entendu": "Prenons aussi une lettre violette pour comparer, touche un autre papier,",
+  "duree": 4.62,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1c32edb8": {
+  "qui": "paillette",
+  "texte": "On va réparer l’horloge, ou on prépare la fête ?",
+  "fichier": "1c32edb8.mp3",
+  "sim": 1.0,
+  "entendu": "On va réparer l'horloge où on prépare la fête.",
+  "duree": 2.55,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cf3fa5c2": {
+  "qui": "paillette",
+  "texte": "Quand tu veux, on prépare la fête !",
+  "fichier": "cf3fa5c2.mp3",
+  "sim": 1.0,
+  "entendu": "Quand tu veux, on prépare la fête.",
+  "duree": 2.22,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "07addb06": {
+  "qui": "paillette",
+  "texte": "On sort chercher des indices !",
+  "fichier": "07addb06.mp3",
+  "sim": 1.0,
+  "entendu": "On sort chercher des indices.",
+  "duree": 1.59,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "cc768675": {
+  "qui": "paillette",
+  "texte": "J’ai le poème pour Rosalie, dans ma sacoche.",
+  "fichier": "cc768675.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai le poème pour Rosalie dans ma sacoche.",
+  "duree": 2.61,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a6e6a223": {
+  "qui": "paillette",
+  "texte": "Rosalie est à la boulangerie. Je lui porte le poème.",
+  "fichier": "a6e6a223.mp3",
+  "sim": 1.0,
+  "entendu": "Rosalie est à la boulangerie. Je lui porte le poème.",
+  "duree": 3.52,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "30ad1db6": {
+  "qui": "paillette",
+  "texte": "Rosalie est là ! Donne-lui le poème, dans ma sacoche.",
+  "fichier": "30ad1db6.mp3",
+  "sim": 1.0,
+  "entendu": "Rosalie est là. Donne-lui le poème dans ma sac-oche.",
+  "duree": 3.67,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "823c254b": {
+  "qui": "paillette",
+  "texte": "Pépin nous attend. On l’aide comment ?",
+  "fichier": "823c254b.mp3",
+  "sim": 1.0,
+  "entendu": "Pépin nous attend. On l'aide comment ?",
+  "duree": 2.11,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "938c27a6": {
+  "qui": "paillette",
+  "texte": "Il y a un papier bleu par terre, sur le sentier. Touche-le.",
+  "fichier": "938c27a6.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a un papier bleu par terre sur le sentier, touche-le.",
+  "duree": 3.59,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "2aecd002": {
+  "qui": "paillette",
+  "texte": "Pose le poème bleu devant le tronc creux.",
+  "fichier": "2aecd002.mp3",
+  "sim": 1.0,
+  "entendu": "Pose le poème bleu devant le tronc creux.",
+  "duree": 2.99,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "24310255": {
+  "qui": "paillette",
+  "texte": "Le carnet de Rosalie est ouvert. Touche-le, on va le lire.",
+  "fichier": "24310255.mp3",
+  "sim": 1.0,
+  "entendu": "Le carnet de Rosalie est ouvert.  Touche-le, on va le lire.",
+  "duree": 3.69,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "ad42d0fc": {
+  "qui": "paillette",
+  "texte": "On compare le carnet et la lettre violette ? Touche le carnet.",
+  "fichier": "ad42d0fc.mp3",
+  "sim": 1.0,
+  "entendu": "On compare le carnet et la lettre violette.  Touche le carnet.",
+  "duree": 4.24,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "92ad2a0c": {
+  "qui": "paillette",
+  "texte": "Touche l’album du Capitaine : il parle de la Lanterne.",
+  "fichier": "92ad2a0c.mp3",
+  "sim": 1.0,
+  "entendu": "touche l'album du capitaine, il parle de la lanterne.",
+  "duree": 3.29,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "9a23317b": {
+  "qui": "paillette",
+  "texte": "Touche le vieux meuble pour le pousser, ou une question du tableau pour une piste.",
+  "fichier": "9a23317b.mp3",
+  "sim": 1.0,
+  "entendu": "touche, le vieux meuble pour le pousser ou une question du tableau pour une piste.",
+  "duree": 4.26,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "b478a2ea": {
+  "qui": "paillette",
+  "texte": "Il me faut une cachette ! Touche le gros sac, le comptoir ou la porte.",
+  "fichier": "b478a2ea.mp3",
+  "sim": 1.0,
+  "entendu": "Il me faut une cachette, touche le gros sac, le comptoir ou la porte.",
+  "duree": 4.11,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "5c472612": {
+  "qui": "paillette",
+  "texte": "Il faut qu’il fasse tout noir. Touche la lampe, au plafond.",
+  "fichier": "5c472612.mp3",
+  "sim": 1.0,
+  "entendu": "Il faut qu'il fasse tout noir, touche la lampe au plafond.",
+  "duree": 3.61,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "298af7eb": {
+  "qui": "paillette",
+  "texte": "La lettre est par terre. Touche-la.",
+  "fichier": "298af7eb.mp3",
+  "sim": 1.0,
+  "entendu": "La lettre est par terre.  Touche-la.",
+  "duree": 2.15,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "0ebba00c": {
+  "qui": "paillette",
+  "texte": "Touche la planche pour guetter ce soir, ou une question du tableau pour une piste.",
+  "fichier": "0ebba00c.mp3",
+  "sim": 1.0,
+  "entendu": "touche la planche pour guetter ce soir  ou une question du tableau pour une piste.",
+  "duree": 4.54,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "78cddefe": {
+  "qui": "paillette",
+  "texte": "Pose sous le portrait un indice qui parle de Bérénice.",
+  "fichier": "78cddefe.mp3",
+  "sim": 1.0,
+  "entendu": "pose sous le portrait un indice qui parle de Bérénice.",
+  "duree": 3.54,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "25b70676": {
+  "qui": "paillette",
+  "texte": "On descend ! Touche le trou du plancher.",
+  "fichier": "25b70676.mp3",
+  "sim": 1.0,
+  "entendu": "On descend, touche le trou du plancher.",
+  "duree": 2.82,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "b217aac5": {
+  "qui": "paillette",
+  "texte": "On cherche des indices : Rosalie est à la boulangerie, et le Capitaine au bout du quai.",
+  "fichier": "b217aac5.mp3",
+  "sim": 1.0,
+  "entendu": "On cherche des indices, Rosalie est à la boulangerie et le capitaine au bout du quai.",
+  "duree": 5.98,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a8180734": {
+  "qui": "paillette",
+  "texte": "On cherche encore un indice : Rosalie est à la boulangerie.",
+  "fichier": "a8180734.mp3",
+  "sim": 1.0,
+  "entendu": "On cherche encore un indice. Rosalie est à la boulangerie.",
+  "duree": 3.74,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a7af1c53": {
+  "qui": "paillette",
+  "texte": "On cherche encore un indice : le Capitaine est au bout du quai.",
+  "fichier": "a7af1c53.mp3",
+  "sim": 1.0,
+  "entendu": "On cherche encore un indice.  Le capitaine est au bout du quai.",
+  "duree": 3.57,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "8cbd563e": {
+  "qui": "paillette",
+  "texte": "Le Capitaine est au bout du quai, avec son vieil album.",
+  "fichier": "8cbd563e.mp3",
+  "sim": 1.0,
+  "entendu": "Le capitaine est au bout du quai avec son vieil album.",
+  "duree": 3.13,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "c11c21f1": {
+  "qui": "paillette",
+  "texte": "Je retourne à la poste, voir Barnabé.",
+  "fichier": "c11c21f1.mp3",
+  "sim": 1.0,
+  "entendu": "Je retourne à la poste voir Barnabé.",
+  "duree": 2.56,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "64ecb852": {
+  "qui": "paillette",
+  "texte": "Touche la corde : elle mène tout au bout du tunnel.",
+  "fichier": "64ecb852.mp3",
+  "sim": 1.0,
+  "entendu": "Touche la corde, elle mène tout au bout du tunnel.",
+  "duree": 2.89,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "ee378f07": {
+  "qui": "paillette",
+  "texte": "Touche la feuille, sur la table de Mamie.",
+  "fichier": "ee378f07.mp3",
+  "sim": 1.0,
+  "entendu": "Touche la feuille sur la table de mamie.",
+  "duree": 2.23,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "7131dc21": {
+  "qui": "paillette",
+  "texte": "Je remonte à la poste, voir Barnabé.",
+  "fichier": "7131dc21.mp3",
+  "sim": 1.0,
+  "entendu": "Je remonte à la poste voire Barnabé.",
+  "duree": 2.82,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "19f74fd5": {
+  "qui": "paillette",
+  "texte": "Margot attend une réponse.",
+  "fichier": "19f74fd5.mp3",
+  "sim": 1.0,
+  "entendu": "Margot attend une réponse.",
+  "duree": 1.73,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "d7739bfd": {
+  "qui": "paillette",
+  "texte": "Le passage de Mamie mène jusqu’à la forêt des Murmures.",
+  "fichier": "d7739bfd.mp3",
+  "sim": 1.0,
+  "entendu": "Le passage de Mamie mène jusqu'à la forêt des murs murs.",
+  "duree": 3.45,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "518342f9": {
+  "qui": "paillette",
+  "texte": "Je porte le poème à Rosalie, au village.",
+  "fichier": "518342f9.mp3",
+  "sim": 1.0,
+  "entendu": "Je porte le poème à Rosalie, au village.",
+  "duree": 2.69,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "6cce01b8": {
+  "qui": "paillette",
+  "texte": "Par ce trou, je descends sous la poste.",
+  "fichier": "6cce01b8.mp3",
+  "sim": 1.0,
+  "entendu": "Par ce trou, je descends sous la poste.",
+  "duree": 2.45,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5fbe1407": {
+  "qui": "paillette",
+  "texte": "La corde continue par là.",
+  "fichier": "5fbe1407.mp3",
+  "sim": 1.0,
+  "entendu": "L'accord de continue par là.",
+  "duree": 1.43,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3b6ab8f9": {
+  "qui": "paillette",
+  "texte": "Par ces marches, je remonte à la poste.",
+  "fichier": "3b6ab8f9.mp3",
+  "sim": 1.0,
+  "entendu": "Par ces marches, je remonte à la poste.",
+  "duree": 2.33,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "edf857f4": {
+  "qui": "paillette",
+  "texte": "Par le tunnel, je remonte à la poste.",
+  "fichier": "edf857f4.mp3",
+  "sim": 1.0,
+  "entendu": "Par le tunnel, je remonte à la poste.",
+  "duree": 2.55,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "91590f05": {
+  "qui": "paillette",
+  "texte": "Derrière la vieille porte, ce sont les grottes.",
+  "fichier": "91590f05.mp3",
+  "sim": 1.0,
+  "entendu": "Derrière la vieille porte, ce sont les grottes.",
+  "duree": 2.59,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a24facfb": {
+  "qui": "paillette",
+  "texte": "Par la vieille porte, je retourne au terrier.",
+  "fichier": "a24facfb.mp3",
+  "sim": 1.0,
+  "entendu": "Par la vieille porte, je retourne au terrier.",
+  "duree": 2.57,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0e2d8fb9": {
+  "qui": "paillette",
+  "texte": "Plus tard ! D’abord, on cherche qui écrit en violet.",
+  "fichier": "0e2d8fb9.mp3",
+  "sim": 1.0,
+  "entendu": "Plus tard, d'abord, on cherche qui écrit en violet.",
+  "duree": 3.25,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
