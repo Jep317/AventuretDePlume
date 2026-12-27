@@ -140,8 +140,9 @@ export const SORTIE = CHEMINS.sortie[CHEMINS.sortie.length - 1]
  *  `trou` : une ouverture dans la paroi droite, autour de `z` (une salle s'ouvre là ; ses bords sont à cacher par des pierres) ;
  *  `percer` : tout autre trou (vrai : ce morceau de paroi, donné par son milieu, est enlevé) ; `axe` : la hauteur du milieu du
  *  tube (0,95 : une galerie où l'on marche debout ; moins : un tunnel bas) ; `peindre` : une autre matière que la roche (la terre du
- *  souterrain), qui garde ses facettes et ses bosses d'avant. */
-export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { graine?: number; niche?: boolean; teinte?: string; fond?: boolean; trou?: { z: number; demi: number; haut: number }; axe?: number; percer?: (milieu: Vector3) => boolean; peindre?: (c: Color, P: Vector3, y: number, nb: number, fin: number) => void } = {}): Mesh {
+ *  souterrain), qui garde ses facettes et ses bosses d'avant ; `libre` : ce que la roche laisse devant elle (l'œil d'une caméra, la
+ *  corde) : elle se creuse pour passer à plus de `r` mètres derrière chaque point `p`, sans bord. */
+export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { graine?: number; niche?: boolean; teinte?: string; fond?: boolean; trou?: { z: number; demi: number; haut: number }; axe?: number; percer?: (milieu: Vector3) => boolean; libre?: { p: Vector3; r: number }[]; peindre?: (c: Color, P: Vector3, y: number, nb: number, fin: number) => void } = {}): Mesh {
   const courbe = new CatmullRomCurve3(chemin), roche = !o.peindre
   const L = courbe.getLength(), n = Math.max(8, Math.round(L / (roche ? 0.13 : 0.22))), m = roche ? 56 : 24
   const F = o.fond ? 8 : 0, rangs = n + F                      // le mur du fond : des anneaux qui se resserrent
@@ -153,6 +154,7 @@ export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { gr
     const u = Math.min(1, i / n), p = courbe.getPointAt(u), t = courbe.getTangentAt(u), serre = i > n ? 1 - (i - n) / F : 1
     cote.crossVectors(t, haut).normalize()
     const r = rayon(u) * Math.max(0.0001, serre)
+    const milieu = p.clone().addScaledVector(haut, o.axe ?? 0.95), libre = (o.libre ?? []).map((l) => ({ v: l.p.clone().sub(milieu), r: l.r })).filter((l) => l.v.length() < 2)
     for (let j = 0; j < m; j++) {
       const a = (j / m) * Math.PI * 2                    // 0 : à droite, π/2 : en haut
       const s = u * L, cx = Math.cos(a), sy = Math.sin(a), axe = o.axe ?? 0.95
@@ -166,7 +168,12 @@ export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { gr
         const sort = relief(B, grain) - 0.04
         ton = clarte(B, grain)
         if (i > n) avance = sort * 0.5 * doux(0.55, 1, serre)
-        const rk = r * k - sort * (i > n ? serre : 1)
+        let rk = r * k - sort * (i > n ? serre : 1)
+        const vers = cote.clone().multiplyScalar(cx).addScaledVector(haut, sy)
+        for (const l of libre) {
+          const loin = l.v.dot(vers)
+          if (loin > 0) rk += Math.max(0, loin + l.r - rk) * doux(3 * l.r, l.r, Math.sqrt(Math.max(0, l.v.lengthSq() - loin * loin)))
+        }
         x = cx * rk; y = axe + sy * rk * 1.05
       } else {
         k += (bruit(s * 1.3 + g0, j * 0.9, 1.2) - 0.5) * 0.45
@@ -232,6 +239,15 @@ export function corde(points: Vector3[], rayon = 0.012, couleur = '#C9B386'): Me
   const c = new CatmullRomCurve3(points)
   const geo = new TubeGeometry(c, points.length * 3, rayon, 6, false)
   return new Mesh(geo, new MeshStandardMaterial({ color: couleur, roughness: 0.9 }))
+}
+
+/** Là où passe l'œil de la caméra qui suit Plume à l'écho (`cadrerSuivi`, grottes-jeu.ts) : 2,1 m derrière elle, 1,6 m de haut,
+ *  décalé d'un côté ou de l'autre. Dans les virages il longe la paroi : la roche lui laisse la place (`libre`). */
+export function oeilQuiSuit(): Vector3[] {
+  return Array.from({ length: 40 }, (_, i) => 0.15 + (0.75 * i) / 39).flatMap((u) => {
+    const { p, t, droite } = le_long(CHEMINS.entree, u), d = t.clone().setY(0).normalize()
+    return [-0.38, 0, 0.38].map((x) => p.clone().addScaledVector(d, -2.1).addScaledVector(droite, x).setY(p.y + 1.6))
+  })
 }
 
 /** Un point sur la paroi d'une galerie : en `u` le long, à l'angle `a` (0 droite, π/2 voûte, π gauche), à la part `k` du rayon. */

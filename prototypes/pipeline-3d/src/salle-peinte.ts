@@ -14,6 +14,12 @@ import { dalle, ovale, peau } from './roche'
 
 /** Où la salle s'ouvre : sur la paroi droite de la première galerie, juste avant le carrefour. */
 export const OUVERTURE = { z: -9.1, demi: 0.72, haut: 1.62 }
+/** La vue du brasero, dans le repère de la salle : l'œil est contre la paroi d'en face, qui se creuse pour lui (`oeilDuBrasero`). */
+export const VUE_BRASERO: Vue = [0.1, 1.45, 1.0, -0.1, 0.72, -1.2]
+export function oeilDuBrasero(): Vector3 {
+  const { p, droite } = le_long(CHEMINS.entree, aZ(CHEMINS.entree, OUVERTURE.z)), [x, y, z] = VUE_BRASERO
+  return p.clone().addScaledVector(droite, -z).add(new Vector3(-droite.z * x, y, droite.x * x))
+}
 const FOND = 4.7
 /** La roche de l'ouverture, réchauffée comme les parois de la salle. */
 const CHAUDE = new Color('#E6D6C0')
@@ -101,7 +107,7 @@ export function monterSallePeinte(galerieGroupe: Group): SallePeinte {
   groupe.add(roche)
   // un arc de roche d'un pied à l'autre, assez épais pour cacher des deux côtés le bord de la paroi percée
   const arc = peau(64, 24, (u, v) => {
-    const a = -0.2 + u * (Math.PI + 0.4), q = Math.PI / 2 + v * Math.PI * 2, r0 = ovale(a, 0.76, 1.54, 2.8), r1 = ovale(a, 1.5, 2.15, 2.4), r = (r0 + r1) / 2 + ((r1 - r0) / 2) * Math.cos(q)
+    const a = -0.2 + u * (Math.PI + 0.4), q = Math.PI / 2 + v * Math.PI * 2, r0 = ovale(a, 0.76, 1.54, 2.8), r1 = ovale(a, 1.5, 2.15, 4), r = (r0 + r1) / 2 + ((r1 - r0) / 2) * Math.cos(q)
     return new Vector3(-Math.cos(a) * r, Math.sin(a) * r, -1.08 - 0.3 * Math.sin(q))
   }, { graine: 17, taille: 0.4, teinte: (c) => c.multiply(CHAUDE) })
   groupe.add(arc)

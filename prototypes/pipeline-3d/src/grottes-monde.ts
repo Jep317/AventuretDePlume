@@ -16,10 +16,10 @@ import { nature as details } from './details'
 import { cheminDoux } from './chemins'
 import { hexton, ton } from './matieres'
 import { blocLisse, bosquet, rochers, semer as semerPartout, surMaillage, terrain, touffes } from './relief'
-import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, litRuisseau, dansLaGorge, pres, riviereX, teinte, terreBattue } from './grottes-relief'
+import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, oeilQuiSuit, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, litRuisseau, dansLaGorge, pres, riviereX, teinte, terreBattue } from './grottes-relief'
 import { monterSalleCristaux, type SalleCristaux } from './salle-cristaux'
 import { passage, porteBois, type PorteBois } from './porte-bois'
-import { OUVERTURE, monterSallePeinte, type SallePeinte } from './salle-peinte'
+import { OUVERTURE, monterSallePeinte, oeilDuBrasero, type SallePeinte } from './salle-peinte'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 import FICHIER_ENTREE from '../scene/grottes-entree.decor.json'
@@ -286,12 +286,14 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   groupe.name = 'grottes.galerie'
   groupe.visible = false
   const ri = (u: number) => 1.05 + 0.85 * doucement(0.78, 1, u) - 0.12 * doucement(0.05, 0.25, u)
+  // la corde court devant la roche, jamais dedans ; et la caméra a la place de regarder
+  const libre = cheminCorde().map((p) => ({ p, r: 0.1 }))
   groupe.add(galerie(CHEMINS.entree, ri, {
-    niche: true, trou: OUVERTURE,
+    niche: true, trou: OUVERTURE, libre: [...libre, ...oeilQuiSuit().map((p) => ({ p, r: 0.25 })), { p: oeilDuBrasero(), r: 0.4 }],
     // derrière la porte de bois, la paroi est ouverte (l'encadrement cache les bords)
     percer: (m) => m.x > 1 && Math.abs(m.z - NICHE.z) < 0.46 && m.y > 0.16 && m.y < 1.38,
   }))
-  groupe.add(galerie(CHEMINS.sortie, (u) => 1.0 - 0.1 * doucement(0.85, 1, u), { graine: 40 }))
+  groupe.add(galerie(CHEMINS.sortie, (u) => 1.0 - 0.1 * doucement(0.85, 1, u), { graine: 40, libre }))
   groupe.add(galerie(CHEMINS.salle, (u) => 1.0 + 0.3 * doucement(0.6, 1, u), { graine: 80, teinte: '#5E5A55' }))
   // le sol du carrefour, là où les trois galeries se touchent mal
   const carrefour = new Mesh(new CircleGeometry(0.95, 20).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: '#5A5044', roughness: 0.95 }))

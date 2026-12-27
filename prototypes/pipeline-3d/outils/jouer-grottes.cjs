@@ -162,6 +162,8 @@ fs.mkdirSync(dossier, { recursive: true })
       verifier(e.flaques === 1 && e.tintements >= haltes, `à l'écho : ${haltes} haltes, une flaque, ${e.tintements} tintements`)
       // Le brasero froid (src/passages.ts) : tout le monde le voit ; seul Pistache l'allume (--passage non : il continue).
       await attendre(() => window.grottes.etat().journal.some((j) => j.includes('un vieux brasero')))
+      await p.waitForTimeout(700)          // la caméra finit d'arriver : aucune paroi ne doit couvrir l'image
+      await capture('brasero')
       if (process.env.HEROS === 'pistache') {
         const choix = (id) => p.click(`[data-choix=${id}]`, { timeout: 240000 })
         const non = val('--passage', 'oui') === 'non'
