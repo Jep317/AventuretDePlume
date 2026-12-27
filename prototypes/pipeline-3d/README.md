@@ -667,6 +667,13 @@ La règle 2 de la charte (« facettes douces ») ne vaut donc plus pour la roche
   sous la roche qui le couvre, en pente d'herbe sur les côtés, à plat dans la gorge), et l'herbe du dessus de la roche
   est celle du terrain. À vérifier sur tout affleurement : vu de la caméra, on ne doit jamais voir le ciel ou du vide
   derrière sa crête, mais la colline.
+- **La pente au-dessus** (Jérémie, 27/12 : « on voit des triangles, manque de détails dessus »). Une pente raide en
+  plein milieu de l'image montre chaque facette du terrain. Généralisé : `lisse: true` sur la zone d'un `terrain(...)`
+  (`src/relief.ts`) : les sommets prennent la pente du sol, la lumière glisse ; les autres lieux gardent leurs facettes.
+  Propre à la scène : la pente et la crête garnies comme le pré du bas (herbes, fleurettes, cailloux, blocs lisses à
+  demi enterrés). Ce qui a coûté : les plantes entières clonées par `planter` (92 fougères, fleurs et buissons =
+  +280 000 triangles dessinés) ; garder six fougères et faire le reste en formes répétées (+120 000, à mesurer au
+  téléphone). Règle : garnir une pente avec `touffes`, `details` et `rochers`, presque jamais avec `planter`.
 - **Coût** : l'objet passe de 13 000 à 23 600 triangles, la page de 6,70 à 6,86 Mo. Robot des grottes (voie D) et
   `fluidite-exacte` verts. Cadence au téléphone pas mesurée.
 - **À la deuxième fois** : un autre lieu qui veut sa roche lisse reprend `roche.py` tel quel ; si Jérémie le demande

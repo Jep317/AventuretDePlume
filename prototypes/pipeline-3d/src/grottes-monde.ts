@@ -48,7 +48,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   const semer: typeof semerPartout = (...a) => semerPartout(...a).filter(([x, z]) => !dansLaGorge(x, z))
   const groupe = new Group()
   groupe.name = 'grottes.entree'
-  const FIN = { x0: -36, x1: 40, z0: -40, z1: 32, pas: 0.45 }, LARGE = { x0: -300, x1: 300, z0: -300, z1: 200, pas: 5, trou: [-35, 39, -39, 31] as [number, number, number, number] }
+  const FIN = { x0: -36, x1: 40, z0: -40, z1: 32, pas: 0.45, lisse: true }, LARGE = { x0: -300, x1: 300, z0: -300, z1: 200, pas: 5, trou: [-35, 39, -39, 31] as [number, number, number, number] }
   groupe.add(cheminDoux(terrain(hauteur, (x, y, z, p, b) => teinte(x, y, z, p, b, false), FIN), terreBattue, [ton('terre', 2.2), ton('terre', 2.6)], FIN))
   groupe.add(terrain(hauteur, teinte, LARGE))
   // la hauteur telle que les deux terrains la dessinent (ce qui est posé au loin suit les grands triangles)
@@ -121,6 +121,24 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   planter(M('modele.bouleau').racine, semer(7, -14, 16, -8, 10, (x, z) => libre(x, z) && hauteur(x, z) > -5, 32), 0.9, 1.2)
   planter(M('modele.souche').racine, [[-4.6, 1.2], [5.2, -0.6]], 0.8, 0.9)
   planter(M('modele.roseaux').racine, RUISSEAU.slice(3, 10).map(([x, z], i) => [x + (i % 2 ? 0.35 : -0.35), z + 0.2] as [number, number]), 0.5, 0.7)
+  // La pente au-dessus de la bouche (27/12, Jérémie : « manque de détails dessus ») : elle est en plein milieu de l'image, elle
+  // a donc autant de petites choses que le pré du bas : herbes hautes, fougères, buissons, fleurs, cailloux, blocs à demi
+  // enterrés. Rien sous la roche de la bouche (on ne le verrait pas), rien de haut qui cache sa crête.
+  const surLaBouche = (x: number, z: number) => Math.abs(x) < 4.5 && z > BOUCHE_Z - 3.1
+  const pente = (x: number, z: number) => z < BOUCHE_Z - 0.9 && !surLaBouche(x, z) && !surRuisseau(x, z, 0.6) && hauteur(x, z) > 1
+  groupe.add(touffes(semer(360, -11, 10, BOUCHE_Z - 12, BOUCHE_Z - 0.9, pente, 61).map(([x, z], i) => [x, z, 0.9 + (i % 5) * 0.2]), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
+  // juste derrière la crête de la roche : l'herbe qui la coiffe (basse : elle ne cache pas la roche)
+  const crete = (x: number, z: number) => Math.abs(x) < 6 && z < BOUCHE_Z - 2.2 && z > BOUCHE_Z - 7 && hauteur(x, z) > 2.2
+  groupe.add(touffes(semer(260, -6, 6, BOUCHE_Z - 7, BOUCHE_Z - 2.2, crete, 69).map(([x, z], i) => [x, z, 0.8 + (i % 4) * 0.2]), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
+  // peu de plantes entières (une fougère = un modèle complet, cher au téléphone) : le reste est fait de formes répétées, légères
+  planter(M('modele.fougere').racine, semer(6, -7, 7, BOUCHE_Z - 7, BOUCHE_Z - 2.4, pente, 70), 0.7, 1.0)
+  groupe.add(details({ fleurettes: semer(70, -6, 6, BOUCHE_Z - 7, BOUCHE_Z - 2.3, crete, 72).map(([x, z], i) => [x, z, 0.8 + (i % 4) * 0.15] as [number, number, number]), arbustes: semer(10, -6, 6, BOUCHE_Z - 7, BOUCHE_Z - 3, crete, 73).map(([x, z], i) => [x, z, 0.35 + (i % 4) * 0.08] as [number, number, number]) }, hauteur))
+  groupe.add(details({
+    arbustes: semer(30, -10, 9, BOUCHE_Z - 11, BOUCHE_Z - 1.2, pente, 65).map(([x, z], i) => [x, z, 0.4 + (i % 5) * 0.09] as [number, number, number]),
+    amas: semer(16, -10, 9, BOUCHE_Z - 11, BOUCHE_Z - 1.2, pente, 66).map(([x, z], i) => [x, z, 0.35 + (i % 4) * 0.12] as [number, number, number]),
+    fleurettes: semer(110, -10, 9, BOUCHE_Z - 10, BOUCHE_Z - 1, pente, 67).map(([x, z], i) => [x, z, 0.8 + (i % 4) * 0.15] as [number, number, number]),
+  }, hauteur))
+  groupe.add(rochers(semer(9, -10, 9, BOUCHE_Z - 10, BOUCHE_Z - 3.4, pente, 68).map(([x, z], i) => [x, z, 0.22 + (i % 4) * 0.1] as [number, number, number]), (x, z) => hauteur(x, z) - 0.08, hexton('pierre', 1.9), true))
   for (const id of ['modele.sapin', 'modele.arbre', 'modele.buisson', 'modele.fougere', 'modele.fleurs', 'modele.bouleau', 'modele.souche', 'modele.roseaux']) M(id).racine.visible = false
   groupe.add(touffes(semer(700, -14, 16, -10, 16, (x, z) => !surChemin(x, z, 0.4) && !surRuisseau(x, z, 0.3) && hauteur(x, z) < 3 && !(Math.abs(x) < 1.6 && z > BOUCHE_Z && z < 0.6) && !devantPierre(x, z), 33).map(([x, z], i) => [x, z, 0.7 + (i % 5) * 0.15]), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
   // les cailloux : sur la terrasse, le long du chemin et dans le lit du ruisseau
