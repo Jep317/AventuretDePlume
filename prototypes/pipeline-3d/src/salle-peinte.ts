@@ -2,19 +2,21 @@
 // seulement ; la page (grottes-jeu.ts) dit qui parle et quand. Tout le monde voit le brasero et l'ouverture toute noire ;
 // une flamme l'allume et la salle apparaît : des dessins sur les murs, une pierre où des mots sont peints, trois pierres.
 // Repère de la salle : l'origine au milieu de la galerie, -z vers le fond de la salle, x vers la droite quand on y entre.
-import { BoxGeometry, CylinderGeometry, ConeGeometry, AdditiveBlending, BufferAttribute, DodecahedronGeometry, DoubleSide, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three'
+import { BoxGeometry, CylinderGeometry, ConeGeometry, AdditiveBlending, Color, DoubleSide, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three'
 import type { Vue } from './camera'
 import { CHEMINS, aZ, galerie, le_long } from './grottes-relief'
 import { Lueur } from './lueur'
-import { hexton } from './matieres'
 import type { ObjetLieu } from './navigation'
 import { bruitDe, CHARBON, CRAIE, JAUNE, main, OCRE, peindre, ROUGE, tache, trait, type Dessin } from './peinture-roche'
 import type { Objet } from './tableau'
-import { doux } from './relief'
+import { blocLisse, doux } from './relief'
+import { dalle, ovale, peau } from './roche'
 
 /** Où la salle s'ouvre : sur la paroi droite de la première galerie, juste avant le carrefour. */
 export const OUVERTURE = { z: -9.1, demi: 0.72, haut: 1.62 }
 const FOND = 4.7
+/** La roche de l'ouverture, réchauffée comme les parois de la salle. */
+const CHAUDE = new Color('#E6D6C0')
 /** Où est posé le brasero (sur le seuil, à gauche : on passe à droite). */
 const BRASERO = new Vector3(-0.42, 0, -1.22)
 const PIERRES = [{ id: 'rouge', couleur: '#B3261E', x: -0.42 }, { id: 'rose', couleur: '#F08DB5', x: 0 }, { id: 'bleue', couleur: '#3F6FB5', x: 0.42 }] as const
@@ -95,27 +97,14 @@ export function monterSallePeinte(galerieGroupe: Group): SallePeinte {
   const point = (x: number, z: number, y = 0) => groupe.localToWorld(new Vector3(x, y, z))
 
   // ─── La roche : la salle, les pierres autour de l'ouverture ────────────────────────────────────────────────────
-  const roche = galerie([new Vector3(0, 0, -0.98), new Vector3(0, 0, -2), new Vector3(0, 0, -3.3), new Vector3(0, 0, -FOND)], (k) => (k > 0.97 ? 0.004 : 0.86 + 0.75 * doux(0.05, 0.45, k)), { graine: 130, teinte: '#8C7F6C' })
+  const roche = galerie([new Vector3(0, 0, -0.98), new Vector3(0, 0, -2), new Vector3(0, 0, -3.3), new Vector3(0, 0, -FOND)], (k) => 1.06 + 0.55 * doux(0.05, 0.45, k), { fond: true, graine: 130, teinte: '#8C7F6C' })
   groupe.add(roche)
-  const pierre = new MeshStandardMaterial({ color: '#7C7264', flatShading: true, roughness: 0.92 }), caillou = new DodecahedronGeometry(1, 0)
-  for (let i = 0; i < 17; i++) {
-    // un arc de blocs, d'un pied à l'autre, qui cache le bord de la roche percée
-    const a = Math.PI * (i / 16), m = new Mesh(caillou, pierre), t = 0.2 + bruitDe(i, 1) * 0.07
-    m.position.set(Math.cos(a) * 0.98, Math.max(0.08, 0.72 + Math.sin(a) * 1.02 - (i === 0 || i === 16 ? 0.62 : 0)), -1.0 + (bruitDe(i, 2) - 0.5) * 0.12)
-    m.scale.set(t, t * 1.1, t * 0.95)
-    m.rotation.set(bruitDe(i, 3) * 3, bruitDe(i, 4) * 3, bruitDe(i, 5) * 3)
-    m.castShadow = m.receiveShadow = true
-    groupe.add(m)
-  }
-  // un second rang derrière, plus large : aucun jour entre la galerie et la salle
-  for (let i = 0; i < 15; i++) {
-    const a = Math.PI * (i / 14), m = new Mesh(caillou, pierre), t = 0.27 + bruitDe(i, 6) * 0.06
-    m.position.set(Math.cos(a) * 1.2, 0.5 + Math.sin(a) * 1.4, -1.12)
-    m.scale.set(t, t * 1.25, t * 0.8)
-    m.rotation.set(bruitDe(i, 7) * 3, bruitDe(i, 8) * 3, 0)
-    groupe.add(m)
-  }
-  for (const s of [-1, 1]) { const m = new Mesh(caillou, pierre); m.position.set(s * 1.05, 0.35, -1.0); m.scale.set(0.24, 0.42, 0.24); m.rotation.y = s; groupe.add(m) }
+  // un arc de roche d'un pied à l'autre, assez épais pour cacher des deux côtés le bord de la paroi percée
+  const arc = peau(64, 24, (u, v) => {
+    const a = -0.2 + u * (Math.PI + 0.4), q = Math.PI / 2 + v * Math.PI * 2, r0 = ovale(a, 0.76, 1.54, 2.8), r1 = ovale(a, 1.5, 2.15, 2.4), r = (r0 + r1) / 2 + ((r1 - r0) / 2) * Math.cos(q)
+    return new Vector3(-Math.cos(a) * r, Math.sin(a) * r, -1.08 - 0.3 * Math.sin(q))
+  }, { graine: 17, taille: 0.4, teinte: (c) => c.multiply(CHAUDE) })
+  groupe.add(arc)
   // Le seuil : le sol entre la galerie percée et la salle.
   const seuil = new Mesh(new BoxGeometry(2.3, 0.08, 1.5), new MeshStandardMaterial({ color: '#5A5044', roughness: 0.95 }))
   seuil.position.set(0, -0.05, -1.05)
@@ -153,21 +142,15 @@ export function monterSallePeinte(galerieGroupe: Group): SallePeinte {
   groupe.add(brasero)
 
   // ─── La pierre peinte, et les trois pierres sur leur table de roche ────────────────────────────────────────────
-  const claire = new MeshStandardMaterial({ color: hexton('pierre', 2.3), roughness: 0.95, flatShading: true })
-  const table = new Mesh(new BoxGeometry(1.35, 0.3, 0.42, 7, 2, 3), new MeshStandardMaterial({ color: hexton('pierre', 1.2), roughness: 0.95, flatShading: true }))
-  const pt = table.geometry.getAttribute('position') as BufferAttribute
-  for (let i = 0; i < pt.count; i++) { const k = Math.round(pt.getX(i) * 50) * 31 + Math.round(pt.getZ(i) * 50) * 7 + Math.round(pt.getY(i) * 50); pt.setXYZ(i, pt.getX(i) + (bruitDe(k, 1) - 0.5) * 0.05, pt.getY(i) + (pt.getY(i) > 0.1 ? 0 : (bruitDe(k, 2) - 0.5) * 0.04), pt.getZ(i) + (bruitDe(k, 3) - 0.5) * 0.05) }
-  table.geometry.computeVertexNormals()
+  const table = dalle(1.4, 0.3, 0.46, 5, 1.1), stelePierre = dalle(1.2, 0.54, 0.1, 6, 2.2)
   table.position.set(0, 0.14, -3.62)
-  const dalle = new Mesh(new BoxGeometry(1.12, 0.46, 0.09), claire)
-  dalle.position.set(0, 0.62, -3.86)
+  stelePierre.position.set(0, 0.62, -3.868)
   const racineStele = new Group()
   racineStele.position.set(0, 0.62, -3.812)
-  table.castShadow = dalle.castShadow = table.receiveShadow = dalle.receiveShadow = true
-  groupe.add(table, dalle, racineStele)
+  groupe.add(table, stelePierre, racineStele)
   const stele = { id: 'pierre-peinte', racine: racineStele, echelle: 1, fiche: { etiquettes: [{ nom: 'mots', centre: [0, 0, 0], largeur: 1.04, hauteur: 0.4, normale: [0, 0, 1] }] } } as unknown as Objet
   const cailloux = new Map(PIERRES.map((x, i) => {
-    const m = new Mesh(new DodecahedronGeometry(0.088, 0), new MeshStandardMaterial({ color: x.couleur, roughness: 0.85, flatShading: true }))
+    const m = new Mesh(blocLisse(2, 1).scale(0.098, 0.098, 0.098), new MeshStandardMaterial({ color: x.couleur, roughness: 0.75 }))
     m.position.set(x.x, 0.365, -3.55)
     m.rotation.set(0.4, i * 1.3, 0.2)
     m.castShadow = true

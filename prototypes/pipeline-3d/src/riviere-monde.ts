@@ -11,7 +11,7 @@ import { Lueur } from './lueur'
 import { hexton, ton } from './matieres'
 import { nature as details } from './details'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { centre, devantRocher, EAU, hauteur, largeur, MER, niveau, PONTS_RUISSEAU, RAPIDES, RUISSEAU, SOMMET, SOURCE_Z, surChemin, surNu, surReplat, surSentierGrottes, teinte, terreBattue, VOIE_Z } from './riviere-relief'
+import { centre, devantRocher, EAU, hauteur, largeur, MER, niveau, penteDuRocher, PONTS_RUISSEAU, presDuRocher, RAPIDES, RUISSEAU, SOMMET, SOURCE_Z, surChemin, surNu, surReplat, surSentierGrottes, teinte, terreBattue, VOIE_Z } from './riviere-relief'
 import { surSentierBerge } from './berge-relief'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
@@ -45,7 +45,7 @@ interface MondeRiviere {
 /** Monte le monde de la rive ouest autour des meubles du décor (`M` : un meuble par son id). */
 export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere {
   // ─── Le terrain, de près et au loin, et la mer ──────────────────────────────────────────────────
-  const PRES = { x0: -36, x1: 36, z0: -42, z1: 30, pas: 0.5 }
+  const PRES = { x0: -36, x1: 36, z0: -42, z1: 30, pas: 0.5, lisse: presDuRocher }
   R.monde.add(cheminDoux(terrain(hauteur, (x, y, z, p, b) => teinte(x, y, z, p, b, false), PRES), terreBattue, [ton('terre', 2.2), ton('terre', 2.6)], PRES))
   R.monde.add(terrain(hauteur, teinte, { x0: -300, x1: 300, z0: -300, z1: 160, pas: 5, trou: [-35, 35, -41, 29] }))
   const mer = new Mesh(new PlaneGeometry(1400, 1400), new MeshStandardMaterial({ color: '#4E9CC2', roughness: 0.35 }))
@@ -116,7 +116,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   const libre = (x: number, z: number) => !surReplat(x, z) && !dansRiviere(x, z, 1.2) && Math.abs(z - VOIE_Z) > 2.2 && !surChemin(x, z, 1.2) && !(x > -11 && x < -3 && z > -7.5 && z < 1.5) && !(Math.abs(x) < 9 && Math.abs(z) < 3) && !(x > -18 && x < 9 && z > 2 && z < 18) && !(x > -41 && x < -22 && z > -6 && z < 19)
   planter(M('modele.sapin').racine, horsSentier(semer(70, 4, 34, -40, 26, (x, z) => libre(x, z) && hauteur(x, z) > 0.8, 3)), 0.9, 1.6)
   planter(M('modele.sapin').racine, horsSentier(semer(30, -34, -6, -40, -8, libre, 4)), 0.9, 1.5)
-  planter(M('modele.arbre').racine, horsSentier(semer(26, -34, 34, -30, 28, (x, z) => libre(x, z) && hauteur(x, z) < 2.5, 6)), 0.75, 1.1)
+  planter(M('modele.arbre').racine, horsSentier(semer(26, -34, 34, -30, 28, (x, z) => libre(x, z) && hauteur(x, z) - penteDuRocher(x, z) < 2.5, 6)), 0.75, 1.1)
   M('modele.sapin').racine.visible = M('modele.arbre').racine.visible = false
   // ─── Le sol comme aux grottes (charte des matières, README § 9) : touffes d'herbe, cailloux, fleurettes, et plus loin
   // des buissons et de jeunes arbres. Rien de haut là où l'on joue (libre), rien sur l'eau, la voie ni les chemins.

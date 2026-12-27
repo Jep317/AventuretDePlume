@@ -12,7 +12,7 @@ import { HaloLanterne } from './grande-lanterne'
 import { cheminDoux } from './chemins'
 import { hexton, ton } from './matieres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, largeurRuisseau, LISIERE, MER, niveauRuisseau, PONT, RONDINS, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, terreBattue, VOIE_Z } from './halte-relief'
+import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, largeurRuisseau, LISIERE, MER, niveauRuisseau, PONT, presDeLaSortie, RONDINS, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, terreBattue, VOIE_Z } from './halte-relief'
 import { nommerLesWagons, TrainVivant } from './train-vif'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -75,7 +75,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   plume.racine.position.y = 0.32
 
   // ─── Le terrain, la mer ───────────────────────────────────────────────────────────────────────────
-  const PRES = { x0: -42, x1: 36, z0: -34, z1: 30, pas: 0.5 }, MOYEN = { x0: -42, x1: 72, z0: -82, z1: -34, pas: 1.5 }
+  const PRES = { x0: -42, x1: 36, z0: -34, z1: 30, pas: 0.5, lisse: presDeLaSortie }, MOYEN = { x0: -42, x1: 72, z0: -82, z1: -34, pas: 1.5 }
   const herbe: typeof teinte = (x, y, z, p, b) => teinte(x, y, z, p, b, false)
   R.monde.add(cheminDoux(terrain(hauteur, herbe, PRES), terreBattue, [ton('terre', 2.2), ton('terre', 2.6)], PRES))
   // entre les deux, un pas moyen jusqu'à l'alpage et l'observatoire (vus à la longue-vue : le grand pas y fait des pics)
@@ -127,8 +127,9 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   }
   /** Pas d'arbre entre les caméras des vues et le lieu (au sud de la voie, devant la halte et la lisière). */
   const devant = (x: number, z: number) => x > -16 && x < 19 && z > 1.2 && z < 20
+  R.monde.add(rochers([[12.2, -7.4, 0.7], [17.6, -8.6, 0.8]], hauteur, hexton('pierre', 2.1), true))          // à côté de la sortie des grottes, lisses comme elle
   R.monde.add(rochers([
-    [-7.6, -5.4, 0.55], [6.2, -5.0, 0.5], [-16.4, 3.6, 0.55], [8.4, 3.0, 0.45], [12.2, -7.4, 0.7], [17.6, -8.6, 0.8], [-13.5, -2.2, 0.5],
+    [-7.6, -5.4, 0.55], [6.2, -5.0, 0.5], [-16.4, 3.6, 0.55], [8.4, 3.0, 0.45], [-13.5, -2.2, 0.5],
     ...RUISSEAU.slice(1, -1).filter(([x, z]) => Math.hypot(x - PONT.x, z) > 3).flatMap(([x, z], i) => [[x + 0.45, z + 0.3, 0.22 + (i % 3) * 0.06], [x - 0.5, z - 0.2, 0.18]] as [number, number, number][]),
     ...semer(40, -40, 34, -34, 30, (x, z) => libre(x, z, 0.6), 7).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.14] as [number, number, number]),
   ], hauteur, hexton('pierre', 2.1)))
