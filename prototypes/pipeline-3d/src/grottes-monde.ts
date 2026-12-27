@@ -7,7 +7,7 @@
 //     jour de la sortie du haut, quelques cristaux tout au fond de la galerie de droite.
 // Chaque lieu est un groupe : la page montre l'un ou l'autre (`entrer`), avec sa lumière.
 import { separerArbres, varier } from './arbres'
-import { CanvasTexture, CircleGeometry, SRGBColorSpace, Color, ConeGeometry, DodecahedronGeometry, CylinderGeometry, Fog, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, SphereGeometry, TorusGeometry, Vector3, type Object3D } from 'three'
+import { CanvasTexture, CircleGeometry, SRGBColorSpace, Color, ConeGeometry, CylinderGeometry, Fog, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, SphereGeometry, TorusGeometry, Vector2, Vector3, type Object3D } from 'three'
 import { Eau } from './eau'
 import { largeurEau, petitPont } from './ruisseau'
 import { lireFarces, monterFarces, type Farces } from './farces'
@@ -15,7 +15,7 @@ import { Accompagne, Penombre } from './penombre'
 import { nature as details } from './details'
 import { cheminDoux } from './chemins'
 import { hexton, ton } from './matieres'
-import { bosquet, rochers, semer as semerPartout, surMaillage, terrain, touffes } from './relief'
+import { blocLisse, bosquet, rochers, semer as semerPartout, surMaillage, terrain, touffes } from './relief'
 import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, litRuisseau, dansLaGorge, pres, riviereX, teinte, terreBattue } from './grottes-relief'
 import { monterSalleCristaux, type SalleCristaux } from './salle-cristaux'
 import { passage, porteBois, type PorteBois } from './porte-bois'
@@ -293,6 +293,11 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   }))
   groupe.add(galerie(CHEMINS.sortie, (u) => 1.0 - 0.1 * doucement(0.85, 1, u), { graine: 40 }))
   groupe.add(galerie(CHEMINS.salle, (u) => 1.0 + 0.3 * doucement(0.6, 1, u), { graine: 80, teinte: '#5E5A55' }))
+  // le sol du carrefour, là où les trois galeries se touchent mal
+  const carrefour = new Mesh(new CircleGeometry(0.95, 20).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: '#5A5044', roughness: 0.95 }))
+  carrefour.position.set(0.3, 0.335, -11.85)
+  carrefour.receiveShadow = true
+  groupe.add(carrefour)
 
   // Le jour de la bouche, derrière (on vient de là) ; le jour de la sortie du haut, au bout de la galerie de gauche.
   const jour = (p: Vector3, vers: Vector3, r: number, couleur: string, dehors?: CanvasTexture) => {
@@ -323,9 +328,10 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   }
 
   // ─── Les détails de la roche : stalactites, stalagmites, éboulis, flaques, racines, une goutte qui tombe ─────
-  const roche = new MeshStandardMaterial({ color: '#8A8274', flatShading: true, roughness: 0.85 })
-  const calcaire = new MeshStandardMaterial({ color: '#B9B0A0', flatShading: true, roughness: 0.6 })
-  const pointe = new ConeGeometry(1, 1, 6)
+  const roche = new MeshStandardMaterial({ color: '#8A8274', roughness: 0.85 })
+  const calcaire = new MeshStandardMaterial({ color: '#B9B0A0', roughness: 0.6 })
+  // une pointe d'eau et de pierre : large au pied, creusée puis fine, sans facettes
+  const pointe = new LatheGeometry([[0.02, 0.5], [0.16, 0.3], [0.36, 0], [0.62, -0.28], [1.15, -0.5]].map(([x, y]) => new Vector2(x, y)).reverse(), 9)
   const stal: [keyof typeof CHEMINS, number, number][] = []
   for (const [ch, n, r] of [['entree', 34, 1.05], ['sortie', 22, 1.0], ['salle', 22, 1.1]] as const) for (let i = 0; i < n; i++) stal.push([ch, (i + hasardEn(i, 1)) / n, r])
   stal.forEach(([ch, u, r], i) => {
@@ -340,12 +346,12 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
     groupe.add(m)
   })
   // les éboulis au pied des parois
-  const caillou = new DodecahedronGeometry(1, 0)
+  const eboulis = [1, 2, 3].map((g) => blocLisse(1, g)), roches = new MeshStandardMaterial({ color: '#8A8274', vertexColors: true, roughness: 0.9 })
   for (let i = 0; i < 70; i++) {
     const ch = (['entree', 'entree', 'sortie', 'salle'] as const)[i % 4], u = hasardEn(i, 7)
     const p = auSol(CHEMINS[ch], 1.0, u, hasardEn(i, 8) > 0.5 ? 1 : -1, 0.7 + hasardEn(i, 6) * 0.2)
     const t = 0.04 + hasardEn(i, 9) * 0.1
-    const m = new Mesh(caillou, roche)
+    const m = new Mesh(eboulis[i % 3], roches)
     m.scale.set(t, t * 0.7, t * 1.1)
     m.position.copy(p).setY(p.y + t * 0.3)
     m.rotation.set(hasardEn(i, 10) * 3, hasardEn(i, 11) * 3, 0)

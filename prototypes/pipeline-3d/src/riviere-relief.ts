@@ -5,7 +5,7 @@
 // des objets de l'atelier (atelier/objets/_riviere.py : berges à y = 0, eau à -1,6, haut des berges à |x| = 5,4).
 import { Color } from 'three'
 import { lointain, nappe, pente, ton } from './matieres'
-import { doux, bruit } from './relief'
+import { doux, bruit, talus } from './relief'
 import { lit, TRACE } from './ruisseau'
 import { retoucherBerge, surSentierBerge } from './berge-relief'
 
@@ -74,6 +74,12 @@ export function surSentierGrottes(x: number, z: number, marge = 0): boolean {
 /** Le gros rocher derrière le moulin (passage de Gribouille, src/cascade.ts), et le petit sentier qui y va depuis celui
  *  des grottes. Rien de haut ne pousse devant (`devantRocher`). */
 export const ROCHER = { x: -9.3, z: -6.9, lacet: -0.55 }
+/** Sa roche (demi-largeur, hauteur), et la pente dont elle est la coupe : le terrain monte derrière elle (pas du côté du moulin). */
+export const BUTTE = { L: 2.35, H: 2.15 }
+const PIED = { ...ROCHER, x: ROCHER.x - 0.42 * Math.sin(ROCHER.lacet), z: ROCHER.z - 0.42 * Math.cos(ROCHER.lacet) }
+export const penteDuRocher = (x: number, z: number): number => talus(x, z, PIED, { l: 0.6, gorge: 0.7, ...BUTTE, cote: 3.2, loin: [3.5, 9] }) * doux(-5.6, -7.6, z)
+/** Là où cette pente se voit de près : le sol y est lisse à la lumière. */
+export const presDuRocher = (x: number, z: number): boolean => Math.hypot(x - ROCHER.x, z - ROCHER.z) < 9
 const SENTIER_CASCADE: [number, number][] = [[-11.4, -5.0], [-10.3, -5.4], [-9.55, -6.3], [-9.2, -7.4]]
 const surSentierCascade = (x: number, z: number, marge = 0): boolean => x > -12 && x < -8 && z > -8 && z < -4 && SENTIER_CASCADE.slice(1).some(([bx, bz], i) => {
   const [ax, az] = SENTIER_CASCADE[i], dx = bx - ax, dz = bz - az
@@ -124,7 +130,7 @@ function sol(x: number, z: number): number {
   y -= 0.32 * Math.max(0, z - 30) * doux(20, 40, z)
   y -= 0.25 * Math.max(0, Math.abs(x) - 150)
   const p = plat(x, z)
-  return y * (1 - p)
+  return y * (1 - p) + penteDuRocher(x, z)
 }
 
 export const SOMMET = { x: 45, z: -115, y: 72 }
@@ -176,7 +182,7 @@ export function teinte(x: number, y: number, z: number, p: number, b: number, av
   else {
     // herbe, terre puis pierre selon la pente ; en hauteur, l'herbe fonce d'un demi-ton ; les berges nues près de l'eau
     const pres = d < largeur(z) / 2 + 4 ? 0.25 : 0
-    k = pente(large * 0.7 + b * 0.3, p + pres, [0.85, 1.15, 1.2, 1.6])
+    k = pente(large * 0.7 + b * 0.3, penteDuRocher(x, z) > 0.1 ? Math.min(p, 0.3) : p + pres, [0.85, 1.15, 1.2, 1.6])          // (la pente du gros rocher est d'herbe : sa roche est la sienne)
     if (y > 14) k.lerp(ton('herbe', 0.6), doux(14, 24, y) * 0.5 * (1 - doux(0.9, 1.2, p)))
   }
   return lointain(k, Math.hypot(x + 6, z - 8))

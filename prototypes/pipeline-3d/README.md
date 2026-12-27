@@ -676,8 +676,18 @@ La règle 2 de la charte (« facettes douces ») ne vaut donc plus pour la roche
   téléphone). Règle : garnir une pente avec `touffes`, `details` et `rochers`, presque jamais avec `planter`.
 - **Coût** : l'objet passe de 13 000 à 23 600 triangles, la page de 6,70 à 6,86 Mo. Robot des grottes (voie D) et
   `fluidite-exacte` verts. Cadence au téléphone pas mesurée.
-- **À la deuxième fois** : un autre lieu qui veut sa roche lisse reprend `roche.py` tel quel ; si Jérémie le demande
-  partout, `rochers()` passe à `lisse` par défaut et les façades de roche (`pierre`) sont refaites une à une.
+- **À la deuxième fois** (27/12, « tu as retravaillé les autres grottes ? Triceratops ? ») : la même roche dans la galerie et son
+  carrefour, la salle peinte, la salle des cristaux, la sortie du haut à la lisière, le gros rocher et la cascade de Gribouille.
+  - *Généralisé* : `src/roche.ts`, la même roche pour ce que la page tire elle-même : `peau` (toute surface devenue roche),
+    `affleurement` (une façade autour d'une ouverture), `pierre` (un bloc), `dalle` (une table, une pierre à mots). Côté
+    atelier, `affleurement` et `chapeau` sont sortis de `grottes_bouche`, dont le modèle n'a pas changé d'un octet. `galerie()` donne
+    cette roche à toute galerie (au plus 20 cm vers l'intérieur : la corde reste devant) et ferme son bout par un mur (`fond`).
+    `talus` (`src/relief.ts`) fait monter le terrain derrière une façade ; `lisse` d'une zone peut être une règle `(x, z)` : lisse
+    là où l'on regarde, facettes ailleurs.
+  - *Leçons* : une peau vue des deux côtés fait un fil noir au bord de chaque bosse, son envers étant éclairé pour lui-même
+    (`matiereRoche` garde la lumière de l'endroit). Des bancs de strates plus fins que le maillage font des dents : `marche` plus grand.
+    Dans une bouche, le sol doit rester plat malgré la pente derrière (`dansLaSortie`, `gorge` de `talus`), sinon l'herbe y monte.
+  - *Pas touchés* : le tunnel et le terrier (de la terre, acceptés tels quels), les cristaux, les rochers semés des autres lieux.
 
 ## Carnet : ce que chaque tableau a appris
 

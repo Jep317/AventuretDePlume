@@ -37,55 +37,12 @@ def decrire():
     # La roche (26/12, Jérémie : « surface bizarre, cailloux avec face visible ») : plus de boules à facettes empilées,
     # UNE peau de roche continue et lisse (fabrique/roche.py), tirée en éventail autour de l'ouverture : du bord de
     # l'arche (t = 0) elle monte en façade, passe par-dessus et replonge dans la colline derrière (t = 1).
-    na, nt = 104, 40
-    A = np.linspace(-0.3, np.pi + 0.3, na)                        # sous le sol des deux côtés : le pied ne flotte jamais
-    T = np.linspace(0, 1, nt) ** 1.25                             # plus serré près de l'arche
-
-    def ovale(a, rx, ry, n):
-        return (np.abs(np.cos(a) / rx) ** n + np.abs(np.sin(a) / ry) ** n) ** (-1 / n)
-
-    def base(a, t):
-        r0 = ovale(a, l + 0.07, h + 0.1, 2.8)
-        r1 = ovale(a, 4.6, 3.45, 2.3) * (1 + 0.16 * np.sin(3 * a + 1.0) + 0.09 * np.sin(5 * a + 2.0) + 0.05 * np.sin(9 * a))
-        q = t * np.pi / 2
-        r = r0 + (r1 - r0) * np.sin(q) ** 0.9
-        return np.stack([-np.cos(a) * r, np.sin(a) * (r - 0.9 * t ** 4), 0.1 - 4.3 * (1 - np.cos(q)) ** 1.6], axis=-1)
-
-    aa, tt = np.meshgrid(A, T, indexing='ij')
-    B = base(aa, tt)
-    e = 1e-3
-    N = np.cross(base(aa + e, tt) - base(aa - e, tt), base(aa, tt + e) - base(aa, np.maximum(tt - e, 0)))
-    N /= np.linalg.norm(N, axis=-1, keepdims=True)
-    N *= np.sign(N[na // 2, nt // 3, 2])                          # vers le dehors
-    P = roche.poser(B.reshape(-1, 3), N.reshape(-1, 3), doux=((0.25 + 0.75 * np.clip(tt / 0.22, 0, 1)) * (1 - 0.7 * np.clip((tt - 0.5) / 0.25, 0, 1))).reshape(-1)).reshape(na, nt, 3)
-    # le tableau de l'arche : du bord, la roche rentre vers la gorge en s'évasant un peu (on ne voit jamais son épaisseur)
-    S = np.linspace(1, 0, 6)[:-1]
-    J = np.stack([np.concatenate([P[:, 0, :2] * (1 + 0.12 * s), P[:, 0, 2:3] - 1.0 * s], axis=1) for s in S], axis=1)
-    P = np.concatenate([J, P], axis=1).reshape(-1, 3)
-    m = nt + len(S)
-    i, j = np.meshgrid(np.arange(na - 1), np.arange(m - 1), indexing='ij')
-    q = (i * m + j).reshape(-1)
-    F = np.concatenate([np.stack([q, q + m, q + m + 1], axis=1), np.stack([q, q + m + 1, q + 1], axis=1)])
-    c = P[F].mean(axis=1)
-    nf = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
-    if (nf[:, 2] * (c[:, 2] > -0.5)).sum() < 0:
-        F = F[:, ::-1]
+    P, F = roche.affleurement(l + 0.07, h + 0.1, 4.6, 3.45, fond=4.3, retombe=0.9, z0=0.1, creux=1.0)
     R = roche.peinture()
-    from fabrique.base import bruit
-    from fabrique.matieres import ton
-
-    def chapeau(Q):
-        """Le dessus : passé la crête de la façade, la roche est couverte de l'herbe de la colline (la même teinte que le
-        terrain de la page), d'un seul tenant ; le bord de l'herbe retombe un peu sur la crête, en festons."""
-        a = np.arctan2(np.maximum(Q[:, 1], 0), -Q[:, 0])
-        haut = ovale(a, 4.6, 3.45, 2.3) * np.sin(a)                       # la hauteur du dessus, à cet endroit de l'éventail
-        feston = 0.45 * (bruit(Q * np.array([1.0, 0.0, 0.0]), 0.5, 4.0) - 0.5)
-        m = np.clip((-0.55 + feston - Q[:, 2]) / 0.12, 0, 1) * np.clip((Q[:, 1] - 0.6 * haut) / 0.25, 0, 1)
-        return m, ton('herbe', 1.2 + 0.45 * bruit(Q, 1.4, 9.0))
 
     def paroi(Q):
         col = R(Q)
-        m, vert = chapeau(Q)
+        m, vert = roche.chapeau(Q, 4.6, 3.45)
         col = col * (1 - m[:, None]) + vert * m[:, None]
         dans = ((np.abs(Q[:, 0]) / (l * 1.22)) ** 2.8 + (np.maximum(Q[:, 1], 0) / (h * 1.18)) ** 2.8 < 1) & (Q[:, 2] < 0.0)
         return np.where(dans[:, None], col * np.clip(1 + Q[:, 2:3] / 0.75, 0.1, 1), col)          # le tableau s'enfonce dans le noir

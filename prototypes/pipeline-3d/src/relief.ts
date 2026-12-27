@@ -14,7 +14,7 @@ import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferG
 export type Hauteur = (x: number, z: number) => number
 /** La couleur d'un point : sa position, sa pente (0 plat, 1 à 45°, plus raide au-delà) et un bruit (0 à 1). */
 type Teinte = (x: number, y: number, z: number, pente: number, n: number) => string | Color
-export interface Zone { x0: number; x1: number; z0: number; z1: number; pas: number; /** sous ce cadre, le terrain s'enfonce (un terrain plus fin le couvre) */ trou?: [number, number, number, number]; /** lisse à la lumière : pas de facettes visibles (un sol vu de près, en pente) */ lisse?: boolean }
+export interface Zone { x0: number; x1: number; z0: number; z1: number; pas: number; /** sous ce cadre, le terrain s'enfonce (un terrain plus fin le couvre) */ trou?: [number, number, number, number]; /** lisse à la lumière : pas de facettes visibles (un sol vu de près, en pente) */ lisse?: boolean | ((x: number, z: number) => boolean) }
 
 // ─── Le bruit ────────────────────────────────────────────────────────────────────────────────────
 function h2(i: number, j: number): number {
@@ -88,7 +88,8 @@ export function terrain(h: Hauteur, teinte: Teinte, z: Zone): Mesh {
   const g = new BufferGeometry()
   g.setAttribute('position', new BufferAttribute(pos, 3))
   g.setAttribute('color', new BufferAttribute(col, 3))
-  if (z.lisse) {
+  const lisse = z.lisse
+  if (lisse) {
     // un sol lisse à la lumière (27/12, la pente au-dessus des grottes : « on voit des triangles ») : chaque sommet prend la
     // pente du terrain autour de lui, la lumière glisse d'un triangle à l'autre au lieu de changer à chaque facette
     const nor = new Float32Array(nx * nz * 6 * 3), Y = (i: number, j: number) => ys[Math.min(nz, Math.max(0, j)) * (nx + 1) + Math.min(nx, Math.max(0, i))]
@@ -97,11 +98,27 @@ export function terrain(h: Hauteur, teinte: Teinte, z: Zone): Mesh {
       const dx = Y(ii - 1, jj) - Y(ii + 1, jj), dz = Y(ii, jj - 1) - Y(ii, jj + 1), l = Math.hypot(dx, 2 * z.pas, dz)
       nor.set([dx / l, 2 * z.pas / l, dz / l], i * 3)
     })
+    // lisse par endroits : ailleurs, les trois sommets d'un triangle gardent sa normale (les facettes d'avant)
+    if (typeof lisse === 'function') {
+      const p = (i: number) => new Vector3().fromArray(pos, i * 3)
+      for (let i = 0; i < coins.length; i += 3) if (!lisse(pos[i * 3], pos[i * 3 + 2])) { const a = p(i), n = p(i + 1).sub(a).cross(p(i + 2).sub(a)).normalize(); for (let v = 0; v < 3; v++) nor.set([n.x, n.y, n.z], (i + v) * 3) }
+    }
     g.setAttribute('normal', new BufferAttribute(nor, 3))
   } else g.computeVertexNormals()
   const m = new Mesh(g, new MeshStandardMaterial({ vertexColors: true, flatShading: !z.lisse, roughness: 0.95 }))
   m.receiveShadow = true
   return m
+}
+
+/** Le terrain qui monte derrière une façade de roche (src/roche.ts, `affleurement`), à ajouter à la hauteur du sol : une façade est la
+ *  coupe d'une pente, pas une bosse. `ou` : le pied de l'ouverture et son lacet ; `l` : sa demi-largeur (le sol reste à plat dans
+ *  la gorge, sur `gorge` mètres) ; `L`, `H` : la demi-largeur et la hauteur de la roche ; `cote` : de combien la pente s'étale sur
+ *  les côtés ; `loin` : où elle se perd derrière [de, à]. Raide sous la roche, en pente d'herbe sur les côtés. */
+export function talus(x: number, z: number, ou: { x: number; z: number; lacet: number }, o: { l: number; gorge: number; L: number; H: number; cote: number; loin: [number, number] }): number {
+  const dx = x - ou.x, dz = z - ou.z, c = Math.cos(ou.lacet), s = Math.sin(ou.lacet), a = Math.abs(dx * c - dz * s), d = -(dx * s + dz * c)
+  if (d < 0 || d > o.loin[1] || a > o.L + o.cote) return 0
+  const large = doux(0.6 * o.L, 1.3 * o.L, a)
+  return o.H * doux(0.25 + 0.3 * large, 1.3 + 1.6 * large, d) * (1 - doux(o.L * 0.8, o.L + o.cote, a)) * (1 - doux(o.loin[0], o.loin[1], d)) * Math.max(doux(o.l + 0.15, o.l + 0.6, a), doux(o.gorge, o.gorge + 0.9, d))
 }
 
 /** La hauteur du terrain TEL QU'IL EST DESSINÉ par terrain(h, …, zone) : sur un grand pas, le maillage s'écarte de h
@@ -151,13 +168,13 @@ export function bande(ligne: [number, number][], demi: number, sol: Hauteur, cou
 // (couleur × couleur : rochers et sapins lointains presque noirs ; trouvé par la charte des matières, 21/12).
 // ─── Rochers et forêts lointaines ────────────────────────────────────────────────────────────────
 /** La forme d'un rocher lisse : une boule taillée par quelques plans, aux arêtes arrondies (pas de facettes à la lumière),
- *  plus sombre vers le pied. Un caillou (`fin` = 0) n'a que vingt triangles : à sa taille, on ne les voit pas. */
-function blocLisse(fin: number): BufferGeometry {
+ *  plus sombre vers le pied ; `graine` : une autre taille. Un caillou (`fin` = 0) n'a que vingt triangles : à sa taille, on ne les voit pas. */
+export function blocLisse(fin: number, graine = 0): BufferGeometry {
   const brut = new IcosahedronGeometry(1, fin)
   brut.deleteAttribute('uv')
   brut.deleteAttribute('normal')
   const g = mergeVertices(brut), P = g.attributes.position, c = new Float32Array(P.count * 3)
-  const plans = Array.from({ length: 9 }, (_, i) => ({ n: new Vector3(h2(i, 21) - 0.5, h2(i, 22) - 0.35, h2(i, 23) - 0.5).normalize(), d: 0.62 + h2(i, 24) * 0.3 }))
+  const plans = Array.from({ length: 9 }, (_, i) => ({ n: new Vector3(h2(i, 21 + 40 * graine) - 0.5, h2(i, 22 + 40 * graine) - 0.35, h2(i, 23 + 40 * graine) - 0.5).normalize(), d: 0.62 + h2(i, 24 + 40 * graine) * 0.3 }))
   const v = new Vector3()
   for (let i = 0; i < P.count; i++) {
     v.fromBufferAttribute(P, i).normalize()

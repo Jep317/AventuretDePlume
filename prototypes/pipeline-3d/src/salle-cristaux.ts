@@ -8,7 +8,7 @@ import { AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasT
 import type { Vue } from './camera'
 import { galerie } from './grottes-relief'
 import { Lueur } from './lueur'
-import { hexton } from './matieres'
+import { dalle } from './roche'
 import type { ObjetLieu } from './navigation'
 import { bruitDe, CHARBON, CRAIE, JAUNE, OCRE, peindre, ROUGE, tache, trait, type Dessin } from './peinture-roche'
 import type { Objet } from './tableau'
@@ -106,7 +106,7 @@ export function monterSalleCristaux(galerieGroupe: Group): SalleCristaux {
   const point = (x: number, z: number, y = 0) => groupe.localToWorld(new Vector3(x, y, z))
 
   // ─── La roche ──────────────────────────────────────────────────────────────────────────────────────────────────────
-  const roche = galerie([new Vector3(0, 0, 2.6), new Vector3(0, 0, 0.6), new Vector3(0, 0, -1.6), new Vector3(0, 0, -3.3), new Vector3(0, 0, -FOND)], (k) => (k > 0.985 ? 0.004 : 1.12 + 0.55 * lisse((k - 0.2) / 0.35)), { graine: 211, teinte: '#6A6C80' })
+  const roche = galerie([new Vector3(0, 0, 2.6), new Vector3(0, 0, 0.6), new Vector3(0, 0, -1.6), new Vector3(0, 0, -3.3), new Vector3(0, 0, -FOND)], (k) => 1.12 + 0.55 * lisse((k - 0.2) / 0.35), { fond: true, graine: 211, teinte: '#6A6C80' })
   groupe.add(roche)
   const noir = new Mesh(new BoxGeometry(4, 4, 0.02), new MeshBasicMaterial({ color: '#040306', fog: false }))
   noir.position.set(0, 1, 2.58)
@@ -148,17 +148,13 @@ export function monterSalleCristaux(galerieGroupe: Group): SalleCristaux {
   }
 
   // ─── Sous le dessin : la pierre aux mots, les trois petits cristaux sur leur table de roche ─────────────────────────
-  const grise = new MeshStandardMaterial({ color: hexton('pierre', 1.2), roughness: 0.95, flatShading: true }), claire = new MeshStandardMaterial({ color: hexton('pierre', 2.3), roughness: 0.95, flatShading: true })
-  const table = new Mesh(new BoxGeometry(1.35, 0.3, 0.42, 7, 2, 3), grise), pt = table.geometry.getAttribute('position') as BufferAttribute
-  for (let i = 0; i < pt.count; i++) { const k = Math.round(pt.getX(i) * 50) * 31 + Math.round(pt.getZ(i) * 50) * 7 + Math.round(pt.getY(i) * 50); pt.setXYZ(i, pt.getX(i) + (bruitDe(k, 1) - 0.5) * 0.05, pt.getY(i) + (bruitDe(k, 2) - 0.5) * 0.03, pt.getZ(i) + (bruitDe(k, 3) - 0.5) * 0.05) }
-  table.geometry.computeVertexNormals()
+  const table = dalle(1.4, 0.3, 0.46, 5, 1.1), stelePierre = dalle(1.2, 0.54, 0.1, 6, 2.2)
   table.position.set(0, 0.14, -3.62)
-  const dalle = new Mesh(new BoxGeometry(1.12, 0.46, 0.09), claire)
-  dalle.position.set(0, 0.7, -3.86)
+  stelePierre.position.set(0, 0.7, -3.868)
   const racine = new Group()
   racine.position.set(0, 0.7, -3.812)
   racine.visible = false
-  groupe.add(table, dalle, racine)
+  groupe.add(table, stelePierre, racine)
   const stele = { id: 'pierre-cristaux', racine, echelle: 1, fiche: { etiquettes: [{ nom: 'mots', centre: [0, 0, 0], largeur: 1.04, hauteur: 0.4, normale: [0, 0, 1] }] } } as unknown as Objet
   const zone = (x: number, y: number, z: number, a: number, b: number, c: number): ObjetLieu['zones'] => ({ tout: { centre: [x, y, z], demi: [a, b, c] } })
   const objets: Record<string, ObjetLieu> = { cristal: { racine: grands[0].b, zones: zone(0, 0.4, 0, 0.32, 0.45, 0.32) } }

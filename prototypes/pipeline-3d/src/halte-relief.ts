@@ -9,7 +9,7 @@
 // x = +OX du repère de la rive ouest (riviere-relief.ts), à la hauteur de la voie.
 import { Color } from 'three'
 import { lointain, nappe, pente, ton } from './matieres'
-import { bruit, doux } from './relief'
+import { bruit, doux, talus } from './relief'
 import { poserRondins, surRondins, type Rondins } from './rondins'
 import { montagnes, SOMMET as SOMMET_RIVIERE } from './riviere-relief'
 
@@ -19,6 +19,17 @@ export const MER = -9
 const RIVIERE_Y = -7
 /** La lisière (lieu foret.lisiere) : un replat plus haut, à l'est. */
 export const LISIERE = { x: 14.5, z: -4, y: 2.4 }
+/** La sortie du haut des grottes (scene/halte.decor.json, objet lisiere_sortie) et la butte boisée dont elle est la coupe : elle
+ *  monte derrière la roche et retombe au ruisseau. */
+const SORTIE_GROTTES = { x: 15.3, z: -6.6, lacet: -0.15 }
+const butteSortie = (x: number, z: number): number => talus(x, z, SORTIE_GROTTES, { l: 0.5, gorge: 1.0, L: 2.7, H: 2.2, cote: 4.4, loin: [2.6, 6] }) * doux(10.6, 12.4, x)
+/** Dans la bouche, le sol reste celui du replat (1), sans remonter avec la pente. */
+function dansLaSortie(x: number, z: number): number {
+  const dx = x - SORTIE_GROTTES.x, dz = z - SORTIE_GROTTES.z, c = Math.cos(SORTIE_GROTTES.lacet), s = Math.sin(SORTIE_GROTTES.lacet), d = -(dx * s + dz * c)
+  return (1 - doux(0.65, 1, Math.abs(dx * c - dz * s))) * doux(-0.4, 0, d) * (1 - doux(1.2, 1.8, d))
+}
+/** Là où la butte se voit de près : le sol y est lisse à la lumière. */
+export const presDeLaSortie = (x: number, z: number): boolean => Math.hypot(x - SORTIE_GROTTES.x, z - SORTIE_GROTTES.z) < 8
 /** Le sommet de la montagne du Grand Sapin (la Grande Lanterne), dans le repère de la halte. */
 export const SOMMET = { x: SOMMET_RIVIERE.x - OX, z: SOMMET_RIVIERE.z }
 /** Le chalet de l'alpage (nord-est) et l'observatoire (nord-nord-ouest), vus à la longue-vue. */
@@ -145,7 +156,8 @@ export function sommet(x0: number, z0: number, r = 25): { x: number; z: number; 
 
 /** La hauteur du terrain partout : le sol, entaillé par la rivière en bas et par le ruisseau. */
 export function hauteur(x: number, z: number): number {
-  let y = sol(x, z)
+  let y = sol(x, z) + butteSortie(x, z)
+  y += (LISIERE.y - y) * dansLaSortie(x, z)
   // de part et d'autre d'une passerelle, les deux rives se rapprochent d'une même hauteur
   for (const [px, pz, h] of RIVES) { const d = Math.hypot(x - px, z - pz); if (d < 3.6) y += (h - y) * 0.7 * (1 - doux(1.9, 3.6, d)) }
   // la rivière, dans la vallée
@@ -182,7 +194,7 @@ export function teinte(x: number, y: number, z: number, p: number, b: number, av
   else if (y > 28) k = nappe('pierre', large, 1, 2)
   else if (avecChemins && surChemin(x, z)) k = nappe('terre', b, 2.2, 2.8)
   else {
-    k = pente(large * 0.7 + b * 0.3, p, [0.85, 1.15, 1.2, 1.6])
+    k = pente(large * 0.7 + b * 0.3, butteSortie(x, z) > 0.1 ? Math.min(p, 0.3) : p, [0.85, 1.15, 1.2, 1.6])
     if (y > 14) k.lerp(ton('herbe', 0.6), doux(14, 24, y) * 0.5 * (1 - doux(0.9, 1.2, p)))
   }
   return lointain(k, Math.hypot(x, z - 10))

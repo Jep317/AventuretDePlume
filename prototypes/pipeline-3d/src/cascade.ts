@@ -5,14 +5,15 @@
 import { BoxGeometry, BufferAttribute, Color, CylinderGeometry, DodecahedronGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry, SphereGeometry, Vector3 } from 'three'
 import { cheminDoux } from './chemins'
 import { foret } from './arbres'
-import { alea, bloc, Don, lisse, mat, pose, toile } from './coin-formes'
+import { alea, Don, lisse, mat, pose, toile } from './coin-formes'
 import { nature } from './details'
 import { coulerTout, Eau } from './eau'
 import { hexton, nappe, pente, ton } from './matieres'
 import type { ObjetLieu } from './navigation'
 import { etiquettes, type Coin } from './passage-coin'
+import { affleurement, dalle, herbeDessus, peau, pierre } from './roche'
 import { bruit, doux, rochers, semer, terrain, touffes, type Hauteur } from './relief'
-import { ROCHER } from './riviere-relief'
+import { BUTTE, ROCHER } from './riviere-relief'
 import type { Objet } from './tableau'
 
 
@@ -37,17 +38,18 @@ export function monterRocher(ou: Group, h: Hauteur): Rocher {
   groupe.updateMatrixWorld(true)
   const point = (x: number, z: number) => { const p = groupe.localToWorld(new Vector3(x, 0, z)); p.y = h(p.x, p.z); return p }
   const bas = (x: number, z: number) => point(x, z).y - groupe.position.y
-  // Une butte de rochers moussus, fendue au milieu ; un linteau de lierre par-dessus la fente.
-  const pierre = [0.7, 1.0, 1.3].map((k) => mat('pierre', k)), mousse = mat('feuillage', 1.6), lierre = [1.2, 1.8, 2.3].map((k) => mat('feuillage', k))
-  const B: [number, number, number, number, number][] = [
-    [-0.95, 0.35, -0.55, 0.62, 1], [-0.85, 1.05, -0.75, 0.48, 2], [-1.55, 0.2, -0.75, 0.55, 3], [-1.45, 0.75, -1.05, 0.5, 4],
-    [0.95, 0.35, -0.6, 0.6, 5], [0.88, 1.02, -0.8, 0.5, 6], [1.6, 0.22, -0.85, 0.58, 7], [1.45, 0.8, -1.1, 0.48, 8],
-    [0, 1.62, -0.95, 0.5, 9], [-0.5, 1.5, -1.0, 0.45, 10], [0.52, 1.48, -1.0, 0.45, 11], [-2.05, 0.05, -0.6, 0.35, 12], [2.1, 0.05, -0.7, 0.33, 13],
-  ]
-  for (const [x, y, z, r, n] of B) {
-    const o = pose(groupe, bloc(r, n), pierre[n % 3], x, y + bas(x, z), z)
-    o.rotation.y = n * 1.3
-    if (y > 0.7 || n % 2) { const m = pose(groupe, bloc(r * 0.78, n + 3), mousse, x, y + bas(x, z) + r * 0.42, z - 0.05); m.scale.y = 0.5 }
+  // Un affleurement de roche, fendu au milieu, dans la pente qui monte derrière lui (`talus`, riviere-relief.ts) ; quelques
+  // blocs tombés au pied, des deux côtés.
+  const lierre = [1.2, 1.8, 2.3].map((k) => mat('feuillage', k)), pied = bas(0, -0.72) - 0.05
+  const roche = affleurement({ l: 0.6, h: 1.45, L: BUTTE.L, H: BUTTE.H, fond: 2.5, creux: 0.45, graine: 4, taille: 0.75 })
+  roche.position.set(0, pied, -0.42)
+  groupe.add(roche)
+  for (const [x, z, r, n] of [[-1.75, -0.2, 0.34, 1], [-2.35, -0.55, 0.42, 2], [1.95, -0.35, 0.4, 3], [2.45, -0.75, 0.28, 5], [-1.3, 0.12, 0.16, 6], [1.6, 0.2, 0.15, 7]]) {
+    const o = pierre(r, n, 1.9)
+    o.position.set(x, bas(x, z) + r * 0.25, z)
+    o.scale.set(1.15, 0.8, 1)
+    o.rotation.y = n * 1.7
+    groupe.add(o)
   }
   // Le lierre qui pend au-dessus de l'entrée.
   for (let i = 0; i < 15; i++) {
@@ -67,9 +69,9 @@ export function monterRocher(ou: Group, h: Hauteur): Rocher {
 
   // Le gros rocher rond, devant.
   const boule = new Group()
-  const corps = pose(boule, bloc(RAYON, 21, 2), mat('pierre', 2.9), 0, 0, 0)
+  const corps = pierre(RAYON * 1.1, 8, 2.3, 4)
   corps.scale.set(1.04, 1.06, 0.96)
-  for (const [x, y, z, r] of [[-0.12, 0.47, 0.16, 0.2], [0.2, 0.44, -0.12, 0.17], [0.4, 0.1, 0.33, 0.12]]) pose(boule, bloc(r, 5), mousse, x, y, z).scale.y = 0.55
+  boule.add(corps)
   groupe.add(boule)
   const pousser = (u: number) => {
     const x = u * ROULE, z = -0.08 + 0.3 * Math.sin(u * Math.PI * 0.5)          // il passe devant la butte
@@ -130,7 +132,7 @@ export function monterCascade(): Coin {
   groupe.name = 'petite-cascade'
   const h = solCascade
   // Le petit chemin de terre, de l'entrée jusqu'au panneau.
-  const Z = { x0: -13, x1: 13, z0: -13, z1: 9, pas: 0.3 }
+  const Z = { x0: -13, x1: 13, z0: -13, z1: 9, pas: 0.3, lisse: true }
   const chemin = (x: number, z: number) => z > -0.7 && Math.abs(x - (0.2 - 0.75 * doux(3.6, -0.6, z))) < 0.32 + 0.05 * Math.sin(z * 4) && auBassin(x, z) > 1.12 && auRuisseau(x, z) > 0.42
   groupe.add(cheminDoux(terrain(h, (x, y, z, p, b) => {
     if (auBassin(x, z) < 1.12 || auRuisseau(x, z) < 0.42) return y < NIVEAU ? nappe('pierre', b, 0.4, 1.2) : nappe('pierre', b, 1.6, 2.4)
@@ -149,21 +151,16 @@ export function monterCascade(): Coin {
   ]
   for (const e of eaux) groupe.add(e.mesh)
 
-  // ─── La falaise : de gros blocs de chaque côté de la chute ; des rochers au bord de l'eau ───
-  const pierre = [1.2, 1.6, 2.0].map((k) => mat('pierre', k)), mousse = mat('feuillage', 1.8)
-  let n = 0
-  for (let x = -4.8; x < 5.2; x += 0.72) for (let e = 0; e < 4; e++) {
-    n++
-    // Des blocs de tailles bien différentes, jamais en rangs ; plus étroits au bord de la chute, qui reste dégagée.
-    const r = 0.36 + alea(n, 1) ** 2 * 0.55, y = -0.05 + e * 0.78 + alea(n, 2) * 0.55, z = -3.0 - e * 0.12 - alea(n, 3) * 0.3
-    const X = x + (alea(n, 4) - 0.5) * 0.55
-    if (Math.abs(X - BASSIN.x) < 0.42 + r * 0.9) continue
-    const o = pose(groupe, bloc(r, n), pierre[Math.floor(alea(n, 8) * 3)], X, y, z)
-    o.rotation.y = n
-    o.scale.set(1.15, 0.75 + alea(n, 5) * 0.6, 0.9)
-    if (e === 3 || alea(n, 6) > 0.72) { const m = pose(groupe, bloc(r * 0.85, n + 1), mousse, X, y + r * 0.5 * o.scale.y, z + 0.03); m.scale.y = 0.42 }
-  }
-  groupe.add(rochers([[-0.55, -2.35, 0.26], [-0.2, -1.55, 0.17], [2.75, -2.3, 0.34], [2.95, -1.4, 0.2], [0.55, -0.9, 0.13], [1.75, -0.5, 0.15], [3.1, 0.3, 0.24], [1.95, 1.3, 0.14], [3.3, 1.7, 0.2], [-3.4, 0.2, 0.4], [-3.0, -1.9, 0.5]], h, hexton('pierre', 2.1)))
+  // ─── La falaise : une seule peau de roche, qui s'efface sous la chute et porte l'herbe du plateau ; des rochers au bord de l'eau ───
+  groupe.add(peau(110, 34, (u, v) => {
+    const x = -6.6 + u * 13.6, eau = 1 - doux(0.45, 0.95, Math.abs(x - BASSIN.x)), m = Math.min(1, v / 0.68), r = Math.max(0, v - 0.68) / 0.32
+    return new Vector3(x, -0.35 + (3.3 - 0.5 * eau) * m, -2.6 - 0.25 * m - 0.35 * eau - 2.2 * r)
+  }, {
+    graine: 9, taille: 0.85,
+    doux: (u, v) => (1 - 0.9 * (1 - doux(0.5, 1.2, Math.abs(-6.6 + u * 13.6 - BASSIN.x)))) * (1 - 0.6 * doux(0.68, 0.85, v)),
+    teinte: (c, P, _u, v) => herbeDessus(c, P, doux(0.7, 0.74, v + 0.05 * (bruit(P.x, 5, 0.9) - 0.5))),
+  }))
+  groupe.add(rochers([[-0.55, -2.35, 0.26], [-0.2, -1.55, 0.17], [2.75, -2.3, 0.34], [2.95, -1.4, 0.2], [0.55, -0.9, 0.13], [1.75, -0.5, 0.15], [3.1, 0.3, 0.24], [1.95, 1.3, 0.14], [3.3, 1.7, 0.2], [-3.4, 0.2, 0.4], [-3.0, -1.9, 0.5], [4.2, -2.1, 0.45], [-4.4, -2.2, 0.38]], h, hexton('pierre', 2.1), true))
 
   // ─── La verdure ───
   const libre = (x: number, z: number) => auBassin(x, z) > 1.25 && auRuisseau(x, z) > 0.5 && !(z < -2.5 && z > -3.7)
@@ -180,9 +177,9 @@ export function monterCascade(): Coin {
 
   // ─── Le panneau de bois, et devant lui une pierre plate avec les trois trésors ───
   const TABLE = new Vector3(-0.72, 0.36, -1.12), bois = [1.6, 2.1].map((k) => mat('bois', k)), planche = mat('planche', 2.3)
-  const table = pose(groupe, bloc(0.5, 31, 2), mat('pierre', 2.5), TABLE.x, 0.17, TABLE.z)
-  table.scale.set(1.55, 0.36, 0.72)
-  pose(groupe, new CylinderGeometry(0.74, 0.78, 0.06, 9), mat('pierre', 2.7), TABLE.x, TABLE.y - 0.03, TABLE.z).scale.z = 0.46
+  const table = dalle(1.55, 0.5, 0.74, 31, 2.1)
+  table.position.set(TABLE.x, TABLE.y - 0.25, TABLE.z)
+  groupe.add(table)
   const panneau = new Group()
   panneau.position.set(TABLE.x, 1.12, -1.78)
   groupe.add(panneau)
@@ -197,8 +194,10 @@ export function monterCascade(): Coin {
     const g = new Group()
     g.position.set(TABLE.x + (i - 1) * 0.47, TABLE.y, TABLE.z + 0.05)
     // Chacun est piqué dans le même galet.
-    const galet = pose(g, bloc(0.075, 4), pierre[1], 0, 0.02, 0)
+    const galet = pierre(0.08, 4, 1.6)
+    galet.position.y = 0.02
     galet.scale.y = 0.6
+    g.add(galet)
     const o = new Group()
     o.position.y = 0.04
     if (id === 'fleur') fleur(o)

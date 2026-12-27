@@ -11,6 +11,7 @@
 import { lointain, nappe, pente, ton } from './matieres'
 import { DoubleSide, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Mesh, MeshStandardMaterial, TubeGeometry, Vector3 } from 'three'
 import { bruit, doux } from './relief'
+import { clarte, matiereRoche, relief } from './roche'
 import { lit, TRACE, type Lit } from './ruisseau'
 
 export const BOUCHE_Z = -2.2
@@ -134,52 +135,64 @@ export function aZ(chemin: Vector3[], z: number): number {
 /** La sortie du haut : le jour, au bout de la galerie de gauche. */
 export const SORTIE = CHEMINS.sortie[CHEMINS.sortie.length - 1]
 
-/** Une galerie : un tube de roche le long d'un chemin (sol), creusé de bosses ; `rayon(u)` : son rayon le long (0 à 1) ;
+/** Une galerie : un tube de roche le long d'un chemin (sol), au relief de roche.ts, lisse à la lumière ; `rayon(u)` : son rayon
+ *  le long (0 à 1) ; `fond` : le bout est fermé par un mur de roche (à plat au milieu : on y peint) ;
  *  `trou` : une ouverture dans la paroi droite, autour de `z` (une salle s'ouvre là ; ses bords sont à cacher par des pierres) ;
  *  `percer` : tout autre trou (vrai : ce morceau de paroi, donné par son milieu, est enlevé) ; `axe` : la hauteur du milieu du
- *  tube (0,95 : une galerie où l'on marche debout ; moins : un tunnel bas) ; `peindre` : une autre matière que la roche. */
-export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { graine?: number; niche?: boolean; teinte?: string; trou?: { z: number; demi: number; haut: number }; axe?: number; percer?: (milieu: Vector3) => boolean; peindre?: (c: Color, P: Vector3, y: number, nb: number, fin: number) => void } = {}): Mesh {
-  const courbe = new CatmullRomCurve3(chemin)
-  const L = courbe.getLength(), n = Math.max(8, Math.round(L / 0.22)), m = 24
-  const pos = new Float32Array((n + 1) * m * 3), col = new Float32Array((n + 1) * m * 3)
-  const g0 = o.graine ?? 0
-  const base = new Color(o.teinte ?? '#6E675D'), c = new Color()
+ *  tube (0,95 : une galerie où l'on marche debout ; moins : un tunnel bas) ; `peindre` : une autre matière que la roche (la terre du
+ *  souterrain), qui garde ses facettes et ses bosses d'avant. */
+export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { graine?: number; niche?: boolean; teinte?: string; fond?: boolean; trou?: { z: number; demi: number; haut: number }; axe?: number; percer?: (milieu: Vector3) => boolean; peindre?: (c: Color, P: Vector3, y: number, nb: number, fin: number) => void } = {}): Mesh {
+  const courbe = new CatmullRomCurve3(chemin), roche = !o.peindre
+  const L = courbe.getLength(), n = Math.max(8, Math.round(L / (roche ? 0.13 : 0.22))), m = roche ? 56 : 24
+  const F = o.fond ? 8 : 0, rangs = n + F                      // le mur du fond : des anneaux qui se resserrent
+  const pos = new Float32Array((rangs + 1) * m * 3), col = new Float32Array((rangs + 1) * m * 3)
+  const g0 = o.graine ?? 0, grain = { graine: g0, taille: 0.5 }
+  const base = new Color(o.teinte ?? '#6E675D'), c = new Color(), ocre = new Color('#8A6A44')
   const haut = new Vector3(0, 1, 0), cote = new Vector3()
-  for (let i = 0; i <= n; i++) {
-    const u = i / n, p = courbe.getPointAt(u), t = courbe.getTangentAt(u)
+  for (let i = 0; i <= rangs; i++) {
+    const u = Math.min(1, i / n), p = courbe.getPointAt(u), t = courbe.getTangentAt(u), serre = i > n ? 1 - (i - n) / F : 1
     cote.crossVectors(t, haut).normalize()
-    const r = rayon(u)
+    const r = rayon(u) * Math.max(0.0001, serre)
     for (let j = 0; j < m; j++) {
       const a = (j / m) * Math.PI * 2                    // 0 : à droite, π/2 : en haut
-      const s = u * L
-      let k = 1 + (bruit(s * 1.3 + g0, j * 0.9, 1.2) - 0.5) * 0.45
+      const s = u * L, cx = Math.cos(a), sy = Math.sin(a), axe = o.axe ?? 0.95
       // la niche de la porte : la paroi droite s'enfonce et se redresse
-      if (o.niche) { const dz = Math.abs(p.z - NICHE.z); if (Math.cos(a) > 0.2) k += 0.85 * doux(1.7, 0.8, dz) * Math.min(1, Math.cos(a) * 1.8) }
-      let x = Math.cos(a) * r * 1.0 * k, y = (o.axe ?? 0.95) + Math.sin(a) * r * 1.05 * k
-      if (y < 0.02) y = (bruit(s * 2 + g0, j, 0.8) - 0.5) * 0.06 + Math.max(-0.08, y * 0.15)   // le sol, presque plat
-      const P = p.clone().addScaledVector(cote, x).addScaledVector(haut, y)
+      let k = 1
+      if (o.niche) { const dz = Math.abs(p.z - NICHE.z); if (cx > 0.2) k += 0.85 * doux(1.7, 0.8, dz) * Math.min(1, cx * 1.8) }
+      let x: number, y: number, ton = 0, avance = 0
+      if (roche) {
+        // la roche sort vers le milieu du tube : au plus 20 cm, la corde et les pitons restent devant elle
+        const B = p.clone().addScaledVector(cote, cx * r * k).addScaledVector(haut, axe + sy * r * 1.05 * k)
+        const sort = relief(B, grain) - 0.04
+        ton = clarte(B, grain)
+        if (i > n) avance = sort * 0.5 * doux(0.55, 1, serre)
+        const rk = r * k - sort * (i > n ? serre : 1)
+        x = cx * rk; y = axe + sy * rk * 1.05
+      } else {
+        k += (bruit(s * 1.3 + g0, j * 0.9, 1.2) - 0.5) * 0.45
+        x = cx * r * k; y = axe + sy * r * 1.05 * k
+      }
+      if (y < 0.02) y = (bruit(s * 2 + g0, roche ? x * 3 : j, 0.8) - 0.5) * 0.06 + Math.max(-0.08, y * 0.15)   // le sol, presque plat
+      const P = p.clone().addScaledVector(cote, x).addScaledVector(haut, y).addScaledVector(t, -avance)
       pos.set([P.x, P.y, P.z], (i * m + j) * 3)
       const nb = bruit(P.x * 3 + g0, P.z * 3 + P.y * 2, 1)
-      const fin = bruit(P.x * 9 + g0, P.z * 9 - P.y * 5, 1)
-      if (o.peindre) o.peindre(c, P, y, nb, fin)
-      else if (y < 0.15) c.set(nb > 0.5 ? '#4E453A' : fin > 0.6 ? '#62574A' : '#5A5044')            // le sol de terre battue, des graviers
+      if (o.peindre) o.peindre(c, P, y, nb, bruit(P.x * 9 + g0, P.z * 9 - P.y * 5, 1))
       else {
-        c.copy(base).multiplyScalar(0.72 + nb * 0.4 + fin * 0.15)
-        if (Math.abs(Math.sin(P.y * 9 + Math.sin(s) * 0.7)) < 0.08) c.multiplyScalar(0.7)      // les strates
-        if (bruit(P.x * 2 + 7, P.z * 2 + g0, 1) > 0.7) c.lerp(new Color('#8A6A44'), 0.45)        // des taches d'ocre
-        if (Math.abs(Math.sin(P.x * 5 + P.z * 3 + s * 0.4)) < 0.05 && y > 0.6) c.multiplyScalar(0.55) // des coulures d'eau, sombres
-        if (fin > 0.82 && y > 1.2) c.set('#B9B2A2')                                             // des veines de calcaire
+        c.copy(base).multiplyScalar(0.5 + 0.32 * ton)
+        c.lerp(ocre, 0.4 * doux(0.5, 0.75, bruit(P.x + 7, P.z + P.y + g0, 1.6)))                    // de grandes nappes d'ocre
+        const sol = 1 - doux(0.03, 0.22, y)
+        if (sol > 0) c.lerp(new Color('#4E453A').lerp(new Color('#62574A'), nb), sol)               // le sol de terre battue
       }
       col.set([c.r, c.g, c.b], (i * m + j) * 3)
     }
   }
   const idx: number[] = [], mid = new Vector3(), pt = (q: number) => new Vector3().fromArray(pos, q * 3)
-  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+  for (let i = 0; i < rangs; i++) for (let j = 0; j < m; j++) {
     const a = i * m + j, b = i * m + ((j + 1) % m), d = (i + 1) * m + j, e = (i + 1) * m + ((j + 1) % m)
-    if (o.trou) {
+    if (o.trou && i < n) {
       const t = o.trou, u = (i + 0.5) / n, angle = ((j + 0.5) / m) * Math.PI * 2
       const milieu = (pos[a * 3 + 1] + pos[b * 3 + 1] + pos[d * 3 + 1] + pos[e * 3 + 1]) / 4 - courbe.getPointAt(u).y
-      if (Math.cos(angle) > 0.3 && Math.abs(courbe.getPointAt(u).z - t.z) < t.demi && milieu > 0.06 && milieu < t.haut) continue
+      if (Math.cos(angle) > 0.3 && Math.abs(courbe.getPointAt(u).z - t.z) < t.demi && milieu > (roche ? 0.035 : 0.06) && milieu < t.haut) continue
     }
     if (o.percer?.(mid.copy(pt(a)).add(pt(b)).add(pt(d)).add(pt(e)).multiplyScalar(0.25))) continue
     idx.push(a, b, d, b, e, d)
@@ -188,11 +201,11 @@ export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { gr
   geo.setAttribute('position', new BufferAttribute(pos, 3))
   geo.setAttribute('color', new BufferAttribute(col, 3))
   geo.setIndex(idx)
-  const plat = geo.toNonIndexed()
-  plat.computeVertexNormals()
+  const forme = roche ? geo : geo.toNonIndexed()
+  forme.computeVertexNormals()
   // le tube se voit des deux côtés : une galerie voisine cache ce qui est derrière elle (le jour de la sortie ne se
   // voit pas depuis le carrefour : rien ne désigne la bonne galerie)
-  const mesh = new Mesh(plat, new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, side: DoubleSide }))
+  const mesh = new Mesh(forme, roche ? matiereRoche() : new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, side: DoubleSide }))
   mesh.receiveShadow = true
   return mesh
 }
