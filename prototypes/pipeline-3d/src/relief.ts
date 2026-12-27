@@ -14,7 +14,7 @@ import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferG
 export type Hauteur = (x: number, z: number) => number
 /** La couleur d'un point : sa position, sa pente (0 plat, 1 à 45°, plus raide au-delà) et un bruit (0 à 1). */
 type Teinte = (x: number, y: number, z: number, pente: number, n: number) => string | Color
-export interface Zone { x0: number; x1: number; z0: number; z1: number; pas: number; /** sous ce cadre, le terrain s'enfonce (un terrain plus fin le couvre) */ trou?: [number, number, number, number] }
+export interface Zone { x0: number; x1: number; z0: number; z1: number; pas: number; /** sous ce cadre, le terrain s'enfonce (un terrain plus fin le couvre) */ trou?: [number, number, number, number]; /** lisse à la lumière : pas de facettes visibles (un sol vu de près, en pente) */ lisse?: boolean }
 
 // ─── Le bruit ────────────────────────────────────────────────────────────────────────────────────
 function h2(i: number, j: number): number {
@@ -88,8 +88,18 @@ export function terrain(h: Hauteur, teinte: Teinte, z: Zone): Mesh {
   const g = new BufferGeometry()
   g.setAttribute('position', new BufferAttribute(pos, 3))
   g.setAttribute('color', new BufferAttribute(col, 3))
-  g.computeVertexNormals()
-  const m = new Mesh(g, new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 }))
+  if (z.lisse) {
+    // un sol lisse à la lumière (27/12, la pente au-dessus des grottes : « on voit des triangles ») : chaque sommet prend la
+    // pente du terrain autour de lui, la lumière glisse d'un triangle à l'autre au lieu de changer à chaque facette
+    const nor = new Float32Array(nx * nz * 6 * 3), Y = (i: number, j: number) => ys[Math.min(nz, Math.max(0, j)) * (nx + 1) + Math.min(nx, Math.max(0, i))]
+    coins.forEach((s, i) => {
+      const ii = s % (nx + 1), jj = (s - ii) / (nx + 1)
+      const dx = Y(ii - 1, jj) - Y(ii + 1, jj), dz = Y(ii, jj - 1) - Y(ii, jj + 1), l = Math.hypot(dx, 2 * z.pas, dz)
+      nor.set([dx / l, 2 * z.pas / l, dz / l], i * 3)
+    })
+    g.setAttribute('normal', new BufferAttribute(nor, 3))
+  } else g.computeVertexNormals()
+  const m = new Mesh(g, new MeshStandardMaterial({ vertexColors: true, flatShading: !z.lisse, roughness: 0.95 }))
   m.receiveShadow = true
   return m
 }
