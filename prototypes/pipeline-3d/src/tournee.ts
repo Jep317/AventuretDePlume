@@ -2772,7 +2772,7 @@ canvas.addEventListener('pointermove', (e) => {
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); autourDeNous()?.vie.survoler(null); autourDeNous()?.farces.survoler(null); canvas.style.cursor = '' })
 function cheminFerme(): { qui: string; texte: string } | null {
-  if (COURRIER || TEMPETE_PASSEE || auMatin) return null
+  if (COURRIER || (TEMPETE_PASSEE && !PROMENADE) || auMatin) return null
   if (ENQUETE) return ici.touchables.some((x) => !EN_VILLE.includes(x.vers) && surZone(rayon, x, objetIci)) ? PLUS_TARD : null
   // Le soir, les autres chemins de la place attendent demain.
   if (auDodo()) return etat.lieu === 'village.place' && !etat.enCours && ici.touchables.some((x) => x.vers !== 'dormir' && surZone(rayon, x, objetIci)) ? TROP_TARD : null

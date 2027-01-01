@@ -116,7 +116,7 @@ const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms))
     if (mal || fautes.length) throw new Error(`✗ ${dits} : ${mal ?? ''} ${fautes.join(' | ')}`)
     // Un chapitre qui laisse l'histoire au milieu de son tableau serait un blocage : le suivant doit être là.
     const suivant = CHAPITRES[noms.indexOf(nom) + 1]
-    if (page && suivant?.[3] && !e.page.startsWith(suivant[3])) throw new Error(`✗ ${dits} : attendu ${suivant[3]}`)
+    if (page && suivant?.[3] && noms.indexOf(nom) < jusque && !e.page.startsWith(suivant[3])) throw new Error(`✗ ${dits} : attendu ${suivant[3]}`)
     if (suivant) fs.writeFileSync(path.join(parties, `${suivant[0]}.json`), JSON.stringify(await ctx.storageState()))
     console.log(`✓✓ ${dits}`)
   }

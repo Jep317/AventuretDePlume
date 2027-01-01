@@ -39,7 +39,7 @@ const poser = (h: Histoire, e: Etat) => (e.enCours ? leave(h, e, c) : e)
 type Partie = { nom: string; page: string; etat: Etat; plus?: Record<string, unknown>; transmis?: Record<string, string>; attendu: Record<string, unknown> }
 const parties: Partie[] = []
 const garder = (nom: string, page: string, etat: Etat, attendu: Record<string, unknown>, plus: Record<string, unknown> = {}, transmis: Record<string, string> = {}) => {
-  if (etat.enCours) throw new Error(`${nom} : un moment est en cours (${etat.enCours.moment})`)
+  if (etat.enCours && !(plus.reveil && etat.enCours.pas === 0)) throw new Error(`${nom} : un moment est en cours (${etat.enCours.moment})`)
   parties.push({ nom, page, etat, plus, transmis, attendu })
 }
 
@@ -140,6 +140,10 @@ n = fairN(fairN(n, 'prevenir-la-haut', 'alpage'), 'placer.capitaine', 'port')
 // (Entre deux veilles, l'équipe est posée : le message suivant arrive tout de suite, et l'enfant choisit où aller.)
 garder('nuit-une-veille', 'nuit.html#voie=B', n, { attente: 'choix', veilles: 1 }, {}, { voie: 'firmin' })
 garder('nuit-matin', 'nuit.html#voie=B', filer(auDernierGeste('B')), { passee: true, attente: 'geste' }, {}, { voie: 'firmin' })
+// La troisième partie finie en ligne (src/parties.ts) : gardée à la récompense, le matin n'a pas dit un mot ; il se joue quand la suite s'ouvre.
+let bord = auDernierGeste('B')
+while (!bord.faits['tempete.passee']) bord = step(HN, bord, cn)
+garder('nuit-reveil', 'nuit.html#voie=B', bord, { passee: true, attente: 'geste' }, { reveil: true }, { voie: 'firmin' })
 
 // Là-haut : dans la forêt, à l'alpage, le soir à l'observatoire.
 const L = partieDeLaHaut({ voie: 'A', alpage: 'protege', observatoire: 'protege', pomme: true })

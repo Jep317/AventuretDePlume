@@ -80,7 +80,7 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     const enquete = x.nom.startsWith('mystere-')
     const village = nom === 'montagne' || nom === 'horloge' || enquete || x.page.includes('apres-tempete')
     const courrier = enquete || !['arrivee', 'tri', 'tournee'].includes(nom)
-    verif(pareil(await boutons(p), ['▶ Reprendre', ...(courrier ? ['📬 Le courrier du jour'] : []), ...(village ? ['🎨 Se promener au village'] : [])]), 'boutons : ' + (await boutons(p)).join(', '))
+    verif(pareil(await boutons(p), ['▶ Reprendre', ...(courrier ? ['📬 Le courrier du jour'] : []), ...(village ? ['🎨 Se promener au village'] : x.plus.reveil && ['rive-est', 'nuit'].includes(nom) ? ['🧭 Se promener au village'] : [])]), 'boutons : ' + (await boutons(p)).join(', '))
     await p.click('#aller', { force: true })
     const f = p.frames().find((y) => y.url().includes(`/${nom}.html`))
     let e

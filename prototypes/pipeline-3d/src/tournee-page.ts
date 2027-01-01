@@ -53,14 +53,15 @@ export const MOTS_CHOISIS = COURRIER && params.get('mots') ? params.get('mots')!
  *  avance pas et rien n'en est gardé (sauf le registre des jeux annexes). */
 export const APRES = !COURRIER && (params.has('promenade') || params.has('apres-tempete') || [FACADES, BLAGUES, MARELLE].includes(params.get('annexe') ?? ''))
 /** La même promenade AVANT la tempête (`#promenade`) : à la fin de la partie ouverte en ligne, l'enfant continue à explorer
- *  s'il veut (Jérémie, 26/12). Rien de la tempête : ni Lili et ses pots, ni murs gris, ni horloge arrêtée. */
+ *  s'il veut (Jérémie, 26/12). Rien de la tempête : ni Lili et ses pots, ni murs gris, ni horloge arrêtée. La nuit passée,
+ *  `#promenade&apres-tempete` : les mêmes chemins (le pont, le train), dans le village d'après la tempête. */
 export const PROMENADE = APRES && params.has('promenade')
 /** Le chemin du moulin, sur la place. */
 export const MOULIN = 'riviere.rive-ouest'
 /** La gare, au bout de la rue de Mirabou : en promenade, on y prend le petit train, sans se promener sur sa place. */
 export const GARE = 'village.gare'
 /** Ce que la tempête a laissé au village se voit. */
-export const TEMPETE_PASSEE = APRES && !PROMENADE
+export const TEMPETE_PASSEE = APRES && (!PROMENADE || params.has('apres-tempete'))
 /** L'ENQUÊTE (`#enquete`, lot JE2) : le village le jour où l'on cherche qui écrit en violet. On va voir Rosalie et le Capitaine
  *  (src/visites-enquete.ts) ; la poste, elle, a sa page (JE1) : y entrer finit celle-ci. */
 export const ENQUETE = !COURRIER && !APRES && params.has('enquete')
