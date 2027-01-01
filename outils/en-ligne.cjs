@@ -12,9 +12,11 @@ const PARTIES = [
   ['jouer', 'arrivee', 'tri', 'tournee'],   // 1 : du bateau d'Ondine à la récompense de la première journée
   // 2 : le pont, et toutes les façons de passer la rivière, jusqu'à la récompense sur l'autre rive (src/parties.ts)
   ['pont', 'train', 'vide-grenier', 'copeau', 'grottes-jeu', 'echo-farceur', 'bateau', 'heure-du-bain', 'rive-est'],
+  // 3 : la halte de la rive est, puis la nuit de tempête, jusqu'à sa récompense
+  ['chef-de-halte', 'nuit', 'qg', 'ponton', 'boulangerie-nuit', 'tempete-barrage'],
 ]
-/** La dernière partie ouverte. `PARTIE=3 npm run build:en-ligne` : essayer la suivante ici, sans l'ouvrir en ligne. */
-const PARTIE = Number(process.env.PARTIE) || 2
+/** La dernière partie ouverte. `PARTIE=4 npm run build:en-ligne` : essayer la suivante ici, sans l'ouvrir en ligne. */
+const PARTIE = Number(process.env.PARTIE) || 3
 /** La carte, la maison et les mascottes du jeu en 3D : en ligne à la demande de Jérémie (26/12). `false` revient aux dessins. */
 const JEU_3D = true
 

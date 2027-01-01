@@ -229,6 +229,9 @@ const VILLAGE: Tableau = { page: 'tournee.html#apres-tempete', bouton: '🎨 Ent
 const tempetePassee = (page: string) => /^(montagne|horloge|preparatifs|sentier-jeu|fete-sommet)\.html|#apres-tempete/.test(page) || deLEnquete(page)
 /** Le même village avant la tempête : à la fin de la partie ouverte en ligne (`aSuivre`), l'enfant continue à explorer s'il veut. */
 const PROMENADE: Tableau = { page: 'tournee.html#promenade', bouton: '🧭 Entrer ▶', titre: 'Le village de Mirabou' }
+/** La nuit de tempête finie, la suite fermée : la même promenade, dans le village d'après la tempête. */
+const PROMENADE_APRES: Tableau = { ...PROMENADE, page: 'tournee.html#promenade&apres-tempete' }
+let promenade = PROMENADE
 /** Le pont de la promenade (src/pont-promenade.ts), avec la voie de l'enfant. */
 const PONT_PROMENADE = (): Tableau => ({ page: `pont.html#promenade&voie=${voieRiviere === 'aucune' ? souvenirs.voie() ?? 'aucune' : voieRiviere}`, bouton: '🌉 Entrer ▶', titre: 'Le pont du moulin' })
 /** En promenade, on va et vient entre le village, le pont, les grottes et le bateau, sans bouton ; le pont est retrouvé comme on
@@ -239,7 +242,7 @@ function suitePromenade(page: string, s: Record<string, string> | undefined): Ta
   if (page.startsWith('pont.html')) pontQuitte = { page, point }
   if (/^(pont|tournee|rive-est)\.html/.test(page)) {
     const halte = `rive-est.html#promenade&arrivee=pont&voie=${voieRiviere === 'aucune' ? souvenirs.voie() ?? 'aucune' : voieRiviere}`
-    const vers = { village: PROMENADE.page, halte: `${halte}&train`, 'halte-a-pied': halte, grottes: 'grottes-jeu.html#promenade', bateau: 'bateau.html#promenade' }[s?.vers ?? '']
+    const vers = { village: promenade.page, halte: `${halte}&train`, 'halte-a-pied': halte, grottes: 'grottes-jeu.html#promenade', bateau: 'bateau.html#promenade' }[s?.vers ?? '']
     if (vers) return { page: vers, bouton: 'Entrer ▶', enchaine: true }
   }
   pointDeSuite = pontQuitte?.point ?? null
@@ -496,7 +499,10 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
   liste[r] = { ...liste[r], bouton: '▶ Reprendre' }
   charger(r, g.point)
   ecran(TITRE)
-  const autres = [...(tourneeFaite(g.tableau.page) ? [boutonCourrier] : []), ...(tempetePassee(g.tableau.page) ? [boutonVillage] : [])]
+  // La suite vient de s'ouvrir : l'enfant se promenait déjà au village et au pont, il le peut encore.
+  const auBord = g.point?.plus.reveil === true && /^(rive-est|nuit)\.html/.test(g.tableau.page)
+  if (g.tableau.page.startsWith('nuit.html')) promenade = PROMENADE_APRES
+  const autres = [...(tourneeFaite(g.tableau.page) ? [boutonCourrier] : []), ...(tempetePassee(g.tableau.page) ? [boutonVillage] : auBord ? [['🧭 Se promener au village', () => ouvrirVillage(true, promenade)] as [string, () => void]] : [])]
   if (autres.length) boutonsDuBas(autres)
 }
 /** La partie ouverte en ligne est finie (src/parties.ts). On ne propose pas de rejouer : cela effacerait la partie gardée pour
@@ -510,8 +516,9 @@ function aSuivre(page: string): void {
   $('#carte').classList.add('a-suivre')
   document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
   const village = tourneeFaite(page)
+  promenade = page.startsWith('nuit.html') ? PROMENADE_APRES : PROMENADE
   const carte: [string, () => void] = ['🗺️ Revenir à la carte', () => location.assign(MAISON)]
-  const boutons = village ? [['🧭 Continuer à explorer', () => ouvrirVillage(true, PROMENADE)] as [string, () => void], ['🌉 Retourner au pont', () => ouvrirVillage(true, PONT_PROMENADE())] as [string, () => void], carte, boutonCourrier] : [carte]
+  const boutons = village ? [['🧭 Continuer à explorer', () => ouvrirVillage(true, promenade)] as [string, () => void], ['🌉 Retourner au pont', () => ouvrirVillage(true, PONT_PROMENADE())] as [string, () => void], carte, boutonCourrier] : [carte]
   boutonsDuBas(boutons.map(([texte, f]) => [texte, () => { taireEnChemin(); f() }]))
   direEnChemin(village ? PHRASE_A_SUIVRE_AU_VILLAGE : PHRASE_A_SUIVRE)
   guetterLaSuite(() => $('.titre').textContent === 'À suivre !' && !$('#carte').hidden && !cadre)

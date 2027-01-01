@@ -50,7 +50,8 @@ import plumePosteMatin from './attente/poste-matin.webp'
 import sansPosteMatin from './attente/mascottes/poste-matin.webp'
 import plumePosteNuit from './attente/poste-nuit.webp'
 import sansPosteNuit from './attente/mascottes/poste-nuit.webp'
-import { ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { ENCHAINE, garder, garderAuBord, relireEtat, signalerFin } from './enchaine'
+import { MATIN_D_APRES_OUVERT } from './parties'
 import { souvenirs } from './souvenirs'
 import { finDeJournee } from './fin-journee'
 import { choisirImage, lireGazette } from './gazette'
@@ -99,6 +100,8 @@ function jouer(m: string): void {
   etat = begin(H, etat, ctx, a)
 }
 const passee = () => !!etat.faits['tempete.passee']
+/** En ligne, la partie ouverte s'arrête à la récompense de la nuit (src/parties.ts). */
+const FIN_ICI = ENCHAINE && !MATIN_D_APRES_OUVERT
 const bilan = (p: string) => etat.faits[`tempete.bilan.${p}`] as string
 
 // ─── Les cinq aides et leurs portraits ──────────────────────────────────────────────────────────────
@@ -276,7 +279,9 @@ async function derouler(): Promise<void> {
     else if (p.t === 'defi') await aLire(p.defi)
     const avant = { lieu: etat.lieu, passee: passee() }
     etat = step(H, etat, ctx)
+    if (passee() && !avant.passee && FIN_ICI) noir(null, null)      // rien du matin ne se voit : il est pour la partie d'après
     if (passee() && !avant.passee) await finDeJournee({ jour: 'nuit', etat, dire: (q, t) => voix.dire(q, t), vite: VITE, muet: params.has('muet') })
+    if (passee() && !avant.passee && FIN_ICI) return
     if (etat.lieu !== avant.lieu && PAGES[etat.lieu]) await montrerLieu(etat.lieu)
     else if (passee() !== avant.passee && PAGES[etat.lieu]) await scene?.regler(reglage(etat.lieu))
   }
@@ -509,6 +514,11 @@ async function prevenirLaHaut(): Promise<void> {
 // ─── Le matin : les nouvelles à la poste, puis chaque lieu tel que la nuit l'a laissé ───────────────
 async function matin(): Promise<void> {
   attente = 'occupe'
+  if (FIN_ICI) {                                    // la suite n'est pas encore en ligne : l'enfant la reprendra à ce matin-là, dès sa première parole
+    garderAuBord(etat)
+    souvenirs.retenir(H, DEPART, etat)
+    return signalerFin({ vers: 'a-suivre' })
+  }
   garder(etat)
   await attendre(1)
   if (propose('lire-la-lettre-violette')) await laLettreEtLeTableau()

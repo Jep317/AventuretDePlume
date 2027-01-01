@@ -44,6 +44,9 @@ export function depart(attendVu = false): Promise<Point | null> {
 export function garder(etat: Etat, plus: Record<string, unknown> = {}): void {
   if (!etat.enCours) vers({ point: { etat, plus } satisfies Point })
 }
+/** Le point au bord d'une partie qui n'est pas encore en ligne (src/parties.ts). Le moteur a pu ouvrir de lui-même le premier moment
+ *  de la suite, sans en jouer un pas : il est gardé avec, et se jouera en entier quand la suite s'ouvrira. */
+export function garderAuBord(etat: Etat): void { vers({ point: { etat, plus: { reveil: true } } satisfies Point }) }
 /** L'état du moteur d'un point de reprise, vérifié et remis d'aplomb avec les fiches d'aujourd'hui (comme une partie
  *  rechargée) ; null s'il ne se lit pas : le tableau commence alors à son début. */
 export function relireEtat(h: Histoire, point: Point | null): Etat | null {
